@@ -36,7 +36,7 @@ const vector = z.tuple([number, number, number]);
 const evidence = z.enum(["traced", "dimensioned", "inferred"]);
 const sourceRef = z
   .object({
-    page: z.number().int().min(1).max(1000),
+    page: z.number().int().min(1).max(2000),
     region: z.tuple([number, number, number, number]),
     trace: z.array(point).max(10000).optional(),
     dimension: z
@@ -124,7 +124,7 @@ const sceneSchema = z
       .object({
         name: z.string().min(1).max(300),
         sha256: z.string().regex(/^[a-f0-9]{64}$/),
-        pageCount: z.number().int().min(1).max(1000),
+        pageCount: z.number().int().min(1).max(2000),
         title: z.string().min(1).max(300).optional(),
         author: z.string().min(1).max(300).optional(),
         license: z.string().min(1).max(100).optional(),
@@ -168,7 +168,7 @@ const sceneSchema = z
       .array(
         z
           .object({
-            page: z.number().int().min(1).max(1000),
+            page: z.number().int().min(1).max(2000),
             title: z.string().min(1).max(300),
             image: z.string().regex(/^\/models\/[a-z0-9-]+\/source-page-\d+\.png$/).optional(),
             width: z.number().positive().max(10000),
@@ -178,7 +178,7 @@ const sceneSchema = z
           .strict(),
       )
       .min(1)
-      .max(1000),
+      .max(2000),
     summary: z
       .object({
         floors: z.number().int().min(1).max(250).optional(),
@@ -220,7 +220,7 @@ const sceneSchema = z
         }).strict().optional(),
         /** The sheet's own overall dimension strings checked against the walls' overall size: how many strings were read and which agree. Only agreement confirms the scale; none agreeing says nothing. */
         dimensionCheck: z.object({
-          page: z.number().int().min(1).max(100),
+          page: z.number().int().min(1).max(2000),
           checked: z.number().int().positive().max(200),
           agree: z.array(z.object({
             axis: z.enum(["width", "depth"]),
@@ -241,7 +241,7 @@ const sceneSchema = z
           studSize: z.enum(["90x45", "70x35"]),
           thicknessMm: z.number().positive(),
           text: z.string().min(1).max(120),
-          page: z.number().int().min(1).max(1000).optional(),
+          page: z.number().int().min(1).max(2000).optional(),
         }).strict().optional(),
         /** #163: Total wall openings listed in the drawing set's Door & Window Schedule for count reconciliation against traced openings. */
         openingSchedule: z.object({

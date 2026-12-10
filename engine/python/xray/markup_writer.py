@@ -3,9 +3,9 @@
 Writes ``<name>.marked.pdf``: for every quantity and every check in the result
 dict that carries evidence (entity ids resolvable to bboxes), a standard PDF
 Square/Polygon markup annotation is added on the evidence entity's page, using
-only ISO 32000 standard annotation keys (/NM, /Subj, /T, /Contents,
+only ISO 32000-1:2008 / ISO 32000-2:2020 edition standard annotation keys (/NM, /Subj, /T, /Contents,
 /CreationDate, /M, /C, /F). Quantities with unit ``lm``/``m2`` also get a
-standard ISO 32000 rectilinear ``/Measure`` dictionary (built from the page's
+standard ISO 32000-1:2008 / ISO 32000-2:2020 edition rectilinear ``/Measure`` dictionary (built from the page's
 ``mmPerPt`` scale, when the result carries one) and ``/IT /PolygonDimension``,
 so any standards-compliant PDF viewer displays the scaled measurement.
 
@@ -98,7 +98,7 @@ def _number_format(unit: str, factor: float, precision: int = 100) -> Dictionary
 
 
 def _measure_rl(mm_per_pt: float, ratio: str) -> Dictionary:
-    """Standard ISO 32000 rectilinear measure dict from a mm-per-point scale."""
+    """Standard ISO 32000-1:2008 / ISO 32000-2:2020 edition rectilinear measure dict from a mm-per-point scale."""
     return Dictionary({
         "/Type": Name("/Measure"),
         "/Subtype": Name("/RL"),

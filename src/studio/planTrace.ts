@@ -12,19 +12,19 @@ const resultSchema = z
     selection: z
       .object({
         mode: z.enum(["automatic", "selected", "stacked"]),
-        page: z.number().int().min(1).max(100),
+        page: z.number().int().min(1).max(2000),
         checkedPages: z.number().int().positive().max(20),
         traceablePages: z.number().int().positive().max(20),
         failedPages: z.number().int().nonnegative().max(20),
         /** How many sheets the drawing has and how many of them were not read for want of a verified or locked scale (absent in an older result). */
-        sheets: z.number().int().positive().max(100).optional(),
-        withoutScale: z.number().int().nonnegative().max(100).optional(),
+        sheets: z.number().int().positive().max(2000).optional(),
+        withoutScale: z.number().int().nonnegative().max(2000).optional(),
         /** Sheets that have a scale but were not checked, because the set was too big to read in one go (absent when every one was checked). */
-        notChecked: z.number().int().positive().max(100).optional(),
+        notChecked: z.number().int().positive().max(2000).optional(),
         /** The sheets that read as plans, in page order (absent in an older result): the ones the person can say are floors. */
-        planSheets: z.array(z.object({ page: z.number().int().min(1).max(100), wallRuns: z.number().int().nonnegative() }).strict()).max(8).optional(),
+        planSheets: z.array(z.object({ page: z.number().int().min(1).max(2000), wallRuns: z.number().int().nonnegative() }).strict()).max(8).optional(),
         /** Set for a stacked result: the pages the person said are the floors, ground floor first. */
-        storeyPages: z.array(z.number().int().min(1).max(100)).min(2).max(4).optional(),
+        storeyPages: z.array(z.number().int().min(1).max(2000)).min(2).max(4).optional(),
       })
       .strict(),
     scene: z.unknown(),
@@ -271,7 +271,11 @@ export async function generatePlanTrace(
   const needsThickness = needsWallThicknessSchema.safeParse(raw);
   if (needsThickness.success)
     throw new PlanTraceNeedsWallThickness(needsThickness.data.message, needsThickness.data.strokedLines, needsThickness.data.suggestedThicknessMm);
-  const output = resultSchema.parse(raw);
+  const parsedOutput = resultSchema.safeParse(raw);
+  if (!parsedOutput.success) {
+    throw Error("The local Python plan tracer returned an unreadable scene for this sheet. No example model was substituted.");
+  }
+  const output = parsedOutput.data;
   const scene = parseSourceBuilding(output.scene);
   if (
     scene.source.sha256 !== source.sha256 ||

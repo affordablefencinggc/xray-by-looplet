@@ -121,7 +121,7 @@ export function createDemoElectricalForm(): ElectricalForm {
         fixtureTypeId: "LED-TROFFER-48W",
         fixtureCount: "36",
         utilisationFactor: op("0.78", "Photometric Table UF"),
-        maintenanceFactor: op("0.80", "AS/NZS 1680 Maintenance Basis"),
+        maintenanceFactor: op("0.80", "AS/NZS 1680.1:2006 Maintenance Basis (Australia/New Zealand)"),
         measuredAverageLux: op("412", "Commissioning Lux Check"),
         referenceToleranceLux: op("40", "Design Review Tolerance"),
       },
@@ -150,7 +150,7 @@ export function createDemoFireForm(): FireForm {
       { hydrantId: "FH-L25", zoneId: "Z-L25-PLANT" },
     ],
     basis: {
-      standard: "AS 2118.1 / AS 2419.1",
+      standard: "AS 2118.1:2017 / AS 2419.1:2021 (Australia)",
       edition: "2017 / 2021",
       jurisdiction: "AU",
     },
@@ -170,7 +170,7 @@ export function createDemoStructuralForm(): StructuralForm {
   return {
     ...base,
     sections: [
-      { sectionId: "310UB40.4", description: "Grade 300PLUS Universal Beam (AS/NZS 3679.1)", massKgPerM: op("40.4", "OneSteel Section Table") },
+      { sectionId: "310UB40.4", description: "Grade 300PLUS Universal Beam (AS/NZS 3679.1:2016, Australia/New Zealand)", massKgPerM: op("40.4", "OneSteel Section Table") },
       { sectionId: "610UB125", description: "Grade 300PLUS Tower Transfer Beam", massKgPerM: op("125.0", "OneSteel Section Table") },
       { sectionId: "310UC118", description: "Grade 300PLUS Perimeter Column", massKgPerM: op("118.0", "OneSteel Section Table") },
     ],
@@ -195,8 +195,8 @@ export function createDemoStructuralForm(): StructuralForm {
       { caseId: "Wu", description: "Ultimate Wind Action (Region B)", unit: "kN", magnitude: "95", massKg: "", gravityMPerS2: "", sourceReference: "AS/NZS 1170.2:2021" },
     ],
     combinations: [
-      { combinationId: "ULS-1", description: "AS/NZS 1170.0 Gravity 1.2G + 1.5Q" },
-      { combinationId: "ULS-2", description: "AS/NZS 1170.0 Wind 1.2G + Wu + 0.4Q" },
+      { combinationId: "ULS-1", description: "AS/NZS 1170.0:2002 (Australia/New Zealand) Gravity 1.2G + 1.5Q" },
+      { combinationId: "ULS-2", description: "AS/NZS 1170.0:2002 (Australia/New Zealand) Wind 1.2G + Wu + 0.4Q" },
     ],
     combinationFactors: [
       { combinationId: "ULS-1", caseId: "G", factor: op("1.2", "AS/NZS 1170.0:2002 §4.2.2") },
@@ -226,7 +226,7 @@ export function createDemoPlumbingForm(): PlumbingForm {
     ...base,
     pipeRuns: [
       { id: "CW-RISER-1", material: "Copper Type B", nominalDiameterMm: op("50", "H-01 Hydraulic Riser Diagram"), lengthM: op("84", "H-01 Vertical Core Riser"), fittings: op("14", "H-01 Isolation & Tees"), insulationLengthM: op("84", "H-01 Lagging Spec") },
-      { id: "HW-FLOW-1", material: "Copper Type B", nominalDiameterMm: op("32", "H-02 Hot Water Reticulation"), lengthM: op("80", "H-02 Floor Branches"), fittings: op("22", "H-02 Elbows & Valves"), insulationLengthM: op("80", "NCC Sec J Insulation") },
+      { id: "HW-FLOW-1", material: "Copper Type B", nominalDiameterMm: op("32", "H-02 Hot Water Reticulation"), lengthM: op("80", "H-02 Floor Branches"), fittings: op("22", "H-02 Elbows & Valves"), insulationLengthM: op("80", "NCC 2022 Sec J Insulation (Australia)") },
     ],
     fixtures: [
       { id: "WC-L10", branchId: "B-L10", riserId: "CW-RISER-1", loadingUnits: op("18", "AS/NZS 3500.1:2025 Table 3.2.1 (6 × WC)"), demandFactor: op("0.65", "H-01 Simultaneity") },
@@ -276,10 +276,10 @@ export function createDemoHvacForm(): DuctForm {
         heightM: op("0.50", "M-01 Duct Schedule"),
         diameterM: op("", ""),
         includeSheetMass: true,
-        sheetMassKgPerM2: op("7.85", "0.95 mm Galv Steel AS 4254.2"),
+        sheetMassKgPerM2: op("7.85", "0.95 mm Galv Steel AS 4254.2:2012 (Australia)"),
         includeWrap: true,
-        insulationThicknessM: op("0.025", "NCC Sec J Thermal Wrap"),
-        longitudinalOverlapM: op("0.05", "SMACNA / AS 4254 Seam"),
+        insulationThicknessM: op("0.025", "NCC 2022 Sec J Thermal Wrap (Australia)"),
+        longitudinalOverlapM: op("0.05", "SMACNA / AS 4254.2:2012 Seam (Australia)"),
       },
       {
         id: "SA-BRANCH-L10",
@@ -291,7 +291,7 @@ export function createDemoHvacForm(): DuctForm {
         includeSheetMass: true,
         sheetMassKgPerM2: op("6.28", "0.80 mm Spiral Galv Steel"),
         includeWrap: true,
-        insulationThicknessM: op("0.025", "NCC Sec J Thermal Wrap"),
+        insulationThicknessM: op("0.025", "NCC 2022 Sec J Thermal Wrap (Australia)"),
         longitudinalOverlapM: op("0.05", "Spiral Wrap Lap"),
       },
     ],

@@ -10,6 +10,7 @@ import { create } from 'zustand';
 import { browserSingleton } from '../browserSingleton';
 import { withProjectActivity } from '../projectActivity.ts';
 import { useStudio } from '../store';
+import { AI_OFF_MESSAGE, isProjectAiOff } from '../aiPrivacy';
 import { assistantTurn, checkServerHealth, providerCountsInput, SERVER_UNREACHABLE_MESSAGE } from './transport';
 import { providerSupportsTool, useAssistantProvider } from './provider';
 import { callAssistantTool, getAssistantMcp } from './session';
@@ -266,6 +267,9 @@ export function useAssistantChat(jobId: string) {
   // a real project switch or recovery may cancel the project-owned request.
   /** `allowProjectEdits` is kept for callers that still pass it; the permission mode (permissions.ts) is what decides. */
   const sendWithinActivity = async (text: string, images: ChatImage[], allowProjectEdits = false, fileContext = '', onAccepted?: () => void, reviewOnly = false) => {
+    if (isProjectAiOff(jobId)) {
+      throw Error(AI_OFF_MESSAGE);
+    }
     const provider = useAssistantProvider.getState().provider;
     const developerMode = useDeveloperMode.getState().enabled;
     await ensureChat(jobId);
@@ -338,7 +342,7 @@ export function useAssistantChat(jobId: string) {
           const prepared = await governed!.prepare(request, readReportedTokenCap(localStorage), { providerCounts: providerCountsInput(provider) });
           // X-14: a provider outage is tried again a bounded number of times, each retry announced in the chat and saved in the task record.
           const response = await withProviderRetries({ retries: readRetryCount(localStorage), signal,
-            send: () => governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider)),
+            send: () => governed!.dispatchModelRequest(() => assistantTurn(prepared, signal, provider, jobId)),
             onWait: async notice => {
               update(jobId, value => ({ ...value, notice: notice ? retryNoticeText(notice) : null }));
               if (notice) await governed!.noteProviderRetry(notice);

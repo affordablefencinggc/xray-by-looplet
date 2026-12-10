@@ -135,22 +135,22 @@ export function openingsNote(summary: SourceBuilding["summary"]): string | null 
 }
 
 /**
- * #162: Plain, always-visible note beside a traced 3D plan model naming building elements the 2D wall/opening
- * tracer does not reconstruct (deck, posts/stumps, railing). Returns null if all three are present.
+ * #162: Plain, always-visible disclosure beside a traced 3D plan model naming building elements the 2D floor-plan
+ * tracer does not reconstruct (deck, posts/columns, railing, overhangs, site slope).
  */
-export function untracedScopeNote(scene: Pick<SourceBuilding, "objects">): string | null {
+export function untracedScopeNote(scene: Pick<SourceBuilding, "objects">): string {
   const categories = new Set(scene.objects.map((o) => o.category));
   const missing: string[] = [];
   if (!categories.has("slab")) missing.push("deck");
-  if (!categories.has("column")) missing.push("posts");
+  if (!categories.has("column")) missing.push("posts/columns");
   if (!categories.has("fence")) missing.push("railing");
-  if (missing.length === 0) return null;
-  return `Not traced: ${missing.join(", ")}. Measure in Takeoff.`;
+  missing.push("overhangs", "site slope");
+  return `Not traced from 2D floor plan: ${missing.join(", ")}. Measure in Takeoff or model in Design.`;
 }
 
 /**
  * #163: Reconcile traced wall openings against the drawing set's Door & Window Schedule (or scheduled plan marks),
- * returning a clear warning whenever the counts differ (e.g. "14 traced vs 17 scheduled").
+ * returning a clear warning whenever the counts differ (e.g. "15 traced vs 16 scheduled").
  */
 export function openingScheduleReconciliationNote(summary: SourceBuilding["summary"]): string | null {
   const scheduled =
@@ -160,9 +160,26 @@ export function openingScheduleReconciliationNote(summary: SourceBuilding["summa
   if (scheduled === null || scheduled <= 0 || summary.openings === scheduled) return null;
   const diff = Math.abs(scheduled - summary.openings);
   const sheetSuffix = summary.openingSchedule?.page ? ` (sheet ${summary.openingSchedule.page})` : "";
+  const tracedDoors = summary.doors;
+  const tracedWindows = summary.windows ?? summary.ruleConfirmedWindows;
+  const breakdown =
+    summary.openingSchedule && tracedDoors !== undefined && tracedWindows !== undefined
+      ? ` (${tracedDoors} door${tracedDoors === 1 ? "" : "s"}, ${tracedWindows} window${tracedWindows === 1 ? "" : "s"} traced vs ${summary.openingSchedule.doors} door${summary.openingSchedule.doors === 1 ? "" : "s"}, ${summary.openingSchedule.windows} window${summary.openingSchedule.windows === 1 ? "" : "s"} scheduled)`
+      : "";
   const detail =
     summary.openings < scheduled
       ? `${diff} opening${diff === 1 ? "" : "s"} missing from the trace — verify against the door and window schedule${sheetSuffix}.`
       : `${diff} extra gap${diff === 1 ? "" : "s"} traced compared with the door and window schedule${sheetSuffix}.`;
-  return `Opening count mismatch: ${summary.openings} traced vs ${scheduled} scheduled — ${detail}`;
+  return `Opening count mismatch: ${summary.openings} traced vs ${scheduled} scheduled${breakdown} — ${detail}`;
+}
+
+/**
+ * #163: Calm schedule-reconciliation confirmation shown when a PDF Door & Window Schedule was read and
+ * matches the traced opening count exactly. Returns null when no schedule was read or counts differ.
+ */
+export function openingScheduleMatchNote(summary: SourceBuilding["summary"]): string | null {
+  const schedule = summary.openingSchedule;
+  if (!schedule || schedule.total <= 0 || summary.openings !== schedule.total) return null;
+  const sheetSuffix = schedule.page ? ` (sheet ${schedule.page})` : "";
+  return `Opening schedule matched: ${summary.openings} traced vs ${schedule.total} scheduled${sheetSuffix}.`;
 }

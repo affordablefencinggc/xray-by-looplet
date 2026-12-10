@@ -1,12 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { createDefaultJob } from "../domain.ts";
-import type { Pane } from "../store.ts";
+import { existsSync, readFileSync } from "node:fs";
+import { createDefaultJob, } from "../domain.ts";
+import { DEFAULT_RENDER_MATERIALS, type Pane } from "../store.ts";
+import { extractExteriorRenderSpecsFromTexts, extractPdfRenderSpecs } from "../drawingTitleBlockAudit.ts";
 import type { AppToolResult } from "./appTools.ts";
 import {
-  NATIVE_RENDER_MESSAGE, RENDER_AI_PROVENANCE, RENDER_AI_RESULT_SCHEMA, RENDER_TOOL_NAME, RENDER_TOOL_INPUT_SCHEMA, clearLatestRender, currentRenderDisplayScope, getRenderAiStatus, latestRenderMatchesProject, latestRenderMatchesScope,
-  renderTool, requestRender, requestRenderAi, useLatestRender, type RenderAiRequest, type RenderAiResult, type RenderPort, type RenderState,
+  NATIVE_RENDER_MESSAGE, RENDER_AI_PROVENANCE, RENDER_AI_RESULT_SCHEMA, RENDER_TOOL_NAME, RENDER_TOOL_INPUT_SCHEMA, buildRenderSceneContext, clearLatestRender, currentRenderDisplayScope, getRenderAiStatus, latestRenderMatchesProject, latestRenderMatchesScope,
+  renderAiPrompt, renderTool, requestRender, requestRenderAi, useLatestRender, type RenderAiRequest, type RenderAiResult, type RenderPort, type RenderState,
 } from "./renderTool.ts";
 import type { ModelViewSnapshot } from "../modelViewSnapshot.ts";
 
@@ -240,4 +242,63 @@ test("browser transport posts the validated request, propagates route errors and
   assert.deepEqual(await getRenderAiStatus(async () => { fetched = true; return Response.json({}); }, () => true), { provider: "Gemini", model: null, configured: false, available: false, message: NATIVE_RENDER_MESSAGE });
   assert.equal(fetched, false);
   await assert.rejects(requestRenderAi(request, AbortSignal.abort(), ok, () => false));
+});
+
+test("render faithfulness: default landscaping is temperate, PDF elevation/title-block specs inject 5° skillion, cladding, posts, Tasmania climate (no palms) and exclude unrelated Design items", async () => {
+  assert.doesNotMatch(DEFAULT_RENDER_MATERIALS.landscaping, /subtropical|tropical|palm/i);
+
+  const specs = extractExteriorRenderSpecsFromTexts([
+    "LICENCE NO: 15023031 (QLD), 035660588 (TAS)\n27 EBDEN STREET\nCLAREMONT, TAS 7011",
+    "COLOURBOND CUSTOMORB ROOF SHEETING AT 5o PITCH NIGHTSKY FINISH JAMES HARDIE SCYON AXON 133 SMOOTH EXTERNAL CLADDING STEEL COLUMN 140 X 19MM SPECRITE MERBAU PRE-OILED DECKING 1MT HIGH BALUSTRADE COMPOSED WITH STAINLESS STEEL WIRE AND STEEL POST ALUMINIUM FRAME MONUMENT FINISH",
+  ]);
+  assert.equal(specs.jurisdictionState, "TAS");
+  assert.equal(specs.roofForm, "skillion");
+  assert.equal(specs.roofPitchDeg, 5);
+  assert.match(specs.roofMaterial ?? "", /Colorbond Custom Orb/i);
+  assert.match(specs.wallCladding ?? "", /Scyon Axon 133/i);
+  assert.match(specs.postsAndDeck ?? "", /steel posts\/columns/i);
+  assert.match(specs.postsAndDeck ?? "", /Merbau/i);
+
+  const scene = buildRenderSceneContext(
+    "source-building",
+    null,
+    "media_1796857977641_1c4c7d63.pdf",
+    "Untitled project",
+    DEFAULT_RENDER_MATERIALS.landscaping,
+    specs,
+  );
+  assert.ok(scene, "expected non-empty scene constraints");
+  assert.match(scene, /5° single-slope monopitch skillion roof/i);
+  assert.match(scene, /do NOT invent a pitched gable/i);
+  assert.match(scene, /Tasmania/i);
+  assert.match(scene, /NO palm trees/i);
+  assert.match(scene, /Scyon Axon 133/i);
+  assert.match(scene, /steel posts\/columns/i);
+  assert.match(scene, /exclude all unrelated Design-workspace items/i);
+
+  const ebdenPdf = "C:/Users/danie/.gemini/antigravity/brain/7ae6602f-612a-4d26-838e-30faa2e39d39/.user_uploaded/media_1796857977641_1c4c7d63.pdf";
+  if (existsSync(ebdenPdf)) {
+    const pdfBytes = new Uint8Array(readFileSync(ebdenPdf));
+    const realSpecs = await extractPdfRenderSpecs(pdfBytes, "ebden-test-sha");
+    assert.ok(realSpecs);
+    assert.equal(realSpecs.jurisdictionState, "TAS");
+    assert.equal(realSpecs.roofForm, "skillion");
+    assert.equal(realSpecs.roofPitchDeg, 5);
+    assert.match(realSpecs.wallCladding ?? "", /Scyon Axon 133/i);
+
+    const f = fixture();
+    const realSha = createHash("sha256").update(pdfBytes).digest("hex");
+    f.state.job = { ...f.job, name: "Untitled project", documents: [{ ...f.job.documents[0], name: "media_1796857977641_1c4c7d63.pdf", sha256: realSha }] };
+    f.state.activePlanBinary = { ...f.state.activePlanBinary!, name: "media_1796857977641_1c4c7d63.pdf", sha256: realSha, bytes: pdfBytes };
+    f.state.renderMaterials = { ...DEFAULT_RENDER_MATERIALS };
+    f.port.capture = async (target) => captureResult(target, { sourceSha256: realSha });
+    await requestRender(f.port, { expectedJobId: f.job.id, view: "source-building" }, f.deps);
+    const sentPrompt = renderAiPrompt(f.sent[0]!);
+    assert.match(sentPrompt, /5° single-slope monopitch skillion roof/i);
+    assert.match(sentPrompt, /cool-temperate Tasmania/i);
+    assert.match(sentPrompt, /STRICTLY NO palm trees/i);
+    assert.match(sentPrompt, /Scyon Axon 133/i);
+    assert.match(sentPrompt, /steel posts\/columns/i);
+    assert.doesNotMatch(sentPrompt, /Landscape:\s*"[^"]*subtropical/i);
+  }
 });

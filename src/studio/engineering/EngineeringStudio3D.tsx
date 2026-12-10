@@ -717,8 +717,8 @@ export function EngineeringStudio3D({
         >
           {(
             [
-              ["AU", "AU · NCC / AS"],
-              ["NZ", "NZ · NZBC / NZS"],
+              ["AU", "Australia · NCC 2022 / AS"],
+              ["NZ", "New Zealand · NZBC / NZS"],
             ] as const
           ).map(([code, label]) => {
             const active = jurisdiction === code;
@@ -862,10 +862,10 @@ export function EngineeringStudio3D({
                   title={`High-Rise Parametric Takeoff — ${hrStoreys} Storeys (${highRiseMetrics.effectiveHeightM.toFixed(1)} m Eff. Height)`}
                   jurisdiction={jurisdiction}
                   rows={[
-                    { item: "Gross Floor Area (GFA)", quantity: highRiseMetrics.gfaM2.toLocaleString(), unit: "m²", formula: `${hrStoreys} levels × ${highRiseMetrics.floorPlateM2} m² plate`, standard: isNz ? "NZBC C/AS2 (NZ)" : "NCC 2022 Vol 1 (AU)" },
+                    { item: "Gross Floor Area (GFA)", quantity: highRiseMetrics.gfaM2.toLocaleString(), unit: "m²", formula: `${hrStoreys} levels × ${highRiseMetrics.floorPlateM2} m² plate`, standard: isNz ? "NZBC C/AS2 (New Zealand)" : "NCC 2022 Vol 1 (Australia)" },
                     { item: "Total Structural RC Concrete", quantity: Math.round(highRiseMetrics.concreteVolM3).toLocaleString(), unit: "m³", formula: "PT slabs + 14 cols/floor + RC shear core + B1 raft", standard: isNz ? "NZS 3101.1:2006 (NZ)" : "AS 3600:2018 (AU)" },
                     { item: "Reinforcing Steel & PT Strand", quantity: highRiseMetrics.rebarTonnes.toFixed(1), unit: "t", formula: `${Math.round(highRiseMetrics.concreteVolM3)} m³ × 135 kg/m³ seismic tower ratio`, standard: isNz ? "AS/NZS 4671:2019 (NZ)" : "AS/NZS 4671:2019 (AU)" },
-                    { item: "Curtain-Wall Glazing & Spandrels", quantity: Math.round(81 * hrStoreys * hrFloorH).toLocaleString(), unit: "m²", formula: `81 m perimeter × ${hrStoreys}F × ${hrFloorH.toFixed(1)} m (${hrSpandrelMm} mm spandrel)`, standard: isNz ? "NZBC C/AS2 & H1 (NZ)" : "NCC 2022 C2.6 (AU)" },
+                    { item: "Curtain-Wall Glazing & Spandrels", quantity: Math.round(81 * hrStoreys * hrFloorH).toLocaleString(), unit: "m²", formula: `81 m perimeter × ${hrStoreys}F × ${hrFloorH.toFixed(1)} m (${hrSpandrelMm} mm spandrel)`, standard: isNz ? "NZBC C/AS2 & H1 (New Zealand)" : "NCC 2022 C2.6 (Australia)" },
                     { item: "Automatic Fire Sprinkler Heads", quantity: hrHasSprinklers ? Math.ceil(highRiseMetrics.gfaM2 / 12).toLocaleString() : "0 (HOLD)", unit: "no.", formula: "GFA ÷ 12.0 m² max OH1/OH2 head spacing", standard: isNz ? "NZS 4541:2020 (NZ)" : "AS 2118.1:2017 (AU)" },
                     { item: "Preliminary Electrical Demand", quantity: ((highRiseMetrics.gfaM2 * 65) / 1000).toFixed(1), unit: "kVA", formula: `${highRiseMetrics.gfaM2.toLocaleString()} m² × 65 VA/m² commercial tower allowance`, standard: isNz ? "AS/NZS 3000:2018 (NZ)" : "AS/NZS 3000:2018 (AU)" },
                   ]}
@@ -888,7 +888,7 @@ export function EngineeringStudio3D({
           </div>
 
           <aside className="building-inspector engineering-studio-rail" aria-label="High-Rise 3D Cutaway controls">
-            <h3>{isNz ? "High-Rise 3D Parameters (NZBC)" : "High-Rise 3D Parameters (NCC Vol 1)"}</h3>
+            <h3>{isNz ? "High-Rise 3D Parameters (NZBC, New Zealand)" : "High-Rise 3D Parameters (NCC 2022 Vol 1, Australia)"}</h3>
 
             <div className="engineering-control-row">
               <label>
@@ -986,7 +986,7 @@ export function EngineeringStudio3D({
                   checked={hrHasDualStairs}
                   onChange={(e) => setHrHasDualStairs(e.target.checked)}
                 />
-                {isNz ? "Dual Fire-Separated Core Stairs (NZBC D1)" : "Dual Fire-Isolated Core Stairs (NCC D2.13)"}
+                {isNz ? "Dual Fire-Separated Core Stairs (NZBC D1, New Zealand)" : "Dual Fire-Isolated Core Stairs (NCC 2022 D2.13, Australia)"}
               </label>
               <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
                 <input
@@ -1025,7 +1025,7 @@ export function EngineeringStudio3D({
               <div className="engineering-kpi">
                 <div className="engineering-kpi-label">Lateral Drift</div>
                 <div className="engineering-kpi-value">H/{highRiseMetrics.driftDenominator}</div>
-                <div className="engineering-kpi-sub">{isNz ? "NZS 1170.5 (NZ)" : "AS 1170.4 (AU)"}</div>
+                <div className="engineering-kpi-sub">{isNz ? "NZS 1170.5:2004 (New Zealand)" : "AS 1170.4:2024 (Australia)"}</div>
               </div>
             </div>
           </aside>
@@ -1054,8 +1054,8 @@ export function EngineeringStudio3D({
                 jurisdiction={jurisdiction}
                 title={
                   isNz
-                    ? "3D Timber Framing + Steel Top-Hat Battens & NZS 3604 Diagonal Bracing"
-                    : "3D Timber Framing + BlueScope Topspan 40 Battens & AS 4440 Diagonal Speedbrace"
+                    ? "3D Timber Framing + Steel Top-Hat Battens & NZS 3604:2011 Diagonal Bracing (New Zealand)"
+                    : "3D Timber Framing + BlueScope Topspan 40 Battens & AS 4440:2004 Diagonal Speedbrace (Australia)"
                 }
               />
               <StageSplitDivider height={stage3dHeight} onChange={setStage3dHeight} />
@@ -1118,7 +1118,7 @@ export function EngineeringStudio3D({
             </div>
             <div className="engineering-control-row">
               <label htmlFor="eng-roof-batten">
-                {isNz ? "Roof Sheet Battens (NZS 3604 / MRM)" : "Roof Sheet Battens (AU Default)"}
+                {isNz ? "Roof Sheet Battens (NZS 3604:2011 / MRM, New Zealand)" : "Roof Sheet Battens (Australia Default)"}
               </label>
               <select
                 id="eng-roof-batten"
@@ -1220,7 +1220,7 @@ export function EngineeringStudio3D({
                 <div className="engineering-kpi-sub">{roofBattenSchedule.battenToRafterScrewCode}</div>
               </div>
               <div className="engineering-kpi">
-                <div className="engineering-kpi-label">{isNz ? "NZS 3604 Bracing" : "AS 4440 Speedbrace"}</div>
+                <div className="engineering-kpi-label">{isNz ? "NZS 3604:2011 Bracing (New Zealand)" : "AS 4440:2004 Speedbrace (Australia)"}</div>
                 <div className="engineering-kpi-value">{roofBracingSchedule.speedbraceLinealM.toFixed(0)} lm</div>
                 <div className="engineering-kpi-sub">{roofBracingSchedule.speedbraceCoils30m} × 30m @ {roofBracingSchedule.speedbraceAngleDeg}°</div>
               </div>
@@ -1298,7 +1298,7 @@ export function EngineeringStudio3D({
                           quantity: frameResult.secondOrderDisplacementMm.toFixed(2),
                           unit: "mm",
                           formula: `H = ${structH} kN, P = ${structP} kN, E = ${STEEL_MODULUS_GPA} GPa, ${STEEL_BENDING_AXIS_LABEL}, EI = ${structEI.toLocaleString()} kN·m²`,
-                          standard: isNz ? "NZBC B1 (NZ)" : "AS/NZS 1170.0 (AU)",
+                          standard: isNz ? "NZBC B1 (New Zealand)" : "AS/NZS 1170.0:2002 (Australia)",
                         },
                         {
                           item: "Euler Critical Buckling Load (P_cr, K=2)",
@@ -1785,15 +1785,15 @@ export function EngineeringStudio3D({
                 <div className="engineering-kpi-sub">Stem {wallCalc.quantities.stemVolumeM3.toFixed(2)} · Foot {wallCalc.quantities.footingVolumeM3.toFixed(2)}</div>
               </div>
               <div className="engineering-kpi">
-                <div className="engineering-kpi-label">{isNz ? "NZS 4121 Ramp" : "AS 1428 Ramp"}</div>
+                <div className="engineering-kpi-label">{isNz ? "NZS 4121:2001 Ramp (New Zealand)" : "AS 1428.1:2021 Ramp (Australia)"}</div>
                 <div className="engineering-kpi-value">
                   {wallCalc.rampCheck.slopeRatio !== null ? `1:${wallCalc.rampCheck.slopeRatio.toFixed(1)}` : "Flat"}
                 </div>
                 <div className="engineering-kpi-sub">
                   {wallCalc.rampCheck.withinSelectedCriteria
                     ? isNz
-                      ? "Within NZS 4121"
-                      : "Within AS 1428"
+                      ? "Within NZS 4121:2001 (New Zealand)"
+                      : "Within AS 1428.1:2021 (Australia)"
                     : "Check landing"}
                 </div>
               </div>
@@ -1959,10 +1959,10 @@ export function EngineeringStudio3D({
                   title={`CNC Fabrication & Machining Takeoff — 200 × 100 × ${camThickness} mm Gr250 Plate`}
                   jurisdiction={jurisdiction}
                   rows={[
-                    { item: "Raw Steel Plate Blank Mass (Gr250)", quantity: (200 * 100 * camThickness * 7.85e-6).toFixed(2), unit: "kg", formula: `200 × 100 × ${camThickness} mm × 7,850 kg/m³`, standard: "AS/NZS 3678 Gr250" },
-                    { item: "Finished Machined Part Mass", quantity: ((200 * 100 - Math.PI * (camHoleDia / 2) ** 2 - (4 - Math.PI) * camFilletR ** 2) * camThickness * 7.85e-6).toFixed(2), unit: "kg", formula: `Blank minus Ø${camHoleDia} mm bore & 4× R${camFilletR} mm corner fillets`, standard: "ISO 2768-mK" },
+                    { item: "Raw Steel Plate Blank Mass (Gr250)", quantity: (200 * 100 * camThickness * 7.85e-6).toFixed(2), unit: "kg", formula: `200 × 100 × ${camThickness} mm × 7,850 kg/m³`, standard: "AS/NZS 3678:2016 Gr250 (Australia/New Zealand)" },
+                    { item: "Finished Machined Part Mass", quantity: ((200 * 100 - Math.PI * (camHoleDia / 2) ** 2 - (4 - Math.PI) * camFilletR ** 2) * camThickness * 7.85e-6).toFixed(2), unit: "kg", formula: `Blank minus Ø${camHoleDia} mm bore & 4× R${camFilletR} mm corner fillets`, standard: "ISO 2768-1:1989 mK edition" },
                     { item: "Adaptive G01 Radial Stepover Passes", quantity: String(camData.passInsetsMm.length), unit: "passes", formula: `${camStepoverPct}% stepover (${camData.stepoverMm.toFixed(1)} mm/pass) · ${camData.moves.length} total moves`, standard: "Haas VF-2 Fanuc G-Code" },
-                    { item: "G-Code Collision & Envelope Check", quantity: String(camData.sim.violations.length), unit: "clashes", formula: "Verified against stock envelope & Z+25 mm rapid plane", standard: "ISO 6983 / Fanuc" },
+                    { item: "G-Code Collision & Envelope Check", quantity: String(camData.sim.violations.length), unit: "clashes", formula: "Verified against stock envelope & Z+25 mm rapid plane", standard: "ISO 6983-1:2009 edition / Fanuc" },
                   ]}
                 />
                 <JevStandardsGateCard

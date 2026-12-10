@@ -40,7 +40,7 @@ export function RoofAssemblyDetailSvg({
   const plateTopY = 210;
   const eaveOverhangPx = Math.round(74 + ((Math.max(450, Math.min(900, eavesOverhangMm)) - 450) / 450) * 34);
 
-  // Rafter depth (perpendicular) & exact AS 1684.2 birdsmouth notch (<= 1/3 depth)
+  // Rafter depth (perpendicular) & exact AS 1684.2:2021 (Australia) birdsmouth notch (<= 1/3 depth)
   const rafterDepth = 28;
   const rafterVertDepth = rafterDepth / cosP;
   const maxBirdsmouthPlumb = rafterVertDepth * 0.31; // strictly <= 1/3 rafter depth
@@ -193,7 +193,7 @@ export function RoofAssemblyDetailSvg({
         </strong>
         <span style={{ fontSize: "12px", color: "#075985", fontWeight: 600 }}>
           {isNz
-            ? `MRM COP / NZS 3604 Span: ${battenSchedule.battenSpacingMm} mm (≤ 900 mm max) · Eave + Top Ridge Battens · Pitch ${pitchDegrees.toFixed(1)}°`
+            ? `MRM COP / NZS 3604:2011 (New Zealand) Span: ${battenSchedule.battenSpacingMm} mm (≤ 900 mm max) · Eave + Top Ridge Battens · Pitch ${pitchDegrees.toFixed(1)}°`
             : `Colorbond® Span: ${battenSchedule.battenSpacingMm} mm (≤ 900 mm max) · Eave + Top Ridge Battens · Pitch ${pitchDegrees.toFixed(1)}°`}
         </span>
       </div>
@@ -285,7 +285,7 @@ export function RoofAssemblyDetailSvg({
         <line x1={ridgeFaceX + ridgeBeamW} y1={ridgeBeamTopY} x2={ridgeFaceX} y2={ridgeBeamBotY} stroke="#7c4a1d" strokeWidth="0.7" opacity="0.6" />
         <line x1={apexCenterX} y1={Math.max(12, apexCapY - 10)} x2={apexCenterX} y2={ridgeBeamBotY + 12} stroke="#6b6256" strokeWidth="0.9" strokeDasharray="6 3 2 3" />
 
-        {/* === BIRDSMOUTHED MGP10 TIMBER ROOF RAFTER (AS 1684.2 SEAT & PLUMB CUT) === */}
+        {/* === BIRDSMOUTHED MGP10 TIMBER ROOF RAFTER (AS 1684.2:2021 AUSTRALIA SEAT & PLUMB CUT) === */}
         <polygon
           points={rafterPolyPoints}
           fill="url(#rf-timber)"
@@ -524,7 +524,7 @@ export function RoofAssemblyDetailSvg({
         <text x="230" y="270" fill="#7c4a1d" fontSize="7.8" fontWeight="600">
           {isNz
             ? `SG8 Rafter (@ ${battenSchedule.rafterSpacingMm}mm) + Underlay · ≥50mm Spouting Drop (NZBC E2/AS1 4th Ed 2025)`
-            : `MGP10 Rafter (@ ${battenSchedule.rafterSpacingMm}mm) + Anticon® · ≥50mm Gutter Drop (NCC 2022 Cl. 7.2.8 AU)`}
+            : `MGP10 Rafter (@ ${battenSchedule.rafterSpacingMm}mm) + Anticon® · ≥50mm Gutter Drop (NCC 2022 Australia Cl. 7.2.8)`}
         </text>
         <text x="230" y="284" fill="#5c5347" fontSize="7.8" fontWeight="600">
           {isNz

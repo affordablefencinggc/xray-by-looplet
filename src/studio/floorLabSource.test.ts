@@ -61,6 +61,24 @@ test("Floor Lab waits for project hydration and rejects unsupported or out-of-ra
   assert.equal(resolveFloorLabSource(readyState({ persistenceHydrated: false })).status, "restoring");
   assert.equal(resolveFloorLabSource(readyState({ job: { ...readyState().job, documents: [{ ...readyState().job.documents[0]!, kind: "ifc" }] } })).status, "unsupported");
   assert.equal(resolveFloorLabSource(readyState({ sheet: 100 })).status, "unsupported");
+  assert.equal(
+    resolveFloorLabSource(
+      readyState({
+        sheet: 119,
+        job: { ...readyState().job, documents: [{ ...readyState().job.documents[0]!, pageCount: 120 }] },
+      }),
+    ).status,
+    "ready",
+  );
+  assert.equal(
+    resolveFloorLabSource(
+      readyState({
+        sheet: 2000,
+        job: { ...readyState().job, documents: [{ ...readyState().job.documents[0]!, pageCount: 2500 }] },
+      }),
+    ).status,
+    "unsupported",
+  );
   assert.equal(resolveFloorLabSource(readyState({ activePlanBinary: { ...binary, sizeBytes: binary.sizeBytes + 1 } })).status, "unavailable");
   const oversizedBytes = new Uint8Array(30 * 1024 * 1024 + 1);
   const oversized = resolveFloorLabSource(readyState({ activePlanBinary: { ...binary, bytes: oversizedBytes, sizeBytes: oversizedBytes.byteLength } }));

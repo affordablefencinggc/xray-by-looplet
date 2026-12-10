@@ -35,7 +35,7 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
     id: "highrise-cutaway",
     group: "Parametric Engineering 3D",
     name: "High-Rise 3D Cutaway (4–24F)",
-    badge: "NCC Vol 1 / NZBC C/AS2",
+    badge: "NCC 2022 Vol 1 (Australia) / NZBC C/AS2 (New Zealand)",
     steps: [
       {
         title: "Live Multi-Storey 3D Corner Cutaway",
@@ -56,7 +56,7 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
         action: { type: "engineering-control", highRiseStoreys: 16, highRiseSprinklers: false, scrollTo: "standards" },
       },
       {
-        title: "Switch AU (NCC) -> NZ (NZBC) + Synchronized 2D Section F-F",
+        title: "Switch Australia (NCC 2022) -> New Zealand (NZBC) + Synchronized 2D Section F-F",
         whatYouSee: "Restoring sprinklers and switching to NZ swaps every clause to NZBC C/AS2, NZS 4541:2020, NZS 1170.5, and CPEng PS1 / BCA triggers with zero Australian code leakage.",
         howItWorks: "Below the 3D viewport sit the live Section Detail F-F drawing, the Live Calculated Quantity Takeoff schedule, and the AU/NZ Standards Reference Gate.",
         action: { type: "engineering-control", highRiseStoreys: 10, highRiseSlice: 10, highRiseCutawayPct: 55, highRiseSprinklers: true, jurisdiction: "NZ", scrollTo: "takeoff" },
@@ -99,22 +99,22 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
     id: "electrical-mep",
     group: "Live Calculations & Takeoffs",
     name: "Electrical & MEP Calculations",
-    badge: "AS/NZS 3008 · Live",
+    badge: "AS/NZS 3008.1.1:2017 (Australia) · Live",
     steps: [
       {
         title: "Pre-Populated High-Rise Electrical Schedule (MSB-01 -> DB-L25)",
-        whatYouSee: "Live 3-tier tower switchboard hierarchy (MSB-01, DB-L10, DB-L25) with 6 primary circuits, explicit diversity factors, AS/NZS 3008.1.1 voltage-drop runs, and lighting illuminance checks.",
+        whatYouSee: "Live 3-tier tower switchboard hierarchy (MSB-01, DB-L10, DB-L25) with 6 primary circuits, explicit diversity factors, AS/NZS 3008.1.1:2017 (Australia) voltage-drop runs, and lighting illuminance checks.",
         howItWorks: "No file upload needed in demo mode — every operand cites its drawing/table reference and recalculates live when you edit any current, length, or mV/A·m figure.",
         action: { type: "navigate-worksheet", worksheet: "electrical" },
       },
       {
         title: "Live Fire Protection OH2 Sprinkler & Hydrant Check",
         whatYouSee: "High-Rise wet-riser OH2 sprinkler coverage zones (Z-L01, Z-L10, Z-L25) comparing 5.0 mm/min × 216 m² + 250 L/min hose demand (1,330 L/min) against 1,500 L/min pump supply.",
-        howItWorks: "Switch between AU (AS 2118.1 / AS 2419.1) and NZ (NZS 4541 / FENZ) presets; editing any demand value flags review fingerprints immediately.",
+        howItWorks: "Switch between Australia (AS 2118.1:2017 / AS 2419.1:2021) and New Zealand (NZS 4541:2020 / FENZ) presets; editing any demand value flags review fingerprints immediately.",
         action: { type: "navigate-worksheet", worksheet: "fire" },
       },
       {
-        title: "Structural Steel, Rebar & AS/NZS 1170.0 Load Combinations",
+        title: "Structural Steel, Rebar & AS/NZS 1170.0:2002 (Australia/New Zealand) Load Combinations",
         whatYouSee: "Calculated 610UB125 / 310UC118 steel member schedule, N16/N20 bar cutting schedule, and 1.2G+1.5Q / 1.2G+Wu+0.4Q ULS load combinations.",
         howItWorks: "Every structural member length, mass/m, and load factor is auditable back to its stated reference.",
         action: { type: "navigate-worksheet", worksheet: "structural" },
@@ -177,7 +177,7 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
     id: "roofs-3d",
     group: "Parametric Engineering 3D",
     name: "Roofs 3D & Framing (Topspan 40)",
-    badge: "AS 1684.2 / NZS 3604",
+    badge: "AS 1684.2:2021 (Australia) / NZS 3604:2011 (New Zealand)",
     steps: [
       {
         title: "Parametric 3D Unequal-Valley Roof & Truss Framing",
@@ -188,7 +188,7 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
       {
         title: "X-Ray Framing Inspection + Live Roof Takeoff",
         whatYouSee: "X-Ray view exposes internal rafters, birdsmouth notches, and speedbrace angles while computing true roof area, sheet count, linear battens, and crest screws.",
-        howItWorks: "Live AS 4440 / AS 1684.2 / AS 1562.1 (or NZS 3604 / MRM COP in NZ) checks run on every edit.",
+        howItWorks: "Live AS 4440:2004 / AS 1684.2:2021 / AS 1562.1:2018 (Australia) or NZS 3604:2011 / MRM COP (New Zealand) checks run on every edit.",
         action: { type: "engineering-control", style: "xray", scrollTo: "takeoff" },
       },
     ],
@@ -197,7 +197,7 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
     id: "structural-3d",
     group: "Parametric Engineering 3D",
     name: "Structural 3D & P-Delta Frame",
-    badge: "AS 4100 / NZS 3404",
+    badge: "AS 4100:2020 (Australia) / NZS 3404.1:1997 (New Zealand)",
     steps: [
       {
         title: "3D Portal Frame Demo with Live 2nd-Order P-Delta Solver",
@@ -207,7 +207,7 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
       },
       {
         title: "X-Ray Deflection Check, SFD/BMD & Steel Takeoff",
-        whatYouSee: "Displays Shear Force & Bending Moment diagrams, steelwork mass (kg), baseplate bolts, and AS 4100 / NZS 3404 stability checks.",
+        whatYouSee: "Displays Shear Force & Bending Moment diagrams, steelwork mass (kg), baseplate bolts, and AS 4100:2020 (Australia) / NZS 3404.1:1997 (New Zealand) stability checks.",
         howItWorks: "Push axial load P near Pcr to see the fail-closed buckling stability guard trigger automatically.",
         action: { type: "engineering-control", style: "xray", scrollTo: "takeoff" },
       },
@@ -237,7 +237,7 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
     id: "civil-3d",
     group: "Parametric Engineering 3D",
     name: "Civil Retaining Wall 3D",
-    badge: "AS 4678 / NZBC B1",
+    badge: "AS 4678:2002 (Australia) / NZBC B1 (New Zealand)",
     steps: [
       {
         title: "X-Ray RC Cantilever Retaining Wall & Coulomb Soil Wedge",
@@ -247,7 +247,7 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
       },
       {
         title: "Section Detail A-A, Quantities & Statutory Consent Gate",
-        whatYouSee: "Flags RPEQ review (> 1.0 m AU) or BCA Consent & CPEng PS1/PS4 (> 1.5 m NZ) alongside full concrete, rebar, and drainage takeoffs.",
+        whatYouSee: "Flags RPEQ review (> 1.0 m Australia) or Building Consent Authority (BCA, New Zealand) Consent & CPEng PS1/PS4 (> 1.5 m New Zealand) alongside full concrete, rebar, and drainage takeoffs.",
         howItWorks: "Also audits accessible ramp grades against AS 1428.1:2021 (AU) or NZS 4121:2001 (NZ).",
         action: { type: "engineering-control", style: "xray", scrollTo: "takeoff" },
       },
@@ -268,7 +268,7 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
       {
         title: "Live Pavement Layer Takeoff & Austroads / NZTA Gate",
         whatYouSee: "Displays asphalt tonnage (t), roadbase/subbase m³, kerb length (m), subsoil drains, and drainage crossfall checks.",
-        howItWorks: "Switch AU/NZ in the left rail to toggle Austroads AGRD vs Waka Kotahi NZTA / NZS 4404 rules.",
+        howItWorks: "Switch Australia/New Zealand in the left rail to toggle Austroads AGRD (Australia) vs Waka Kotahi NZTA / NZS 4404:2010 (New Zealand) rules.",
         action: { type: "engineering-control", style: "solid", scrollTo: "takeoff" },
       },
     ],
@@ -281,14 +281,14 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
     steps: [
       {
         title: "3D CNC Machined Baseplate & Multi-Pass Toolpaths",
-        whatYouSee: "Structural steel plate (AS/NZS 3678 Gr250) with live helical bore, adaptive pocket radial stepover (25–75%), and Fanuc G-Code preview.",
+        whatYouSee: "Structural steel plate (AS/NZS 3678:2016 Gr250, Australia/New Zealand) with live helical bore, adaptive pocket radial stepover (25–75%), and Fanuc G-Code preview.",
         howItWorks: "Adjust plate dimensions, hole diameter, or radial stepover % to recalculate toolpath length, swarf volume, blank mass, and zero-collision G-code.",
         action: { type: "navigate-discipline", discipline: "cam", jurisdiction: "AU" },
       },
       {
-        title: "ISO 128-3 Drawing E-E & Fabrication Takeoff",
+        title: "ISO 128-3:2022 edition Drawing E-E & Fabrication Takeoff",
         whatYouSee: "Synchronized orthographic fabrication drawing E-E, G-Code audit, blank plate mass (kg), and machining cycle time (min).",
-        howItWorks: "Checks toolholder clearances and ISO 2768-mK tolerances automatically.",
+        howItWorks: "Checks toolholder clearances and ISO 2768-1:1989 / ISO 2768-2:1989 (mK edition) tolerances automatically.",
         action: { type: "engineering-control", style: "xray", scrollTo: "takeoff" },
       },
     ],
@@ -313,7 +313,7 @@ export const PROJECT_DEMO_TOURS: readonly ProjectDemoTour[] = [
       },
       {
         title: "O-15 COBie v2.4 Handover & Statutory Maintenance",
-        whatYouSee: "Downloadable 10-tab COBie v2.4 SpreadsheetML (.xml) and CSV asset register tied to AS 1851 (AU) or NZ Building Act BWoF Form 12A / IQP.",
+        whatYouSee: "Downloadable 10-tab COBie v2.4 SpreadsheetML (.xml) and CSV asset register tied to AS 1851:2012 (Australia) or New Zealand Building Act 2004 BWoF Form 12A / IQP.",
         howItWorks: "Gives facilities engineers structured asset data straight from the digital build.",
         action: { type: "engineering-control", commercialSub: "O", scrollTo: "stage" },
       },

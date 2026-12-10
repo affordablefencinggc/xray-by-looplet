@@ -159,8 +159,11 @@ test("Desktop MCP dialog safely handles HTML SPA responses without raw JSON synt
 
 test("Dark mode softens selected states & inputs, themes Design/Assistant, and renders 42px chrome logo", () => {
   const styles = read("../styles.css");
-  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-field:\s*#434343;/);
-  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-selected:\s*#4a4a4a;/);
+  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-bg:\s*#1b1d1b;/);
+  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-card:\s*#2c2e2a;/);
+  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-line:\s*#3a3d38;/);
+  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-field:\s*#343733;/);
+  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-selected:\s*#3e423c;/);
 
   const archCss = read("./architect/architect.css");
   assert.match(archCss, /\.workbench\[data-skin="navy"\] \.architect-workspace/);
@@ -182,4 +185,24 @@ test("Dark mode softens selected states & inputs, themes Design/Assistant, and r
       `public/looplet-mark-chrome-${size}.png exists`,
     );
   }
+});
+
+test("Central measurement plan and Design canvas both provide draggable bottom-edge resize handles", () => {
+  const resize = read("./SheetsResize.tsx");
+  assert.match(resize, /export function ResizableMeasurePlan/);
+  assert.match(resize, /data-testid="resizable-measure-plan"/);
+
+  const studio = read("./Studio.tsx");
+  assert.match(studio, /<ResizableMeasurePlan>/);
+
+  const split = read("./architect/PlanModelSplit.tsx");
+  assert.match(split, /data-testid="resizable-arch-canvases"/);
+  assert.match(split, /label="Resize the design canvas"/);
+});
+
+test("UniversalModelImportPanel cross-checks IFC floor/deck areas against printed PDF title-block areas without picking silently", () => {
+  const panel = read("./formats/UniversalModelImportPanel.tsx");
+  assert.match(panel, /auditPdfTitleBlocks/);
+  assert.match(panel, /data-testid="ifc-vs-pdf-area-crosscheck"/);
+  assert.match(panel, /confirm which governs instead of picking one silently/i);
 });

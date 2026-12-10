@@ -260,6 +260,7 @@ function bytesOf(buffer: ArrayBuffer): ArrayBuffer { return buffer; }
 const FILE_ENTRIES: Record<string, { opens: string; parser: string; covered: string }> = {
   "studio/engine.ts": { opens: "drawings (PDF, DXF, SVG, DWG)", parser: "inspectPlanBytes", covered: "studio/documents.test.ts, studio/persistence/adversarialCancelFiles.test.ts" },
   "studio/Studio.tsx": { opens: "drawings and models (PDF, DXF, SVG, DWG, IFC, RVT)", parser: "openPlanFiles -> splitIfcPlanFiles / importIfcModelFile / inspectPlanBytes", covered: "studio/documents.test.ts, studio/rvtMigration.test.ts, studio/persistence/adversarialCancelFiles.test.ts" },
+  "studio/universalFileDrop.ts": { opens: "universal drag-and-drop enhancer forwarding dropped files to existing file inputs", parser: "delegates via change event to each panel's registered parser; writes nothing directly", covered: "studio/persistence/adversarialCancelFiles.test.ts" },
   "studio/formats/UniversalModelImportPanel.tsx": { opens: "3D CAD/BIM files (.ifc, .obj, .stl, .glb/.gltf, .rvt)", parser: "loadUniversalModelFile", covered: "studio/rvtMigration.test.ts" },
   "studio/PhotoEvidencePanel.tsx": { opens: "site photos", parser: "importPhotoFile", covered: "studio/evidence.test.ts" },
   "studio/ProjectBackups.tsx": { opens: "a project backup (.json)", parser: "parseProjectBackup", covered: "studio/persistence/adversarialCancelFiles.test.ts" },

@@ -23,7 +23,8 @@ import { saveArchitectHistory } from "./history.ts";
 import { ENTITY_KINDS, KIND_NAMES, idsOfKind } from "./selection.ts";
 import { fieldSummary, previewEdit } from "./batchEdit.ts";
 import { copySelection, transformSelection } from "./transforms.ts";
-import { openingScheduleReconciliationNote, untracedScopeNote } from "../planTraceNotes.ts";
+import { openingScheduleMatchNote, openingScheduleReconciliationNote, untracedScopeNote } from "../planTraceNotes.ts";
+import { describeArchitectChange } from "./editingFeedback.ts";
 import { formatIfcImportSummary, ifcToArchitectProject, parseIfc } from "../formats/ifcImport.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
 
@@ -321,7 +322,10 @@ test("#162 & #163 plan trace shows untraced scope note and reconciles traced vs 
       { id: "r1", category: "roof", label: "Roof", positions: [0, 0, 0, 1, 0, 0, 1, 1, 0], indices: [0, 1, 2], material: "roof", sourceRefs: [{ page: 7, region: [0, 0, 1, 1], evidenceState: "inferred", note: "" }], evidenceState: "inferred" },
     ],
   };
-  assert.equal(untracedScopeNote(mockScene), "Not traced: deck, posts, railing. Measure in Takeoff.");
+  assert.equal(
+    untracedScopeNote(mockScene),
+    "Not traced from 2D floor plan: deck, posts/columns, railing, overhangs, site slope. Measure in Takeoff or model in Design.",
+  );
 
   const summaryMismatch: SourceBuilding["summary"] = {
     wallRuns: 18,
@@ -338,16 +342,62 @@ test("#162 & #163 plan trace shows untraced scope note and reconciles traced vs 
   };
   const warn = openingScheduleReconciliationNote(summaryMismatch);
   assert.ok(warn && warn.includes("14 traced vs 17 scheduled"), `expected '14 traced vs 17 scheduled', got: ${warn}`);
+  assert.ok(warn && warn.includes("8 doors, 6 windows traced vs 10 doors, 7 windows scheduled"), `expected breakdown in warning, got: ${warn}`);
+  assert.equal(openingScheduleMatchNote(summaryMismatch), null);
 
   const summaryMatch: SourceBuilding["summary"] = {
     ...summaryMismatch,
     openings: 17,
   };
   assert.equal(openingScheduleReconciliationNote(summaryMatch), null);
+  assert.match(openingScheduleMatchNote(summaryMatch) ?? "", /17 traced vs 17 scheduled \(sheet 9\)/);
 
   const viewer = read("../LiveWireframeViewer.tsx");
   assert.match(viewer, /data-testid="live-trace-untraced-scope"/);
   assert.match(viewer, /data-testid="live-trace-opening-reconciliation"/);
+  assert.match(viewer, /sideDisclosure=\{sideDisclosure\}/);
+
+  const floorLab = read("../ProjectFloorLab.tsx");
+  assert.match(floorLab, /data-testid="floor-lab-untraced-scope"/);
+  assert.match(floorLab, /data-testid="floor-lab-opening-reconciliation"/);
+
+  const sourceViewer = read("../SourceBuildingViewer.tsx");
+  assert.match(sourceViewer, /data-testid="source-building-untraced-scope"/);
+  assert.match(sourceViewer, /data-testid="source-building-opening-reconciliation"/);
+});
+
+test("#168 Design status line counts skylights in openings and shows columns when present; #154 column undo labels & #159 lazy draw-panel guards", () => {
+  const workspace = read("ArchitectWorkspace.tsx");
+  assert.match(
+    workspace,
+    /\{p\.walls\.length\} walls · \{p\.openings\.length \+ \(p\.skylights\?\.length \?\? 0\)\} openings\{\(p\.columns\?\.length \?\? 0\) > 0 \? ` · \$\{p\.columns!\.length\} columns` : ""\} · \{p\.levels\.length\} levels/,
+  );
+  // #159 lazy quantities & assemblies when not on Materials & cost tab
+  assert.match(workspace, /panel === "materials" \? designQuantities\(p\) : null/);
+  assert.match(workspace, /panel === "materials" \? designAssemblyBreakdown\(p\) : null/);
+
+  const clashPanel = read("ClashCheckPanel.tsx");
+  assert.match(clashPanel, /onToggle=\{\(e\) => setIsOpen\(e\.currentTarget\.open\)\}/);
+
+  // #154 column array undo label names columns accurately
+  const before = emptyProject("col-undo-label");
+  const lvl = before.levels[0]!.id;
+  before.columns = [{
+    id: "c1",
+    revision: 1,
+    levelId: lvl,
+    name: "Column 1",
+    center: [0, 0],
+    shape: "square",
+    widthMm: 1500,
+    depthMm: 1500,
+    heightMm: 3000,
+    material: "1500×1500 Square Column",
+  }];
+  const base = validateProject(before);
+  const arrayed = copySelection(base, ["c1"], { kind: "grid", columns: 6, rows: 6, dx: 11480, dy: 11480 });
+  const after = revise(base, arrayed.draft);
+  assert.equal(describeArchitectChange(base, after), "add 35 columns");
 });
 
 test("IFC4 Importer (Ebden ground truth): reports 6 levels, 18 walls, 10 doors, 8 windows, 122 m² floor, 145.35 m² roof, 0 furniture in takeoff", () => {

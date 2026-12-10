@@ -199,7 +199,7 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
                   cursor: "pointer",
                 }}
               >
-                {code === "AU" ? "AU (AS 4055)" : "NZ (NZS 3604)"}
+                {code === "AU" ? "Australia (AS 4055:2021)" : "New Zealand (NZS 3604:2011)"}
               </button>
             ))}
           </div>
@@ -564,7 +564,7 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
         >
           {jurisdiction === "NZ" ? (
             <>
-              <strong>New Zealand Reference Context (not a BCA sign-off):</strong> NZS 3604:2011 (New Zealand) wind zones (L, M, H, VH, EH), NZBC E2/AS1 4th Edition (July 2025, New Zealand) &amp; B2 durability, MRM NZ Metal Roof &amp; Wall Cladding Code of Practice (2024, New Zealand), and AS 3566.2:2002 (Australia/New Zealand) Class 4/5 screws. Requires Territorial Authority / BCA inspection, LBP Roofing RoW, and CPEng PS1/PS3 for Extra High / SED zones.
+              <strong>New Zealand Reference Context (not a BCA sign-off):</strong> NZS 3604:2011 (New Zealand) wind zones (L, M, H, VH, EH), NZBC E2/AS1 4th Edition (July 2025, New Zealand) &amp; B2 durability, MRM NZ Metal Roof &amp; Wall Cladding Code of Practice (2024, New Zealand), and AS 3566.2:2002 (Australia/New Zealand) Class 4/5 screws. Requires Territorial Authority / Building Consent Authority (BCA, New Zealand) inspection, LBP Roofing RoW, and CPEng PS1/PS3 for Extra High / SED zones.
             </>
           ) : (
             <>

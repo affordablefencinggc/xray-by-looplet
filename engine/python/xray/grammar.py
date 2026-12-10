@@ -57,7 +57,7 @@ RE_SCALE_NUM = re.compile(r"^\d{1,4}$")
 # DOOR / Do never classify as tags. Longest prefixes first.
 RE_TAG = re.compile(r"^(WT|WD|DP|PF|RWH?|W|D)-?([0-9lO]{1,3})([A-HJ-KM-NP-Za-hj-km-np-z]?)$")
 
-# Standards: single token "AS1684.2" / "AS/NZS4600", or prefix token "AS"|"AS/NZS"
+# Standards: single token "AS1684.2" / "AS/NZS4600" (Australia/New Zealand editions), or prefix token "AS"|"AS/NZS"
 RE_STD_ONE = re.compile(r"^AS(?:/NZS)?\s?(\d{3,5}(?:\.\d+)?)$", re.I)
 RE_STD_PREFIX = re.compile(r"^AS(?:/NZS)?$", re.I)
 RE_STD_NUM = re.compile(r"^\d{3,5}(?:\.\d+)?$")
@@ -281,7 +281,7 @@ def classify(words, page_rect) -> list[Entity]:
         for token in used_tokens:
             token.used = True
 
-    # ---- pass 1: two-token entities (STD "AS/NZS 4600", LEVEL "RL 12.500")
+    # ---- pass 1: two-token entities (STD "AS/NZS 4600" [2018 edition, Australia/New Zealand], LEVEL "RL 12.500")
     for i, t in enumerate(toks):
         if t.used:
             continue

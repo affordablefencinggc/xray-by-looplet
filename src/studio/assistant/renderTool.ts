@@ -6,6 +6,7 @@ import { matchingModelView, recordedModelView, type ModelViewSnapshot } from "..
 import { renderMaterialsForProject } from "../store.ts";
 import { loadArchitect, type StorageLike } from "../architect/persistence.ts";
 import { getLastPlanTrace } from "../planTrace.ts";
+import { extractPdfRenderSpecs, type PdfExteriorRenderSpecs } from "../drawingTitleBlockAudit.ts";
 
 /*
  * Render contract (isomorphic: Zod only). The server route imports the schemas from here; the browser tool,
@@ -91,47 +92,137 @@ export function renderAiPrompt(request: RenderAiRequest): string {
     + " Return the image only.";
 }
 
-/** Build faithful architectural & climate context for the render prompt from the active traced source model (#145). */
+export type RenderSceneFacts = Partial<PdfExteriorRenderSpecs> & {
+  architectAddress?: string | null;
+  architectSummary?: {
+    roofs: Array<{ kind: string; pitchDeg: number }>;
+    columnCount: number;
+    wallMaterials: string[];
+    hasDeck: boolean;
+  } | null;
+};
+
+/** Build faithful architectural & climate context for the render prompt from the active traced source model, PDF specifications, or authored Design (#145). */
 export function buildRenderSceneContext(
   target: "architect" | "source-building",
   sourceSha256: string | null,
   planName: string,
   jobName: string,
   landscapingNote: string,
+  facts?: RenderSceneFacts | null,
 ): string | undefined {
   const parts: string[] = [];
-  if (target === "source-building" && sourceSha256) {
-    const traced = getLastPlanTrace(sourceSha256)?.scene;
+
+  if (target === "source-building") {
+    const traced = sourceSha256 ? getLastPlanTrace(sourceSha256)?.scene : undefined;
     if (traced) {
       const dx = Math.abs(traced.bounds.max[0] - traced.bounds.min[0]);
       const dz = Math.abs(traced.bounds.max[2] - traced.bounds.min[2]);
       if (dx > 0.5 && dz > 0.5) {
         parts.push(`Single-storey building envelope approx ${dx.toFixed(2)} m x ${dz.toFixed(2)} m.`);
       }
-      const roofText = [
-        ...traced.objects.filter(o => o.category === "roof").map(o => `${o.label} ${o.sourceRefs.map(r => r.note).join(" ")}`),
-        ...traced.assumptions,
-      ].join(" ");
-      const pitchMatch = roofText.match(/(\d+(?:\.\d+)?)\s*(?:°|deg)/i);
-      const isSkillion = /skillion|monopitch|mono-pitch|single[- ]slope|lean-to/i.test(roofText);
-      if (isSkillion) {
-        const pitch = pitchMatch ? `${pitchMatch[1]}°` : "low-slope";
-        parts.push(`Roof form: ${pitch} single-slope monopitch skillion roof (metal sheet roofing). Strictly preserve this low single-slope roof; do NOT invent a pitched gable or hip roof.`);
-      } else if (pitchMatch) {
-        parts.push(`Roof pitch: ${pitchMatch[1]}° matching the captured 3D roof massing exactly.`);
-      }
-      parts.push("Render ONLY the traced source building shown in the capture; do not invent extra stairs, detached beams, or decorative vertical timber panels.");
+    }
+    // Prefer explicit traced summary roof metadata, then PDF elevation/plan notes, then roof object labels (never generic fallback assumptions).
+    const roofObjText = traced
+      ? traced.objects
+          .filter((o) => o.category === "roof")
+          .map((o) => `${o.label} ${o.sourceRefs.map((r) => r.note).join(" ")}`)
+          .join(" ")
+      : "";
+    const objPitchMatch = roofObjText.match(/(\d+(?:\.\d+)?)\s*(?:°|deg)/i);
+    const roofPitchDeg =
+      traced?.summary.roofPitchDeg ??
+      facts?.roofPitchDeg ??
+      (objPitchMatch ? Number(objPitchMatch[1]) : null);
+    const roofForm =
+      traced?.summary.roofForm ??
+      facts?.roofForm ??
+      (/skillion|monopitch|mono-pitch|single[- ]slope|lean-to/i.test(roofObjText)
+        ? "skillion"
+        : /gable/i.test(roofObjText)
+          ? "gable"
+          : /hip/i.test(roofObjText)
+            ? "hip"
+            : null);
+    const roofMat = facts?.roofMaterial ?? null;
+
+    if (roofForm === "skillion" || (roofPitchDeg !== null && roofPitchDeg <= 10 && roofForm !== "gable" && roofForm !== "hip")) {
+      const pitchLabel = roofPitchDeg !== null ? `${Number.isInteger(roofPitchDeg) ? roofPitchDeg : roofPitchDeg.toFixed(1)}°` : "low-slope";
+      parts.push(
+        `Roof form: ${pitchLabel} single-slope monopitch skillion roof (${roofMat ?? "corrugated metal sheet roofing"}). Strictly preserve this low ${pitchLabel} single-slope skillion roofline from the 3D capture; do NOT invent a pitched gable, hip, ridge peak, or multi-slope roof.`,
+      );
+    } else if (roofForm) {
+      const pitchLabel = roofPitchDeg !== null ? ` at ${Number.isInteger(roofPitchDeg) ? roofPitchDeg : roofPitchDeg.toFixed(1)}° pitch` : "";
+      parts.push(`Roof form: ${roofForm} roof${pitchLabel}${roofMat ? ` (${roofMat})` : ""} matching the captured 3D roof massing exactly.`);
+    } else if (roofPitchDeg !== null) {
+      parts.push(`Roof pitch: ${roofPitchDeg}°${roofMat ? ` (${roofMat})` : ""} matching the captured 3D roof massing exactly.`);
+    }
+
+    if (facts?.wallCladding) {
+      parts.push(`Exterior wall cladding: ${facts.wallCladding}.`);
+    }
+    if (facts?.postsAndDeck) {
+      parts.push(`Posts, deck and exterior trim: ${facts.postsAndDeck}.`);
+    }
+    if (traced || facts?.roofForm || facts?.roofPitchDeg || facts?.wallCladding) {
+      parts.push(
+        "Render ONLY the traced source building shown in the captured 3D view; exclude all unrelated Design-workspace items and do NOT invent extra stairs, detached beams, pergola frames, or decorative vertical timber panels not present in the capture.",
+      );
+    }
+  } else if (target === "architect") {
+    const arch = facts?.architectSummary;
+    const primaryRoof = arch?.roofs[0] ?? null;
+    const roofKind = primaryRoof?.kind?.toLowerCase() ?? facts?.roofForm ?? null;
+    const roofPitchDeg = primaryRoof?.pitchDeg ?? facts?.roofPitchDeg ?? null;
+    const roofMat = facts?.roofMaterial ?? null;
+
+    if (roofKind === "skillion" || (roofPitchDeg !== null && roofPitchDeg > 0 && roofPitchDeg <= 10 && roofKind !== "gable" && roofKind !== "hip")) {
+      const pitchLabel = roofPitchDeg !== null ? `${Number.isInteger(roofPitchDeg) ? roofPitchDeg : roofPitchDeg.toFixed(1)}°` : "low-slope";
+      parts.push(
+        `Roof form: ${pitchLabel} single-slope monopitch skillion roof (${roofMat ?? "corrugated metal sheet roofing"}). Strictly preserve this low ${pitchLabel} single-slope skillion roofline; do NOT invent a pitched gable or hip roof.`,
+      );
+    } else if (roofKind) {
+      const pitchLabel = roofPitchDeg !== null ? ` at ${roofPitchDeg}° pitch` : "";
+      parts.push(`Roof form: ${roofKind} roof${pitchLabel}${roofMat ? ` (${roofMat})` : ""} matching the 3D design capture.`);
+    }
+    if (facts?.wallCladding) {
+      parts.push(`Exterior wall cladding: ${facts.wallCladding}.`);
+    } else if (arch && arch.wallMaterials.length > 0) {
+      parts.push(`Exterior walls: ${arch.wallMaterials.slice(0, 3).join(", ")}.`);
+    }
+    if (arch && arch.columnCount > 0) {
+      parts.push(`Preserve the ${arch.columnCount} structural posts/columns shown in the 3D model${facts?.postsAndDeck ? ` (${facts.postsAndDeck})` : ""}.`);
+    } else if (facts?.postsAndDeck) {
+      parts.push(`Posts, deck and exterior trim: ${facts.postsAndDeck}.`);
     }
   }
-  const locationText = `${planName} ${jobName} ${landscapingNote}`;
+
+  const locationText = `${planName} ${jobName} ${landscapingNote} ${facts?.jurisdictionEvidence ?? ""} ${facts?.architectAddress ?? ""}`;
   const explicitlyTropical = /\b(palm|tropical|queensland|brisbane|gold coast|cairns|darwin)\b/i.test(landscapingNote);
   if (!explicitlyTropical) {
-    if (/\b(tas|tasmania|hobart|claremont|ebden|launceston|devonport|burnie|rp20_039)\b/i.test(locationText)) {
-      parts.push("Site climate: cool-temperate Tasmania, Australia — use temperate southern Australian residential landscaping (mown grass, native tussock grasses, small eucalypts/shrubs, crisp cool daylight). Do NOT include palm trees or tropical foliage.");
-    } else if (!landscapingNote.trim()) {
-      parts.push("Site landscaping: restrained temperate Australian residential setting (lawn, native shrubs, paved driveway). Do NOT add palm trees or tropical planting unless explicitly requested.");
+    const isTas =
+      facts?.jurisdictionState === "TAS" ||
+      /\b(tas|tasmania|hobart|claremont|ebden|launceston|devonport|burnie|rp20_039)\b/i.test(locationText);
+    const isTemperateSouth =
+      facts?.jurisdictionState === "VIC" ||
+      facts?.jurisdictionState === "SA" ||
+      facts?.jurisdictionState === "ACT" ||
+      facts?.jurisdictionState === "NZ";
+    if (isTas) {
+      parts.push(
+        "Site climate: cool-temperate Tasmania, Australia — use cool-temperate southern Australian residential landscaping only (mown grass, native tussock grasses, small temperate eucalypts/shrubs, crisp cool southern daylight). STRICTLY NO palm trees, NO tropical or subtropical plants, NO banana or frangipani foliage.",
+      );
+    } else if (isTemperateSouth) {
+      parts.push(
+        "Site climate: cool-temperate southern Australian / New Zealand residential setting (mown grass, native tussock grasses, temperate shrubs). STRICTLY NO palm trees or tropical foliage.",
+      );
+    } else if (!landscapingNote.trim() || /temperate/i.test(landscapingNote)) {
+      parts.push(
+        "Site landscaping: restrained temperate Australian residential setting (mown grass, native shrubs, paved driveway). Do NOT add palm trees or tropical planting unless explicitly requested.",
+      );
     }
   }
+
   const combined = parts.join(" ").trim();
   return combined ? combined.slice(0, RENDER_AI_LIMITS.sceneChars) : undefined;
 }
@@ -212,7 +303,7 @@ export type RenderToolInput = z.infer<typeof renderToolSchema>;
 
 type AppState = Awaited<ReturnType<AppToolPort["getState"]>>;
 export type RenderState = AppState & {
-  activePlanBinary?: { documentId: string; name: string; sha256: string } | null;
+  activePlanBinary?: { documentId: string; name: string; sha256: string; kind?: string; bytes?: Uint8Array } | null;
   renderMaterials?: Partial<RenderMaterials>;
   renderMaterialsProjectId?: string | null;
 };
@@ -379,7 +470,60 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
   const sample = args.view === "source-building" ? (activeSource?.source ?? "sample") === "sample" : false;
   const storedDirection = (materials.direction ?? "").trim() === RENDER_DIRECTION_PLACEHOLDER ? "" : (materials.direction ?? "");
   const planName = (binary?.name ?? state.job.name).slice(0, 200);
-  const sceneBrief = buildRenderSceneContext(args.view, sourceSha256, planName, state.job.name, materials.landscaping ?? "");
+  let pdfSpecs: PdfExteriorRenderSpecs | null = null;
+  if (binary?.bytes && binary.bytes.length >= 8 && (!binary.kind || binary.kind === "pdf")) {
+    try {
+      pdfSpecs = await extractPdfRenderSpecs(binary.bytes, binary.sha256);
+    } catch {
+      pdfSpecs = null;
+    }
+  }
+  let architectSummary: RenderSceneFacts["architectSummary"] = null;
+  let architectAddress: string | null = null;
+  if (args.view === "architect" && typeof localStorage !== "undefined") {
+    try {
+      const archSession = loadArchitect(state.job.id, localStorage);
+      if (!archSession.blocked && archSession.raw !== null) {
+        const p = archSession.value;
+        architectAddress = p.address || null;
+        architectSummary = {
+          roofs: p.roofs.map((r) => {
+            const sloped = r.edges.filter((e) => !e.gable && e.pitch > 0);
+            const kind =
+              sloped.length === 0
+                ? "flat"
+                : sloped.length === 1
+                  ? "skillion"
+                  : r.edges.some((e) => e.gable)
+                    ? "gable"
+                    : "hip";
+            return { kind, pitchDeg: sloped[0]?.pitch ?? 0 };
+          }),
+          columnCount: p.columns?.length ?? 0,
+          wallMaterials: [
+            ...new Set(
+              p.walls
+                .flatMap((w) => w.layers.map((l) => l.name))
+                .filter((name): name is string => Boolean(name && name.trim())),
+            ),
+          ],
+          hasDeck: p.slabs.some(
+            (slab) => slab.slabType === "timber-deck" || /deck|verandah|alfresco/i.test(`${slab.name} ${slab.material ?? ""}`),
+          ),
+        };
+      }
+    } catch {
+      architectSummary = null;
+    }
+  }
+  const sceneBrief = buildRenderSceneContext(
+    args.view,
+    sourceSha256,
+    planName,
+    state.job.name,
+    materials.landscaping ?? "",
+    { ...(pdfSpecs ?? {}), architectSummary, architectAddress },
+  );
   const request = renderAiRequestSchema.parse({
     schema: RENDER_AI_SCHEMA, requestId: (deps.requestId ?? (() => crypto.randomUUID()))(), projectId: state.job.id,
     view: { target: args.view, width: meta.width, height: meta.height, frame: meta.frame, documentId, sourceSha256, sheet: sourceScope.sheet, renderedDesignRevision: meta.renderedDesignRevision, camera },

@@ -63,6 +63,7 @@ import { isTraceSceneId } from "./traceRecord";
 import { ShowDesignButton, useSavedDesignDigest } from "./ShowDesignButton";
 import { showDesignOffered } from "./showDesignInViewer";
 import { SCALE_NEEDED_MESSAGE } from "./planTraceGate.ts";
+import { openingScheduleMatchNote, openingScheduleReconciliationNote, untracedScopeNote } from "./planTraceNotes.ts";
 import { measurementScaleForModel } from "./modelMeasurement.ts";
 import { ModelVisibilityControls } from "./ModelVisibilityControls.tsx";
 import { ModelReviewControls } from "./ModelReviewControls.tsx";
@@ -2208,6 +2209,29 @@ function CatalogBuildingViewer({
               </section>
             )
           )}
+          {!designed && model && (() => {
+            const scopeNote = untracedScopeNote(model);
+            const openingMismatch = openingScheduleReconciliationNote(model.summary);
+            const openingMatched = openingScheduleMatchNote(model.summary);
+            return (
+              <div className="building-trace-disclosures" aria-label="2D plan trace scope and opening reconciliation">
+                {scopeNote && (
+                  <p className="building-scope-disclosure" role="note" data-testid="source-building-untraced-scope">
+                    {scopeNote}
+                  </p>
+                )}
+                {openingMismatch ? (
+                  <p className="building-opening-reconciliation" role="alert" data-testid="source-building-opening-reconciliation">
+                    {openingMismatch}
+                  </p>
+                ) : openingMatched ? (
+                  <p className="building-opening-reconciliation is-matched" role="status" data-testid="source-building-opening-reconciliation">
+                    {openingMatched}
+                  </p>
+                ) : null}
+              </div>
+            );
+          })()}
           <div className="building-boundary">
             <b>{designed ? 'Authored design · unverified' : 'Curated reconstruction'}</b>
             {model?.source.author && (

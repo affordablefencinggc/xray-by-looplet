@@ -18,5 +18,5 @@ export function readNccMatches(value: unknown): NccMatch[] {
 }
 
 export function nccDocumentLabel(name: string): string {
-  return name.replace(/\.pdf$/i, '').replace(/_/g, ' ').replace(/^NCC (\d{4}) ABCB /, 'NCC $1 ');
+  return name.replace(/\.pdf$/i, '').replace(/_/g, ' ').replace(/^NCC (\d{4}) ABCB /, 'NCC $1 '); // Australia per-PDF edition label
 }

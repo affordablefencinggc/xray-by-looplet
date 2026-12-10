@@ -14,7 +14,7 @@ lintel from the lintel table in the rules, a sill trimmer when it is a window, a
 cripples above (and below a window). A door cuts the bottom plate. Noggins stop at the jambs.
 
 This is a RECIPE ESTIMATE, not a structural design. Lintel sizes come from the table in the rules (the builder's own table, not checked
-against AS 1684 or an engineer). The measured lengths are evidence and never change; the height, centres and stock lengths are stated
+against AS 1684.2:2021 (Australia) or an engineer). The measured lengths are evidence and never change; the height, centres and stock lengths are stated
 inputs and defaults. Nothing here enters a quote or a takeoff total.
 
     request  (stdin, JSON):  {"schema": "xray.wall-framing-request/v2",
@@ -57,7 +57,7 @@ STUD_SIZES = {
 CENTRE_RULE = "600 mm centres per face for 90 mm studs, 450 mm centres per face for 70 mm studs"
 _WALL_KEYS = {"id", "label", "lengthM", "frameDepthM", "corners", "junctions", "openings"}
 _OPENING_KEYS = {"label", "atM", "widthM", "headM", "sillM", "jacksPerSide"}
-EXCLUDED = ("a check of the lintel sizes against AS 1684 or an engineer (the sizes come from your table)", "bracing and tie-downs", "spans or any structural check")
+EXCLUDED = ("a check of the lintel sizes against AS 1684.2:2021 (Australia) or an engineer (the sizes come from your table)", "bracing and tie-downs", "spans or any structural check")
 
 
 class ProtocolError(ValueError):

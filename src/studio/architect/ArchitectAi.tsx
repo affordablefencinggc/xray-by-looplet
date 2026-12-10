@@ -1,5 +1,6 @@
-﻿import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { getMaterialAiStatus } from "../materialAiTransport";
+import { AI_OFF_MESSAGE, isProjectAiOff, subscribeAiPrivacy } from "../aiPrivacy";
 import { NumberField } from "./ArchitectInspector";
 import { requestLayout } from "./layoutTransport";
 import { AI_OPENING_TYPES, validateLayoutProposal, type AiOpeningType, type LayoutRequest } from "./layoutAi";
@@ -73,6 +74,11 @@ export function ArchitectAi({
     latest = useRef(p),
     operationGeneration = useRef(0);
   latest.current = p;
+  const aiOff = useSyncExternalStore(
+    subscribeAiPrivacy,
+    () => isProjectAiOff(p.id),
+    () => false,
+  );
 
   // ArchitectWorkspace keeps the project surface hidden during restoration. This local boundary
   // also clears and aborts the AI pane itself, so a late Project A response cannot appear in B.
@@ -89,16 +95,29 @@ export function ArchitectAi({
   }, [p.id]);
 
   useEffect(() => {
-    getMaterialAiStatus()
+    let active = true;
+    if (aiOff) {
+      setAvailable(false);
+      setStatus(AI_OFF_MESSAGE);
+      return () => {
+        active = false;
+        abort.current?.abort();
+      };
+    }
+    getMaterialAiStatus(p.id)
       .then((s) => {
+        if (!active) return;
         setAvailable(s.available);
         setStatus(s.message);
       })
-      .catch(() =>
-        setStatus("AI provider unavailable. Configure it in the Live assistant settings."),
-      );
-    return () => abort.current?.abort();
-  }, []);
+      .catch(() => {
+        if (active) setStatus("AI provider unavailable. Configure it in the Live assistant settings.");
+      });
+    return () => {
+      active = false;
+      abort.current?.abort();
+    };
+  }, [p.id, aiOff]);
   const activeProposal = architectAiScopedStateForProject(proposal, p.id);
   const activeError = architectAiScopedStateForProject(error, p.id);
   const activeOperation = architectAiScopedStateForProject(activeRun, p.id);
@@ -148,11 +167,15 @@ export function ArchitectAi({
         <p className="arch-note">{status}</p>
         <div className="arch-button-row">
           <button
-            disabled={!available || busy}
+            disabled={!available || busy || aiOff}
             onClick={async () => {
               // An old rendered button may fire after its parent starts changing projects.
               // Capture nothing from it unless this component still represents that project.
               if (latest.current.id !== p.id) return;
+              if (isProjectAiOff(p.id)) {
+                setError({ projectId: p.id, value: AI_OFF_MESSAGE });
+                return;
+              }
               const operation: ArchitectAiOperation = {
                 projectId: p.id,
                 generation: ++operationGeneration.current,

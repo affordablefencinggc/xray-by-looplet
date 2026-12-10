@@ -55,12 +55,14 @@ export function wallOutline(
   p: ArchitectProject,
   lo = -wallThickness(w) / 2,
   hi = wallThickness(w) / 2,
+  levelWalls?: readonly Wall[],
 ): MultiPolygon {
+  const candidates = levelWalls ?? p.walls;
   const d = unit(w.a, w.b),
     n: Point = [-d[1], d[0]],
     corner = (at: Point, offset: number, isEnd: boolean): Point => {
       let pt = add(at, mul(n, offset));
-      const neighbours = p.walls.filter(
+      const neighbours = candidates.filter(
         (o) =>
           o.id !== w.id &&
           o.levelId === w.levelId &&
@@ -100,11 +102,14 @@ export function wallAtHeight(
   h: number,
   lo = -wallThickness(w) / 2,
   hi = wallThickness(w) / 2,
+  levelWalls?: readonly Wall[],
+  wallOpenings?: readonly ArchitectProject["openings"][number][],
 ) {
-  let polygon = wallOutline(w, p, lo, hi);
+  let polygon = wallOutline(w, p, lo, hi, levelWalls);
   const d = unit(w.a, w.b);
-  for (const o of p.openings.filter(
-    (o) => o.wallId === w.id && h > o.sill - 0.001 && h < o.sill + o.height - 0.001,
+  const openings = wallOpenings ?? p.openings.filter((o) => o.wallId === w.id);
+  for (const o of openings.filter(
+    (o) => h > o.sill - 0.001 && h < o.sill + o.height - 0.001,
   ))
     polygon = difference(
       polygon,
@@ -336,10 +341,21 @@ function compareWallsByPlan(x: ArchitectProject["walls"][number], y: ArchitectPr
 }
 export function wallSolids(p: ArchitectProject): WallSolid[] {
   const solids: WallSolid[] = [];
+  const wallsByLevel = new Map<string, Wall[]>();
+  for (const w of p.walls) {
+    const list = wallsByLevel.get(w.levelId);
+    if (list) list.push(w);
+    else wallsByLevel.set(w.levelId, [w]);
+  }
+  const openingsByWall = new Map<string, ArchitectProject["openings"][number][]>();
+  for (const o of p.openings) {
+    const list = openingsByWall.get(o.wallId);
+    if (list) list.push(o);
+    else openingsByWall.set(o.wallId, [o]);
+  }
   for (const level of p.levels) {
-    const walls = p.walls
-        .filter((w) => w.levelId === level.id)
-        .sort(compareWallsByPlan);
+    const walls = (wallsByLevel.get(level.id) ?? []).slice().sort(compareWallsByPlan);
+    if (!walls.length) continue;
     // CR-06: Collect raked walls (attachTopToRoof) separately for their top-most segment above openings
     const rakedWalls = new Map<string, { minRoof: number; maxRoof: number; topAtWorld: (pt: Point) => number }>();
     for (const w of walls) {
@@ -361,9 +377,7 @@ export function wallSolids(p: ArchitectProject): WallSolid[] {
     const cuts = [
       0,
       ...walls.map((w) => rakedWalls.get(w.id)?.minRoof ?? w.height),
-      ...p.openings
-        .filter((o) => walls.some((w) => w.id === o.wallId))
-        .flatMap((o) => [o.sill, o.sill + o.height]),
+      ...walls.flatMap((w) => (openingsByWall.get(w.id) ?? []).flatMap((o) => [o.sill, o.sill + o.height])),
     ]
       .filter((v, i, a) => a.indexOf(v) === i)
       .sort((a, b) => a - b);
@@ -373,9 +387,10 @@ export function wallSolids(p: ArchitectProject): WallSolid[] {
         mid = (bottom + top) / 2;
       let occupied: MultiPolygon = [];
       for (const w of walls.filter((w) => (rakedWalls.get(w.id)?.minRoof ?? w.height) >= top - 0.001)) {
+        const wOpenings = openingsByWall.get(w.id) ?? [];
         let offset = -wallThickness(w) / 2;
         for (const layer of w.layers) {
-          const raw = wallAtHeight(w, p, mid, offset, offset + layer.thickness),
+          const raw = wallAtHeight(w, p, mid, offset, offset + layer.thickness, walls, wOpenings),
             polygons = difference(raw, occupied);
           occupied = union(occupied, raw);
           offset += layer.thickness;
@@ -404,7 +419,7 @@ export function wallSolids(p: ArchitectProject): WallSolid[] {
         const bottomWorld = rake.minRoof + level.elevation;
         let offset = -wallThickness(w) / 2;
         for (const layer of w.layers) {
-          const raw = wallOutline(w, p, offset, offset + layer.thickness);
+          const raw = wallOutline(w, p, offset, offset + layer.thickness, walls);
           const polygons = difference(raw, rakedOccupied);
           rakedOccupied = union(rakedOccupied, raw);
           offset += layer.thickness;

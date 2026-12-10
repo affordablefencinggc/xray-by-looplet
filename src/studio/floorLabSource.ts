@@ -69,7 +69,7 @@ export function resolveFloorLabSource(state: FloorLabState): FloorLabSourceState
 
   const pageCount = document.pageCount;
   const page = state.sheet + 1;
-  if (!pageCount || page > 100 || page > pageCount)
+  if (!pageCount || page > 2000 || page > pageCount)
     return { status: "unsupported", message: "Select a supported PDF sheet in X-Ray before generating its Floor Lab model." };
 
   return {

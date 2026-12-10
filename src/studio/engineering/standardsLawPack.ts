@@ -135,12 +135,12 @@ export interface LawAuditSummary {
 
 /**
  * Bundled Australian building & engineering reference clauses (edition + AU jurisdiction).
- * Pair with locally downloaded PDFs in `downloads/standards/CATALOG.json` or Settings -> NCC Library
+ * Pair with locally downloaded PDFs in `downloads/standards/CATALOG.json` or Settings -> Australian NCC (per-PDF edition) Library
  * and live TypeSafe Jev System One review via `/api/jev-standards-review`.
  */
 export const AUSTRALIAN_LAW_CLAUSES: readonly LawClauseEntry[] = [
   {
-    id: "AU-AS4440-4.4",
+    id: "AU-AS4440-4.4", // AS 4440:2004 (Australia)
     discipline: "roofs",
     standard: "AS 4440:2004 (AU)",
     clause: "Section 4.4",
@@ -152,7 +152,7 @@ export const AUSTRALIAN_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "Australia state/territory plumbing/roofing licence (QBCC/VBA) & certifier frame/tie-down inspection sign-off.",
   },
   {
-    id: "AU-AS1684.2-9.6",
+    id: "AU-AS1684.2-9.6", // AS 1684.2:2021 (Australia)
     discipline: "roofs",
     standard: "AS 1684.2:2021 / AS 1684.3:2021 (AU)",
     clause: "Clause 9.6 & Table 9.4",
@@ -164,7 +164,7 @@ export const AUSTRALIAN_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "Registered Building Certifier / Surveyor tie-down hold-point sign-off (Australia).",
   },
   {
-    id: "AU-AS1684.2-7.2",
+    id: "AU-AS1684.2-7.2", // AS 1684.2:2021 (Australia)
     discipline: "roofs",
     standard: "AS 1684.2:2021 (AU)",
     clause: "Clause 7.2.2",
@@ -176,7 +176,7 @@ export const AUSTRALIAN_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "Registered Building Certifier / licensed carpenter framing inspection (Australia).",
   },
   {
-    id: "AU-AS1562.1-CREST",
+    id: "AU-AS1562.1-CREST", // AS 1562.1:2018 (Australia)
     discipline: "roofs",
     standard: "AS 1562.1:2018 (AU) / Lysaght Custom Orb & Topspan 40 (AU)",
     clause: "Crest Fixing & Span Table",
@@ -188,7 +188,7 @@ export const AUSTRALIAN_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "State licensed roof plumber handover record (Australia; Form 15/16 where applicable).",
   },
   {
-    id: "AU-NCC2022-7.2.8",
+    id: "AU-NCC2022-7.2.8", // NCC 2022 (Australia)
     discipline: "roofs",
     standard: "NCC 2022 Housing Provisions (AU) / SA HB 39:2015 (AU)",
     clause: "Cl. 7.2.8 & Part 7.4",
@@ -200,7 +200,7 @@ export const AUSTRALIAN_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "Local Council / Private Certifier & State Plumbing Regulator roof drainage inspection (Australia).",
   },
   {
-    id: "AU-AS4100-4.4",
+    id: "AU-AS4100-4.4", // AS 4100:2020 (Australia)
     discipline: "structural",
     standard: "AS 4100:2020 (AU) / AS/NZS 1170.0:2002 (AU)",
     clause: "Clause 4.4.2",
@@ -224,7 +224,7 @@ export const AUSTRALIAN_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "Registered / Licensed Cadastral Surveyor (State Board of Surveyors) & Land Registry plan lodgement (Australia).",
   },
   {
-    id: "AU-AS4678-DRAIN",
+    id: "AU-AS4678-DRAIN", // AS 4678:2002 (Australia)
     discipline: "civil",
     standard: "AS 4678:2002 (AU) & AS 3600:2018 (AU)",
     clause: "Earth-Retaining Structures & Durability",
@@ -248,7 +248,7 @@ export const AUSTRALIAN_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "Local Council Operational Works (OPW) & State Road Authority (TMR/TfNSW/DTP) permit + RPEQ civil sign-off (Australia).",
   },
   {
-    id: "AU-AS3678-CAM",
+    id: "AU-AS3678-CAM", // AS/NZS 3678:2016 (Australia)
     discipline: "cam",
     standard: "AS/NZS 3678:2016 (AU) Gr250 & ISO 6983-1:2009",
     clause: "Fabrication & Toolpath Clearance",
@@ -272,7 +272,7 @@ export const AUSTRALIAN_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "Superintendent determination (AS 4000:1997 Australia), State SOP payment schedule, & AFSS/AESMR occupier logbook.",
   },
   {
-    id: "AU-NCC-V1-E1.5",
+    id: "AU-NCC-V1-E1.5", // NCC 2022 Vol 1 (Australia)
     discipline: "highrise",
     standard: "NCC 2022 Vol 1 (AU) E1.5 / AS 2118.1:2017 (AU)",
     clause: "E1.5 & Spec 5 Type A",
@@ -287,11 +287,11 @@ export const AUSTRALIAN_LAW_CLAUSES: readonly LawClauseEntry[] = [
 
 /**
  * Bundled New Zealand building & engineering reference clauses (NZBC / NZS / AS-NZS, NZ jurisdiction).
- * Strictly excludes Australian NCC and AU-only AS standards (AS 4055, AS 1684, AS 4440, AS 4678, AS 3600, AS 4100, AS 1562.1).
+ * Strictly excludes Australian NCC 2022 and Australia-only AS standards (AS 4055:2021, AS 1684.2:2021, AS 4440:2004, AS 4678:2002, AS 3600:2018, AS 4100:2020, AS 1562.1:2018).
  */
 export const NZ_LAW_CLAUSES: readonly LawClauseEntry[] = [
   {
-    id: "NZ-NZS3604-8.3",
+    id: "NZ-NZS3604-8.3", // NZS 3604:2011 (New Zealand)
     discipline: "roofs",
     standard: "NZS 3604:2011 (NZ)",
     clause: "Section 10 & Table 10.1",
@@ -303,7 +303,7 @@ export const NZ_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "Territorial Authority / Building Consent Authority (BCA) framing inspection & LBP Record of Building Work (New Zealand).",
   },
   {
-    id: "NZ-NZS3604-10.2",
+    id: "NZ-NZS3604-10.2", // NZS 3604:2011 (New Zealand)
     discipline: "roofs",
     standard: "NZS 3604:2011 (NZ)",
     clause: "Section 10.2 & Table 10.14",
@@ -315,7 +315,7 @@ export const NZ_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "BCA Building Consent pre-line/framing inspection & CPEng PS1/PS3 for Extra High (EH) / SED wind zones (New Zealand).",
   },
   {
-    id: "NZ-NZS3604-10.2.1",
+    id: "NZ-NZS3604-10.2.1", // NZS 3604:2011 (New Zealand)
     discipline: "roofs",
     standard: "NZS 3604:2011 (NZ)",
     clause: "Clause 10.2.1.7",
@@ -332,7 +332,7 @@ export const NZ_LAW_CLAUSES: readonly LawClauseEntry[] = [
     standard: "MRM NZ Metal Roof & Wall Cladding Code of Practice (2024, NZ) / AS/NZS 1170.2:2021 (AU/NZ)",
     clause: "Purlin/Batten Span & Crest Fixing",
     jurisdiction: "NZ",
-    title: "Purlin/batten span (<= 900 mm), ridge purlin & AS 3566.2 Class 4/5 screw length",
+    title: "Purlin/batten span (<= 900 mm), ridge purlin & AS 3566.2:2002 (New Zealand) Class 4/5 screw length",
     summary:
       "Profiled metal roof cladding in New Zealand references <= 900 mm purlin/batten span with ridge-apex batten/purlin and AS 3566.2:2002 (AU/NZ) Class 4/5 crest screws (50 mm over thermal break/underlay blanket, 35 mm direct) under MRM NZ Metal Roof Code of Practice (2024).",
     authorityNote:
@@ -351,7 +351,7 @@ export const NZ_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "MBIE NZBC E2/AS1 External Moisture pathway & Territorial Authority BCA inspection (New Zealand).",
   },
   {
-    id: "NZ-NZS3404-4.4",
+    id: "NZ-NZS3404-4.4", // NZS 3404.1:1997 (New Zealand)
     discipline: "structural",
     standard: "NZS 3404.1:1997 (NZ) / NZBC B1/VM1 (NZ) / NZS 1170.5:2004 (NZ)",
     clause: "Section 4.4 & Seismic B1",
@@ -387,7 +387,7 @@ export const NZ_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "BCA Building Consent (>1.5 m or surcharge per NZBC Schedule 1) with CPEng PS1/PS4 & RMA District Plan setback check (New Zealand).",
   },
   {
-    id: "NZ-NZTA-NZS4404",
+    id: "NZ-NZTA-NZS4404", // NZS 4404:2010 (New Zealand)
     discipline: "corridor",
     standard: "Austroads AGRD Part 3:2021 + Waka Kotahi NZTA / NZS 4404:2010 (NZ)",
     clause: "Geometric Cross-Section & Infrastructure",
@@ -399,7 +399,7 @@ export const NZ_LAW_CLAUSES: readonly LawClauseEntry[] = [
       "Territorial Authority / Road Controlling Authority (RCA) Engineering Plan Approval (EPA), CAR & Waka Kotahi NZTA approval (New Zealand).",
   },
   {
-    id: "NZ-NZS3404-CAM",
+    id: "NZ-NZS3404-CAM", // NZS 3404.1:1997 (New Zealand)
     discipline: "cam",
     standard: "AS/NZS 3678:2016 (AU/NZ) & NZS 3404.1:1997 (NZ) / ISO 6983-1:2009",
     clause: "Fabrication & Toolpath Clearance",
@@ -456,7 +456,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
 
     if (jurisdiction === "NZ") {
       checks.push({
-        clauseId: "NZ-NZS4541-SPRINKLER",
+        clauseId: "NZ-NZS4541-SPRINKLER", // NZS 4541:2020 (New Zealand)
         standard: "NZBC C/AS2 & NZS 4541:2020 (NZ)",
         clause: "Escape Height > 25 m",
         title: "Automatic Fire Sprinkler System & Wet-Riser Coverage",
@@ -489,7 +489,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
           "Increase curtain-wall spandrel depth to ≥ 900 mm or retain full NZS 4541:2020 (New Zealand) sprinkler protection.",
       });
       checks.push({
-        clauseId: "NZ-NZS1170.5-DRIFT",
+        clauseId: "NZ-NZS1170.5-DRIFT", // NZS 1170.5:2004 (New Zealand)
         standard: "NZS 1170.5:2004 & NZS 3101.1:2006 (NZ)",
         clause: "Inter-Storey Drift & Ductile Core",
         title: "Seismic/Wind Serviceability Drift Limit (≤ H/500) & CPEng PS1",
@@ -501,7 +501,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
       });
     } else {
       checks.push({
-        clauseId: "AU-NCC-V1-E1.5",
+        clauseId: "AU-NCC-V1-E1.5", // NCC 2022 Vol 1 (Australia)
         standard: "NCC 2022 Vol 1 E1.5 / AS 2118.1:2017 (AU)",
         clause: "Effective Height > 25 m",
         title: "Automatic Fire Sprinkler System & Wet-Riser Coverage",
@@ -512,8 +512,8 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
           "Enable automatic fire sprinkler system and DN100 wet-riser per NCC 2022 Vol 1 E1.5 & AS 2118.1:2017 (Australia).",
       });
       checks.push({
-        clauseId: "AU-NCC-V1-D2.13",
-        standard: "NCC 2022 Vol 1 D2.13 / D2.14 (AU)",
+        clauseId: "AU-NCC-V1-D2.13", // NCC 2022 Vol 1 (Australia)
+        standard: "NCC 2022 Vol 1 D2.13 / D2.14 (Australia)",
         clause: "Fire-Isolated Exits",
         title: "Dual Fire-Isolated Core Staircases (≥ 6 Storeys / > 25 m)",
         status: !needsDualStairs || input.hasDualFireStairs ? "pass" : "fail",
@@ -523,8 +523,8 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
           "Provide twin fire-isolated stairs inside the FRL 120/120/120 core per NCC 2022 Vol 1 D2.13 (Australia).",
       });
       checks.push({
-        clauseId: "AU-NCC-V1-C2.6",
-        standard: "NCC 2022 Vol 1 C2.6 / Spec 5 Type A (AU)",
+        clauseId: "AU-NCC-V1-C2.6", // NCC 2022 Vol 1 (Australia)
+        standard: "NCC 2022 Vol 1 C2.6 / Spec 5 Type A (Australia)",
         clause: "Vertical Separation of Openings",
         title: "Curtain-Wall Spandrel (≥ 900 mm) or Sprinkler Exemption & FRL 120/120/120",
         status: spandrelOk ? "pass" : "fail",
@@ -534,7 +534,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
           "Set spandrel depth ≥ 900 mm or retain full AS 2118.1:2017 (Australia) sprinkler coverage per NCC 2022 Vol 1 C2.6.",
       });
       checks.push({
-        clauseId: "AU-AS1170.4-DRIFT",
+        clauseId: "AU-AS1170.4-DRIFT", // AS 1170.4:2024 (Australia)
         standard: "AS 1170.4:2024 & AS 3600:2018 (AU)",
         clause: "Lateral Drift & Type A RC Core",
         title: "Earthquake/Wind Drift Limit (≤ H/500) & RPEQ / Fire Brigade Referral",
@@ -549,7 +549,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
     const angleOk = input.speedbraceAngleDeg >= 30 && input.speedbraceAngleDeg <= 45;
     if (jurisdiction === "NZ") {
       checks.push({
-        clauseId: "NZ-NZS3604-8.3",
+        clauseId: "NZ-NZS3604-8.3", // NZS 3604:2011 (New Zealand)
         standard: "NZS 3604:2011 (NZ)",
         clause: "Section 10 & Table 10.1",
         title: "Diagonal Top-Chord Steel Bracing Strap (30×0.8mm)",
@@ -563,7 +563,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
       });
 
       checks.push({
-        clauseId: "NZ-NZS3604-10.2",
+        clauseId: "NZ-NZS3604-10.2", // NZS 3604:2011 (New Zealand)
         standard: "NZS 3604:2011 (NZ)",
         clause: "§10.2 & Table 10.14",
         title: "Wind-Zone Uplift Strap Wrap-Around & Return to Stud",
@@ -577,7 +577,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
       });
 
       checks.push({
-        clauseId: "NZ-NZS3604-10.2.1",
+        clauseId: "NZ-NZS3604-10.2.1", // NZS 3604:2011 (New Zealand)
         standard: "NZS 3604:2011 (NZ)",
         clause: "§10.2.1.7",
         title: "Birdsmouth Seat Cut Depth Limit",
@@ -597,7 +597,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
         clauseId: "NZ-MRM-CREST",
         standard: "MRM NZ Metal Roof COP (2024, NZ) / AS/NZS 1170.2:2021 (AU/NZ)",
         clause: "Span & Crest Fixing",
-        title: "Top Ridge Batten, ≤ 900 mm Span & AS 3566.2 Crest Screw Length",
+        title: "Top Ridge Batten, ≤ 900 mm Span & AS 3566.2:2002 (New Zealand) Crest Screw Length",
         status: battenAndScrewOk ? "pass" : "fail",
         measured: `${input.battenSpacingMm} mm span · top batten ${input.hasTopRidgeBatten ? "110 mm from apex" : "MISSING"} · 12-14×${input.crestScrewLengthMm} mm screw`,
         threshold: `≤ 900 mm span · top ridge batten pinned · ≥ 12-14×${minScrewMm} mm crest screw`,
@@ -620,7 +620,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
       });
     } else {
       checks.push({
-        clauseId: "AU-AS4440-4.4",
+        clauseId: "AU-AS4440-4.4", // AS 4440:2004 (Australia)
         standard: "AS 4440:2004 (AU)",
         clause: "§4.4",
         title: "Diagonal Top-Chord Steel Speedbrace (30×0.8mm)",
@@ -634,7 +634,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
       });
 
       checks.push({
-        clauseId: "AU-AS1684.2-9.6",
+        clauseId: "AU-AS1684.2-9.6", // AS 1684.2:2021 (Australia)
         standard: "AS 1684.2:2021 / AS 1684.3:2021 (AU)",
         clause: "§9.6 & Table 9.4",
         title: "Cyclone Strap Wrap-Around & Return to Stud",
@@ -648,7 +648,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
       });
 
       checks.push({
-        clauseId: "AU-AS1684.2-7.2",
+        clauseId: "AU-AS1684.2-7.2", // AS 1684.2:2021 (Australia)
         standard: "AS 1684.2:2021 (AU)",
         clause: "§7.2.2",
         title: "Birdsmouth Seat Cut Depth Limit",
@@ -665,7 +665,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
         input.hasTopRidgeBatten &&
         input.crestScrewLengthMm >= minScrewMm;
       checks.push({
-        clauseId: "AU-AS1562.1-CREST",
+        clauseId: "AU-AS1562.1-CREST", // AS 1562.1:2018 (Australia)
         standard: "AS 1562.1:2018 (AU) / Lysaght Topspan 40",
         clause: "Span & Crest Fixing",
         title: "Top Ridge Batten, ≤ 900 mm Span & Crest Screw Length",
@@ -679,8 +679,8 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
       const valleyOk = !input.hasValley || input.pitchDeg > 12.5;
       const eaveOk = input.eavesOverhangMm >= 450;
       checks.push({
-        clauseId: "AU-NCC2022-7.2.8",
-        standard: "NCC 2022 Cl. 7.2.8 & Part 7.4 (AU)",
+        clauseId: "AU-NCC2022-7.2.8", // NCC 2022 (Australia)
+        standard: "NCC 2022 (Australia) Cl. 7.2.8 & Part 7.4",
         clause: "Cl. 7.2.8 / HB 39",
         title: "Eaves Overhang, ≥ 50 mm Gutter Drop & Valley Pitch",
         status: valleyOk && eaveOk ? "pass" : "fail",
@@ -697,7 +697,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
 
     if (jurisdiction === "NZ") {
       checks.push({
-        clauseId: "NZ-NZS3404-4.4",
+        clauseId: "NZ-NZS3404-4.4", // NZS 3404.1:1997 (New Zealand)
         standard: "NZS 3404.1:1997 (NZ)",
         clause: "§4.4.2",
         title: "Second-Order P-Delta Stability Ratio (P / P_cr & B₂)",
@@ -720,7 +720,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
       });
     } else {
       checks.push({
-        clauseId: "AU-AS4100-4.4",
+        clauseId: "AU-AS4100-4.4", // AS 4100:2020 (Australia)
         standard: "AS 4100:2020 (AU)",
         clause: "§4.4.2",
         title: "Second-Order P-Delta Stability Ratio (P / P_cr & B₂)",
@@ -731,7 +731,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
           "Increase section flexural rigidity EI or add bracing to keep B₂ ≤ 1.25; values above 1.25 require full nonlinear analysis.",
       });
       checks.push({
-        clauseId: "AU-AS1170-SWAY",
+        clauseId: "AU-AS1170-SWAY", // AS/NZS 1170.0:2002 (Australia)
         standard: "AS/NZS 1170.0:2002 (AU)",
         clause: "Appendix C Serviceability",
         title: "Lateral Drift Serviceability (H / 150 Reference)",
@@ -813,16 +813,16 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
         clauseId: "NZ-NZBC-SCH1-ENG",
         standard: "NZBC Schedule 1 & MBIE Retaining Guidance (2023, NZ)",
         clause: "Consent & PS1/PS4 Trigger",
-        title: "Retained Height BCA Consent & CPEng PS1 Check",
+        title: "Retained Height Building Consent Authority (BCA, New Zealand) Consent & CPEng PS1 Check",
         status: input.retainedHeightM > 1.5 ? "warn" : input.retainedHeightM > 1.0 ? "warn" : "pass",
         measured: `H = ${input.retainedHeightM.toFixed(2)} m`,
-        threshold: "H > 1.5 m (or surcharge at any height) requires BCA Consent & CPEng PS1/PS4",
+        threshold: "H > 1.5 m (or surcharge at any height) requires Building Consent Authority (BCA, New Zealand) Consent & CPEng PS1/PS4",
         remediation:
           "Issue site geotechnical report and CPEng PS1/PS4 Producer Statement to Territorial Authority / BCA prior to construction (New Zealand).",
       });
     } else {
       checks.push({
-        clauseId: "AU-AS4678-DRAIN",
+        clauseId: "AU-AS4678-DRAIN", // AS 4678:2002 (Australia)
         standard: "AS 4678:2002 (AU) & AS 3600:2018 (AU)",
         clause: "Durability & Drainage",
         title: "Earth-Face Concrete Cover (≥ 50 mm) & Geotextile Drainage",
@@ -839,7 +839,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
           "Provide ≥ 50 mm cover on soil face, geotextile-wrapped 20 mm drainage gravel with Ø100 slotted Ag-pipe, and Ø50 weepholes @ 1200–1500 mm cts.",
       });
       checks.push({
-        clauseId: "AU-AS4678-ENG",
+        clauseId: "AU-AS4678-ENG", // AS 4678:2002 (Australia)
         standard: "AS 4678:2002 (AU)",
         clause: "Engineering Sign-Off Trigger",
         title: "Retained Height Geotechnical / Structural Sign-Off Check",
@@ -853,9 +853,9 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
   } else if (input.discipline === "corridor") {
     if (jurisdiction === "NZ") {
       checks.push({
-        clauseId: "NZ-NZTA-NZS4404",
+        clauseId: "NZ-NZTA-NZS4404", // NZS 4404:2010 (New Zealand)
         standard: "Austroads AGRD Part 3:2021 + Waka Kotahi NZTA / NZS 4404:2010 (NZ)",
-        clause: "Part 3 & NZS 4404 Cross-Section",
+        clause: "Part 3 & NZS 4404:2010 (New Zealand) Cross-Section",
         title: "Urban Crown Crossfall (2.5–3.0%) & Boxed Subsoil Drains",
         status:
           input.crossfallPct >= 2.5 && input.crossfallPct <= 4.0 && input.hasSubsoilEdgeDrains
@@ -907,7 +907,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
   } else if (input.discipline === "cam") {
     if (jurisdiction === "NZ") {
       checks.push({
-        clauseId: "NZ-NZS3404-CAM",
+        clauseId: "NZ-NZS3404-CAM", // NZS 3404.1:1997 (New Zealand)
         standard: "AS/NZS 3678:2016 (AU/NZ) & NZS 3404.1:1997 (NZ) / ISO 6983-1:2009",
         clause: "Collision & Tolerance",
         title: "G-Code Rapid/Fixture Collision Audit & Tolerance",
@@ -919,7 +919,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
       });
     } else {
       checks.push({
-        clauseId: "AU-AS3678-CAM",
+        clauseId: "AU-AS3678-CAM", // AS/NZS 3678:2016 (Australia)
         standard: "AS/NZS 3678:2016 (AU) Gr250 & ISO 6983-1:2009",
         clause: "Collision & Tolerance",
         title: "G-Code Rapid/Fixture Collision Audit & Tolerance",
@@ -967,7 +967,7 @@ export function evaluateDisciplineLawChecks(input: EngineeringLawAuditInput): La
         title: "COBie v2.4 Asset Register & Specified Systems BWoF Readiness",
         status: cobieAssetCount > 0 ? "pass" : "warn",
         measured: `${cobieAssetCount} COBie asset record(s)`,
-        threshold: "≥ 1 registered COBie asset & IQP Form 12A / BCA schedule reference",
+        threshold: "≥ 1 registered COBie asset & IQP Form 12A / Building Consent Authority (BCA, New Zealand) schedule reference",
         remediation:
           "Export COBie v2.4 package and attach Specified Systems schedule for IQP / BCA BWoF (New Zealand).",
       });

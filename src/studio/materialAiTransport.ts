@@ -1,6 +1,7 @@
 import { aiRunSchema, type AiMaterialRequest } from "./construction/aiMaterials";
 import { sha256Bytes } from "./materialAiImages";
 import { safeErrorText } from "../lib/credentialShapes";
+import { AI_OFF_MESSAGE, isProjectAiOff } from "./aiPrivacy";
 const desktop = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 export type MaterialAiStatus = {
   provider: string;
@@ -9,7 +10,16 @@ export type MaterialAiStatus = {
   configured: boolean;
   message: string;
 };
-export async function getMaterialAiStatus(): Promise<MaterialAiStatus> {
+export async function getMaterialAiStatus(projectId?: string | null): Promise<MaterialAiStatus> {
+  if (isProjectAiOff(projectId)) {
+    return {
+      provider: "Gemini",
+      model: "",
+      available: false,
+      configured: false,
+      message: AI_OFF_MESSAGE,
+    };
+  }
   if (desktop()) {
     const { invoke } = await import("@tauri-apps/api/core");
     return invoke("xray_material_ai_status");
@@ -23,7 +33,10 @@ export async function configureMaterialAi(key: string, model: string): Promise<M
   const { invoke } = await import("@tauri-apps/api/core");
   return invoke("xray_configure_material_ai", { key, model });
 }
-export async function runMaterialAi(request: AiMaterialRequest, signal: AbortSignal) {
+export async function runMaterialAi(request: AiMaterialRequest, signal: AbortSignal, projectId?: string | null) {
+  if (isProjectAiOff(projectId)) {
+    throw Error(AI_OFF_MESSAGE);
+  }
   const raw = JSON.stringify(request);
   let result: unknown;
   if (desktop()) {

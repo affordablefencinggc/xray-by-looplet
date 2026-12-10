@@ -14,8 +14,8 @@ export function NccResultCards({ receipt, selected, disabled, onSelect }: {
   if (!matches.length) return null;
   const groups = new Map<string, NccMatch[]>();
   for (const match of matches) groups.set(match.sha256, [...(groups.get(match.sha256) ?? []), match]);
-  return <section className="assistant-ncc-results" aria-label="NCC reference results">
-    {showMap && <TopDownMindMap label="NCC reference mind map" root={{label:"Matched NCC references",children:[...groups.values()].map(pages=>({label:nccDocumentLabel(pages[0].documentName),children:pages.map(page=>({label:`PDF page ${page.page}${page.section ? ` - ${page.section}` : ''}`,children:[]}))}))}}/>}
+  return <section className="assistant-ncc-results" aria-label="Australian NCC (per-PDF edition) reference results">
+    {showMap && <TopDownMindMap label="Australian NCC (per-PDF edition) reference mind map" root={{label:"Matched Australian NCC (per-PDF edition) references",children:[...groups.values()].map(pages=>({label:nccDocumentLabel(pages[0].documentName),children:pages.map(page=>({label:`PDF page ${page.page}${page.section ? ` - ${page.section}` : ''}`,children:[]}))}))}}/>}
     <small className="assistant-ncc-hint">Click below to reference</small>
     {[...groups].map(([hash, pages]) => <div className="assistant-ncc-result-group assistant-copy-target" key={hash}>
       <strong>{nccDocumentLabel(pages[0].documentName)}</strong>

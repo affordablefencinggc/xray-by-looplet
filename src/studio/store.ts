@@ -258,10 +258,10 @@ export type RenderMaterials = {
  */
 export const DEFAULT_RENDER_MATERIALS: Readonly<RenderMaterials> = {
   roof: "Standing-seam metal - warm white",
-  walls: "Light cream masonry and restrained natural ac",
+  walls: "Painted exterior cladding and restrained natural timber accents",
   windows: "Charcoal aluminium frames - clear glazing",
-  landscaping: "Subtropical Australian planting - retained site i",
-  lighting: "Warm late-afternoon daylight - physically plau",
+  landscaping: "Temperate Australian residential planting - mown grass, native grasses and shrubs",
+  lighting: "Crisp natural daylight - physically plausible shadows",
   style: "Photoreal architectural visualisation",
   direction: "Optional finish, weather or presentation direction",
 };

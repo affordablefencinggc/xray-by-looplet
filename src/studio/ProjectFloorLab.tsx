@@ -9,6 +9,7 @@ import type { FramingOutcome } from "./traceFraming.ts";
 import { useStudio } from "./store";
 import { floorLabBindingForRender, resolveFloorLabSource, sameFloorLabBinding, type FloorLabBinding, type FloorLabState } from "./floorLabSource.ts";
 import { buildFloorConstructionSequence, visibleFloorConstructionPartIds } from "./floorConstructionSequence.ts";
+import { openingScheduleMatchNote, openingScheduleReconciliationNote, untracedScopeNote } from "./planTraceNotes.ts";
 import "./projectFloorLab.css";
 
 const SourceModelViewer = lazy(() =>
@@ -137,6 +138,9 @@ export function ProjectFloorLab() {
   }, [binding, attempt]);
 
   const currentTrace = renderBinding && traceResult && sameFloorLabBinding(traceResult.binding, renderBinding) ? traceResult.trace : null;
+  const traceScopeDisclosure = currentTrace ? untracedScopeNote(currentTrace.scene) : null;
+  const traceOpeningReconciliation = currentTrace ? openingScheduleReconciliationNote(currentTrace.scene.summary) : null;
+  const traceOpeningMatch = currentTrace ? openingScheduleMatchNote(currentTrace.scene.summary) : null;
 
   useEffect(() => {
     if (!binding || !currentTrace || !defaults) {
@@ -227,7 +231,7 @@ export function ProjectFloorLab() {
 
   function changePage(value: string) {
     const page = Number(value);
-    if (!renderBinding || !Number.isInteger(page) || page < 1 || page > renderBinding.pageCount || page > 100) return;
+    if (!renderBinding || !Number.isInteger(page) || page < 1 || page > renderBinding.pageCount || page > 2000) return;
     useStudio.getState().setSheet(page - 1);
   }
 
@@ -254,7 +258,7 @@ export function ProjectFloorLab() {
               <h2>{job.name}</h2>
               <dl>
                 <div><dt>Drawing</dt><dd title={renderBinding.sourceName}>{renderBinding.sourceName}</dd></div>
-                <div><dt>Sheet</dt><dd><select aria-label="Source sheet" value={renderBinding.page} onChange={(event) => changePage(event.target.value)}>{Array.from({ length: Math.min(renderBinding.pageCount, 100) }, (_, index) => <option key={index + 1} value={index + 1}>Sheet {index + 1}</option>)}</select></dd></div>
+                <div><dt>Sheet</dt><dd><select aria-label="Source sheet" value={renderBinding.page} onChange={(event) => changePage(event.target.value)}>{Array.from({ length: Math.min(renderBinding.pageCount, 2000) }, (_, index) => <option key={index + 1} value={index + 1}>Sheet {index + 1}</option>)}</select></dd></div>
                 <div><dt>Source hash</dt><dd>{renderBinding.sourceSha256.slice(0, 12)}…</dd></div>
               </dl>
             </section>
@@ -264,6 +268,25 @@ export function ProjectFloorLab() {
                 <span>{String(index + 1).padStart(2, "0")}</span><strong>{candidate.title}</strong><small>{candidate.state === "unresolved" ? "Not extracted · 0 generated parts" : candidate.id === "source-trace" ? `${candidate.stepPartIds.length} source-linked parts` : candidate.state === "waiting" ? "Waiting for source-bound framing" : `${candidate.stepPartIds.length} inferred timber parts`}</small>
               </button>)}
             </section>
+            {currentTrace && (
+              <section className="project-floor-scope" aria-label="2D plan trace scope and opening schedule reconciliation">
+                <p className="project-floor-kicker">2D FLOOR PLAN SCOPE</p>
+                {traceScopeDisclosure && (
+                  <p className="project-floor-disclosure" role="note" data-testid="floor-lab-untraced-scope">
+                    {traceScopeDisclosure}
+                  </p>
+                )}
+                {traceOpeningReconciliation ? (
+                  <p className="project-floor-reconciliation" role="alert" data-testid="floor-lab-opening-reconciliation">
+                    {traceOpeningReconciliation}
+                  </p>
+                ) : traceOpeningMatch ? (
+                  <p className="project-floor-reconciliation is-matched" role="status" data-testid="floor-lab-opening-reconciliation">
+                    {traceOpeningMatch}
+                  </p>
+                ) : null}
+              </section>
+            )}
             {currentFraming && <section className="project-floor-assumptions">
               <p className="project-floor-kicker">FRAMING BASIS</p>
               <p>Member layout is generated from the traced walls and this device’s framing defaults. Studs, ribbon plates, noggins and lintels are inferred display geometry, not a structural design or takeoff.</p>
@@ -321,7 +344,7 @@ export function ProjectFloorLab() {
             {currentTrace && <footer className="project-floor-evidence">
               <span>Selected source sheet {currentTrace.selection.page}</span>
               <span>{currentTrace.scene.summary.wallRuns} traced wall runs</span>
-              <span>{currentTrace.scene.summary.openings} traced openings</span>
+              <span>{currentTrace.scene.summary.openings} traced openings{currentTrace.scene.summary.openingSchedule ? ` (${currentTrace.scene.summary.openings} traced vs ${currentTrace.scene.summary.openingSchedule.total} scheduled)` : ""}</span>
               <span>SHA-256 {renderBinding.sourceSha256.slice(0, 16)}…</span>
             </footer>}
           </section>

@@ -55,3 +55,10 @@ test("M7 integration hygiene: Studio project-tabs ARIA, tour stays open on video
   const workbench = readFileSync(new URL("./industries/IndustryDraftWorkbench.tsx", import.meta.url), "utf8");
   assert.match(workbench, /const \[industry, setIndustry\] = useState<IndustryDraftId>\(\(\) => \{[\s\S]*?readSelectedTrade\(\)/);
 });
+
+test("#150 LiveAssistant keeps the conversation visible and blocks Skills/Help/drawer switches while a turn is running", () => {
+  const source = readFileSync(new URL("./LiveAssistant.tsx", import.meta.url), "utf8");
+  assert.match(source, /if \(chat\.busy && drawer !== null\)\s*\{\s*setDrawer\(null\);/);
+  assert.match(source, /const openDrawer = \(value: typeof drawer\) => \{\s*if \(chat\.busy && value !== null\) return;/);
+  assert.match(source, /if \(chatBusyRef\.current\) return;/);
+});

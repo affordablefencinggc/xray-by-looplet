@@ -21,7 +21,7 @@ import { setReadOnlyWindow } from "./persistence/readOnlyWindow";
 import "./workspaceStartup.css";
 
 const READONLY_EDIT_TEXT_RE =
-  /^\+$|^(new|add|create|rename|delete|remove|clear|reset|save|edit|apply|import|upload|sync|issue|lock scale|unlock|set scale|open drawing|open plans|choose 3d|choose file|start new|duplicate|restore|take over|replace|merge|split|undo|redo|draw|wall|door|window|slab|roof|stair|column|beam|section|room tag|finish trace|record|confirm|accept|reject|generate)\b|\b(add priced line|add line|add item|new project|rename this project|close project tab|delete|remove|import|upload|sync to|save project|open drawing|open plans)\b/i;
+  /^\+$|^(new|add|create|rename|delete|remove|clear|reset|save|edit|apply|import|upload|sync|issue|lock scale|unlock|set scale|open drawing|open plans|choose 3d|choose file|start new|duplicate|restore|take over|replace|merge|split|undo|redo|draw|wall|door|window|slab|roof|stair|column|beam|section|room tag|finish trace|record|confirm|accept|reject|generate|rotate left|rotate right|rotate source page|rotate page)\b|\b(add priced line|add line|add item|new project|rename this project|close project tab|delete|remove|import|upload|sync to|save project|open drawing|open plans|rotate left|rotate right|rotate source page|rotate page)\b/i;
 
 const READONLY_ALLOW_NAV_RE =
   /^(drawings|takeoff|design|visualise|estimate|checks|measure|quantities|sketch|3d viewer|renders|costs|worksheets|solid|x-ray|wireframe|iso|plan|front|back|left|right|top|fit|zoom|orbit|fly|walk|close|back|forward|menu|help\?|settings|commands|mcp|show|hide|filter|all trades|export|download|report a problem|diagnostics|review|inspect)\b/i;
@@ -41,7 +41,7 @@ function shouldDisableInReadOnly(el: HTMLElement): boolean {
     return true;
   }
   if (tag === "BUTTON") {
-    if (el.matches(".project-tab-add, .project-tab-close, .project-name, .source-ingest-action")) return true;
+    if (el.matches(".project-tab-add, .project-tab-close, .project-name, .source-ingest-action, .document-page-rotation-button")) return true;
     const role = el.getAttribute("role");
     if (role === "tab" || el.hasAttribute("aria-current")) return false;
     const label = (

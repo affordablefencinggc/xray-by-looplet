@@ -36,7 +36,7 @@ export function McpConnectionButton() {
         );
         return;
       }
-      if (!response.ok) throw Error(safeErrorText(String(data.error ?? ''), 'External MCP request failed.'));
+      if (!response.ok) throw Error(safeErrorText(data.error, 'External MCP request failed.'));
       setConfig(JSON.stringify(data.config, null, 2));
       setStatus('Configuration ready. Test the external MCP server below.');
     } catch (error) {
@@ -53,7 +53,7 @@ export function McpConnectionButton() {
         setStatus('External stdio MCP testing is available when running the local X-Ray server. Built-in Live Assistant works directly inside the desktop app.');
         return;
       }
-      if (!response.ok) throw Error(safeErrorText(String(data.error ?? ''), 'External MCP check failed.'));
+      if (!response.ok) throw Error(safeErrorText(data.error, 'External MCP check failed.'));
       const toolList = Array.isArray(data.tools) ? (data.tools as string[]) : [];
       setTools(toolList);
       setStatus(`External MCP verified: ${toolList.length} engine tools discovered and engine_info executed successfully.`);

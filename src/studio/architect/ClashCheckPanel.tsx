@@ -13,22 +13,34 @@ export function ClashCheckPanel({
   project: ArchitectProject;
   onSelectClash?: (ids: string[]) => void;
 }) {
+  const [isOpen, setIsOpen] = useState(false);
   const [clearanceText, setClearanceText] = useState("100");
   const clearanceMm = Number(clearanceText);
   const validClearance = Number.isFinite(clearanceMm) && clearanceMm >= 0;
+  // #159: On large multi-storey designs (> 100 walls + columns), defer O(N^2) pairwise clash checks until the panel is opened so edits commit in < 150 ms.
+  const clashElementCount = project.walls.length + (project.columns?.length ?? 0);
+  const shouldComputeClashes = validClearance && (isOpen || clashElementCount <= 100);
 
   const report = useMemo(() => {
-    if (!validClearance) return null;
+    if (!shouldComputeClashes) return null;
     return detectClashes(projectToClashBoxes(project), { hardToleranceMm: 1, clearanceMm });
-  }, [project, clearanceMm, validClearance]);
+  }, [project, clearanceMm, shouldComputeClashes]);
 
   const roofWarnings = useMemo(() => roofSupportWarnings(project), [project]);
 
   return (
-    <details className="arch-clash-check" data-clash-check-panel="true">
+    <details
+      className="arch-clash-check"
+      data-clash-check-panel="true"
+      onToggle={(e) => setIsOpen(e.currentTarget.open)}
+    >
       <summary>
         Clash &amp; clearance check
-        {report && ` (${report.hardCount} hard, ${report.clearanceCount} clearance${roofWarnings.length ? `, ${roofWarnings.length} roof support` : ""})`}
+        {report
+          ? ` (${report.hardCount} hard, ${report.clearanceCount} clearance${roofWarnings.length ? `, ${roofWarnings.length} roof support` : ""})`
+          : !isOpen && clashElementCount > 100
+            ? ` (${clashElementCount} elements · open to check${roofWarnings.length ? `, ${roofWarnings.length} roof support` : ""})`
+            : ""}
       </summary>
       <div className="arch-clash-body">
         <p>

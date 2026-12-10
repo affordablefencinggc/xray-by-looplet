@@ -526,7 +526,7 @@ test("I-10 refuses a hostile linked file before it can create a stored original"
       size: MAX_PLAN_BYTES + 1,
       async arrayBuffer() { readOversized = true; return new ArrayBuffer(1); },
     }, store),
-    /no larger than 100 MB/i,
+    /no larger than 500 MB/i,
   );
   assert.equal(readOversized, false, "oversized external sources are refused before reading bytes");
   assert.equal(writes, 0);

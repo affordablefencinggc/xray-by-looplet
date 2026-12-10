@@ -9,7 +9,7 @@ function openLibrary(): Promise<IDBDatabase> {
     request.onupgradeneeded = () => request.result.createObjectStore("documents", { keyPath: "id" });
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
-    request.onblocked = () => reject(Error("NCC library is blocked by another window."));
+    request.onblocked = () => reject(Error("Australian NCC (per-PDF edition) library is blocked by another window."));
   });
 }
 export async function listNccDocuments(): Promise<NccDocument[]> {
@@ -22,7 +22,7 @@ export async function listNccDocuments(): Promise<NccDocument[]> {
 }
 export async function importNccPdf(file: File, edition: string, progress: (message: string) => void): Promise<NccDocument> {
   if (!edition.trim()) throw Error("Enter the edition and volume printed on this document.");
-  if (!/\.pdf$/i.test(file.name)) throw Error("Choose an NCC PDF.");
+  if (!/\.pdf$/i.test(file.name)) throw Error("Choose an Australian NCC (per-PDF edition) PDF.");
   progress("Saving original PDF…");
   const stored = await storeAssistantFile(LIBRARY, file);
   // I-13: a PDF that cannot be opened or indexed is refused, and the original stored for it is removed again, so a refused import leaves the file store as it was.

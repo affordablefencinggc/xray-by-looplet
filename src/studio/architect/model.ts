@@ -920,7 +920,7 @@ export function resolveColumnMaterialOnEdit(
   if (
     !trimmed ||
     trimmed === prevAuto ||
-    /^(?:Ø\d+|\d+\s*[×x]\s*\d+)\s+(?:SHS Steel Post|UC Steel Column|Square Column|Round Column)/i.test(trimmed)
+    /^(?:Ø\d+|\d+\s*[×x]\s*\d+)\s+(?:SHS Steel(?: Post)?|UC Steel(?: Column)?|Square Column|Round Column)/i.test(trimmed)
   ) {
     return formatColumnMaterial(nextShape, nextW, nextD);
   }

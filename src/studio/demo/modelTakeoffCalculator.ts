@@ -250,7 +250,7 @@ export function computeSourceBuildingTakeoff(
       quantity: doorStats.count,
       unit: "no.",
       formulaBasis: "Direct 3D mesh object count from traced architectural openings",
-      standardRef: isNz ? "NZBC D1/AS1 (NZ)" : "NCC 2022 Vol 1/2 (AU)",
+      standardRef: isNz ? "NZBC D1/AS1 (New Zealand)" : "NCC 2022 Vol 1/2 (Australia)",
     });
   }
   if (solarStats && solarStats.count > 0) {
@@ -308,13 +308,13 @@ export function buildMasterEngineerTakeoffPack(jurisdiction: JurisdictionCode): 
         : "DEMO ONLY — Synthetic sample, not for construction or customer output · NCC 2022 Vol 1 Type A · AS 3600:2018 · AS 1170.4:2024 · AS 2118.1:2017 (Australia)",
       launchUrl: `/?pane=model&discipline=highrise&jurisdiction=${jurisdiction}`,
       items: [
-        { code: "HR-01", discipline: "Architecture", item: "Gross Floor Area (10 plates × 22.5 m × 18.0 m)", quantity: 4050, unit: "m²", formulaBasis: "10 storeys × 405 m² typical floor plate", standardRef: isNz ? "NZBC C/AS2 (NZ)" : "NCC 2022 Vol 1 (AU)" },
+        { code: "HR-01", discipline: "Architecture", item: "Gross Floor Area (10 plates × 22.5 m × 18.0 m)", quantity: 4050, unit: "m²", formulaBasis: "10 storeys × 405 m² typical floor plate", standardRef: isNz ? "NZBC C/AS2 (New Zealand)" : "NCC 2022 Vol 1 (Australia)" },
         { code: "HR-02", discipline: "Structural", item: "Post-Tensioned Floor Slab Concrete (220 mm)", quantity: 980, unit: "m³", formulaBasis: "11 slabs (incl. roof) × 405 m² × 0.22 m", standardRef: isNz ? "NZS 3101.1:2006 (NZ)" : "AS 3600:2018 (AU)" },
         { code: "HR-03", discipline: "Structural", item: "RC Shear Core, Perimeter Columns & Raft Footing", quantity: 757, unit: "m³", formulaBasis: "300 mm shear core + 16 perimeter columns + B1 raft", standardRef: isNz ? "NZS 3101.1:2006 (NZ)" : "AS 3600:2018 (AU)" },
         { code: "HR-04", discipline: "Structural", item: "Reinforcing Steel & PT Tendon Allowance", quantity: 234.5, unit: "t", formulaBasis: "1,737 m³ total concrete × 135 kg/m³ high-rise seismic ratio", standardRef: isNz ? "AS/NZS 4671:2019 (NZ)" : "AS/NZS 4671:2019 (AU)" },
-        { code: "HR-05", discipline: "Facade", item: "Unitised Curtain-Wall Glazing & 950 mm Spandrels", quantity: 2835, unit: "m²", formulaBasis: "81 m perimeter × 35.0 m tower facade elevation", standardRef: isNz ? "NZBC C/AS2 & H1 (NZ)" : "NCC 2022 C2.6 & Sec J (AU)" },
+        { code: "HR-05", discipline: "Facade", item: "Unitised Curtain-Wall Glazing & 950 mm Spandrels", quantity: 2835, unit: "m²", formulaBasis: "81 m perimeter × 35.0 m tower facade elevation", standardRef: isNz ? "NZBC C/AS2 & H1 (New Zealand)" : "NCC 2022 C2.6 & Sec J (Australia)" },
         { code: "HR-06", discipline: "Fire Protection", item: "Automatic Fire Sprinkler Heads (OH1/OH2 Grid)", quantity: 338, unit: "no.", formulaBasis: "4,050 m² GFA ÷ 12.0 m² max coverage/head (mandatory > 25 m)", standardRef: isNz ? "NZS 4541:2020 (NZ)" : "AS 2118.1:2017 (AU)" },
-        { code: "HR-07", discipline: "Fire Egress", item: "Fire-Isolated Dog-Leg Stair Flights (Dual Core)", quantity: 22, unit: "flights", formulaBasis: "2 fire-isolated cores × 11 flights (B1 to Roof)", standardRef: isNz ? "NZBC D1/AS1 (NZ)" : "NCC 2022 D2.13 (AU)" },
+        { code: "HR-07", discipline: "Fire Egress", item: "Fire-Isolated Dog-Leg Stair Flights (Dual Core)", quantity: 22, unit: "flights", formulaBasis: "2 fire-isolated cores × 11 flights (B1 to Roof)", standardRef: isNz ? "NZBC D1/AS1 (New Zealand)" : "NCC 2022 D2.13 (Australia)" },
         { code: "HR-08", discipline: "Electrical", item: "Tower Maximum Electrical Demand (Preliminary)", quantity: 263.3, unit: "kVA", formulaBasis: "4,050 m² GFA × 65 VA/m² commercial tower allowance", standardRef: isNz ? "AS/NZS 3000:2018 (NZ)" : "AS/NZS 3000:2018 (AU)" },
         { code: "HR-09", discipline: "Mechanical", item: "Chilled-Water Plant Cooling Capacity (Rooftop)", quantity: 445.5, unit: "kWr", formulaBasis: "4,050 m² GFA × 110 W/m² cooling load estimate", standardRef: isNz ? "NZBC G4 (NZ)" : "AS 1668.2:2024 (AU)" },
       ],
@@ -332,7 +332,7 @@ export function buildMasterEngineerTakeoffPack(jurisdiction: JurisdictionCode): 
         { code: "EL-02", discipline: "Electrical", item: "Diversified Maximum Demand (Explicit Factors)", quantity: 109.7, unit: "kW", formulaBasis: "Σ(Connected kW × explicit diversity factor 0.70–0.90)", standardRef: isNz ? "AS/NZS 3000:2018 App C (NZ)" : "AS/NZS 3000:2018 App C (AU)" },
         { code: "EL-03", discipline: "Electrical", item: "Critical Submain Voltage Drop (MSB-01 -> DB-L25, 88 m)", quantity: 2.84, unit: "%", formulaBasis: "ΔV = (I × L × mV/A·m) / 1000 = 11.35 V on 400 V 3-phase (< 5.0% limit)", standardRef: isNz ? "AS/NZS 3008.1.2:2017 (NZ)" : "AS/NZS 3008.1.1:2017 (AU)" },
         { code: "EL-04", discipline: "Electrical", item: "3-Phase Board Imbalance (DB-L10 Tenancy Board)", quantity: 8.6, unit: "%", formulaBasis: "(Heaviest − Lightest) / Heaviest × 100 across L1/L2/L3 (< 15% threshold)", standardRef: isNz ? "AS/NZS 3000:2018 (NZ)" : "AS/NZS 3000:2018 (AU)" },
-        { code: "EL-05", discipline: "Electrical", item: "Main & Floor Switchboard Spare Capacity", quantity: 36, unit: "% spare", formulaBasis: "36 total ways allocated across MSB-01 / DB-L01 / DB-L10 / DB-L25", standardRef: isNz ? "AS/NZS 61439.1 (NZ)" : "AS/NZS 61439.1 (AU)" },
+        { code: "EL-05", discipline: "Electrical", item: "Main & Floor Switchboard Spare Capacity", quantity: 36, unit: "% spare", formulaBasis: "36 total ways allocated across MSB-01 / DB-L01 / DB-L10 / DB-L25", standardRef: isNz ? "AS/NZS 61439.1:2016 (New Zealand)" : "AS/NZS 61439.1:2016 (Australia)" },
         { code: "EL-06", discipline: "Lighting", item: "Typical Commercial Floor Maintained Illuminance", quantity: 412, unit: "lux", formulaBasis: "36 × 4,800 lm LED troffers, UF 0.78, MF 0.80 over 262 m² (> 320 lux target)", standardRef: isNz ? "AS/NZS 1680.1:2006 (NZ)" : "AS/NZS 1680.1:2006 (AU)" },
       ],
     },
@@ -344,7 +344,7 @@ export function buildMasterEngineerTakeoffPack(jurisdiction: JurisdictionCode): 
       launchUrl: `/?pane=model&building=crown-wharf&jurisdiction=${jurisdiction}`,
       items: [
         { code: "CW-01", discipline: "Structural", item: "Source-Linked 3D Structural Demo Meshes", quantity: 2180, unit: "meshes", formulaBasis: "Traced slabs, columns, balconies & shear core from synthetic demo sheets p27–p36 (DEMO ONLY)", standardRef: isNz ? "NZS 3101.1:2006 (NZ)" : "AS 3600:2018 (AU)" },
-        { code: "CW-02", discipline: "Architecture", item: "Storey Levels (Ground to Roof Plant)", quantity: 28, unit: "storeys", formulaBasis: "Full 28-level vertical tower synthetic demo reconstruction", standardRef: isNz ? "NZBC C/AS2 (NZ)" : "NCC 2022 Vol 1 (AU)" },
+        { code: "CW-02", discipline: "Architecture", item: "Storey Levels (Ground to Roof Plant)", quantity: 28, unit: "storeys", formulaBasis: "Full 28-level vertical tower synthetic demo reconstruction", standardRef: isNz ? "NZBC C/AS2 (New Zealand)" : "NCC 2022 Vol 1 (Australia)" },
         { code: "CW-03", discipline: "Evidence", item: "Cryptographically Bound Demo PDF Sheets", quantity: 36, unit: "sheets", formulaBasis: "SHA-256 verified synthetic drawing index (excluded from customer output)", standardRef: "ISO 19650-2:2018 (AU/NZ)" },
       ],
     },
@@ -379,7 +379,7 @@ export function buildMasterEngineerTakeoffPack(jurisdiction: JurisdictionCode): 
         { code: "FR-01", discipline: "Fire Services", item: "OH2 Sprinkler Design Demand vs Water Supply", quantity: 1330, unit: "L/min", formulaBasis: "5.0 mm/min × 216 m² area of operation + 250 L/min hose allowance (Supply: 1,500 L/min PASS)", standardRef: isNz ? "NZS 4541:2020 (NZ)" : "AS 2118.1:2017 (AU)" },
         { code: "PL-01", discipline: "Plumbing", item: "Cold/Hot Water Riser Pipework & Loading Units", quantity: 164, unit: "m", formulaBasis: "DN50/DN32 copper risers · 48 loading units · max velocity 1.42 m/s (< 2.4 m/s)", standardRef: isNz ? "NZBC G12/AS1 (NZ)" : "AS/NZS 3500.1:2025 (AU)" },
         { code: "HV-01", discipline: "HVAC", item: "Galvanised Supply/Return Ductwork & 25 mm Insulation Wrap", quantity: 186.4, unit: "m²", formulaBasis: "42 m × 900×500 mm + 28 m × Ø450 mm spiral · sheet mass 1,342 kg", standardRef: isNz ? "NZBC G4 (NZ)" : "AS 4254.2:2012 / AS 1668.2:2024 (AU)" },
-        { code: "CM-01", discipline: "CNC / CAM", item: "Machined Gr250 Structural Baseplate (320 × 220 × 25 mm)", quantity: 13.8, unit: "kg", formulaBasis: "7,850 kg/m³ steel blank · 0.00176 m³ · Haas VF-2 cycle 8.4 min (0 collisions)", standardRef: "AS/NZS 3678 Gr250 / ISO 2768-mK" },
+        { code: "CM-01", discipline: "CNC / CAM", item: "Machined Gr250 Structural Baseplate (320 × 220 × 25 mm)", quantity: 13.8, unit: "kg", formulaBasis: "7,850 kg/m³ steel blank · 0.00176 m³ · Haas VF-2 cycle 8.4 min (0 collisions)", standardRef: "AS/NZS 3678:2016 Gr250 (Australia/New Zealand) / ISO 2768-1:1989 mK" },
         { code: "CM-02", discipline: "Programme / Carbon / FM", item: "EVM Forecast (EAC), Embodied Carbon (A–C) & COBie Assets", quantity: 1842, unit: "tCO₂e", formulaBasis: "J-15 CPI 1.04 / SPI 0.98 · W Modules A–C strictly segregated from Module D · O-15 10-tab COBie v2.4", standardRef: isNz ? "NZS 3910:2023 · EN 15978 · BWoF 12A (NZ)" : "AS 4817:2006 · EN 15978 · AS 1851:2012 (AU)" },
       ],
     },

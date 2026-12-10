@@ -103,9 +103,9 @@ test("source drawing register stays in the app palette and keeps its mode radios
     }
 
     const dark = await inspect("navy");
-    assert.equal(dark.registerBackground, "rgb(38, 38, 38)");
-    assert.equal(dark.registerText, "rgb(242, 242, 242)");
-    assert.equal(dark.cardBackground, "rgb(48, 48, 48)");
+    assert.equal(dark.registerBackground, "rgb(37, 39, 37)");
+    assert.equal(dark.registerText, "rgb(242, 240, 232)");
+    assert.equal(dark.cardBackground, "rgb(44, 46, 42)");
     assert.equal(dark.colorScheme, "dark");
   } finally {
     await browser.close();

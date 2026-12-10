@@ -50,7 +50,7 @@ export function NccLibrary({ onAttach, initialTopic = "" }: { onAttach: (text: s
     return () => { if (preview) { if (preview.url.startsWith("blob:")) released.current = preview.url; URL.revokeObjectURL(preview.url.split("#")[0]); } };
   }, [preview]);
   const results = useMemo(() => [...libraryMatches,...searchNcc(documents, topic)], [documents, topic, libraryMatches]);
-  return <section className="assistant-ncc-library" aria-label="NCC reference library">
+  return <section className="assistant-ncc-library" aria-label="Australian NCC (per-PDF edition) reference library">
     <details className="ncc-publisher-check">
       <summary>{publisherPending ? 'Checking ABCB publisher notices…' : publisher?.status === 'checked' ? `Publisher checked · ${new Date(publisher.checkedAt).toLocaleDateString('en-AU')}` : 'Publisher check unavailable'}</summary>
       <p>Checks ABCB’s NCC 2022 edition page automatically when this library opens. Successful checks are reused for 24 hours.</p>
@@ -62,10 +62,10 @@ export function NccLibrary({ onAttach, initialTopic = "" }: { onAttach: (text: s
       {!publisherPending && publisher?.status !== 'checked' && <p>Unable to confirm publisher notices. Your documents remain available; no currency verification has been granted.</p>}
       <a href="https://ncc.abcb.gov.au/editions/ncc-2022" target="_blank" rel="noreferrer">Open ABCB edition and amendment notices</a>
     </details>
-    <p>Search your uploaded NCC documents, inspect the matching text, then add chosen references to your question.</p>
+    <p>Search your uploaded Australian NCC (per-PDF edition) documents, inspect the matching text, then add chosen references to your question.</p>
     {!documents.length && !library.length && <div className="ncc-empty"><strong>No NCC files uploaded yet</strong><p>Add your files when ready. Section references and answers will be based on those documents.</p></div>}
     {library.length>0 && <>
-      <p><strong>{library.length} downloaded references available</strong><br/>NCC editions, housing guides and historical archives. Originals are backed up in private storage; search uses this computer’s PDF index.</p>
+      <p><strong>{library.length} downloaded references available</strong><br/>Australian NCC (per-PDF edition) documents, housing guides and historical archives. Originals are backed up in private storage; search uses this computer’s PDF index.</p>
       <label>Library edition<select value={libraryEdition} onChange={event=>setLibraryEdition(event.target.value)}><option value="">All editions</option>{[...new Set(library.flatMap(d=>d.edition?[d.edition]:[]))].sort().reverse().map(year=><option key={year}>{year}</option>)}</select></label>
       <details><summary>Browse downloaded documents</summary>{library.filter(d=>!libraryEdition||d.edition===libraryEdition).map((document,index)=><p className="assistant-copy-target" key={`${document.id}:${index}`}><CopyAction text={`${document.title} ? ${document.edition || "Edition unconfirmed"}`} label="document title"/><a href={standardsOriginalUrl(document.id)} target="_blank" rel="noreferrer">{document.title}</a> <span className="ncc-currency-tag" title="Latest version not verified. Review the original, amendments, jurisdiction and project date.">Currency unverified</span><br/><small>{document.category.replaceAll('_',' ')}{document.kind==='unverified_summary'?' · Unverified summary, not the published standard':''}{document.kind==='source_archive'?' · Archive; not included in page search':''}</small></p>)}</details>
       <small>Check the printed title, edition and jurisdiction in each original. Download filenames are not independently verified. Summary guides are excluded from source searches.</small>

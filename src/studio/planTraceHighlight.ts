@@ -6,7 +6,7 @@
 export type PlanRegion = readonly [number, number, number, number];
 export type PlanHighlight = { page: number; region: PlanRegion; label: string };
 
-const MAX_PAGES = 100;
+const MAX_PAGES = 2000;
 
 export function planHighlightFor(attributes: Record<string, unknown> | undefined, label: string): PlanHighlight | null {
   if (!attributes) return null;

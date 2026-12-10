@@ -1,7 +1,7 @@
 import { planHighlightFor, type PlanHighlight } from "./planTraceHighlight.ts";
 import { traceKindLabel } from "./planTraceVisibility.ts";
 import { firstVisible, movedLikeADrag, pickWithAssist } from "./pickAssist.ts";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { levelRecordedCamera, planCameraPose } from "./planCameraPose.ts";
@@ -54,6 +54,8 @@ type Props = {
   recordBinding?: TraceBinding;
   /** Only a verified printed or locked Takeoff scale can authorize 3D measurement. */
   measurementCalibration?: ModelMeasurementCalibration | null;
+  /** Optional scope/reconciliation disclosure displayed beside the 3D viewport on desktop (and below on small viewports). */
+  sideDisclosure?: ReactNode;
 };
 
 type InstanceGroup = { mesh: THREE.InstancedMesh; edges: THREE.LineSegments; parts: PresentationPart[]; edgePositions: Float32Array; color: string; selectedColor: string };
@@ -70,7 +72,7 @@ type SceneControls = {
 const TYPE_COLOR_TOKENS = ["--color-model-part-one", "--color-model-part-two", "--color-model-part-three"];
 
 /** Interactive, source-bound CAD component view; it does not invent missing parts. */
-export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange, recordBinding, measurementCalibration }: Props) {
+export function SourceModelViewer({ model, planName, message, mode = "components", modelRevision, visibleNodeIds, onShowOnPlan, initialSelectedId = null, onSelectedChange, recordBinding, measurementCalibration, sideDisclosure }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const { publish: publishSourceModelParts, clear: clearSourceModelParts } = useSourceModelParts();
   const controlsRef = useRef<SceneControls | null>(null);
@@ -1023,11 +1025,22 @@ export function SourceModelViewer({ model, planName, message, mode = "components
         </li>)}
       </ul>}
     </header>
-    <div className="relative min-h-[clamp(20rem,60vh,48rem)] flex-1">
-      <div ref={hostRef} className="absolute inset-0" />
-      {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}
-      {restoreNote && <p role="status" data-testid="trace-restore-stale" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{restoreNote}</p>}
-      <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · {isPlanTrace || isFraming ? "Ctrl + scroll to zoom" : "scroll to zoom"} · select a {isPlanTrace ? "traced object" : isFraming ? "framing part" : "part"} to inspect its source</p>
+    <div className={sideDisclosure ? "flex flex-1 flex-col lg:flex-row" : "flex flex-1 flex-col"}>
+      <div className="relative min-h-[clamp(20rem,60vh,48rem)] min-w-0 flex-1">
+        <div ref={hostRef} className="absolute inset-0" />
+        {rendererError && <p role="status" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{rendererError}</p>}
+        {restoreNote && <p role="status" data-testid="trace-restore-stale" className="absolute inset-x-3 top-3 rounded-panel bg-card/95 p-3 text-sm">{restoreNote}</p>}
+        <p className="pointer-events-none absolute bottom-2 left-2 rounded-panel bg-card/90 px-2 py-1 text-xs text-muted">Drag to orbit · {isPlanTrace || isFraming ? "Ctrl + scroll to zoom" : "scroll to zoom"} · select a {isPlanTrace ? "traced object" : isFraming ? "framing part" : "part"} to inspect its source</p>
+      </div>
+      {sideDisclosure && (
+        <aside
+          className="flex flex-col gap-2.5 border-t border-line bg-card/60 p-3 text-xs lg:w-72 lg:shrink-0 lg:border-l lg:border-t-0"
+          aria-label="2D plan trace scope and schedule reconciliation"
+          data-testid="trace-side-disclosure"
+        >
+          {sideDisclosure}
+        </aside>
+      )}
     </div>
     {/* The two closed rows sit under the model, not over it: over it they cost the model 76 px of its first screen (on 27 Oct it was the first thing on screen; the rows arrived with R-03 and R-04 on 28 Oct). */}
     {model && <ModelVisibilityControls facets={visibilityFacets} value={visibility} onChange={setVisibility} />}

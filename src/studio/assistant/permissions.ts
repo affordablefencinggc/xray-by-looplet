@@ -40,6 +40,7 @@ export function permissionVerdict(toolName: string, mode: PermissionMode, grante
 export const TOOL_TITLES: Record<string, string> = {
   draw_architect_elements: "Draw design elements",
   edit_architect_elements: "Edit design elements",
+  build_design_from_plan_trace: "Build design from plan trace",
   undo_architect_change: "Undo the last design change",
   save_project: "Save the project",
   manage_source_sheet: "Change a sheet",

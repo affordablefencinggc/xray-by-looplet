@@ -14,6 +14,7 @@ import { checkIfcTakeoffSanity, type TakeoffSanityReport } from "../takeoffSanit
 import { loadArchitect, saveArchitect } from "../architect/persistence.ts";
 import { restoreMaterialDatabase, saveMaterialDatabase } from "../projectMaterialsPersistence.ts";
 import { inspectPlanBytes } from "../documents.ts";
+import { auditPdfTitleBlocks, type DrawingSetAuditResult } from "../drawingTitleBlockAudit.ts";
 import { useStudio } from "../store.ts";
 
 type RenderStyle = "solid" | "xray" | "wireframe";
@@ -45,6 +46,9 @@ export function queueUniversalModelFile(file: File): void {
 export function UniversalModelImportPanel() {
   const projectId = useStudio((s) => s.job.id);
   const setPane = useStudio((s) => s.setPane);
+  const activePlanBinary = useStudio((s) => s.activePlanBinary);
+  const activePlanProjectId = useStudio((s) => s.activePlanProjectId);
+  const [pdfAreaAudit, setPdfAreaAudit] = useState<DrawingSetAuditResult | null>(null);
 
   const initialCache = universalModelCache.get(projectId);
   const [loaded, setLoaded] = useState<UniversalLoadedModel | null>(() => initialCache?.loaded ?? null);
@@ -99,6 +103,81 @@ export function UniversalModelImportPanel() {
   const modelGroupRef = useRef<THREE.Group | null>(null);
   const modelCenterRef = useRef<THREE.Vector3>(new THREE.Vector3());
   const modelRadiusRef = useRef<number>(10);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!loaded?.ifc || !activePlanBinary || activePlanBinary.kind !== "pdf" || activePlanProjectId !== projectId) {
+      setPdfAreaAudit(null);
+      return;
+    }
+    void auditPdfTitleBlocks(activePlanBinary.bytes, activePlanBinary.name)
+      .then((res) => {
+        if (!cancelled) setPdfAreaAudit(res);
+      })
+      .catch(() => {
+        if (!cancelled) setPdfAreaAudit(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [loaded?.ifc, activePlanBinary, activePlanProjectId, projectId]);
+
+  const ifcVsPdfCrossCheck = (() => {
+    if (!loaded?.ifc || !pdfAreaAudit) return null;
+    const pickPrinted = (metricKey: "floor-area" | "deck-area" | "total-building-area") => {
+      const vals = pdfAreaAudit.areas
+        .filter((a) => a.metricKey === metricKey && a.value > 0)
+        .map((a) => a.value);
+      return vals.length > 0 ? Math.max(...vals) : null;
+    };
+    const pdfFloor = pickPrinted("floor-area");
+    const pdfDeck = pickPrinted("deck-area");
+    const pdfTotal = pickPrinted("total-building-area");
+    if (pdfFloor === null && pdfDeck === null && pdfTotal === null) return null;
+
+    const ifcFloor = loaded.ifc.typeQuantities
+      .filter((t) => t.ifcClass === "IfcSlab" && /timber|wood|living|habitable|internal\s*floor/i.test(t.typeName))
+      .reduce((acc, t) => acc + t.areaM2, 0);
+    const ifcDeck = loaded.ifc.typeQuantities
+      .filter((t) => t.ifcClass === "IfcSlab" && /deck|verandah|alfresco|patio/i.test(t.typeName))
+      .reduce((acc, t) => acc + t.areaM2, 0);
+
+    const rows: Array<{
+      label: string;
+      ifcM2: number | null;
+      pdfM2: number | null;
+      diffM2: number | null;
+      diffPct: number | null;
+      flagged: boolean;
+    }> = [];
+
+    const addRow = (label: string, ifcVal: number | null, pdfVal: number | null) => {
+      if (ifcVal === null && pdfVal === null) return;
+      const diffM2 = ifcVal !== null && pdfVal !== null ? Math.round((ifcVal - pdfVal) * 100) / 100 : null;
+      const diffPct = diffM2 !== null && pdfVal && pdfVal > 0 ? Math.round((diffM2 / pdfVal) * 1000) / 10 : null;
+      const flagged = diffPct !== null && Math.abs(diffPct) > 5;
+      rows.push({
+        label,
+        ifcM2: ifcVal !== null ? Math.round(ifcVal * 100) / 100 : null,
+        pdfM2: pdfVal !== null ? Math.round(pdfVal * 100) / 100 : null,
+        diffM2,
+        diffPct,
+        flagged,
+      });
+    };
+
+    if (pdfFloor !== null) addRow("Floor area", ifcFloor > 0 ? ifcFloor : null, pdfFloor);
+    if (pdfDeck !== null) addRow("Decking area", ifcDeck > 0 ? ifcDeck : null, pdfDeck);
+    if (pdfTotal !== null && (ifcFloor > 0 || ifcDeck > 0)) {
+      addRow("Floor + deck total", ifcFloor + ifcDeck, pdfTotal);
+    }
+    if (rows.length === 0) return null;
+    return {
+      pdfName: activePlanBinary?.name ?? "Active PDF",
+      rows,
+      hasDiscrepancy: rows.some((r) => r.flagged),
+    };
+  })();
 
   useEffect(() => {
     fetch("/api/cad-rvt")
@@ -734,7 +813,45 @@ export function UniversalModelImportPanel() {
                     Open in Drawings
                   </button>
                 )}
-                {loaded.ifc && (
+                {ifcVsPdfCrossCheck && (
+              <div
+                className={`rounded-lg border px-2.5 py-2 text-xs ${
+                  ifcVsPdfCrossCheck.hasDiscrepancy
+                    ? "border-amber-400 bg-amber-50/90 text-amber-950"
+                    : "border-line bg-paper text-ink"
+                }`}
+                data-testid="ifc-vs-pdf-area-crosscheck"
+              >
+                <div className="font-semibold">
+                  {ifcVsPdfCrossCheck.hasDiscrepancy
+                    ? "⚠ IFC vs PDF printed area discrepancy flagged"
+                    : "IFC vs PDF printed area cross-check"}
+                </div>
+                <ul className="mt-1 space-y-0.5">
+                  {ifcVsPdfCrossCheck.rows.map((row) => (
+                    <li key={row.label}>
+                      <strong>{row.label}:</strong>{" "}
+                      {row.ifcM2 !== null ? `IFC ${row.ifcM2} m²` : "IFC n/a"} vs{" "}
+                      {row.pdfM2 !== null ? `PDF printed ${row.pdfM2} m²` : "PDF n/a"}
+                      {row.diffM2 !== null && row.diffPct !== null ? (
+                        <>
+                          {" "}
+                          ({row.diffM2 >= 0 ? "+" : ""}
+                          {row.diffM2} m², {row.diffPct >= 0 ? "+" : ""}
+                          {row.diffPct}%{row.flagged ? " — review before quoting" : ""})
+                        </>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+                {ifcVsPdfCrossCheck.hasDiscrepancy && (
+                  <p className="mt-1 text-xs">
+                    Both figures are kept visible from {ifcVsPdfCrossCheck.pdfName} and this IFC — confirm which governs instead of picking one silently.
+                  </p>
+                )}
+              </div>
+            )}
+            {loaded.ifc && (
                   <>
                     <button
                       type="button"
@@ -830,6 +947,44 @@ export function UniversalModelImportPanel() {
                   {sanity.summary}
                   {sanity.ok && syncedMaterialCount > 0 ? ` · ${syncedMaterialCount} assemblies synced to Takeoff.` : ""}
                 </div>
+              </div>
+            )}
+            {ifcVsPdfCrossCheck && (
+              <div
+                className={`rounded-lg border px-2.5 py-2 text-xs ${
+                  ifcVsPdfCrossCheck.hasDiscrepancy
+                    ? "border-amber-400 bg-amber-50/90 text-amber-950"
+                    : "border-line bg-paper text-ink"
+                }`}
+                data-testid="ifc-vs-pdf-area-crosscheck"
+              >
+                <div className="font-semibold">
+                  {ifcVsPdfCrossCheck.hasDiscrepancy
+                    ? "⚠ IFC vs PDF printed area discrepancy flagged"
+                    : "IFC vs PDF printed area cross-check"}
+                </div>
+                <ul className="mt-1 space-y-0.5">
+                  {ifcVsPdfCrossCheck.rows.map((row) => (
+                    <li key={row.label}>
+                      <strong>{row.label}:</strong>{" "}
+                      {row.ifcM2 !== null ? `IFC ${row.ifcM2} m²` : "IFC n/a"} vs{" "}
+                      {row.pdfM2 !== null ? `PDF printed ${row.pdfM2} m²` : "PDF n/a"}
+                      {row.diffM2 !== null && row.diffPct !== null ? (
+                        <>
+                          {" "}
+                          ({row.diffM2 >= 0 ? "+" : ""}
+                          {row.diffM2} m², {row.diffPct >= 0 ? "+" : ""}
+                          {row.diffPct}%{row.flagged ? " — review before quoting" : ""})
+                        </>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+                {ifcVsPdfCrossCheck.hasDiscrepancy && (
+                  <p className="mt-1 text-xs">
+                    Both figures are kept visible from {ifcVsPdfCrossCheck.pdfName} and this IFC — confirm which governs instead of picking one silently.
+                  </p>
+                )}
               </div>
             )}
             {loaded.ifc && (

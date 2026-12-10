@@ -1,6 +1,6 @@
 """ifc.py — Direct IFC (Industry Foundation Classes) BIM model parser.
 
-Parses STEP physical files (ISO 10303-21) representing IFC2X3, IFC4, and IFC4X3
+Parses STEP physical files (ISO 10303-21:2016 edition) representing IFC2X3, IFC4, and IFC4X3
 BIM models. Extracts spatial hierarchy, building storeys, walls, slabs, roofs,
 openings, and property sets for quantity takeoff and structural BOM generation.
 """
@@ -34,7 +34,7 @@ class IfcBimModel:
     quantities_by_type: Dict[str, Dict[str, float]] = field(default_factory=dict)
 
 
-# Regex patterns for ISO 10303-21 STEP physical files
+# Regex patterns for ISO 10303-21:2016 edition STEP physical files
 _SCHEMA_RE = re.compile(r"FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'\s*\)\s*\)", re.I)
 
 
@@ -259,7 +259,7 @@ def extract_quantity_value(params: List[Any]) -> float | None:
 
 
 def parse_ifc_file_pure(filepath: Path) -> IfcBimModel:
-    """Zero-dependency pure-Python ISO 10303-21 STEP physical file parser."""
+    """Zero-dependency pure-Python ISO 10303-21:2016 edition STEP physical file parser."""
     model = IfcBimModel(filename=filepath.name)
 
     with open(filepath, "r", encoding="utf-8", errors="ignore") as f:

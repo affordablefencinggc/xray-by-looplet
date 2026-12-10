@@ -449,3 +449,162 @@ export async function auditPdfTitleBlocks(
     await task.destroy();
   }
 }
+
+export interface PdfExteriorRenderSpecs {
+  jurisdictionState: AuStateOrNz | null;
+  jurisdictionEvidence: string | null;
+  roofForm: "skillion" | "gable" | "hip" | "flat" | null;
+  roofPitchDeg: number | null;
+  roofMaterial: string | null;
+  wallCladding: string | null;
+  postsAndDeck: string | null;
+}
+
+/**
+ * Extract grounded exterior render facts (jurisdiction/climate, roof form & pitch,
+ * roof material, external wall cladding, posts/columns & deck) from PDF drawing text.
+ */
+export function extractExteriorRenderSpecsFromTexts(pageTexts: readonly string[]): PdfExteriorRenderSpecs {
+  const joined = pageTexts.join("\n").replace(/\s+/g, " ");
+  const jurisdiction = detectJurisdictionFromTexts([...pageTexts]);
+
+  // Roof pitch (handles "5° PITCH", "5o PITCH", "5 deg pitch", "ROOF SHEETING AT 5o PITCH")
+  let roofPitchDeg: number | null = null;
+  const pitchRe =
+    /(?:roof\s+(?:sheeting\s+)?(?:at\s+)?|pitch\s*[:=]?\s*)(\d+(?:\.\d+)?)\s*(?:°|deg(?:rees?)?|o(?=\s*pitch))\s*(?:pitch)?|(\d+(?:\.\d+)?)\s*(?:°|deg(?:rees?)?|o)\s*pitch/gi;
+  for (const m of joined.matchAll(pitchRe)) {
+    const val = Number(m[1] ?? m[2]);
+    if (Number.isFinite(val) && val >= 1 && val <= 60) {
+      roofPitchDeg = val;
+      break;
+    }
+  }
+
+  let roofForm: PdfExteriorRenderSpecs["roofForm"] = null;
+  if (/\b(?:skillion|mono[\s-]?pitch|single[\s-]?slope|lean[\s-]?to)\b/i.test(joined)) {
+    roofForm = "skillion";
+  } else if (roofPitchDeg !== null && roofPitchDeg <= 10 && !/\b(?:hip\s+roof|gable\s+roof)\b/i.test(joined)) {
+    roofForm = "skillion";
+  } else if (/\bgable\s+roof\b/i.test(joined)) {
+    roofForm = "gable";
+  } else if (/\bhip\s+roof\b/i.test(joined)) {
+    roofForm = "hip";
+  } else if (/\bflat\s+roof\b/i.test(joined)) {
+    roofForm = "flat";
+  }
+
+  const roofMatParts: string[] = [];
+  if (/\bcolou?rbond\b/i.test(joined)) {
+    if (/custom\s*orb/i.test(joined)) roofMatParts.push("Colorbond Custom Orb corrugated metal roof sheeting");
+    else if (/klip[\s-]?lok/i.test(joined)) roofMatParts.push("Colorbond Klip-Lok metal roof sheeting");
+    else if (/trimdek/i.test(joined)) roofMatParts.push("Colorbond Trimdek metal roof sheeting");
+    else roofMatParts.push("Colorbond metal roof sheeting");
+  } else if (/\bmetal\s+roof(?:\s+sheeting)?\b/i.test(joined)) {
+    roofMatParts.push("corrugated metal roof sheeting");
+  }
+  const roofFinish = joined.match(/\b(nightsky|monument|surfmist|woodland\s+grey|basalt|ironstone|shale\s+grey|windspray)\s+(?:finish|or\s+equivalent|colour)\b/i);
+  if (roofFinish && roofMatParts.length > 0) {
+    roofMatParts.push(`${roofFinish[1].replace(/\s+/g, " ").trim()} finish`);
+  }
+  const roofMaterial = roofMatParts.length > 0 ? roofMatParts.join(", ") : null;
+
+  const wallParts: string[] = [];
+  if (/james\s+hardie\s+scyon\s+axon\s*133/i.test(joined)) {
+    wallParts.push("James Hardie Scyon Axon 133 smooth vertical fibre-cement external cladding");
+  } else if (/scyon\s+axon/i.test(joined)) {
+    wallParts.push("Scyon Axon vertical grooved fibre-cement external cladding");
+  } else if (/weatherboard/i.test(joined)) {
+    wallParts.push("horizontal weatherboard external cladding");
+  } else if (/fibre[\s-]?cement\s+cladding|external\s+cladding/i.test(joined)) {
+    wallParts.push("fibre-cement external cladding");
+  } else if (/brick\s+veneer|face\s+brick/i.test(joined)) {
+    wallParts.push("brick veneer external walls");
+  }
+  const wallColour = joined.match(/external\s+walls[\s\S]{0,160}?colour:\s*(?:optional\s+)?([a-z][a-z\s,/&-]{2,55}?)(?:\s+tbc|\s+roofing|\s+by\s+owner|$)/i);
+  if (wallColour && wallParts.length > 0) {
+    wallParts.push(`finish palette (${wallColour[1].trim()})`);
+  }
+  const wallCladding = wallParts.length > 0 ? wallParts.join(", ") : null;
+
+  const trimParts: string[] = [];
+  if (/\bsteel\s+column\b|\bsteel\s+post\b/i.test(joined)) {
+    trimParts.push("exposed steel posts/columns supporting deck roof overhang");
+  } else if (/\btimber\s+post\b|\bverandah\s+post\b/i.test(joined)) {
+    trimParts.push("timber verandah posts");
+  }
+  if (/\bmerbau\b/i.test(joined)) {
+    trimParts.push("pre-oiled Merbau timber decking");
+  } else if (/\btimber\s+deck(?:ing)?\b|\bdecking\/landings\b/i.test(joined)) {
+    trimParts.push("timber decking");
+  }
+  if (/stainless\s+steel\s+wire\s+and\s+steel\s+post/i.test(joined)) {
+    trimParts.push("1 m stainless steel wire balustrade with steel posts");
+  }
+  if (/aluminium\s+frame[\s\S]{0,80}?monument\s+finish/i.test(joined)) {
+    trimParts.push("Monument-finish aluminium window and door frames");
+  }
+  const postsAndDeck = trimParts.length > 0 ? trimParts.join(", ") : null;
+
+  return {
+    jurisdictionState: jurisdiction?.state ?? null,
+    jurisdictionEvidence: jurisdiction?.evidence ?? null,
+    roofForm,
+    roofPitchDeg,
+    roofMaterial,
+    wallCladding,
+    postsAndDeck,
+  };
+}
+
+const pdfExteriorSpecsCache = new Map<string, PdfExteriorRenderSpecs>();
+
+/** Read page texts from a PDF (cached by SHA-256) and extract grounded exterior render specs. */
+export async function extractPdfRenderSpecs(
+  bytes: Uint8Array,
+  cacheKey?: string,
+): Promise<PdfExteriorRenderSpecs | null> {
+  if (bytes.length < 8 || bytes[0] !== 0x25 || bytes[1] !== 0x50 || bytes[2] !== 0x44 || bytes[3] !== 0x46) {
+    return null;
+  }
+  if (cacheKey) {
+    const cached = pdfExteriorSpecsCache.get(cacheKey);
+    if (cached) return cached;
+  }
+  const [{ getDocument, GlobalWorkerOptions }, workerMod] = await Promise.all([
+    import("pdfjs-dist/legacy/build/pdf.mjs"),
+    typeof window !== "undefined"
+      ? import("pdfjs-dist/legacy/build/pdf.worker.mjs?url").catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  if (workerMod && "default" in workerMod && typeof workerMod.default === "string") {
+    GlobalWorkerOptions.workerSrc = workerMod.default;
+  }
+  const task = getDocument({
+    data: Uint8Array.from(bytes),
+    ...(typeof location !== "undefined"
+      ? {
+          wasmUrl: new URL("/pdfjs/wasm/", location.href).href,
+          standardFontDataUrl: new URL("/pdfjs/standard_fonts/", location.href).href,
+        }
+      : {}),
+  });
+  try {
+    const doc = await task.promise;
+    const maxPages = Math.min(doc.numPages, 30);
+    const pageTexts: string[] = [];
+    for (let n = 1; n <= maxPages; n++) {
+      const page = await doc.getPage(n);
+      const content = await page.getTextContent();
+      const parts: string[] = [];
+      for (const raw of content.items) {
+        if ("str" in raw && typeof raw.str === "string" && raw.str.trim()) parts.push(raw.str);
+      }
+      pageTexts.push(parts.join("\n"));
+    }
+    const specs = extractExteriorRenderSpecsFromTexts(pageTexts);
+    if (cacheKey) pdfExteriorSpecsCache.set(cacheKey, specs);
+    return specs;
+  } finally {
+    await task.destroy();
+  }
+}

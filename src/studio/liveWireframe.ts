@@ -36,7 +36,7 @@ const command = z.union([
   z.tuple([z.literal("Z")]),
 ]);
 const pageSchema = z.object({
-  page: z.number().int().min(1).max(100),
+  page: z.number().int().min(1).max(2000),
   widthPt: coordinate.refine(v => v > 0), heightPt: coordinate.refine(v => v > 0),
   coordinateSystem: z.literal("display-page-top-left-points"),
   status: z.enum(["partial", "unsupported"]), pathCount: count,
@@ -59,7 +59,7 @@ const pageSchema = z.object({
 const sceneSchema = z.object({
   schema: z.literal("xray.source-wireframe/v1"), kind: z.literal("pdf-path-outlines"),
   authority: z.literal("presentation-only-not-quantities-or-building-reconstruction"),
-  source: z.object({ sha256: z.string().regex(/^[a-f0-9]{64}$/), bytes: z.number().int().positive().max(30 * 1024 * 1024), pageCount: z.number().int().min(1).max(100) }),
+  source: z.object({ sha256: z.string().regex(/^[a-f0-9]{64}$/), bytes: z.number().int().positive().max(30 * 1024 * 1024), pageCount: z.number().int().min(1).max(2000) }),
   status: z.enum(["partial", "unsupported"]), pages: z.array(pageSchema).length(1),
 });
 export type LiveWireframe = z.infer<typeof sceneSchema>;
@@ -79,7 +79,17 @@ export function currentModelKind(source: PlanBinary | null, activeDocumentId: st
 }
 
 export function parseLiveWireframe(raw: unknown, source: Pick<PlanBinary, "sha256" | "sizeBytes">, page: number): LiveWireframe {
-  const scene = sceneSchema.parse(raw);
+  const parsed = sceneSchema.safeParse(raw);
+  if (!parsed.success) {
+    const custom = parsed.error.issues.find((issue) => issue.code === "custom" && issue.message);
+    if (custom) throw Error(custom.message);
+    const firstPath = parsed.error.issues[0]?.path?.join(".");
+    if (firstPath === "pages.0.page" || firstPath === "source.pageCount") {
+      throw Error("This source page is outside the supported range (1–2000). The drawing still opens in Drawings.");
+    }
+    throw Error("The live Python source engine returned an unreadable outline for this sheet. No example model was substituted.");
+  }
+  const scene = parsed.data;
   if (scene.source.sha256 !== source.sha256 || scene.source.bytes !== source.sizeBytes || scene.pages[0].page !== page || page > scene.source.pageCount || scene.status !== scene.pages[0].status)
     throw Error("Wireframe result does not match the active source and page.");
   return scene;

@@ -33,7 +33,7 @@ export function runEngineeringBenchmarks(): BenchmarkSuiteReport {
     runs: [
       {
         circuitId: "BM-VD-1",
-        nominalVoltageV: { value: 230, sourceReference: "IEC 60038 nominal" },
+        nominalVoltageV: { value: 230, sourceReference: "IEC 60038:2009 edition nominal (Australia)" },
         loadCurrentA: { value: 20, sourceReference: "Benchmark load" },
         routeLengthM: { value: 50, sourceReference: "Benchmark route" },
         cableMvPerAmpM: { value: 4, sourceReference: "Benchmark cable mV/A·m" },
@@ -94,8 +94,8 @@ export function runEngineeringBenchmarks(): BenchmarkSuiteReport {
         combinationId: "ULS-1",
         description: "1.2G + 1.5Q",
         factors: [
-          { caseId: "G", factor: 1.2, sourceReference: "AS/NZS 1170.0" },
-          { caseId: "Q", factor: 1.5, sourceReference: "AS/NZS 1170.0" },
+          { caseId: "G", factor: 1.2, sourceReference: "AS/NZS 1170.0:2002 (Australia/New Zealand)" },
+          { caseId: "Q", factor: 1.5, sourceReference: "AS/NZS 1170.0:2002 (Australia/New Zealand)" },
         ],
       },
     ],
@@ -114,7 +114,7 @@ export function runEngineeringBenchmarks(): BenchmarkSuiteReport {
 
   // 4. Structural bar schedule: 20 × 2.4 m of N12 @ 0.888 kg/m = 48 m, 42.624 kg
   const bars = calculateBarScheduleDraft({
-    library: [{ diameterMm: 12, massKgPerM: { value: 0.888, sourceReference: "AS/NZS 4671 N12" } }],
+    library: [{ diameterMm: 12, massKgPerM: { value: 0.888, sourceReference: "AS/NZS 4671:2019 N12 (Australia/New Zealand)" } }],
     bars: [{ mark: "BM-N12", diameterMm: 12, count: 20, cutLength: { value: 2.4, sourceReference: "Benchmark detail" } }],
   });
   const barRow = bars.byDiameter[0];

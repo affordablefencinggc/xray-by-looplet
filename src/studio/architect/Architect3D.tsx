@@ -63,11 +63,17 @@ function architectModelBounds(project: ArchitectProject): ModelBounds {
     ...project.walls.flatMap((wall) => [wall.a, wall.b]),
     ...project.slabs.flatMap((slab) => slab.points),
     ...project.roofs.flatMap((roof) => roof.points),
+    ...(project.columns ?? []).map((col) => col.center),
   ];
   const x = planPoints.map((point) => point[0] / 1000), z = planPoints.map((point) => point[1] / 1000);
   const levels: ArchitectProject["levels"] = project.levels.length ? project.levels : [{ id: "section-fallback", name: "Ground", elevation: 0, height: 2700 }];
   const bottom = Math.min(...levels.map((level) => level.elevation / 1000), ...project.slabs.map((slab) => (levels.find((level) => level.id === slab.levelId)?.elevation ?? 0) / 1000 - slab.thickness / 1000));
-  const top = Math.max(...project.walls.map((wall) => ((levels.find((level) => level.id === wall.levelId)?.elevation ?? 0) + wall.height) / 1000), ...project.roofs.map((roof) => ((levels.find((level) => level.id === roof.levelId)?.elevation ?? 0) + roof.offset + roof.eaves + roof.fasciaHeight) / 1000), ...levels.map((level) => (level.elevation + level.height) / 1000));
+  const top = Math.max(
+    ...project.walls.map((wall) => ((levels.find((level) => level.id === wall.levelId)?.elevation ?? 0) + wall.height) / 1000),
+    ...(project.columns ?? []).map((col) => ((levels.find((level) => level.id === col.levelId)?.elevation ?? 0) + col.heightMm) / 1000),
+    ...project.roofs.map((roof) => ((levels.find((level) => level.id === roof.levelId)?.elevation ?? 0) + roof.offset + roof.eaves + roof.fasciaHeight) / 1000),
+    ...levels.map((level) => (level.elevation + level.height) / 1000),
+  );
   const safeBounds = (values: number[]) => {
     const min = values.length ? Math.min(...values) : 0, max = values.length ? Math.max(...values) : 1;
     return max > min ? [min, max] as const : [min - 0.5, max + 0.5] as const;
@@ -391,6 +397,8 @@ export function Architect3D({
           (Math.max(s.x / camera.aspect, s.z, s.y, 3) /
             Math.tan(T.MathUtils.degToRad(camera.fov / 2))) *
           0.9;
+      camera.far = Math.max(2000, dist * 8);
+      camera.updateProjectionMatrix();
       camera.position.copy(c).add(new T.Vector3(0.85, 0.85, 1.15).normalize().multiplyScalar(dist));
       // A far limit, so a long wheel zoom out cannot lose the model: six times the fitted distance. A near limit too: the radius of the sphere round the model, so orbiting about its centre
       // never takes the camera inside the building (pan moves the centre; Fit puts it back).

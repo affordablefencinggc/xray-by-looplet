@@ -220,7 +220,7 @@ export function CamPartDrawingSvg({
         {/* General Tolerance & Standards Block */}
         <rect x={secX - 18} y="176" width="212" height="60" fill="#faf8f3" stroke="#aea493" strokeWidth="1" />
         <text x={secX - 11} y="191" fill="#1c1812" fontSize="8.0" fontWeight="700">
-          MATERIAL: AS/NZS 3678 Gr250 STEEL
+          MATERIAL: AS/NZS 3678:2016 Gr250 STEEL (Australia/New Zealand)
         </text>
         <text x={secX - 11} y="203" fill="#3b352c" fontSize="7.6" fontWeight="600">
           AS/NZS 3678:2016 (Australia/New Zealand)
@@ -231,7 +231,7 @@ export function CamPartDrawingSvg({
             : "AS 1100.101:1992 (Australia) / ISO 128-3:2022"}
         </text>
         <text x={secX - 11} y="229" fill="#5c5347" fontSize="7.6">
-          TOL: ISO 2768-mK · FINISH: Ra 3.2 µm · DEBURR
+          TOL: ISO 2768-1:1989 mK edition · FINISH: Ra 3.2 µm · DEBURR
         </text>
 
         {/* Bottom CAM Summary Strip */}

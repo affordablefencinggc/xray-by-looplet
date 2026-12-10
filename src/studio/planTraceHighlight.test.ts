@@ -10,7 +10,8 @@ test("a missing, malformed or empty source is not offered as a highlight", () =>
   assert.equal(planHighlightFor(undefined, "x"), null);
   assert.equal(planHighlightFor({}, "x"), null);
   assert.equal(planHighlightFor({ page: 0, region: [0, 0, 1, 1] }, "x"), null);
-  assert.equal(planHighlightFor({ page: 101, region: [0, 0, 1, 1] }, "x"), null);
+  assert.deepEqual(planHighlightFor({ page: 120, region: [0, 0, 1, 1] }, "x"), { page: 120, region: [0, 0, 1, 1], label: "x" });
+  assert.equal(planHighlightFor({ page: 2001, region: [0, 0, 1, 1] }, "x"), null);
   assert.equal(planHighlightFor({ page: 1.5, region: [0, 0, 1, 1] }, "x"), null);
   assert.equal(planHighlightFor({ page: "6", region: [0, 0, 1, 1] }, "x"), null);
   assert.equal(planHighlightFor({ page: 6, region: [0, 0, 1] }, "x"), null);

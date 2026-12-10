@@ -2,6 +2,7 @@ import { assistantRequestSchema, assistantResponseSchema, type AssistantRequest,
 import { safeErrorText } from '../../lib/credentialShapes.ts';
 import { providerEndpoint, providerToolError, useAssistantProvider, type AssistantProvider } from './provider.ts';
 import { AssistantTransportError } from './providerRetry.ts';
+import { AI_OFF_MESSAGE, isProjectAiOff } from '../aiPrivacy.ts';
 import { z } from 'zod';
 /** X-11, review finding 10: a route's refusal under the usage cap, recorded in the task record when it arrives. */
 const capRefusalSchema = z.object({ basis: z.enum(['provider-count', 'utf8-bytes']), inputTokens: z.number().int().nonnegative().safe(), images: z.number().int().nonnegative().safe(), guaranteed: z.boolean(), remainingTokens: z.number().int().nonnegative().safe() }).strict();
@@ -40,10 +41,35 @@ export async function checkServerHealth(signal?: AbortSignal): Promise<ServerHea
   }
 }
 
+function extractProjectIdFromRequest(request: AssistantRequest): string | null {
+  for (let i = request.contents.length - 1; i >= 0; i--) {
+    const content = request.contents[i];
+    if (!content || content.role !== 'user') continue;
+    for (const part of content.parts) {
+      if (typeof part.text !== 'string') continue;
+      const match = /^Current X-Ray project ID:\s*([^\r\n]+)/m.exec(part.text);
+      if (match?.[1]?.trim()) return match[1].trim();
+    }
+  }
+  return null;
+}
+
 /**
  * Use the selected provider; each provider has its own route and never reroutes to another.
  */
-export async function assistantStatus(provider: AssistantProvider = useAssistantProvider.getState().provider) {
+export async function assistantStatus(
+  provider: AssistantProvider = useAssistantProvider.getState().provider,
+  projectId?: string | null,
+) {
+  if (isProjectAiOff(projectId)) {
+    return {
+      provider: provider === 'minimax' ? 'MiniMax' : 'Gemini',
+      model: '',
+      configured: false,
+      available: false,
+      message: AI_OFF_MESSAGE,
+    };
+  }
   if (native()) { const { invoke } = await import('@tauri-apps/api/core'); return invoke<{ provider: string; model: string; configured: boolean; available: boolean; message: string }>(provider === 'minimax' ? 'xray_minimax_status' : 'xray_assistant_status').catch(nativeError); }
   const response = await fetch(providerEndpoint(provider), { cache: 'no-store' }).catch(async () => {
     const health = await checkServerHealth().catch(() => ({ ok: false }));
@@ -58,8 +84,16 @@ export async function assistantStatus(provider: AssistantProvider = useAssistant
   }
   return response.json() as Promise<{ provider: string; model: string; configured: boolean; available: boolean; message: string }>;
 }
-export async function assistantTurn(request: AssistantRequest, signal: AbortSignal, provider: AssistantProvider = useAssistantProvider.getState().provider): Promise<AssistantResponse> {
+export async function assistantTurn(
+  request: AssistantRequest,
+  signal: AbortSignal,
+  provider: AssistantProvider = useAssistantProvider.getState().provider,
+  projectId?: string | null,
+): Promise<AssistantResponse> {
   signal.throwIfAborted();
+  if (isProjectAiOff(projectId ?? extractProjectIdFromRequest(request))) {
+    throw new AssistantTransportError(AI_OFF_MESSAGE, { retryable: false });
+  }
   if (provider === 'minimax' && request.webSearch) throw Error(providerToolError(provider, 'web_search'));
   const body = JSON.stringify(assistantRequestSchema.parse(request));
   let result: unknown;

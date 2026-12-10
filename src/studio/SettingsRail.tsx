@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import { Expand, Minimize, X, UserRound } from "lucide-react";
 import { useStudio } from "./store";
 import { RAIL_WIDTHS_CHANGED_EVENT, DEFAULT_RAILS, RAIL_LAYOUT_KEY, readRailWidths } from "./railLayout";
@@ -22,6 +22,12 @@ import {
   type TerminologyProfileId,
 } from "./terminology";
 import { clearLastPanes } from "./lastPane";
+import {
+  AI_DATA_FLOW_STATEMENT,
+  isProjectAiOff,
+  setProjectAiOff,
+  subscribeAiPrivacy,
+} from "./aiPrivacy";
 import { checkReferenceRows, type ReferenceRowProblem } from "./formChecks";
 import { FormProblems } from "./FormProblems";
 import {
@@ -82,6 +88,13 @@ export function SettingsRail({
   const [roleKept, setRoleKept] = useState(true);
   const [terminology, setTerminology] = useState<TerminologyProfileId>(() => loadTerminologyProfile());
   const [terminologyKept, setTerminologyKept] = useState(true);
+  const aiOff = useSyncExternalStore(
+    subscribeAiPrivacy,
+    () => isProjectAiOff(settingsProjectId),
+    () => false,
+  );
+  const [aiOffKept, setAiOffKept] = useState(true);
+  useEffect(() => { setAiOffKept(true); }, [settingsProjectId]);
   useEffect(() => {
     try { setWidths(readRailWidths(localStorage.getItem(RAIL_LAYOUT_KEY))); } catch { /* defaults */ }
     const update = (event: Event) => setWidths(readRailWidths(JSON.stringify((event as CustomEvent).detail)));
@@ -344,6 +357,64 @@ export function SettingsRail({
         {section === "Price sheets" && <PriceSheets projectId={s.job.id} />}
         {section === "Administration" && (
           <>
+            <h3>{AI_DATA_FLOW_STATEMENT.title}</h3>
+            <div
+              data-testid="ai-privacy-card"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "10px",
+                padding: "12px",
+                borderRadius: "8px",
+                border: "1px solid var(--color-line)",
+                background: "var(--color-card)",
+              }}
+            >
+              <label>
+                <input
+                  type="checkbox"
+                  data-testid="project-ai-off-toggle"
+                  aria-label="Turn AI off for this project"
+                  checked={aiOff}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    const saved = setProjectAiOff(settingsProjectId, next);
+                    setAiOffKept(saved && isProjectAiOff(settingsProjectId) === next);
+                  }}
+                />
+                <span>
+                  <strong>AI off for this project</strong> (local-only mode)
+                </span>
+              </label>
+              <p role="status" data-testid="project-ai-off-status" style={{ margin: 0, color: "var(--color-ink)" }}>
+                {aiOff
+                  ? "AI is OFF for this project. Zero drawing or project bytes leave this machine for any AI service."
+                  : "AI is ON for this project. Drawing or project data is sent only when you invoke an AI feature."}
+                {!aiOffKept ? " Browser storage could not save this choice." : ""}
+              </p>
+              <div
+                data-testid="ai-data-flow-statement"
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "8px",
+                  paddingTop: "8px",
+                  borderTop: "1px solid var(--color-line)",
+                }}
+              >
+                <strong style={{ fontSize: "13px", color: "var(--color-ink)" }}>Data-flow statement</strong>
+                <p style={{ margin: 0 }}>{AI_DATA_FLOW_STATEMENT.summary}</p>
+                <p style={{ margin: 0 }}>{AI_DATA_FLOW_STATEMENT.whenAiOn}</p>
+                <ul style={{ margin: 0, paddingLeft: "18px", display: "flex", flexDirection: "column", gap: "6px", color: "var(--color-muted)", lineHeight: 1.55 }}>
+                  {AI_DATA_FLOW_STATEMENT.providers.map((provider) => (
+                    <li key={provider.name}>
+                      <strong style={{ color: "var(--color-ink)" }}>{provider.name}:</strong> {provider.uses}
+                    </li>
+                  ))}
+                </ul>
+                <p style={{ margin: 0 }}>{AI_DATA_FLOW_STATEMENT.localOnlyNote}</p>
+              </div>
+            </div>
             <h3>Project & diagnostics</h3>
             <p>
               Saved work: {s.hydrationStatus}. Source: {s.activePlanBinary?.name ?? "No plan open"}.

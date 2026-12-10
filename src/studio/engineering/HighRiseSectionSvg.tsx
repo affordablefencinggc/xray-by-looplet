@@ -54,7 +54,7 @@ export function HighRiseSectionSvg({
   const topSlabY = groundY - clampedStoreys * floorPx;
   const sliceY = groundY - clampedSlice * floorPx;
 
-  // 25m effective height threshold marker (NCC Vol 1 E1.5 / NZBC C/AS2 high-rise trigger)
+  // 25m effective height threshold marker (NCC 2022 Vol 1 E1.5 Australia / NZBC C/AS2 New Zealand high-rise trigger)
   const thresholdStoreyRatio = 25.0 / Math.max(effectiveHeightM + floorToFloorM, 26);
   const thresholdY = groundY - Math.min(availH - 4, thresholdStoreyRatio * (clampedStoreys * floorPx));
   const exceeds25m = effectiveHeightM > 25;
@@ -102,7 +102,7 @@ export function HighRiseSectionSvg({
         aria-label={
           isNz
             ? `New Zealand ${clampedStoreys}-storey high-rise section showing RC core, stairs, sprinklers, and NZBC effective height`
-            : `Australian ${clampedStoreys}-storey high-rise section showing RC core, stairs, sprinklers, and NCC Vol 1 effective height`
+            : `Australia ${clampedStoreys}-storey high-rise section showing RC core, stairs, sprinklers, and NCC 2022 Vol 1 effective height`
         }
       >
         <defs>
@@ -309,7 +309,7 @@ export function HighRiseSectionSvg({
               fill="#b91c1c"
               style={{ paintOrder: "stroke", stroke: "#faf8f3", strokeWidth: "3px" }}
             >
-              25m Trigger ({isNz ? "NZBC C/AS2" : "NCC E1.5"})
+              25m Trigger ({isNz ? "NZBC C/AS2, New Zealand" : "NCC 2022 E1.5, Australia"})
             </text>
           </g>
         )}
@@ -337,7 +337,7 @@ export function HighRiseSectionSvg({
         <g transform="translate(392, 66)">
           <rect x="0" y="0" width="234" height="156" rx="6" fill="#ffffff" stroke="#d4cbb8" strokeWidth="1" />
           <text x="10" y="16" fontSize="8.6" fontWeight="700" fill="#1c1812">
-            {isNz ? "NZ High-Rise Schedule (NZBC / NZS)" : "AU High-Rise Schedule (NCC 2022 Vol 1)"}
+            {isNz ? "New Zealand High-Rise Schedule (NZBC / NZS)" : "Australia High-Rise Schedule (NCC 2022 Vol 1)"}
           </text>
           <line x1="10" y1="22" x2="224" y2="22" stroke="#e5dfd1" strokeWidth="0.9" />
           <text x="10" y="36" fontSize="7.8" fill="#3b352c" fontWeight="600">
@@ -347,16 +347,16 @@ export function HighRiseSectionSvg({
             • Sprinklers: {hasSprinklers ? "ACTIVE" : "OMITTED"} ({isNz ? "NZS 4541:2020" : "AS 2118.1:2017"})
           </text>
           <text x="10" y="66" fontSize="7.8" fill={hasDualFireStairs ? "#15803d" : "#b91c1c"} fontWeight="700">
-            • Fire-Isolated Stairs: {hasDualFireStairs ? "2× Core Exits" : "1× Single"} ({isNz ? "NZBC D1/AS1" : "NCC D2.13"})
+            • Fire-Isolated Stairs: {hasDualFireStairs ? "2× Core Exits" : "1× Single"} ({isNz ? "NZBC D1/AS1, New Zealand" : "NCC 2022 D2.13, Australia"})
           </text>
           <text x="10" y="81" fontSize="7.8" fill="#3b352c" fontWeight="600">
-            • Curtain-Wall Spandrel: {spandrelMm} mm ({isNz ? "NZBC C/AS2" : "NCC C2.6"})
+            • Curtain-Wall Spandrel: {spandrelMm} mm ({isNz ? "NZBC C/AS2, New Zealand" : "NCC 2022 C2.6, Australia"})
           </text>
           <text x="10" y="96" fontSize="7.8" fill="#0d9488" fontWeight="600">
-            • Mechanical Riser: Pressurised Core ({isNz ? "NZBC G4" : "AS 1668.1/2"})
+            • Mechanical Riser: Pressurised Core ({isNz ? "NZBC G4, New Zealand" : "AS 1668.1:2015 / AS 1668.2:2024, Australia"})
           </text>
           <text x="10" y="111" fontSize="7.8" fill="#3b352c" fontWeight="600">
-            • Lateral Drift Ratio: H/{driftDenominator} ({isNz ? "NZS 1170.5" : "AS 1170.4"})
+            • Lateral Drift Ratio: H/{driftDenominator} ({isNz ? "NZS 1170.5:2004, New Zealand" : "AS 1170.4:2024, Australia"})
           </text>
           <text x="10" y="128" fontSize="7.3" fill="#6b6256">
             Total Height: {totalHeightM.toFixed(1)} m · Floor-to-Floor: {floorToFloorM.toFixed(1)} m

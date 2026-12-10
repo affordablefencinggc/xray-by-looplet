@@ -6,7 +6,7 @@ import {
   getTourCategoriesForTrade,
   getTourStepsForTrade,
 } from "./tourSteps.ts";
-import { findWalkthroughVideoById } from "../assistant/walkthroughVideos.ts";
+import { WALKTHROUGH_VIDEOS, findWalkthroughVideoById } from "../assistant/walkthroughVideos.ts";
 
 test("guided tour steps follow chronological end-to-end industry order", () => {
   const allSteps = getTourStepsForTrade("all");
@@ -80,5 +80,34 @@ test("interactive click-through tour highlights specific controls, keeps bottom 
   // Every step enables interactive click/change advancement
   for (const step of XRAY_TOUR_STEPS) {
     assert.equal(step.advanceOnTargetClick, true, `${step.id} must advance on direct user interaction`);
+  }
+
+  // Step 7 spotlight targets Architectural workspace Wall tool and expands/switches from Source annotations when needed
+  const step7 = XRAY_TOUR_STEPS.find((s) => s.id === "design-sketch-3d");
+  assert.ok(step7, "Step 7 (design-sketch-3d) exists");
+  assert.equal(step7.pane, "sketch");
+  assert.ok(step7.targetSelectors.includes('button[data-tool="wall"]'));
+  assert.ok(step7.targetSelectors.includes('nav[aria-label="Sketch workspaces"] button:first-child'));
+  assert.match(tourSrc, /xray:expand-top-row[\s\S]{0,80}design-tools/);
+  assert.match(tourSrc, /nav\[aria-label="Sketch workspaces"\] button:first-child/);
+
+  // Engineering 3D belongs under Visualise/3D (measure-design), NOT Checks (checks-standards)
+  const engStep = XRAY_TOUR_STEPS.find((s) => s.id === "engineering-3d-demo");
+  assert.ok(engStep, "Engineering 3D step exists");
+  assert.equal(engStep.category, "measure-design");
+  assert.equal(engStep.pane, "model");
+  const checksCat = TOUR_CATEGORIES.find((c) => c.id === "checks-standards");
+  assert.ok(checksCat && !/engineering/i.test(checksCat.description));
+
+  // #140: Tour never closes on blur, focusout, or visibilitychange
+  assert.doesNotMatch(tourSrc, /addEventListener\(\s*["'](?:blur|focusout|visibilitychange)["']/);
+
+  // Every walkthrough video file exists on disk and its durationLabel matches durationSec
+  const publicDir = path.resolve(dir, "..", "..", "..", "public");
+  for (const video of WALKTHROUGH_VIDEOS) {
+    const filePath = path.join(publicDir, video.videoUrl.replace(/^\//, ""));
+    assert.equal(fs.existsSync(filePath), true, `missing walkthrough video on disk: ${filePath}`);
+    const expectedLabel = `${Math.floor(video.durationSec / 60)}:${String(video.durationSec % 60).padStart(2, "0")}`;
+    assert.equal(video.durationLabel, expectedLabel, `${video.id} durationLabel matches durationSec`);
   }
 });

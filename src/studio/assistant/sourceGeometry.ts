@@ -4,7 +4,7 @@ import type { PlanBinary } from '../documentContract.ts';
 import { hashAttachment } from './attachmentFiles.ts';
 
 export const sourceGeometryArgs = z.object({ expectedJobId: z.string().min(1).max(100),
-  page: z.number().int().min(1).max(100),
+  page: z.number().int().min(1).max(2000),
   region: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1), z.number().positive().max(1), z.number().positive().max(1)])
     .refine(([x,y,w,h]) => x+w <= 1.000001 && y+h <= 1.000001).optional(),
   offset: z.number().int().min(0).max(600000).optional(),

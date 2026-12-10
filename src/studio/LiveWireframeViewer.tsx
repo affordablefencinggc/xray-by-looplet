@@ -14,7 +14,7 @@ import { nextFloorName, offerText, sheetsToStack, stackedText, type PlanSheet } 
 import { planTraceProgressText, planTraceRequestPage } from "./planTraceDiscovery";
 import { openingTagHighlight, openingTagRows } from "./openingTagReadoutModel";
 import { OpeningTagPlanLabels, OpeningTagReadout } from "./OpeningTagReadout";
-import { dimensionCheckNote, openingScheduleReconciliationNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote, untracedScopeNote } from "./planTraceNotes";
+import { dimensionCheckNote, openingScheduleMatchNote, openingScheduleReconciliationNote, openingsNote, openingsText, planTraceReadNotes, sheetsNotReadAdvice, sheetsNotReadText, thinnedOutlineNote, untracedScopeNote } from "./planTraceNotes";
 import { pathData, type LiveWireframe } from "./liveWireframe";
 import type { FramingDefaults } from "./framingDefaults";
 import type { FramingOutcome } from "./traceFraming";
@@ -452,30 +452,79 @@ export function LiveWireframeViewer({
           Applying saved framing rules to this drawing’s traced walls…
         </p>
   ) : null;
+  // #162 & #163: Scope disclosure and opening-schedule reconciliation sit beside the 3D view on desktop (and in traceNotes when no 3D model is shown).
+  const scopeDisclosureNote = trace ? untracedScopeNote(trace.scene) : null;
+  const openingMismatchNote = trace ? openingScheduleReconciliationNote(trace.scene.summary) : null;
+  const openingMatchNote = trace ? openingScheduleMatchNote(trace.scene.summary) : null;
+  const sideDisclosure = trace ? (
+    <>
+      {scopeDisclosureNote && (
+        <div
+          role="note"
+          data-testid="live-trace-untraced-scope"
+          style={{
+            borderLeft: "3px solid #b45309",
+            background: "#fffbeb",
+            color: "#78350f",
+            padding: "8px 10px",
+            borderRadius: "6px",
+            lineHeight: 1.45,
+            fontWeight: 500,
+          }}
+        >
+          <strong style={{ display: "block", fontSize: "12px", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: "3px" }}>
+            2D Floor Plan Scope
+          </strong>
+          {scopeDisclosureNote}
+        </div>
+      )}
+      {openingMismatchNote && (
+        <div
+          role="alert"
+          data-testid="live-trace-opening-reconciliation"
+          style={{
+            borderLeft: "3px solid #c54834",
+            background: "#fff2ef",
+            color: "#7f1d1d",
+            padding: "8px 10px",
+            borderRadius: "6px",
+            lineHeight: 1.45,
+            fontWeight: 600,
+          }}
+        >
+          <strong style={{ display: "block", fontSize: "12px", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: "3px" }}>
+            Opening Schedule Check
+          </strong>
+          {openingMismatchNote}
+        </div>
+      )}
+      {!openingMismatchNote && openingMatchNote && (
+        <div
+          role="status"
+          data-testid="live-trace-opening-reconciliation"
+          style={{
+            borderLeft: "3px solid #2e6b52",
+            background: "#eff8f3",
+            color: "#1b4332",
+            padding: "8px 10px",
+            borderRadius: "6px",
+            lineHeight: 1.45,
+            fontWeight: 500,
+          }}
+        >
+          <strong style={{ display: "block", fontSize: "12px", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: "3px" }}>
+            Opening Schedule Check
+          </strong>
+          {openingMatchNote}
+        </div>
+      )}
+    </>
+  ) : null;
   // What the reading has to say about the model (openings, the sheet's own dimensions, sheets not read, the floors offer, the read notes, the wall thickness) sits under the model once it is
   // on screen, like the plan summary above: the model is what the first screen shows, and every note is still one scroll away. While no model is shown they stay above, as before.
   const traceNotes = (
     <>
-      {trace && untracedScopeNote(trace.scene) && (
-        <p
-          role="note"
-          className="live-wireframe-notice"
-          data-testid="live-trace-untraced-scope"
-          style={{ borderLeft: "3px solid #b45309", background: "#fffbeb", color: "#78350f", fontWeight: 500 }}
-        >
-          {untracedScopeNote(trace.scene)}
-        </p>
-      )}
-      {trace && openingScheduleReconciliationNote(trace.scene.summary) && (
-        <p
-          role="alert"
-          className="live-wireframe-notice"
-          data-testid="live-trace-opening-reconciliation"
-          style={{ borderLeft: "3px solid #c54834", background: "#fff2ef", color: "#7f1d1d", fontWeight: 600 }}
-        >
-          {openingScheduleReconciliationNote(trace.scene.summary)}
-        </p>
-      )}
+      {!modelShown && sideDisclosure}
       {trace && openingsNote(trace.scene.summary) && (
         <p role="note" className="live-wireframe-notice" data-testid="live-trace-openings">{openingsNote(trace.scene.summary)}</p>
       )}
@@ -716,6 +765,7 @@ export function LiveWireframeViewer({
                 ? { ...trace.scene.summary.calibration, dimensionCheck: trace.scene.summary.dimensionCheck }
                 : null}
               recordBinding={{ projectId: jobId, documentId: source.documentId, sourceSha256: source.sha256 }}
+              sideDisclosure={sideDisclosure}
             />
           </Suspense>
           {statusLine}

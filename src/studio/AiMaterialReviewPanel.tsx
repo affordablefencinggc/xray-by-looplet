@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   assistantReviewForProject,
   reviewMatchesSource,
@@ -23,6 +23,7 @@ import {
   runMaterialAi,
   type MaterialAiStatus,
 } from "./materialAiTransport";
+import { AI_OFF_MESSAGE, isProjectAiOff, subscribeAiPrivacy } from "./aiPrivacy";
 
 const truthSchema = z
   .array(
@@ -57,6 +58,11 @@ export function AiMaterialReviewPanel({
   onBusy,
 }: Props) {
   const projectId = useStudio(state => state.job.id);
+  const aiOff = useSyncExternalStore(
+    subscribeAiPrivacy,
+    () => isProjectAiOff(projectId),
+    () => false,
+  );
   const assistantReview = useLiveAssistant(state =>
     assistantReviewForProject(state.review, projectId),
   );
@@ -80,7 +86,20 @@ export function AiMaterialReviewPanel({
     run = value.aiRuns.find((r) => r.id === selected) ?? value.aiRuns.at(-1);
   useEffect(() => {
     let mounted = true;
-    getMaterialAiStatus()
+    if (aiOff) {
+      setConnection({
+        provider: "Gemini",
+        model: "",
+        available: false,
+        configured: false,
+        message: AI_OFF_MESSAGE,
+      });
+      return () => {
+        mounted = false;
+        abort.current?.abort();
+      };
+    }
+    getMaterialAiStatus(projectId)
       .then((s) => {
         if (mounted) {
           setConnection(s);
@@ -94,7 +113,7 @@ export function AiMaterialReviewPanel({
       mounted = false;
       abort.current?.abort();
     };
-  }, []);
+  }, [projectId, aiOff]);
   useEffect(() => {
     abort.current?.abort();
     setPage(1);
@@ -134,6 +153,10 @@ export function AiMaterialReviewPanel({
     }
   }
   async function interpret() {
+    if (isProjectAiOff(projectId)) {
+      setMessage(AI_OFF_MESSAGE);
+      return;
+    }
     if (!binary || !source || busy || disabled || !connection?.available) return;
     const original = value,
       originalBinary = binary,
@@ -145,8 +168,9 @@ export function AiMaterialReviewPanel({
     try {
       const request = await prepareMaterialAiPage(binary, value, page, focus, controller.signal);
       if (controller.signal.aborted) throw Error("AI interpretation cancelled.");
+      if (isProjectAiOff(projectId)) throw Error(AI_OFF_MESSAGE);
       setMessage("Gemini is interpreting the selected sheet. No materials have been added.");
-      const result = await runMaterialAi(request, controller.signal);
+      const result = await runMaterialAi(request, controller.signal, projectId);
       if (
         controller.signal.aborted ||
         latest.current.binary !== originalBinary ||

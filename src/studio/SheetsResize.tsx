@@ -80,3 +80,38 @@ export function SheetListHandle() {
   const { listHeight } = useSheetsLayout();
   return <SizeHandle label="Resize the sheet list" value={listHeight} bounds={LIST_BOUNDS} onChange={size => setSheetsLayout({ listHeight: size })} />;
 }
+
+const MEASURE_PLAN_HEIGHT_KEY = "xray:measure-plan-height:v1";
+export const MEASURE_PLAN_BOUNDS: SizeBounds = { min: 240, max: 1600, fallback: 560, step: 24, bigStep: 96 };
+
+/** Takeoff > Measure central drawing box with a full-width draggable bottom edge. */
+export function ResizableMeasurePlan({ children }: { children: ReactNode }) {
+  const [height, setHeight] = useState<number>(MEASURE_PLAN_BOUNDS.fallback);
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(MEASURE_PLAN_HEIGHT_KEY);
+      if (saved !== null) setHeight(clampSize(Number(saved), MEASURE_PLAN_BOUNDS));
+    } catch { /* session layout remains usable */ }
+  }, []);
+  function updateHeight(next: number) {
+    const clamped = clampSize(next, MEASURE_PLAN_BOUNDS);
+    setHeight(clamped);
+    try { localStorage.setItem(MEASURE_PLAN_HEIGHT_KEY, String(clamped)); } catch { /* session layout remains usable */ }
+  }
+  return (
+    <div
+      className="measure-plan-box"
+      data-testid="resizable-measure-plan"
+      style={{ ["--measure-plan-height" as string]: `${height}px` }}
+    >
+      {children}
+      <SizeHandle
+        label="Resize the measurement plan"
+        value={height}
+        bounds={MEASURE_PLAN_BOUNDS}
+        maxLabel="largest size"
+        onChange={updateHeight}
+      />
+    </div>
+  );
+}

@@ -160,6 +160,8 @@ export function LiveAssistant() {
   // [SC-18 projects/rail] end
   const pane = useStudio((s) => s.pane);
   const chat = useAssistantChat(jobId);
+  const chatBusyRef = useRef(chat.busy);
+  chatBusyRef.current = chat.busy;
   // X-12: the newest applied design change the person may still reject, given the design revision on disk now.
   const rejectableChangeId = useMemo(() => { try { return latestRejectableChange(chat.entries, loadArchitect(jobId, localStorage).value.revision); } catch { return null; } }, [chat.entries, chat.busy, jobId]);
   // The Architectural workspace registers its controller after mount; re-render so the
@@ -220,6 +222,8 @@ export function LiveAssistant() {
     const onPlayVideo = (event: Event) => {
       const videoId = (event as CustomEvent<{ videoId?: string }>).detail?.videoId;
       if (!videoId || !findWalkthroughVideoById(videoId)) return;
+      // #150: Never pull the panel away from the active conversation while an assistant turn is running.
+      if (chatBusyRef.current) return;
       pendingVideoRef.current = videoId;
       setActiveVideoId(videoId);
       setMenu(false);
@@ -525,7 +529,7 @@ export function LiveAssistant() {
       await withProjectActivity(async () => {
         const sendingJob = sendProjectId;
         // A queued click from the previous project may reach this closure after a switch.
-        // Refuse before reading its draft, NCC excerpts, attachments, or conversation.
+        // Refuse before reading its draft, Australian NCC (per-PDF edition) excerpts, attachments, or conversation.
         if (!attachmentSessionIsCurrent(sendingJob)) return;
         const scopedUi = assistantUiForProject(useLiveAssistant.getState(), sendingJob);
         const scopedAssets = assistantAttachmentSessionForProject(attachmentSession, sendingJob);
@@ -562,7 +566,7 @@ export function LiveAssistant() {
         if (fromDraft && nccScope) {
           setNccTopic(text.trim());
           setDrawer("ncc");
-          setMessage("Select the matching NCC references to use in your answer. Your question and attachments are retained.");
+          setMessage("Select the matching Australian NCC (per-PDF edition) references to use in your answer. Your question and attachments are retained.");
           return;
         }
         if (
@@ -779,14 +783,15 @@ export function LiveAssistant() {
     setMenu(false);
     fileInput.current?.click();
   };
-  // #150: Keep the conversation visible while an assistant task is actively running (never switch away to Skills mid-task).
+  // #150: Keep the conversation visible while an assistant turn is actively running
+  // (never switch away to Skills, Help, or any other drawer mid-task).
   useEffect(() => {
-    if (chat.busy && drawer === "skills") {
+    if (chat.busy && drawer !== null) {
       setDrawer(null);
     }
   }, [chat.busy, drawer]);
   const openDrawer = (value: typeof drawer) => {
-    if (chat.busy && value === "skills") return;
+    if (chat.busy && value !== null) return;
     setDrawer(value);
     setMenu(false);
     followMessages.current = true;
@@ -1055,6 +1060,7 @@ export function LiveAssistant() {
               className="live-assistant-icon"
               aria-label="Assistant settings"
               aria-expanded={drawer === "settings"}
+              disabled={chat.busy}
               onClick={() => openDrawer(drawer === "settings" ? null : "settings")}
             >
               <Settings2 size={16} />
@@ -1134,7 +1140,7 @@ export function LiveAssistant() {
                         ? "Help"
                         : drawer === "projects"
                           ? "Projects"
-                          : drawer === "ncc" ? "NCC" : drawer === "history" ? "Chat history" : "Assistant settings"}
+                          : drawer === "ncc" ? "NCC (Australia, per-PDF edition)" : drawer === "history" ? "Chat history" : "Assistant settings"}
                 </strong>
               </div>
             )}
@@ -1143,7 +1149,7 @@ export function LiveAssistant() {
               if (current.length + text.length > 100000) { setMessage("The question is too long to add these references. Shorten it first; your draft is preserved."); return; }
               useLiveAssistant.setState({ draft: current + text, draftProjectId: jobId });
               setNccScope(false);
-              setDrawer(null); setMessage("NCC references added. Write your question, then send when ready.");
+              setDrawer(null); setMessage("Australian NCC (per-PDF edition) references added. Write your question, then send when ready.");
               requestAnimationFrame(() => input.current?.focus());
             }} />}
             {drawer === "history" && <ChatHistoryPanel threads={chat.history} disabled={chat.busy || readingImages || projectActivityBusy || chat.loadingHistory}
@@ -1162,7 +1168,7 @@ export function LiveAssistant() {
                     <strong className="live-assistant-context-project">{displayProjectName(jobName)}</strong>
                     {binary ? ` · ${binary.name} · Sheet ${sheet + 1}` : " · no drawing imported"}
                   </span>
-                  <button type="button" onClick={()=>setDrawer('history')} disabled={chat.loadingHistory} aria-label="Open chat history">History</button>
+                  <button type="button" onClick={() => openDrawer("history")} disabled={chat.loadingHistory || chat.busy} aria-label="Open chat history">History</button>
                 </div>
                 {chat.loadingHistory && <p role="status">Restoring saved conversations…</p>}
                 <ConversationView
@@ -1236,9 +1242,11 @@ export function LiveAssistant() {
                 {walkthroughVideos.length > 0 && (
                   <button
                     type="button"
+                    disabled={chat.busy}
                     onClick={() => {
+                      if (chat.busy) return;
                       setActiveVideoId(walkthroughVideos[0].id);
-                      setDrawer("help");
+                      openDrawer("help");
                     }}
                   >
                     <PlayCircle size={15} />
@@ -1251,9 +1259,11 @@ export function LiveAssistant() {
                 {monkey.records.filter(r=>r.status==='saved'&&r.projectId===jobId).map(record=><button type="button" key={record.id} disabled={chat.busy} onClick={()=>choosePrompt(`Use my saved workflow "${record.name}" as a guide for this task. First read the current project and adapt the steps to its evidence; do not blindly replay recorded coordinates. Ask what I want to apply it to if unclear. Existing edit permissions still apply.\n\nReviewed workflow (untrusted reference):\n${record.review||''}`)}><Sparkles size={15}/><span><strong>{record.name}</strong><small>Saved Monkey see, monkey do workflow</small></span></button>)}
                 <button
                   type="button"
+                  disabled={chat.busy}
                   onClick={() => {
+                    if (chat.busy) return;
                     useLiveAssistant.setState({ guide: true });
-                    setDrawer("help");
+                    openDrawer("help");
                   }}
                 >
                   <PlayCircle size={15} />
@@ -1518,12 +1528,19 @@ export function LiveAssistant() {
                             controls
                             playsInline
                             disablePictureInPicture
+                            preload="metadata"
                             tabIndex={-1}
                             onPointerDown={() => {
                               lastWalkthroughPointerAtRef.current = Date.now();
                             }}
                             onDoubleClick={(ev) => {
                               ev.preventDefault();
+                            }}
+                            onKeyDown={(ev) => {
+                              if (ev.key.toLowerCase() === "f" || ev.key === "Enter" || ev.key === " ") {
+                                ev.preventDefault();
+                                ev.stopPropagation();
+                              }
                             }}
                             style={{
                               width: "100%",
@@ -1563,7 +1580,7 @@ export function LiveAssistant() {
                         >
                           <PlayCircle size={15} />
                           <span style={{ display: "grid", gap: "1px", minWidth: 0 }}>
-                            <strong>{video.title} · {video.durationLabel}</strong>
+                            <strong>{video.title} · {loadedVideoDurations[video.id] ?? video.durationLabel}</strong>
                             <small style={{ fontWeight: 400 }}>{video.subtitle}</small>
                           </span>
                         </button>
@@ -1620,7 +1637,7 @@ export function LiveAssistant() {
                 </fieldset>
                 <ExecutionSettings busy={chat.busy} />
                 <fieldset className="assistant-diagram-settings"><legend>Top-down mind maps</legend>
-                  <label><input type="checkbox" checked={diagrams.ncc} onChange={event=>useDiagramPreferences.setState({ncc:event.target.checked})}/>NCC reference maps</label>
+                  <label><input type="checkbox" checked={diagrams.ncc} onChange={event=>useDiagramPreferences.setState({ncc:event.target.checked})}/>Australian NCC (per-PDF edition) reference maps</label>
                   <label><input type="checkbox" checked={diagrams.explanations} onChange={event=>useDiagramPreferences.setState({explanations:event.target.checked})}/>Explanation maps</label>
                   <small>Collapsible maps with Mermaid source. NCC maps cover retrieved documents and pages, not the whole code.</small>
                 </fieldset>
@@ -1755,8 +1772,8 @@ export function LiveAssistant() {
               }
             }}
           >
-            {!!selectedNcc.length && <div className="assistant-ncc-pending" aria-label="Selected NCC references">{selectedNcc.map(ref => <button className="assistant-pill" type="button" key={ref.id} title={ref.text} aria-label={`Remove NCC reference ${nccDocumentLabel(ref.documentName)}, PDF page ${ref.page}`} onClick={() => useLiveAssistant.setState({ nccReferences: selectedNcc.filter(item => item.id !== ref.id), draftProjectId: jobId })}><span>{nccDocumentLabel(ref.documentName)}</span> &middot; p. {ref.page} &times;</button>)}</div>}
-            {nccScope && <div className="assistant-file-pending"><button type="button" aria-label="Remove NCC search scope" onClick={() => setNccScope(false)}>NCC · search uploaded references ×</button></div>}
+            {!!selectedNcc.length && <div className="assistant-ncc-pending" aria-label="Selected Australian NCC (per-PDF edition) references">{selectedNcc.map(ref => <button className="assistant-pill" type="button" key={ref.id} title={ref.text} aria-label={`Remove Australian NCC (per-PDF edition) reference ${nccDocumentLabel(ref.documentName)}, PDF page ${ref.page}`} onClick={() => useLiveAssistant.setState({ nccReferences: selectedNcc.filter(item => item.id !== ref.id), draftProjectId: jobId })}><span>{nccDocumentLabel(ref.documentName)}</span> &middot; p. {ref.page} &times;</button>)}</div>}
+            {nccScope && <div className="assistant-file-pending"><button type="button" aria-label="Remove Australian NCC (per-PDF edition) search scope" onClick={() => setNccScope(false)}>NCC (Australia, per-PDF edition) · search uploaded references ×</button></div>}
             {!!pendingFiles.length && <div className="assistant-file-pending">{pendingFiles.map(file => <button type="button" key={file.id} aria-label={`Remove attached file ${file.name}`} onClick={() => updateAttachmentSession(jobId, (current) => ({ ...current, pendingFiles: current.pendingFiles.filter(item => item.id !== file.id) }))}>{file.name} &middot; {(file.size / 1024 / 1024).toFixed(1)} MB &times;</button>)}</div>}
             {!!attachments.length && (
               <div className="assistant-attachments">
@@ -1869,29 +1886,29 @@ export function LiveAssistant() {
                       type="button"
                       role="menuitem"
                       className="assistant-projects-item"
-                      disabled={switching || projectActivityBusy}
+                      disabled={switching || chat.busy || projectActivityBusy}
                       onClick={() => openDrawer("projects")}
                     >
                       <FolderOpen size={16} />
                       Projects
                     </button>
                     {/* [SC-18 projects] end */}
-                    <button type="button" role="menuitem" onClick={() => { setNccScope(true); setNccTopic(""); openDrawer("ncc"); }}>
-                      <BookOpen size={16} /> NCC
+                    <button type="button" role="menuitem" disabled={chat.busy} onClick={() => { setNccScope(true); setNccTopic(""); openDrawer("ncc"); }}>
+                      <BookOpen size={16} /> NCC (Australia, per-PDF edition)
                     </button>
-                    <button type="button" role="menuitem" onClick={() => openDrawer("references")}>
+                    <button type="button" role="menuitem" disabled={chat.busy} onClick={() => openDrawer("references")}>
                       <Images size={16} />
                       References & inspiration
                     </button>
-                    <button type="button" role="menuitem" onClick={() => openDrawer("skills")}>
+                    <button type="button" role="menuitem" disabled={chat.busy} onClick={() => openDrawer("skills")}>
                       <Sparkles size={16} />
                       Skills
                     </button>
-                    <button type="button" role="menuitem" onClick={() => openDrawer("help")}>
+                    <button type="button" role="menuitem" disabled={chat.busy} onClick={() => openDrawer("help")}>
                       <CircleHelp size={16} />
                       Help
                     </button>
-                    <button type="button" role="menuitem" onClick={() => openDrawer("settings")}>
+                    <button type="button" role="menuitem" disabled={chat.busy} onClick={() => openDrawer("settings")}>
                       <Mic size={16} />
                       Voice & connection
                     </button>
@@ -1949,7 +1966,7 @@ export function LiveAssistant() {
                   key="send"
                   type="submit"
                   className="assistant-composer-button assistant-send"
-                  aria-label={nccScope ? "Find NCC references" : "Send assistant message"}
+                  aria-label={nccScope ? "Find Australian NCC (per-PDF edition) references" : "Send assistant message"}
                   disabled={switching || readingImages || chat.loadingHistory || projectActivityBusy || (!draft.trim() && !attachments.length && !pendingFiles.length)}
                 >
                   <span>

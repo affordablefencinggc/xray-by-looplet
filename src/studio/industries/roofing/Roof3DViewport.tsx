@@ -730,7 +730,7 @@ export function Roof3DViewport({
         const braceH = Math.abs(topAnchor - botAnchor);
 
         if (braceH >= 0.7 && spanAlong >= 1.5) {
-          // 38 deg diagonal plan angle (strictly within AS 4440 30-45 deg window)
+          // 38 deg diagonal plan angle (strictly within AS 4440:2004 Australia 30-45 deg window)
           const dx = braceH / Math.tan((38 * Math.PI) / 180);
           const to2D = (along: number, slope: number): Point2D =>
             rafterAxis === "u" ? [along, slope] : [slope, along];

@@ -13,6 +13,7 @@ import { loadArchitect } from "./architect/persistence";
 import { BUILDING_CATALOG, fetchBuildingBytes, parseSourceBuilding, type SourceBuilding } from "./sourceBuilding";
 import { getLastPlanTrace } from "./planTrace";
 import { canvasIsBlank } from "./canvasBlank";
+import { AI_OFF_MESSAGE, isProjectAiOff, subscribeAiPrivacy } from "./aiPrivacy";
 
 type RenderAiStatusProbe = { provider: string; model: string; configured: boolean; available: boolean; message: string };
 
@@ -113,8 +114,23 @@ export function RenderStudio() {
   const renderRegionRef = useRef<HTMLElement>(null);
   const captureStageRef = useRef<HTMLDivElement>(null);
   const renderAbortRef = useRef<AbortController | null>(null);
+  const aiOff = useSyncExternalStore(
+    subscribeAiPrivacy,
+    () => isProjectAiOff(s.job.id),
+    () => false,
+  );
   useEffect(() => {
     let active = true;
+    if (aiOff) {
+      setRenderAi({
+        provider: "Gemini",
+        model: "",
+        configured: false,
+        available: false,
+        message: AI_OFF_MESSAGE,
+      });
+      return () => { active = false; };
+    }
     fetch("/api/render-ai")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -122,7 +138,7 @@ export function RenderStudio() {
       })
       .catch(() => { /* Keep fallback status when server status probe is unreachable */ });
     return () => { active = false; };
-  }, []);
+  }, [s.job.id, aiOff]);
   const materials = renderMaterialsForProject(s);
   const latest = useSyncExternalStore(subscribeModelViews, latestModelView, emptyView);
   const saved = useSyncExternalStore(subscribeModelViews, recordedModelView, emptyView);
@@ -324,6 +340,11 @@ export function RenderStudio() {
   useEffect(() => () => renderAbortRef.current?.abort(), []);
 
   const handleGenerateAiRender = async () => {
+    if (isProjectAiOff(s.job.id)) {
+      setRenderError(AI_OFF_MESSAGE);
+      setStatusMsg(null);
+      return;
+    }
     if (!renderAi?.available || generatingRender) return;
     renderAbortRef.current?.abort();
     const controller = new AbortController();
@@ -580,26 +601,30 @@ export function RenderStudio() {
           type="button"
           className="pill inline-flex items-center gap-1.5 border-blue/50 text-blue hover:border-blue hover:bg-cyan/10 transition"
           data-testid="generate-ai-render-btn"
-          disabled={!renderAi?.available || generatingRender}
+          disabled={aiOff || !renderAi?.available || generatingRender}
           onClick={() => void handleGenerateAiRender()}
-          title={renderAi?.available ? `Capture 3D view and generate AI visualisation with ${renderAi.model}` : (renderAi?.message ?? "AI rendering is disabled on this workspace")}
+          title={aiOff ? AI_OFF_MESSAGE : renderAi?.available ? `Capture 3D view and generate AI visualisation with ${renderAi.model}` : (renderAi?.message ?? "AI rendering is disabled on this workspace")}
         >
-          <ImageIcon className="size-3.5 text-blue" /> {generatingRender ? "Generating AI render…" : renderAi?.available ? "Generate AI render" : "AI render disabled"}
+          <ImageIcon className="size-3.5 text-blue" /> {generatingRender ? "Generating AI render…" : aiOff ? "AI off for project" : renderAi?.available ? "Generate AI render" : "AI render disabled"}
         </button>
         <button
           type="button"
           className="pill inline-flex items-center gap-1.5"
-          disabled={!renderAi?.available}
+          disabled={aiOff || !renderAi?.available}
           onClick={() => {
+            if (isProjectAiOff(s.job.id)) {
+              setRenderError(AI_OFF_MESSAGE);
+              return;
+            }
             useLiveAssistant.setState({
               open: true,
               draft: "Generate a photorealistic AI render of the current 3D view using the recorded camera and appearance brief.",
               draftProjectId: s.job.id,
             });
           }}
-          title={renderAi?.available ? `Generate an AI visualisation with ${renderAi.model} via Live Assistant` : (renderAi?.message ?? "AI rendering is disabled on this workspace")}
+          title={aiOff ? AI_OFF_MESSAGE : renderAi?.available ? `Generate an AI visualisation with ${renderAi.model} via Live Assistant` : (renderAi?.message ?? "AI rendering is disabled on this workspace")}
         >
-          <ImageIcon className="size-3.5 text-blue" /> {renderAi?.available ? "Generate AI render via assistant" : "Assistant render disabled"}
+          <ImageIcon className="size-3.5 text-blue" /> {aiOff ? "AI off for project" : renderAi?.available ? "Generate AI render via assistant" : "Assistant render disabled"}
         </button>
         <button
           type="button"

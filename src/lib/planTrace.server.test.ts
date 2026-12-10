@@ -249,7 +249,7 @@ test("the request accepts locked scales and refuses anything else in them", () =
   assert.equal(withScale({ page: 9, mmPerPt: 1e9 }), false);
   assert.equal(withScale({ page: 0, mmPerPt: 8 }), false);
   assert.equal(withScale({ page: 9, mmPerPt: 8, verified: true }), false);
-  assert.equal(planTraceRequestSchema.safeParse({ ...base, scales: Array(101).fill({ page: 1, mmPerPt: 8 }) }).success, false);
+  assert.equal(planTraceRequestSchema.safeParse({ ...base, scales: Array(2001).fill({ page: 1, mmPerPt: 8 }) }).success, false);
 });
 
 test("the request accepts a wall thickness the reader can use and nothing else", () => {

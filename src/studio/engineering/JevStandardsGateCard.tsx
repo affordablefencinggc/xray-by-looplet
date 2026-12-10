@@ -85,7 +85,7 @@ export function JevStandardsGateCard({ auditInput, jurisdiction }: JevStandardsG
       ? `HOLD — ${localAudit.failCount} ${effectiveJurisdiction} Law Check${localAudit.failCount > 1 ? "s" : ""} Failed`
       : verdict === "review-required"
         ? effectiveJurisdiction === "NZ"
-          ? `CPEng PS1 / BCA Review Triggered (${localAudit.warnCount} Flag)`
+          ? `CPEng PS1 / Building Consent Authority (BCA, New Zealand) Review Triggered (${localAudit.warnCount} Flag)`
           : `RPEQ / Peer Review Triggered (${localAudit.warnCount} Flag)`
         : `All ${localAudit.passCount} ${effectiveJurisdiction} Reference Checks Passed`;
 

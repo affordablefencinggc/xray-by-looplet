@@ -25,7 +25,7 @@ export function lockedTraceScales(calibrations: readonly LockedScaleCalibration[
     const mmPerPt = calibration.metresPerUnit * 1000;
     if (!Number.isFinite(mmPerPt) || mmPerPt < 0.01 || mmPerPt > 5000) continue;
     const page = calibration.sheet + 1;
-    if (!Number.isInteger(page) || page < 1 || page > 100 || scales.some((scale) => scale.page === page)) continue;
+    if (!Number.isInteger(page) || page < 1 || page > 2000 || scales.some((scale) => scale.page === page)) continue;
     scales.push({ page, mmPerPt, value: "locked in Takeoff" });
   }
   return scales;

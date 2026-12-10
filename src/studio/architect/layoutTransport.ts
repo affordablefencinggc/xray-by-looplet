@@ -1,6 +1,10 @@
 ﻿import { layoutRequestSchema, layoutResultSchema, type LayoutRequest } from "./layoutAi";
 import { safeErrorText } from "../../lib/credentialShapes";
+import { AI_OFF_MESSAGE, isProjectAiOff } from "../aiPrivacy";
 export async function requestLayout(r: LayoutRequest, signal: AbortSignal) {
+  if (isProjectAiOff(r.projectId)) {
+    throw Error(AI_OFF_MESSAGE);
+  }
   layoutRequestSchema.parse(r);
   const raw = JSON.stringify(r);
   let run: any;

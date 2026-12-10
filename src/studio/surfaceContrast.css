@@ -39,69 +39,69 @@
 .workbench .workspace-dialog-heading { background: var(--color-context-surface); }
 .live-assistant :is(.live-assistant-header, .assistant-drawer-heading) { border-bottom: 1px solid var(--assistant-edge); }
 
-/* Pure neutral charcoal dark mode with soft light-grey inputs and selected states (zero blue/navy tint). */
+/* Warm olive-charcoal dark mode (#1b1d1b bg, #2c2e2a cards, #3a3d38 borders) with softened light-warm-grey inputs and selected states (zero blue/navy tint). */
 .workbench[data-skin="navy"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]),
 .workbench[data-skin="navy"] textarea,
 .workbench[data-skin="navy"] select {
   background: var(--color-field);
   color: var(--color-field-ink);
-  border-color: #616161;
+  border-color: #4f534c;
   border-radius: 6px;
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 14%);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 16%);
   transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 .workbench[data-skin="navy"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]), textarea, select):hover:not(:disabled) {
-  background: #4b4b4b;
-  border-color: #767676;
+  background: #3b3e39;
+  border-color: #61665d;
 }
 .workbench[data-skin="navy"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]), textarea, select):focus-visible {
-  background: #4f4f4f;
-  border-color: #9e9e9e;
+  background: #41453f;
+  border-color: #8f9287;
   outline: none;
-  box-shadow: 0 0 0 3px rgb(210 210 210 / 22%);
+  box-shadow: 0 0 0 3px rgb(162 163 152 / 24%);
 }
 .workbench[data-skin="navy"] .workflow-main-tabs button[aria-current] {
-  background: #444444;
-  color: #f5f5f5;
-  box-shadow: inset 0 -2px #b8b8b8;
+  background: var(--color-selected);
+  color: #f2f0e8;
+  box-shadow: inset 0 -2px #b2b3a8;
   border-radius: 6px 6px 0 0;
 }
 .workbench[data-skin="navy"] .workflow-context button[aria-current] {
-  background: #484848;
-  color: #f5f5f5;
-  box-shadow: inset 0 0 0 1px #6a6a6a;
+  background: var(--color-selected);
+  color: #f2f0e8;
+  box-shadow: inset 0 0 0 1px #5a5e57;
 }
 .workbench[data-skin="navy"] .project-tab {
-  background: #2b2b2b;
-  border-color: #444444;
-  color: #cfcfcf;
+  background: #252725;
+  border-color: #3a3d38;
+  color: #c4c5ba;
 }
 .workbench[data-skin="navy"] .project-tab.is-active {
-  background: #464646;
-  color: #f5f5f5;
-  border-color: #686868;
-  box-shadow: inset 0 2px 0 #b8b8b8;
+  background: var(--color-selected);
+  color: #f2f0e8;
+  border-color: #5a5e57;
+  box-shadow: inset 0 2px 0 #b2b3a8;
 }
 .workbench[data-skin="navy"] .project-tab-add {
-  background: #303030;
-  border-color: #555555;
+  background: #2c2e2a;
+  border-color: #4e524b;
   color: var(--color-ink);
 }
 .workbench[data-skin="navy"] .sheet-btn.active,
 .workbench[data-skin="navy"] .source-component-row[aria-pressed="true"],
 .workbench[data-skin="navy"] .workspace-settings > nav button[aria-pressed="true"] {
-  background: #484848;
-  border-color: #6c6c6c;
-  color: #f5f5f5;
+  background: var(--color-selected);
+  border-color: #5a5e57;
+  color: #f2f0e8;
 }
 .workbench[data-skin="navy"] .pill {
-  background: #313131;
-  border-color: #4c4c4c;
+  background: #2c2e2a;
+  border-color: #474b44;
   color: var(--color-ink);
 }
 .workbench[data-skin="navy"] .pill:hover:not(:disabled) {
-  background: #3d3d3d;
-  border-color: #636363;
+  background: #363934;
+  border-color: #5a5e57;
 }
 .workbench[data-skin="navy"] .save-chip[data-save-state="saved"] {
   color: #8fd1a6;

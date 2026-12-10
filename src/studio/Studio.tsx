@@ -63,7 +63,7 @@ import { SourceDrawingRegister } from "./SourceDrawingRegister";
 import { SupportingDocumentRegister } from "./SupportingDocumentRegister";
 import { ProjectRecoveryNotice, ProjectSaveFailure } from "./ProjectRecoveryNotice";
 import { SheetManager } from "./SheetManager";
-import { ResizablePlan } from "./SheetsResize";
+import { ResizableMeasurePlan, ResizablePlan } from "./SheetsResize";
 import { useSheetLifecycle } from "./useSheetLifecycle.ts";
 import { bomLineKey } from "./pricing/bomPricing";
 import { sheetDisplayName } from "./sourceSheetTitles";
@@ -135,6 +135,7 @@ import { POLAR_STEPS } from "./linework.ts";
 import { isShapeTool, SHAPE_CLICKS } from "./shapes.ts";
 import { activePlanForCurrentProject } from "./activePlanScope.ts";
 import { defaultModelPaneMode } from "./modelPaneMode.ts";
+import { setActivePrivacyProjectId } from "./aiPrivacy";
 
 const PANE_HISTORY_LABELS: Record<Pane, string> = {
   overview: "Project overview",
@@ -239,6 +240,10 @@ function StudioContent() {
   const [renameOnOpen, setRenameOnOpen] = useState(false);
   const [phoneMenuOpen, setPhoneMenuOpen] = useState(false);
   const readOnlyWindow = useReadOnlyWindow();
+  // Keep per-project AI-off enforcement bound to the active hydrated project.
+  useEffect(() => {
+    if (s.persistenceHydrated) setActivePrivacyProjectId(s.job.id);
+  }, [s.persistenceHydrated, s.job.id]);
   // Mirror active theme skin onto <html> so portaled panels (Live Assistant, dialogs) share softened dark mode.
   useEffect(() => {
     document.documentElement.dataset.skin = s.skin;
@@ -803,6 +808,7 @@ function StudioContent() {
   const sourcePageRotationControls = {
     getRotation: (sheet: number) => s.job.calibrations.find((entry) => entry.sheet === sheet)?.pageRotationDeg ?? 0,
     canRotate: (sheet: number) => {
+      if (readOnlyWindow) return false;
       const active = s.job.documents.find((entry) => entry.id === s.job.activeDocumentId);
       const calibration = s.job.calibrations.find((entry) => entry.sheet === sheet);
       return Boolean(active && active.source !== "sample" && active.kind === "pdf" &&
@@ -811,7 +817,10 @@ function StudioContent() {
         !s.job.gates.some((gate) => gate.sheet === sheet) &&
         !(s.job.annotations ?? []).some((annotation) => annotation.sheet === sheet));
     },
-    rotate: s.rotateSourcePage,
+    rotate: (sheet: number, direction: "clockwise" | "counterclockwise") => {
+      if (readOnlyWindow) return;
+      s.rotateSourcePage(sheet, direction);
+    },
   };
 
   return (
@@ -850,7 +859,7 @@ function StudioContent() {
         </div>
         <button type="button" className="pill project-menu-trigger" aria-haspopup="dialog" aria-expanded={projectMenuOpen} onClick={() => setProjectMenuOpen(true)}>Project <ChevronDown size={13} /></button>
         <div className="project-identity">
-          <button type="button" className="project-name" disabled={readOnlyWindow} data-untitled={projectNameLabel(s.job.name).untitled ? "true" : undefined} title={readOnlyWindow ? "Read-only view — click Switch editing here to rename" : "Rename this project"} aria-label={`Project name: ${displayProjectName(s.job.name)}. Click to rename.`} onClick={() => { if (readOnlyWindow) return; setRenameOnOpen(true); setProjectMenuOpen(true); }}>
+          <button type="button" className="project-name" disabled={readOnlyWindow} data-untitled={projectNameLabel(s.job.name).untitled ? "true" : undefined} title="Rename this project" aria-label={`Project name: ${displayProjectName(s.job.name)}. Click to rename.`} onClick={() => { setRenameOnOpen(true); setProjectMenuOpen(true); }}>
             <span>{displayProjectName(s.job.name)}</span><Pencil size={12} aria-hidden="true" />
           </button>
           {(() => { const save = headerSaveState({ hydrated: s.persistenceHydrated, error: Boolean(s.persistenceError), savedRevision: s.lastSavedJobRevision, revision: s.job.revision, moduleFailures: moduleSaveFailures }); return <><small className="save-chip" role="status" data-save-state={save.state} title={save.title} {...saveChipFocusProps(save)}>{save.label}</small><SaveChipDetails save={save} /></>; })()}
@@ -1053,7 +1062,7 @@ function StudioContent() {
                 <h2 className="kicker mt-4 mb-2">Live Calculations</h2>
                 <div className="flex flex-col gap-1.5">
                   <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-worksheet", worksheet: "electrical" })}>
-                    Electrical (AS/NZS 3008)
+                    Electrical (AS/NZS 3008.1.1:2017, Australia)
                   </button>
                   <button type="button" className="sheet-btn" onClick={() => dispatchDemoTourAction({ type: "navigate-worksheet", worksheet: "fire" })}>
                     Fire Sprinklers (OH2)
@@ -1455,6 +1464,7 @@ function MeasurePane() {
         {s.traceError ? <IntegrityNotice title="Trace needs attention" message={s.traceError} /> : null}
         {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}
         <SheetBookmarks />
+        <ResizableMeasurePlan>
         <DocumentPreview binary={source} pageIndex={s.sheet} className="measure-document-preview" zoom={s.zoom2d} pan={s.pan2d} showSource={s.showSrc} onSourceReady={setSourceReady}>
           {(page)=><PlanCanvas
             interactive
@@ -1476,6 +1486,7 @@ function MeasurePane() {
             onMoveAreaVertex={(id, ringIndex, vertexIndex, point, revision) => s.updateSourceArea(id, revision, { kind: "vertex", ringIndex, vertexIndex, point })}
           />}
         </DocumentPreview>
+        </ResizableMeasurePlan>
         <MarkupList />
         <SourceAreaEditor sourceReady={sourceReady && sourceIdentityReady && !legacyReadOnly} editing={editMode === "move"} onEdit={() => { s.setTool("none"); setEditMode("move"); }} />
         <div data-tour-id="quantities-panel">

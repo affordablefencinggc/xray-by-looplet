@@ -9,3 +9,32 @@
 .size-handle:hover, .size-handle:focus-visible, .size-handle[data-dragging] { background: rgba(255, 255, 255, .6); color: var(--color-ink); }
 .size-handle:focus-visible { outline: 2px solid var(--color-focus-ring, #0b5f86); outline-offset: 1px; }
 @media (max-width: 900px) { .size-handle { height: 32px; } }
+
+.measure-plan-box { display: flex; flex-direction: column; flex: 0 0 auto; min-width: 0; }
+.measure-plan-box > .measure-document-preview { flex: none !important; height: var(--measure-plan-height, 560px); min-height: 240px !important; }
+.measure-plan-box > .size-handle,
+.arch-canvases-shell > .size-handle {
+  height: 26px;
+  margin: 4px 0 8px;
+  background: var(--color-paper, #f2ede3);
+  border: 1px solid var(--color-line, #d4cbb8);
+  border-radius: 6px;
+}
+.arch-canvases-shell { display: flex; flex-direction: column; min-width: 0; }
+.arch-canvases-shell > .arch-canvases { height: var(--arch-canvases-height, calc(100vh - 385px)); max-height: none; }
+.workbench[data-skin="navy"] .size-handle {
+  background: #252725;
+  border-color: #3a3d38;
+  color: #b2b3a8;
+}
+.workbench[data-skin="navy"] .sheets-plan-box > .size-handle {
+  background: #222522;
+  border-top-color: #3a3d38;
+}
+.workbench[data-skin="navy"] .size-handle:hover,
+.workbench[data-skin="navy"] .size-handle:focus-visible,
+.workbench[data-skin="navy"] .size-handle[data-dragging] {
+  background: #3e423c;
+  border-color: #5a5e57;
+  color: #f2f0e8;
+}

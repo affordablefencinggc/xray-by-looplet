@@ -287,6 +287,8 @@ export function ArchitectWorkspace() {
         return fallback;
       }
     }),
+    [colWidthText, setColWidthText] = useState(() => String(columnDefaults.widthMm)),
+    [colDepthText, setColDepthText] = useState(() => String(columnDefaults.depthMm)),
     [fitToken, setFitToken] = useState(0),
     [error, setError] = useState<string | null>(null),
     [notice, setNotice] = useState(""),
@@ -376,8 +378,18 @@ export function ArchitectWorkspace() {
   const p = activeSession?.value ?? emptyProject(jobId);
   const previousForUndo = undo.current.at(-1);
   const nextForRedo = redo.current.at(-1);
-  const undoLabel = previousForUndo ? describeArchitectChange(previousForUndo, p) : "last design change";
-  const redoLabel = nextForRedo ? describeArchitectChange(p, nextForRedo) : "last undone change";
+  const undoLabel = useMemo(
+    () => (previousForUndo ? describeArchitectChange(previousForUndo, p) : "last design change"),
+    [previousForUndo, p],
+  );
+  const redoLabel = useMemo(
+    () => (nextForRedo ? describeArchitectChange(p, nextForRedo) : "last undone change"),
+    [p, nextForRedo],
+  );
+  useEffect(() => {
+    setColWidthText(String(columnDefaults.widthMm));
+    setColDepthText(String(columnDefaults.depthMm));
+  }, [columnDefaults.widthMm, columnDefaults.depthMm]);
   // C-06: what is on a hidden layer is not drawn, so it does not stay selected (a locked object does: it is drawn and can be selected).
   const hiddenNow = useMemo(() => hiddenIds(p), [p]);
   useEffect(() => {
@@ -634,8 +646,9 @@ export function ArchitectWorkspace() {
   }
   const drawing = useMemo(() => (levelId ? primitives(p, levelId, view) : []), [p, levelId, view]),
     roomList = useMemo(() => (levelId ? rooms(p, levelId) : []), [p, levelId]),
-    quantities = useMemo(() => designQuantities(p), [p]),
-    assemblies = useMemo(() => designAssemblyBreakdown(p), [p]),
+    // #159: Defer full-project material takeoff and assembly breakdown until the Materials & cost tab is active so draw edits on 1,000-element designs stay < 150 ms.
+    quantities = useMemo(() => (panel === "materials" ? designQuantities(p) : null), [panel, p]),
+    assemblies = useMemo(() => (panel === "materials" ? designAssemblyBreakdown(p) : null), [panel, p]),
     [register, setRegister] = useState<ProjectMaterials | null>(null),
     [registerNonce, setRegisterNonce] = useState(0);
   useEffect(() => {
@@ -1402,8 +1415,8 @@ export function ArchitectWorkspace() {
           <span className="kicker">ARCHITECTURAL SKETCH · MILLIMETRES</span>
           <h1>{projectNameLabel(projectName).text}</h1>
           <p className="arch-design-name" data-testid="design-name">Design: {p.name}</p>
-          <p>
-            {p.walls.length} walls · {p.openings.length} openings · {p.levels.length} levels{" "}
+          <p data-testid="design-status-counts">
+            {p.walls.length} walls · {p.openings.length + (p.skylights?.length ?? 0)} openings{(p.columns?.length ?? 0) > 0 ? ` · ${p.columns!.length} columns` : ""} · {p.levels.length} levels{" "}
             <span className="arch-saved">{notice || "Saved design workspace"}</span>
           </p>
         </div>
@@ -1622,6 +1635,18 @@ export function ArchitectWorkspace() {
                         copy.levelId = newLvlId;
                         copy.name = slabCopyName(s.name, newLvlName);
                         q.slabs.push(copy);
+                      }
+                      const takenColNames = new Set((q.columns ?? []).map((c) => c.name));
+                      for (const c of (q.columns ?? []).filter((x) => x.levelId === cur.id)) {
+                        const copy = structuredClone(c);
+                        copy.id = uuid();
+                        copy.revision = 1;
+                        copy.levelId = newLvlId;
+                        let colIdx = (q.columns?.length ?? 0) + 1;
+                        while (takenColNames.has(`Column ${colIdx}`)) colIdx++;
+                        copy.name = `Column ${colIdx}`;
+                        takenColNames.add(copy.name);
+                        (q.columns ??= []).push(copy);
                       }
                     })
                   ) {
@@ -1903,16 +1928,34 @@ export function ArchitectWorkspace() {
                     max={5000}
                     step={10}
                     style={{ width: "8ch" }}
-                    value={columnDefaults.widthMm}
+                    value={colWidthText}
                     onChange={(e) => {
-                      const w = Math.max(40, Number(e.target.value) || 90);
+                      const raw = e.target.value;
+                      setColWidthText(raw);
+                      const parsed = Number(raw);
+                      if (raw.trim() && Number.isFinite(parsed) && parsed >= 40 && parsed <= 5000) {
+                        const d = columnDefaults.shape === "round" ? parsed : columnDefaults.depthMm;
+                        saveColumnDefaultsForProject(jobId, {
+                          ...columnDefaults,
+                          widthMm: parsed,
+                          depthMm: d,
+                          material: formatColumnMaterial(columnDefaults.shape, parsed, d),
+                        });
+                      }
+                    }}
+                    onBlur={(e) => {
+                      const parsed = Number(e.currentTarget.value);
+                      const w = Number.isFinite(parsed) && parsed >= 40 ? Math.min(5000, parsed) : columnDefaults.widthMm;
                       const d = columnDefaults.shape === "round" ? w : columnDefaults.depthMm;
-                      saveColumnDefaultsForProject(jobId, {
-                        ...columnDefaults,
-                        widthMm: w,
-                        depthMm: d,
-                        material: formatColumnMaterial(columnDefaults.shape, w, d),
-                      });
+                      setColWidthText(String(w));
+                      if (w !== columnDefaults.widthMm || d !== columnDefaults.depthMm) {
+                        saveColumnDefaultsForProject(jobId, {
+                          ...columnDefaults,
+                          widthMm: w,
+                          depthMm: d,
+                          material: formatColumnMaterial(columnDefaults.shape, w, d),
+                        });
+                      }
                     }}
                   />
                 </label>
@@ -1927,14 +1970,30 @@ export function ArchitectWorkspace() {
                       max={5000}
                       step={10}
                       style={{ width: "8ch" }}
-                      value={columnDefaults.depthMm}
+                      value={colDepthText}
                       onChange={(e) => {
-                        const d = Math.max(40, Number(e.target.value) || 90);
-                        saveColumnDefaultsForProject(jobId, {
-                          ...columnDefaults,
-                          depthMm: d,
-                          material: formatColumnMaterial(columnDefaults.shape, columnDefaults.widthMm, d),
-                        });
+                        const raw = e.target.value;
+                        setColDepthText(raw);
+                        const parsed = Number(raw);
+                        if (raw.trim() && Number.isFinite(parsed) && parsed >= 40 && parsed <= 5000) {
+                          saveColumnDefaultsForProject(jobId, {
+                            ...columnDefaults,
+                            depthMm: parsed,
+                            material: formatColumnMaterial(columnDefaults.shape, columnDefaults.widthMm, parsed),
+                          });
+                        }
+                      }}
+                      onBlur={(e) => {
+                        const parsed = Number(e.currentTarget.value);
+                        const d = Number.isFinite(parsed) && parsed >= 40 ? Math.min(5000, parsed) : columnDefaults.depthMm;
+                        setColDepthText(String(d));
+                        if (d !== columnDefaults.depthMm) {
+                          saveColumnDefaultsForProject(jobId, {
+                            ...columnDefaults,
+                            depthMm: d,
+                            material: formatColumnMaterial(columnDefaults.shape, columnDefaults.widthMm, d),
+                          });
+                        }
                       }}
                     />
                   </label>
@@ -2603,7 +2662,7 @@ export function ArchitectWorkspace() {
         </div>
         );
       })()}
-      {panel === "materials" && (
+      {panel === "materials" && quantities && assemblies && (
         <div className="arch-table-panel">
           <header>
             <h2>Design quantities & cost</h2>

@@ -16,8 +16,8 @@ export function publisherNotices(html: string): string[] {
     notices.push('ABCB lists Amendment 2 as superseding NCC 2022 Amendment 1.');
   if (/NCC 2022 is superseded by\s+NCC 2022 Amendment 1/i.test(text))
     notices.push('ABCB lists Amendment 1 as superseding the original NCC 2022 edition.');
-  if (/NCC 2022 is to be read in conjunction with\s+this corrigendum/i.test(text))
-    notices.push('ABCB says NCC 2022 must be read with its corrigendum.');
+  if (/NCC 2022 is to be read in conjunction with\s+this corrigendum/i.test(text)) // Australia (NCC 2022 edition)
+    notices.push('ABCB (Australia) says NCC 2022 edition must be read with its corrigendum.');
   return notices;
 }
 

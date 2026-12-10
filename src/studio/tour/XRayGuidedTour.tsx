@@ -208,6 +208,7 @@ export function XRayGuidedTour({
     setStepIndex((idx) => Math.min(idx, Math.max(0, steps.length - 1)));
   }, [open, steps.length, setStepIndex]);
 
+  // #140: Tour stays open until explicit Exit button, Done, or Esc — never closes on window blur, focus loss, or outside clicks.
   // Global ESC key handler — exits immediately from anywhere in the app.
   useEffect(() => {
     if (!open) return;
@@ -266,6 +267,32 @@ export function XRayGuidedTour({
     let boundTarget: HTMLElement | null = null;
     let boundEvent: "click" | "change" = currentStep.advanceOnEvent ?? "click";
     let timerId = 0;
+    let switchedSketchToArchitect = false;
+
+    // Ensure Step 7 ("design-sketch-3d") expands the Drawing tools bar and switches SketchPane from
+    // Source annotations to Architectural workspace when a source plan caused SketchPane to open on Source annotations.
+    const prepareStepTargets = (): boolean => {
+      if (currentStep.id === "design-sketch-3d" && activePane === "sketch") {
+        window.dispatchEvent(new CustomEvent("xray:expand-top-row", { detail: "design-tools" }));
+        const wallBtn = findTargetElement(['button[data-tool="wall"]', '.arch-toolbar button:not(:disabled)']);
+        if (!wallBtn) {
+          const archTab = document.querySelector<HTMLButtonElement>('nav[aria-label="Sketch workspaces"] button:first-child');
+          if (archTab && archTab.getAttribute("aria-pressed") === "false" && !switchedSketchToArchitect) {
+            switchedSketchToArchitect = true;
+            archTab.click();
+            return true;
+          }
+          // While Architectural workspace is lazy-loading right after switching tabs, wait before binding the fallback nav tab.
+          if (switchedSketchToArchitect && attempts < 25) {
+            return true;
+          }
+        }
+      }
+      if (currentStep.id === "measure-runs-areas" && activePane === "measure") {
+        window.dispatchEvent(new CustomEvent("xray:expand-top-row", { detail: "measure-tools" }));
+      }
+      return false;
+    };
 
     const handleTargetInteract = (event: Event) => {
       if (cancelled || currentStep.advanceOnTargetClick === false) return;
@@ -299,6 +326,9 @@ export function XRayGuidedTour({
 
     const bindAndMeasure = () => {
       if (cancelled) return;
+      if (prepareStepTargets()) {
+        return;
+      }
       const found = findTargetElement(currentStep.targetSelectors);
       if (found) {
         const isDisabled =
@@ -337,11 +367,19 @@ export function XRayGuidedTour({
       }
     };
 
-    // Keep retrying while lazy-loaded panes mount after onNavigatePane.
+    // Keep retrying while lazy-loaded panes mount after onNavigatePane, and also re-acquire if target detaches
+    // or a higher-priority selector (like button[data-tool="wall"] on Step 7) mounts slightly later.
     const pollForTarget = () => {
       if (cancelled) return;
       bindAndMeasure();
-      if (!targetRef.current) {
+      const preferredTarget = currentStep.targetSelectors[0]
+        ? findTargetElement([currentStep.targetSelectors[0]])
+        : null;
+      const needsBetterTarget =
+        !targetRef.current ||
+        !targetRef.current.isConnected ||
+        (attempts < 25 && !preferredTarget);
+      if (needsBetterTarget) {
         attempts += 1;
         timerId = window.setTimeout(pollForTarget, attempts < 35 ? 100 : 400);
       }

@@ -34,7 +34,8 @@ describe("locked scales sent to the tracer", () => {
     assert.deepEqual(lockedTraceScales([{ ...locked, coordinateSpace: undefined }]), []);
     assert.deepEqual(lockedTraceScales([{ ...locked, metresPerUnit: 0 }]), []);
     assert.deepEqual(lockedTraceScales([{ ...locked, metresPerUnit: 100 }]), []);
-    assert.deepEqual(lockedTraceScales([{ ...locked, sheet: 100 }]), []);
+    assert.deepEqual(lockedTraceScales([{ ...locked, sheet: 2000 }]), []);
+    assert.deepEqual(lockedTraceScales([{ ...locked, sheet: 119 }]), [{ page: 120, mmPerPt: 8.82, value: "locked in Takeoff" }]);
   });
 
   it("T-02: never sends one scale for a sheet locked with separate scales across and down", () => {

@@ -25,7 +25,7 @@ from xray.packs import Pack, PackContext, register
 from xray.quantify import Quantity
 
 # Strong residential vocabulary. Deliberately excludes bare "RESIDENTIAL":
-# commercial sets cite "AS 2870 ... RESIDENTIAL SLABS AND FOOTINGS" in their
+# commercial sets cite "AS 2870:2011 (Australia) ... RESIDENTIAL SLABS AND FOOTINGS" in their
 # general notes (the warehouse fixture does), and a standards citation must
 # never make a warehouse read as a house.
 RE_RES = re.compile(

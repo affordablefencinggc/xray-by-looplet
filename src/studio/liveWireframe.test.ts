@@ -101,3 +101,32 @@ test("cancellation prevents a late previous-document result, even if the transpo
     controller.abort(); return Response.json(fixture());
   }), { name: "AbortError" });
 });
+test("#190: sheet 120 parses cleanly and schema failures return plain-English errors without raw Zod JSON", async () => {
+  const sheet120 = fixture();
+  sheet120.source.pageCount = 120;
+  sheet120.pages[0].page = 120;
+  const parsed = parseLiveWireframe(sheet120, source, 120);
+  assert.equal(parsed.pages[0].page, 120);
+  assert.equal(parsed.source.pageCount, 120);
+
+  const generated = await generateLiveWireframe(source, 120, undefined, async (_url, init) => {
+    const body = JSON.parse(String(init?.body));
+    assert.equal(body.page, 120);
+    return Response.json(sheet120);
+  });
+  assert.equal(generated.pages[0].page, 120);
+
+  const overCap = fixture();
+  overCap.source.pageCount = 2001;
+  overCap.pages[0].page = 2001;
+  assert.throws(
+    () => parseLiveWireframe(overCap, source, 2001),
+    (err: unknown) => err instanceof Error && /supported range \(1–2000\)/i.test(err.message) && !err.message.includes('[{"'),
+  );
+
+  const badShape = { ...fixture(), status: "bogus" };
+  assert.throws(
+    () => parseLiveWireframe(badShape, source, 2),
+    (err: unknown) => err instanceof Error && /unreadable outline/i.test(err.message) && !err.message.includes('[{"'),
+  );
+});

@@ -18,7 +18,7 @@ export type ContextEvidence = "tool-receipt" | "stated" | "inferred";
 export type ContextLogEntry = {
   /** Stable identifier; also the IndexedDB key in contextLogStore.ts. */
   id: string;
-  /** ISO 8601 instant with offset, matching the rest of the workspace record types. */
+  /** ISO 8601-1:2019 edition timestamp with offset, matching the rest of the workspace record types. */
   at: string;
   /** Short noun phrase naming the turn. At most TOPIC_MAX_CHARS characters. */
   topic: string;

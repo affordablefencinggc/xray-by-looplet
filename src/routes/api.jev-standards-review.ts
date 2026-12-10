@@ -164,7 +164,7 @@ export const Route = createFileRoute("/api/jev-standards-review")({
                 "Based strictly on `designParameters`, `deterministicChecks`, and `citedClauses`, choose the appropriate engineering sign-off gate.",
               criteria: {
                 approve_for_peer_review: isNz
-                  ? "All deterministic reference checks pass and load paths/tolerances align with cited NZ clauses; ready for CPEng PS1-PS4 / LBP / BCA peer review."
+                  ? "All deterministic reference checks pass and load paths/tolerances align with cited New Zealand clauses; ready for CPEng PS1-PS4 / LBP / Building Consent Authority (BCA, New Zealand) peer review."
                   : "All deterministic reference checks pass and load paths/tolerances align with cited AU clauses; ready for licensed peer sign-off.",
                 hold_for_remediation:
                   "One or more mandatory structural, bracing, tie-down, fastener, or clearance checks failed and must be corrected before issue.",

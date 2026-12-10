@@ -87,7 +87,7 @@ export function EngineerTakeoffPackDrawer({
                   data-takeoff-jurisdiction={code}
                   onClick={() => setJurisdiction(code)}
                 >
-                  {code === "AU" ? "AU · NCC / AS" : "NZ · NZBC / NZS"}
+                  {code === "AU" ? "Australia · NCC 2022 / AS" : "New Zealand · NZBC / NZS"}
                 </button>
               ))}
             </div>
