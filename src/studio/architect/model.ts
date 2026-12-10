@@ -279,6 +279,75 @@ const boundarySchema = {
 };
 export const MAX_ARCHITECT_LEVELS = 250;
 
+const levelSchema = z.object({ id, name: z.string().min(1).max(100), elevation: n, height: positive }).strict();
+const slabSchema = z
+  .object({
+    ...boundarySchema,
+    thickness: positive,
+    offset: n,
+    material: z.string().max(100),
+    /** CR-11: Slab / floor / deck type + edge thickening & decking board specs for m² + lm takeoffs. */
+    slabType: z.enum(["concrete", "timber-floor", "timber-deck", "paving", "pool"]).optional(),
+    edgeThickeningMm: z.number().finite().nonnegative().max(2000).optional(),
+    deckBoardWidthMm: positive.max(500).optional(),
+    deckBoardThicknessMm: positive.max(200).optional(),
+    deckBoardGapMm: z.number().finite().nonnegative().max(50).optional(),
+    joistDirectionDeg: z.number().finite().min(0).max(360).optional(),
+    /** #170: Optional per-vertex top-surface elevations (mm relative to level FFL, matching `points`) for sloped slabs/driveways. */
+    vertexElevationsMm: z.array(n).min(3).max(200).optional(),
+  })
+  .strict();
+const roofSchema = z
+  .object({
+    ...boundarySchema,
+    offset: n,
+    eaves: z.number().min(0).max(3000),
+    fasciaHeight: z.number().min(0).max(1000).default(140),
+    fasciaThickness: z.number().min(0.1).max(100).default(20),
+    gutterEnabled: z.boolean().default(true),
+    gutterWidth: z.number().min(20).max(1000).default(125),
+    gutterDepth: z.number().min(20).max(1000).default(90),
+    gutterThickness: z.number().min(0.1).max(10).default(1.2),
+    edges: z
+      .array(z.object({ pitch: z.number().min(0).max(89.9), gable: z.boolean() }).strict())
+      .min(3)
+      .max(200),
+  })
+  .strict();
+const lineSchema = z.object({ ...entity, a: point, b: point, levelId: id }).strict();
+const circleSchema = z.object({ ...entity, center: point, radius: positive, levelId: id }).strict();
+const arcSchema = z
+  .object({
+    ...entity,
+    levelId: id,
+    center: point,
+    radius: positive,
+    startAngle: n,
+    endAngle: n,
+    clockwise: z.boolean(),
+  })
+  .strict();
+const polylineSchema = z
+  .object({ ...entity, levelId: id, points: z.array(point).min(2).max(2000), closed: z.boolean() })
+  .strict()
+  .refine((e) => !e.closed || e.points.length >= 3, "A closed polyline needs at least three points.");
+const splineSchema = z
+  .object({ ...entity, levelId: id, controlPoints: z.array(point).min(4).max(200), tolerance: z.number().finite().min(0.01).max(100) })
+  .strict();
+const gridSchema = z
+  .object({
+    ...entity,
+    label: z.string().min(1).max(20),
+    axis: z.enum(["x", "y"]),
+    position: n,
+  })
+  .strict();
+const roomTagSchema = z.object({ ...entity, point, levelId: id, name: z.string().min(1).max(100) }).strict();
+const dimensionSchema = z.object({ ...entity, wallId: id, offset: n }).strict();
+const freeDimensionSchema = z
+  .object({ ...entity, levelId: id, a: point, b: point, offset: n, aRef: anchorRefSchema.optional(), bRef: anchorRefSchema.optional() })
+  .strict();
+
 const schema = z
   .object({
     schema: z.literal("xray.architect/v1"),
@@ -288,35 +357,10 @@ const schema = z
     address: z.string().max(500),
     designRevision: z.string().max(40),
     units: z.literal("mm"),
-    levels: z
-      .array(
-        z.object({ id, name: z.string().min(1).max(100), elevation: n, height: positive }).strict(),
-      )
-      .min(1)
-      .max(MAX_ARCHITECT_LEVELS),
+    levels: z.array(levelSchema).min(1).max(MAX_ARCHITECT_LEVELS),
     walls: z.array(wallSchema).max(5000),
     openings: z.array(openingSchema).max(5000),
-    slabs: z
-      .array(
-        z
-          .object({
-            ...boundarySchema,
-            thickness: positive,
-            offset: n,
-            material: z.string().max(100),
-            /** CR-11: Slab / floor / deck type + edge thickening & decking board specs for m² + lm takeoffs. */
-            slabType: z.enum(["concrete", "timber-floor", "timber-deck", "paving", "pool"]).optional(),
-            edgeThickeningMm: z.number().finite().nonnegative().max(2000).optional(),
-            deckBoardWidthMm: positive.max(500).optional(),
-            deckBoardThicknessMm: positive.max(200).optional(),
-            deckBoardGapMm: z.number().finite().nonnegative().max(50).optional(),
-            joistDirectionDeg: z.number().finite().min(0).max(360).optional(),
-            /** #170: Optional per-vertex top-surface elevations (mm relative to level FFL, matching `points`) for sloped slabs/driveways. */
-            vertexElevationsMm: z.array(n).min(3).max(200).optional(),
-          })
-          .strict(),
-      )
-      .max(1000),
+    slabs: z.array(slabSchema).max(1000),
     /** CR-07: Roof-hosted skylights, roof windows & operable louvred sunroofs. Optional so older projects remain valid. */
     skylights: z.array(skylightSchema).max(500).optional(),
     /** CR-10: Structure & circulation objects (stairs with upper-slab void cutouts, columns/posts, beams, balustrades). */
@@ -326,85 +370,25 @@ const schema = z
     balustrades: z.array(balustradeSchema).max(2000).optional(),
     /** CR-09: Per-level trace plan underlays (calibrated, lockable, fadable). */
     underlays: z.array(underlaySchema).max(MAX_ARCHITECT_LEVELS).optional(),
-    roofs: z
-      .array(
-        z
-          .object({
-            ...boundarySchema,
-            offset: n,
-            eaves: z.number().min(0).max(3000),
-            fasciaHeight: z.number().min(0).max(1000).default(140),
-            fasciaThickness: z.number().min(0.1).max(100).default(20),
-            gutterEnabled: z.boolean().default(true),
-            gutterWidth: z.number().min(20).max(1000).default(125),
-            gutterDepth: z.number().min(20).max(1000).default(90),
-            gutterThickness: z.number().min(0.1).max(10).default(1.2),
-            edges: z
-              .array(z.object({ pitch: z.number().min(0).max(89.9), gable: z.boolean() }).strict())
-              .min(3)
-              .max(200),
-          })
-          .strict(),
-      )
-      .max(1000),
-    lines: z.array(z.object({ ...entity, a: point, b: point, levelId: id }).strict()).max(3000),
-    circles: z
-      .array(z.object({ ...entity, center: point, radius: positive, levelId: id }).strict())
-      .max(1000),
-    arcs: z
-      .array(
-        z
-          .object({
-            ...entity,
-            levelId: id,
-            center: point,
-            radius: positive,
-            startAngle: n,
-            endAngle: n,
-            clockwise: z.boolean(),
-          })
-          .strict(),
-      )
-      .max(1000),
+    roofs: z.array(roofSchema).max(1000),
+    lines: z.array(lineSchema).max(3000),
+    circles: z.array(circleSchema).max(1000),
+    arcs: z.array(arcSchema).max(1000),
     // C-01 and C-02: a polyline is one object of two or more points (a closed one of three or more); a spline is a cubic B-spline given by its control points and a tolerance in mm. Optional so earlier records stay valid.
-    polylines: z
-      .array(
-        z
-          .object({ ...entity, levelId: id, points: z.array(point).min(2).max(2000), closed: z.boolean() })
-          .strict()
-          .refine((e) => !e.closed || e.points.length >= 3, "A closed polyline needs at least three points."),
-      )
-      .max(1000)
-      .optional(),
-    splines: z
-      .array(z.object({ ...entity, levelId: id, controlPoints: z.array(point).min(4).max(200), tolerance: z.number().finite().min(0.01).max(100) }).strict())
-      .max(1000)
-      .optional(),
+    polylines: z.array(polylineSchema).max(1000).optional(),
+    splines: z.array(splineSchema).max(1000).optional(),
     // C-10: block definitions (named sets of drafted shapes around a base point, with attributes) and their instances on a level. Optional so earlier records stay valid.
     blockDefinitions: z.array(blockDefinitionSchema).max(200).optional(),
     blockInstances: z.array(blockInstanceSchema).max(2000).optional(),
     // C-11: named driving dimensions and the constraints that let them drive walls (see parameterSchema.ts).
     parameters: z.array(parameterSchema).max(PARAMETER_LIMIT).optional(),
     constraints: z.array(constraintSchema).max(CONSTRAINT_LIMIT).optional(),
-    grids: z
-      .array(
-        z
-          .object({
-            ...entity,
-            label: z.string().min(1).max(20),
-            axis: z.enum(["x", "y"]),
-            position: n,
-          })
-          .strict(),
-      )
-      .max(100),
-    roomTags: z
-      .array(z.object({ ...entity, point, levelId: id, name: z.string().min(1).max(100) }).strict())
-      .max(2000),
-    dimensions: z.array(z.object({ ...entity, wallId: id, offset: n }).strict()).max(5000),
+    grids: z.array(gridSchema).max(100),
+    roomTags: z.array(roomTagSchema).max(2000),
+    dimensions: z.array(dimensionSchema).max(5000),
     // C-12: a linear dimension between two picked points, not hosted by a wall. Optional so earlier records stay valid.
     // aRef and bRef (optional too): the wall or line end, circle or curve centre, or curve end that the point was picked on. The point is read from that element again whenever the design is validated (dimensionAnchors.ts).
-    freeDimensions: z.array(z.object({ ...entity, levelId: id, a: point, b: point, offset: n, aRef: anchorRefSchema.optional(), bRef: anchorRefSchema.optional() }).strict()).max(3000).optional(),
+    freeDimensions: z.array(freeDimensionSchema).max(3000).optional(),
     // C-12: placed text with an optional leader (noteSchema.ts). Optional so earlier records stay valid.
     placedNotes: z.array(noteSchema).max(3000).optional(),
     // C-06: the drawing layers (name, visible, locked); the default layer is always in it. Optional so earlier records stay valid: no table means the one default layer.
@@ -431,6 +415,69 @@ const schema = z
     notes: z.string().max(5000),
   })
   .strict();
+
+/**
+ * #159: Shell schema for incremental validation in `revise()`: enforces all top-level scalar/metadata fields,
+ * strict unknown-key rejection, and every entity array's min/max count, while letting `revise()` run per-element
+ * Zod schemas only on new or edited elements when `previous` is already validated.
+ */
+const projectShellSchema = schema.extend({
+  levels: z.array(z.unknown()).min(1).max(MAX_ARCHITECT_LEVELS),
+  walls: z.array(z.unknown()).max(5000),
+  openings: z.array(z.unknown()).max(5000),
+  slabs: z.array(z.unknown()).max(1000),
+  skylights: z.array(z.unknown()).max(500).optional(),
+  stairs: z.array(z.unknown()).max(500).optional(),
+  columns: z.array(z.unknown()).max(3000).optional(),
+  beams: z.array(z.unknown()).max(2000).optional(),
+  balustrades: z.array(z.unknown()).max(2000).optional(),
+  underlays: z.array(z.unknown()).max(MAX_ARCHITECT_LEVELS).optional(),
+  roofs: z.array(z.unknown()).max(1000),
+  lines: z.array(z.unknown()).max(3000),
+  circles: z.array(z.unknown()).max(1000),
+  arcs: z.array(z.unknown()).max(1000),
+  polylines: z.array(z.unknown()).max(1000).optional(),
+  splines: z.array(z.unknown()).max(1000).optional(),
+  blockDefinitions: z.array(z.unknown()).max(200).optional(),
+  blockInstances: z.array(z.unknown()).max(2000).optional(),
+  parameters: z.array(z.unknown()).max(PARAMETER_LIMIT).optional(),
+  constraints: z.array(z.unknown()).max(CONSTRAINT_LIMIT).optional(),
+  grids: z.array(z.unknown()).max(100),
+  roomTags: z.array(z.unknown()).max(2000),
+  dimensions: z.array(z.unknown()).max(5000),
+  freeDimensions: z.array(z.unknown()).max(3000).optional(),
+  placedNotes: z.array(z.unknown()).max(3000).optional(),
+});
+
+const ENTITY_ELEMENT_SCHEMAS: ReadonlyArray<readonly [keyof ArchitectProject, z.ZodTypeAny]> = [
+  ["levels", levelSchema],
+  ["walls", wallSchema],
+  ["openings", openingSchema],
+  ["slabs", slabSchema],
+  ["skylights", skylightSchema],
+  ["stairs", stairSchema],
+  ["columns", columnSchema],
+  ["beams", beamSchema],
+  ["balustrades", balustradeSchema],
+  ["underlays", underlaySchema],
+  ["roofs", roofSchema],
+  ["lines", lineSchema],
+  ["circles", circleSchema],
+  ["arcs", arcSchema],
+  ["polylines", polylineSchema],
+  ["splines", splineSchema],
+  ["blockDefinitions", blockDefinitionSchema],
+  ["blockInstances", blockInstanceSchema],
+  ["parameters", parameterSchema],
+  ["constraints", constraintSchema],
+  ["grids", gridSchema],
+  ["roomTags", roomTagSchema],
+  ["dimensions", dimensionSchema],
+  ["freeDimensions", freeDimensionSchema],
+  ["placedNotes", noteSchema],
+];
+
+const VALIDATED_PROJECTS = new WeakSet<ArchitectProject>();
 export type ArchitectProject = z.infer<typeof schema>;
 export type ArchitectExternalReference = z.infer<typeof externalReferenceSchema>;
 export type { IssueRecord, IssuedSheetRecord };
@@ -493,8 +540,12 @@ export function pointInPolygon(p: Point, ring: Point[]) {
   return inside;
 }
 export function validateProject(value: unknown): ArchitectProject {
-  const p = schema.parse(value),
-    ids = new Set<string>(),
+  const p = schema.parse(value);
+  return validateProjectInvariants(p);
+}
+
+function validateProjectInvariants(p: ArchitectProject): ArchitectProject {
+  const ids = new Set<string>(),
     levels = new Set(p.levels.map((l) => l.id));
   for (const list of [
     p.levels,
@@ -668,7 +719,41 @@ export function validateProject(value: unknown): ArchitectProject {
   validateAlterationDrafts(p);
   validateAlterationIssues(p);
   if (distance(p.section.a, p.section.b) < 1) throw Error("Section line must have a direction.");
+  VALIDATED_PROJECTS.add(p);
   return p;
+}
+
+function validateRevisedProject(
+  previous: ArchitectProject,
+  draft: ArchitectProject,
+  unchangedRefs: ReadonlySet<object>,
+): ArchitectProject {
+  const parsed = projectShellSchema.parse(draft) as unknown as ArchitectProject;
+  for (const [key, elemSchema] of ENTITY_ELEMENT_SCHEMAS) {
+    const list = parsed[key] as unknown[] | undefined;
+    if (!list) continue;
+    const prevList = previous[key] as Array<{ id?: string }> | undefined;
+    let prevMap: Map<string, Record<string, unknown>> | null = null;
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      if (item && typeof item === "object") {
+        if (unchangedRefs.has(item)) continue;
+        // Also check non-revisioned arrays (levels, underlays, freeDimensions) against `previous`.
+        if (prevList && "id" in item && typeof (item as { id?: unknown }).id === "string") {
+          if (!prevMap) {
+            prevMap = new Map();
+            for (const o of prevList) {
+              if (o && typeof o.id === "string") prevMap.set(o.id, o as unknown as Record<string, unknown>);
+            }
+          }
+          const old = prevMap.get((item as { id: string }).id);
+          if (old && sameEntityExceptRevision(old, item as Record<string, unknown>)) continue;
+        }
+      }
+      list[i] = elemSchema.parse(item);
+    }
+  }
+  return validateProjectInvariants(parsed);
 }
 export function defaultLayers(): Layer[] {
   return [
@@ -1051,8 +1136,12 @@ export function deleteLevel(p: ArchitectProject, levelId: string): ArchitectProj
  * The next revision of a design. A change to an object on a locked layer (C-06), a delete included, is refused with a message naming the object and the layer; `ignoreLocks` is for undo and redo,
  * which put an earlier state back whatever the layers say now.
  */
-export function revise(previous: ArchitectProject, draft: ArchitectProject, options: { ignoreLocks?: boolean } = {}) {
-  const p = structuredClone(draft);
+export function revise(
+  previous: ArchitectProject,
+  draft: ArchitectProject,
+  options: { ignoreLocks?: boolean; skipDraftClone?: boolean } = {},
+) {
+  const p = options.skipDraftClone ? draft : structuredClone(draft);
   syncStairMetricsOnEdit(previous, p);
   // #158: Keep levels ordered by elevation ascending (lowest FFL first) so picker and 3D stack stay in vertical order.
   p.levels = sortLevelsByElevation(p.levels);
@@ -1064,6 +1153,8 @@ export function revise(previous: ArchitectProject, draft: ArchitectProject, opti
   }
   p.id = previous.id;
   p.revision = previous.revision + 1;
+  const incremental = VALIDATED_PROJECTS.has(previous);
+  const unchangedRefs = incremental ? new Set<object>() : null;
   for (const key of [
     "walls",
     "openings",
@@ -1080,11 +1171,12 @@ export function revise(previous: ArchitectProject, draft: ArchitectProject, opti
     for (const o of previous[key]) prevMap.set(o.id, o as unknown as Record<string, unknown>);
     for (const e of p[key]) {
       const old = prevMap.get(e.id);
-      e.revision = old
-        ? sameEntityExceptRevision(old, e as unknown as Record<string, unknown>)
-          ? (old.revision as number)
-          : (old.revision as number) + 1
-        : 1;
+      if (old && sameEntityExceptRevision(old, e as unknown as Record<string, unknown>)) {
+        e.revision = old.revision as number;
+        unchangedRefs?.add(e);
+      } else {
+        e.revision = old ? (old.revision as number) + 1 : 1;
+      }
     }
   }
   for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints", "placedNotes", "skylights", "stairs", "columns", "beams", "balustrades"] as const) {
@@ -1093,14 +1185,15 @@ export function revise(previous: ArchitectProject, draft: ArchitectProject, opti
     if (prevList) for (const o of prevList) prevMap.set(o.id, o as unknown as Record<string, unknown>);
     for (const e of (p[key] ?? []) as { id: string; revision: number }[]) {
       const old = prevMap.get(e.id);
-      e.revision = old
-        ? sameEntityExceptRevision(old, e as unknown as Record<string, unknown>)
-          ? (old.revision as number)
-          : (old.revision as number) + 1
-        : 1;
+      if (old && sameEntityExceptRevision(old, e as unknown as Record<string, unknown>)) {
+        e.revision = old.revision as number;
+        unchangedRefs?.add(e);
+      } else {
+        e.revision = old ? (old.revision as number) + 1 : 1;
+      }
     }
   }
-  return validateProject(p);
+  return incremental && unchangedRefs ? validateRevisedProject(previous, p, unchangedRefs) : validateProject(p);
 }
 export function removeEntity(p: ArchitectProject, id: string) {
   const q = structuredClone(p);

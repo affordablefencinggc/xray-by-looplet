@@ -67,8 +67,9 @@ function architectModelBounds(project: ArchitectProject): ModelBounds {
   ];
   const x = planPoints.map((point) => point[0] / 1000), z = planPoints.map((point) => point[1] / 1000);
   const levels: ArchitectProject["levels"] = project.levels.length ? project.levels : [{ id: "section-fallback", name: "Ground", elevation: 0, height: 2700 }];
+  const levelElevById = new Map(levels.map((level) => [level.id, level.elevation]));
   const slabElevRange = (slab: ArchitectProject["slabs"][number]) => {
-    const lvlElev = levels.find((level) => level.id === slab.levelId)?.elevation ?? 0;
+    const lvlElev = levelElevById.get(slab.levelId) ?? 0;
     if (slab.vertexElevationsMm?.length === slab.points.length) {
       return {
         min: (lvlElev + Math.min(...slab.vertexElevationsMm) - slab.thickness) / 1000,
@@ -82,10 +83,10 @@ function architectModelBounds(project: ArchitectProject): ModelBounds {
   };
   const bottom = Math.min(...levels.map((level) => level.elevation / 1000), ...project.slabs.map((slab) => slabElevRange(slab).min));
   const top = Math.max(
-    ...project.walls.map((wall) => ((levels.find((level) => level.id === wall.levelId)?.elevation ?? 0) + wall.height) / 1000),
+    ...project.walls.map((wall) => ((levelElevById.get(wall.levelId) ?? 0) + wall.height) / 1000),
     ...project.slabs.map((slab) => slabElevRange(slab).max),
-    ...(project.columns ?? []).map((col) => ((levels.find((level) => level.id === col.levelId)?.elevation ?? 0) + col.heightMm) / 1000),
-    ...project.roofs.map((roof) => ((levels.find((level) => level.id === roof.levelId)?.elevation ?? 0) + roof.offset + roof.eaves + roof.fasciaHeight) / 1000),
+    ...(project.columns ?? []).map((col) => ((levelElevById.get(col.levelId) ?? 0) + col.heightMm) / 1000),
+    ...project.roofs.map((roof) => ((levelElevById.get(roof.levelId) ?? 0) + roof.offset + roof.eaves + roof.fasciaHeight) / 1000),
     ...levels.map((level) => (level.elevation + level.height) / 1000),
   );
   const safeBounds = (values: number[]) => {

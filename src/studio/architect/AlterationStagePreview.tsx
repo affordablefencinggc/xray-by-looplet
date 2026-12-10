@@ -560,10 +560,13 @@ function SavedStageDrafts({ project, onChange }: StageProps) {
 }
 
 export function AlterationStagePreview({ project, onChange }: StageProps) {
-  return <details className="alteration-stage-preview" onKeyDown={(event) => event.stopPropagation()}>
+  const [open, setOpen] = useState(false);
+  return <details className="alteration-stage-preview" onToggle={(event) => setOpen(event.currentTarget.open)} onKeyDown={(event) => event.stopPropagation()}>
     <summary>Before / proposed preview</summary>
-    <StageReview key={`${project.id}:${project.revision}`} project={project} onChange={onChange} />
-    <SavedStageDrafts key={project.id} project={project} onChange={onChange} />
-    <AlterationIssueHistory key={`issues-${project.id}:${project.alterationIssues?.length ?? 0}`} project={project} />
+    {open && <>
+      <StageReview key={`${project.id}:${project.revision}`} project={project} onChange={onChange} />
+      <SavedStageDrafts key={project.id} project={project} onChange={onChange} />
+      <AlterationIssueHistory key={`issues-${project.id}:${project.alterationIssues?.length ?? 0}`} project={project} />
+    </>}
   </details>;
 }

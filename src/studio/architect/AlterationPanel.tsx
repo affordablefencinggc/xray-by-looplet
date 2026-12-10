@@ -158,8 +158,11 @@ function AssignmentEditor({ project, row, onChange }: {
 }
 
 export function AlterationPanel({ project, selected, onSelect, onChange }: Props) {
-  const schedule = useMemo(() => alterationSchedule(project), [project]);
-  const selectedRow = schedule.rows.find((row) => row.id === selected);
+  const [open, setOpen] = useState(false);
+  const elementCount = project.walls.length + project.openings.length + project.slabs.length + project.roofs.length;
+  const schedule = useMemo(() => (open ? alterationSchedule(project) : null), [open, project]);
+  const levelNameById = useMemo(() => new Map(project.levels.map((level) => [level.id, level.name])), [project.levels]);
+  const selectedRow = schedule?.rows.find((row) => row.id === selected);
   const downloadSchedule = () => {
     const url = URL.createObjectURL(new Blob([alterationScheduleCsv(project)], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
@@ -172,8 +175,9 @@ export function AlterationPanel({ project, selected, onSelect, onChange }: Props
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   };
-  return <details className="alteration-panel">
-    <summary>Alteration schedule · {schedule.rows.length} elements</summary>
+  return <details className="alteration-panel" onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <summary>Alteration schedule · {schedule ? schedule.rows.length : elementCount} elements</summary>
+    {open && schedule && <>
     <p className="alteration-note">Assign existing, new, demolished or repaired work to walls, openings, slabs and roofs. References are user supplied; this remains a draft schedule, not verified quantities or an approved issue set.</p>
     <p className="alteration-note">Classification only; quantities and drawings are not phase-filtered. Material sync is blocked until phase quantities are reviewed.</p>
     <button type="button" onClick={downloadSchedule} disabled={!schedule.rows.length}>Download alteration CSV</button>
@@ -194,10 +198,11 @@ export function AlterationPanel({ project, selected, onSelect, onChange }: Props
         <thead><tr><th scope="col">Element</th><th scope="col">Status</th><th scope="col">Reference</th></tr></thead>
         <tbody>{schedule.rows.map((row) => <tr key={row.id} data-selected={row.id === selected}>
           <td><button type="button" aria-pressed={row.id === selected} onClick={() => onSelect(row.id)}>{row.name}</button>
-            <small>{row.kind} · {project.levels.find((level) => level.id === row.levelId)?.name ?? row.levelId}</small></td>
+            <small>{row.kind} · {levelNameById.get(row.levelId) ?? row.levelId}</small></td>
           <td>{labels[row.status]}</td><td>{row.reference || "No reference"}</td>
         </tr>)}</tbody>
       </table>
     </div>}
+    </>}
   </details>;
 }

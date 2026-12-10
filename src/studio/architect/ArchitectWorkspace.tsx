@@ -244,6 +244,7 @@ export function ArchitectWorkspace() {
     [showRoof, setShowRoof] = useState(true),
     // CR-12: All levels in 3D is ON by default so multi-storey houses never appear truncated
     [allLevels, setAllLevels] = useState(true),
+    [modifyOpen, setModifyOpen] = useState(false),
     // CR-07: Pre-placement defaults for Door, Window & Skylight / Sunroof tools
     [doorPresetType, setDoorPresetType] = useState<DoorOpeningType>("hinged"),
     [doorDefaultWidth, setDoorDefaultWidth] = useState(870),
@@ -2509,8 +2510,10 @@ export function ArchitectWorkspace() {
                 )}
                 <span>{roomList.length} closed rooms</span>
               </div>
-              <details className="arch-modify">
+              <details className="arch-modify" onToggle={(e) => setModifyOpen(e.currentTarget.open)}>
                 <summary>Precision modify · offset / trim / extend / mirror / fillet</summary>
+                {modifyOpen && (
+                <>
                 <div className="arch-button-row">
                   <NumberField
                     label="Offset / fillet radius mm"
@@ -2549,6 +2552,8 @@ export function ArchitectWorkspace() {
                   circular arc between reference lines. Hosting checks still apply to modified
                   walls.
                 </p>
+                </>
+                )}
               </details>
               {!isUploadDisabled() && (() => {
                 const activeUnderlay = (p.underlays ?? []).find((u) => u.levelId === levelId) ?? null;
