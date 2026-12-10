@@ -28,7 +28,7 @@ export interface DrawingPageTextInput {
 export interface TitleBlockAreaEntry {
   page: number;
   sheetLabel: string;
-  metricKey: "total-building-area" | "floor-area" | "deck-area" | "site-area" | "site-coverage";
+  metricKey: "total-building-area" | "floor-area" | "deck-area" | "roof-area" | "site-area" | "site-coverage";
   metricLabel: string;
   value: number;
   unit: "m²" | "%";
@@ -82,6 +82,12 @@ const AREA_LABEL_DEFS: ReadonlyArray<{
     label: "Deck area",
     unit: "m²",
     labelRe: /^(?:deck\s+area|verandah\s+area|alfresco\s+area|patio\s+area)$/i,
+  },
+  {
+    key: "roof-area",
+    label: "Roof area",
+    unit: "m²",
+    labelRe: /^(?:roof\s+area|total\s+roof\s+area|roof\s+plan\s+area)$/i,
   },
   {
     key: "site-area",
@@ -179,6 +185,12 @@ export function extractTitleBlockAreasForPage(page: DrawingPageTextInput): Title
       label: "Deck area",
       unit: "m²",
       re: /\b(?:deck\s+area|verandah\s+area)\s*[:=-]?\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:m²|m2|sqm)\b/gi,
+    },
+    {
+      key: "roof-area",
+      label: "Roof area",
+      unit: "m²",
+      re: /\b(?:roof\s+area|total\s+roof\s+area)\s*[:=-]?\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:m²|m2|sqm)\b/gi,
     },
     {
       key: "site-area",
@@ -607,4 +619,69 @@ export async function extractPdfRenderSpecs(
   } finally {
     await task.destroy();
   }
+}
+
+export interface PrintedAreaComparison {
+  metricKey: "floor-area" | "deck-area" | "roof-area" | "total-building-area";
+  metricLabel: string;
+  measuredM2: number;
+  printedM2: number;
+  diffPercent: number;
+  severity: "info" | "warning";
+  sheetLabel: string;
+  message: string;
+}
+
+/**
+ * #209: Compares a measured area takeoff item (floor, deck, roof, or total building)
+ * against the corresponding positive area printed on the PDF drawing set.
+ */
+export function compareMeasuredAreaToPrinted(
+  itemName: string,
+  measuredM2: number,
+  areas: readonly TitleBlockAreaEntry[],
+  preferredPage?: number,
+): PrintedAreaComparison | null {
+  if (!(measuredM2 > 0) || !Number.isFinite(measuredM2) || areas.length === 0) return null;
+  const name = itemName.trim();
+  if (!name) return null;
+
+  let metricKey: PrintedAreaComparison["metricKey"] | null = null;
+  if (/\b(deck|decking|verandah|veranda|alfresco|patio|porch|balcony)\b/i.test(name)) {
+    metricKey = "deck-area";
+  } else if (/\b(roof|roofing)\b/i.test(name)) {
+    metricKey = "roof-area";
+  } else if (/\b(total\s*(?:building|floor)?\s*area|building\s*(?:area|footprint)|gross\s*floor)\b/i.test(name)) {
+    metricKey = "total-building-area";
+  } else if (/\b(floor|living|internal|habitable|ground\s*floor|house|dwelling|slab)\b/i.test(name)) {
+    metricKey = "floor-area";
+  }
+  if (!metricKey) return null;
+
+  const candidates = areas.filter((entry) => entry.metricKey === metricKey && entry.unit === "m²" && entry.value > 0);
+  if (candidates.length === 0) return null;
+
+  const preferred = preferredPage !== undefined
+    ? candidates.find((entry) => entry.page === preferredPage)
+    : undefined;
+  const chosen = preferred ?? [...candidates].sort((a, b) => b.value - a.value)[0]!;
+
+  const diffPercent = ((measuredM2 - chosen.value) / chosen.value) * 100;
+  const printedFmt = Number.isInteger(chosen.value)
+    ? String(chosen.value)
+    : Number(chosen.value.toFixed(2)).toString();
+  const measuredFmt = measuredM2.toFixed(2);
+  const absPct = Math.abs(diffPercent);
+  const pctFmt = absPct < 0.05 ? "0%" : `${diffPercent > 0 ? "+" : "−"}${absPct.toFixed(1)}%`;
+
+  return {
+    metricKey,
+    metricLabel: chosen.metricLabel,
+    measuredM2,
+    printedM2: chosen.value,
+    diffPercent,
+    severity: absPct > 10 ? "warning" : "info",
+    sheetLabel: chosen.sheetLabel,
+    message: `${measuredFmt} m² measured vs ${printedFmt} m² printed (${pctFmt})`,
+  };
 }

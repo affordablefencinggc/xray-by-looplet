@@ -948,12 +948,24 @@ export function computeTakeoffTotals(job: FencingJob, measurements: readonly Tak
   }
   for (const issue of overlap.issues) for (const key of issue.entityKeys) overlapHeld.add(key);
   const known = new Set(items.map((item) => item.id));
+  // #207: When an area shape (e.g. a rectangle) is assigned to a takeoff item, its auto-derived perimeter
+  // stays selectable in the measurements table for optional edging/skirting, but must not appear as a
+  // misleading "(unassigned)" length row in summary totals or CSV exports.
+  const assignedAreaIds = new Set<string>();
+  for (const measurement of measurements) {
+    if (measurement.entityType === "area" && measurement.itemId && known.has(measurement.itemId)) {
+      assignedAreaIds.add(measurement.entityId);
+    }
+  }
   const byItem = new Map<string, TakeoffMeasurement[]>();
   const unassigned: TakeoffMeasurement[] = [];
   const uncounted: TakeoffMeasurement[] = [];
 
   for (const measurement of measurements) {
     if (!measurement.itemId || !known.has(measurement.itemId)) {
+      if (measurement.entityType === "perimeter" && assignedAreaIds.has(measurement.entityId)) {
+        continue;
+      }
       unassigned.push(measurement);
       continue;
     }

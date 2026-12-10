@@ -20,6 +20,7 @@ import type { ClassificationRead, ClassificationReport, ItemClassificationState,
 import type { BulkAssignPreview, BulkClassifyRow, MeasurementRef } from "./takeoffBulk.ts";
 import type { GroupBreakdown, GroupField, ReclassifyChange, ReclassifyPreview } from "./takeoffTrades.ts";
 import type { ItemAreaBasis } from "./takeoffAreaBasis.ts";
+import type { PrintedAreaComparison } from "./drawingTitleBlockAudit.ts";
 
 /** T-06 words; kept here (not imported) so this view stays free of the takeoff rules, as its render test compiles it alone. */
 const GROUP_NOUN: Record<GroupField, string> = { trade: "trade", workPackage: "work package" };
@@ -118,6 +119,8 @@ export type TakeoffItemsViewProps = {
   groupBreakdowns?: { trade: GroupBreakdown; workPackage: GroupBreakdown };
   /** T-05: what each area item's counted areas rest on (plan areas, sloped roof surfaces or both). Optional so older callers still render. */
   areaBases?: ReadonlyMap<string, ItemAreaBasis>;
+  /** #209: printed drawing-sheet area comparison for floor, deck or roof area items. Optional so older callers still render. */
+  printedAreaChecks?: ReadonlyMap<string, PrintedAreaComparison>;
   groupNames?: { trade: readonly string[]; workPackage: readonly string[] };
   previewReclassify?: (itemIds: string[], change: ReclassifyChange) => ReclassifyPreview;
   onReclassify?: (itemIds: string[], change: ReclassifyChange) => boolean;
@@ -345,6 +348,14 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                 </td>
                 <td className="takeoff-number">
                   {strong(total.quantity, total.unit)}
+                  {props.printedAreaChecks?.get(total.item.id) && (
+                    <small
+                      className={props.printedAreaChecks.get(total.item.id)!.severity === "warning" ? "takeoff-warning" : "takeoff-muted"}
+                      data-testid="takeoff-printed-area-check"
+                    >
+                      {props.printedAreaChecks.get(total.item.id)!.message}
+                    </small>
+                  )}
                   {total.overlapHeld > 0 && <small className="takeoff-warning">Partial · overlap review required</small>}
                 </td>
                 <td className="takeoff-number">

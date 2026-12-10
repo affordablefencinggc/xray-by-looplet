@@ -5,7 +5,7 @@ import { plainStorageMessage } from "../lib/storageFailure";
 import { useStudio } from './store';
 import { activePlanForCurrentProject } from './activePlanScope';
 import { reviewedPrintedScale } from './printedScale';
-import { printedScaleFoundNote, readSheetScales, type FoundScale } from './printedScaleText';
+import { printedScaleFoundNote, readSheetScales, verifySheetScaleAgainstDimensions, type FoundScale, type PrintedScaleCrossCheck } from './printedScaleText';
 import { readPrintedScale } from './units';
 
 /**
@@ -17,9 +17,18 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
   const [ratio, setRatio] = useState('');
   const [error, setError] = useState('');
   const [found, setFound] = useState<{ key: string; scales: FoundScale[]; failed: boolean } | null>(null);
+  const [scaleCheck, setScaleCheck] = useState<{ key: string; result: PrintedScaleCrossCheck | null } | null>(null);
   const source = activePlanForCurrentProject(s);
   const reviewed = source ? reviewedPrintedScale(source.sha256, s.sheet) : null;
   const lookupKey = source ? `${source.sha256}:${s.sheet}` : '';
+  const lockedPrinted = Boolean(
+    source &&
+    source.kind === 'pdf' &&
+    s.currentCalibration.locked &&
+    s.currentCalibration.coordinateSpace === 'source-page-v1' &&
+    s.currentCalibration.metresPerUnit > 0,
+  );
+  const checkKey = lockedPrinted ? `${lookupKey}:${s.currentCalibration.metresPerUnit.toFixed(8)}` : '';
   // The sheet's own text is read for a printed scale ("SCALE 1:100 @ A3"); what is found goes into the field and is named, and is applied only when the person clicks.
   useEffect(() => {
     if (!source || source.kind !== 'pdf') return;
@@ -33,6 +42,21 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lookupKey, source?.kind]);
+  // #208: After applying a printed scale, cross-check it against a printed dimension string on the sheet.
+  useEffect(() => {
+    if (!lockedPrinted || !source || source.kind !== 'pdf' || !checkKey) return;
+    let cancelled = false;
+    const knownScales = found?.key === lookupKey ? found.scales : [];
+    verifySheetScaleAgainstDimensions(source, s.sheet, s.currentCalibration.metresPerUnit, knownScales)
+      .then((result) => {
+        if (!cancelled) setScaleCheck({ key: checkKey, result });
+      })
+      .catch(() => {
+        if (!cancelled) setScaleCheck({ key: checkKey, result: null });
+      });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkKey, found?.key]);
   const foundNote = found?.key !== lookupKey ? 'Looking for a printed scale on this sheet...'
     : found.failed ? 'The text of this sheet could not be read to look for a printed scale. Type the ratio printed on the drawing.'
       : printedScaleFoundNote(found.scales);
@@ -46,8 +70,22 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
     if (candidate?.provenance.method !== 'printed PDF scale' && candidate?.provenance.method !== 'X-Ray engine verified scale') return null;
     if (part === "apply") return null;
     const drawing = s.pane === 'sketch';
+    const activeCheck = scaleCheck?.key === checkKey ? scaleCheck.result : null;
     return <section className="integrity-notice printed-scale-ready" role="status">
       <strong>Scale set: 1:{Math.round(s.currentCalibration.metresPerUnit * 72 / 0.0254)} · Sheet {s.sheet + 1}</strong>
+      {activeCheck && (
+        <span
+          role={activeCheck.status === 'warning' ? 'alert' : 'status'}
+          data-testid="printed-scale-crosscheck"
+          data-scale-check-status={activeCheck.status}
+          style={{
+            fontWeight: 600,
+            color: activeCheck.status === 'warning' ? '#8c2b1d' : '#1b5e36',
+          }}
+        >
+          {activeCheck.message}
+        </span>
+      )}
       <span>{drawing ? 'Choose Draw on this sheet, click points on the plan, then Commit trace.' : 'Choose Measure a run, click the start and end on the plan, then Finish trace.'}</span>
       <button className="pill" type="button" onClick={() => s.setTool(drawing ? 'sketch' : 'length')}>{drawing ? 'Draw on this sheet' : 'Measure a run'}</button>
     </section>;

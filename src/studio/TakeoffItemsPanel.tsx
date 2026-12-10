@@ -10,6 +10,12 @@ import { tableCsv } from "./tabular.ts";
 import { tableXlsx, takeoffWorkbookXlsx, XLSX_MIME } from "./tabularXlsx.ts";
 import { getModelPartAssociationState, modelPartExportReferences } from "./takeoffModelPartAssociation.ts";
 import { itemAreaBases } from "./takeoffAreaBasis.ts";
+import {
+  auditPdfTitleBlocks,
+  compareMeasuredAreaToPrinted,
+  type PrintedAreaComparison,
+  type TitleBlockAreaEntry,
+} from "./drawingTitleBlockAudit.ts";
 import { WORKSHEET_PLACE, classificationFor, classificationReport, classificationTree, itemClassificationState, classificationCells, orderedTree, readClassificationHierarchy, type ClassificationRead } from "./takeoffClassification.ts";
 import "./takeoffClassification.css";
 import "./takeoffAreaBasis.css";
@@ -107,6 +113,37 @@ export function TakeoffItemsPanel() {
   const groupBreakdowns = useMemo(() => ({ trade: groupBreakdown(totals, "trade"), workPackage: groupBreakdown(totals, "workPackage") }), [totals]);
   // T-05: what each area item's counted areas rest on, from the same totals (overlap holds and exclusions already applied).
   const areaBases = useMemo(() => itemAreaBases(totals, measurements), [totals, measurements]);
+  // #209: Read printed floor / deck / roof areas from the active PDF drawing set to cross-check measured areas.
+  const [printedTitleAreas, setPrintedTitleAreas] = useState<{ sha256: string; areas: TitleBlockAreaEntry[] } | null>(null);
+  useEffect(() => {
+    if (!binary || binary.kind !== "pdf" || !binary.sha256 || !binary.bytes?.length) return;
+    if (printedTitleAreas?.sha256 === binary.sha256) return;
+    let cancelled = false;
+    auditPdfTitleBlocks(binary.bytes)
+      .then((res) => {
+        if (!cancelled) setPrintedTitleAreas({ sha256: binary.sha256, areas: res.areas });
+      })
+      .catch(() => {
+        if (!cancelled) setPrintedTitleAreas({ sha256: binary.sha256, areas: [] });
+      });
+    return () => { cancelled = true; };
+  }, [binary, printedTitleAreas?.sha256]);
+  const printedAreaChecks = useMemo(() => {
+    const map = new Map<string, PrintedAreaComparison>();
+    if (!binary?.sha256 || printedTitleAreas?.sha256 !== binary.sha256 || printedTitleAreas.areas.length === 0) return map;
+    for (const total of totals.items) {
+      if (total.item.kind !== "area" || !(total.quantity > 0)) continue;
+      const firstSheet = total.bySheet[0]?.sheet;
+      const cmp = compareMeasuredAreaToPrinted(
+        total.item.name,
+        total.quantity,
+        printedTitleAreas.areas,
+        firstSheet !== undefined ? firstSheet + 1 : undefined,
+      );
+      if (cmp) map.set(total.item.id, cmp);
+    }
+    return map;
+  }, [binary?.sha256, printedTitleAreas, totals.items]);
   const itemGroupNames = useMemo(() => ({ trade: groupNames(job.takeoffItems ?? [], "trade"), workPackage: groupNames(job.takeoffItems ?? [], "workPackage") }), [job.takeoffItems]);
   const classificationOptions = useMemo(() => classificationNodes ? orderedTree(classificationNodes) : [], [classificationNodes]);
   const classificationStates = useMemo(() => new Map(classification.items.map((state) => [state.itemId, state])), [classification]);
@@ -377,6 +414,7 @@ export function TakeoffItemsPanel() {
       groupBreakdowns={groupBreakdowns}
       groupNames={itemGroupNames}
       areaBases={areaBases}
+      printedAreaChecks={printedAreaChecks}
       previewReclassify={(itemIds, change) => previewReclassify(totals, itemIds, change)}
       onReclassify={reclassifyTakeoffItems}
       takeoffUndo={takeoffUndo}

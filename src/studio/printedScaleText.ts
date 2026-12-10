@@ -1,4 +1,5 @@
 import type { PlanBinary } from "./documentContract.ts";
+import { extractPdfLinework } from "./pdfLinework.ts";
 import { parseImperialScale } from "./units.ts";
 
 /** A scale ratio printed as text on a sheet, how many times it appears, and, for an imperial scale, how it was printed (U-11). */
@@ -59,6 +60,241 @@ export async function readSheetScales(binary: Pick<PlanBinary, "bytes" | "kind">
     const text = content.items.map((item) => ("str" in item ? item.str : "")).join(" ");
     page.cleanup();
     return printedScalesIn(text);
+  } finally {
+    await task.destroy();
+  }
+}
+
+export type PrintedDimensionText = Readonly<{
+  text: string;
+  mm: number;
+  x: number;
+  y: number;
+  vertical: boolean;
+}>;
+
+export type PrintedScaleCrossCheck = Readonly<{
+  status: "confirmed" | "warning";
+  printedText: string;
+  printedMm: number;
+  measuredM: number;
+  diffPercent: number;
+  suggestedDenominator: number | null;
+  message: string;
+}>;
+
+const STANDARD_SCALE_DENOMS = [10, 20, 25, 50, 75, 100, 125, 150, 200, 250, 500, 1000] as const;
+
+/**
+ * #208: Cross-checks a locked printed scale (`metresPerUnit`, where PDF units are 1/72 in points)
+ * against a real dimension string and its vector dimension line on the same PDF sheet.
+ */
+export function crossCheckPrintedScale(
+  dimTexts: readonly PrintedDimensionText[],
+  lines: ArrayLike<number>,
+  metresPerUnit: number,
+  candidateScales: readonly FoundScale[] = [],
+): PrintedScaleCrossCheck | null {
+  if (!(metresPerUnit > 0) || !Number.isFinite(metresPerUnit) || dimTexts.length === 0 || lines.length < 4) {
+    return null;
+  }
+
+  // Partition vector segments into clean horizontal and vertical lines (viewport points).
+  type Seg = { x1: number; y1: number; x2: number; y2: number; len: number };
+  const horiz: Seg[] = [];
+  const vert: Seg[] = [];
+  for (let i = 0; i + 3 < lines.length; i += 4) {
+    const x1 = lines[i]!, y1 = lines[i + 1]!, x2 = lines[i + 2]!, y2 = lines[i + 3]!;
+    const dx = Math.abs(x2 - x1);
+    const dy = Math.abs(y2 - y1);
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 4) continue;
+    if (dy <= 1.5 && dx >= 4) horiz.push({ x1, y1, x2, y2, len });
+    else if (dx <= 1.5 && dy >= 4) vert.push({ x1, y1, x2, y2, len });
+  }
+
+  const clipSpanWithWitnessTicks = (seg: Seg, isHoriz: boolean): number => {
+    const minEnd = isHoriz ? Math.min(seg.x1, seg.x2) : Math.min(seg.y1, seg.y2);
+    const maxEnd = isHoriz ? Math.max(seg.x1, seg.x2) : Math.max(seg.y1, seg.y2);
+    const linePos = isHoriz ? (seg.y1 + seg.y2) / 2 : (seg.x1 + seg.x2) / 2;
+    const crossList = isHoriz ? vert : horiz;
+    const ticks: number[] = [];
+    for (const c of crossList) {
+      if (c.len < 4) continue;
+      const cMin = isHoriz ? Math.min(c.y1, c.y2) : Math.min(c.x1, c.x2);
+      const cMax = isHoriz ? Math.max(c.y1, c.y2) : Math.max(c.x1, c.x2);
+      if (cMin > linePos + 3 || cMax < linePos - 3) continue;
+      const pos = isHoriz ? (c.x1 + c.x2) / 2 : (c.y1 + c.y2) / 2;
+      if (pos >= minEnd - 2 && pos <= maxEnd + 2) ticks.push(pos);
+    }
+    if (ticks.length < 2) return seg.len;
+    ticks.sort((a, b) => a - b);
+    const leftTrim = ticks[0]! - minEnd;
+    const rightTrim = maxEnd - ticks[ticks.length - 1]!;
+    // Only apply witness clipping when the outermost ticks sit near the line ends (typical CAD overhang <= 18 pt).
+    const start = leftTrim >= 0 && leftTrim <= 18 ? ticks[0]! : minEnd;
+    const end = rightTrim >= 0 && rightTrim <= 18 ? ticks[ticks.length - 1]! : maxEnd;
+    return end - start > 20 ? end - start : seg.len;
+  };
+
+  // Prefer larger overall dimensions (e.g. 14510, 8410) over small internal dimensions.
+  const orderedDims = [...dimTexts]
+    .filter((d) => d.mm >= 1000 && d.mm <= 60000)
+    .sort((a, b) => b.mm - a.mm);
+
+  const activeDenom = (metresPerUnit * 72) / 0.0254;
+  const plausibleDenoms = [...new Set([
+    Math.round(activeDenom),
+    ...candidateScales.map((s) => s.denominator),
+    ...STANDARD_SCALE_DENOMS,
+  ])].filter((d) => d >= 5 && d <= 2000);
+
+  let best: {
+    dim: PrintedDimensionText;
+    spanPt: number;
+    measuredM: number;
+    diffPct: number;
+    matchedAnyScale: boolean;
+    matchedActive: boolean;
+    score: number;
+  } | null = null;
+
+  for (const dim of orderedDims) {
+    const primary = dim.vertical ? vert : horiz;
+    for (const seg of primary) {
+      if (seg.len < 40) continue;
+      const segMin = dim.vertical ? Math.min(seg.y1, seg.y2) : Math.min(seg.x1, seg.x2);
+      const segMax = dim.vertical ? Math.max(seg.y1, seg.y2) : Math.max(seg.x1, seg.x2);
+      const segPos = dim.vertical ? (seg.x1 + seg.x2) / 2 : (seg.y1 + seg.y2) / 2;
+      const textAlong = dim.vertical ? dim.y : dim.x;
+      const textPerp = dim.vertical ? dim.x : dim.y;
+      const perpDist = Math.abs(segPos - textPerp);
+      if (perpDist > 26) continue;
+      if (textAlong < segMin || textAlong > segMax) continue;
+      const mid = (segMin + segMax) / 2;
+      const centerOffsetRatio = Math.abs(textAlong - mid) / seg.len;
+      if (centerOffsetRatio > 0.35) continue;
+
+      const spanPt = clipSpanWithWitnessTicks(seg, !dim.vertical);
+      const printedM = dim.mm / 1000;
+      const measuredM = spanPt * metresPerUnit;
+      const diffPct = ((measuredM - printedM) / printedM) * 100;
+      const matchedActive = Math.abs(diffPct) <= 4;
+
+      // Does this vector line correspond to ANY realistic architectural scale on this drawing?
+      const impliedDenom = printedM / (spanPt * (0.0254 / 72));
+      const matchedAnyScale = plausibleDenoms.some((d) => Math.abs(impliedDenom - d) / d <= 0.04);
+      if (!matchedActive && !matchedAnyScale) continue;
+
+      // Prefer overall dimensions (larger printed mm), centred text, and witness-tight match.
+      const score =
+        dim.mm +
+        (matchedActive ? 20000 : 10000) -
+        perpDist * 40 -
+        centerOffsetRatio * 5000;
+      if (!best || score > best.score) {
+        best = { dim, spanPt, measuredM, diffPct, matchedAnyScale, matchedActive, score };
+      }
+    }
+  }
+
+  if (!best) return null;
+
+  const { dim, spanPt, measuredM, diffPct, matchedActive } = best;
+  const printedM = dim.mm / 1000;
+  if (matchedActive) {
+    return {
+      status: "confirmed",
+      printedText: dim.text,
+      printedMm: dim.mm,
+      measuredM,
+      diffPercent: diffPct,
+      suggestedDenominator: null,
+      message: `${dim.text} printed, ${measuredM.toFixed(1)} m measured: scale confirmed`,
+    };
+  }
+
+  const impliedDenom = printedM / (spanPt * (0.0254 / 72));
+  const pool = [...candidateScales.map((s) => s.denominator), ...STANDARD_SCALE_DENOMS];
+  let suggestedDenominator: number | null = null;
+  let bestDelta = Infinity;
+  for (const denom of pool) {
+    const delta = Math.abs(impliedDenom - denom) / denom;
+    if (delta <= 0.05 && delta < bestDelta) {
+      bestDelta = delta;
+      suggestedDenominator = denom;
+    }
+  }
+  const sign = diffPct >= 0 ? "+" : "−";
+  const pctStr = `${sign}${Math.abs(diffPct).toFixed(0)}%`;
+  const hint = suggestedDenominator
+    ? ` — try 1:${suggestedDenominator} or calibrate two points on a known dimension.`
+    : " — check the printed ratio or calibrate two points on a known dimension.";
+
+  return {
+    status: "warning",
+    printedText: dim.text,
+    printedMm: dim.mm,
+    measuredM,
+    diffPercent: diffPct,
+    suggestedDenominator,
+    message: `Scale warning: ${dim.text} printed, ${measuredM.toFixed(1)} m measured (${pctStr} off)${hint}`,
+  };
+}
+
+/** Reads dimension strings and vector linework on one PDF sheet to cross-check a locked scale (#208). */
+export async function verifySheetScaleAgainstDimensions(
+  binary: Pick<PlanBinary, "bytes" | "kind">,
+  sheetIndex: number,
+  metresPerUnit: number,
+  candidateScales: readonly FoundScale[] = [],
+): Promise<PrintedScaleCrossCheck | null> {
+  if (binary.kind !== "pdf" || !(metresPerUnit > 0)) return null;
+  const [pdfjs, workerMod] = await Promise.all([
+    import("pdfjs-dist/legacy/build/pdf.mjs"),
+    typeof window !== "undefined"
+      ? import("pdfjs-dist/legacy/build/pdf.worker.mjs?url").catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  if (workerMod && "default" in workerMod && typeof workerMod.default === "string") {
+    pdfjs.GlobalWorkerOptions.workerSrc = workerMod.default;
+  }
+  const task = pdfjs.getDocument({
+    data: Uint8Array.from(binary.bytes),
+    ...(typeof location !== "undefined"
+      ? {
+          wasmUrl: new URL("/pdfjs/wasm/", location.href).href,
+          standardFontDataUrl: new URL("/pdfjs/standard_fonts/", location.href).href,
+        }
+      : { useWorkerFetch: false, isEvalSupported: false }),
+  });
+  try {
+    const doc = await task.promise;
+    if (sheetIndex < 0 || sheetIndex >= doc.numPages) return null;
+    const page = await doc.getPage(sheetIndex + 1);
+    const vp = page.getViewport({ scale: 1 });
+    const [linework, content] = await Promise.all([
+      extractPdfLinework(page, pdfjs),
+      page.getTextContent(),
+    ]);
+    const dimTexts: PrintedDimensionText[] = [];
+    for (const raw of content.items) {
+      if (!("str" in raw) || typeof raw.str !== "string") continue;
+      const trimmed = raw.str.trim();
+      const match = trimmed.match(/^(\d{4,5})$/);
+      if (!match) continue;
+      const mm = Number(match[1]);
+      if (!Number.isFinite(mm) || mm < 1000 || mm > 60000) continue;
+      // Ignore years (1990–2039) that often appear in title blocks & dates.
+      if (mm >= 1990 && mm <= 2039) continue;
+      const tr = raw.transform as number[];
+      const x = vp.transform[0]! * tr[4]! + vp.transform[2]! * tr[5]! + vp.transform[4]!;
+      const y = vp.transform[1]! * tr[4]! + vp.transform[3]! * tr[5]! + vp.transform[5]!;
+      const vertical = Math.abs(tr[1]!) > Math.abs(tr[0]!);
+      dimTexts.push({ text: trimmed, mm, x, y, vertical });
+    }
+    page.cleanup();
+    return crossCheckPrintedScale(dimTexts, linework.lines, metresPerUnit, candidateScales);
   } finally {
     await task.destroy();
   }

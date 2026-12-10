@@ -34,6 +34,10 @@ import {
   runTakeoffSanityCheck,
 } from "./takeoffSanityCheck.ts";
 import { offlineShellWorkerUrl } from "../lib/offline-shell.ts";
+import { computeTakeoffTotals, takeoffItemsCsv, type TakeoffMeasurement } from "./takeoffItems.ts";
+import { createDefaultJob } from "./domain.ts";
+import { crossCheckPrintedScale, verifySheetScaleAgainstDimensions } from "./printedScaleText.ts";
+import { auditPdfTitleBlocks, compareMeasuredAreaToPrinted } from "./drawingTitleBlockAudit.ts";
 import { deriveAssistantStatusDisplay } from "./assistant/provider.ts";
 import { externalMcpConfig } from "../lib/externalMcp.server.ts";
 import { zipSync } from "fflate";
@@ -638,4 +642,77 @@ test("#203 Design IFC export preserves columns, railing, skylight, and pier foot
   assert.equal(reParsed.elementCounts.railings, 1);
   assert.equal(reParsed.elementCounts.windows, 8);
   assert.equal(reParsed.elementCounts.footings, 21);
+});
+
+test("#207 assigned rectangle omits derived perimeter from unassigned summary CSV rows", () => {
+  const job = createDefaultJob();
+  job.takeoffItems = [{ id: "item-floor", name: "Timber floor", kind: "area", wastePercent: 0, note: "" }];
+  const measurements: TakeoffMeasurement[] = [
+    {
+      entityType: "area",
+      entityId: "rect-1",
+      label: "Rectangle",
+      sheet: 7,
+      kind: "area",
+      unit: "m²",
+      quantityOrigin: "manual",
+      quantity: 116.084,
+      reason: null,
+      itemId: "item-floor",
+    },
+    {
+      entityType: "perimeter",
+      entityId: "rect-1",
+      label: "Rectangle perimeter",
+      sheet: 7,
+      kind: "length",
+      unit: "m",
+      quantityOrigin: "manual",
+      quantity: 44.992,
+      reason: null,
+      itemId: null,
+    },
+  ];
+  const totals = computeTakeoffTotals(job, measurements);
+  assert.equal(totals.unassigned.length, 0, "derived perimeter of an assigned area is not listed as unassigned");
+  const csv = takeoffItemsCsv(totals, "RP20_039.pdf", undefined, { rowMode: "totals-only" });
+  assert.equal(csv.includes("(unassigned)"), false, "Summary CSV contains no (unassigned) row for a fully assigned rectangle");
+  assert.match(csv, /"Timber floor","area","m²","all",1,116\.084/);
+});
+
+test("#208 & #209 printed scale cross-check and printed area comparison work synthetically and on Ebden PDF", async () => {
+  // Synthetic #208 check: 14510 mm printed, 411.307 pt horizontal line -> exact 1:100
+  const linePt = 14.51 / (100 * 0.0254 / 72);
+  const synLines = [100, 200, 100 + linePt, 200];
+  const synDims = [{ text: "14510", mm: 14510, x: 100 + linePt / 2, y: 192, vertical: false }];
+  const okCheck = crossCheckPrintedScale(synDims, synLines, 100 * 0.0254 / 72, [{ denominator: 100, count: 2 }, { denominator: 200, count: 1 }]);
+  assert.equal(okCheck?.status, "confirmed");
+  assert.equal(okCheck?.message, "14510 printed, 14.5 m measured: scale confirmed");
+
+  const badCheck = crossCheckPrintedScale(synDims, synLines, 200 * 0.0254 / 72, [{ denominator: 100, count: 2 }, { denominator: 200, count: 1 }]);
+  assert.equal(badCheck?.status, "warning");
+  assert.equal(badCheck?.suggestedDenominator, 100);
+  assert.match(badCheck?.message ?? "", /Scale warning: 14510 printed, 29\.0 m measured \(\+100% off\)/);
+
+  // Synthetic #209 check
+  const cmp = compareMeasuredAreaToPrinted("Timber floor", 116.08, [
+    { page: 8, sheetLabel: "Sheet 8", metricKey: "floor-area", metricLabel: "Floor area", value: 122, unit: "m²", rawText: "Floor area 122 m²" },
+  ], 8);
+  assert.equal(cmp?.message, "116.08 m² measured vs 122 m² printed (−4.9%)");
+  assert.equal(cmp?.severity, "info");
+
+  // Real Ebden PDF check when present
+  const ebdenPdf = "C:\\Users\\danie\\.gemini\\antigravity\\brain\\7ae6602f-612a-4d26-838e-30faa2e39d39\\.user_uploaded\\media_1796857977641_1c4c7d63.pdf";
+  if (existsSync(ebdenPdf)) {
+    const bytes = new Uint8Array(readFileSync(ebdenPdf));
+    const realOk = await verifySheetScaleAgainstDimensions({ bytes, kind: "pdf" }, 7, 100 * 0.0254 / 72);
+    assert.equal(realOk?.status, "confirmed");
+    assert.equal(realOk?.message, "14510 printed, 14.5 m measured: scale confirmed");
+    const realBad = await verifySheetScaleAgainstDimensions({ bytes, kind: "pdf" }, 7, 200 * 0.0254 / 72);
+    assert.equal(realBad?.status, "warning");
+    assert.equal(realBad?.suggestedDenominator, 100);
+    const tb = await auditPdfTitleBlocks(bytes);
+    const realFloor = compareMeasuredAreaToPrinted("Timber floor", 116.08, tb.areas, 8);
+    assert.equal(realFloor?.message, "116.08 m² measured vs 122 m² printed (−4.9%)");
+  }
 });
