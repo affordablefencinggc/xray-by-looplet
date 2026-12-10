@@ -126,52 +126,41 @@ function computeCalloutPosition(
   const clampTop = (y: number) => Math.max(margin, Math.min(maxTop, Math.round(y)));
   const clampLeft = (x: number) => Math.max(margin, Math.min(rightBound - w, Math.round(x)));
 
-  // 0. If the target is inside the top header bar, always place the compact callout cleanly BELOW it
-  // so adjacent header controls (project tabs, trade selector, Help?, MCP) stay 100% uncovered!
-  if (spotlight.top < 74 && spotlight.top + spotlight.height + gap + h <= vh - bottomSafe) {
+  // 0. Prefer directly ABOVE the highlighted button ("Step N — Drag your plans in here"),
+  //    or directly BELOW if the button is near the top edge of the screen!
+  if (spotlight.top - gap - h >= margin) {
     return {
-      top: Math.round(spotlight.top + spotlight.height + gap + 6),
+      top: Math.round(spotlight.top - gap - h),
+      left: clampLeft(spotlight.left),
+      side: "above",
+      isMobile: false,
+    };
+  }
+
+  // 1. Directly below the button (keeps all adjacent top-header buttons 100% uncovered)
+  if (spotlight.top + spotlight.height + gap + h <= vh - bottomSafe) {
+    return {
+      top: Math.round(spotlight.top + spotlight.height + gap + 4),
       left: clampLeft(spotlight.left),
       side: "below",
       isMobile: false,
     };
   }
 
-  // 1. Prefer directly to the right of the button ("text next to the button")
+  // 2. Fallback to right or left
   if (spotlight.left + spotlight.width + gap + w <= rightBound) {
     return {
-      top: clampTop(spotlight.top - 4),
+      top: clampTop(spotlight.top),
       left: Math.round(spotlight.left + spotlight.width + gap),
       side: "right",
       isMobile: false,
     };
   }
 
-  // 2. Next prefer directly to the left of the button
-  if (spotlight.left - gap - w >= margin) {
-    return {
-      top: clampTop(spotlight.top - 4),
-      left: Math.round(spotlight.left - gap - w),
-      side: "left",
-      isMobile: false,
-    };
-  }
-
-  // 3. Otherwise directly below the button (still clear of the stationary bottom dock)
-  if (spotlight.top + spotlight.height + gap + h <= vh - bottomSafe) {
-    return {
-      top: Math.round(spotlight.top + spotlight.height + gap),
-      left: clampLeft(spotlight.left),
-      side: "below",
-      isMobile: false,
-    };
-  }
-
-  // 4. Fallback above the button
   return {
-    top: clampTop(spotlight.top - gap - h),
-    left: clampLeft(spotlight.left),
-    side: "above",
+    top: clampTop(spotlight.top),
+    left: clampLeft(spotlight.left - gap - w),
+    side: "left",
     isMobile: false,
   };
 }
@@ -199,7 +188,7 @@ export function XRayGuidedTour({
   const calloutRef = useRef<HTMLDivElement | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
   const targetRef = useRef<HTMLElement | null>(null);
-  const [calloutDims, setCalloutDims] = useState<{ width: number; height: number }>({ width: 292, height: 158 });
+  const [calloutDims, setCalloutDims] = useState<{ width: number; height: number }>({ width: 340, height: 42 });
   const [dockHeight, setDockHeight] = useState<number>(86);
 
   const categories = useMemo(
@@ -366,12 +355,22 @@ export function XRayGuidedTour({
       }
     };
 
+    // Observe main workspace layout reflows (e.g. Live Assistant opening/closing on the right)
+    // so the spotlight ring stays pixel-locked to its target button even when horizontal flex columns shift.
+    let layoutObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      layoutObserver = new ResizeObserver(onViewportChange);
+      const layoutEl = document.querySelector(".studio-layout, .studio-main") ?? document.body;
+      layoutObserver.observe(layoutEl);
+    }
+
     window.addEventListener("resize", onViewportChange);
     window.addEventListener("scroll", onViewportChange, true);
 
     return () => {
       cancelled = true;
       window.clearTimeout(timerId);
+      layoutObserver?.disconnect();
       window.removeEventListener("resize", onViewportChange);
       window.removeEventListener("scroll", onViewportChange, true);
       detachTarget();
@@ -406,7 +405,7 @@ export function XRayGuidedTour({
       data-testid="xray-guided-tour"
       data-tour-step-id={currentStep.id}
     >
-      {/* Slowly-flashing outline directly around the exact button to press — click passes straight through */}
+      {/* Slowly-flashing glowing outline right around the exact button to press — click passes straight through */}
       {spotlight && (
         <div
           className={`xray-tour-spotlight ${clickArmedFlash ? "is-advancing" : ""}`}
@@ -418,18 +417,10 @@ export function XRayGuidedTour({
             width: spotlight.width,
             height: spotlight.height,
           }}
-        >
-          <span
-            className={`xray-tour-spotlight-badge ${spotlight.top < 40 ? "is-below" : ""}`}
-          >
-            {clickArmedFlash
-              ? `Step ${stepIndex + 1} ✓`
-              : `Step ${stepIndex + 1}`}
-          </span>
-        </div>
+        />
       )}
 
-      {/* Compact inline Step callout right beside the highlighted button */}
+      {/* Clean, single-line floating step pill right above/below the highlighted button (e.g. "Step 3 — Drag your plans in here") */}
       <aside
         ref={calloutRef}
         role="dialog"
@@ -439,37 +430,36 @@ export function XRayGuidedTour({
         data-testid="xray-tour-callout"
         style={
           placement.isMobile
-            ? { bottom: `${dockHeight + 16}px` }
+            ? { bottom: `${dockHeight + 12}px` }
             : { top: placement.top, left: placement.left }
         }
       >
-        <div className="xray-tour-callout-head">
-          <span className="xray-tour-step-pill">Step {stepIndex + 1}</span>
-          <h2>{currentStep.title}</h2>
-        </div>
-        <p className="xray-tour-callout-text">{currentStep.instruction}</p>
-        <div className="xray-tour-callout-foot">
-          <span className="xray-tour-callout-hint">
-            <span className={`xray-tour-target-dot ${targetFound && !targetDisabled ? "is-live" : ""}`} aria-hidden="true" />
-            <span>
-              {targetDisabled
-                ? "Unlocks after prior step — or press Next below."
-                : currentStep.actionHint}
-            </span>
-          </span>
-          {currentStep.videoId && onPlayStageVideo && (
-            <button
-              type="button"
-              className="xray-tour-video-chip"
-              data-tour-play-video={currentStep.videoId}
-              title="Play walkthrough video in the Live Assistant chat"
-              onClick={() => onPlayStageVideo(currentStep.videoId!, currentStep)}
-            >
-              <PlayCircle size={14} aria-hidden="true" />
-              <span>{currentStep.videoLabel ?? "Play video"}</span>
-            </button>
-          )}
-        </div>
+        <span className={`xray-tour-step-pill ${clickArmedFlash ? "is-advancing" : ""}`}>
+          {clickArmedFlash ? `Step ${stepIndex + 1} ✓` : `Step ${stepIndex + 1}`}
+        </span>
+        <span className="xray-tour-callout-line">
+          {targetDisabled ? `${currentStep.title} (press Next below)` : currentStep.actionHint}
+        </span>
+        {currentStep.videoId && onPlayStageVideo && (
+          <button
+            type="button"
+            className="xray-tour-video-chip"
+            data-tour-play-video={currentStep.videoId}
+            title="Play walkthrough video in Live Assistant chat"
+            onClick={() => {
+              onPlayStageVideo(currentStep.videoId!, currentStep);
+              window.setTimeout(() => {
+                if (targetRef.current) setSpotlight(measureRect(targetRef.current));
+              }, 120);
+              window.setTimeout(() => {
+                if (targetRef.current) setSpotlight(measureRect(targetRef.current));
+              }, 360);
+            }}
+          >
+            <PlayCircle size={13} aria-hidden="true" />
+            <span>Video</span>
+          </button>
+        )}
       </aside>
 
       {/* Stationary bottom dock: Stages, Trade filter, Back/Next & Exit tour (Press ESC) — stays still & never overlaps top buttons */}

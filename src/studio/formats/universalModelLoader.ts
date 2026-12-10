@@ -338,7 +338,7 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
 
   if (!spec) {
     throw new Error(
-      `Unsupported model format "${ext || "unknown"}". Supported formats: ${UNIVERSAL_MODEL_FORMATS.map((f) => f.ext).join(", ")}.`,
+      `Unsupported file type "${ext || "unknown"}". Supported formats: ${UNIVERSAL_MODEL_FORMATS.map((f) => f.ext).join(", ")}.`,
     );
   }
 
@@ -453,31 +453,100 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
     const ifc = parseIfc(text);
     warnings.push(...ifc.warnings);
 
-    for (const part of ifc.parts) {
+    const materialForIfcPart = (part: ParsedIfcModel["parts"][number], role: "building" | "terrain" | "entourage") => {
+      if (role === "terrain") {
+        return new THREE.MeshStandardMaterial({
+          color: new THREE.Color("#7f8f69"),
+          roughness: 0.94,
+          metalness: 0.0,
+          side: THREE.DoubleSide,
+        });
+      }
+      if (role === "entourage") {
+        return new THREE.MeshStandardMaterial({
+          color: new THREE.Color("#9aa3ad"),
+          roughness: 0.8,
+          metalness: 0.05,
+          transparent: true,
+          opacity: 0.72,
+          side: THREE.DoubleSide,
+        });
+      }
+      const isGlass = part.category === "Windows" || part.category === "Curtain Walls";
+      if (isGlass) {
+        return new THREE.MeshStandardMaterial({
+          color: new THREE.Color("#7ec2e3"),
+          roughness: 0.14,
+          metalness: 0.18,
+          transparent: true,
+          opacity: 0.46,
+          side: THREE.DoubleSide,
+        });
+      }
+      const tn = (part.typeName || part.name || "").toLowerCase();
+      let hex = part.color;
+      let roughness = 0.76;
+      let metalness = 0.06;
+      if (part.ifcType === "IFCROOF") {
+        hex = "#3c434a"; // Colorbond charcoal / Nightsky roof
+        roughness = 0.48;
+        metalness = 0.34;
+      } else if (/deck/i.test(tn)) {
+        hex = "#9a6b42"; // Warm Australian hardwood decking
+        roughness = 0.72;
+      } else if (/timber|wood/i.test(tn) && part.ifcType.startsWith("IFCSLAB")) {
+        hex = "#c69e6e"; // Warm timber floor
+        roughness = 0.65;
+      } else if (/scyon|axon|clad|ext/i.test(tn)) {
+        hex = "#e5dfd3"; // Architectural external cladding
+        roughness = 0.78;
+      } else if (/internal wall/i.test(tn)) {
+        hex = "#f2eee6"; // Interior plasterboard
+        roughness = 0.86;
+      } else if (part.ifcType === "IFCCOLUMN" || part.ifcType === "IFCRAILING" || part.ifcType === "IFCPIPESEGMENT") {
+        hex = "#32383f"; // Powder-coated steel posts, wire balustrade, gutter
+        roughness = 0.42;
+        metalness = 0.52;
+      } else if (part.ifcClass === "IfcFooting" || /generic|concrete|pier/i.test(tn)) {
+        hex = "#a6a39c"; // Structural concrete
+        roughness = 0.88;
+      } else if (/tile/i.test(tn)) {
+        hex = "#cfc9be";
+        roughness = 0.42;
+      }
+      return new THREE.MeshStandardMaterial({
+        color: new THREE.Color(hex),
+        roughness,
+        metalness,
+        side: THREE.DoubleSide,
+      });
+    };
+
+    const addIfcPartMesh = (part: ParsedIfcModel["parts"][number], role: "building" | "terrain" | "entourage") => {
       const geom = new THREE.BufferGeometry();
       geom.setAttribute("position", new THREE.Float32BufferAttribute(part.positions, 3));
       geom.setIndex(part.indices);
       geom.computeVertexNormals();
-      const isGlass = part.category === "Windows" || part.category === "Curtain Walls";
-      const mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(part.color),
-        roughness: isGlass ? 0.15 : 0.72,
-        metalness: isGlass ? 0.1 : 0.08,
-        transparent: isGlass,
-        opacity: isGlass ? 0.42 : 1,
-        side: THREE.DoubleSide,
-      });
-      const mesh = new THREE.Mesh(geom, mat);
+      const mesh = new THREE.Mesh(geom, materialForIfcPart(part, role));
       mesh.name = part.name;
+      mesh.castShadow = role === "building";
+      mesh.receiveShadow = true;
+      mesh.visible = role !== "entourage"; // Entourage hidden by default (#167)
       mesh.userData = {
         ifcId: part.id,
         globalId: part.globalId,
         ifcType: part.ifcType,
+        typeName: part.typeName,
         category: part.category,
         storey: part.storey,
+        role,
       };
       root.add(mesh);
-    }
+    };
+
+    for (const part of ifc.parts) addIfcPartMesh(part, "building");
+    for (const terrain of ifc.terrainParts) addIfcPartMesh(terrain, "terrain");
+    for (const ent of ifc.entourageParts) addIfcPartMesh(ent, "entourage");
 
     const metrics = computeGroupTakeoff(root);
     return {

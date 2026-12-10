@@ -81,7 +81,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Open a New Project Tab",
     instruction:
       "Click the + button to open another job side-by-side in the top folder tab bar without losing your current work.",
-    actionHint: "Click + to add a tab and move to Step 2.",
+    actionHint: "Click + to open a new project tab",
     pane: "sheets",
     targetSelectors: [
       "button.project-tab-add",
@@ -101,7 +101,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Choose Your Trade",
     instruction:
       "Select your industry or trade so menus, worksheets, and tour steps focus only on the tools you use.",
-    actionHint: "Pick a trade from this dropdown to advance.",
+    actionHint: "Pick your trade or industry here",
     pane: "sheets",
     targetSelectors: [
       "select.trade-selector-select",
@@ -121,7 +121,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Open Your Source Plans",
     instruction:
       "Click Open drawing to load PDF, DXF, DWG, IFC, or image plans. Every sheet gets a SHA-256 fingerprint.",
-    actionHint: "Click Open drawing (or Next below if exploring without a file).",
+    actionHint: "Drag your plans in here or click Open drawing",
     pane: "sheets",
     targetSelectors: [
       'button[data-tour-id="open-drawing"]',
@@ -141,7 +141,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Lock Sheet Scale",
     instruction:
       "Enter a known dimension and click Pick two points (or Apply printed scale) so every takeoff uses real units.",
-    actionHint: "Click the highlighted calibration button to move to measuring.",
+    actionHint: "Click to lock your sheet scale",
     pane: "measure",
     targetSelectors: [
       '[data-testid="notice-scale-link"]',
@@ -162,7 +162,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Pick a Measure Tool",
     instruction:
       "Click Run (L), Area (A), or Gate (C) to trace fence lines, slabs, roof planes, or service runs on the plan.",
-    actionHint: "Click the highlighted measure button to continue.",
+    actionHint: "Click Run, Area, or Gate to start measuring",
     pane: "measure",
     targetSelectors: [
       '[data-tour-id="measure-tools"] button:not(:disabled)',
@@ -195,7 +195,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Review Material Takeoff",
     instruction:
       "Click Project material takeoff to check measured lengths, areas, counts, and compiled BOM items separated by unit.",
-    actionHint: "Click the highlighted button to advance.",
+    actionHint: "Click to view your material takeoff register",
     pane: "components",
     targetSelectors: [
       '[aria-label="Component workspaces"] button:first-child',
@@ -226,7 +226,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Click Wall to Draw in 2D & 3D",
     instruction:
       "Click Wall to draft in millimetres (auto-remembers your last wall type) with instant live 3D sync.",
-    actionHint: "Click Wall to move to the next step.",
+    actionHint: "Click Wall to draw in 2D & live 3D",
     pane: "sketch",
     targetSelectors: [
       'button[data-tool="wall"]',
@@ -247,7 +247,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Open 3D / BIM Viewer",
     instruction:
       "Click Import 3D / BIM (or switch 3D tabs) to inspect source-linked models, IFC4 files, and live BIM takeoffs.",
-    actionHint: "Click the highlighted 3D tab button to advance.",
+    actionHint: "Click Import 3D / BIM to drop IFC & 3D files",
     pane: "model",
     targetSelectors: [
       'button[data-universal-model-tab="true"]',
@@ -267,7 +267,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Generate a Real-Life Visual",
     instruction:
       "Click Generate AI render (or Open 4K Render) to turn your 3D view into a photorealistic exterior or interior visual.",
-    actionHint: "Click the highlighted render button to continue.",
+    actionHint: "Click to generate an AI visual render",
     pane: "render",
     targetSelectors: [
       'button[data-testid="generate-ai-render-btn"]:not(:disabled)',
@@ -288,7 +288,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Open Engineering 3D Demo",
     instruction:
       "Click Engineering 3D for parametric structural and framing demos using published AS/NZS 3679.1:2016 section properties (demonstration aid only, not a certified structural design).",
-    actionHint: "Click Engineering 3D to advance.",
+    actionHint: "Click Engineering 3D for structural demos",
     pane: "model",
     targetSelectors: [
       'button[data-engineering-studio-tab="true"]',
@@ -308,7 +308,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Inspect Checks & Blockers",
     instruction:
       "Review missing slabs/roofs, door leaf limits, and quote blockers. State NCC tables act as a reference aid only and do not verify building-code compliance or statutory approval.",
-    actionHint: "Click the highlighted check control to move to pricing.",
+    actionHint: "Click to review geometry & quote checks",
     pane: "review",
     targetSelectors: [
       '[data-tour-id="review-checks"] button:not(:disabled)',
@@ -328,7 +328,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Open Trade Worksheet",
     instruction:
       "Click your trade worksheet (Roofing, Electrical, Plumbing, HVAC, Structural, Fire, Residential, or QS) to review live calculations.",
-    actionHint: "Click the highlighted worksheet button to advance.",
+    actionHint: "Click to open your trade calculation sheet",
     pane: "cost",
     targetSelectors: [
       '[data-tour-id="industry-worksheets"] button:not(:disabled)',
@@ -359,7 +359,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Price Book, GST & Quote PDF",
     instruction:
       "Click to import supplier CSV/XLSX price sheets, confirm AU GST 10% on every line, and export your AUD Quote PDF.",
-    actionHint: "Click the highlighted pricing button to advance.",
+    actionHint: "Click to import prices, GST & Quote PDF",
     pane: "cost",
     targetSelectors: [
       '[data-tour-id="price-book-panel"] button:not(:disabled)',
@@ -379,7 +379,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     title: "Export Evidence & CAD Pack",
     instruction:
       "Click Export current manifest to download SHA-256 evidence bundles, XLSX workbooks, DXF drawings, IFC models, and BCF packs.",
-    actionHint: "Click Export current manifest (or Done below) to finish the tour.",
+    actionHint: "Click to export evidence, DXF, IFC & BCF",
     pane: "proof",
     targetSelectors: [
       '[data-tour-id="evidence-exports"] button.pill-dark',

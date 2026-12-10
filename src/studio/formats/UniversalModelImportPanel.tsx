@@ -9,13 +9,30 @@ import {
   type UniversalLoadedModel,
 } from "./universalModelLoader.ts";
 import { formatIfcImportSummary, ifcToArchitectProject } from "./ifcImport.ts";
+import { buildIfcProjectMaterials, sha256HexFromFile } from "./ifcMaterialBridge.ts";
+import { checkIfcTakeoffSanity, type TakeoffSanityReport } from "../takeoffSanityCheck.ts";
 import { loadArchitect, saveArchitect } from "../architect/persistence.ts";
+import { restoreMaterialDatabase, saveMaterialDatabase } from "../projectMaterialsPersistence.ts";
 import { useStudio } from "../store.ts";
 
 type RenderStyle = "solid" | "xray" | "wireframe";
 
 let pendingUniversalFile: File | null = null;
 const UNIVERSAL_FILE_EVENT = "xray:open-universal-model-file";
+
+interface CachedUniversalSession {
+  loaded: UniversalLoadedModel;
+  notice: string | null;
+  sanity: TakeoffSanityReport | null;
+  syncedMaterialCount: number;
+  style: RenderStyle;
+  selectedStorey: string;
+  showGround: boolean;
+  includeEntourage: boolean;
+}
+
+/** #173: Persist loaded 3D/BIM model across tab switches (e.g. Visualise -> Design -> Visualise) per project. */
+const universalModelCache = new Map<string, CachedUniversalSession>();
 
 export function queueUniversalModelFile(file: File): void {
   pendingUniversalFile = file;
@@ -28,15 +45,49 @@ export function UniversalModelImportPanel() {
   const projectId = useStudio((s) => s.job.id);
   const setPane = useStudio((s) => s.setPane);
 
-  const [loaded, setLoaded] = useState<UniversalLoadedModel | null>(null);
+  const initialCache = universalModelCache.get(projectId);
+  const [loaded, setLoaded] = useState<UniversalLoadedModel | null>(() => initialCache?.loaded ?? null);
   const [busy, setBusy] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [style, setStyle] = useState<RenderStyle>("solid");
-  const [selectedStorey, setSelectedStorey] = useState<string>("all");
+  const [notice, setNotice] = useState<string | null>(() => initialCache?.notice ?? null);
+  const [sanity, setSanity] = useState<TakeoffSanityReport | null>(() => initialCache?.sanity ?? null);
+  const [syncedMaterialCount, setSyncedMaterialCount] = useState<number>(() => initialCache?.syncedMaterialCount ?? 0);
+  const [style, setStyle] = useState<RenderStyle>(() => initialCache?.style ?? "solid");
+  const [selectedStorey, setSelectedStorey] = useState<string>(() => initialCache?.selectedStorey ?? "all");
+  const [showGround, setShowGround] = useState<boolean>(() => initialCache?.showGround ?? true);
+  const [includeEntourage, setIncludeEntourage] = useState<boolean>(() => initialCache?.includeEntourage ?? false);
   const [selectedPart, setSelectedPart] = useState<{ name: string; category: string; storey?: string; ifcType?: string; globalId?: string } | null>(null);
   const [rvtServerStatus, setRvtServerStatus] = useState<{ apsConfigured: boolean; localRevitAvailable: boolean; reason: string | null } | null>(null);
+
+  // Sync cached model state when switching projects or view toggles (#173)
+  useEffect(() => {
+    const cached = universalModelCache.get(projectId);
+    setLoaded(cached?.loaded ?? null);
+    setNotice(cached?.notice ?? null);
+    setSanity(cached?.sanity ?? null);
+    setSyncedMaterialCount(cached?.syncedMaterialCount ?? 0);
+    setStyle(cached?.style ?? "solid");
+    setSelectedStorey(cached?.selectedStorey ?? "all");
+    setShowGround(cached?.showGround ?? true);
+    setIncludeEntourage(cached?.includeEntourage ?? false);
+    setSelectedPart(null);
+    setError(null);
+  }, [projectId]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    universalModelCache.set(projectId, {
+      loaded,
+      notice,
+      sanity,
+      syncedMaterialCount,
+      style,
+      selectedStorey,
+      showGround,
+      includeEntourage,
+    });
+  }, [projectId, loaded, notice, sanity, syncedMaterialCount, style, selectedStorey, showGround, includeEntourage]);
 
   const viewportRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -76,18 +127,48 @@ export function UniversalModelImportPanel() {
     setBusy(true);
     setError(null);
     setNotice(null);
+    setSanity(null);
+    setSyncedMaterialCount(0);
     setSelectedPart(null);
     setSelectedStorey("all");
     try {
       const result = await loadUniversalModelFile(file);
       setLoaded(result);
+      let syncSuffix = "";
+      if (result.ifc) {
+        const report = checkIfcTakeoffSanity(result.ifc);
+        setSanity(report);
+        if (report.ok) {
+          try {
+            const activeProjectId = useStudio.getState().job.id;
+            const sha256 = await sha256HexFromFile(file);
+            const session = await restoreMaterialDatabase(activeProjectId);
+            if (!session.blocked && session.value.projectId === activeProjectId) {
+              const built = buildIfcProjectMaterials(result.ifc, session.value, {
+                sha256,
+                name: file.name,
+                pageCount: Math.max(1, result.ifc.storeys.length),
+                discipline: "Architectural",
+              });
+              const saved = await saveMaterialDatabase(session, built.next);
+              if (!saved.error) {
+                const count = built.added + built.updated;
+                setSyncedMaterialCount(count);
+                syncSuffix = ` Synced ${count} assemblies to Takeoff -> Project material takeoff.`;
+              }
+            }
+          } catch {
+            // Non-fatal: 3D viewer and CSV export still work if IndexedDB is unavailable in headless environments
+          }
+        }
+      }
       setNotice(
         result.kind === "rvt-inspection"
           ? `Inspected Autodesk Revit file ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB).`
           : result.kind === "skp-inspection"
             ? `Inspected SketchUp file ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB).`
             : result.ifc
-              ? formatIfcImportSummary(result.ifc, file.name)
+              ? `${formatIfcImportSummary(result.ifc, file.name)}${syncSuffix}`
               : `Loaded ${file.name} (${result.stats.formatLabel}): ${result.stats.meshCount} meshes, ${result.stats.triangleCount.toLocaleString()} triangles${result.stats.pointCount > 0 ? `, ${result.stats.pointCount.toLocaleString()} points` : ""}.`,
       );
     } catch (err) {
@@ -104,38 +185,63 @@ export function UniversalModelImportPanel() {
     if (!host || !loaded || loaded.kind !== "three-scene" || !loaded.root) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xf3eee3);
+    scene.background = new THREE.Color(0xdceaf6); // Clean architectural daylight sky
+    scene.fog = new THREE.Fog(0xdceaf6, 120, 420);
     sceneRef.current = scene;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
     host.innerHTML = "";
     host.appendChild(renderer.domElement);
     rendererRef.current = renderer;
-
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x8b8373, 1.35);
-    const sun = new THREE.DirectionalLight(0xfff8eb, 1.55);
-    sun.position.set(24, 42, 22);
-    const fill = new THREE.DirectionalLight(0xcfe0ef, 0.55);
-    fill.position.set(-20, 18, -18);
-    scene.add(hemi, sun, fill);
 
     const modelGroup = loaded.root.clone(true);
     modelGroupRef.current = modelGroup;
     scene.add(modelGroup);
 
-    const box = new THREE.Box3().setFromObject(modelGroup);
+    // Frame camera around building meshes (never zoomed out to 200 m by wide site topography terrain!)
+    const buildingBox = new THREE.Box3();
+    modelGroup.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && obj.userData?.role !== "terrain" && obj.userData?.role !== "entourage") {
+        buildingBox.expandByObject(obj);
+      }
+    });
+    const box = buildingBox.isEmpty() ? new THREE.Box3().setFromObject(modelGroup) : buildingBox;
     const center = box.isEmpty() ? new THREE.Vector3(0, 0, 0) : box.getCenter(new THREE.Vector3());
     const size = box.isEmpty() ? new THREE.Vector3(10, 10, 10) : box.getSize(new THREE.Vector3());
-    const radius = Math.max(1, size.length() * 0.65);
+    const radius = Math.max(1, size.length() * 0.62);
     modelCenterRef.current.copy(center);
     modelRadiusRef.current = radius;
 
-    const gridSize = Math.max(10, Math.ceil(Math.max(size.x, size.z) * 1.6));
-    const grid = new THREE.GridHelper(gridSize, 20, 0xbab19f, 0xd9d1c2);
-    grid.position.set(center.x, box.isEmpty() ? 0 : box.min.y - 0.01, center.z);
-    scene.add(grid);
+    const hemi = new THREE.HemisphereLight(0xeef6ff, 0x7d7a69, 1.15);
+    const sun = new THREE.DirectionalLight(0xfff7e6, 1.65);
+    sun.position.set(center.x + radius * 1.4, center.y + radius * 2.1, center.z + radius * 1.2);
+    sun.target.position.copy(center);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    const sd = Math.max(18, radius * 1.8);
+    sun.shadow.camera.left = -sd;
+    sun.shadow.camera.right = sd;
+    sun.shadow.camera.top = sd;
+    sun.shadow.camera.bottom = -sd;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = sd * 6;
+    sun.shadow.bias = -0.0005;
+    const fill = new THREE.DirectionalLight(0xcbe0f5, 0.55);
+    fill.position.set(center.x - radius * 1.3, center.y + radius * 0.9, center.z - radius * 1.1);
+    scene.add(hemi, sun, sun.target, fill);
+
+    const hasTerrain = Boolean(loaded.ifc?.terrainParts && loaded.ifc.terrainParts.length > 0);
+    if (!hasTerrain) {
+      const gridSize = Math.max(10, Math.ceil(Math.max(size.x, size.z) * 1.6));
+      const grid = new THREE.GridHelper(gridSize, 20, 0xbab19f, 0xd9d1c2);
+      grid.position.set(center.x, box.isEmpty() ? 0 : box.min.y - 0.01, center.z);
+      scene.add(grid);
+    }
 
     const camera = new THREE.PerspectiveCamera(45, 16 / 9, Math.max(0.01, radius / 1000), Math.max(500, radius * 40));
     camera.position.set(center.x + radius * 1.15, center.y + radius * 0.85, center.z + radius * 1.15);
@@ -205,32 +311,43 @@ export function UniversalModelImportPanel() {
     };
   }, [loaded]);
 
-  // Lightweight visual style & storey filter update (avoids cloning 125k+ triangles on toggle)
+  // Lightweight visual style, storey, terrain ground & entourage visibility updates (avoids cloning 125k+ triangles)
   useEffect(() => {
     const modelGroup = modelGroupRef.current;
     if (!modelGroup) return;
     modelGroup.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
-        const storey = obj.userData?.storey as string | undefined;
-        obj.visible = selectedStorey === "all" || !storey || storey === selectedStorey;
+        const role = obj.userData?.role as "building" | "terrain" | "entourage" | undefined;
+        if (role === "terrain") {
+          obj.visible = showGround;
+        } else if (role === "entourage") {
+          obj.visible = includeEntourage;
+        } else {
+          const storey = obj.userData?.storey as string | undefined;
+          obj.visible = selectedStorey === "all" || !storey || storey === selectedStorey;
+        }
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         for (const mat of mats) {
           if ("wireframe" in mat) (mat as THREE.MeshStandardMaterial).wireframe = style === "wireframe";
-          if (style === "xray") {
+          if (style === "xray" && role !== "terrain") {
             mat.transparent = true;
             mat.opacity = 0.28;
             mat.depthWrite = false;
+          } else if (role === "entourage") {
+            mat.transparent = true;
+            mat.opacity = 0.72;
+            mat.depthWrite = true;
           } else {
             const isGlass = obj.userData?.category === "Windows" || obj.userData?.category === "Curtain Walls";
             mat.transparent = isGlass;
-            mat.opacity = isGlass ? 0.42 : 1;
+            mat.opacity = isGlass ? 0.46 : 1;
             mat.depthWrite = !isGlass;
           }
           mat.needsUpdate = true;
         }
       }
     });
-  }, [loaded, style, selectedStorey]);
+  }, [loaded, style, selectedStorey, showGround, includeEntourage]);
 
   function setCameraPreset(preset: "iso" | "plan" | "front" | "side") {
     const cam = cameraRef.current;
@@ -291,8 +408,10 @@ export function UniversalModelImportPanel() {
       const currentSession = loadArchitect(projectId, window.localStorage);
       const saved = saveArchitect(currentSession, archProject, window.localStorage, true);
       if (saved.error) throw new Error(saved.error);
+      const skippedPads = loaded.ifc.parts.filter((p) => p.ifcClass === "IfcSlab (Site Pad)").length;
+      const padNote = skippedPads > 0 ? ` · Skipped ${skippedPads} site pad excavation marker${skippedPads === 1 ? "" : "s"}` : "";
       setNotice(
-        `Transferred ${archProject.levels.length} levels, ${archProject.walls.length} walls, ${archProject.openings.length} openings${archProject.skylights?.length ? `, ${archProject.skylights.length} skylight` : ""}, ${archProject.columns?.length ?? 0} columns, ${archProject.slabs.length} slabs, and ${archProject.roofs.length} roofs to Architect CAD.`,
+        `Transferred ${archProject.levels.length} levels, ${archProject.walls.length} walls, ${archProject.openings.length} openings${archProject.skylights?.length ? `, ${archProject.skylights.length} skylight` : ""}, ${archProject.columns?.length ?? 0} columns, ${archProject.slabs.length} slabs, and ${archProject.roofs.length} roofs to Architect CAD${padNote}.`,
       );
       setPane("sketch");
     } catch (err) {
@@ -304,10 +423,12 @@ export function UniversalModelImportPanel() {
 
   return (
     <section
-      className={`flex min-h-0 flex-1 flex-col gap-3 rounded-panel border bg-paper p-4 transition ${dragActive ? "border-blue ring-2 ring-blue/30" : "border-line"}`}
+      className={`flex min-h-0 flex-1 flex-col gap-3 rounded-panel border bg-paper p-4 transition ${dragActive ? "border-blue ring-2 ring-blue/30 bg-blue/5" : "border-line"}`}
       data-testid="universal-model-import-panel"
+      data-dropzone-native="true"
       onDragOver={(e) => {
         e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
         if (!dragActive) setDragActive(true);
       }}
       onDragLeave={(e) => {
@@ -342,6 +463,39 @@ export function UniversalModelImportPanel() {
           />
         </label>
       </div>
+
+      {/* Prominent visible drag-and-drop zone before a model is loaded (whole panel also accepts drops anytime) */}
+      {!loaded && (
+        <div
+          className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition ${
+            dragActive ? "border-blue bg-blue/10" : "border-line bg-cream/35 hover:border-blue/60"
+          }`}
+          data-testid="universal-model-dropzone"
+        >
+          <Upload className={`size-8 ${dragActive ? "text-blue" : "text-muted"}`} />
+          <p className="text-sm font-semibold text-ink">
+            {busy ? "Reading & building 3D model…" : dragActive ? "Release to open 3D / BIM file" : "Drag & drop your 3D, BIM, CAD, LiDAR, or ZIP file here"}
+          </p>
+          <p className="max-w-xl text-xs text-muted">
+            Supports <strong>.ifc</strong>, <strong>.ifczip</strong>, <strong>.zip</strong> (auto-unwraps zipped IFC/3D/SHP), .rvt, .skp, .step, .3dm, .e57, .laz, .glb, .obj, .fbx, .stl, .kml, .shp &amp; GeoTIFF · <strong>Up to 500 MB</strong> · 100% local in browser.
+          </p>
+          <label className="pill on mt-1 inline-flex cursor-pointer items-center gap-2">
+            <Upload className="size-4" />
+            {busy ? "Reading model…" : "Or browse from your computer"}
+            <input
+              type="file"
+              accept={UNIVERSAL_ACCEPT_STRING}
+              disabled={busy}
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.currentTarget.files?.[0];
+                e.currentTarget.value = "";
+                void handleFile(f);
+              }}
+            />
+          </label>
+        </div>
+      )}
 
       {notice && (
         <p className="flex items-center gap-2 rounded-lg border border-line bg-cream/60 px-3 py-2 text-xs text-ink" role="status">
@@ -496,11 +650,44 @@ export function UniversalModelImportPanel() {
                   </label>
                 </>
               )}
+              {loaded.ifc && loaded.ifc.terrainParts.length > 0 && (
+                <button
+                  type="button"
+                  className={`pill ${showGround ? "on" : ""}`}
+                  data-testid="ifc-toggle-ground"
+                  onClick={() => setShowGround((v) => !v)}
+                  title="Show or hide sloping site terrain mesh from the IFC file"
+                >
+                  Ground {showGround ? "ON" : "OFF"}
+                </button>
+              )}
+              {loaded.ifc && loaded.ifc.entourageParts.length > 0 && (
+                <button
+                  type="button"
+                  className={`pill ${includeEntourage ? "on" : ""}`}
+                  data-testid="ifc-toggle-entourage"
+                  onClick={() => setIncludeEntourage((v) => !v)}
+                  title="Toggle excluded entourage objects (furniture, vehicles, people) visually — always 0 in takeoff quantities"
+                >
+                  {includeEntourage ? "Hide" : "Include"} entourage ({loaded.ifc.entourageParts.length})
+                </button>
+              )}
               <div className="ml-auto flex items-center gap-1.5">
                 {loaded.ifc && (
-                  <button type="button" className="pill on" onClick={sendIfcToArchitect} data-testid="ifc-send-to-architect">
-                    Open in Architect CAD
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="pill"
+                      onClick={() => setPane("components")}
+                      data-testid="ifc-open-in-takeoff"
+                      title="Open synced IFC assemblies in Takeoff -> Project material takeoff"
+                    >
+                      Open in Takeoff{syncedMaterialCount > 0 ? ` (${syncedMaterialCount})` : ""}
+                    </button>
+                    <button type="button" className="pill on" onClick={sendIfcToArchitect} data-testid="ifc-send-to-architect">
+                      Open in Architect CAD
+                    </button>
+                  </>
                 )}
                 <button type="button" className="pill inline-flex items-center gap-1" onClick={downloadSnapshot}>
                   <Eye className="size-3.5" /> PNG
@@ -552,6 +739,24 @@ export function UniversalModelImportPanel() {
               {loaded.stats.meshCount} meshes · {loaded.stats.triangleCount.toLocaleString()} triangles · {loaded.stats.vertexCount.toLocaleString()} vertices
               {loaded.stats.pointCount > 0 ? ` · ${loaded.stats.pointCount.toLocaleString()} scan points` : ""}
             </p>
+            {sanity && (
+              <div
+                className={`rounded-lg border px-2.5 py-2 text-[11px] ${
+                  sanity.ok
+                    ? "border-emerald-300 bg-emerald-50/80 text-emerald-950"
+                    : "border-red-300 bg-red-50 text-red-950"
+                }`}
+                data-testid="ifc-sanity-badge"
+              >
+                <div className="font-semibold">
+                  {sanity.ok ? "✓ Takeoff sanity check passed" : "✕ Takeoff sanity check blocked"}
+                </div>
+                <div className="mt-0.5 text-[10px]">
+                  {sanity.summary}
+                  {sanity.ok && syncedMaterialCount > 0 ? ` · ${syncedMaterialCount} assemblies synced to Takeoff.` : ""}
+                </div>
+              </div>
+            )}
             {loaded.ifc && (
               <div className="rounded-lg border border-line bg-paper p-2.5 text-[11px]" data-testid="ifc-element-summary">
                 <div className="mb-1 font-semibold">

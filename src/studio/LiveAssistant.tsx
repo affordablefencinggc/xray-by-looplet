@@ -939,6 +939,7 @@ export function LiveAssistant() {
     <aside
       className={`live-assistant ${open ? "is-open" : ""} ${panel.gesturing ? "is-gesturing" : ""}`}
       data-docked={docked ? "true" : "false"}
+      data-dropzone-native="true"
       style={docked ? undefined : { left: rect.x, top: open ? rect.y : rect.y + rect.height + 8, width: rect.width }}
       aria-label="Live assistant"
       onDragOver={(event) => {

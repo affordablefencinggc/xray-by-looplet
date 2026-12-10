@@ -409,7 +409,15 @@ export function ArchitectWorkspace() {
     sessionRef.current = s;
     setSession(s);
     const orderedLevels = sortLevelsByElevation(s.value.levels);
-    setLevelId(orderedLevels[0]!.id);
+    const primaryLevel = orderedLevels.reduce(
+      (best, lvl) => {
+        const wc = s.value.walls.filter((w) => w.levelId === lvl.id).length;
+        return wc > best.wc ? { id: lvl.id, wc } : best;
+      },
+      { id: orderedLevels[0]!.id, wc: 0 },
+    );
+    setLevelId(primaryLevel.id);
+    if (s.value.walls.length > 0) setFitToken((n) => n + 1);
     setWallPresetId(loadProjectWallPresetId(window.localStorage, jobId, s.value));
     const lastCol = (s.value.columns ?? []).at(-1);
     const colFallback: {
@@ -1542,7 +1550,7 @@ export function ArchitectWorkspace() {
               >
                 {orderedLevels.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.name} · FFL {(l.elevation / 1000).toFixed(3)}
+                    {l.name} · Elev {l.elevation >= 0 ? "+" : ""}{(l.elevation / 1000).toFixed(3)} m
                   </option>
                 ))}
               </select>

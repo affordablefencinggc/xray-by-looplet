@@ -11,6 +11,7 @@ import {
 import type { AlterationBasis } from "./alterationStage.ts";
 import { calculateAlterationQuantities } from "./alterationQuantities.ts";
 import { calculateAlterationMaterialSchedule } from "./alterationSchedules.ts";
+import { checkArchitectTakeoffSanity } from "../takeoffSanityCheck.ts";
 
 export const designPrefix = (p: ArchitectProject) => "design:" + p.id + ":";
 
@@ -22,14 +23,19 @@ export function designMaterialSyncBlockedReason(
   const isClassified = [...p.walls, ...p.openings, ...p.slabs, ...p.roofs].some(
     (element) => element.lifecycle !== undefined,
   );
-  if (!isClassified) return null;
-  if (!basis) {
-    return "Alteration quantities require phase-aware review. Phase quantities are not supported yet without a valid reviewed alteration basis; classified designs cannot sync to the material register.";
+  if (isClassified) {
+    if (!basis) {
+      return "Alteration quantities require phase-aware review. Phase quantities are not supported yet without a valid reviewed alteration basis; classified designs cannot sync to the material register.";
+    }
+    const quantities = calculateAlterationQuantities(p, basis);
+    if (!quantities.ready) {
+      const firstBlocker = quantities.blockers[0]?.reason ?? "Alteration quantities are not ready.";
+      return `Alteration quantities contain blockers: ${firstBlocker}`;
+    }
   }
-  const quantities = calculateAlterationQuantities(p, basis);
-  if (!quantities.ready) {
-    const firstBlocker = quantities.blockers[0]?.reason ?? "Alteration quantities are not ready.";
-    return `Alteration quantities contain blockers: ${firstBlocker}`;
+  const sanity = checkArchitectTakeoffSanity(p);
+  if (!sanity.ok) {
+    return sanity.summary;
   }
   return null;
 }

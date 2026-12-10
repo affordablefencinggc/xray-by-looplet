@@ -126,6 +126,7 @@ import { closeTab, emptyRegistry, nextTabAfterClose, openTab, readRegistry, read
 import { PROJECT_LIBRARY_CHANGED } from "./projectArchive";
 import { XRayGuidedTour } from "./tour/XRayGuidedTour";
 import { useGuidedTour } from "./tour/tourState";
+import { installUniversalFileDrop } from "./universalFileDrop";
 import { saveFencingJob } from "./persistence";
 import { LineworkStatus } from "./LineworkStatus";
 import { selectionIds } from "./store";
@@ -237,6 +238,7 @@ function StudioContent() {
   const [renameOnOpen, setRenameOnOpen] = useState(false);
   // U-13: the page never scrolls, the main panel does, so page keys with nothing focused go to it.
   useEffect(() => installPageKeyScroll(document, () => document.querySelector(".workspace-central-content")), []);
+  useEffect(() => installUniversalFileDrop(), []);
   // The screen the person was on is remembered per project, so reopening the app lands there and not on Drawings.
   // The first run after loading only lets the opening screen be chosen (below); every later change of screen is remembered.
   const paneOpened = useRef(false);
@@ -1270,6 +1272,7 @@ function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; o
   return (
     <div
       data-testid="drawings-dropzone"
+      data-dropzone-native="true"
       data-drag-active={dragActive ? "true" : "false"}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
