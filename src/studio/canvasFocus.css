@@ -31,7 +31,7 @@
     top: var(--canvas-focus-top);
     left: 0;
     right: 0;
-    bottom: 78px;
+    bottom: calc(var(--workspace-bottom-bar-height, 45px) + 56px);
     width: auto;
     height: auto;
     min-height: 0;
@@ -52,15 +52,15 @@
   :root[data-assistant-rail="true"] .workspace-rails[data-canvas-focus="true"][data-assistant-open="true"]:not([data-right-collapsed="true"]) .building-center-column {
     right: var(--assistant-rail-width, var(--right-menu-track));
   }
-  /* Dedicated non-overlapping bottom dock tray behind Exit canvas (between the 24px diagnostics footer and bottom: 78px canvas edge). */
+  /* Dedicated non-overlapping bottom dock tray behind Exit canvas (sits cleanly above the 45px diagnostics footer). */
   .workspace-rails[data-canvas-focus="true"]::after {
     content: "";
     position: fixed;
     z-index: 11;
     left: 0;
     right: 0;
-    bottom: 24px;
-    height: 54px;
+    bottom: var(--workspace-bottom-bar-height, 45px);
+    height: 56px;
     background: var(--color-paper);
     border-top: 1px solid var(--color-line);
     pointer-events: none;
@@ -68,11 +68,16 @@
   :root[data-assistant-rail="true"] .workspace-rails[data-canvas-focus="true"][data-assistant-open="true"]:not([data-right-collapsed="true"])::after {
     right: var(--assistant-rail-width, var(--right-menu-track));
   }
+  /* Hide non-canvas chrome & bottom reference/exchange panels in distraction-free Open canvas mode
+     so .architect-body and the 2D/3D canvases fill the entire viewport height cleanly. */
   .workspace-rails[data-canvas-focus="true"] .architect-header,
   .workspace-rails[data-canvas-focus="true"] .adjustable-top-row[data-top-row="design-header"],
   .workspace-rails[data-canvas-focus="true"] .arch-tabs,
-  .workspace-rails[data-canvas-focus="true"] .arch-inspector {
-    display: none;
+  .workspace-rails[data-canvas-focus="true"] .arch-inspector,
+  .workspace-rails[data-canvas-focus="true"] .architect-workspace > [data-arch-jurisdiction-aid],
+  .workspace-rails[data-canvas-focus="true"] .architect-workspace > .arch-clash-check,
+  .workspace-rails[data-canvas-focus="true"] .architect-workspace > .arch-exchange {
+    display: none !important;
   }
   .workspace-rails[data-canvas-focus="true"] .architect-body {
     flex: 1 1 auto;
@@ -98,7 +103,10 @@
   }
   .workspace-rails[data-canvas-focus="true"] .arch-canvases-shell > .arch-canvases {
     flex: none;
-    height: var(--arch-canvases-height, clamp(520px, 64vh, 900px));
+    height: var(
+      --arch-canvases-height,
+      clamp(370px, calc(100dvh - var(--canvas-focus-top, 140px) - var(--workspace-bottom-bar-height, 45px) - 325px), 900px)
+    );
     min-height: 280px;
     max-height: none;
   }
@@ -135,14 +143,14 @@
 }
 @media (max-width: 940px) {
   .workspace-rails[data-canvas-focus="true"] .studio-main {
-    padding-bottom: 72px;
+    padding-bottom: calc(var(--workspace-bottom-bar-height, 45px) + 64px);
   }
 }
 .canvas-focus-exit {
   position: fixed;
   z-index: 25;
   left: 12px;
-  bottom: 29px;
+  bottom: calc(var(--workspace-bottom-bar-height, 45px) + 6px);
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--color-line);
@@ -162,17 +170,23 @@
   outline: 2px solid var(--color-focus-ring, #506e6a);
   outline-offset: 2px;
 }
-html[data-skin="navy"] .workspace-rails[data-canvas-focus="true"]::after {
+html[data-skin="navy"] .workspace-rails[data-canvas-focus="true"]::after,
+.workbench[data-skin="navy"] .workspace-rails[data-canvas-focus="true"]::after,
+.workspace-rails[data-canvas-focus="true"]:has(.workbench[data-skin="navy"])::after {
   background: #222522;
   border-top-color: #3a3d38;
 }
-html[data-skin="navy"] .canvas-focus-exit {
+html[data-skin="navy"] .canvas-focus-exit,
+.workbench[data-skin="navy"] .canvas-focus-exit,
+.workspace-rails:has(.workbench[data-skin="navy"]) .canvas-focus-exit {
   background: #2c2e2a;
   border-color: #5a5e57;
   color: #f2f0e8;
   box-shadow: 0 2px 6px rgb(0 0 0 / 34%);
 }
-html[data-skin="navy"] .canvas-focus-exit:hover {
+html[data-skin="navy"] .canvas-focus-exit:hover,
+.workbench[data-skin="navy"] .canvas-focus-exit:hover,
+.workspace-rails:has(.workbench[data-skin="navy"]) .canvas-focus-exit:hover {
   background: #3a3e38;
   border-color: #8f9287;
 }

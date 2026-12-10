@@ -898,17 +898,20 @@ test("#39 Open canvas focus mode clears .studio-main containment, fills full wid
   assert.match(focusCss, /right:\s*0;/);
   assert.match(focusCss, /:root\[data-assistant-rail="true"\] \.workspace-rails\[data-canvas-focus="true"\]\[data-assistant-open="true"\]:not\(\[data-right-collapsed="true"\]\) \.architect-workspace[\s\S]*?right:\s*var\(--assistant-rail-width, var\(--right-menu-track\)\);/);
 
-  // 2. Generous default 2D/3D height (520px..900px / 64vh), never crushed to height: 0, scrollable body, adjustable handles intact.
+  // 2. Hides bottom non-canvas reference/clash/CAD siblings so .architect-body fills the screen,
+  //    keeps 2D/3D canvases generous & resizable (never height: 0), scrollable body, both resize handles intact.
   assert.doesNotMatch(focusCss, /(?<![a-z-])height:\s*0;/);
+  assert.match(focusCss, /\.architect-workspace > \[data-arch-jurisdiction-aid\][\s\S]*?\.architect-workspace > \.arch-clash-check[\s\S]*?\.architect-workspace > \.arch-exchange[\s\S]*?display:\s*none !important;/);
   assert.match(focusCss, /\.workspace-rails\[data-canvas-focus="true"\] \.architect-body\s*\{[\s\S]*?overflow-y:\s*auto;/);
-  assert.match(focusCss, /\.workspace-rails\[data-canvas-focus="true"\] \.arch-canvases-shell > \.arch-canvases\s*\{[\s\S]*?height:\s*var\(--arch-canvases-height, clamp\(520px, 64vh, 900px\)\);[\s\S]*?min-height:\s*280px;/);
+  assert.match(focusCss, /\.workspace-rails\[data-canvas-focus="true"\] \.arch-canvases-shell > \.arch-canvases\s*\{[\s\S]*?--arch-canvases-height[\s\S]*?min-height:\s*280px;/);
   assert.match(sheetsCss, /\.arch-canvases-shell > \.arch-canvases\s*\{[^}]*min-height:\s*280px;/);
   assert.match(splitTsx, /ResizeObserver/);
   assert.match(splitTsx, /className="arch-view-divider"/);
   assert.match(splitTsx, /<SizeHandle/);
 
-  // 3. Dedicated non-overlapping bottom dock bar (bottom: 78px on canvas + 54px bar from bottom: 24px) for Exit canvas (>= 12px font).
-  assert.match(focusCss, /bottom:\s*78px;/);
-  assert.match(focusCss, /\.workspace-rails\[data-canvas-focus="true"\]::after\s*\{[\s\S]*?bottom:\s*24px;[\s\S]*?height:\s*54px;/);
-  assert.match(focusCss, /\.canvas-focus-exit\s*\{[\s\S]*?bottom:\s*29px;[\s\S]*?min-height:\s*44px;[\s\S]*?font-size:\s*13px;/);
+  // 3. Dedicated non-overlapping bottom dock bar clearing --workspace-bottom-bar-height (45px) + 56px tray for Exit canvas in Light & Charcoal Dark Mode.
+  assert.match(focusCss, /bottom:\s*calc\(var\(--workspace-bottom-bar-height, 45px\) \+ 56px\);/);
+  assert.match(focusCss, /\.workspace-rails\[data-canvas-focus="true"\]::after\s*\{[\s\S]*?bottom:\s*var\(--workspace-bottom-bar-height, 45px\);[\s\S]*?height:\s*56px;/);
+  assert.match(focusCss, /\.canvas-focus-exit\s*\{[\s\S]*?bottom:\s*calc\(var\(--workspace-bottom-bar-height, 45px\) \+ 6px\);[\s\S]*?min-height:\s*44px;[\s\S]*?font-size:\s*13px;/);
+  assert.match(focusCss, /\.workbench\[data-skin="navy"\] \.canvas-focus-exit/);
 });
