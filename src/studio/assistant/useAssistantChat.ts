@@ -383,8 +383,13 @@ export function useAssistantChat(jobId: string) {
       });
       return true;
     } catch (error) {
-      // Z-08: whatever failed, the line shown and saved in the task record never carries a credential-shaped string.
-      const rawFailure = safeErrorText(error instanceof Error ? error.message : '', 'Assistant failed.');
+      // Z-08 & #204: whatever failed, never expose credentials or raw internal preflight/workflow errors.
+      const rawFailureText = safeErrorText(error instanceof Error ? error.message : '', 'Assistant failed.');
+      const rawFailure = /App preflight did not resolve the prerequisite/i.test(rawFailureText)
+        ? 'The assistant checked the project without making design changes. If a design already exists, tell it whether to replace the existing design or ask a question directly.'
+        : /Workflow incomplete after two correction attempts/i.test(rawFailureText)
+          ? 'The assistant could not finish the requested steps automatically. Check the activity above and retry with a specific instruction (for example, "Replace the existing design from the floor plan on sheet 8").'
+          : rawFailureText;
       let isServerDown = rawFailure.includes(SERVER_UNREACHABLE_MESSAGE);
       if (!isServerDown && !controller.signal.aborted) {
         const health = await checkServerHealth().catch(() => ({ ok: true }));

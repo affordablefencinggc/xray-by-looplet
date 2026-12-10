@@ -1010,7 +1010,7 @@ test("#170 & #198 Ebden IFC import preserves genuinely sloped continuous drivewa
   }
   assert.ok(Math.abs(desInt - ifcInt) / ifcInt <= 0.02, `internal wall net area ${desInt.toFixed(2)} m² vs IFC ${ifcInt.toFixed(2)} m² (> ±2%)`);
   assert.ok(Math.abs(desExt - ifcExt) / ifcExt <= 0.02, `external wall net area ${desExt.toFixed(2)} m² vs IFC ${ifcExt.toFixed(2)} m² (> ±2%)`);
-  assert.ok(Math.abs(desWallVol - 25.8) / 25.8 <= 0.02, `total wall volume ${desWallVol.toFixed(2)} m³ vs 25.8 m³ (> ±2%)`);
+  assert.ok(Math.abs(desWallVol - 24.78) / 24.78 <= 0.02, `total wall volume ${desWallVol.toFixed(2)} m³ vs 24.78 m³ (> ±2%)`);
   assert.ok(arch.openings.filter((o) => o.kind === "door").every((o) => o.height >= 2040), "imported doors must preserve full architectural height");
 
   // #170: Two 150 mm sloped driveway sections slope continuously with 0 mm vertical seam gap, 92.71 m² ±1%, 13.57 m³ ±1%

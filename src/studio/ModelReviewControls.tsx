@@ -269,7 +269,24 @@ export function ModelReviewControls({ projectId, identity, objectIds, modelObjec
           <label className="grid gap-1 text-sm">Model object IDs, separated by spaces or commas<input className="rounded-panel border border-line bg-field px-2 py-2 text-field-ink" value={references} onChange={event => setReferences(event.target.value)} placeholder={selectedObjectId ?? "Select an object or enter its ID"} data-testid="model-issue-references" /></label>
           {selectedObjectId && <p className="text-xs text-muted">Selected model object: {selectedObjectId}</p>}
           <p className="text-xs text-muted">Saved model revision: {currentView?.sceneSha256 ?? "not available"}</p>
-          <button className="pill w-fit" type="submit" disabled={!canCreate || !title.trim() || !author.trim() || !references.trim()} data-testid="model-issue-create">Save issue and current view</button>
+          <button
+            className="pill w-fit"
+            type="submit"
+            disabled={!canCreate || !title.trim() || !author.trim() || !references.trim()}
+            title={!canCreate ? "Waiting for the current 3D view camera" : !title.trim() || !author.trim() || !references.trim() ? "Enter a title, author name, and at least one model object ID to save an issue" : "Save issue and current view"}
+            data-testid="model-issue-create"
+          >
+            Save issue and current view
+          </button>
+          {canCreate && (!title.trim() || !author.trim() || !references.trim()) && (
+            <p className="text-xs text-muted" role="status" data-testid="model-issue-create-hint">
+              To enable Save: enter {[
+                !title.trim() ? "a title" : null,
+                !author.trim() ? "an author name" : null,
+                !references.trim() ? "at least one model object ID" : null,
+              ].filter(Boolean).join(", ")}.
+            </p>
+          )}
         </form>
         <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
           <label className="grid gap-1 text-sm">Filter issues<input className="rounded-panel border border-line bg-field px-2 py-2 text-field-ink" type="search" value={filter} onChange={event => setFilter(event.target.value)} data-testid="model-issue-filter" /></label>

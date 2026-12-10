@@ -94,7 +94,7 @@ function isCompressibleContentType(contentType) {
 }
 
 function staticCacheControl(pathname, ext) {
-  if (ext === ".html" || pathname === "/xray-sw.js") return "no-cache";
+  if (ext === ".html" || pathname === "/xray-sw.js") return "no-store, no-cache, must-revalidate";
   if (pathname.startsWith("/assets/")) return "public, max-age=31536000, immutable";
   return "public, max-age=604800";
 }
@@ -226,7 +226,7 @@ async function runWorker() {
 
       const contentType = result.headers.get("content-type") ?? "";
       if (!result.headers.has("cache-control") && contentType.toLowerCase().includes("text/html")) {
-        response.setHeader("cache-control", "no-cache");
+        response.setHeader("cache-control", "no-store, no-cache, must-revalidate");
       }
 
       if (!result.body || request.method === "HEAD") {

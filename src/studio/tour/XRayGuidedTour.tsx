@@ -206,6 +206,17 @@ export function XRayGuidedTour({
   const [targetFound, setTargetFound] = useState<boolean>(false);
   const [targetDisabled, setTargetDisabled] = useState<boolean>(false);
   const [clickArmedFlash, setClickArmedFlash] = useState<boolean>(false);
+  const [awaitingIntroPick, setAwaitingIntroPick] = useState<boolean>(false);
+  const wasOpenRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      setAwaitingIntroPick(true);
+    } else if (!open) {
+      setAwaitingIntroPick(false);
+    }
+    wasOpenRef.current = open;
+  }, [open]);
 
   const calloutRef = useRef<HTMLDivElement | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
@@ -248,6 +259,7 @@ export function XRayGuidedTour({
   }, [open, onClose]);
 
   const goNext = useCallback(() => {
+    setAwaitingIntroPick(false);
     if (steps.length === 0) {
       onClose();
       return;
@@ -625,10 +637,21 @@ export function XRayGuidedTour({
       </aside>
 
       {/* Stationary bottom dock: Stages, Trade filter, Back/Next & Exit tour (Press ESC) — stays still & never overlaps top buttons */}
+      {awaitingIntroPick && (
+        <div
+          className="xray-tour-dock-intro-banner"
+          data-testid="xray-tour-dock-intro-banner"
+          role="status"
+          style={{ bottom: `${dockHeight + 18}px` }}
+        >
+          <span>Pick your trade or stage below to start that demo — or press Next for Step 1</span>
+        </div>
+      )}
       <div
         ref={dockRef}
-        className="xray-tour-bottom-dock"
+        className={`xray-tour-bottom-dock ${awaitingIntroPick ? "is-intro-flash" : ""}`}
         data-testid="xray-tour-bottom-dock"
+        data-intro-flash={awaitingIntroPick ? "true" : "false"}
         role="region"
         aria-label="Guided tour stages and exit controls"
       >
@@ -638,12 +661,15 @@ export function XRayGuidedTour({
             {stepIndex + 1} / {steps.length}
           </span>
           {onTradeChange && (
-            <label className="xray-tour-dock-trade">
+            <label className={`xray-tour-dock-trade ${awaitingIntroPick ? "is-pick-flash" : ""}`}>
               <span className="sr-only">Filter tour by industry or trade</span>
               <select
                 aria-label="Filter tour by industry or trade"
                 value={trade}
-                onChange={(e) => onTradeChange(e.target.value as TradeId)}
+                onChange={(e) => {
+                  setAwaitingIntroPick(false);
+                  onTradeChange(e.target.value as TradeId);
+                }}
               >
                 {TRADE_DEFINITIONS.map((def) => (
                   <option key={def.id} value={def.id}>
@@ -657,14 +683,20 @@ export function XRayGuidedTour({
             type="button"
             className={`xray-tour-dock-toggle ${showAll ? "is-active" : ""}`}
             aria-pressed={showAll}
-            onClick={() => setShowAll((v) => !v)}
+            onClick={() => {
+              setAwaitingIntroPick(false);
+              setShowAll((v) => !v);
+            }}
           >
             {showAll ? "Filtered" : "All steps"}
           </button>
         </div>
 
         {/* Stationary stage selector pills — stays put at the bottom while button highlights jump to each step */}
-        <nav className="xray-tour-dock-stages" aria-label="Tour stages">
+        <nav
+          className={`xray-tour-dock-stages ${awaitingIntroPick ? "is-pick-flash" : ""}`}
+          aria-label="Tour stages"
+        >
           {categories.map((cat) => {
             const active = currentStep.category === cat.id;
             return (
@@ -674,6 +706,7 @@ export function XRayGuidedTour({
                 className={`xray-tour-dock-stage-btn ${active ? "is-active" : ""}`}
                 aria-current={active ? "step" : undefined}
                 onClick={() => {
+                  setAwaitingIntroPick(false);
                   const idx = steps.findIndex((s) => s.category === cat.id);
                   if (idx >= 0) {
                     setStepIndex(idx);

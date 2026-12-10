@@ -493,8 +493,13 @@ export function ifcComponentsForProject(project: ArchitectProject): BcfComponent
     ...project.levels.map((level) => ({ ifcGuid: ifcGlobalId(level.id), elementId: level.id, label: `${level.name} (storey)` })),
     ...project.walls.map((wall) => ({ ifcGuid: ifcGlobalId(wall.id), elementId: wall.id, label: wall.name })),
     ...project.openings.map((opening) => ({ ifcGuid: ifcGlobalId(opening.id), elementId: opening.id, label: opening.tag })),
+    ...(project.skylights ?? []).map((sky) => ({ ifcGuid: ifcGlobalId(sky.id), elementId: sky.id, label: `${sky.tag} (skylight)` })),
     ...project.slabs.map((slab) => ({ ifcGuid: ifcGlobalId(slab.id), elementId: slab.id, label: slab.name })),
     ...project.roofs.map((roof) => ({ ifcGuid: ifcGlobalId(roof.id), elementId: roof.id, label: roof.name })),
+    ...(project.columns ?? []).map((col) => ({ ifcGuid: ifcGlobalId(col.id), elementId: col.id, label: col.name })),
+    ...(project.beams ?? []).map((beam) => ({ ifcGuid: ifcGlobalId(beam.id), elementId: beam.id, label: beam.name })),
+    ...(project.balustrades ?? []).map((bal) => ({ ifcGuid: ifcGlobalId(bal.id), elementId: bal.id, label: bal.name })),
+    ...(project.stairs ?? []).map((stair) => ({ ifcGuid: ifcGlobalId(stair.id), elementId: stair.id, label: stair.name })),
   ];
 }
 

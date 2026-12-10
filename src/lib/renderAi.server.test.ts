@@ -158,3 +158,32 @@ test("a render note that carries any configured key, in any spelling the secret 
   const fine = await generateRenderAi(raw, { env: { ...env, MINIMAX_API_KEY: other }, fetcher: withNote("Brick facade, afternoon light.") });
   assert.equal(fine.text, "Brick facade, afternoon light.");
 });
+
+test("#205 text-only first reply automatically retries once with IMAGE-only modality and explains clearly if still no image", async () => {
+  const modalitiesSent: string[][] = [];
+  const recovered = await generateRenderAi(raw, {
+    env,
+    fetcher: async (_url, init) => {
+      const parsed = JSON.parse(String(init?.body));
+      modalitiesSent.push(parsed.generationConfig.responseModalities);
+      return modalitiesSent.length === 1
+        ? reply([{ text: "I can help visualise that." }])
+        : reply([{ inlineData: { mimeType: "image/png", data: PNG } }]);
+    },
+  });
+  assert.deepEqual(modalitiesSent, [["IMAGE", "TEXT"], ["IMAGE"]]);
+  assert.equal(recovered.image.data, PNG);
+
+  await assert.rejects(
+    generateRenderAi(raw, { env, fetcher: async () => reply([{ text: "Unable to render empty scene." }]) }),
+    (err: unknown) => {
+      const msg = (err as Error).message;
+      return /no image/i.test(msg) && /Unable to render empty scene/i.test(msg) && /Generate AI render/i.test(msg);
+    },
+  );
+  // Secret text from provider must never appear in the diagnostic reason.
+  await assert.rejects(
+    generateRenderAi(raw, { env, fetcher: async () => reply([{ text: `Refused ${env.GEMINI_API_KEY}` }]) }),
+    (err: unknown) => !(err as Error).message.includes(env.GEMINI_API_KEY),
+  );
+});

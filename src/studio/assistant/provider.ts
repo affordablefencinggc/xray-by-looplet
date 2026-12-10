@@ -80,7 +80,16 @@ export function deriveAssistantStatusDisplay(args: {
   status: { available: boolean; message: string } | null;
   connected: boolean;
   lastError: string | null;
+  aiOff?: boolean;
 }): { label: string; ready: boolean; detail: string; failed: boolean } {
+  if (args.aiOff) {
+    return {
+      label: "AI is off for this project",
+      ready: false,
+      detail: "AI is off for this project. No drawings, quantities, or prompts leave this device.",
+      failed: false,
+    };
+  }
   if (args.busy) {
     return {
       label: "Working",

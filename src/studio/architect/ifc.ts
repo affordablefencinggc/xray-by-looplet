@@ -27,6 +27,30 @@ export function ifcGlobalId(seed: string) {
   return s;
 }
 
+/** Pier footings imported as slabs (e.g. Revit LT Floor:PIER) export as IfcFooting (#203). */
+export function isPierFootingSlab(slab: { name: string; material: string }): boolean {
+  return /\b(pier|footing|pile|stump|pad\s*footing|bored\s*pier)\b/i.test(`${slab.name} ${slab.material}`);
+}
+
+function rotatedRectRing(cx: number, cy: number, width: number, length: number, angleDeg = 0): Point[] {
+  const rad = (angleDeg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const hw = width / 2;
+  const hl = length / 2;
+  const corners: Point[] = [[-hw, -hl], [hw, -hl], [hw, hl], [-hw, hl]];
+  return corners.map(([dx, dy]) => [cx + dx * cos - dy * sin, cy + dx * sin + dy * cos]);
+}
+
+function ellipseRing(cx: number, cy: number, rx: number, ry: number, segments = 24): Point[] {
+  const pts: Point[] = [];
+  for (let i = 0; i < segments; i++) {
+    const a = (i / segments) * Math.PI * 2;
+    pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
+  }
+  return pts;
+}
+
 export function exportIfc(project: ArchitectProject) {
   const p = validateProject(project),
     lines: string[] = [],
@@ -185,10 +209,81 @@ export function exportIfc(project: ArchitectProject) {
   for (const s of p.slabs) {
     const bottom = p.levels.find((l) => l.id === s.levelId)!.elevation + s.offset - s.thickness,
       geom = shape([solid([s.points], bottom, s.thickness)]),
-      ref = put(
-        `IFCSLAB(${guid(s.id)},$,${str(s.name)},${str(s.material)},$,${placement},${geom},${str(s.id)},.FLOOR.)`,
-      );
+      ref = isPierFootingSlab(s)
+        ? put(
+            `IFCFOOTING(${guid(s.id)},$,${str(s.name)},${str(s.material)},$,${placement},${geom},${str(s.id)},.PAD_FOOTING.)`,
+          )
+        : put(
+            `IFCSLAB(${guid(s.id)},$,${str(s.name)},${str(s.material)},$,${placement},${geom},${str(s.id)},.FLOOR.)`,
+          );
     contained.get(s.levelId)!.push(ref);
+  }
+  for (const col of p.columns ?? []) {
+    const level = p.levels.find((l) => l.id === col.levelId);
+    if (!level) continue;
+    const ring =
+      col.shape === "round"
+        ? ellipseRing(col.center[0], col.center[1], col.widthMm / 2, col.depthMm / 2)
+        : rotatedRectRing(col.center[0], col.center[1], col.widthMm, col.depthMm);
+    const geom = shape([solid([ring], level.elevation, col.heightMm)]);
+    const ref = put(
+      `IFCCOLUMN(${guid(col.id)},$,${str(col.name)},${str(col.material || col.shape)},$,${placement},${geom},${str(col.id)},.COLUMN.)`,
+    );
+    contained.get(col.levelId)!.push(ref);
+  }
+  for (const beam of p.beams ?? []) {
+    const level = p.levels.find((l) => l.id === beam.levelId);
+    if (!level) continue;
+    const base = level.elevation + beam.elevationMm - beam.depthMm;
+    const halfW = beam.widthMm / 2;
+    const geom = shape(rectangle(beam.a, beam.b, -halfW, halfW).map((r) => solid(r, base, beam.depthMm)));
+    const ref = put(
+      `IFCBEAM(${guid(beam.id)},$,${str(beam.name)},${str(beam.material)},$,${placement},${geom},${str(beam.id)},.BEAM.)`,
+    );
+    contained.get(beam.levelId)!.push(ref);
+  }
+  for (const bal of p.balustrades ?? []) {
+    const level = p.levels.find((l) => l.id === bal.levelId);
+    if (!level) continue;
+    const base = level.elevation + (bal.offsetMm ?? 0);
+    const geom = shape(rectangle(bal.a, bal.b, -25, 25).map((r) => solid(r, base, bal.heightMm)));
+    const ref = put(
+      `IFCRAILING(${guid(bal.id)},$,${str(bal.name)},${str(`${bal.style} balustrade`)},$,${placement},${geom},${str(bal.id)},.BALUSTRADE.)`,
+    );
+    contained.get(bal.levelId)!.push(ref);
+  }
+  for (const sky of p.skylights ?? []) {
+    const level = p.levels.find((l) => l.id === sky.levelId);
+    if (!level) continue;
+    const hostRoof = sky.roofId
+      ? p.roofs.find((r) => r.id === sky.roofId)
+      : p.roofs.find((r) => r.levelId === sky.levelId);
+    const base = level.elevation + (hostRoof ? hostRoof.offset : level.height);
+    const ring = rotatedRectRing(sky.center[0], sky.center[1], sky.width, sky.length, sky.angleDeg ?? 0);
+    const geom = shape([solid([ring], base, 120)]);
+    const ref = put(
+      `IFCWINDOW(${guid(sky.id)},$,${str(sky.tag)},${str(sky.typeMark ? `${sky.typeMark} ${sky.kind}` : sky.kind)},$,${placement},${geom},${str(sky.id)},${num(sky.length)},${num(sky.width)},.SKYLIGHT.,.SINGLE_PANEL.,$)`,
+    );
+    contained.get(sky.levelId)!.push(ref);
+  }
+  for (const stair of p.stairs ?? []) {
+    const level = p.levels.find((l) => l.id === stair.levelId);
+    if (!level) continue;
+    const rad = ((stair.angleDeg ?? 0) * Math.PI) / 180;
+    const cx = stair.origin[0] + (Math.cos(rad) * stair.length) / 2 - (Math.sin(rad) * stair.width) / 2;
+    const cy = stair.origin[1] + (Math.sin(rad) * stair.length) / 2 + (Math.cos(rad) * stair.width) / 2;
+    const ring = rotatedRectRing(cx, cy, stair.length, stair.width, stair.angleDeg ?? 0);
+    const geom = shape([solid([ring], level.elevation, stair.riseMm)]);
+    const stairEnum =
+      stair.layout === "L"
+        ? ".QUARTER_TURN_STAIR."
+        : stair.layout === "U"
+          ? ".HALF_TURN_STAIR."
+          : ".STRAIGHT_RUN_STAIR.";
+    const ref = put(
+      `IFCSTAIR(${guid(stair.id)},$,${str(stair.name)},${str(`${stair.layout} stair`)},$,${placement},${geom},${str(stair.id)},${stairEnum})`,
+    );
+    contained.get(stair.levelId)!.push(ref);
   }
   for (const r of p.roofs) {
     const base = p.levels.find((l) => l.id === r.levelId)!.elevation + r.offset,

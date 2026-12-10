@@ -1,4 +1,4 @@
-.price-books { --price-gap: 16px; --price-small-gap: 8px; display: grid; gap: var(--price-gap); padding: 20px; color: var(--color-ink); }
+.price-books { --price-gap: 16px; --price-small-gap: 8px; display: grid; gap: var(--price-gap); padding: 20px; color: var(--color-ink); width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 .price-books header { display: flex; flex-wrap: wrap; gap: var(--price-gap); align-items: start; justify-content: space-between; }
 .price-books h2 { font-size: 20px; font-weight: 600; }
 .price-books h3 { font-size: 15px; font-weight: 600; }
@@ -16,14 +16,15 @@
 .price-wide { grid-column: 1 / -1; }
 .price-books fieldset { border: 1px solid var(--color-line); padding: var(--price-gap); border-radius: 8px; }
 .price-books legend { padding: 0 8px; font-weight: 600; font-size: 12px; }
-.price-notice, .price-review, .price-empty { padding: var(--price-gap); display: grid; gap: var(--price-small-gap); border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-header); color: var(--color-ink); }
+.price-notice, .price-review, .price-empty { padding: var(--price-gap); display: grid; gap: var(--price-small-gap); border: 1px solid var(--color-line); border-radius: 8px; background: var(--color-header); color: var(--color-ink); min-width: 0; max-width: 100%; box-sizing: border-box; }
 .price-notice ul { padding-left: 20px; list-style: disc; font-size: 12px; }
 .price-table-wrap { max-width: 100%; overflow: auto; border: 1px solid var(--color-line); }
 .price-books table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
 .price-books th, .price-books td { padding: 8px 12px; border-bottom: 1px solid var(--color-line); vertical-align: top; overflow-wrap: anywhere; }
 .price-books th { background: var(--color-header); color: var(--color-ink); font-weight: 600; }
 .price-books .price-scalar { white-space: nowrap; overflow-wrap: normal; font-variant-numeric: tabular-nums; }
-.price-book-card { display: grid; gap: var(--price-small-gap); padding-block: var(--price-gap); border-top: 1px solid var(--color-line); min-width: 0; }
+.price-book-card { display: grid; gap: var(--price-small-gap); padding: var(--price-gap); border: 1px solid var(--color-line); border-radius: 8px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.price-lines { display: grid; gap: var(--price-small-gap); min-width: 0; max-width: 100%; }
 .price-books details { display: grid; gap: var(--price-small-gap); }
 .price-books summary { cursor: pointer; min-height: 44px; align-content: center; font-size: 12px; font-weight: 600; }
 .price-books details > :not(summary) { margin-top: var(--price-small-gap); }

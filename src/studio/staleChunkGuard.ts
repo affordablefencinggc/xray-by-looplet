@@ -46,7 +46,21 @@ function defaultSessionStorage(): MinimalSessionStorage | null {
 }
 
 function defaultReload(): void {
-  if (typeof window !== "undefined") window.location.reload();
+  if (typeof window === "undefined") return;
+  const doReload = () => window.location.reload();
+  try {
+    if ("caches" in window && window.caches) {
+      void window.caches
+        .keys()
+        .then((keys) => Promise.all(keys.filter((k) => k.startsWith("xray-shell-")).map((k) => window.caches.delete(k))))
+        .catch(() => {})
+        .finally(doReload);
+      return;
+    }
+  } catch {
+    /* fall through to immediate reload */
+  }
+  doReload();
 }
 
 /**

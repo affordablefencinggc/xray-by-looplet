@@ -7,6 +7,7 @@ import { DEFAULT_RENDER_MATERIALS, renderMaterialsForProject } from "../store.ts
 import { loadArchitect, type StorageLike } from "../architect/persistence.ts";
 import { getLastPlanTrace } from "../planTrace.ts";
 import { extractPdfRenderSpecs, type PdfExteriorRenderSpecs } from "../drawingTitleBlockAudit.ts";
+import { AI_OFF_MESSAGE, isProjectAiOff } from "../aiPrivacy.ts";
 
 /*
  * Render contract (isomorphic: Zod only). The server route imports the schemas from here; the browser tool,
@@ -417,6 +418,9 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
   const readArchitectDesignRevision = deps.architectDesignRevision ?? storedArchitectDesignRevision;
   const signal = deps.signal ?? new AbortController().signal;
   const before = await port.getState(); checkProject(before, args.expectedJobId);
+  if (isProjectAiOff(before.job.id)) {
+    throw Error(AI_OFF_MESSAGE);
+  }
   const beforeSourceScope = activeRenderSourceScope(before);
   let captured: AppToolResult | null = null;
   let lastCaptureError: Error | null = null;
@@ -440,7 +444,7 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
   }
   if (!captured) {
     const reason = lastCaptureError?.message || "Canvas capture failed.";
-    throw Error(`3D viewer canvas failed to produce a rendered frame after ${MAX_CAPTURE_RETRIES} attempts (${reason}). Open Design → 3D View or Model and try again.`);
+    throw Error(`3D viewer canvas failed to produce a rendered frame after ${MAX_CAPTURE_RETRIES} attempts (${reason}). Open Design → Architectural workspace (with Live 3D on) or Visualise → 3D viewer, verify the building is visible in frame, then try again.`);
   }
   const [metaPart, imagePart] = captured.content;
   if (metaPart?.type !== "text" || imagePart?.type !== "image" || imagePart.mimeType !== "image/png") throw Error("Canvas capture returned an unexpected result.");

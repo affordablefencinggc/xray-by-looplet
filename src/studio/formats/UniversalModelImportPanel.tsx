@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { Upload, Download, Layers, Box, AlertTriangle, CheckCircle2, FileCode2, Eye } from "lucide-react";
+import { Upload, Download, Layers, Box, AlertTriangle, CheckCircle2, FileCode2, Eye, FolderOpen, Camera } from "lucide-react";
 import {
   UNIVERSAL_ACCEPT_STRING,
   UNIVERSAL_MODEL_FORMATS,
@@ -21,6 +21,9 @@ import {
   type TakeoffSanityReport,
 } from "../takeoffSanityCheck.ts";
 import { loadArchitect, saveArchitect } from "../architect/persistence.ts";
+import { writeDesignMode } from "../designMode.ts";
+import { saveProjectSnapshot } from "../snapshots/snapshotStore.ts";
+import { SnapshotsFolderDrawer, useProjectSnapshots } from "../snapshots/SnapshotsFolderPanel.tsx";
 import { restoreMaterialDatabase, saveMaterialDatabase } from "../projectMaterialsPersistence.ts";
 import { inspectPlanBytes } from "../documents.ts";
 import { auditPdfTitleBlocks, type DrawingSetAuditResult } from "../drawingTitleBlockAudit.ts";
@@ -77,6 +80,12 @@ export function UniversalModelImportPanel() {
   const [includeEntourage, setIncludeEntourage] = useState<boolean>(() => initialCache?.includeEntourage ?? false);
   const [selectedPart, setSelectedPart] = useState<{ name: string; category: string; storey?: string; ifcType?: string; globalId?: string } | null>(null);
   const [rvtServerStatus, setRvtServerStatus] = useState<{ apsConfigured: boolean; localRevitAvailable: boolean; reason: string | null } | null>(null);
+  const [viewportActive, setViewportActive] = useState(false);
+  const [snapshotsOpen, setSnapshotsOpen] = useState(false);
+  const [overrideReasonDraft, setOverrideReasonDraft] = useState("");
+  const projectSnapshots = useProjectSnapshots(projectId);
+  const viewportActiveRef = useRef(viewportActive);
+  viewportActiveRef.current = viewportActive;
 
   // Sync cached model state when switching projects or view toggles (#173)
   useEffect(() => {
@@ -221,7 +230,7 @@ export function UniversalModelImportPanel() {
   }, []);
 
   async function openCurrentInDrawings() {
-    const file = lastFileRef.current;
+    const file = loaded?.vector2d?.drawingFile ?? lastFileRef.current;
     if (!file) {
       setPane("sheets");
       return;
@@ -306,7 +315,7 @@ export function UniversalModelImportPanel() {
           : result.kind === "skp-inspection"
             ? `Inspected SketchUp file ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB).`
             : result.kind === "vector-2d-redirect"
-              ? `${file.name} is a 2D CAD drawing — open it in Drawings for calibrated sheet viewing and Takeoff.`
+              ? result.vector2d?.reason ?? `${file.name} is a drawing, not a 3D model — open it in Drawings.`
               : result.ifc
                 ? `${formatIfcImportSummary(result.ifc, file.name)}${syncSuffix}`
                 : result.stats.pointCount > 0 && result.stats.meshCount === 0
@@ -396,8 +405,23 @@ export function UniversalModelImportPanel() {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.copy(center);
     controls.enableDamping = true;
+    controls.enableZoom = false;
     controls.update();
     controlsRef.current = controls;
+
+    // Click-to-activate wheel zoom: wheel zooms the 3D model only when viewport is active; otherwise scrolls the page normally.
+    const onWheel = (e: WheelEvent) => {
+      if (!viewportActiveRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const factor = e.deltaY > 0 ? 1.12 : 0.89;
+      const offset = camera.position.clone().sub(controls.target);
+      const nextLen = Math.min(Math.max(10, modelRadiusRef.current * 14), Math.max(0.25, offset.length() * factor));
+      offset.setLength(nextLen);
+      camera.position.copy(controls.target).add(offset);
+      controls.update();
+    };
+    renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
 
     // Raycast click-to-inspect
     const raycaster = new THREE.Raycaster();
@@ -449,6 +473,7 @@ export function UniversalModelImportPanel() {
     return () => {
       cancelAnimationFrame(animId);
       ro.disconnect();
+      renderer.domElement.removeEventListener("wheel", onWheel);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       modelGroupRef.current = null;
@@ -495,6 +520,18 @@ export function UniversalModelImportPanel() {
     });
   }, [loaded, style, selectedStorey, showGround, includeEntourage]);
 
+  function zoomModelBy(factor: number) {
+    const cam = cameraRef.current;
+    const ctrl = controlsRef.current;
+    if (!cam || !ctrl) return;
+    setViewportActive(true);
+    const offset = cam.position.clone().sub(ctrl.target);
+    const nextLen = Math.min(Math.max(10, modelRadiusRef.current * 14), Math.max(0.25, offset.length() * factor));
+    offset.setLength(nextLen);
+    cam.position.copy(ctrl.target).add(offset);
+    ctrl.update();
+  }
+
   function setCameraPreset(preset: "iso" | "plan" | "front" | "side") {
     const cam = cameraRef.current;
     const ctrl = controlsRef.current;
@@ -515,10 +552,27 @@ export function UniversalModelImportPanel() {
     const cam = cameraRef.current;
     if (!renderer || !scene || !cam) return;
     renderer.render(scene, cam);
+    const dataUrl = renderer.domElement.toDataURL("image/png");
     const a = document.createElement("a");
-    a.href = renderer.domElement.toDataURL("image/png");
+    a.href = dataUrl;
     a.download = `${(loaded?.stats.fileName ?? "xray-model").replace(/\.[^.]+$/, "")}-3d.png`;
     a.click();
+  }
+
+  async function saveViewerSnapshotToFolder() {
+    const renderer = rendererRef.current;
+    const scene = sceneRef.current;
+    const cam = cameraRef.current;
+    if (!renderer || !scene || !cam) return;
+    renderer.render(scene, cam);
+    const dataUrl = renderer.domElement.toDataURL("image/png");
+    await saveProjectSnapshot({
+      projectId,
+      title: `${(loaded?.stats.fileName ?? "3D Model").replace(/\.[^.]+$/, "")} · 3D View`,
+      source: "bim-3d",
+      dataUrl,
+    });
+    setNotice("Saved 3D/BIM snapshot to Project Snapshots folder.");
   }
 
   function downloadTakeoffCsv() {
@@ -581,6 +635,42 @@ export function UniversalModelImportPanel() {
     }
   }
 
+  async function overrideSanityAndSyncIfc() {
+    const reason = overrideReasonDraft.trim();
+    if (!loaded?.ifc || !ifcSourceSha256 || reason.length < 8) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const activeProjectId = useStudio.getState().job.id;
+      const session = await restoreMaterialDatabase(activeProjectId);
+      if (session.blocked || session.value.projectId !== activeProjectId) {
+        throw new Error(session.error ?? "Project material register requires recovery before syncing.");
+      }
+      const built = buildIfcProjectMaterials(
+        loaded.ifc,
+        session.value,
+        {
+          sha256: ifcSourceSha256,
+          name: loaded.stats.fileName,
+          pageCount: Math.max(1, loaded.ifc.storeys.length),
+          discipline: "Architectural",
+        },
+        { overrideReason: reason },
+      );
+      const saved = await saveMaterialDatabase(session, built.next);
+      if (saved.error) throw new Error(saved.error);
+      const count = built.added + built.updated;
+      setSyncedMaterialCount(count);
+      setRetiredMaterialCount(built.retired);
+      setSanity(built.registerSanity);
+      setNotice(`Override recorded ("${reason}") and synced ${count} assemblies to Takeoff -> Project material takeoff.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not apply sanity override.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function sendIfcToArchitect() {
     if (!loaded?.ifc) return;
     try {
@@ -599,7 +689,11 @@ export function UniversalModelImportPanel() {
       setNotice(
         `Transferred ${archProject.levels.length} levels, ${archProject.walls.length} walls, ${archProject.openings.length} openings${archProject.skylights?.length ? `, ${archProject.skylights.length} skylight` : ""}, ${archProject.columns?.length ?? 0} columns, ${archProject.slabs.length} slabs, and ${archProject.roofs.length} roofs to Architect CAD${padNote}.`,
       );
+      // #200: Switch Design directly to Architectural workspace (even when a PDF is loaded) so the imported 3D model is visible with zero extra clicks.
+      writeDesignMode(window.localStorage, projectId, "architect");
       setPane("sketch");
+      window.dispatchEvent(new CustomEvent("xray:open-architect-workspace"));
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent("xray:open-architect-workspace")), 40);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not transfer IFC model to Architect CAD.");
     }
@@ -614,6 +708,7 @@ export function UniversalModelImportPanel() {
       data-dropzone-native="true"
       onDragOver={(e) => {
         e.preventDefault();
+        e.stopPropagation();
         if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
         if (!dragActive) setDragActive(true);
       }}
@@ -622,6 +717,7 @@ export function UniversalModelImportPanel() {
       }}
       onDrop={(e) => {
         e.preventDefault();
+        e.stopPropagation();
         setDragActive(false);
         const f = e.dataTransfer.files?.[0];
         if (f && !busy) void handleFile(f);
@@ -905,12 +1001,45 @@ export function UniversalModelImportPanel() {
                     </button>
                   </>
                 )}
+                <button type="button" className="pill" data-testid="universal-zoom-out" aria-label="Zoom out 3D model" onClick={() => zoomModelBy(1.18)}>
+                  −
+                </button>
+                <button type="button" className="pill" data-testid="universal-zoom-in" aria-label="Zoom in 3D model" onClick={() => zoomModelBy(0.84)}>
+                  +
+                </button>
+                <button
+                  type="button"
+                  className="pill inline-flex items-center gap-1"
+                  data-testid="universal-snapshot-btn"
+                  title="Save snapshot to the project Snapshots folder"
+                  onClick={() => void saveViewerSnapshotToFolder()}
+                >
+                  <Camera className="size-3.5" /> Snap
+                </button>
+                <button
+                  type="button"
+                  className="pill inline-flex items-center gap-1"
+                  data-testid="universal-snapshots-folder-btn"
+                  onClick={() => setSnapshotsOpen(true)}
+                >
+                  <FolderOpen className="size-3.5" /> Snapshots ({projectSnapshots.length})
+                </button>
                 <button type="button" className="pill inline-flex items-center gap-1" onClick={downloadSnapshot}>
                   <Eye className="size-3.5" /> PNG
                 </button>
               </div>
             </div>
-            <div ref={viewportRef} className="relative min-h-[380px] flex-1" data-testid="universal-3d-canvas" />
+            <div
+              className={`relative min-h-[380px] flex-1 border-2 transition ${viewportActive ? "border-[#3f7a6e] ring-2 ring-[#3f7a6e]/30" : "border-transparent"}`}
+              data-viewport-active={viewportActive ? "true" : "false"}
+              onPointerDown={() => setViewportActive(true)}
+              onPointerLeave={() => setViewportActive(false)}
+            >
+              <div ref={viewportRef} className="h-full min-h-[380px] w-full" data-testid="universal-3d-canvas" />
+              <span className="pointer-events-none absolute bottom-2 left-2 rounded-full border border-line bg-paper/90 px-2.5 py-0.5 text-xs text-ink">
+                {viewportActive ? "3D active · scroll zooms" : "Click 3D model to scroll-zoom"}
+              </span>
+            </div>
             {selectedPart && (
               <div className="flex flex-wrap items-center gap-3 border-t border-line bg-cream/40 px-3 py-1.5 text-xs">
                 <strong>Selected:</strong> {selectedPart.name}
@@ -1000,15 +1129,39 @@ export function UniversalModelImportPanel() {
                   </ul>
                 )}
                 {!sanity.ok && loaded.ifc && ifcSourceSha256 && (
-                  <button
-                    type="button"
-                    className="pill mt-2"
-                    data-testid="ifc-retire-resync-btn"
-                    disabled={busy}
-                    onClick={() => void retireStaleAndResyncIfc()}
-                  >
-                    Retire stale model lines &amp; re-sync
-                  </button>
+                  <div className="mt-2 flex flex-col gap-1.5">
+                    <button
+                      type="button"
+                      className="pill self-start"
+                      data-testid="ifc-retire-resync-btn"
+                      disabled={busy}
+                      onClick={() => void retireStaleAndResyncIfc()}
+                    >
+                      Retire stale model lines &amp; re-sync
+                    </button>
+                    <details className="rounded border border-red-200 bg-white/60 p-2 text-xs">
+                      <summary className="cursor-pointer font-semibold">Override sanity check with a reason</summary>
+                      <div className="mt-1.5 flex flex-col gap-1.5">
+                        <input
+                          type="text"
+                          className="w-full rounded border border-line bg-paper px-2 py-1 text-xs text-ink"
+                          placeholder="Reason (min 8 chars, e.g. 12-storey concrete transfer slab)"
+                          value={overrideReasonDraft}
+                          data-testid="ifc-sanity-override-input"
+                          onChange={(e) => setOverrideReasonDraft(e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="pill self-start"
+                          data-testid="ifc-sanity-override-btn"
+                          disabled={busy || overrideReasonDraft.trim().length < 8}
+                          onClick={() => void overrideSanityAndSyncIfc()}
+                        >
+                          Record override &amp; sync
+                        </button>
+                      </div>
+                    </details>
+                  </div>
                 )}
               </div>
             )}
@@ -1164,6 +1317,11 @@ export function UniversalModelImportPanel() {
           ))}
         </div>
       </details>
+      <SnapshotsFolderDrawer
+        projectId={projectId}
+        open={snapshotsOpen}
+        onClose={() => setSnapshotsOpen(false)}
+      />
     </section>
   );
 }

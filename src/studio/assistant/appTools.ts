@@ -281,6 +281,17 @@ export async function captureCanvasImage(target: "architect" | "source-building"
 }
 
 export function createAppTools(port: AppToolPort): AppTool[] {
+  // #204: Track repeated sheet/geometry reads within a session so MiniMax is nudged straight to
+  // build_design_from_plan_trace instead of looping over raw sheets/segments for minutes.
+  const recentPdfReads = new Map<string, { count: number; updatedAt: number }>();
+  const recentGeomReads = new Map<string, { count: number; updatedAt: number }>();
+  const bumpReadCounter = (map: Map<string, { count: number; updatedAt: number }>, key: string) => {
+    const now = Date.now();
+    const prev = map.get(key);
+    const count = prev && now - prev.updatedAt < 180_000 ? prev.count + 1 : 1;
+    map.set(key, { count, updatedAt: now });
+    return count;
+  };
   const tool = (name: string, description: string, inputSchema: AppTool["inputSchema"], run: (args: unknown) => Promise<AppToolResult>): AppTool => ({
     name, description, inputSchema, execute: async args => {
       try { return await run(args); }
@@ -310,15 +321,37 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       const after = await port.getState();
       checkProject(after, args.expectedJobId);
       if (matchedSource && !activeSourceStillBound(after, args.expectedJobId, matchedSource)) throw Error('The active source changed while reading. Read the current source again.');
+      if (readingActivePlan && args.page !== undefined) {
+        const readCount = bumpReadCounter(recentPdfReads, `${args.expectedJobId}:${args.fileId}`);
+        if (readCount >= 3) {
+          return {
+            ...result,
+            content: [
+              ...result.content,
+              { type: "text" as const, text: "Tip: You have already read several PDF sheets. To build or rebuild a floor plan in Design (even if a design already exists), call build_design_from_plan_trace now instead of reading more sheets." },
+            ],
+          };
+        }
+      }
       return result;
     }),
-    tool("read_source_geometry", "Read actual PDF line endpoints, stable segment IDs, positioned characters and a source close-up through the local Python engine. Use before reconstructing a PDF. Region is normalized [left,top,width,height], all returned coordinates are full-page top-left PDF points. Start with a small room region and use offset to retrieve additional groups of 200 segments sorted longest first. minimumLengthPt defaults to 2; use 0 to include short details. Page lines include hatching, fixtures and dimensions, not just walls. For engine-computed millimetres, supply a real scaleSegmentId and its printed knownLengthMm; the dimension association remains unverified, not locked calibration. No wall classification or guessed fallback. Returns unavailable if Python is not connected.", objectSchema({ expectedJobId: id, page: { type: 'integer', minimum: 1, maximum: 2000 }, region: { type: 'array', items: { type: 'number', minimum: 0, maximum: 1 }, minItems: 4, maxItems: 4 }, offset: { type: 'integer', minimum: 0, maximum: 600000 }, minimumLengthPt: { type: 'number', minimum: 0, maximum: 1000 }, scaleSegmentId: { type: 'string', maxLength: 200 }, knownLengthMm: { type: 'number', exclusiveMinimum: 0, maximum: 100000 } }, ['expectedJobId', 'page']), async input => {
+    tool("read_source_geometry", "Inspect low-level PDF line endpoints, stable segment IDs, positioned characters and a source close-up through the local Python engine for a small room region. Do NOT use this tool to rebuild or reconstruct an entire floor plan in Design — call build_design_from_plan_trace directly instead (it traces the whole sheet in one step and cleanly replaces any existing design). Region is normalized [left,top,width,height], all returned coordinates are full-page top-left PDF points. Start with a small room region and use offset to retrieve additional groups of 200 segments sorted longest first. minimumLengthPt defaults to 2; use 0 to include short details. Page lines include hatching, fixtures and dimensions, not just walls. For engine-computed millimetres, supply a real scaleSegmentId and its printed knownLengthMm; the dimension association remains unverified, not locked calibration. No wall classification or guessed fallback. Returns unavailable if Python is not connected.", objectSchema({ expectedJobId: id, page: { type: 'integer', minimum: 1, maximum: 2000 }, region: { type: 'array', items: { type: 'number', minimum: 0, maximum: 1 }, minItems: 4, maxItems: 4 }, offset: { type: 'integer', minimum: 0, maximum: 600000 }, minimumLengthPt: { type: 'number', minimum: 0, maximum: 1000 }, scaleSegmentId: { type: 'string', maxLength: 200 }, knownLengthMm: { type: 'number', exclusiveMinimum: 0, maximum: 100000 } }, ['expectedJobId', 'page']), async input => {
       const args = sourceGeometryArgs.parse(input), state = await port.getState(); checkProject(state, args.expectedJobId);
       const source = boundActiveSource(state);
       if (source.kind !== 'pdf') throw Error('Open the matching original PDF before extracting coordinates.');
       const result = await readSourceGeometry(source, args);
       const after = await port.getState(); checkProject(after, args.expectedJobId);
       if (!activeSourceStillBound(after, args.expectedJobId, source)) throw Error('Source changed during extraction. Read the current source again.');
+      const geomCount = bumpReadCounter(recentGeomReads, `${args.expectedJobId}:${source.documentId}`);
+      if (geomCount >= 2) {
+        return {
+          ...result,
+          content: [
+            ...result.content,
+            { type: "text" as const, text: "Stop looping over read_source_geometry: if your goal is to rebuild this PDF floor plan in Design, call build_design_from_plan_trace directly now (it traces all walls, openings, rooms, slab and roof in one step and supports replaceExisting: true)." },
+          ],
+        };
+      }
       return result;
     }),
     tool('prepare_source_room', 'Prepare an orthogonal room from ordered source wall-face segment IDs and a real door-leaf reference. Python calculates scale; geometry code intersects faces, offsets centerlines by half the stated wall thickness, and places the hosted opening. Returns ready-to-use draw_architect_elements operations plus a blue source overlay for inspection. Does not edit the project. Inspect the overlay before drawing, and use the returned operations unchanged. Caller must identify the correct source faces and printed door-width association; heights and material are unverified.', objectSchema({ expectedJobId:id, page:{type:'integer',minimum:1,maximum:2000}, region:{type:'array',items:{type:'number',minimum:0,maximum:1},minItems:4,maxItems:4},
@@ -597,13 +630,14 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       checkProject(await port.getState(), args.expectedJobId);
       return text({ mounted: false, building: DESIGNED_SCENE_ENTRY.id, origin: "designed", note: "The Model viewer returned to its catalogued source reconstructions." });
     }),
-    tool("build_design_from_plan_trace", "Trace a floor-plan PDF sheet with the Python plan-trace engine and build its walls, hosted doors and windows (with schedule tags), room tags, perimeter slab and roof directly in Design (Sketch) in one step. Use this first when asked to rebuild or reconstruct an attached PDF floor plan in Design rather than looping over read_source_geometry. Pass the 1-based sheet page number (or omit to auto-detect the plan sheet) and optional wallThicknessMm (e.g. 90 for 90 mm stud walls). It builds, validates, saves, and returns the footprint, door/window schedule, and room list directly — do NOT follow it with show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render.", objectSchema({
+    tool("build_design_from_plan_trace", "Trace a floor-plan PDF sheet with the Python plan-trace engine and build its walls, hosted doors and windows (with schedule tags), room tags, perimeter slab and roof directly in Design (Sketch) in one step. ALWAYS call this tool first when asked to build, rebuild, or reconstruct an attached PDF floor plan in Design — do NOT loop over read_assistant_file or read_source_geometry. Pass the 1-based sheet page number (or omit to auto-detect the floor-plan sheet) and optional wallThicknessMm (e.g. 90 for 90 mm stud walls). If Design already contains walls, set replaceExisting: true (the default when rebuilding a floor plan) to replace the existing design cleanly in one undoable step, or false to append. It builds, validates, saves, and returns the footprint, door/window schedule, and room list directly — do NOT follow it with show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render.", objectSchema({
       expectedJobId: id,
       page: { type: "integer", minimum: 1, maximum: 2000 },
       wallThicknessMm: { type: "number", minimum: 60, maximum: 400 },
       wallHeightMm: { type: "number", minimum: 1800, maximum: 6000 },
       includeSlab: { type: "boolean" },
       includeRoof: { type: "boolean" },
+      replaceExisting: { type: "boolean" },
     }, ["expectedJobId"]), async input => {
       const normalizedInput =
         input && typeof input === "object" && !Array.isArray(input)
@@ -614,6 +648,10 @@ export function createAppTools(port: AppToolPort): AppTool[] {
                   if ((key === "page" || key === "wallThicknessMm" || key === "wallHeightMm") && typeof value === "string" && value.trim() !== "") {
                     const num = Number(value);
                     if (Number.isFinite(num)) return [key, num];
+                  }
+                  if ((key === "includeSlab" || key === "includeRoof" || key === "replaceExisting") && typeof value === "string") {
+                    if (value.trim().toLowerCase() === "true") return [key, true];
+                    if (value.trim().toLowerCase() === "false") return [key, false];
                   }
                   return [key, value];
                 }),
@@ -626,6 +664,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         wallHeightMm: z.number().finite().min(1800).max(6000).optional(),
         includeSlab: z.boolean().optional(),
         includeRoof: z.boolean().optional(),
+        replaceExisting: z.boolean().optional(),
       }).strict().parse(normalizedInput);
       const state = await port.getState();
       checkProject(state, args.expectedJobId);
@@ -673,7 +712,11 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       let project = await readDesign();
       const levelId = project.levels[0]?.id;
       if (!levelId) throw Error("The active architectural design has no level to build on.");
-      const existingTags = new Set(project.openings.map(o => o.tag));
+      const previousCounts = project.walls.length > 0 || project.openings.length > 0
+        ? { walls: project.walls.length, openings: project.openings.length }
+        : null;
+      const shouldReplace = previousCounts !== null && args.replaceExisting !== false;
+      const existingTags = shouldReplace ? new Set<string>() : new Set(project.openings.map(o => o.tag));
       const mmPerPt = trace.scene.summary.calibration?.mmPerPt;
       const pdfRoomLabels =
         mmPerPt && mmPerPt > 0
@@ -697,6 +740,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
           expectedJobId: args.expectedJobId,
           expectedRevision: project.revision,
           operations: plan.operations,
+          ...(shouldReplace ? { clearExisting: true } : {}),
         });
       } else {
         // Chunk carefully keeping walls with their openings inside the first batch when possible.
@@ -706,9 +750,12 @@ export function createAppTools(port: AppToolPort): AppTool[] {
             expectedJobId: args.expectedJobId,
             expectedRevision: project.revision,
             operations: plan.operations.slice(offset, offset + ARCHITECT_BATCH_LIMIT),
+            ...(shouldReplace && offset === 0 ? { clearExisting: true } : {}),
           });
         }
       }
+      recentPdfReads.delete(`${args.expectedJobId}:${binary.documentId ?? ""}`);
+      recentGeomReads.delete(`${args.expectedJobId}:${binary.documentId ?? ""}`);
       const finalProject = await readDesign();
       const doorWindowSchedule = finalProject.openings.length > 0
         ? finalProject.openings.map((o) => ({
@@ -730,6 +777,8 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         : plan.roomNames;
       return text({
         built: true,
+        replacedExistingDesign: shouldReplace,
+        ...(previousCounts ? { previousCounts } : {}),
         sourceFile: binary.name,
         sourceSha256: binary.sha256,
         tracedPage: trace.selection.page,

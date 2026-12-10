@@ -177,8 +177,9 @@ export function buildIfcProjectMaterials(
   parsed: ParsedIfcModel,
   register: ProjectMaterials,
   source: MaterialSource,
+  options: { overrideReason?: string | null } = {},
 ): IfcMaterialSyncResult {
-  const sanity = checkIfcTakeoffSanity(parsed);
+  const sanity = checkIfcTakeoffSanity(parsed, { overrideReason: options.overrideReason });
   if (!sanity.ok) {
     throw new Error(sanity.summary);
   }
@@ -278,7 +279,7 @@ export function buildIfcProjectMaterials(
 
   const parsedNext = projectMaterialsSchema.parse(next);
   // #176 / #196: Run sanity check across the ENTIRE resulting project material register, not just the new batch.
-  const registerSanity = runTakeoffSanityCheck(parsedNext);
+  const registerSanity = runTakeoffSanityCheck(parsedNext, { overrideReason: options.overrideReason });
   if (!registerSanity.ok) {
     throw new Error(registerSanity.summary);
   }

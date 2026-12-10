@@ -42,27 +42,63 @@ export async function generateRenderAi(raw: string, options: { env?: Environment
   try {
     const prompt = renderAiPrompt(request), key = env.GEMINI_API_KEY || env.GOOGLE_API_KEY!;
     // Image models take no systemInstruction, tools or responseFormat; the response modalities request the picture.
-    const response = await (options.fetcher ?? fetch)(`https://generativelanguage.googleapis.com/v1beta/models/${status.model}:generateContent`, {
-      method: "POST", redirect: "error", signal,
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType: "image/png", data: request.image.data } }] }],
-        generationConfig: { responseModalities: ["IMAGE", "TEXT"] },
-      }),
-    });
-    if (!response.ok) throw new AssistantServiceError(`Gemini rejected the render request (HTTP ${response.status}). Check provider access, image-model availability and quota.`, response.status === 429 ? 429 : 502);
-    const text = await readAssistantBody(response.body, RENDER_AI_LIMITS.responseBytes);
-    if (signal.aborted) throw new AssistantServiceError("Render request cancelled or timed out.");
-    let body;
-    try { body = JSON.parse(text); } catch { throw new AssistantServiceError("Renderer returned invalid JSON.", 502); }
-    const candidate = body?.candidates?.[0];
-    if (body?.promptFeedback?.blockReason || candidate?.finishReason !== "STOP" || !Array.isArray(candidate.content?.parts)) throw new AssistantServiceError("Render was blocked or incomplete. No image was produced.", 502);
-    const parts: Array<{ text?: unknown; inlineData?: unknown; thought?: unknown }> = candidate.content.parts;
-    const imagePart = parts.find(part => part && typeof part === "object" && part.inlineData && !part.thought);
-    if (!imagePart) throw new AssistantServiceError("Renderer returned no image.", 502);
-    const image = assistantPartSchema.safeParse({ inlineData: imagePart.inlineData });
-    if (!image.success || !image.data.inlineData || image.data.inlineData.data.length > RENDER_AI_LIMITS.outputImageChars) throw new AssistantServiceError("Renderer returned an unsupported image.", 502);
-    const modelText = parts.filter(part => typeof part?.text === "string" && !part.thought).map(part => part.text as string).join("\n").slice(0, RENDER_AI_LIMITS.textChars) || null;
+    const callRenderer = async (modalities: string[], promptText: string) => {
+      const response = await (options.fetcher ?? fetch)(`https://generativelanguage.googleapis.com/v1beta/models/${status.model}:generateContent`, {
+        method: "POST", redirect: "error", signal,
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: promptText }, { inlineData: { mimeType: "image/png", data: request.image.data } }] }],
+          generationConfig: { responseModalities: modalities },
+        }),
+      });
+      if (!response.ok) {
+        const guidance = response.status === 429
+          ? "The Gemini image renderer quota or rate limit was reached. Wait a minute or check Gemini billing, then retry."
+          : `Gemini rejected the render request (HTTP ${response.status}). Check provider access, image-model availability and quota, then retry.`;
+        throw new AssistantServiceError(guidance, response.status === 429 ? 429 : 502);
+      }
+      const text = await readAssistantBody(response.body, RENDER_AI_LIMITS.responseBytes);
+      if (signal.aborted) throw new AssistantServiceError("Render request cancelled or timed out. Retry from the 3D view.");
+      let body;
+      try { body = JSON.parse(text); } catch { throw new AssistantServiceError("Renderer returned invalid JSON. Retry the render.", 502); }
+      const candidate = body?.candidates?.[0];
+      const blockReason = typeof body?.promptFeedback?.blockReason === "string" ? body.promptFeedback.blockReason : null;
+      const finishReason = typeof candidate?.finishReason === "string" ? candidate.finishReason : null;
+      if (blockReason || finishReason !== "STOP" || !Array.isArray(candidate?.content?.parts)) {
+        const detail = blockReason
+          ? `provider filter: ${blockReason}`
+          : finishReason
+            ? `finish reason: ${finishReason}`
+            : "empty provider response";
+        throw new AssistantServiceError(`Render was blocked or incomplete (${detail}). No image was produced. Adjust the 3D camera angle or simplify extra render notes, then retry.`, 502);
+      }
+      const parts: Array<{ text?: unknown; inlineData?: unknown; thought?: unknown }> = candidate.content.parts;
+      const imagePart = parts.find(part => part && typeof part === "object" && part.inlineData && !part.thought) ?? null;
+      const rawText = parts.filter(part => typeof part?.text === "string" && !part.thought).map(part => part.text as string).join("\n").trim();
+      return { parts, imagePart, rawText };
+    };
+
+    let attempt = await callRenderer(["IMAGE", "TEXT"], prompt);
+    // #205: Gemini image models occasionally reply text-only when TEXT modality is allowed; auto-retry once IMAGE-only.
+    if (!attempt.imagePart && !signal.aborted) {
+      attempt = await callRenderer(["IMAGE"], prompt);
+    }
+    if (!attempt.imagePart) {
+      const safeSnippet =
+        attempt.rawText && !containsSecret(attempt.rawText, env)
+          ? attempt.rawText.replace(/\s+/g, " ").slice(0, 180)
+          : "";
+      const detail = safeSnippet
+        ? `provider replied with text instead of an image: "${safeSnippet}"`
+        : "provider returned text without an image payload";
+      throw new AssistantServiceError(
+        `Renderer returned no image (${detail}). Confirm the 3D view shows the building cleanly, simplify any extra render direction notes, and click Generate AI render again.`,
+        502,
+      );
+    }
+    const image = assistantPartSchema.safeParse({ inlineData: attempt.imagePart.inlineData });
+    if (!image.success || !image.data.inlineData || image.data.inlineData.data.length > RENDER_AI_LIMITS.outputImageChars) throw new AssistantServiceError("Renderer returned an unsupported image format or size. Retry the render.", 502);
+    const modelText = attempt.rawText.slice(0, RENDER_AI_LIMITS.textChars) || null;
     const checked = renderAiResultSchema.safeParse({
       schema: RENDER_AI_RESULT_SCHEMA, id: request.requestId, projectId: request.projectId, view: request.view, provider: "Gemini", model: status.model, promptUsed: prompt, text: modelText,
       image: { mimeType: image.data.inlineData.mimeType, data: image.data.inlineData.data }, sourceImageSha256: request.image.sha256,

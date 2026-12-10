@@ -35,18 +35,78 @@ export interface TakeoffSanityReport {
   blockers: TakeoffSanityIssue[];
   warnings: TakeoffSanityIssue[];
   totalMaterialVolumeM3: number;
+  scaledVolumeLimitM3?: number;
+  overriddenByReason?: string;
   summary: string;
 }
 
 export interface TakeoffSanityOptions {
   /** Maximum non-footing slab thickness in mm before flagging a blocker (default: 600 mm). */
   maxSlabThicknessMm?: number;
-  /** Maximum single residential building material volume in m³ when floor footprint < 450 m² (default: 500 m³). */
+  /** Optional explicit volume cap in m³; when omitted, scales automatically with building floor area & envelope. */
   maxResidentialVolumeM3?: number;
+  /** Optional estimator override reason (min 8 chars) to record and bypass sanity blockers on verified heavy/commercial builds. */
+  overrideReason?: string | null;
   /** Optional printed floor area from drawings (m²) to cross-check against measured floor area (10% tolerance). */
   printedFloorAreaM2?: number | null;
   /** Maximum allowed relative discrepancy against printed area (default: 0.10 = 10%). */
   printedAreaTolerance?: number;
+}
+
+/**
+ * Scales the material volume sanity limit to the building size instead of applying a fixed 500 m³ ceiling:
+ * - Known floor footprint: max(500 m³, floorAreaM2 × 3.0 m³/m²) — still blocks corrupted 583–701 m³ house takeoffs
+ *   on a 122 m² house (500 m³ cap), while allowing genuine larger commercial / multi-storey buildings (e.g. 2,000 m² -> 6,000 m³).
+ * - Unknown floor footprint but known 3D envelope: max(500 m³, envelopeVolM3 × 0.45).
+ */
+export function computeScaledVolumeLimitM3(
+  floorAreaM2: number,
+  envelopeVolM3 = 0,
+  explicitMaxM3?: number,
+): number {
+  if (typeof explicitMaxM3 === "number" && Number.isFinite(explicitMaxM3) && explicitMaxM3 > 0) {
+    return Math.round(explicitMaxM3);
+  }
+  if (floorAreaM2 > 0) {
+    return Math.max(500, Math.round(floorAreaM2 * 3.0));
+  }
+  if (envelopeVolM3 > 0) {
+    return Math.max(500, Math.round(envelopeVolM3 * 0.45));
+  }
+  return 500;
+}
+
+function finalizeSanityReport(
+  blockers: TakeoffSanityIssue[],
+  warnings: TakeoffSanityIssue[],
+  totalMaterialVolumeM3: number,
+  scaledVolumeLimitM3: number,
+  passSummary: string,
+  scopeLabel: string,
+  overrideReason?: string | null,
+): TakeoffSanityReport {
+  const cleanOverride = (overrideReason ?? "").trim();
+  if (blockers.length > 0 && cleanOverride.length >= 8) {
+    const demoted: TakeoffSanityIssue[] = blockers.map((b) => ({
+      ...b,
+      severity: "warning",
+      message: `[Overridden: "${cleanOverride}"] ${b.message}`,
+    }));
+    return {
+      ok: true,
+      blockers: [],
+      warnings: [...warnings, ...demoted],
+      totalMaterialVolumeM3,
+      scaledVolumeLimitM3,
+      overriddenByReason: cleanOverride,
+      summary: `Sanity check overridden (${demoted.length} blocker${demoted.length === 1 ? "" : "s"} acknowledged · ${totalMaterialVolumeM3.toFixed(1)} m³). Reason: ${cleanOverride}`,
+    };
+  }
+  const ok = blockers.length === 0;
+  const summary = ok
+    ? passSummary
+    : `Blocked by ${blockers.length} ${scopeLabel} issue${blockers.length === 1 ? "" : "s"}: ${blockers[0]!.message}`;
+  return { ok, blockers, warnings, totalMaterialVolumeM3, scaledVolumeLimitM3, summary };
 }
 
 const FOOTING_OR_PIER_RE = /\b(pier|footing|pile|stump|pad\s*footing|bored\s*pier)\b/i;
@@ -63,7 +123,6 @@ export function checkArchitectTakeoffSanity(
   options: TakeoffSanityOptions = {},
 ): TakeoffSanityReport {
   const maxSlabMm = options.maxSlabThicknessMm ?? 600;
-  const maxResVolM3 = options.maxResidentialVolumeM3 ?? 500;
   const areaTol = options.printedAreaTolerance ?? 0.1;
 
   const blockers: TakeoffSanityIssue[] = [];
@@ -161,6 +220,7 @@ export function checkArchitectTakeoffSanity(
       ? ((maxX - minX) / 1000) * ((maxY - minY) / 1000) * (maxH / 1000)
       : 0;
 
+  const scaledLimitM3 = computeScaledVolumeLimitM3(floorSlabAreaM2, envelopeVolM3, options.maxResidentialVolumeM3);
   if (envelopeVolM3 > 10 && totalMaterialVolumeM3 > envelopeVolM3 * 1.05) {
     blockers.push({
       code: "volume-exceeds-envelope",
@@ -170,13 +230,13 @@ export function checkArchitectTakeoffSanity(
       expectedLimit: round2(envelopeVolM3),
       unit: "m³",
     });
-  } else if (totalMaterialVolumeM3 > maxResVolM3 && floorSlabAreaM2 < 450) {
+  } else if (totalMaterialVolumeM3 > scaledLimitM3) {
     blockers.push({
       code: "volume-impossible-residential",
       severity: "blocker",
-      message: `Total material volume (${totalMaterialVolumeM3.toFixed(1)} m³) exceeds the ${maxResVolM3} m³ residential sanity limit for a ${Math.max(floorSlabAreaM2, 1).toFixed(0)} m² floor footprint. Review slab depths and wall thicknesses before estimating.`,
+      message: `Total material volume (${totalMaterialVolumeM3.toFixed(1)} m³) exceeds the building-scaled sanity limit (${scaledLimitM3} m³ for ${Math.max(floorSlabAreaM2, 1).toFixed(0)} m² floor area). Review slab depths and wall thicknesses, or record an override reason if this is a heavy commercial/concrete structure.`,
       measuredValue: totalMaterialVolumeM3,
-      expectedLimit: maxResVolM3,
+      expectedLimit: scaledLimitM3,
       unit: "m³",
     });
   }
@@ -205,12 +265,15 @@ export function checkArchitectTakeoffSanity(
     }
   }
 
-  const ok = blockers.length === 0;
-  const summary = ok
-    ? `Passed takeoff sanity check (${totalMaterialVolumeM3.toFixed(1)} m³ total material volume, 0 blockers).`
-    : `Blocked by ${blockers.length} takeoff sanity issue${blockers.length === 1 ? "" : "s"}: ${blockers[0]!.message}`;
-
-  return { ok, blockers, warnings, totalMaterialVolumeM3, summary };
+  return finalizeSanityReport(
+    blockers,
+    warnings,
+    totalMaterialVolumeM3,
+    scaledLimitM3,
+    `Passed takeoff sanity check (${totalMaterialVolumeM3.toFixed(1)} m³ total material volume, limit ${scaledLimitM3} m³, 0 blockers).`,
+    "takeoff sanity",
+    options.overrideReason,
+  );
 }
 
 export function checkIfcTakeoffSanity(
@@ -218,7 +281,6 @@ export function checkIfcTakeoffSanity(
   options: TakeoffSanityOptions = {},
 ): TakeoffSanityReport {
   const maxSlabMm = options.maxSlabThicknessMm ?? 600;
-  const maxResVolM3 = options.maxResidentialVolumeM3 ?? 500;
   const areaTol = options.printedAreaTolerance ?? 0.1;
 
   const blockers: TakeoffSanityIssue[] = [];
@@ -281,13 +343,14 @@ export function checkIfcTakeoffSanity(
     }
   }
 
-  if (totalMaterialVolumeM3 > maxResVolM3 && floorAreaM2 < 450 && blockers.every((b) => b.code !== "volume-exceeds-envelope")) {
+  const scaledLimitM3 = computeScaledVolumeLimitM3(floorAreaM2, envelopeVolM3, options.maxResidentialVolumeM3);
+  if (totalMaterialVolumeM3 > scaledLimitM3 && blockers.every((b) => b.code !== "volume-exceeds-envelope")) {
     blockers.push({
       code: "volume-impossible-residential",
       severity: "blocker",
-      message: `IFC takeoff volume (${totalMaterialVolumeM3.toFixed(1)} m³) exceeds the ${maxResVolM3} m³ residential sanity limit.`,
+      message: `IFC takeoff volume (${totalMaterialVolumeM3.toFixed(1)} m³) exceeds the building-scaled sanity limit (${scaledLimitM3} m³${floorAreaM2 > 0 ? ` for ${floorAreaM2.toFixed(0)} m² floor area` : ""}). Review quantities or override with a reason.`,
       measuredValue: totalMaterialVolumeM3,
-      expectedLimit: maxResVolM3,
+      expectedLimit: scaledLimitM3,
       unit: "m³",
     });
   }
@@ -316,12 +379,15 @@ export function checkIfcTakeoffSanity(
     }
   }
 
-  const ok = blockers.length === 0;
-  const summary = ok
-    ? `Passed takeoff sanity check (${totalMaterialVolumeM3.toFixed(1)} m³ total, 0 blockers).`
-    : `Blocked by ${blockers.length} takeoff sanity issue${blockers.length === 1 ? "" : "s"}: ${blockers[0]!.message}`;
-
-  return { ok, blockers, warnings, totalMaterialVolumeM3, summary };
+  return finalizeSanityReport(
+    blockers,
+    warnings,
+    totalMaterialVolumeM3,
+    scaledLimitM3,
+    `Passed takeoff sanity check (${totalMaterialVolumeM3.toFixed(1)} m³ total, limit ${scaledLimitM3} m³, 0 blockers).`,
+    "takeoff sanity",
+    options.overrideReason,
+  );
 }
 
 /**
@@ -336,7 +402,6 @@ export function checkProjectMaterialRegisterSanity(
   options: TakeoffSanityOptions = {},
 ): TakeoffSanityReport {
   const maxSlabMm = options.maxSlabThicknessMm ?? 600;
-  const maxResVolM3 = options.maxResidentialVolumeM3 ?? 500;
   const areaTol = options.printedAreaTolerance ?? 0.1;
 
   const blockers: TakeoffSanityIssue[] = [];
@@ -423,13 +488,14 @@ export function checkProjectMaterialRegisterSanity(
     });
   }
 
-  if (totalMaterialVolumeM3 > maxResVolM3 && (floorAreaM2 === 0 || floorAreaM2 < 450)) {
+  const scaledLimitM3 = computeScaledVolumeLimitM3(floorAreaM2, 0, options.maxResidentialVolumeM3);
+  if (totalMaterialVolumeM3 > scaledLimitM3) {
     blockers.push({
       code: "volume-impossible-residential",
       severity: "blocker",
-      message: `Whole project material register volume (${totalMaterialVolumeM3.toFixed(1)} m³ across ${active.length} active lines) exceeds the ${maxResVolM3} m³ residential sanity limit. Retire or replace stale building-model lines before quoting or estimating.`,
+      message: `Whole project material register volume (${totalMaterialVolumeM3.toFixed(1)} m³ across ${active.length} active lines) exceeds the building-scaled sanity limit (${scaledLimitM3} m³${floorAreaM2 > 0 ? ` for ${floorAreaM2.toFixed(0)} m² floor area` : ""}). Retire stale building-model lines or record an override reason before quoting.`,
       measuredValue: totalMaterialVolumeM3,
-      expectedLimit: maxResVolM3,
+      expectedLimit: scaledLimitM3,
       unit: "m³",
     });
   }
@@ -448,12 +514,15 @@ export function checkProjectMaterialRegisterSanity(
     }
   }
 
-  const ok = blockers.length === 0;
-  const summary = ok
-    ? `Passed whole-register takeoff sanity check (${active.length} active lines, ${totalMaterialVolumeM3.toFixed(1)} m³ total, 0 blockers).`
-    : `Blocked by ${blockers.length} whole-register takeoff sanity issue${blockers.length === 1 ? "" : "s"}: ${blockers[0]!.message}`;
-
-  return { ok, blockers, warnings, totalMaterialVolumeM3, summary };
+  return finalizeSanityReport(
+    blockers,
+    warnings,
+    totalMaterialVolumeM3,
+    scaledLimitM3,
+    `Passed whole-register takeoff sanity check (${active.length} active lines, ${totalMaterialVolumeM3.toFixed(1)} m³ total, limit ${scaledLimitM3} m³, 0 blockers).`,
+    "whole-register takeoff sanity",
+    options.overrideReason,
+  );
 }
 
 /** Alias for whole-register sanity checks across the entire project material register. */

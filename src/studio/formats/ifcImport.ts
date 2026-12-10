@@ -1946,6 +1946,29 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
   const wallMetaById = new Map<string, { part: IfcMeshPart; dz: number; wallLenM: number }>();
   const hasRoof = parsed.parts.some((p) => p.ifcType === "IFCROOF");
 
+  // Reconcile per-wall-type effective thickness from IFC NetVolume / NetSideArea so wall volume in
+  // Architect Materials & cost matches IFC NetVolume within ±2% while keeping identical thickness
+  // across walls of the same type so 2D/3D corner mitres stay clean.
+  const wallTypeVolumeTotals = new Map<string, { volM3: number; areaM2: number }>();
+  for (const part of parsed.parts) {
+    if (!part.ifcType.startsWith("IFCWALL")) continue;
+    if (!(part.volumeM3 > 0) || !(part.takeoffAreaM2 > 0.1)) continue;
+    const key = (part.typeName || "IFC Imported Wall").slice(0, 120);
+    const cur = wallTypeVolumeTotals.get(key) ?? { volM3: 0, areaM2: 0 };
+    cur.volM3 += part.volumeM3;
+    cur.areaM2 += part.takeoffAreaM2;
+    wallTypeVolumeTotals.set(key, cur);
+  }
+  const wallTypeEffectiveThicknessMm = new Map<string, number>();
+  for (const [key, tot] of wallTypeVolumeTotals) {
+    if (tot.areaM2 > 0.1 && tot.volM3 > 0) {
+      const eff = round1((tot.volM3 / tot.areaM2) * 1000);
+      if (eff >= 50 && eff <= 800) {
+        wallTypeEffectiveThicknessMm.set(key, eff);
+      }
+    }
+  }
+
   // Pass 1: Walls, Slabs, Roofs, Columns, Balustrades
   for (const part of parsed.parts) {
     const levelId = levelByName.get(part.storey) ?? defaultLevelId;
@@ -1963,7 +1986,13 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
 
     if (part.ifcType.startsWith("IFCWALL") && Math.max(dx, dy) >= 200) {
       const alongX = dx >= dy;
-      const thickness = Math.min(800, Math.max(50, Math.round(alongX ? dy : dx)));
+      const wallTypeKey = (part.typeName || "IFC Imported Wall").slice(0, 120);
+      const bboxThickness = Math.min(800, Math.max(50, Math.round(alongX ? dy : dx)));
+      const effThickness = wallTypeEffectiveThicknessMm.get(wallTypeKey);
+      const thickness =
+        effThickness !== undefined && effThickness <= bboxThickness + 5
+          ? effThickness
+          : bboxThickness;
       const midY = round1((minY + maxY) / 2);
       const midX = round1((minX + maxX) / 2);
       const a: Point = alongX ? [minX, midY] : [midX, minY];
@@ -1971,7 +2000,7 @@ export function ifcToArchitectProject(parsed: ParsedIfcModel, projectId: string)
       const layers: Layer[] = [
         {
           id: uuid(),
-          name: (part.typeName || "IFC Imported Wall").slice(0, 120),
+          name: wallTypeKey,
           thickness,
           kind: "solid",
           hatch: thickness >= 200 ? "brick" : "timber",

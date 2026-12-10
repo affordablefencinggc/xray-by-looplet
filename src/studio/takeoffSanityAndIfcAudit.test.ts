@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { area as polygonAreaMm2, emptyProject, newWall, validateProject } from "./architect/model.ts";
+import { exportIfc } from "./architect/ifc.ts";
 import { designQuantities, slabHasSlope, slabSurfaceMetrics } from "./architect/geometry.ts";
 import {
   designMaterialSyncBlockedReason,
@@ -29,8 +30,13 @@ import { loadUniversalModelFile } from "./formats/universalModelLoader.ts";
 import {
   checkArchitectTakeoffSanity,
   checkIfcTakeoffSanity,
+  computeScaledVolumeLimitM3,
   runTakeoffSanityCheck,
 } from "./takeoffSanityCheck.ts";
+import { offlineShellWorkerUrl } from "../lib/offline-shell.ts";
+import { deriveAssistantStatusDisplay } from "./assistant/provider.ts";
+import { externalMcpConfig } from "../lib/externalMcp.server.ts";
+import { zipSync } from "fflate";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel: string) => readFileSync(join(here, rel), "utf8");
@@ -502,4 +508,134 @@ test("#196 & #197 Ebden re-import retires old 53-line 583 m³ lines, double-impo
   assert.match(read("formats/UniversalModelImportPanel.tsx"), /tagArchitectProjectWithIfcSource/);
   assert.match(read("ProjectMaterialsPanel.tsx"), /data-testid="register-sanity-blocker"/);
   assert.match(read("ProjectMaterialsPanel.tsx"), /data-testid="retire-stale-model-lines-btn"/);
+});
+
+test("Round 9 fixes: Design wall volume matches Ebden IFC 24.78 m³ ±2%, scaled sanity + override, #199, #200, #201, #202, GST label, MCP Python & 2D/3D viewport controls", async () => {
+  // 1. Ebden Design wall volume matches IFC 24.78 m³ ±2% while preserving External (113.38 m²) & Internal (93.84 m²) wall areas
+  const ebdenIfcPath = "C:\\Users\\danie\\Videos\\RP20_039_DA00_25.06.23.ifc";
+  if (existsSync(ebdenIfcPath)) {
+    const parsed = parseIfc(readFileSync(ebdenIfcPath, "utf8"));
+    const arch = ifcToArchitectProject(parsed, "ebden-vol-check");
+    const q = designQuantities(arch);
+    const wallRows = q.rows.filter((r) => r.layerId !== "slab" && r.layerId !== "roof" && r.layerId !== "fascia" && r.layerId !== "gutter");
+    const totalWallVol = wallRows.reduce((s, r) => s + (r.materialVolumeM3 ?? 0), 0);
+    const extArea = wallRows.filter((r) => /scyon|ext/i.test(r.name)).reduce((s, r) => s + r.areaM2, 0);
+    const intArea = wallRows.filter((r) => !/scyon|ext/i.test(r.name)).reduce((s, r) => s + r.areaM2, 0);
+    assert.ok(Math.abs(totalWallVol - 24.78) / 24.78 <= 0.02, `Design wall volume ${totalWallVol.toFixed(3)} m³ must be within ±2% of 24.78 m³`);
+    assert.ok(Math.abs(extArea - 113.38) / 113.38 <= 0.02, `External wall area ${extArea.toFixed(2)} m² must stay within ±2% of 113.38 m²`);
+    assert.ok(Math.abs(intArea - 93.84) / 93.84 <= 0.02, `Internal wall area ${intArea.toFixed(2)} m² must stay within ±2% of 93.84 m²`);
+  }
+
+  // 2. Building-scaled sanity limit + explicit override with reason
+  assert.equal(computeScaledVolumeLimitM3(122), 500);
+  assert.equal(computeScaledVolumeLimitM3(2000), 6000);
+  const largeCommercial = emptyProject("commercial-2000m2");
+  largeCommercial.slabs.push({
+    id: crypto.randomUUID(),
+    revision: 1,
+    levelId: largeCommercial.levels[0]!.id,
+    name: "Commercial Floor Slab",
+    points: [[0, 0], [50000, 0], [50000, 40000], [0, 40000]],
+    thickness: 300, // 2,000 m² × 0.3 m = 600 m³ (> 500 m³ old fixed cap, valid for a 2,000 m² building!)
+    offset: 0,
+    material: "Concrete",
+  });
+  const largeCheck = checkArchitectTakeoffSanity(largeCommercial);
+  assert.equal(largeCheck.ok, true, `2,000 m² building at 600 m³ must not be false-blocked: ${largeCheck.summary}`);
+  assert.equal(largeCheck.scaledVolumeLimitM3, 6000);
+
+  const stale53 = buildStale53Line583M3Register("override-job");
+  const blocked = runTakeoffSanityCheck(stale53);
+  assert.equal(blocked.ok, false);
+  const overridden = runTakeoffSanityCheck(stale53, { overrideReason: "Verified transfer slab pour per structural schedule" });
+  assert.equal(overridden.ok, true);
+  assert.equal(overridden.overriddenByReason, "Verified transfer slab pour per structural schedule");
+  assert.ok(overridden.warnings.length >= blocked.blockers.length);
+
+  // 3. #199 Build-tied offline service worker URL & cache-busting headers
+  const commit = "a".repeat(40);
+  assert.equal(offlineShellWorkerUrl({ VITE_XRAY_SOURCE_COMMIT: commit, VITE_XRAY_SOURCE_CHANGED_FILES: "0" }), `/xray-sw.js?v=${commit.slice(0, 12)}`);
+  assert.equal(offlineShellWorkerUrl({}), "/xray-sw.js");
+  assert.match(readFileSync(new URL("../../public/xray-sw.js", import.meta.url), "utf8"), /SHELL_BUILD/);
+  assert.match(readFileSync(new URL("../../scripts/preview-built.mjs", import.meta.url), "utf8"), /no-store, no-cache, must-revalidate/);
+
+  // 4. #200 Open in Architect CAD sets architect design mode & dispatches workspace switch
+  const importerSrc = read("formats/UniversalModelImportPanel.tsx");
+  assert.match(importerSrc, /writeDesignMode\(window\.localStorage, projectId, "architect"\)/);
+  assert.match(importerSrc, /xray:open-architect-workspace/);
+
+  // 5. #201 Wrong-file messages for .pdf and .zip containing .pdf (no ESRI Shapefile false error!)
+  const pdfFile = new File([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34])], "RP20_039_DA00.pdf", { type: "application/pdf" });
+  const pdfResult = await loadUniversalModelFile(pdfFile);
+  assert.equal(pdfResult.kind, "vector-2d-redirect");
+  assert.match(pdfResult.vector2d?.reason ?? "", /This is a drawing, not a 3D model/i);
+  assert.equal(pdfResult.vector2d?.drawingFile?.name, "RP20_039_DA00.pdf");
+
+  const zippedPdfBytes = zipSync({ "RP20_039_DA00_Updated 27.06.23.pdf": new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34]) });
+  const zippedPdfFile = new File([zippedPdfBytes], "RP20_039_DA00_Updated 27.06.23.zip", { type: "application/zip" });
+  const zipPdfResult = await loadUniversalModelFile(zippedPdfFile);
+  assert.equal(zipPdfResult.kind, "vector-2d-redirect");
+  assert.match(zipPdfResult.vector2d?.reason ?? "", /This is a drawing.*not a 3D model/i);
+  assert.doesNotMatch(zipPdfResult.vector2d?.reason ?? "", /Shapefile/i);
+  assert.equal(zipPdfResult.vector2d?.drawingFile?.name, "RP20_039_DA00_Updated 27.06.23.pdf");
+
+  const emptyZipBytes = zipSync({ "notes.txt": new TextEncoder().encode("hello") });
+  const emptyZipFile = new File([emptyZipBytes], "notes.zip", { type: "application/zip" });
+  await assert.rejects(() => loadUniversalModelFile(emptyZipFile), /3D\/BIM model.*drawing.*ESRI Shapefile/i);
+
+  // 6. #202 Live assistant header shows "AI is off for this project" when AI is off
+  const offDisplay = deriveAssistantStatusDisplay({
+    busy: false,
+    status: { available: false, message: "No key" },
+    connected: false,
+    lastError: null,
+    aiOff: true,
+  });
+  assert.equal(offDisplay.label, "AI is off for this project");
+  assert.equal(offDisplay.ready, false);
+
+  // 7. Permanent MCP Python resolver selects a valid Python executable without crashing
+  const mcpCfg = externalMcpConfig(process.cwd());
+  assert.ok(mcpCfg.mcpServers["xray-by-looplet"].command.length > 0);
+
+  // 8. 2D/3D viewport zoom +/-, Link, click-to-activate, Snapshots folder & Tour dock intro flash wiring
+  const archWs = read("architect/ArchitectWorkspace.tsx");
+  assert.match(archWs, /data-testid="zoom-in-2d"/);
+  assert.match(archWs, /data-testid="zoom-out-2d"/);
+  assert.match(archWs, /data-testid="zoom-link-toggle"/);
+  assert.match(archWs, /data-testid="snapshot-2d-btn"/);
+  assert.match(archWs, /data-testid="snapshots-folder-btn"/);
+  const arch3d = read("architect/Architect3D.tsx");
+  assert.match(arch3d, /data-testid="zoom-in-3d"/);
+  assert.match(arch3d, /data-testid="zoom-out-3d"/);
+  assert.match(arch3d, /data-testid="snapshot-3d-btn"/);
+  assert.match(read("tour/XRayGuidedTour.tsx"), /data-testid="xray-tour-dock-intro-banner"/);
+
+  // 9. #206 BCF Create issue disabled hint & prominent styling + ModelReviewControls disabled hint
+  assert.match(read("architect/BcfIssuesPanel.tsx"), /data-testid="bcf-create-hint"/);
+  assert.match(read("architect/bcfIssuesPanel.css"), /\.bcf-hint\s*\{/);
+  assert.match(read("ModelReviewControls.tsx"), /data-testid="model-issue-create-hint"/);
+});
+
+test("#203 Design IFC export preserves columns, railing, skylight, and pier footings on Ebden IFC round-trip", () => {
+  const ebdenIfcPath = "C:\\Users\\danie\\Videos\\RP20_039_DA00_25.06.23.ifc";
+  if (!existsSync(ebdenIfcPath)) return;
+  const parsed = parseIfc(readFileSync(ebdenIfcPath, "utf8"));
+  const arch = ifcToArchitectProject(parsed, "ebden-203-export");
+  const ifc = exportIfc(arch);
+  const count = (entity: string) =>
+    ifc.split("\n").filter((line) => new RegExp(`^#\\d+=${entity}\\(`).test(line)).length;
+  assert.equal(count("IFCBUILDINGSTOREY"), 6);
+  assert.equal(count("IFCWALL"), 18);
+  assert.equal(count("IFCDOOR"), 10);
+  assert.equal(count("IFCWINDOW"), 8, "7 wall windows + 1 roof skylight");
+  assert.equal(count("IFCCOLUMN"), 22);
+  assert.equal(count("IFCRAILING"), 1);
+  assert.equal(count("IFCFOOTING"), 21);
+  assert.equal(count("IFCROOF"), 1);
+  const reParsed = parseIfc(ifc);
+  assert.equal(reParsed.elementCounts.columns, 22);
+  assert.equal(reParsed.elementCounts.railings, 1);
+  assert.equal(reParsed.elementCounts.windows, 8);
+  assert.equal(reParsed.elementCounts.footings, 21);
 });

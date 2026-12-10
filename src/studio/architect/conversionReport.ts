@@ -15,6 +15,7 @@ import type { Primitive } from "./drawing.ts";
 import { hiddenIds } from "./drawingLayers.ts";
 import { localOriginsOf, projectOriginOf } from "./coordinateSystems.ts";
 import { dxfNoteScale } from "./notes.ts";
+import { isPierFootingSlab } from "./ifc.ts";
 
 export type ConversionFormat = "dxf" | "dwg" | "ifc" | "pdf";
 /** One line of a report: `short` is the counted phrase used in the summary sentence, `detail` says why or how. */
@@ -36,17 +37,29 @@ const doors = (p: ArchitectProject) => p.openings.filter((o) => o.kind === "door
 export function ifcReport(p: ArchitectProject): ConversionReport {
   const statused = [...p.walls, ...p.openings, ...p.slabs, ...p.roofs].filter((e) => e.lifecycle).length;
   const costed = p.walls.flatMap((w) => w.layers).filter((l) => l.rateM2 !== null || l.supplierReference.trim() !== "").length;
+  const footingCount = p.slabs.filter((s) => isPierFootingSlab(s)).length;
+  const floorSlabCount = p.slabs.length - footingCount;
+  const windowCount = p.openings.filter((o) => o.kind === "window").length + (p.skylights?.length ?? 0);
+  const columnCount = p.columns?.length ?? 0;
+  const beamCount = p.beams?.length ?? 0;
+  const railingCount = p.balustrades?.length ?? 0;
+  const stairCount = p.stairs?.length ?? 0;
   return {
     format: "ifc",
     name: "IFC",
-    scope: "IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows, unfilled openings, slabs and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data.",
+    scope: "IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows (including skylights), unfilled openings, slabs, footings, columns, beams, railings, stairs and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data.",
     kept: present([
       entry("storeys", p.levels.length, plural(p.levels.length, "storey"), "building storeys at their floor levels"),
       entry("walls", p.walls.length, plural(p.walls.length, "wall"), "solid walls, each with its layer build-up as a material layer set"),
       entry("doors", doors(p), plural(doors(p), "door"), "nominal opening envelopes filling a void in their wall; hardware unspecified"),
-      entry("windows", p.openings.filter((o) => o.kind === "window").length, plural(p.openings.filter((o) => o.kind === "window").length, "window"), "nominal opening envelopes filling a void in their wall"),
+      entry("windows", windowCount, plural(windowCount, "window"), "nominal opening envelopes filling a void in their wall plus roof skylights"),
       entry("voids", p.openings.filter((o) => o.kind === "void").length, plural(p.openings.filter((o) => o.kind === "void").length, "unfilled opening"), "voids cut in their wall, with no door or window"),
-      entry("slabs", p.slabs.length, plural(p.slabs.length, "slab"), "floor slabs at their thickness and level"),
+      entry("slabs", floorSlabCount, plural(floorSlabCount, "slab"), "floor slabs at their thickness and level"),
+      entry("footings", footingCount, plural(footingCount, "footing"), "pier and pad footings exported as IfcFooting"),
+      entry("columns", columnCount, plural(columnCount, "column"), "structural columns and posts exported as IfcColumn"),
+      entry("beams", beamCount, plural(beamCount, "beam"), "structural beams exported as IfcBeam"),
+      entry("railings", railingCount, plural(railingCount, "railing"), "balustrades and railings exported as IfcRailing"),
+      entry("stairs", stairCount, plural(stairCount, "stair"), "stairs exported as IfcStair"),
       entry("roofs", p.roofs.length, plural(p.roofs.length, "roof"), "roof surfaces with their fascia and gutter shells; build-up unspecified"),
     ]),
     lost: present([

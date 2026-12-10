@@ -68,7 +68,7 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
  */
 export const INTENT_KEYS = [
   "operations", "action", "sheet", "pageIndex", "name", "bookName", "format", "kind", "decision",
-  "actor", "knownDistance", "points", "replaceLocked", "expectedRevision",
+  "actor", "knownDistance", "points", "replaceLocked", "replaceExisting", "expectedRevision",
   // The effectful class's own arguments (skills.ts EFFECTFUL_TOOLS). A prompt that names the tool but
   // not the destination asks the user to approve a pane, a view or a render they were never told
   // about, so these are read for the same reason the keys above are.
@@ -116,6 +116,7 @@ export function describeToolIntent(toolName: string, args: Record<string, unknow
   if (str("direction")) parts.push(`"${str("direction")!.slice(0, 80)}"`);
   if (Array.isArray(args.points)) parts.push(plural(args.points.length, "point"));
   if (args.replaceLocked === true) parts.push("replacing a locked calibration");
+  if (args.replaceExisting === true) parts.push("replacing the existing design");
   if (num("expectedRevision") !== null) parts.push(`on design revision ${num("expectedRevision")}`);
   const summary = parts.length ? parts.join(" · ") : "on the current project";
   return { title, summary: summary.length > 220 ? summary.slice(0, 219) + "…" : summary };

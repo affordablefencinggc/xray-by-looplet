@@ -203,7 +203,16 @@ export async function beginGovernedWork(projectId: string, objective: string, in
       if (!next) return null;
       packet.nextAction = `${next.reason} Next tool: ${next.tool}.`;
       await write('workflow-incomplete', { next });
-      const instruction = `The workflow is not finished. ${JSON.stringify(next)} Use the required tool and inspect its receipt before a final answer. Do not repeat completed mutations. If an actual tool fails or permission is refused, report that result.`;
+      const instruction = `The workflow is not finished. ${JSON.stringify(next)} Use the required tool and inspect its receipt before a final answer. Do not repeat completed mutations. If you need user confirmation (for example whether to replace an existing design) or are answering without editing, select read_workflow_route with workflow "discussion" or "inspect" and give a clear plain-language answer. If an actual tool fails or permission is refused, report that result.`;
+      // #204: Never re-run read_architect_design as an automatic app-preflight when architecture workflow
+      // already read the current design with mutationCount === 0 — repeating the read cannot resolve
+      // mutationCount and would trigger "App preflight did not resolve the prerequisite".
+      const redundantArchPreflight =
+        next.tool === 'read_architect_design' &&
+        packet.routing?.selected === 'architecture' &&
+        packet.routing?.mutationCount === 0 &&
+        packet.routing?.designRead !== null;
+      if (redundantArchPreflight) return instruction;
       try {
         const readOnlyPrerequisite = parseCompletionPreflight({ tool: next.tool, args: next.args });
         return { instruction, readOnlyPrerequisite };

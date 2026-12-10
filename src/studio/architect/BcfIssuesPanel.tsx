@@ -210,8 +210,10 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
             <textarea aria-label="BCF topic description" rows={3} maxLength={20000} value={description} onChange={(event) => setDescription(event.target.value)} />
           </label>
           <fieldset className="bcf-part-list">
-            <legend>IFC parts to reference</legend>
-            <p>Select design parts. Their IFC GlobalIds are written to the viewpoint.</p>
+            <legend>
+              IFC parts to reference ({selectedReferences.length} selected{selectedReferences.length === 0 ? " — tick at least 1" : ""})
+            </legend>
+            <p>Select at least one design part. Its IFC GlobalId is written to the BCF viewpoint.</p>
             {components.length ? components.map((component) => (
               <label key={component.elementId} className="bcf-part-option">
                 <input
@@ -227,14 +229,30 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
               </label>
             )) : <p>No IFC-addressable parts are present in this design.</p>}
           </fieldset>
-          <button type="submit" disabled={!canWrite || !title.trim() || !selectedReferences.length}>Create issue</button>
+          <button
+            type="submit"
+            disabled={!canWrite || !title.trim() || !selectedReferences.length}
+            title={
+              !canWrite
+                ? "Read-only mode: editing is disabled."
+                : !title.trim() && !selectedReferences.length
+                  ? "Enter a topic title and tick at least one IFC part above to create an issue."
+                  : !selectedReferences.length
+                    ? "Tick at least one IFC part above to enable Create issue."
+                    : !title.trim()
+                      ? "Enter a topic title to enable Create issue."
+                      : "Create a new BCF coordination issue"
+            }
+          >
+            Create issue
+          </button>
           {canWrite && (!title.trim() || !selectedReferences.length) && (
-            <p className="bcf-hint" role="status">
+            <p className="bcf-hint" role="status" data-testid="bcf-create-hint">
               {!selectedReferences.length && !title.trim()
-                ? "Enter a topic title and tick at least one IFC part above to enable Create issue."
+                ? "To enable Create issue: enter a topic title and tick at least one IFC part above."
                 : !selectedReferences.length
-                  ? "Tick at least one IFC part above so the BCF viewpoint references a model element."
-                  : "Enter a topic title to create this BCF issue."}
+                  ? "Tick at least one IFC part above to enable Create issue."
+                  : "Enter a topic title above to enable Create issue."}
             </p>
           )}
         </form>

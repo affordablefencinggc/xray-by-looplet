@@ -514,4 +514,14 @@ test("build_design_from_plan_trace returns persisted door/window schedule, room 
   assert.deepEqual(receipt.roomNames, ["Living"]);
   assert.match(receipt.note, /Design is already built, validated, and saved\./);
   assert.match(receipt.note, /do NOT call show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render/i);
+
+  // #204: Calling build_design_from_plan_trace a second time on an already-built project replaces cleanly instead of duplicating walls or bumping tags.
+  const second = await f.execute("build_design_from_plan_trace", { expectedJobId: f.state.job.id, page: 8, wallThicknessMm: 90 });
+  assert.equal(second.isError, undefined, message(second));
+  const secondReceipt = JSON.parse(message(second));
+  assert.equal(secondReceipt.built, true);
+  assert.equal(secondReceipt.replacedExistingDesign, true);
+  assert.equal(secondReceipt.previousCounts.walls, 4);
+  assert.equal(design.walls.length, 4, "replaced existing walls cleanly rather than duplicating");
+  assert.deepEqual(secondReceipt.doorWindowSchedule.map((o: { tag: string }) => o.tag), ["D01", "W01"]);
 });

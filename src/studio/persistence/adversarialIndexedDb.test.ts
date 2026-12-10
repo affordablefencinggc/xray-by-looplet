@@ -365,6 +365,7 @@ test("every IndexedDB database in the source is under this suite or classified w
     "xray-assistant-files-v1": { reason: "files the person attached to an assistant conversation", test: "studio/assistant/attachmentFiles.test.ts" },
     "xray-chat-history-v1": { reason: "assistant conversation archives, compared by revision", test: "studio/assistant/chatHistory.test.ts" },
     "xray-assistant-context-v1": { reason: "the assistant's context log", test: "studio/assistant/contextLogStore.test.ts" },
+    "xray-snapshots-v1": { reason: "project-scoped 2D/3D viewport PNG snapshots stored for the Snapshots folder (snapshotStore.ts)", test: "studio/takeoffSanityAndIfcAudit.test.ts" },
     "xray-fencing-candidates-v1": { reason: "not a database: the identifier of the candidate fencing recipe set (fencingRecipes.ts)" },
     "xray-construction-runtime-v1": { reason: "an isolated construction runtime that nothing in the application imports (asserted below); it never reads or writes the project's own stores" },
   };

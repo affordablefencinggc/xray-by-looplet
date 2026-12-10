@@ -39,7 +39,11 @@ import {
   MoveHorizontal,
   FlipHorizontal,
   Trash2,
+  FolderOpen,
+  Link2,
 } from "lucide-react";
+import { captureSvgElementToPng, saveProjectSnapshot } from "../snapshots/snapshotStore";
+import { SnapshotsFolderDrawer, useProjectSnapshots } from "../snapshots/SnapshotsFolderPanel";
 import { useStudio } from "../store";
 import {
   emptyProject,
@@ -315,7 +319,16 @@ export function ArchitectWorkspace() {
     // C-06 and C-05: the layer new objects are drawn on, and the local origin the cursor is also read in. Neither is part of the design.
     [currentLayerId, setCurrentLayerId] = useState(DEFAULT_LAYER_ID),
     [readoutOriginId, setReadoutOriginId] = useState(""),
-    [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU");
+    [jurisdiction, setJurisdiction] = useState<"AU" | "NZ">("AU"),
+    [activeViewport, setActiveViewport] = useState<"2d" | "3d" | null>(null),
+    [zoomLinked, setZoomLinked] = useState(false),
+    [zoom3dCommand, setZoom3dCommand] = useState<{ token: number; factor: number } | null>(null),
+    [snapshotsOpen, setSnapshotsOpen] = useState(false);
+  const projectSnapshots = useProjectSnapshots(jobId);
+  const activeViewportRef = useRef(activeViewport);
+  const zoomLinkedRef = useRef(zoomLinked);
+  activeViewportRef.current = activeViewport;
+  zoomLinkedRef.current = zoomLinked;
   // C-07: a selection is a list of ids. One object selected is the single selection the screens have always had (`selected`); several are edited together by the inspector selection panel.
   const selected = selection.length === 1 ? selection[0] : null;
   const setSelected = (id: string | null) => setSelection(id ? [id] : []);
@@ -646,6 +659,69 @@ export function ArchitectWorkspace() {
     setViewBox([b.min[0] - 1200, b.min[1] - 1200, w + 2400, h + 2400]);
     setFitToken((n) => n + 1);
   }
+  function zoomPlanBy(factor: number, centerPt?: Point) {
+    setViewBox((b) => {
+      const cx = centerPt ? centerPt[0] : b[0] + b[2] / 2;
+      const cy = centerPt ? centerPt[1] : b[1] + b[3] / 2;
+      const width = Math.max(500, Math.min(2e6, b[2] * factor));
+      const ratio = width / b[2];
+      return [cx + (b[0] - cx) * ratio, cy + (b[1] - cy) * ratio, width, b[3] * ratio];
+    });
+  }
+  function triggerZoom2d(factor: number, centerPt?: Point) {
+    setActiveViewport("2d");
+    zoomPlanBy(factor, centerPt);
+    if (zoomLinkedRef.current) {
+      setZoom3dCommand((prev) => ({ token: (prev?.token ?? 0) + 1, factor }));
+    }
+  }
+  async function capture2dSnapshot() {
+    if (!svg.current) return;
+    try {
+      const { dataUrl, width, height } = await captureSvgElementToPng(svg.current);
+      const lvl = p.levels.find((lv) => lv.id === levelId)?.name ?? "Level";
+      await saveProjectSnapshot({
+        projectId: jobId,
+        title: `${p.name || "Plan"} · 2D ${view} (${lvl})`,
+        source: "2d-plan",
+        dataUrl,
+        width,
+        height,
+      });
+      setNotice("Saved 2D snapshot to Snapshots folder.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not capture 2D snapshot.");
+    }
+  }
+  // Click outside the 2D/3D viewport canvases deactivates scroll-wheel zoom capture so the page scrolls normally.
+  useEffect(() => {
+    const onDocPointerDown = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (!target || !target.closest(".arch-canvases")) {
+        setActiveViewport(null);
+      }
+    };
+    document.addEventListener("pointerdown", onDocPointerDown, true);
+    return () => document.removeEventListener("pointerdown", onDocPointerDown, true);
+  }, []);
+  // Non-passive native wheel listener on the 2D SVG: prevents page scroll ONLY when the 2D viewport is active.
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (activeViewportRef.current !== "2d") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const center = toPoint(e);
+      const factor = e.deltaY > 0 ? 1.12 : 0.89;
+      zoomPlanBy(factor, center);
+      if (zoomLinkedRef.current) {
+        setZoom3dCommand((prev) => ({ token: (prev?.token ?? 0) + 1, factor }));
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  });
   const drawing = useMemo(() => (levelId ? primitives(p, levelId, view) : []), [p, levelId, view]),
     roomList = useMemo(() => (levelId ? rooms(p, levelId) : []), [p, levelId]),
     // #159: Defer full-project material takeoff and assembly breakdown until the Materials & cost tab is active so draw edits on 1,000-element designs stay < 150 ms.
@@ -2180,11 +2256,36 @@ export function ArchitectWorkspace() {
                   />{" "}
                   All levels in 3D
                 </label>
+                {show3D && (
+                  <button
+                    type="button"
+                    aria-pressed={zoomLinked}
+                    data-testid="zoom-link-toggle"
+                    title={zoomLinked ? "Zoom is linked across 2D plan and 3D model (click to unlink)" : "Link zoom across both 2D plan and 3D model screens"}
+                    onClick={() => setZoomLinked((v) => !v)}
+                  >
+                    <Link2 size={14} /> {zoomLinked ? "Zoom linked" : "Link 2D+3D zoom"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  data-testid="snapshots-folder-btn"
+                  title="Open the project Snapshots folder"
+                  onClick={() => setSnapshotsOpen(true)}
+                >
+                  <FolderOpen size={14} /> Snapshots ({projectSnapshots.length})
+                </button>
                 {/* U-05: right above the plan at every size, so a keyboard user sees where the cross-hair is and what Enter did. */}
                 <span id={keyboardHelpId} className="canvas-keyboard-hidden">{KEYBOARD_DESIGN_HELP}</span>
                 <span className={kbPoint ? "arch-keyboard-status" : "canvas-keyboard-hidden"} role="status" aria-live="polite" data-keyboard-announcement="">{kbAnnouncement}</span>
               </div>
               <PlanModelSplit plan={
+                <div
+                  className={`arch-plan-frame ${activeViewport === "2d" ? "arch-viewport-active" : ""}`}
+                  data-viewport="2d"
+                  data-viewport-active={activeViewport === "2d" ? "true" : "false"}
+                  onPointerDown={() => setActiveViewport("2d")}
+                >
                 <svg
                   ref={svg}
                   className="architect-plan"
@@ -2195,7 +2296,10 @@ export function ArchitectWorkspace() {
                   onKeyDown={planKeyDown}
                   data-keyboard-cursor={kbPoint ? kbPoint.map((n) => Math.round(n * 10) / 10).join(",") : undefined}
                   viewBox={viewBox.join(" ")}
-                  onPointerDown={pointerDown}
+                  onPointerDown={(e) => {
+                    setActiveViewport("2d");
+                    pointerDown(e);
+                  }}
                   onPointerMove={pointerMove}
                   onPointerUp={(e) => {
                     pan.current = null;
@@ -2209,20 +2313,6 @@ export function ArchitectWorkspace() {
                     setMarquee(null);
                   }}
                   onContextMenu={(e) => e.preventDefault()}
-                  onWheel={(e) => {
-                    const center = toPoint(e),
-                      factor = e.deltaY > 0 ? 1.12 : 0.89;
-                    setViewBox((b) => {
-                      const width = Math.max(500, Math.min(2e6, b[2] * factor)),
-                        ratio = width / b[2];
-                      return [
-                        center[0] + (b[0] - center[0]) * ratio,
-                        center[1] + (b[1] - center[1]) * ratio,
-                        width,
-                        b[3] * ratio,
-                      ];
-                    });
-                  }}
                 >
                   <defs>
                     <pattern
@@ -2341,6 +2431,43 @@ export function ArchitectWorkspace() {
                     return <g className="arch-keyboard-crosshair" aria-hidden="true" pointerEvents="none"><g className="halo">{lines}</g><g className="mark">{lines}</g></g>;
                   })()}
                 </svg>
+                <div className="arch-viewport-overlay-controls" data-testid="viewport-2d-controls" aria-label="2D plan zoom and snapshot controls">
+                  <button
+                    type="button"
+                    data-testid="zoom-out-2d"
+                    aria-label="Zoom out 2D plan"
+                    title="Zoom out 2D plan"
+                    onClick={(e) => { e.stopPropagation(); triggerZoom2d(1.18); }}
+                  >−</button>
+                  <button
+                    type="button"
+                    data-testid="zoom-in-2d"
+                    aria-label="Zoom in 2D plan"
+                    title="Zoom in 2D plan"
+                    onClick={(e) => { e.stopPropagation(); triggerZoom2d(0.84); }}
+                  >+</button>
+                  {show3D && (
+                    <button
+                      type="button"
+                      data-testid="zoom-link-toggle-2d"
+                      aria-pressed={zoomLinked}
+                      aria-label={zoomLinked ? "Unlink 2D and 3D zoom" : "Link 2D and 3D zoom"}
+                      title={zoomLinked ? "Zoom linked across 2D and 3D (click to unlink)" : "Link zoom across 2D and 3D screens"}
+                      onClick={(e) => { e.stopPropagation(); setZoomLinked((v) => !v); }}
+                    >{zoomLinked ? "Linked" : "Link"}</button>
+                  )}
+                  <button
+                    type="button"
+                    data-testid="snapshot-2d-btn"
+                    aria-label="Save 2D snapshot to Snapshots folder"
+                    title="Save a 2D plan snapshot to the project Snapshots folder"
+                    onClick={(e) => { e.stopPropagation(); void capture2dSnapshot(); }}
+                  >Snap</button>
+                </div>
+                <span className="arch-viewport-focus-hint" data-testid="viewport-2d-focus-badge">
+                  {activeViewport === "2d" ? "2D active · scroll zooms" : "Click 2D plan to scroll-zoom"}
+                </span>
+                </div>
                 } model={show3D && (
                   <Architect3D
                     project={p}
@@ -2349,8 +2476,27 @@ export function ArchitectWorkspace() {
                     onSelect={setSelected}
                     roofVisible={showRoof}
                     fitToken={fitToken}
+                    active={activeViewport === "3d"}
+                    onActivate={() => setActiveViewport("3d")}
+                    zoomLinked={zoomLinked}
+                    onToggleZoomLink={() => setZoomLinked((v) => !v)}
+                    zoomCommand={zoom3dCommand}
+                    onUserZoomStep={(factor) => zoomPlanBy(factor)}
+                    onSnapshotCaptured={(dataUrl, label) => {
+                      void saveProjectSnapshot({
+                        projectId: jobId,
+                        title: `${p.name || "Model"} · ${label}`,
+                        source: "3d-model",
+                        dataUrl,
+                      }).then(() => setNotice("Saved 3D snapshot to Snapshots folder."));
+                    }}
                   />
                 )} />
+              <SnapshotsFolderDrawer
+                projectId={jobId}
+                open={snapshotsOpen}
+                onClose={() => setSnapshotsOpen(false)}
+              />
               <div className="arch-status">
                 <b>{toolNames[tool]}</b>
                 <CursorReadout project={p} cursor={cursor} localId={readoutOriginId} />

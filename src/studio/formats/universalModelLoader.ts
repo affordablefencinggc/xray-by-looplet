@@ -97,6 +97,7 @@ export interface UniversalLoadedModel {
     fileName: string;
     extension: string;
     reason: string;
+    drawingFile?: File;
   };
 }
 
@@ -494,12 +495,56 @@ function applyDefaultMaterialIfMissing(root: THREE.Object3D) {
   });
 }
 
+const DRAWING_REDIRECT_EXTENSIONS = new Set([".pdf", ".png", ".jpg", ".jpeg", ".webp"]);
+
+function makeDrawingRedirectResult(
+  drawingFile: File,
+  extension: string,
+  reason: string,
+  warnings: string[] = [],
+): UniversalLoadedModel {
+  const formatLabel = extension === ".pdf" ? "PDF Drawing" : `${extension.slice(1).toUpperCase()} Drawing`;
+  return {
+    kind: "vector-2d-redirect",
+    vector2d: {
+      fileName: drawingFile.name,
+      extension,
+      reason,
+      drawingFile,
+    },
+    stats: {
+      fileName: drawingFile.name,
+      extension,
+      formatLabel,
+      sizeBytes: drawingFile.size,
+      meshCount: 0,
+      triangleCount: 0,
+      vertexCount: 0,
+      pointCount: 0,
+      surfaceAreaM2: 0,
+      volumeM3: 0,
+      dimensionsM: { width: 0, depth: 0, height: 0 },
+      categories: [],
+      warnings,
+    },
+  };
+}
+
 /** Load ANY supported 3D, BIM, CAD, or Point-Cloud file directly into X-Ray. */
 export async function loadUniversalModelFile(file: File): Promise<UniversalLoadedModel> {
   const extMatch = file.name.toLowerCase().match(/(\.[a-z0-9]+)$/);
   const ext = extMatch ? extMatch[1]! : "";
   const spec = UNIVERSAL_MODEL_FORMATS.find((f) => f.ext === ext);
   const warnings: string[] = [];
+
+  if (DRAWING_REDIRECT_EXTENSIONS.has(ext)) {
+    if (file.size === 0) throw new Error(`${file.name} is empty.`);
+    return makeDrawingRedirectResult(
+      file,
+      ext,
+      "This is a drawing, not a 3D model. Open it in Drawings to view sheets, lock scale, and run Takeoff.",
+    );
+  }
 
   if (!spec) {
     throw new Error(
@@ -517,7 +562,8 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
   const bytes = new Uint8Array(buffer);
 
   // 0. Auto-unwrap .ifczip and .zip archives containing .ifc or any supported 3D / CAD / LiDAR model
-  //    (zipped ESRI Shapefiles with .shp continue straight into the Shapefile parser below).
+  //    (zipped ESRI Shapefiles with .shp continue straight into the Shapefile parser below;
+  //    zipped 2D drawings like .pdf redirect cleanly to Drawings with a one-click button).
   if (ext === ".ifczip" || ext === ".zip") {
     const { unzipSync } = await import("fflate");
     const entries = unzipSync(bytes);
@@ -554,9 +600,32 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
         loaded.stats.warnings.unshift(`Extracted ${baseName} (${(innerBytes.byteLength / (1024 * 1024)).toFixed(2)} MB) from ${file.name}.`);
         return loaded;
       }
+      // #201: Detect zipped 2D drawings (PDF / raster plan scans) instead of falling through to ESRI Shapefile error
+      const drawingEntries = usable
+        .filter(([entryName]) => {
+          const m = entryName.toLowerCase().match(/(\.[a-z0-9]+)$/);
+          return Boolean(m && DRAWING_REDIRECT_EXTENSIONS.has(m[1]!));
+        })
+        .sort((a, b) => b[1].byteLength - a[1].byteLength);
+      if (drawingEntries.length > 0) {
+        const [innerName, innerBytes] = drawingEntries[0]!;
+        const baseName = innerName.split("/").pop() || innerName;
+        const innerExt = baseName.toLowerCase().match(/(\.[a-z0-9]+)$/)?.[1] ?? ".pdf";
+        const mime = innerExt === ".pdf" ? "application/pdf" : "application/octet-stream";
+        const extractedDrawing = new File([innerBytes], baseName, { type: mime });
+        return makeDrawingRedirectResult(
+          extractedDrawing,
+          innerExt,
+          `This is a drawing (${baseName} inside ${file.name}), not a 3D model. Open it in Drawings to view sheets, lock scale, and run Takeoff.`,
+          [`Extracted drawing ${baseName} from ${file.name}.`],
+        );
+      }
       if (ext === ".ifczip") {
         throw new Error(`No .ifc model was found inside ${file.name}.`);
       }
+      throw new Error(
+        `ZIP archive "${file.name}" does not contain a supported 3D/BIM model (.ifc, .glb, .obj, .fbx, .stl, .step), drawing (.pdf, .dxf, .svg), or ESRI Shapefile (.shp).`,
+      );
     }
   }
 

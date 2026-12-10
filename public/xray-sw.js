@@ -19,8 +19,16 @@
  */
 "use strict";
 
-var SHELL_CACHE = "xray-shell-v1";
 var SHELL_PREFIX = "xray-shell-";
+var SHELL_BUILD = (function () {
+  try {
+    var v = new URL(self.location.href).searchParams.get("v");
+    return v && /^[0-9a-zA-Z._-]{4,64}$/.test(v) ? v : "";
+  } catch (e) {
+    return "";
+  }
+})();
+var SHELL_CACHE = SHELL_BUILD ? SHELL_PREFIX + SHELL_BUILD : "xray-shell-v1";
 var SHELL_URL = "/";
 var NETWORK_WAIT_MS = self.__xrayShellNetworkWaitMs || 8000;
 var OFFLINE_HOLD_MS = self.__xrayShellOfflineHoldMs || 30000;
@@ -92,7 +100,10 @@ function fromNetwork(request) {
 }
 
 function respond(request) {
-  if (networkSeemsDown()) {
+  // #199: Page navigations must always try the live server first when online so one reload after
+  // deploying a new build always loads the new commit instead of serving a stale cached index HTML.
+  var isNavigate = request.mode === "navigate";
+  if (networkSeemsDown() && (!isNavigate || (self.navigator && self.navigator.onLine === false))) {
     return fromCopy(request).then(function (hit) {
       if (!hit) return fromNetwork(request);
       fromNetwork(request).catch(function () { /* still down: the copy already answered */ });
@@ -178,8 +189,19 @@ self.addEventListener("fetch", function (event) {
 
 self.addEventListener("message", function (event) {
   var data = event.data || {};
-  if (data.type !== "xray-shell-keep") return;
   var port = event.ports && event.ports[0];
+  if (data.type === "xray-shell-purge") {
+    var purge = caches.keys().then(function (names) {
+      return Promise.all(names.filter(function (name) {
+        return name.indexOf(SHELL_PREFIX) === 0;
+      }).map(function (name) { return caches.delete(name); }));
+    }).then(function () {
+      if (port) port.postMessage({ purged: true });
+    });
+    if (event.waitUntil) event.waitUntil(purge);
+    return;
+  }
+  if (data.type !== "xray-shell-keep") return;
   var work = keepUrls(data.urls).then(function (result) {
     if (port) port.postMessage(result);
   }, function (error) {

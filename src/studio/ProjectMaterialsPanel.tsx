@@ -155,6 +155,8 @@ export function ProjectMaterialsPanel() {
     abort = useRef<AbortController | null>(null),
     [sheetPage, setSheetPage] = useState(1),
     [sheetNote, setSheetNote] = useState("");
+  const [sanityOverrideDraft, setSanityOverrideDraft] = useState(""),
+    [sanityOverrideReason, setSanityOverrideReason] = useState<string | null>(null);
   const [reason, setReason] = useState(""),
     [linkId, setLinkId] = useState(""),
     [backup, setBackup] = useState<ProjectMaterials | null>(null),
@@ -186,6 +188,8 @@ export function ProjectMaterialsPanel() {
     setCandidate(null);
     setAiCandidate(null);
     setSheetNote("");
+    setSanityOverrideDraft("");
+    setSanityOverrideReason(null);
   }, [projectId, s.activePlanProjectId, s.activePlanBinary?.documentId, s.activePlanBinary?.sha256]);
   // Automatically register the active verified drawing and sync counted Takeoff > Measure quantities into the Material Register.
   const takeoffRevisionKey = `${s.job.revision}:${s.job.activeDocumentId ?? ""}:${s.activePlanBinary?.sha256 ?? ""}:${(s.job.takeoffItems ?? []).length}:${(s.job.takeoffAssignments ?? []).length}`;
@@ -228,7 +232,7 @@ export function ProjectMaterialsPanel() {
   const disabled = activeSession.blocked || !!scan || aiBusy,
     totals = projectMaterialTotals(value),
     coverage = materialCoverage(value),
-    registerSanity = runTakeoffSanityCheck(value),
+    registerSanity = runTakeoffSanityCheck(value, { overrideReason: sanityOverrideReason }),
     hasActiveModelLines = value.materials.some(
       (m) => isBuildingModelMaterialKey(m.physicalKey) && m.stock.quantity !== 0,
     );
@@ -515,25 +519,68 @@ export function ProjectMaterialsPanel() {
               ))}
             </ul>
           )}
-          {hasActiveModelLines && (
-            <button
-              type="button"
-              className="pill"
-              data-testid="retire-stale-model-lines-btn"
-              disabled={disabled || !!draft || !!backup}
-              onClick={() => {
-                void change(() => retireBuildingModelMaterials(value).next).then((ok) => {
-                  if (ok) {
-                    setStatus(
-                      "Retired stale building-model lines from the project material register. Re-import your IFC or sync Design to rebuild clean quantities.",
-                    );
-                  }
-                });
-              }}
-            >
-              Retire stale building-model lines
-            </button>
-          )}
+          <div className="takeoff-actions">
+            {hasActiveModelLines && (
+              <button
+                type="button"
+                className="pill"
+                data-testid="retire-stale-model-lines-btn"
+                disabled={disabled || !!draft || !!backup}
+                onClick={() => {
+                  void change(() => retireBuildingModelMaterials(value).next).then((ok) => {
+                    if (ok) {
+                      setStatus(
+                        "Retired stale building-model lines from the project material register. Re-import your IFC or sync Design to rebuild clean quantities.",
+                      );
+                    }
+                  });
+                }}
+              >
+                Retire stale building-model lines
+              </button>
+            )}
+          </div>
+          <details>
+            <summary>Override sanity check with a reason (e.g. verified large concrete/commercial project)</summary>
+            <div className="takeoff-actions" style={{ marginTop: "8px" }}>
+              <input
+                type="text"
+                value={sanityOverrideDraft}
+                data-testid="register-sanity-override-input"
+                aria-label="Sanity check override reason"
+                placeholder="Enter reason (min 8 characters)"
+                onChange={(e) => setSanityOverrideDraft(e.target.value)}
+              />
+              <button
+                type="button"
+                className="pill"
+                data-testid="register-sanity-override-btn"
+                disabled={sanityOverrideDraft.trim().length < 8}
+                onClick={() => {
+                  const cleanReason = sanityOverrideDraft.trim();
+                  setSanityOverrideReason(cleanReason);
+                  setStatus(`Takeoff sanity check overridden for this review session. Reason: ${cleanReason}`);
+                }}
+              >
+                Apply override
+              </button>
+            </div>
+          </details>
+        </div>
+      )}
+      {registerSanity.overriddenByReason && (
+        <div role="status" className="takeoff-notice" data-testid="register-sanity-overridden">
+          <strong>Sanity check override recorded:</strong> {registerSanity.overriddenByReason}{" "}
+          <button
+            type="button"
+            className="pill"
+            onClick={() => {
+              setSanityOverrideReason(null);
+              setSanityOverrideDraft("");
+            }}
+          >
+            Clear override
+          </button>
         </div>
       )}
       <div className="takeoff-summary">

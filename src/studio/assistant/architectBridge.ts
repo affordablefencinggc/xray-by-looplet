@@ -38,7 +38,11 @@ export const architectOperationSchema = z.discriminatedUnion("kind", [
 ]);
 export const architectReadSchema = z.object({ expectedJobId: id }).strict();
 export const architectRevisionSchema = z.object({ expectedJobId: id, expectedRevision: z.number().int().positive() }).strict();
-export const architectDrawSchema = architectRevisionSchema.extend({ operations: z.array(architectOperationSchema).min(1).max(ARCHITECT_BATCH_LIMIT) }).strict();
+export const architectDrawSchema = architectRevisionSchema.extend({
+  operations: z.array(architectOperationSchema).min(1).max(ARCHITECT_BATCH_LIMIT),
+  /** When true, clears existing building elements before applying operations in one undoable commit (#204). */
+  clearExisting: z.boolean().optional(),
+}).strict();
 export type ArchitectDrawInput = z.infer<typeof architectDrawSchema>;
 export type ArchitectRevisionInput = z.infer<typeof architectRevisionSchema>;
 export type ArchitectCreatedElement = { ref?: string; kind: string; id: string };
@@ -55,6 +59,25 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
   if (project.id !== args.expectedJobId) throw Error("The active project changed. Read project context again.");
   if (project.revision !== args.expectedRevision) throw Error("The design revision changed. Read the design again before drawing.");
   const draft = structuredClone(validateProject(project));
+  if (args.clearExisting) {
+    draft.walls = [];
+    draft.openings = [];
+    draft.slabs = [];
+    draft.roofs = [];
+    draft.roomTags = [];
+    draft.dimensions = [];
+    draft.freeDimensions = [];
+    draft.lines = [];
+    draft.circles = [];
+    draft.arcs = [];
+    draft.polylines = [];
+    draft.splines = [];
+    draft.columns = [];
+    draft.beams = [];
+    draft.balustrades = [];
+    draft.stairs = [];
+    draft.skylights = [];
+  }
   const refs = new Map<string, string>(), created: ArchitectCreatedElement[] = [], notices: string[] = [];
   const level = (levelRef: string) => {
     const levelId = refs.get(levelRef) ?? levelRef;

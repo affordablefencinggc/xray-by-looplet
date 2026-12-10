@@ -15,7 +15,7 @@ import { ASSISTANT_SETTINGS_SECTIONS, SectionJump } from "./SectionJump";
 import { AssistantFiles } from './assistant/AssistantFiles';
 import { ASSISTANT_FILE_ACCEPT, MAX_ASSISTANT_FILES, attachmentImagePreview, storeAssistantFile, validateAssistantFile, type AssistantFile } from './assistant/attachmentFiles';
 import { assertAssistantBatchStorable } from './assistant/assistantImportCleanup';
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { latestRejectableChange } from "./assistant/rejectChange";
 import { loadArchitect } from "./architect/persistence";
 import { createPortal } from "react-dom";
@@ -46,6 +46,7 @@ import {
   PanelRightClose,
 } from "lucide-react";
 import { useStudio } from "./store";
+import { isProjectAiOff, subscribeAiPrivacy } from "./aiPrivacy";
 import { CANVAS_FOCUS_EVENT } from "./canvasFocus";
 import { assistantProjectScopeMatches, assistantUiForProject, assistantUiForStoredProject, useLiveAssistant } from "./liveAssistantState";
 import { PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity, withProjectActivity } from "./projectActivity.ts";
@@ -930,6 +931,11 @@ export function LiveAssistant() {
     [selectedTrade, showAllTradeItems],
   );
   const activeVideo = findWalkthroughVideoById(activeVideoId) ?? walkthroughVideos[0] ?? null;
+  const aiOffForProject = useSyncExternalStore(
+    subscribeAiPrivacy,
+    () => isProjectAiOff(jobId),
+    () => false,
+  );
   if (!panel.rect) return null;
   const rect = panel.rect;
   const activeProviderError = chat.error && chat.error !== acknowledgedError ? chat.error : null;
@@ -938,6 +944,7 @@ export function LiveAssistant() {
     status,
     connected: connection.connected,
     lastError: activeProviderError,
+    aiOff: aiOffForProject,
   });
   const statusLabel = statusDisplay.label;
   return createPortal(

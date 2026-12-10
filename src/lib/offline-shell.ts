@@ -18,6 +18,38 @@ export const OFFLINE_SHELL_WORKER_URL = "/xray-sw.js";
 export const OFFLINE_SHELL_AUTOMATION_KEY = "xray.offline-shell.automation";
 
 /**
+ * #199: Tie the offline app-shell cache name to the exact built source commit (and diff hash when dirty)
+ * so deploying a new build automatically invalidates the prior build's service-worker shell cache.
+ */
+export function offlineShellWorkerUrl(env?: {
+  VITE_XRAY_SOURCE_COMMIT?: unknown;
+  VITE_XRAY_SOURCE_CHANGED_FILES?: unknown;
+  VITE_XRAY_SOURCE_DIFF_SHA256?: unknown;
+}): string {
+  const src = env ?? (typeof import.meta !== "undefined" ? (import.meta as { env?: Record<string, unknown> }).env : undefined);
+  const commit = typeof src?.VITE_XRAY_SOURCE_COMMIT === "string" ? src.VITE_XRAY_SOURCE_COMMIT : "";
+  if (!/^[0-9a-f]{7,40}$/i.test(commit)) return OFFLINE_SHELL_WORKER_URL;
+  const changed = typeof src?.VITE_XRAY_SOURCE_CHANGED_FILES === "string" ? Number(src.VITE_XRAY_SOURCE_CHANGED_FILES) : 0;
+  const diff = typeof src?.VITE_XRAY_SOURCE_DIFF_SHA256 === "string" ? src.VITE_XRAY_SOURCE_DIFF_SHA256 : "";
+  const tag =
+    Number.isInteger(changed) && changed > 0 && /^[0-9a-f]{8,64}$/i.test(diff)
+      ? `${commit.slice(0, 12)}-${diff.slice(0, 8)}`
+      : commit.slice(0, 12);
+  return `${OFFLINE_SHELL_WORKER_URL}?v=${encodeURIComponent(tag)}`;
+}
+
+/** Clears any cached `xray-shell-*` app-shell copies (used before reloading on a build mismatch). */
+export async function clearOfflineShellCaches(win: Pick<Window, "caches"> = window): Promise<void> {
+  try {
+    if (!("caches" in win) || !win.caches) return;
+    const keys = await win.caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith("xray-shell-")).map((k) => win.caches.delete(k)));
+  } catch {
+    /* ignore cache API errors in private/restricted contexts */
+  }
+}
+
+/**
  * Inline, dependency-free and run before the module graph: a development page loads hundreds of
  * modules and the browser's resource list keeps only 250 entries by default, so without this the
  * worker would be told about only part of the app.
@@ -90,12 +122,14 @@ function askWorkerToKeep(worker: ServiceWorker, urls: string[], timeoutMs: numbe
   });
 }
 
-/** Registers the app-shell worker when allowed and hands it what the page already loaded. Never throws. */
+/** Registers the app-shell worker tied to this build commit and hands it what the page already loaded. Never throws. */
 export async function registerOfflineShell(win: ShellWindow = window as ShellWindow, timeoutMs = 120000): Promise<OfflineShellStatus> {
   const decision = decideOfflineShell(offlineShellEnvironment(win));
   if (!decision.register) return { state: "off", reason: decision.reason };
   try {
-    await win.navigator.serviceWorker.register(OFFLINE_SHELL_WORKER_URL, { scope: "/" });
+    const workerUrl = offlineShellWorkerUrl();
+    const reg = await win.navigator.serviceWorker.register(workerUrl, { scope: "/", updateViaCache: "none" });
+    void reg.update().catch(() => {});
     const registration = await win.navigator.serviceWorker.ready;
     const worker = registration.active;
     if (!worker) return { state: "failed", message: "the offline copy did not start" };

@@ -238,6 +238,13 @@ export function Architect3D({
   onSelect,
   roofVisible,
   fitToken,
+  active,
+  onActivate,
+  zoomLinked = false,
+  onToggleZoomLink,
+  zoomCommand = null,
+  onUserZoomStep,
+  onSnapshotCaptured,
 }: {
   project: ArchitectProject;
   levelId: string;
@@ -245,6 +252,13 @@ export function Architect3D({
   onSelect: (id: string) => void;
   roofVisible: boolean;
   fitToken: number;
+  active?: boolean;
+  onActivate?: () => void;
+  zoomLinked?: boolean;
+  onToggleZoomLink?: () => void;
+  zoomCommand?: { token: number; factor: number } | null;
+  onUserZoomStep?: (factor: number) => void;
+  onSnapshotCaptured?: (dataUrl: string, label: string) => void;
 }) {
   const [sceneScope, setSceneScope] = useState<Architect3DScope | null>(null);
   const [modeState, setModeState] = useState<ProjectScoped<NavigationMode> | null>(null);
@@ -291,16 +305,21 @@ export function Architect3D({
     api = useRef<{
       update: (scope: Architect3DScope, p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean, visibility: ModelVisibility, section: ModelSection) => boolean;
       fit: (scope: Architect3DScope) => boolean;
+      zoomBy: (factor: number) => boolean;
+      setWheelZoomEnabled: (enabled: boolean) => void;
       navigate: (scope: Architect3DScope, mode: "fly" | "walk", start?: WalkStart) => Promise<void>;
       capture: (scope: Architect3DScope) => Promise<boolean>;
       stop: (scope: Architect3DScope) => boolean;
       interactDoor: (scope: Architect3DScope) => boolean;
       png: (scope: Architect3DScope) => string | null;
+      snapshotDataUrl: (scope: Architect3DScope) => { ok: true; dataUrl: string; label: string } | { ok: false; error: string };
       applySun: (input: SunSkyInput) => void;
       render4k: (scope: Architect3DScope, input: SunSkyInput) => { ok: boolean; width: number; height: number; summary: string; error?: string };
     } | null>(null),
-    pick = useRef({ projectId: project.id, onSelect });
+    pick = useRef({ projectId: project.id, onSelect }),
+    viewportCallbacks = useRef({ active: active ?? true, zoomLinked, onUserZoomStep, onActivate });
   pick.current = { projectId: project.id, onSelect };
+  viewportCallbacks.current = { active: active ?? true, zoomLinked, onUserZoomStep, onActivate };
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -363,6 +382,56 @@ export function Architect3D({
     let visibleEntityIds = new Set<string>();
     const navigationBounds = new T.Box3();
     let floorElevation = 0;
+    // #159: Shared material pool + per-level Three.js Group cache so edits on 1,000+ element / 40+ level
+    // models only rebuild the single modified level instead of tearing down and re-extruding the entire building.
+    const sharedMaterials = new Map<string, T.MeshStandardMaterial>();
+    const sharedCreaseMaterial = new T.LineBasicMaterial({ color: "#b4bdbb", transparent: true, opacity: 0.55 });
+    const getSharedMaterial = (color: string, opacity: number, roughness: number, metalness: number) => {
+      const key = `${color}|${opacity}|${roughness}|${metalness}`;
+      let mat = sharedMaterials.get(key);
+      if (!mat) {
+        mat = new T.MeshStandardMaterial({
+          color,
+          roughness,
+          metalness,
+          opacity,
+          transparent: opacity < 1,
+          depthWrite: opacity === 1,
+          side: T.DoubleSide,
+        });
+        sharedMaterials.set(key, mat);
+      }
+      return mat;
+    };
+    type CachedLevel3D = {
+      sig: string;
+      group: T.Group;
+      solids: T.Mesh[];
+      supports: T.Mesh[];
+      doorLeaves: Parameters<typeof createWalkDoors>[0]["doors"][number][];
+      box: T.Box3;
+      meshCount: number;
+      renderedIds: string[];
+    };
+    const levelGroups = new Map<string, CachedLevel3D>();
+    const sectionCapGroup = new T.Group();
+    let lastUpdateSig = "";
+    let lastSceneBounds = new T.Box3();
+    const disposeObjectGeometries = (root: T.Object3D, disposeMaterials = false) => {
+      root.traverse((o) => {
+        if (o instanceof T.Mesh || o instanceof T.LineSegments) {
+          o.geometry.dispose();
+          if (disposeMaterials && o.material !== sharedCreaseMaterial) {
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            for (const m of mats) {
+              if (!Array.from(sharedMaterials.values()).includes(m as T.MeshStandardMaterial)) {
+                m.dispose();
+              }
+            }
+          }
+        }
+      });
+    };
     const sceneIsCurrent = (scope: Architect3DScope) =>
       currentSceneScope?.projectId === scope.projectId &&
       currentSceneScope.revision === scope.revision &&
@@ -426,7 +495,7 @@ export function Architect3D({
     const fit = (scope: Architect3DScope) => {
       if (!sceneIsCurrent(scope)) return false;
       navigation?.stop();
-      const b = new T.Box3().setFromObject(group);
+      const b = lastSceneBounds.isEmpty() ? new T.Box3().setFromObject(group) : lastSceneBounds.clone();
       if (b.isEmpty()) {
         b.min.set(0, 0, 0);
         b.max.set(9, 2.7, 6);
@@ -450,15 +519,45 @@ export function Architect3D({
       invalidate();
       return true;
     };
+    const zoomBy = (factor: number) => {
+      if (disposed || !Number.isFinite(factor) || factor <= 0) return false;
+      const offset = camera.position.clone().sub(controls.target);
+      const curDist = offset.length();
+      if (curDist < 1e-6) return false;
+      const minD = Math.max(0.4, controls.minDistance || 0.4);
+      const maxD = Math.max(minD + 1, controls.maxDistance || 2000);
+      const nextDist = Math.min(maxD, Math.max(minD, curDist * factor));
+      offset.setLength(nextDist);
+      camera.position.copy(controls.target).add(offset);
+      controls.update();
+      invalidate();
+      return true;
+    };
+    // Wheel discipline: zoom 3D only when this viewport is active (clicking inside activates it); otherwise allow normal page scrolling.
+    controls.enableZoom = false;
+    const onCanvasWheel = (e: WheelEvent) => {
+      if (navigation && navigation.mode !== "orbit") return;
+      if (!viewportCallbacks.current.active) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const factor = e.deltaY > 0 ? 1.12 : 0.89;
+      zoomBy(factor);
+      if (viewportCallbacks.current.zoomLinked) {
+        viewportCallbacks.current.onUserZoomStep?.(factor);
+      }
+    };
+    renderer.domElement.addEventListener("wheel", onCanvasWheel, { passive: false });
     const clear = () => {
-      group.traverse((o) => {
-        if (o instanceof T.Mesh || o instanceof T.LineSegments) {
-          o.geometry.dispose();
-          const mats = Array.isArray(o.material) ? o.material : [o.material];
-          for (const m of mats) m.dispose();
-        }
-      });
+      for (const cached of levelGroups.values()) {
+        disposeObjectGeometries(cached.group, false);
+        cached.group.clear();
+      }
+      levelGroups.clear();
+      disposeObjectGeometries(sectionCapGroup, true);
+      sectionCapGroup.clear();
       group.clear();
+      lastUpdateSig = "";
+      lastSceneBounds = new T.Box3();
     };
     function update(
       scope: Architect3DScope,
@@ -473,321 +572,458 @@ export function Architect3D({
       if (!scopeIsCurrentRef.current(scope)) return false;
       const priorSceneScope = currentSceneScope;
       currentSceneScope = scope;
-      navigation?.stop();
-      doors?.dispose(); doors = null; walkWorld = null; roofBlocksStart = null; currentDoorState = null;
-      clear();
-      visibleEntityIds = visibleObjectIds(architectVisibilityObjects(p), visibility);
-      const solids: T.Mesh[] = [], supports: T.Mesh[] = [];
-      const doorLeaves: Parameters<typeof createWalkDoors>[0]["doors"][number][] = [];
-      const mesh = (g: T.BufferGeometry, id: string, color: string, opacity = 1, roughness = 0.7, metalness = opacity < 1 ? 0.1 : 0, lifecycleStatus?: LifecycleStatus | null) => {
-        const visibleColor = id === s
-          ? "#bd7053"
-          : showLifecycleColors && lifecycleStatus !== null
-            ? LIFECYCLE_APPEARANCE[lifecycleStatus ?? "unassigned"].color
-            : color;
-        const material = new T.MeshStandardMaterial({
-            color: visibleColor,
-            roughness,
-            metalness,
-            opacity,
-            transparent: opacity < 1,
-            depthWrite: opacity === 1,
-            side: T.DoubleSide,
-          }),
-          m = new T.Mesh(g, material);
-        m.userData.entityId = id;
-        m.visible = visibleEntityIds.has(id);
-        m.castShadow = opacity === 1;
-        m.receiveShadow = true;
-        group.add(m);
-        solids.push(m);
-        return m;
-      };
-      const wallsById = new Map(p.walls.map((wall) => [wall.id, wall]));
-      for (const solid of wallSolids(p).filter(
-        (w) => w.kind !== "void" && (l === "all" || w.levelId === l),
-      ))
-        for (const poly of solid.polygons) {
-          const wall = wallsById.get(solid.wallId);
-          const layerColor =
-            solid.hatch === "brick"
-              ? "#a87058"
-              : solid.hatch === "timber"
-                ? "#c9b38f"
-                : solid.hatch === "concrete"
-                  ? "#b6b8b3"
-                  : solid.hatch === "insulation"
-                    ? "#d8d1a8"
-                    : "#e6e2d8";
-          mesh(
-            extrude(poly, solid.bottom, solid.top, solid.topAt),
-            solid.wallId,
-            layerColor,
-            1,
-            solid.hatch === "brick" ? 0.85 : 0.72,
-            0,
-            wall?.lifecycle?.status,
-          );
-        }
-      for (const slab of p.slabs.filter((s) => l === "all" || s.levelId === l)) {
-        const levelElev = (p.levels.find((lv) => lv.id === slab.levelId) ?? p.levels[0]!).elevation;
-        const elevation = levelElev + slab.offset;
-        const sloped = slabHasSlope(slab);
-        const topAt = sloped ? slabTopElevationAt(slab, levelElev) : undefined;
-        const bottomAt = topAt ? (pt: Point) => topAt(pt) - slab.thickness : undefined;
-        const appearance =
-          slab.slabType === "timber-deck"
-            ? { color: "#9c7248", opacity: 1, roughness: 0.78, metalness: 0 }
-            : slab.slabType === "pool"
-              ? { color: "#4da3c4", opacity: 0.72, roughness: 0.15, metalness: 0.1 }
-              : SURFACE_APPEARANCES[surfaceMaterialKey(slab.material)];
-        for (const polyRings of slabPolygonsWithVoids(slab, p)) {
-          supports.push(
-            mesh(
-              extrude(polyRings, elevation - slab.thickness, elevation, topAt, bottomAt),
-              slab.id,
-              appearance.color,
-              appearance.opacity,
-              appearance.roughness,
-              appearance.metalness,
-              slab.lifecycle?.status,
-            ),
-          );
-        }
-      }
-      const beam = (
-        a: Point,
-        b: Point,
-        bottom: number,
-        height: number,
-        thickness: number,
-        id: string,
-        color: string,
-        opacity = 1,
-        lifecycleStatus?: LifecycleStatus | null,
-      ) => {
-        const g = new T.BoxGeometry(
-          Math.hypot(b[0] - a[0], b[1] - a[1]) / 1000,
-          height / 1000,
-          thickness / 1000,
-        );
-        g.rotateY(-Math.atan2(b[1] - a[1], b[0] - a[0]));
-        g.translate((a[0] + b[0]) / 2000, (bottom + height / 2) / 1000, (a[1] + b[1]) / 2000);
-        return mesh(g, id, color, opacity, 0.7, opacity < 1 ? 0.1 : 0, lifecycleStatus);
-      };
-      for (const o of p.openings) {
-        if (o.kind === "void") continue; // Wall solids retain the cut; there is no fixture or interactive leaf.
-        const w = wallsById.get(o.wallId)!;
-        if (l !== "all" && w.levelId !== l) continue;
-        const y = p.levels.find((l) => l.id === w.levelId)!.elevation + o.sill,
-          d = unit(w.a, w.b),
-          a = add(w.a, mul(d, o.offset - o.width / 2)),
-          b = add(a, mul(d, o.width));
-        const oType = effectiveOpeningType(o);
-        const panels = effectivePanelCount(o);
-        const glazed = isOpeningGlazed(o);
-        beam(a, add(a, mul(d, 40)), y, o.height, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
-        beam(add(b, mul(d, -40)), b, y, o.height, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
-        beam(a, b, y + o.height - 40, 40, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
-        if (oType === "cased-opening") {
-          // Open walk-through cased opening — no leaf or glazing
-        } else if (o.kind === "window" || glazed) {
-          if (o.kind === "window") {
-            beam(a, b, y, 40, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
-          } else {
-            // Sliding/stacker/bifold sill track
-            beam(a, b, y, 25, wallThickness(w), o.id, "#4c585d", 1, o.lifecycle?.status);
-          }
-          const count = Math.max(1, panels);
-          for (let k = 1; k < count; k++) {
-            const mPt = add(a, mul(d, (o.width * k) / count));
-            beam(add(mPt, mul(d, -18)), add(mPt, mul(d, 18)), y + 30, o.height - 70, Math.min(48, wallThickness(w)), o.id, "#58666b", 1, o.lifecycle?.status);
-          }
-          beam(
-            add(a, mul(d, 40)),
-            add(b, mul(d, -40)),
-            y + (o.kind === "window" ? 40 : 25),
-            o.height - (o.kind === "window" ? 80 : 65),
-            14,
-            o.id,
-            "#8cc0cf",
-            0.42,
-            null,
-          );
-        } else if (oType === "garage-sectional") {
-          beam(add(a, mul(d, 40)), add(b, mul(d, -40)), y + 5, o.height - 45, 45, o.id, "#b7b3a9", 1, o.lifecycle?.status);
-        } else {
-          const hinge = o.hinge === "left" ? a : b;
-          const leaf = beam(add(a, mul(d, 40)), add(b, mul(d, -40)), y + 5, o.height - 45, 40, o.id, "#c6c1b6", 1, o.lifecycle?.status);
-          if (visibleEntityIds.has(o.id) && oType === "hinged") {
-            doorLeaves.push({
-              id: o.id,
-              label: "Door",
-              meshes: [leaf],
-              motion: "swing",
-              hinge: new T.Vector3(hinge[0] / 1000, y / 1000, hinge[1] / 1000),
-              swingAngle: (o.hinge === "left" ? -1 : 1) * (o.swing === "in" ? 1 : -1) * Math.PI / 2,
-            });
-          }
-        }
-      }
-      // CR-07: 3D Skylights, Roof Windows & Operable Louvred Sunroofs pitched flush on roof plane
-      if (roofs)
-        for (const sk of (p.skylights ?? []).filter((item) => l === "all" || item.levelId === l)) {
-          const lvl = p.levels.find((lv) => lv.id === sk.levelId) ?? p.levels[0]!;
-          const ang = ((sk.angleDeg ?? 0) * Math.PI) / 180;
-          const dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
-          const hw = sk.width / 2, hl = sk.length / 2;
-          const corners: Point[] = [
-            [sk.center[0] - dx * hw - nx * hl, sk.center[1] - dy * hw - ny * hl],
-            [sk.center[0] + dx * hw - nx * hl, sk.center[1] + dy * hw - ny * hl],
-            [sk.center[0] + dx * hw + nx * hl, sk.center[1] + dy * hw + ny * hl],
-            [sk.center[0] - dx * hw + nx * hl, sk.center[1] - dy * hw + ny * hl],
-          ];
-          const zAt = (pt: Point) => (lvl.elevation + (roofElevationAt(p, sk.levelId, pt, 300) ?? lvl.height) + 45) / 1000;
-          const pos = [
-            corners[0]![0] / 1000, zAt(corners[0]!), corners[0]![1] / 1000,
-            corners[1]![0] / 1000, zAt(corners[1]!), corners[1]![1] / 1000,
-            corners[2]![0] / 1000, zAt(corners[2]!), corners[2]![1] / 1000,
-            corners[0]![0] / 1000, zAt(corners[0]!), corners[0]![1] / 1000,
-            corners[2]![0] / 1000, zAt(corners[2]!), corners[2]![1] / 1000,
-            corners[3]![0] / 1000, zAt(corners[3]!), corners[3]![1] / 1000,
-          ];
-          const g = new T.BufferGeometry();
-          g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-          g.computeVertexNormals();
-          mesh(g, sk.id, sk.kind === "sunroof-louvre" ? "#556166" : "#7ec4de", sk.kind === "sunroof-louvre" ? 0.88 : 0.48, 0.2, 0.15, sk.lifecycle?.status);
-          // Frame curb perimeter
-          for (let i = 0; i < 4; i++) {
-            const cA = corners[i]!, cB = corners[(i + 1) % 4]!;
-            const avgZ = (zAt(cA) + zAt(cB)) * 500;
-            beam(cA, cB, avgZ - 35, 70, 55, sk.id, "#3c474c", 1, sk.lifecycle?.status);
-          }
-        }
-      // CR-10: 3D Stairs, Columns, Beams & Balustrades
-      for (const st of (p.stairs ?? []).filter((item) => l === "all" || item.levelId === l)) {
-        const lvlElev = p.levels.find((lv) => lv.id === st.levelId)?.elevation ?? 0;
-        const fp = stairFootprint(st);
-        const metrics = stairMetrics(st);
-        for (let i = 0; i < metrics.riserCount; i++) {
-          const t0 = i / metrics.riserCount, t1 = (i + 1) / metrics.riserCount;
-          const stepQuad: Point[] = [
-            [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t0, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t0],
-            [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t1, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t1],
-            [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t1, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t1],
-            [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t0, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t0],
-          ];
-          supports.push(mesh(extrude([stepQuad], lvlElev + i * metrics.riserHeightMm, lvlElev + (i + 1) * metrics.riserHeightMm), st.id, "#b59168", 1, 0.72, 0, st.lifecycle?.status));
-        }
-      }
-      for (const col of (p.columns ?? []).filter((item) => l === "all" || item.levelId === l)) {
-        const lvlElev = p.levels.find((lv) => lv.id === col.levelId)?.elevation ?? 0;
-        const hw = col.widthMm / 2, hd = col.depthMm / 2;
-        const g =
-          col.shape === "round"
-            ? (() => {
-                const cyl = new T.CylinderGeometry(hw / 1000, hw / 1000, col.heightMm / 1000, 20);
-                cyl.translate(col.center[0] / 1000, (lvlElev + col.heightMm / 2) / 1000, col.center[1] / 1000);
-                return cyl;
-              })()
-            : extrude(
-                [[[col.center[0] - hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] + hd], [col.center[0] - hw, col.center[1] + hd]]],
-                lvlElev,
-                lvlElev + col.heightMm,
-              );
-        mesh(g, col.id, col.shape.startsWith("steel") ? "#586875" : "#8d867c", 1, 0.55, col.shape.startsWith("steel") ? 0.5 : 0.05, col.lifecycle?.status);
-      }
-      for (const bm of (p.beams ?? []).filter((item) => l === "all" || item.levelId === l)) {
-        const lvlElev = (p.levels.find((lv) => lv.id === bm.levelId)?.elevation ?? 0) + bm.elevationMm;
-        beam(bm.a, bm.b, lvlElev, bm.depthMm, bm.widthMm, bm.id, "#586875", 1, bm.lifecycle?.status);
-      }
-      for (const bal of (p.balustrades ?? []).filter((item) => l === "all" || item.levelId === l)) {
-        const lvlElev = (p.levels.find((lv) => lv.id === bal.levelId)?.elevation ?? 0) + (bal.offsetMm ?? 0);
-        beam(bal.a, bal.b, lvlElev, bal.heightMm, bal.style === "glass" ? 16 : 45, bal.id, bal.style === "glass" ? "#8cc0cf" : "#4b555c", bal.style === "glass" ? 0.42 : 1, bal.lifecycle?.status);
-      }
-      if (roofs)
-        for (const r of p.roofs.filter((r) => l === "all" || r.levelId === l)) {
-          const y = p.levels.find((l) => l.id === r.levelId)!.elevation + r.offset;
-          for (const f of roofFaces(r)) {
-            const positions = [];
-            for (let i = 1; i < f.points.length - 1; i++)
-              for (const k of [0, i, i + 1])
-                positions.push(
-                  f.points[k][0] / 1000,
-                  (y + f.heights[k]) / 1000,
-                  f.points[k][1] / 1000,
-                );
-            const g = new T.BufferGeometry();
-            g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
-            g.computeVertexNormals();
-            mesh(g, r.id, "#677175", 1, 0.7, 0, r.lifecycle?.status).userData.kind = ROOF_KIND;
-            const crease = new T.LineSegments(
-              new T.EdgesGeometry(g, 15),
-              new T.LineBasicMaterial({ color: "#b4bdbb", transparent: true, opacity: 0.55 }),
-            );
-            crease.userData.entityId = r.id;
-            crease.visible = visibleEntityIds.has(r.id);
-            group.add(crease);
-          }
-        }
-      if (roofs)
-        for (const r of p.roofs.filter((r) => l === "all" || r.levelId === l)) {
-          const y = p.levels.find((l) => l.id === r.levelId)!.elevation + r.offset;
-          for (const trim of roofTrims(r)) {
-            const positions: number[] = [];
-            for (const face of trim.faces)
-              for (let i = 1; i < face.length - 1; i++)
-                for (const k of [0, i, i + 1])
-                  positions.push(face[k][0] / 1000, (y + face[k][1]) / 1000, face[k][2] / 1000);
-            const g = new T.BufferGeometry();
-            g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
-            g.computeVertexNormals();
-            mesh(g, r.id, trim.kind === "fascia" ? "#b4b8af" : "#617073", 1, 0.7, 0, r.lifecycle?.status).userData.kind = ROOF_KIND;
-          }
-        }
       const sectionData = modelSectionPlanes(section);
       const clipping = threeSectionPlanes(section);
-      const sourceMeshes = group.children.filter((object): object is T.Mesh => object instanceof T.Mesh && !object.userData.sectionCap);
-      let sectionCapCount = 0;
-      for (const object of group.children) {
-        const materials = object instanceof T.Mesh || object instanceof T.LineSegments
-          ? Array.isArray(object.material) ? object.material : [object.material]
-          : [];
-        for (const material of materials) { material.clippingPlanes = clipping; material.clipShadows = true; material.needsUpdate = true; }
+      const visKey = JSON.stringify(visibility);
+      const secKey = sectionData.length ? JSON.stringify(section) : "none";
+      const fullSig = `${p.id}|${p.revision}|${l}|${s ?? ""}|${roofs ? 1 : 0}|${showLifecycleColors ? 1 : 0}|${visKey}|${secKey}`;
+      // Skip duplicate rebuilds fired on the same project revision by secondary state hydration effects.
+      if (fullSig === lastUpdateSig && priorSceneScope?.projectId === scope.projectId) {
+        invalidate();
+        return sceneIsCurrent(scope);
       }
-      if (sectionData.length) for (const object of sourceMeshes) {
-        if (!object.visible) continue;
-        const position = object.geometry.getAttribute("position");
-        const positions = Array.from(position.array as ArrayLike<number>);
-        const indices = object.geometry.index?.array ? Array.from(object.geometry.index.array) : Array.from({ length: position.count }, (_, index) => index);
-        for (const surface of sectionCapSurfaces(positions, indices, sectionData)) {
-          const geometry = new T.BufferGeometry();
-          geometry.setAttribute("position", new T.Float32BufferAttribute(surface.positions, 3));
-          geometry.setIndex(surface.indices);
-          geometry.computeVertexNormals();
-          const sourceMaterial = Array.isArray(object.material) ? object.material[0]! : object.material;
-          const material = sourceMaterial.clone();
-          material.side = T.DoubleSide;
-          material.clippingPlanes = clipping.filter((_, index) => index !== surface.planeIndex);
-          material.needsUpdate = true;
-          const cap = new T.Mesh(geometry, material);
-          cap.name = "section-cap";
-          cap.userData.sectionCap = true;
-          cap.userData.entityId = object.userData.entityId;
-          cap.frustumCulled = false;
-          cap.renderOrder = 1;
-          group.add(cap);
-          sectionCapCount++;
+      navigation?.stop();
+      doors?.dispose(); doors = null; walkWorld = null; roofBlocksStart = null; currentDoorState = null;
+
+      visibleEntityIds = visibleObjectIds(architectVisibilityObjects(p), visibility);
+      const wallsById = new Map(p.walls.map((wall) => [wall.id, wall]));
+      const allSolids = wallSolids(p);
+      const solidsByLevel = new Map<string, typeof allSolids>();
+      for (const solid of allSolids) {
+        if (solid.kind === "void") continue;
+        const arr = solidsByLevel.get(solid.levelId);
+        if (arr) arr.push(solid);
+        else solidsByLevel.set(solid.levelId, [solid]);
+      }
+      const targetLevels = l === "all" ? p.levels : p.levels.filter((lv) => lv.id === l);
+      const targetLevelIds = new Set(targetLevels.map((lv) => lv.id));
+
+      // Dispose and detach any cached level groups no longer shown (or after switching projects).
+      if (priorSceneScope?.projectId !== scope.projectId) {
+        for (const cached of levelGroups.values()) {
+          disposeObjectGeometries(cached.group, false);
+          cached.group.clear();
+        }
+        levelGroups.clear();
+        group.clear();
+      } else {
+        for (const [cachedId, cached] of levelGroups) {
+          if (!targetLevelIds.has(cachedId)) {
+            group.remove(cached.group);
+            disposeObjectGeometries(cached.group, false);
+            cached.group.clear();
+            levelGroups.delete(cachedId);
+          }
         }
       }
-      const b = new T.Box3().setFromObject(group);
+
+      // Group elements by level in one O(N) pass so each level builds an independent cacheable Three.js Group.
+      const wallsByLv = new Map<string, ArchitectProject["walls"]>();
+      for (const w of p.walls) { const arr = wallsByLv.get(w.levelId); if (arr) arr.push(w); else wallsByLv.set(w.levelId, [w]); }
+      const slabsByLv = new Map<string, ArchitectProject["slabs"]>();
+      for (const sl of p.slabs) { const arr = slabsByLv.get(sl.levelId); if (arr) arr.push(sl); else slabsByLv.set(sl.levelId, [sl]); }
+      const openingsByLv = new Map<string, ArchitectProject["openings"]>();
+      for (const o of p.openings) {
+        if (o.kind === "void") continue;
+        const w = wallsById.get(o.wallId);
+        if (!w) continue;
+        const arr = openingsByLv.get(w.levelId);
+        if (arr) arr.push(o);
+        else openingsByLv.set(w.levelId, [o]);
+      }
+      const skylightsByLv = new Map<string, NonNullable<ArchitectProject["skylights"]>>();
+      for (const sk of p.skylights ?? []) { const arr = skylightsByLv.get(sk.levelId); if (arr) arr.push(sk); else skylightsByLv.set(sk.levelId, [sk]); }
+      const stairsByLv = new Map<string, NonNullable<ArchitectProject["stairs"]>>();
+      for (const st of p.stairs ?? []) { const arr = stairsByLv.get(st.levelId); if (arr) arr.push(st); else stairsByLv.set(st.levelId, [st]); }
+      const colsByLv = new Map<string, NonNullable<ArchitectProject["columns"]>>();
+      for (const col of p.columns ?? []) { const arr = colsByLv.get(col.levelId); if (arr) arr.push(col); else colsByLv.set(col.levelId, [col]); }
+      const beamsByLv = new Map<string, NonNullable<ArchitectProject["beams"]>>();
+      for (const bm of p.beams ?? []) { const arr = beamsByLv.get(bm.levelId); if (arr) arr.push(bm); else beamsByLv.set(bm.levelId, [bm]); }
+      const balsByLv = new Map<string, NonNullable<ArchitectProject["balustrades"]>>();
+      for (const bal of p.balustrades ?? []) { const arr = balsByLv.get(bal.levelId); if (arr) arr.push(bal); else balsByLv.set(bal.levelId, [bal]); }
+      const roofsByLv = new Map<string, ArchitectProject["roofs"]>();
+      for (const rf of p.roofs) { const arr = roofsByLv.get(rf.levelId); if (arr) arr.push(rf); else roofsByLv.set(rf.levelId, [rf]); }
+
+      const allRenderSolids: T.Mesh[] = [];
+      const allRenderSupports: T.Mesh[] = [];
+      const allDoorLeaves: Parameters<typeof createWalkDoors>[0]["doors"][number][] = [];
+      const totalBox = new T.Box3();
+      let totalMeshCount = 0;
+      const renderedIds = new Set<string>();
+
+      for (const lv of targetLevels) {
+        const lvWalls = wallsByLv.get(lv.id) ?? [];
+        const lvSlabs = slabsByLv.get(lv.id) ?? [];
+        const lvOpenings = openingsByLv.get(lv.id) ?? [];
+        const lvSkylights = roofs ? (skylightsByLv.get(lv.id) ?? []) : [];
+        const lvStairs = stairsByLv.get(lv.id) ?? [];
+        const lvCols = colsByLv.get(lv.id) ?? [];
+        const lvBeams = beamsByLv.get(lv.id) ?? [];
+        const lvBals = balsByLv.get(lv.id) ?? [];
+        const lvRoofs = roofs ? (roofsByLv.get(lv.id) ?? []) : [];
+        const lvEntityIds: string[] = [
+          ...lvWalls.map((x) => x.id),
+          ...lvSlabs.map((x) => x.id),
+          ...lvOpenings.map((x) => x.id),
+          ...lvSkylights.map((x) => x.id),
+          ...lvStairs.map((x) => x.id),
+          ...lvCols.map((x) => x.id),
+          ...lvBeams.map((x) => x.id),
+          ...lvBals.map((x) => x.id),
+          ...lvRoofs.map((x) => x.id),
+        ];
+        const lvSelected = s && lvEntityIds.includes(s) ? s : "";
+        const lvVisMask = lvEntityIds.map((id) => (visibleEntityIds.has(id) ? "1" : "0")).join("");
+        const lvStairVoidIds = (p.stairs ?? [])
+          .filter((st) => st.toLevelId === lv.id || (!st.toLevelId && st.cutUpperSlab !== false))
+          .map((st) => `${st.id}:${st.origin.join(",")}:${st.length}:${st.width}:${st.angleDeg ?? 0}`)
+          .join("|");
+        const lvSig = [
+          lv.id,
+          lv.elevation,
+          lv.height,
+          roofs ? 1 : 0,
+          showLifecycleColors ? 1 : 0,
+          lvSelected,
+          lvVisMask,
+          JSON.stringify(lvWalls),
+          JSON.stringify(lvSlabs),
+          JSON.stringify(lvOpenings),
+          JSON.stringify(lvSkylights),
+          JSON.stringify(lvStairs),
+          JSON.stringify(lvCols),
+          JSON.stringify(lvBeams),
+          JSON.stringify(lvBals),
+          JSON.stringify(lvRoofs),
+          lvStairVoidIds,
+        ].join("#");
+
+        let cached = levelGroups.get(lv.id);
+        if (!cached || cached.sig !== lvSig) {
+          if (cached) {
+            group.remove(cached.group);
+            disposeObjectGeometries(cached.group, false);
+            cached.group.clear();
+          }
+          const lvGroup = new T.Group();
+          lvGroup.name = `level-${lv.id}`;
+          const solids: T.Mesh[] = [];
+          const supports: T.Mesh[] = [];
+          const doorLeaves: Parameters<typeof createWalkDoors>[0]["doors"][number][] = [];
+          const lvRendered = new Set<string>();
+          let lvMeshCount = 0;
+
+          const mesh = (g: T.BufferGeometry, id: string, color: string, opacity = 1, roughness = 0.7, metalness = opacity < 1 ? 0.1 : 0, lifecycleStatus?: LifecycleStatus | null) => {
+            const visibleColor = id === s
+              ? "#bd7053"
+              : showLifecycleColors && lifecycleStatus !== null
+                ? LIFECYCLE_APPEARANCE[lifecycleStatus ?? "unassigned"].color
+                : color;
+            const material = getSharedMaterial(visibleColor, opacity, roughness, metalness);
+            const m = new T.Mesh(g, material);
+            m.userData.entityId = id;
+            m.visible = visibleEntityIds.has(id);
+            m.castShadow = opacity === 1;
+            m.receiveShadow = true;
+            lvGroup.add(m);
+            lvMeshCount += 1;
+            if (m.visible) lvRendered.add(id);
+            solids.push(m);
+            return m;
+          };
+          const beam = (
+            a: Point,
+            b: Point,
+            bottom: number,
+            height: number,
+            thickness: number,
+            id: string,
+            color: string,
+            opacity = 1,
+            lifecycleStatus?: LifecycleStatus | null,
+          ) => {
+            const g = new T.BoxGeometry(
+              Math.hypot(b[0] - a[0], b[1] - a[1]) / 1000,
+              height / 1000,
+              thickness / 1000,
+            );
+            g.rotateY(-Math.atan2(b[1] - a[1], b[0] - a[0]));
+            g.translate((a[0] + b[0]) / 2000, (bottom + height / 2) / 1000, (a[1] + b[1]) / 2000);
+            return mesh(g, id, color, opacity, 0.7, opacity < 1 ? 0.1 : 0, lifecycleStatus);
+          };
+
+          for (const solid of solidsByLevel.get(lv.id) ?? [])
+            for (const poly of solid.polygons) {
+              const wall = wallsById.get(solid.wallId);
+              const layerColor =
+                solid.hatch === "brick"
+                  ? "#a87058"
+                  : solid.hatch === "timber"
+                    ? "#c9b38f"
+                    : solid.hatch === "concrete"
+                      ? "#b6b8b3"
+                      : solid.hatch === "insulation"
+                        ? "#d8d1a8"
+                        : "#e6e2d8";
+              mesh(
+                extrude(poly, solid.bottom, solid.top, solid.topAt),
+                solid.wallId,
+                layerColor,
+                1,
+                solid.hatch === "brick" ? 0.85 : 0.72,
+                0,
+                wall?.lifecycle?.status,
+              );
+            }
+          for (const slab of lvSlabs) {
+            const levelElev = lv.elevation;
+            const elevation = levelElev + slab.offset;
+            const sloped = slabHasSlope(slab);
+            const topAt = sloped ? slabTopElevationAt(slab, levelElev) : undefined;
+            const bottomAt = topAt ? (pt: Point) => topAt(pt) - slab.thickness : undefined;
+            const appearance =
+              slab.slabType === "timber-deck"
+                ? { color: "#9c7248", opacity: 1, roughness: 0.78, metalness: 0 }
+                : slab.slabType === "pool"
+                  ? { color: "#4da3c4", opacity: 0.72, roughness: 0.15, metalness: 0.1 }
+                  : SURFACE_APPEARANCES[surfaceMaterialKey(slab.material)];
+            for (const polyRings of slabPolygonsWithVoids(slab, p)) {
+              supports.push(
+                mesh(
+                  extrude(polyRings, elevation - slab.thickness, elevation, topAt, bottomAt),
+                  slab.id,
+                  appearance.color,
+                  appearance.opacity,
+                  appearance.roughness,
+                  appearance.metalness,
+                  slab.lifecycle?.status,
+                ),
+              );
+            }
+          }
+          for (const o of lvOpenings) {
+            const w = wallsById.get(o.wallId)!;
+            const y = lv.elevation + o.sill,
+              d = unit(w.a, w.b),
+              a = add(w.a, mul(d, o.offset - o.width / 2)),
+              b = add(a, mul(d, o.width));
+            const oType = effectiveOpeningType(o);
+            const panels = effectivePanelCount(o);
+            const glazed = isOpeningGlazed(o);
+            beam(a, add(a, mul(d, 40)), y, o.height, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
+            beam(add(b, mul(d, -40)), b, y, o.height, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
+            beam(a, b, y + o.height - 40, 40, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
+            if (oType === "cased-opening") {
+              // Open walk-through cased opening — no leaf or glazing
+            } else if (o.kind === "window" || glazed) {
+              if (o.kind === "window") {
+                beam(a, b, y, 40, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
+              } else {
+                beam(a, b, y, 25, wallThickness(w), o.id, "#4c585d", 1, o.lifecycle?.status);
+              }
+              const count = Math.max(1, panels);
+              for (let k = 1; k < count; k++) {
+                const mPt = add(a, mul(d, (o.width * k) / count));
+                beam(add(mPt, mul(d, -18)), add(mPt, mul(d, 18)), y + 30, o.height - 70, Math.min(48, wallThickness(w)), o.id, "#58666b", 1, o.lifecycle?.status);
+              }
+              beam(
+                add(a, mul(d, 40)),
+                add(b, mul(d, -40)),
+                y + (o.kind === "window" ? 40 : 25),
+                o.height - (o.kind === "window" ? 80 : 65),
+                14,
+                o.id,
+                "#8cc0cf",
+                0.42,
+                null,
+              );
+            } else if (oType === "garage-sectional") {
+              beam(add(a, mul(d, 40)), add(b, mul(d, -40)), y + 5, o.height - 45, 45, o.id, "#b7b3a9", 1, o.lifecycle?.status);
+            } else {
+              const hinge = o.hinge === "left" ? a : b;
+              const leaf = beam(add(a, mul(d, 40)), add(b, mul(d, -40)), y + 5, o.height - 45, 40, o.id, "#c6c1b6", 1, o.lifecycle?.status);
+              if (visibleEntityIds.has(o.id) && oType === "hinged") {
+                doorLeaves.push({
+                  id: o.id,
+                  label: "Door",
+                  meshes: [leaf],
+                  motion: "swing",
+                  hinge: new T.Vector3(hinge[0] / 1000, y / 1000, hinge[1] / 1000),
+                  swingAngle: (o.hinge === "left" ? -1 : 1) * (o.swing === "in" ? 1 : -1) * Math.PI / 2,
+                });
+              }
+            }
+          }
+          for (const sk of lvSkylights) {
+            const ang = ((sk.angleDeg ?? 0) * Math.PI) / 180;
+            const dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
+            const hw = sk.width / 2, hl = sk.length / 2;
+            const corners: Point[] = [
+              [sk.center[0] - dx * hw - nx * hl, sk.center[1] - dy * hw - ny * hl],
+              [sk.center[0] + dx * hw - nx * hl, sk.center[1] + dy * hw - ny * hl],
+              [sk.center[0] + dx * hw + nx * hl, sk.center[1] + dy * hw + ny * hl],
+              [sk.center[0] - dx * hw + nx * hl, sk.center[1] - dy * hw + ny * hl],
+            ];
+            const zAt = (pt: Point) => (lv.elevation + (roofElevationAt(p, sk.levelId, pt, 300) ?? lv.height) + 45) / 1000;
+            const pos = [
+              corners[0]![0] / 1000, zAt(corners[0]!), corners[0]![1] / 1000,
+              corners[1]![0] / 1000, zAt(corners[1]!), corners[1]![1] / 1000,
+              corners[2]![0] / 1000, zAt(corners[2]!), corners[2]![1] / 1000,
+              corners[0]![0] / 1000, zAt(corners[0]!), corners[0]![1] / 1000,
+              corners[2]![0] / 1000, zAt(corners[2]!), corners[2]![1] / 1000,
+              corners[3]![0] / 1000, zAt(corners[3]!), corners[3]![1] / 1000,
+            ];
+            const g = new T.BufferGeometry();
+            g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+            g.computeVertexNormals();
+            mesh(g, sk.id, sk.kind === "sunroof-louvre" ? "#556166" : "#7ec4de", sk.kind === "sunroof-louvre" ? 0.88 : 0.48, 0.2, 0.15, sk.lifecycle?.status);
+            for (let i = 0; i < 4; i++) {
+              const cA = corners[i]!, cB = corners[(i + 1) % 4]!;
+              const avgZ = (zAt(cA) + zAt(cB)) * 500;
+              beam(cA, cB, avgZ - 35, 70, 55, sk.id, "#3c474c", 1, sk.lifecycle?.status);
+            }
+          }
+          for (const st of lvStairs) {
+            const fp = stairFootprint(st);
+            const metrics = stairMetrics(st);
+            for (let i = 0; i < metrics.riserCount; i++) {
+              const t0 = i / metrics.riserCount, t1 = (i + 1) / metrics.riserCount;
+              const stepQuad: Point[] = [
+                [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t0, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t0],
+                [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t1, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t1],
+                [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t1, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t1],
+                [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t0, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t0],
+              ];
+              supports.push(mesh(extrude([stepQuad], lv.elevation + i * metrics.riserHeightMm, lv.elevation + (i + 1) * metrics.riserHeightMm), st.id, "#b59168", 1, 0.72, 0, st.lifecycle?.status));
+            }
+          }
+          for (const col of lvCols) {
+            const hw = col.widthMm / 2, hd = col.depthMm / 2;
+            const g =
+              col.shape === "round"
+                ? (() => {
+                    const cyl = new T.CylinderGeometry(hw / 1000, hw / 1000, col.heightMm / 1000, 16);
+                    cyl.translate(col.center[0] / 1000, (lv.elevation + col.heightMm / 2) / 1000, col.center[1] / 1000);
+                    return cyl;
+                  })()
+                : (() => {
+                    const box = new T.BoxGeometry(col.widthMm / 1000, col.heightMm / 1000, col.depthMm / 1000);
+                    box.translate(col.center[0] / 1000, (lv.elevation + col.heightMm / 2) / 1000, col.center[1] / 1000);
+                    return box;
+                  })();
+            mesh(g, col.id, col.shape.startsWith("steel") ? "#586875" : "#8d867c", 1, 0.55, col.shape.startsWith("steel") ? 0.5 : 0.05, col.lifecycle?.status);
+          }
+          for (const bm of lvBeams) {
+            beam(bm.a, bm.b, lv.elevation + bm.elevationMm, bm.depthMm, bm.widthMm, bm.id, "#586875", 1, bm.lifecycle?.status);
+          }
+          for (const bal of lvBals) {
+            beam(bal.a, bal.b, lv.elevation + (bal.offsetMm ?? 0), bal.heightMm, bal.style === "glass" ? 16 : 45, bal.id, bal.style === "glass" ? "#8cc0cf" : "#4b555c", bal.style === "glass" ? 0.42 : 1, bal.lifecycle?.status);
+          }
+          for (const r of lvRoofs) {
+            const y = lv.elevation + r.offset;
+            for (const f of roofFaces(r)) {
+              const positions = [];
+              for (let i = 1; i < f.points.length - 1; i++)
+                for (const k of [0, i, i + 1])
+                  positions.push(f.points[k][0] / 1000, (y + f.heights[k]) / 1000, f.points[k][1] / 1000);
+              const g = new T.BufferGeometry();
+              g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+              g.computeVertexNormals();
+              mesh(g, r.id, "#677175", 1, 0.7, 0, r.lifecycle?.status).userData.kind = ROOF_KIND;
+              const crease = new T.LineSegments(new T.EdgesGeometry(g, 15), sharedCreaseMaterial);
+              crease.userData.entityId = r.id;
+              crease.visible = visibleEntityIds.has(r.id);
+              lvGroup.add(crease);
+              lvMeshCount += 1;
+            }
+            for (const trim of roofTrims(r)) {
+              const positions: number[] = [];
+              for (const face of trim.faces)
+                for (let i = 1; i < face.length - 1; i++)
+                  for (const k of [0, i, i + 1])
+                    positions.push(face[k][0] / 1000, (y + face[k][1]) / 1000, face[k][2] / 1000);
+              const g = new T.BufferGeometry();
+              g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+              g.computeVertexNormals();
+              mesh(g, r.id, trim.kind === "fascia" ? "#b4b8af" : "#617073", 1, 0.7, 0, r.lifecycle?.status).userData.kind = ROOF_KIND;
+            }
+          }
+          const lvBox = new T.Box3().setFromObject(lvGroup);
+          cached = {
+            sig: lvSig,
+            group: lvGroup,
+            solids,
+            supports,
+            doorLeaves,
+            box: lvBox,
+            meshCount: lvMeshCount,
+            renderedIds: [...lvRendered],
+          };
+          levelGroups.set(lv.id, cached);
+          group.add(lvGroup);
+        } else if (cached.group.parent !== group) {
+          group.add(cached.group);
+        }
+
+        for (const m of cached.solids) allRenderSolids.push(m);
+        for (const m of cached.supports) allRenderSupports.push(m);
+        for (const d of cached.doorLeaves) allDoorLeaves.push(d);
+        if (!cached.box.isEmpty()) totalBox.union(cached.box);
+        totalMeshCount += cached.meshCount;
+        for (const id of cached.renderedIds) renderedIds.add(id);
+      }
+
+      // Apply clipping planes once across the shared material pool (O(10) materials instead of O(1000) meshes).
+      const materials = sharedMaterials.values();
+      for (const material of materials) { material.clippingPlanes = clipping; material.clipShadows = true; material.needsUpdate = true; }
+      sharedCreaseMaterial.clippingPlanes = clipping;
+      sharedCreaseMaterial.needsUpdate = true;
+
+      // Rebuild section caps only when active section planes exist.
+      if (sectionCapGroup.parent === group) group.remove(sectionCapGroup);
+      disposeObjectGeometries(sectionCapGroup, true);
+      sectionCapGroup.clear();
+      let sectionCapCount = 0;
+      if (sectionData.length) {
+        for (const object of allRenderSolids) {
+          if (!object.visible) continue;
+          const position = object.geometry.getAttribute("position");
+          const positions = Array.from(position.array as ArrayLike<number>);
+          const indices = object.geometry.index?.array ? Array.from(object.geometry.index.array) : Array.from({ length: position.count }, (_, index) => index);
+          for (const surface of sectionCapSurfaces(positions, indices, sectionData)) {
+            const geometry = new T.BufferGeometry();
+            geometry.setAttribute("position", new T.Float32BufferAttribute(surface.positions, 3));
+            geometry.setIndex(surface.indices);
+            geometry.computeVertexNormals();
+            const sourceMaterial = Array.isArray(object.material) ? object.material[0]! : object.material;
+            const material = sourceMaterial.clone();
+            material.side = T.DoubleSide;
+            material.clippingPlanes = clipping.filter((_, index) => index !== surface.planeIndex);
+            material.needsUpdate = true;
+            const cap = new T.Mesh(geometry, material);
+            cap.name = "section-cap";
+            cap.userData.sectionCap = true;
+            cap.userData.entityId = object.userData.entityId;
+            cap.frustumCulled = false;
+            cap.renderOrder = 1;
+            sectionCapGroup.add(cap);
+            sectionCapCount++;
+          }
+        }
+        if (sectionCapCount > 0) group.add(sectionCapGroup);
+      }
+
+      lastUpdateSig = fullSig;
+      lastSceneBounds = totalBox.clone();
+      const b = totalBox;
+      const solids = allRenderSolids, supports = allRenderSupports;
       walkWorld = createWalkCollisionWorld({ solids: () => solids, supports: () => supports });
       roofBlocksStart = (start) => roofBlocksWalkStart({ solids, supports, feet: new T.Vector3(start.x, start.elevation, start.z) });
       doors = createWalkDoors({
-        doors: doorLeaves,
+        doors: allDoorLeaves,
         camera,
         canvas: renderer.domElement,
-        solids: () => solids,
+        solids: () => allRenderSolids,
         onChange: (state) => {
           if (!sceneIsCurrent(scope)) return;
           currentDoorState = state;
@@ -832,12 +1068,10 @@ export function Architect3D({
       floorElevation = nextFloor;
       renderer.domElement.dataset.projectRevision = String(p.revision);
       renderer.domElement.dataset.projectId = scope.projectId;
-      renderer.domElement.dataset.meshCount = String(group.children.length);
+      renderer.domElement.dataset.meshCount = String(totalMeshCount + sectionCapCount);
       renderer.domElement.dataset.sectionCapCount = String(sectionCapCount);
       renderer.domElement.dataset.selected = s ?? "";
       renderer.domElement.dataset.lifecycleColors = showLifecycleColors ? "on" : "off";
-      const renderedIds = new Set<string>();
-      for (const object of group.children) if (object.visible && typeof object.userData.entityId === "string") renderedIds.add(object.userData.entityId);
       renderer.domElement.dataset.visibleObjectIds = JSON.stringify([...renderedIds].sort());
       if (initial || priorSceneScope?.projectId !== scope.projectId) {
         initial = false;
@@ -858,6 +1092,7 @@ export function Architect3D({
     let down = [0, 0];
     const pointerDown = (e: PointerEvent) => {
         down = [e.clientX, e.clientY];
+        viewportCallbacks.current.onActivate?.();
       },
       pointerUp = (e: PointerEvent) => {
         const scope = currentSceneScope;
@@ -873,7 +1108,7 @@ export function Architect3D({
           ),
           camera,
         );
-        const hit = ray.intersectObjects(group.children).find((candidate) => candidate.object.visible && typeof candidate.object.userData.entityId === "string" && visibleEntityIds.has(candidate.object.userData.entityId));
+        const hit = ray.intersectObjects(group.children, true).find((candidate) => candidate.object.visible && typeof candidate.object.userData.entityId === "string" && visibleEntityIds.has(candidate.object.userData.entityId));
         if (
           hit &&
           pick.current.projectId === scope.projectId &&
@@ -886,6 +1121,11 @@ export function Architect3D({
     api.current = {
       update,
       fit,
+      zoomBy,
+      setWheelZoomEnabled: (enabled) => {
+        controls.enableZoom = false;
+        renderer.domElement.dataset.viewportActive = enabled ? "true" : "false";
+      },
       navigate: (scope, mode, start) =>
         sceneIsCurrent(scope)
           ? navigation!.start(mode, start).catch((error) => {
@@ -922,10 +1162,20 @@ export function Architect3D({
         anchor.click();
         return null;
       },
+      snapshotDataUrl: (scope) => {
+        if (!sceneIsCurrent(scope)) return { ok: false, error: "The 3D view changed while capturing the snapshot. Try again." };
+        renderer.render(scene, camera);
+        if (canvasIsBlank(renderer.domElement)) return { ok: false, error: BLANK_VIEW_MESSAGE };
+        const p = latest.current, level = p.levels.find((candidate) => candidate.id === shownLevel);
+        const levelLabel = shownLevel === "all" ? "All levels" : level ? level.name : "Level";
+        const output = composeDesignPng(renderer.domElement, designImageFooter({ name: p.name, revision: p.designRevision, levelLabel, walls: p.walls.length, openings: p.openings.length, roofVisible: shownRoof }), renderer.getPixelRatio());
+        if (!output) return { ok: false, error: "The snapshot canvas is unavailable." };
+        return { ok: true, dataUrl: output.toDataURL("image/png"), label: `3D Model · ${levelLabel}` };
+      },
       // CR-16: Apply real astronomical sun direction, shadows, and sky tone
       applySun: (input: SunSkyInput) => {
         const s = computeSunPosition(input);
-        const box = new T.Box3().setFromObject(group);
+        const box = lastSceneBounds.isEmpty() ? new T.Box3().setFromObject(group) : lastSceneBounds;
         const center = box.isEmpty() ? new T.Vector3(5, 1.5, 4) : box.getCenter(new T.Vector3());
         sun.position.set(center.x + s.sunPosition[0], center.y + s.sunPosition[1], center.z + s.sunPosition[2]);
         sun.target.position.copy(center);
@@ -978,6 +1228,9 @@ export function Architect3D({
     resize();
     return () => {
       disposed = true;
+      renderer.domElement.removeEventListener("wheel", onCanvasWheel);
+      renderer.domElement.removeEventListener("pointerdown", pointerDown);
+      renderer.domElement.removeEventListener("pointerup", pointerUp);
       detachKeyboard();
       navigation?.dispose();
       doors?.dispose();
@@ -986,6 +1239,9 @@ export function Architect3D({
       observer.disconnect();
       controls.dispose();
       clear();
+      for (const m of sharedMaterials.values()) m.dispose();
+      sharedMaterials.clear();
+      sharedCreaseMaterial.dispose();
       ground.geometry.dispose();
       groundMat.dispose();
       gradeGrid.geometry.dispose();
@@ -1055,6 +1311,13 @@ export function Architect3D({
   useEffect(() => {
     api.current?.applySun(sunConfig);
   }, [sunConfig, sceneScope]);
+  useEffect(() => {
+    api.current?.setWheelZoomEnabled(active ?? true);
+  }, [active]);
+  useEffect(() => {
+    if (!zoomCommand) return;
+    api.current?.zoomBy(zoomCommand.factor);
+  }, [zoomCommand]);
   const activeSceneScope = architect3DScopedStateForProject(sceneScope, project.id);
   const sceneReady = Boolean(activeSceneScope && scopeIsCurrentRef.current(activeSceneScope));
   const mode = architect3DScopedStateForProject(modeState, project.id)?.value ?? "orbit";
@@ -1091,7 +1354,17 @@ export function Architect3D({
     );
   }
   const lifecycleCounts = lifecycleElementCounts(project, levelId, roofVisible);
-  return <div className="architect-3d">
+  const triggerZoom3d = (factor: number) => {
+    onActivate?.();
+    api.current?.zoomBy(factor);
+    if (zoomLinked) onUserZoomStep?.(factor);
+  };
+  return <div
+    className={`architect-3d ${active ? "arch-viewport-active" : ""}`}
+    data-viewport="3d"
+    data-viewport-active={active ? "true" : "false"}
+    onPointerDown={() => onActivate?.()}
+  >
     <div
       className="architect-3d-render"
       ref={host}
@@ -1099,6 +1372,58 @@ export function Architect3D({
       aria-hidden={!sceneReady}
       style={sceneReady ? undefined : { visibility: "hidden" }}
     />
+    <div className="arch-viewport-overlay-controls" data-testid="viewport-3d-controls" aria-label="3D view zoom and snapshot controls">
+      <button
+        type="button"
+        disabled={!sceneReady}
+        data-testid="zoom-out-3d"
+        aria-label="Zoom out 3D view"
+        title="Zoom out 3D view"
+        onClick={(e) => { e.stopPropagation(); triggerZoom3d(1.18); }}
+      >−</button>
+      <button
+        type="button"
+        disabled={!sceneReady}
+        data-testid="zoom-in-3d"
+        aria-label="Zoom in 3D view"
+        title="Zoom in 3D view"
+        onClick={(e) => { e.stopPropagation(); triggerZoom3d(0.84); }}
+      >+</button>
+      {onToggleZoomLink && (
+        <button
+          type="button"
+          data-testid="zoom-link-toggle-3d"
+          aria-pressed={zoomLinked}
+          aria-label={zoomLinked ? "Unlink 2D and 3D zoom" : "Link 2D and 3D zoom"}
+          title={zoomLinked ? "Zoom linked across 2D and 3D (click to unlink)" : "Link zoom across 2D and 3D screens"}
+          onClick={(e) => { e.stopPropagation(); onToggleZoomLink(); }}
+        >{zoomLinked ? "Linked" : "Link"}</button>
+      )}
+      {onSnapshotCaptured && (
+        <button
+          type="button"
+          disabled={!sceneReady}
+          data-testid="snapshot-3d-btn"
+          aria-label="Save 3D snapshot to Snapshots folder"
+          title="Save a 3D snapshot to the project Snapshots folder"
+          onClick={(e) => {
+            e.stopPropagation();
+            const scope = currentInteractionScope();
+            if (!scope) return;
+            const snap = api.current?.snapshotDataUrl(scope);
+            if (snap?.ok) {
+              onSnapshotCaptured(snap.dataUrl, snap.label);
+              setNavigationErrorState(null);
+            } else if (snap && !snap.ok) {
+              setNavigationErrorState({ projectId: scope.projectId, value: snap.error });
+            }
+          }}
+        >Snap</button>
+      )}
+    </div>
+    <span className="arch-viewport-focus-hint" data-testid="viewport-3d-focus-badge">
+      {active ? "3D active · scroll zooms" : "Click 3D view to scroll-zoom"}
+    </span>
     <div className="arch-navigation" aria-label="Architectural 3D navigation">
       <button
         disabled={!sceneReady}

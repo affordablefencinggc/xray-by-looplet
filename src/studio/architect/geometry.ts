@@ -444,6 +444,41 @@ function compareWallsByPlan(x: ArchitectProject["walls"][number], y: ArchitectPr
   for (let i = 0; i < kx.length; i++) if (kx[i] !== ky[i]) return kx[i] - ky[i];
   return 0;
 }
+const WALL_SOLIDS_LEVEL_CACHE_MAX = 400;
+const wallSolidsLevelCache = new Map<string, WallSolid[]>();
+
+function levelWallSolidsCacheKey(
+  level: ArchitectProject["levels"][number],
+  walls: readonly Wall[],
+  openingsByWall: ReadonlyMap<string, readonly ArchitectProject["openings"][number][]>,
+  levelRoofs: readonly Roof[],
+): string {
+  const parts: string[] = [level.id, String(level.elevation)];
+  for (const w of walls) {
+    parts.push(
+      `W:${w.id}:${w.a[0]},${w.a[1]},${w.b[0]},${w.b[1]}:${w.height}:${w.attachTopToRoof ? 1 : 0}:${w.layers
+        .map((l) => `${l.id},${l.name},${l.kind},${l.hatch},${l.thickness}`)
+        .join("|")}`,
+    );
+    const ops = openingsByWall.get(w.id);
+    if (ops?.length) {
+      for (const o of ops) {
+        parts.push(`O:${o.id}:${o.sill},${o.height},${o.offset},${o.width},${o.kind}`);
+      }
+    }
+  }
+  if (levelRoofs.length && walls.some((w) => w.attachTopToRoof)) {
+    for (const r of levelRoofs) {
+      parts.push(
+        `R:${r.id}:${r.offset}:${r.eaves}:${r.points.map((pt) => `${pt[0]},${pt[1]}`).join(";")}:${r.edges
+          .map((e) => `${e.pitch},${e.gable ? 1 : 0}`)
+          .join(";")}`,
+      );
+    }
+  }
+  return parts.join("~");
+}
+
 export function wallSolids(p: ArchitectProject): WallSolid[] {
   const solids: WallSolid[] = [];
   const wallsByLevel = new Map<string, Wall[]>();
@@ -458,9 +493,26 @@ export function wallSolids(p: ArchitectProject): WallSolid[] {
     if (list) list.push(o);
     else openingsByWall.set(o.wallId, [o]);
   }
+  const roofsByLevel = new Map<string, Roof[]>();
+  for (const r of p.roofs) {
+    const list = roofsByLevel.get(r.levelId);
+    if (list) list.push(r);
+    else roofsByLevel.set(r.levelId, [r]);
+  }
   for (const level of p.levels) {
     const walls = (wallsByLevel.get(level.id) ?? []).slice().sort(compareWallsByPlan);
     if (!walls.length) continue;
+    const levelRoofs = roofsByLevel.get(level.id) ?? [];
+    const cacheKey = levelWallSolidsCacheKey(level, walls, openingsByWall, levelRoofs);
+    const cached = wallSolidsLevelCache.get(cacheKey);
+    if (cached) {
+      // Touch entry to keep LRU fresh
+      wallSolidsLevelCache.delete(cacheKey);
+      wallSolidsLevelCache.set(cacheKey, cached);
+      for (const item of cached) solids.push(item);
+      continue;
+    }
+    const levelSolids: WallSolid[] = [];
     // CR-06: Collect raked walls (attachTopToRoof) separately for their top-most segment above openings
     const rakedWalls = new Map<string, { minRoof: number; maxRoof: number; topAtWorld: (pt: Point) => number }>();
     for (const w of walls) {
@@ -500,7 +552,7 @@ export function wallSolids(p: ArchitectProject): WallSolid[] {
           occupied = union(occupied, raw);
           offset += layer.thickness;
           if (polygons.length)
-            solids.push({
+            levelSolids.push({
               wallId: w.id,
               layerId: layer.id,
               name: layer.name,
@@ -531,7 +583,7 @@ export function wallSolids(p: ArchitectProject): WallSolid[] {
           if (polygons.length) {
             const vol = rakedPolygonVolumeM3(polygons, bottomWorld, rake.topAtWorld);
             if (vol > 1e-9) {
-              solids.push({
+              levelSolids.push({
                 wallId: w.id,
                 layerId: layer.id,
                 name: layer.name,
@@ -549,6 +601,12 @@ export function wallSolids(p: ArchitectProject): WallSolid[] {
         }
       }
     }
+    if (wallSolidsLevelCache.size >= WALL_SOLIDS_LEVEL_CACHE_MAX) {
+      const oldestKey = wallSolidsLevelCache.keys().next().value;
+      if (oldestKey !== undefined) wallSolidsLevelCache.delete(oldestKey);
+    }
+    wallSolidsLevelCache.set(cacheKey, levelSolids);
+    for (const item of levelSolids) solids.push(item);
   }
   return solids;
 }
