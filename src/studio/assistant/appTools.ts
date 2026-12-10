@@ -343,12 +343,12 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       const after = await port.getState(); checkProject(after, args.expectedJobId);
       if (!activeSourceStillBound(after, args.expectedJobId, source)) throw Error('Source changed during extraction. Read the current source again.');
       const geomCount = bumpReadCounter(recentGeomReads, `${args.expectedJobId}:${source.documentId}`);
-      if (geomCount >= 2) {
+      if (geomCount >= 1) {
         return {
           ...result,
           content: [
             ...result.content,
-            { type: "text" as const, text: "Stop looping over read_source_geometry: if your goal is to rebuild this PDF floor plan in Design, call build_design_from_plan_trace directly now (it traces all walls, openings, rooms, slab and roof in one step and supports replaceExisting: true)." },
+            { type: "text" as const, text: "Reminder: Do NOT use read_source_geometry to rebuild or verify an entire floor plan in Design. Call build_design_from_plan_trace directly (with replaceExisting: true if walls already exist) — it traces all walls, openings, rooms, slab and roof in one step and auto-saves." },
           ],
         };
       }
@@ -417,8 +417,24 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       return text({ sequence: event.sequence, offset, text: data.slice(offset, offset + 12000), nextOffset: offset + 12000 < data.length ? offset + 12000 : null, totalCharacters: data.length, status: "archived-unreviewed" });
     }),
     tool("read_architect_design", "Read the real mounted architectural design in millimetres, including stable entity IDs, sheet layouts, revision and pending-draft status. Open Sketch / Architectural workspace first.", objectSchema({ expectedJobId: id }), async input => {
-      const args = architectReadSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
-      return text(await port.architect("read", args));
+      const args = architectReadSchema.parse(input);
+      const state = await port.getState();
+      checkProject(state, args.expectedJobId);
+      const raw = await port.architect("read", args);
+      if (
+        raw &&
+        typeof raw === "object" &&
+        !Array.isArray(raw) &&
+        Array.isArray((raw as { walls?: unknown[] }).walls) &&
+        (raw as { walls: unknown[] }).walls.length > 0 &&
+        state.activePlanBinary?.kind === "pdf"
+      ) {
+        return text({
+          ...(raw as Record<string, unknown>),
+          existingDesignGuidance: `Design already contains ${(raw as { walls: unknown[] }).walls.length} walls. If the user asked to build or rebuild the attached PDF floor plan in Design, call build_design_from_plan_trace with replaceExisting: true directly (it replaces the existing design cleanly in one undoable step and auto-saves; do NOT call read_source_geometry or save_project).`,
+        });
+      }
+      return text(raw);
     }),
     tool("draw_architect_elements", "Append 1-200 validated operations to the active design in millimetres: walls, hosted doors/windows, reference lines, room labels, new levels (storeys), slabs, roofs, a footprint (closed wall loop on one level) or an extrude (footprint repeated over N storeys with new levels, optional slabs and a top roof) — this is how a multi-storey wireframe is drawn; it renders in the workspace's live 3D model. wallRef/levelId may refer to an existing ID or an earlier operation ref. The whole batch validates and saves once; existing geometry and sheets remain intact. No deletions or moves. Unspecified wall assembly uses the unpriced default and is reported for review.", objectSchema({ ...bound, operations }), async input => {
       const args = architectDrawSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
