@@ -610,35 +610,228 @@ export function wallSolids(p: ArchitectProject): WallSolid[] {
   }
   return solids;
 }
+function pointInRoomWithHoles(pt: Point, ring: Point[], holes: Point[][]): boolean {
+  return pointInPolygon(pt, ring) && !holes.some((h) => pointInPolygon(pt, h));
+}
+
+function safeInteriorPoint(ring: Point[], holes: Point[][]): Point {
+  if (!ring.length) return [0, 0];
+  const centroid: Point = [
+    ring.reduce((s, p) => s + p[0], 0) / ring.length,
+    ring.reduce((s, p) => s + p[1], 0) / ring.length,
+  ];
+  if (pointInRoomWithHoles(centroid, ring, holes)) return centroid;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const [x, y] of ring) {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  const allLoops = [ring, ...holes];
+  const edgeDistSq = (pt: Point) => {
+    let best = Infinity;
+    for (const loop of allLoops) {
+      for (let i = 0; i < loop.length; i++) {
+        const a = loop[i]!;
+        const b = loop[(i + 1) % loop.length]!;
+        const vx = b[0] - a[0], vy = b[1] - a[1];
+        const l2 = vx * vx + vy * vy;
+        const t = l2 > 1e-9 ? Math.max(0, Math.min(1, ((pt[0] - a[0]) * vx + (pt[1] - a[1]) * vy) / l2)) : 0;
+        const dx = pt[0] - (a[0] + t * vx);
+        const dy = pt[1] - (a[1] + t * vy);
+        const d2 = dx * dx + dy * dy;
+        if (d2 < best) best = d2;
+      }
+    }
+    return best;
+  };
+  let bestPt = centroid;
+  let bestClearance = -1;
+  const steps = 10;
+  for (let gx = 1; gx < steps; gx++) {
+    for (let gy = 1; gy < steps; gy++) {
+      const cand: Point = [
+        minX + ((maxX - minX) * gx) / steps,
+        minY + ((maxY - minY) * gy) / steps,
+      ];
+      if (!pointInRoomWithHoles(cand, ring, holes)) continue;
+      const d2 = edgeDistSq(cand);
+      if (d2 > bestClearance) {
+        bestClearance = d2;
+        bestPt = cand;
+      }
+    }
+  }
+  return bestPt;
+}
+
 export function rooms(p: ArchitectProject, levelId: string) {
   const joined = union(
       ...p.walls.filter((w) => w.levelId === levelId).map((w) => wallOutline(w, p)),
     ),
-    result = [];
-  for (const poly of joined)
+    levelHeight = (p.levels.find((l) => l.id === levelId) ?? p.levels[0]!).height,
+    outerComponents = joined.map((poly, polyIdx) => {
+      const outer = poly[0]!.slice(0, -1);
+      return { polyIdx, outer, areaMm2: area(outer) };
+    }),
+    result: Array<{
+      id: string;
+      name: string;
+      point: Point;
+      ring: Point[];
+      holes: Point[][];
+      areaM2: number;
+      perimeterM: number;
+      height: number;
+    }> = [];
+
+  for (let polyIdx = 0; polyIdx < joined.length; polyIdx++) {
+    const poly = joined[polyIdx]!;
     for (const closed of poly.slice(1)) {
-      const ring = closed.slice(0, -1),
-        center: Point = [
-          ring.reduce((s, p) => s + p[0], 0) / ring.length,
-          ring.reduce((s, p) => s + p[1], 0) / ring.length,
-        ],
-        tag = p.roomTags.find((t) => t.levelId === levelId && pointInPolygon(t.point, ring));
-      result.push({
-        id:
-          tag?.id ??
-          "room-" +
-            ring
-              .map((p) => p.map((v) => Math.round(v)).join(","))
-              .sort()
-              .join(";"),
-        name: tag?.name ?? "ROOM " + (result.length + 1),
-        point: tag?.point ?? center,
-        ring,
-        areaM2: area(ring) / 1e6,
-        perimeterM: perimeter(ring) / 1000,
-        height: (p.levels.find((l) => l.id === levelId) ?? p.levels[0]!).height,
-      });
+      const ring = closed.slice(0, -1);
+      const ringArea = area(ring);
+      if (ringArea <= 1) continue;
+
+      // #211: Find every wall-component island strictly enclosed inside this room ring
+      // (excluding nested islands that sit inside another island already inside this room).
+      const contained = outerComponents.filter(
+        (c) =>
+          c.polyIdx !== polyIdx &&
+          c.outer.length >= 3 &&
+          c.areaMm2 < ringArea &&
+          pointInPolygon(c.outer[0]!, ring),
+      );
+      const holes = contained
+        .filter(
+          (cand) =>
+            !contained.some(
+              (other) =>
+                other.polyIdx !== cand.polyIdx &&
+                other.areaMm2 > cand.areaMm2 &&
+                pointInPolygon(cand.outer[0]!, other.outer),
+            ),
+        )
+        .map((c) => c.outer);
+
+      const tagsInside = p.roomTags.filter(
+        (t) => t.levelId === levelId && pointInRoomWithHoles(t.point, ring, holes),
+      );
+
+      // Deduplicate tags sharing virtually the same point so Voronoi bisectors remain well-defined.
+      const distinctTags: typeof tagsInside = [];
+      for (const t of tagsInside) {
+        if (!distinctTags.some((prev) => distance(prev.point, t.point) < 10)) {
+          distinctTags.push(t);
+        }
+      }
+
+      const hasAlterationLifecycle = p.walls.some(
+        (w) => w.levelId === levelId && w.lifecycle !== undefined,
+      );
+      const isPlanTraceModel = /\[design-source:\s*plan-trace\]/i.test(p.notes ?? "");
+      const shouldPartitionOpenPlan =
+        !hasAlterationLifecycle &&
+        (distinctTags.length >= 3 || (isPlanTraceModel && distinctTags.length >= 2));
+
+      if (!shouldPartitionOpenPlan) {
+        const tag = distinctTags[0];
+        const netAreaMm2 = Math.max(0, ringArea - holes.reduce((s, h) => s + area(h), 0));
+        const totalPerimMm = perimeter(ring) + holes.reduce((s, h) => s + perimeter(h), 0);
+        result.push({
+          id:
+            tag?.id ??
+            "room-" +
+              ring
+                .map((pt) => pt.map((v) => Math.round(v)).join(","))
+                .sort()
+                .join(";"),
+          name: tag?.name ?? "ROOM " + (result.length + 1),
+          point: tag?.point ?? safeInteriorPoint(ring, holes),
+          ring,
+          holes,
+          areaM2: netAreaMm2 / 1e6,
+          perimeterM: totalPerimMm / 1000,
+          height: levelHeight,
+        });
+        continue;
+      }
+
+      // #214: Open-plan multi-zone enclosure (e.g. Kitchen / Dining / Living / Entry / Corridor):
+      // partition the exact room polygon (minus any islands) into disjoint Voronoi zones, one per tag,
+      // conserving total enclosed net floor area identically with zero double-counting.
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const [x, y] of ring) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+      const pad = 100;
+      const roomMp: MultiPolygon =
+        holes.length > 0
+          ? difference([[close(ring)]], holes.map((h) => [close(h)]))
+          : [[close(ring)]];
+
+      for (const tag of distinctTags) {
+        let cell: Point[] = [
+          [minX - pad, minY - pad],
+          [maxX + pad, minY - pad],
+          [maxX + pad, maxY + pad],
+          [minX - pad, maxY + pad],
+        ];
+        for (const other of distinctTags) {
+          if (other === tag) continue;
+          const mid: Point = [
+            (tag.point[0] + other.point[0]) / 2,
+            (tag.point[1] + other.point[1]) / 2,
+          ];
+          const dx = other.point[0] - tag.point[0];
+          const dy = other.point[1] - tag.point[1];
+          cell = clipHalfPlane(cell, (pt) => (pt[0] - mid[0]) * dx + (pt[1] - mid[1]) * dy);
+          if (cell.length < 3) break;
+        }
+        const zoneMp = cell.length >= 3 ? polygonIntersection(roomMp, [[close(cell)]]) : [];
+        const zoneAreaMm2 = polygonArea(zoneMp);
+        if (zoneAreaMm2 <= 1) continue;
+
+        let primaryPoly = zoneMp[0]!;
+        let bestPolyArea = -1;
+        for (const zp of zoneMp) {
+          const zRing = zp[0]!.slice(0, -1);
+          const zHoles = zp.slice(1).map((h) => h.slice(0, -1));
+          if (pointInRoomWithHoles(tag.point, zRing, zHoles)) {
+            primaryPoly = zp;
+            break;
+          }
+          const a = area(zRing);
+          if (a > bestPolyArea) {
+            bestPolyArea = a;
+            primaryPoly = zp;
+          }
+        }
+        const zoneRing = primaryPoly[0]!.slice(0, -1);
+        const zoneHoles = primaryPoly.slice(1).map((h) => h.slice(0, -1));
+        const zonePerimMm = zoneMp.reduce(
+          (s, zp) =>
+            s +
+            perimeter(zp[0]!.slice(0, -1)) +
+            zp.slice(1).reduce((hs, h) => hs + perimeter(h.slice(0, -1)), 0),
+          0,
+        );
+        result.push({
+          id: tag.id,
+          name: tag.name,
+          point: tag.point,
+          ring: zoneRing,
+          holes: zoneHoles,
+          areaM2: zoneAreaMm2 / 1e6,
+          perimeterM: zonePerimMm / 1000,
+          height: levelHeight,
+        });
+      }
     }
+  }
   return result;
 }
 export type RoofFace = { points: Point[]; heights: number[]; edge: number };

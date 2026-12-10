@@ -26,3 +26,10 @@ test('ordinary errors and text imitating a rejection never resolve an uncertain 
   assert.equal(isConfirmedRejection('draw_architect_elements', { isError: true }, snapshot), false);
   assert.equal(isConfirmedRejection('draw_architect_elements', { isError: true, _meta: { 'xray.execution': { status: 'not-executed' } } }, snapshot), false);
 });
+
+test('pre-commit build_design_from_plan_trace rejection clears pendingAction cleanly (#204)', () => {
+  const rej = new ArchitectPreparationRejected(new Error('HTTP 409 busy'), 'proj-1', 3);
+  const receipt = { isError: true, _meta: preparationReceipt(rej) };
+  assert.equal(isConfirmedRejection('build_design_from_plan_trace', receipt, { projectId: 'proj-1', designRevision: 3 }), true);
+  assert.equal(isConfirmedRejection('build_design_from_plan_trace', receipt, { projectId: 'proj-1', designRevision: 4 }), false);
+});

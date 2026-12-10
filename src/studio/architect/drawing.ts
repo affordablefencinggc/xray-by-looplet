@@ -27,6 +27,7 @@ import {
   effectiveOpeningType,
   effectivePanelCount,
   effectiveTypeMark,
+  openingTypeLabel,
 } from "./openingLibrary.ts";
 import type { PlotRole } from "./plotStyles.ts";
 import { hiddenIds } from "./drawingLayers.ts";
@@ -744,8 +745,27 @@ export function schedulePrimitives(p: ArchitectProject, levelId: string): Primit
     text([left + 10000, top - 900], "No doors or windows are recorded on this level.", 150, "schedule-empty");
     return out;
   }
-  openings.forEach((o, n) => {
-    const cells = [o.tag, o.kind.toUpperCase(), `${o.width} × ${o.height}`, String(o.sill), host(o.wallId)];
+  // #212: Group repeated Type Marks (e.g. D04 × 3, W01 × 3) and display actual opening type labels.
+  const grouped = new Map<
+    string,
+    { mark: string; sample: (typeof openings)[number]; count: number; hosts: Set<string> }
+  >();
+  for (const o of openings) {
+    const mark = effectiveTypeMark(o);
+    const existing = grouped.get(mark);
+    if (existing) {
+      existing.count += 1;
+      existing.hosts.add(host(o.wallId));
+    } else {
+      grouped.set(mark, { mark, sample: o, count: 1, hosts: new Set([host(o.wallId)]) });
+    }
+  }
+  const rows = [...grouped.values()].sort((a, b) => a.mark.localeCompare(b.mark, undefined, { numeric: true }));
+  rows.forEach((row, n) => {
+    const o = row.sample;
+    const tagCell = row.count > 1 ? `${row.mark} × ${row.count}` : row.mark;
+    const hostCell = row.hosts.size === 1 ? [...row.hosts][0]! : `${row.hosts.size} walls`;
+    const cells = [tagCell, openingTypeLabel(o), `${o.width} × ${o.height}`, String(o.sill), hostCell];
     cells.forEach((value, i) =>
       text([left + columns[i], top - 900 - n * rowGap], value, 140, `schedule-${o.id}-${i}`),
     );

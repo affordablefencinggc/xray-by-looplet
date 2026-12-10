@@ -1,6 +1,15 @@
 import type { z } from "zod";
-import { emptyProject, newWall, pointInPolygon, type Point } from "../architect/model.ts";
-import { rooms as detectClosedRooms } from "../architect/geometry.ts";
+import { emptyProject, newWall, pointInPolygon, type ArchitectProject, type Point } from "../architect/model.ts";
+import {
+  polygonArea,
+  roofElevationAt,
+  rooms as detectClosedRooms,
+  union as unionPolygons,
+  wallOutline,
+  wallTopAt,
+} from "../architect/geometry.ts";
+import type { DoorOpeningType, WindowOpeningType } from "../architect/openingLibrary.ts";
+import { hasDesignSourceOverrideTag, parseIfcSourceModelTag } from "../formats/ifcMaterialBridge.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
 import type { architectOperationSchema } from "./architectBridge.ts";
 
@@ -44,11 +53,42 @@ export interface PlanTraceOpeningScheduleRow {
   tag: string;
   sourceTag: string;
   kind: "door" | "window";
+  openingType: DoorOpeningType | WindowOpeningType;
   widthMm: number;
   heightMm: number;
   sillMm: number;
   wallRef: string;
   label: string;
+}
+
+export interface PlanTraceQualityCheck {
+  id:
+    | "roof_wall_closure"
+    | "ceiling_and_levels"
+    | "room_enclosure"
+    | "opening_schedule_types"
+    | "opening_wall_fit"
+    | "ifc_coverage_reset";
+  passed: boolean;
+  label: string;
+  detail: string;
+}
+
+export interface PlanTraceQualityReport {
+  passed: boolean;
+  passedCount: number;
+  totalCount: number;
+  checks: PlanTraceQualityCheck[];
+  metrics: {
+    levelCount: number;
+    ceilingHeightMm: number;
+    roomCount: number;
+    netRoomsM2: number;
+    wallFootprintM2: number;
+    grossFloorM2: number;
+    maxRoofGapMm: number;
+    groupedScheduleMarks: string[];
+  };
 }
 
 export interface PlanTraceToDesignResult {
@@ -117,7 +157,7 @@ interface ExtractedWall {
 }
 
 const SINGLE_ROOM_LABEL_RE =
-  /^(?:(?:MASTER|MAIN|GUEST|FRONT|REAR|UPPER|LOWER|OPEN|OUTDOOR)\s+)?(?:BED(?:ROOM)?|LIVING|DINING|KITCHEN|LOUNGE|FAMILY|MEDIA|RUMPUS|THEATRE|THEATER|STUDY|OFFICE|LIBRARY|DEN|SUNROOM|CONSERVATORY|FOYER|ENTRY|ENTRANCE|HALL(?:WAY)?|CORRIDOR|PASSAGE|GALLERY|LANDING|STAIR(?:S|WELL)?|LOBBY|MUDROOM|LAUNDRY|UTILITY|PANTRY|BUTLER'?S\s+PANTRY|SCULLERY|CELLAR|BATH(?:ROOM)?|ENSUITE|EN-SUITE|POWDER|TOILET|SHOWER|SPA|SAUNA|WIR|WALK[- ]?IN\s+(?:ROBE|CLOSET|PANTRY)|DRESSING|CLOSET|STORE|STORAGE|LINEN|GARAGE|CARPORT|WORKSHOP|PLANT|GYM|ALFRESCO|PATIO|VERANDAH|VERANDA|PORCH|BALCONY|TERRACE|DECK|COURTYARD|VOID|ATRIUM|RECEPTION|BOARDROOM|MEETING|CLASSROOM|CLINIC|WAREHOUSE|OPEN\s+PLAN|LIVING\s*[/&]\s*DINING|KITCHEN\s*[/&]\s*DINING|KITCHEN\s*[/&]\s*LIVING)(?:\s+(?:ROOM|AREA|SPACE|NOOK))?(?:\s*0?\d{1,2}[A-Z]?)?$/i;
+  /^(?:(?:MASTER|MAIN|GUEST|FRONT|REAR|UPPER|LOWER|OPEN|OUTDOOR)\s+)?(?:BED(?:ROOM)?|LIVING|DINING|KITCHEN|LOUNGE|FAMILY|MEDIA|RUMPUS|THEATRE|THEATER|STUDY|OFFICE|LIBRARY|DEN|SUNROOM|CONSERVATORY|FOYER|ENTRY|ENTRANCE|HALL(?:WAY)?|CORRIDOR|PASSAGE|GALLERY|LANDING|STAIR(?:S|WELL)?|LOBBY|MUDROOM|LAUNDRY|L'?DRY|UTILITY|PANTRY|BUTLER'?S\s+PANTRY|SCULLERY|CELLAR|BATH(?:ROOM)?|ENSUITE|EN-SUITE|ENS|POWDER|TOILET|SHOWER|SPA|SAUNA|WIR|WALK[- ]?IN\s+(?:ROBE|CLOSET|PANTRY)|ROBE|DRESSING|CLOSET|STORE|STORAGE|LINEN|GARAGE|CARPORT|WORKSHOP|PLANT|GYM|ALFRESCO|PATIO|VERANDAH|VERANDA|PORCH|BALCONY|TERRACE|DECK|COURTYARD|VOID|ATRIUM|RECEPTION|BOARDROOM|MEETING|CLASSROOM|CLINIC|WAREHOUSE|OPEN\s+PLAN|LIVING\s*[/&]\s*DINING|FAMILY\s*[/&]\s*DINING|KITCHEN\s*[/&]\s*DINING|KITCHEN\s*[/&]\s*LIVING|KITCHEN\s*[/&]\s*FAMILY)(?:\s+(?:ROOM|AREA|SPACE|NOOK))?(?:\s*0?\d{1,2}[A-Z]?)?$/i;
 
 const MULTILINE_ROOM_PAIRS: ReadonlyArray<[RegExp, RegExp]> = [
   [/^WALK[- ]?IN$/i, /^(?:ROBE|CLOSET|PANTRY)$/i],
@@ -277,6 +317,354 @@ export async function extractPdfSheetRoomLabels(
   } finally {
     await task.destroy();
   }
+}
+
+function inferDoorOpeningType(text: string, widthMm: number): DoorOpeningType {
+  const hay = text.toLowerCase();
+  if (/cav?b?ity|pocket/i.test(hay)) return "cavity-slider";
+  if (/bi[- ]?fold/i.test(hay)) return "bifold";
+  if (/garage|sectional|roller/i.test(hay)) return "garage-sectional";
+  if (/stacker/i.test(hay)) return "stacker";
+  if (/slid(?:ing|er)|\basd\b/i.test(hay)) return "sliding";
+  if (/cased|archway|opening\s+only/i.test(hay)) return "cased-opening";
+  if (/double|french/i.test(hay)) return "double";
+  if (/hinged|redicote|solid\s+core|pivot|entry/i.test(hay)) return "hinged";
+  if (widthMm >= 2400) return "sliding";
+  return "hinged";
+}
+
+function inferWindowOpeningType(text: string): WindowOpeningType {
+  const hay = text.toLowerCase();
+  if (/awning|\baw\b/i.test(hay)) return "awning";
+  if (/casement/i.test(hay)) return "casement";
+  if (/fixed|picture|highlight/i.test(hay)) return "fixed";
+  if (/louv(?:re|er)/i.test(hay)) return "louvre";
+  if (/bi[- ]?fold|servery/i.test(hay)) return "bifold-window";
+  if (/slid(?:ing|er)/i.test(hay)) return "sliding-window";
+  return "sliding-window";
+}
+
+/**
+ * #213: Reads the stated ceiling height (in mm) from a PDF drawing set's elevation/section sheets
+ * (e.g. Ebden Sheets 10-11: "FFL 90.5 / CFL 93.0 / 2400", Wardoo St Sheets 7-9: "CEILING LEVEL 2740").
+ */
+export async function extractPdfCeilingHeightMm(
+  bytes: Uint8Array,
+): Promise<{ heightMm: number; source: string } | null> {
+  if (!bytes.byteLength) return null;
+  const [{ getDocument, GlobalWorkerOptions }, workerMod] = await Promise.all([
+    import("pdfjs-dist/legacy/build/pdf.mjs"),
+    typeof window !== "undefined"
+      ? import("pdfjs-dist/legacy/build/pdf.worker.mjs?url").catch(() => null)
+      : Promise.resolve(null),
+  ]);
+  if (workerMod && "default" in workerMod && typeof workerMod.default === "string") {
+    GlobalWorkerOptions.workerSrc = workerMod.default;
+  }
+  const task = getDocument({
+    data: Uint8Array.from(bytes),
+    verbosity: 0,
+    ...(typeof location !== "undefined"
+      ? {
+          wasmUrl: new URL("/pdfjs/wasm/", location.href).href,
+          standardFontDataUrl: new URL("/pdfjs/standard_fonts/", location.href).href,
+        }
+      : {}),
+  });
+  try {
+    const doc = await task.promise;
+    const maxPages = Math.min(doc.numPages, 40);
+    const votes = new Map<number, { count: number; pages: Set<number> }>();
+    const datumFallback = new Map<number, { count: number; pages: Set<number> }>();
+
+    const recordVote = (
+      map: Map<number, { count: number; pages: Set<number> }>,
+      mm: number,
+      pageNo: number,
+      weight = 1,
+    ) => {
+      if (mm < 2100 || mm > 4500) return;
+      const rounded = Math.round(mm / 5) * 5;
+      const cur = map.get(rounded) ?? { count: 0, pages: new Set<number>() };
+      cur.count += weight;
+      cur.pages.add(pageNo);
+      map.set(rounded, cur);
+    };
+
+    for (let pno = 1; pno <= maxPages; pno++) {
+      const page = await doc.getPage(pno);
+      try {
+        const content = await page.getTextContent();
+        const tokens = content.items
+          .map((raw) => ("str" in raw ? raw.str.replace(/\s+/g, " ").trim() : ""))
+          .filter((s) => s.length > 0);
+        const joined = tokens.join(" ");
+        const isElevationOrSection =
+          /\b(?:ELEVATION|SECTION|CEILING\s+LEVEL|CFL)\b/i.test(joined);
+
+        // Pattern 1: Explicit "CEILING HEIGHT 2400", "CL 2740", "CL 2.400 m"
+        for (const m of joined.matchAll(
+          /\b(?:CEILING\s+HEIGHT|CEILING\s+LEVEL|CL|C\.?H\.?)\s*[:=]?\s*(?:(\d{4})\s*(?:mm)?|([2-4]\.\d{1,3})\s*m)\b/gi,
+        )) {
+          const valMm = m[1] ? Number(m[1]) : m[2] ? Math.round(Number(m[2]) * 1000) : 0;
+          recordVote(votes, valMm, pno, 3);
+        }
+
+        // Pattern 2: Numeric ceiling dimension token (2200..4200) within 8 tokens of CEILING LEVEL / CFL / FFL on elevation sheets
+        if (isElevationOrSection) {
+          for (let i = 0; i < tokens.length; i++) {
+            const tok = tokens[i]!;
+            if (!/^(?:2[2-9]\d{2}|3\d{3}|4[0-2]\d{2})$/.test(tok)) continue;
+            const mm = Number(tok);
+            const windowStart = Math.max(0, i - 8);
+            const windowEnd = Math.min(tokens.length - 1, i + 8);
+            const nearDatum = tokens
+              .slice(windowStart, windowEnd + 1)
+              .some((t) => /\b(?:CEILING\s+LEVEL|CFL|FFL|FLOOR\s+LEVEL)\b/i.test(t));
+            if (nearDatum) {
+              recordVote(votes, mm, pno, 2);
+            }
+          }
+
+          // Pattern 3: Fallback CFL - FFL datum difference if no explicit ceiling dimension is printed
+          const fflMatch = joined.match(/\bFFL\s*[:=]?\s*(-?\d+(?:\.\d+)?)\b/i);
+          const cflMatch = joined.match(/\bCFL\s*[:=]?\s*(-?\d+(?:\.\d+)?)\b/i);
+          if (fflMatch && cflMatch) {
+            const ffl = Number(fflMatch[1]);
+            const cfl = Number(cflMatch[1]);
+            const diffM = cfl - ffl;
+            if (diffM >= 2.1 && diffM <= 4.5) {
+              recordVote(datumFallback, Math.round(diffM * 1000), pno, 1);
+            }
+          }
+        }
+      } finally {
+        page.cleanup();
+      }
+    }
+
+    const pickWinner = (map: Map<number, { count: number; pages: Set<number> }>) => {
+      let bestMm: number | null = null;
+      let bestScore = -1;
+      let bestPages: number[] = [];
+      for (const [mm, info] of map.entries()) {
+        if (info.count > bestScore) {
+          bestScore = info.count;
+          bestMm = mm;
+          bestPages = [...info.pages].sort((a, b) => a - b);
+        }
+      }
+      return bestMm !== null ? { heightMm: bestMm, pages: bestPages } : null;
+    };
+
+    const direct = pickWinner(votes);
+    if (direct) {
+      return {
+        heightMm: direct.heightMm,
+        source: `PDF elevations (page${direct.pages.length > 1 ? "s" : ""} ${direct.pages.join(", ")})`,
+      };
+    }
+    const fallback = pickWinner(datumFallback);
+    if (fallback) {
+      return {
+        heightMm: fallback.heightMm,
+        source: `PDF CFL−FFL datum (page${fallback.pages.length > 1 ? "s" : ""} ${fallback.pages.join(", ")})`,
+      };
+    }
+    return null;
+  } finally {
+    await task.destroy();
+  }
+}
+
+/**
+ * Built-in deterministic quality verification gate run on every plan-trace rebuild before returning.
+ * Catches floating roofs, wrong ceiling height, merged rooms, wrong door/window types, and stale IFC badges.
+ */
+export function verifyPlanTraceDesignQuality(
+  project: ArchitectProject,
+  meta: {
+    levelId: string;
+    expectedCeilingMm?: number | null;
+    expectedRoomCount?: number;
+    expectedRoofPitchDeg?: number | null;
+    replacedExisting?: boolean;
+  },
+): PlanTraceQualityReport {
+  const checks: PlanTraceQualityCheck[] = [];
+  const level = project.levels.find((l) => l.id === meta.levelId) ?? project.levels[0];
+  const levelId = level?.id ?? meta.levelId;
+  const levelWalls = project.walls.filter((w) => w.levelId === levelId);
+  const levelRoofs = project.roofs.filter((r) => r.levelId === levelId);
+
+  // 1. Roof-to-wall closure (zero floating sky gap under sloped/skillion roofs)
+  let maxRoofGapMm = 0;
+  const slopedRoofs = levelRoofs.filter((r) => r.edges.some((e) => !e.gable && e.pitch > 0));
+  if (slopedRoofs.length > 0 && levelWalls.length > 0) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const w of levelWalls) {
+      minX = Math.min(minX, w.a[0], w.b[0]);
+      maxX = Math.max(maxX, w.a[0], w.b[0]);
+      minY = Math.min(minY, w.a[1], w.b[1]);
+      maxY = Math.max(maxY, w.a[1], w.b[1]);
+    }
+    const perimWalls = levelWalls.filter(
+      (w) =>
+        (Math.abs(w.a[1] - w.b[1]) < 20 && (Math.abs(w.a[1] - minY) <= 150 || Math.abs(w.a[1] - maxY) <= 150)) ||
+        (Math.abs(w.a[0] - w.b[0]) < 20 && (Math.abs(w.a[0] - minX) <= 150 || Math.abs(w.a[0] - maxX) <= 150)),
+    );
+    for (const w of perimWalls) {
+      const samples: Point[] = [w.a, [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2], w.b];
+      for (const pt of samples) {
+        const roofH = roofElevationAt(project, levelId, pt, 200);
+        if (roofH === null) continue;
+        const wTop = wallTopAt(w, project, pt);
+        const gap = Math.abs(roofH - wTop);
+        if (gap > maxRoofGapMm) maxRoofGapMm = gap;
+      }
+    }
+    const unattached = perimWalls.filter((w) => !w.attachTopToRoof).length;
+    const passed = unattached === 0 && maxRoofGapMm <= 5;
+    checks.push({
+      id: "roof_wall_closure",
+      passed,
+      label: "Roof-to-wall closure",
+      detail: passed
+        ? `All ${perimWalls.length} perimeter walls rake cleanly to the sloped roof (max gap ${maxRoofGapMm.toFixed(1)} mm).`
+        : `${unattached} perimeter wall(s) not attached to roof; max air gap ${Math.round(maxRoofGapMm)} mm.`,
+    });
+  } else {
+    checks.push({
+      id: "roof_wall_closure",
+      passed: true,
+      label: "Roof-to-wall closure",
+      detail: "No sloped roof gap detected.",
+    });
+  }
+
+  // 2. Ceiling height & single-level sanity (#213)
+  const ceilingHeightMm = level?.height ?? 0;
+  const levelCountOk = meta.replacedExisting ? project.levels.length === 1 : project.levels.length >= 1;
+  const ceilingRangeOk = ceilingHeightMm >= 2100 && ceilingHeightMm <= 4500;
+  const ceilingMatchesExpected =
+    !meta.expectedCeilingMm || Math.abs(ceilingHeightMm - meta.expectedCeilingMm) <= 50;
+  const ceilingPassed = levelCountOk && ceilingRangeOk && ceilingMatchesExpected;
+  checks.push({
+    id: "ceiling_and_levels",
+    passed: ceilingPassed,
+    label: "Ceiling height & levels",
+    detail: ceilingPassed
+      ? `${project.levels.length} level (${level?.name ?? "Ground"}), ceiling ${ceilingHeightMm} mm (CL ${(ceilingHeightMm / 1000).toFixed(3)} m).`
+      : `Unexpected level/ceiling state: ${project.levels.length} level(s), ceiling ${ceilingHeightMm} mm (expected ${meta.expectedCeilingMm ?? "2100–4500"} mm).`,
+  });
+
+  // 3. Room enclosure & area conservation (#211 / #214)
+  const detectedRooms = detectClosedRooms(project, levelId);
+  const netRoomsM2 = detectedRooms.reduce((s, r) => s + r.areaM2, 0);
+  const wallUnion = unionPolygons(...levelWalls.map((w) => wallOutline(w, project)));
+  const wallFootprintM2 = polygonArea(wallUnion) / 1e6;
+  const grossFloorM2 = wallUnion.length
+    ? Math.max(...wallUnion.map((poly) => polygonArea([[poly[0]!]]) / 1e6))
+    : 0;
+  const largestRoomShare =
+    netRoomsM2 > 0 && detectedRooms.length >= 4
+      ? Math.max(...detectedRooms.map((r) => r.areaM2)) / netRoomsM2
+      : 0;
+  const conservationDiff = Math.abs(netRoomsM2 + wallFootprintM2 - grossFloorM2);
+  const roomCountOk =
+    meta.expectedRoomCount && meta.expectedRoomCount > 0
+      ? detectedRooms.length >= meta.expectedRoomCount
+      : detectedRooms.length > 0;
+  const roomPassed =
+    roomCountOk &&
+    (detectedRooms.length < 4 || largestRoomShare <= 0.65) &&
+    conservationDiff <= 0.25;
+  checks.push({
+    id: "room_enclosure",
+    passed: roomPassed,
+    label: "Room enclosure & area check",
+    detail: `${detectedRooms.length} room(s) enclosed: ${netRoomsM2.toFixed(2)} m² net + ${wallFootprintM2.toFixed(2)} m² walls = ${(netRoomsM2 + wallFootprintM2).toFixed(2)} m² gross (largest room ${(largestRoomShare * 100).toFixed(1)}%).`,
+  });
+
+  // 4. Door & window schedule types & Type Marks (#212)
+  const levelWallIds = new Set(levelWalls.map((w) => w.id));
+  const levelOpenings = project.openings.filter((o) => levelWallIds.has(o.wallId));
+  const misTypedWideDoors = levelOpenings.filter(
+    (o) => o.kind === "door" && o.width >= 2400 && (!o.openingType || o.openingType === "hinged"),
+  );
+  const missingTypeMarks = levelOpenings.filter((o) => !o.typeMark?.trim());
+  const markCounts = new Map<string, number>();
+  for (const o of levelOpenings) {
+    const mk = (o.typeMark?.trim() || o.tag.trim()).toUpperCase();
+    markCounts.set(mk, (markCounts.get(mk) ?? 0) + 1);
+  }
+  const groupedScheduleMarks = [...markCounts.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }))
+    .map(([mk, cnt]) => (cnt > 1 ? `${mk} × ${cnt}` : mk));
+  const schedulePassed = misTypedWideDoors.length === 0 && missingTypeMarks.length === 0;
+  checks.push({
+    id: "opening_schedule_types",
+    passed: schedulePassed,
+    label: "Door & window schedule types",
+    detail: schedulePassed
+      ? `${levelOpenings.length} opening(s) typed & grouped (${groupedScheduleMarks.join(", ") || "none"}).`
+      : `${misTypedWideDoors.length} wide door(s) left as hinged; ${missingTypeMarks.length} opening(s) missing typeMark.`,
+  });
+
+  // 5. Opening-to-wall fit
+  const wallById = new Map(levelWalls.map((w) => [w.id, w]));
+  let badFit = 0;
+  for (const o of levelOpenings) {
+    const w = wallById.get(o.wallId);
+    if (!w) {
+      badFit += 1;
+      continue;
+    }
+    const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+    if (o.offset - o.width / 2 < -5 || o.offset + o.width / 2 > len + 5 || o.sill + o.height > w.height + 5) {
+      badFit += 1;
+    }
+  }
+  checks.push({
+    id: "opening_wall_fit",
+    passed: badFit === 0,
+    label: "Opening fit inside host walls",
+    detail:
+      badFit === 0
+        ? `All ${levelOpenings.length} opening(s) fit cleanly within their host wall spans and height.`
+        : `${badFit} opening(s) extend outside their host wall bounds.`,
+  });
+
+  // 6. Stale IFC Viewer coverage reset (#210)
+  const hasStaleIfcTag = Boolean(parseIfcSourceModelTag(project.notes));
+  const hasOverrideTag = hasDesignSourceOverrideTag(project.notes);
+  const ifcResetOk = !meta.replacedExisting || (!hasStaleIfcTag && hasOverrideTag);
+  checks.push({
+    id: "ifc_coverage_reset",
+    passed: ifcResetOk,
+    label: "Source provenance reset",
+    detail: ifcResetOk
+      ? "Design provenance cleanly reflects the rebuilt plan (no stale IFC Viewer coverage badge)."
+      : "Stale IFC source provenance tag remained on the replaced design.",
+  });
+
+  const passedCount = checks.filter((c) => c.passed).length;
+  return {
+    passed: passedCount === checks.length,
+    passedCount,
+    totalCount: checks.length,
+    checks,
+    metrics: {
+      levelCount: project.levels.length,
+      ceilingHeightMm,
+      roomCount: detectedRooms.length,
+      netRoomsM2: Math.round(netRoomsM2 * 100) / 100,
+      wallFootprintM2: Math.round(wallFootprintM2 * 100) / 100,
+      grossFloorM2: Math.round(grossFloorM2 * 100) / 100,
+      maxRoofGapMm: Math.round(maxRoofGapMm * 10) / 10,
+      groupedScheduleMarks,
+    },
+  };
 }
 
 function objectBoundsM(obj: SourceBuildingObject): Box3M | null {
@@ -656,8 +1044,12 @@ export function planTraceToArchitectOperations(
         .map(s => ({ ...s, coord: cluster.coord }))
         .sort((a, b) => a.t0 - b.t0);
 
-      const gapBridgedByOpening = (a1: number, b0: number): boolean => {
-        if (b0 - a1 <= 240) return true;
+      const gapBridgedByOpening = (a1: number, b0: number, prevLen: number, nextLen: number): boolean => {
+        const gap = b0 - a1;
+        if (gap <= 240) return true;
+        // #214: Close collinear doorway breaks along the same wall line (standard single/cavity doorways <= 1350 mm)
+        // when both flanking wall runs are substantial (>= 300 mm) or on the building perimeter.
+        if (gap <= 1350 && (isPerimeter || (prevLen >= 300 && nextLen >= 300))) return true;
         let cur = a1;
         for (const op of lineOps) {
           if (op.t1 < cur - 150) continue;
@@ -672,7 +1064,7 @@ export function planTraceToArchitectOperations(
         const out: WallSegmentPlan[] = [];
         for (const seg of list) {
           const prev = out[out.length - 1];
-          if (prev && gapBridgedByOpening(prev.t1, seg.t0)) {
+          if (prev && gapBridgedByOpening(prev.t1, seg.t0, prev.t1 - prev.t0, seg.t1 - seg.t0)) {
             prev.t1 = Math.max(prev.t1, seg.t1);
             prev.thicknessMm = Math.max(prev.thicknessMm, seg.thicknessMm);
             prev.heightMm = Math.max(prev.heightMm, seg.heightMm);
@@ -750,34 +1142,82 @@ export function planTraceToArchitectOperations(
     }
   }
 
-  // Snap wall endpoints outward to perpendicular walls (within 220 mm) so corners and T-junctions close cleanly.
+  // Snap wall endpoints outward to perpendicular walls so corners, T-junctions, and interior doorways close cleanly (#214).
+  const isPerimeterSeg = (seg: WallSegmentPlan) =>
+    seg.coord <= 150 || Math.abs((seg.horizontal ? depthMm : widthMm) - seg.coord) <= 150;
   const hMerged = mergedSegments.filter(s => s.horizontal);
   const vMerged = mergedSegments.filter(s => !s.horizontal);
-  const snapEndpoints = (targets: WallSegmentPlan[], perps: WallSegmentPlan[], axisMax: number) => {
+  const snapEndpoints = (
+    targets: WallSegmentPlan[],
+    perps: WallSegmentPlan[],
+    axisMax: number,
+    doorwayPass: boolean,
+  ) => {
     for (const s of targets) {
-      const isPerim = s.coord <= 150 || Math.abs((s.horizontal ? depthMm : widthMm) - s.coord) <= 150;
-      const snapTol = isPerim ? 450 : 220;
+      const isPerim = isPerimeterSeg(s);
+      const baseSnapTol = isPerim ? 450 : 220;
+      const startMetByRoomWall =
+        doorwayPass &&
+        perps.some(
+          p =>
+            p.t1 - p.t0 >= 1200 &&
+            s.coord >= p.t0 - 150 &&
+            s.coord <= p.t1 + 150 &&
+            Math.abs(p.coord - s.t0) <= 30,
+        );
+      const endMetByRoomWall =
+        doorwayPass &&
+        perps.some(
+          p =>
+            p.t1 - p.t0 >= 1200 &&
+            s.coord >= p.t0 - 150 &&
+            s.coord <= p.t1 + 150 &&
+            Math.abs(p.coord - s.t1) <= 30,
+        );
       let bestStart = s.t0;
       let bestStartGap = Infinity;
       let bestEnd = s.t1;
       let bestEndGap = Infinity;
       for (const p of perps) {
         if (s.coord < p.t0 - 220 || s.coord > p.t1 + 220) continue;
-        if (p.coord < s.t0 && s.t0 - p.coord <= snapTol && s.t0 - p.coord < bestStartGap) {
-          bestStartGap = s.t0 - p.coord;
-          bestStart = p.coord;
-        }
-        if (p.coord > s.t1 && p.coord - s.t1 <= snapTol && p.coord - s.t1 < bestEndGap) {
-          bestEndGap = p.coord - s.t1;
-          bestEnd = p.coord;
+        if (!doorwayPass) {
+          if (p.coord < s.t0 && s.t0 - p.coord <= baseSnapTol && s.t0 - p.coord < bestStartGap) {
+            bestStartGap = s.t0 - p.coord;
+            bestStart = p.coord;
+          }
+          if (p.coord > s.t1 && p.coord - s.t1 <= baseSnapTol && p.coord - s.t1 < bestEndGap) {
+            bestEndGap = p.coord - s.t1;
+            bestEnd = p.coord;
+          }
+        } else {
+          // Pass 2 (#214): Close single-doorway interior gaps (<= 1200 mm) between an open wall jamb
+          // and a facing full interior room wall (>= 1200 mm), without punching through an existing room-wall T-junction
+          // or bridging an open corridor to a perimeter wall.
+          if (isPerim || isPerimeterSeg(p) || s.t1 - s.t0 < 600 || p.t1 - p.t0 < 1200) continue;
+          if (!startMetByRoomWall && p.coord < s.t0 && s.t0 - p.coord <= 1200 && s.t0 - p.coord < bestStartGap) {
+            bestStartGap = s.t0 - p.coord;
+            bestStart = p.coord;
+          }
+          if (!endMetByRoomWall && p.coord > s.t1 && p.coord - s.t1 <= 1200 && p.coord - s.t1 < bestEndGap) {
+            bestEndGap = p.coord - s.t1;
+            bestEnd = p.coord;
+          }
         }
       }
       s.t0 = Math.max(0, Math.min(axisMax, bestStart));
       s.t1 = Math.max(0, Math.min(axisMax, bestEnd));
     }
   };
-  snapEndpoints(hMerged, vMerged, widthMm);
-  snapEndpoints(vMerged, hMerged, depthMm);
+  // Pass 1: Close normal wall corners and T-junctions (<= 220 mm, or <= 450 mm on perimeter).
+  snapEndpoints(hMerged, vMerged, widthMm, false);
+  snapEndpoints(vMerged, hMerged, depthMm, false);
+  // Pass 2: Close single-doorway gaps (<= 1200 mm) to facing full interior walls.
+  snapEndpoints(hMerged, vMerged, widthMm, true);
+  snapEndpoints(vMerged, hMerged, depthMm, true);
+
+  const roofIncluded = options.includeRoof !== false && widthMm >= 500 && depthMm >= 500;
+  const roofPitchDeg = roofIncluded ? detectRoofPitchDeg(scene) : null;
+  const rakePerimeterToRoof = Boolean(roofIncluded && roofPitchDeg !== null && roofPitchDeg > 0);
 
   const walls: ExtractedWall[] = [];
   const operations: ArchitectOperation[] = [];
@@ -797,6 +1237,7 @@ export function planTraceToArchitectOperations(
       seg.label && seg.label.length <= 100 && !/^\d+\s*mm\s+wall$/i.test(seg.label)
         ? `${seg.label} (${wallSeq})`
         : `${seg.horizontal ? "Horizontal" : "Vertical"} wall ${wallSeq} (${Math.round(actualLen)} mm)`;
+    const attachTopToRoof = rakePerimeterToRoof && isPerimeterSeg(seg);
 
     walls.push({
       ref,
@@ -822,6 +1263,7 @@ export function planTraceToArchitectOperations(
       heightMm: seg.heightMm,
       thicknessMm: seg.thicknessMm,
       name: wallName,
+      ...(attachTopToRoof ? { attachTopToRoof: true } : {}),
     });
   }
 
@@ -919,11 +1361,13 @@ export function planTraceToArchitectOperations(
     placedByWall.set(bestWall.ref, bucket);
 
     const maxWallH = Math.max(600, bestWall.heightMm - 10);
+    const typeText = `${op.label} ${op.obj.opening?.tag ?? ""} ${op.obj.opening?.tagType ?? ""} ${op.obj.sourceRefs.map((r) => r.note).join(" ")}`;
     if (op.kind === "door") {
       doorSeq += 1;
       const sourceTag = op.sourceTag ?? `D${String(doorSeq).padStart(2, "0")}`;
       const tag = uniqueTag(sourceTag, usedTags);
       const heightMm = Math.max(Math.min(1800, maxWallH), Math.min(maxWallH, op.heightMm || 2040));
+      const openingType = inferDoorOpeningType(typeText, clampedWidth);
       operations.push({
         kind: "door",
         wallRef: bestWall.ref,
@@ -931,6 +1375,8 @@ export function planTraceToArchitectOperations(
         widthMm: clampedWidth,
         heightMm,
         tag,
+        typeMark: sourceTag,
+        openingType,
         hinge: "left",
         swing: "in",
       });
@@ -939,6 +1385,7 @@ export function planTraceToArchitectOperations(
         tag,
         sourceTag,
         kind: "door",
+        openingType,
         widthMm: clampedWidth,
         heightMm,
         sillMm: 0,
@@ -954,6 +1401,7 @@ export function planTraceToArchitectOperations(
       if (sillMm + heightMm > maxWallH) {
         sillMm = Math.max(0, maxWallH - heightMm);
       }
+      const openingType = inferWindowOpeningType(typeText);
       operations.push({
         kind: "window",
         wallRef: bestWall.ref,
@@ -962,6 +1410,8 @@ export function planTraceToArchitectOperations(
         heightMm,
         sillMm,
         tag,
+        typeMark: sourceTag,
+        openingType,
         hinge: "left",
         swing: "out",
       });
@@ -970,6 +1420,7 @@ export function planTraceToArchitectOperations(
         tag,
         sourceTag,
         kind: "window",
+        openingType,
         widthMm: clampedWidth,
         heightMm,
         sillMm,
@@ -1024,7 +1475,7 @@ export function planTraceToArchitectOperations(
     preview.levels[0]!.id = options.levelId;
     for (const w of walls) {
       const wall = newWall(preview, options.levelId, [w.ax, w.ay], [w.bx, w.by]);
-      wall.layers[0]!.thickness = w.thicknessMm;
+      wall.layers = [{ ...wall.layers[0]!, thickness: w.thicknessMm }];
       wall.height = w.heightMm;
       preview.walls.push(wall);
     }
@@ -1059,8 +1510,6 @@ export function planTraceToArchitectOperations(
   }
 
   // Add perimeter roof matching traced roof pitch.
-  const roofIncluded = options.includeRoof !== false && widthMm >= 500 && depthMm >= 500;
-  const roofPitchDeg = roofIncluded ? detectRoofPitchDeg(scene) : null;
   if (roofIncluded && roofPitchDeg !== null) {
     operations.push({
       kind: "roof",

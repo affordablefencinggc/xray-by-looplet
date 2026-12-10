@@ -1,3 +1,4 @@
+import { ShapeUtils, Vector2 } from "three";
 import {
   area,
   distance,
@@ -502,8 +503,32 @@ function triangulate2D(pts: Array<[number, number]>): number[] {
   return tris;
 }
 
-function projectFaceTo2DWithOrientation(loop: Vec3[]): { pts2D: Array<[number, number]>; flipWinding: boolean } {
-  if (loop.length < 3) return { pts2D: [], flipWinding: false };
+function cleanLoop3D(loop: Vec3[]): Vec3[] {
+  const out: Vec3[] = [];
+  for (const p of loop) {
+    const prev = out[out.length - 1];
+    if (!prev || Math.hypot(p[0] - prev[0], p[1] - prev[1], p[2] - prev[2]) > 1e-6) {
+      out.push(p);
+    }
+  }
+  while (
+    out.length > 2 &&
+    Math.hypot(
+      out[0]![0] - out[out.length - 1]![0],
+      out[0]![1] - out[out.length - 1]![1],
+      out[0]![2] - out[out.length - 1]![2],
+    ) <= 1e-6
+  ) {
+    out.pop();
+  }
+  return out;
+}
+
+function projectFaceBasis(loop: Vec3[]): {
+  project: (p: Vec3) => [number, number];
+  flipWinding: boolean;
+} {
+  if (loop.length < 3) return { project: (p) => [p[0], p[1]], flipWinding: false };
   // Newell normal in 3D preserves exact face orientation of the input polygon loop.
   let nx = 0, ny = 0, nz = 0;
   for (let i = 0; i < loop.length; i++) {
@@ -515,9 +540,15 @@ function projectFaceTo2DWithOrientation(loop: Vec3[]): { pts2D: Array<[number, n
   }
   const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
   // Each chosen 2D coordinate pair (u, v) forms a right-handed basis with the dropped axis (+Z, +X, +Y).
-  if (az >= ax && az >= ay) return { pts2D: loop.map((p) => [p[0], p[1]]), flipWinding: nz < 0 };
-  if (ax >= ay && ax >= az) return { pts2D: loop.map((p) => [p[1], p[2]]), flipWinding: nx < 0 };
-  return { pts2D: loop.map((p) => [p[2], p[0]]), flipWinding: ny < 0 };
+  if (az >= ax && az >= ay) return { project: (p) => [p[0], p[1]], flipWinding: nz < 0 };
+  if (ax >= ay && ax >= az) return { project: (p) => [p[1], p[2]], flipWinding: nx < 0 };
+  return { project: (p) => [p[2], p[0]], flipWinding: ny < 0 };
+}
+
+function projectFaceTo2DWithOrientation(loop: Vec3[]): { pts2D: Array<[number, number]>; flipWinding: boolean } {
+  if (loop.length < 3) return { pts2D: [], flipWinding: false };
+  const { project, flipWinding } = projectFaceBasis(loop);
+  return { pts2D: loop.map(project), flipWinding };
 }
 
 function stripRevitElementSuffix(name: string): string {
@@ -1015,40 +1046,142 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
   ) => {
     if (!item || depth > 16) return;
 
-    const pushFace = (loop: Vec3[]) => {
-      if (loop.length < 3) return;
-      const worldPts = loop.map((p) => toThreeMeters(transformPt(worldMat, p), lengthScaleToMeters));
-      const baseIndex = positions.length / 3;
-      for (const p of worldPts) positions.push(p[0], p[1], p[2]);
-      if (worldPts.length === 3) {
-        indices.push(baseIndex, baseIndex + 1, baseIndex + 2);
-      } else {
-        const { pts2D, flipWinding } = projectFaceTo2DWithOrientation(worldPts);
-        const tris = triangulate2D(pts2D);
-        for (let i = 0; i < tris.length; i += 3) {
-          if (flipWinding) {
-            indices.push(baseIndex + tris[i]!, baseIndex + tris[i + 2]!, baseIndex + tris[i + 1]!);
-          } else {
-            indices.push(baseIndex + tris[i]!, baseIndex + tris[i + 1]!, baseIndex + tris[i + 2]!);
+    const pushFace = (loop: Vec3[], holeLoops: Vec3[][] = []) => {
+      const cleanedOuter = cleanLoop3D(loop);
+      if (cleanedOuter.length < 3) return;
+      const worldPts = cleanedOuter.map((p) => toThreeMeters(transformPt(worldMat, p), lengthScaleToMeters));
+      const cleanedHoles = holeLoops
+        .map(cleanLoop3D)
+        .filter((h) => h.length >= 3)
+        .map((h) => h.map((p) => toThreeMeters(transformPt(worldMat, p), lengthScaleToMeters)));
+
+      if (cleanedHoles.length === 0) {
+        const baseIndex = positions.length / 3;
+        for (const p of worldPts) positions.push(p[0], p[1], p[2]);
+        if (worldPts.length === 3) {
+          indices.push(baseIndex, baseIndex + 1, baseIndex + 2);
+        } else {
+          const { pts2D, flipWinding } = projectFaceTo2DWithOrientation(worldPts);
+          const tris = triangulate2D(pts2D);
+          for (let i = 0; i < tris.length; i += 3) {
+            if (flipWinding) {
+              indices.push(baseIndex + tris[i]!, baseIndex + tris[i + 2]!, baseIndex + tris[i + 1]!);
+            } else {
+              indices.push(baseIndex + tris[i]!, baseIndex + tris[i + 1]!, baseIndex + tris[i + 2]!);
+            }
           }
+        }
+        return;
+      }
+
+      // Face with inner voids (e.g. Revit IFCINDEXEDPOLYGONALFACEWITHVOIDS for wall window/door cutouts).
+      const { project, flipWinding } = projectFaceBasis(worldPts);
+      const outerWorld = [...worldPts];
+      const contour2D = outerWorld.map((p) => {
+        const [u, v] = project(p);
+        return new Vector2(u, v);
+      });
+      while (contour2D.length > 3 && contour2D[0]!.distanceToSquared(contour2D[contour2D.length - 1]!) < 1e-12) {
+        contour2D.pop();
+        outerWorld.pop();
+      }
+      const validHoleWorlds: Vec3[][] = [];
+      const validHole2Ds: Vector2[][] = [];
+      for (const hWorldRaw of cleanedHoles) {
+        const hWorld = [...hWorldRaw];
+        const h2D = hWorld.map((p) => {
+          const [u, v] = project(p);
+          return new Vector2(u, v);
+        });
+        while (h2D.length > 3 && h2D[0]!.distanceToSquared(h2D[h2D.length - 1]!) < 1e-12) {
+          h2D.pop();
+          hWorld.pop();
+        }
+        if (h2D.length >= 3) {
+          validHoleWorlds.push(hWorld);
+          validHole2Ds.push(h2D);
+        }
+      }
+
+      const allWorldPts: Vec3[] = [...outerWorld];
+      for (const hw of validHoleWorlds) allWorldPts.push(...hw);
+      const baseIndex = positions.length / 3;
+      for (const p of allWorldPts) positions.push(p[0], p[1], p[2]);
+
+      const faces = ShapeUtils.triangulateShape(contour2D, validHole2Ds);
+      const totalVerts = allWorldPts.length;
+      for (const tri of faces) {
+        const a = tri[0]!;
+        const b = tri[1]!;
+        const c = tri[2]!;
+        if (a < 0 || b < 0 || c < 0 || a >= totalVerts || b >= totalVerts || c >= totalVerts) continue;
+        if (flipWinding) {
+          indices.push(baseIndex + a, baseIndex + c, baseIndex + b);
+        } else {
+          indices.push(baseIndex + a, baseIndex + b, baseIndex + c);
         }
       }
     };
 
+    const pushIfcFaceEntity = (face: StepEntity | undefined) => {
+      if (!face) return;
+      const boundRefs = asList(face.args[0]);
+      if (boundRefs.length === 0) return;
+      let outerLoop: Vec3[] | null = null;
+      const innerLoops: Vec3[][] = [];
+      for (const bRef of boundRefs) {
+        const bound = get(bRef);
+        const loopEnt = get(bound?.args[0]);
+        if (!bound || !loopEnt || loopEnt.type !== "IFCPOLYLOOP") continue;
+        const pts = asList(loopEnt.args[0]).map((r) => readPoint(get(r)));
+        const orientRaw = bound.args[1];
+        const reversed = orientRaw === false || orientRaw === ".F.";
+        const orientedPts = reversed ? [...pts].reverse() : pts;
+        if (bound.type === "IFCFACEOUTERBOUND" && !outerLoop) {
+          outerLoop = orientedPts;
+        } else {
+          innerLoops.push(orientedPts);
+        }
+      }
+      if (!outerLoop && innerLoops.length > 0) {
+        outerLoop = innerLoops.shift()!;
+      }
+      if (outerLoop) {
+        pushFace(outerLoop, innerLoops);
+      }
+    };
+
     if (item.type === "IFCEXTRUDEDAREASOLID") {
-      const profile = readProfile2D(get(item.args[0]));
+      const profileEnt = get(item.args[0]);
+      const profile = readProfile2D(profileEnt);
       if (profile.length < 3) return;
+      const holeProfiles: Array<Array<[number, number]>> =
+        profileEnt?.type === "IFCARBITRARYPROFILEDEFWITHVOIDS"
+          ? asList(profileEnt.args[3])
+              .map((ref) => readCurvePoints2D(get(ref)))
+              .filter((pts) => pts.length >= 3)
+          : [];
       const localMat = matMul(worldMat, readAxis2Placement(get(item.args[1])));
       const dir = readDir(get(item.args[2]), [0, 0, 1]);
       const depthVal = asNum(item.args[3], 0);
       if (Math.abs(depthVal) < 1e-6) return;
       const dVec: Vec3 = [dir[0] * depthVal, dir[1] * depthVal, dir[2] * depthVal];
 
-      const bot = profile.map(([x, y]): Vec3 => [x, y, 0]);
-      const top = profile.map(([x, y]): Vec3 => [x + dVec[0], y + dVec[1], dVec[2]]);
+      const allLoops2D = [profile, ...holeProfiles];
+      const bot = allLoops2D.flatMap((lp) => lp.map(([x, y]): Vec3 => [x, y, 0]));
+      const top = allLoops2D.flatMap((lp) => lp.map(([x, y]): Vec3 => [x + dVec[0], y + dVec[1], dVec[2]]));
 
-      // Bottom & top caps via 2D triangulation
-      const capTris = triangulate2D(profile);
+      const capTris: number[] = [];
+      if (holeProfiles.length === 0) {
+        capTris.push(...triangulate2D(profile));
+      } else {
+        const contour2D = profile.map(([x, y]) => new Vector2(x, y));
+        const holes2D = holeProfiles.map((hp) => hp.map(([x, y]) => new Vector2(x, y)));
+        for (const tri of ShapeUtils.triangulateShape(contour2D, holes2D)) {
+          capTris.push(tri[0]!, tri[1]!, tri[2]!);
+        }
+      }
+
       const baseBot = positions.length / 3;
       for (const p of bot) {
         const w = toThreeMeters(transformPt(localMat, p), lengthScaleToMeters);
@@ -1064,12 +1197,16 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
         indices.push(baseBot + capTris[i]!, baseBot + capTris[i + 2]!, baseBot + capTris[i + 1]!);
         indices.push(baseTop + capTris[i]!, baseTop + capTris[i + 1]!, baseTop + capTris[i + 2]!);
       }
-      // Side quads
-      const n = profile.length;
-      for (let i = 0; i < n; i++) {
-        const j = (i + 1) % n;
-        indices.push(baseBot + i, baseBot + j, baseTop + j);
-        indices.push(baseBot + i, baseTop + j, baseTop + i);
+      // Side quads for outer perimeter and every inner void perimeter
+      let loopOffset = 0;
+      for (const lp of allLoops2D) {
+        const n = lp.length;
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          indices.push(baseBot + loopOffset + i, baseBot + loopOffset + j, baseTop + loopOffset + j);
+          indices.push(baseBot + loopOffset + i, baseTop + loopOffset + j, baseTop + loopOffset + i);
+        }
+        loopOffset += n;
       }
       return;
     }
@@ -1079,15 +1216,7 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
         const shell = get(shellRef);
         if (!shell) continue;
         for (const faceRef of asList(shell.args[0])) {
-          const face = get(faceRef);
-          if (!face) continue;
-          const boundRef = asList(face.args[0])[0];
-          const bound = get(boundRef);
-          const loopEnt = get(bound?.args[0]);
-          if (loopEnt && loopEnt.type === "IFCPOLYLOOP") {
-            const loop = asList(loopEnt.args[0]).map((r) => readPoint(get(r)));
-            pushFace(loop);
-          }
+          pushIfcFaceEntity(get(faceRef));
         }
       }
       return;
@@ -1097,13 +1226,7 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
       const shell = get(item.args[0]);
       if (!shell) return;
       for (const faceRef of asList(shell.args[0])) {
-        const face = get(faceRef);
-        if (!face) continue;
-        const bound = get(asList(face.args[0])[0]);
-        const loopEnt = get(bound?.args[0]);
-        if (loopEnt && loopEnt.type === "IFCPOLYLOOP") {
-          pushFace(asList(loopEnt.args[0]).map((r) => readPoint(get(r))));
-        }
+        pushIfcFaceEntity(get(faceRef));
       }
       return;
     }
@@ -1152,7 +1275,17 @@ export function parseIfc(ifcText: string): ParsedIfcModel {
         const loop = asList(faceEnt.args[0])
           .map((idx) => resolvePt(asNum(idx, 1)))
           .filter((p): p is Vec3 => Boolean(p));
-        pushFace(loop);
+        const innerLoops: Vec3[][] =
+          faceEnt.type === "IFCINDEXEDPOLYGONALFACEWITHVOIDS"
+            ? asList(faceEnt.args[1])
+                .map((inner) =>
+                  asList(inner)
+                    .map((idx) => resolvePt(asNum(idx, 1)))
+                    .filter((p): p is Vec3 => Boolean(p)),
+                )
+                .filter((inner) => inner.length >= 3)
+            : [];
+        pushFace(loop, innerLoops);
       }
       return;
     }

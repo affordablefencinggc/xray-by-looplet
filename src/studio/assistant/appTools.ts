@@ -22,7 +22,13 @@ import { browserDownload, describeExportReceipt, exportDesign, exportDesignSchem
 import { RENDER_TOOL_DESCRIPTION, RENDER_TOOL_INPUT_SCHEMA, RENDER_TOOL_NAME, requestRender } from "./renderTool.ts";
 import { generatePlanTrace, getLastPlanTrace } from "../planTrace.ts";
 import { lockedTraceScales } from "../planTraceGate.ts";
-import { extractPdfSheetRoomLabels, planTraceToArchitectOperations } from "./planTraceToDesign.ts";
+import {
+  extractPdfCeilingHeightMm,
+  extractPdfSheetRoomLabels,
+  planTraceToArchitectOperations,
+  verifyPlanTraceDesignQuality,
+} from "./planTraceToDesign.ts";
+import { rooms as detectDesignRooms } from "../architect/geometry.ts";
 import type { ArchitectProject } from "../architect/model.ts";
 import { readBrowserPriceBooks, type PriceBookSession } from "../pricing/priceBooks.ts";
 import type { BackupSummary } from "../projectBackupStorage.ts";
@@ -285,6 +291,21 @@ export function createAppTools(port: AppToolPort): AppTool[] {
   // build_design_from_plan_trace instead of looping over raw sheets/segments for minutes.
   const recentPdfReads = new Map<string, { count: number; updatedAt: number }>();
   const recentGeomReads = new Map<string, { count: number; updatedAt: number }>();
+  const recentPlanTraceBuilds = new Map<
+    string,
+    {
+      at: number;
+      designRevision: number;
+      page: number;
+      walls: number;
+      doors: number;
+      windows: number;
+      rooms: number;
+      footprintMm: { widthMm: number; depthMm: number };
+      ceilingHeightMm: number;
+      qualitySummary: string;
+    }
+  >();
   const bumpReadCounter = (map: Map<string, { count: number; updatedAt: number }>, key: string) => {
     const now = Date.now();
     const prev = map.get(key);
@@ -339,6 +360,26 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       const args = sourceGeometryArgs.parse(input), state = await port.getState(); checkProject(state, args.expectedJobId);
       const source = boundActiveSource(state);
       if (source.kind !== 'pdf') throw Error('Open the matching original PDF before extracting coordinates.');
+      // #204: If build_design_from_plan_trace just built, verified, and auto-saved this sheet in the last 3 minutes,
+      // stop MiniMax from looping on raw geometry reads and return a compact summary immediately.
+      const buildKey = `${args.expectedJobId}:${source.documentId}`;
+      const recentBuild = recentPlanTraceBuilds.get(buildKey);
+      if (recentBuild && Date.now() - recentBuild.at < 180_000) {
+        return text({
+          skipped: true,
+          alreadyBuilt: true,
+          tracedPage: recentBuild.page,
+          designRevision: recentBuild.designRevision,
+          wallsCreated: recentBuild.walls,
+          doorsCreated: recentBuild.doors,
+          windowsCreated: recentBuild.windows,
+          roomsCreated: recentBuild.rooms,
+          footprintMm: recentBuild.footprintMm,
+          ceilingHeightMm: recentBuild.ceilingHeightMm,
+          qualitySummary: recentBuild.qualitySummary,
+          note: `build_design_from_plan_trace already built, verified, and auto-saved sheet ${recentBuild.page} (${recentBuild.walls} walls, ${recentBuild.doors} doors, ${recentBuild.windows} windows, ${recentBuild.rooms} rooms, ${recentBuild.footprintMm.widthMm} × ${recentBuild.footprintMm.depthMm} mm, ceiling ${recentBuild.ceilingHeightMm} mm). Do NOT call read_source_geometry — present these verified results directly to the user and finish your reply now.`,
+        });
+      }
       const result = await readSourceGeometry(source, args);
       const after = await port.getState(); checkProject(after, args.expectedJobId);
       if (!activeSourceStillBound(after, args.expectedJobId, source)) throw Error('Source changed during extraction. Read the current source again.');
@@ -684,30 +725,63 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       }).strict().parse(normalizedInput);
       const state = await port.getState();
       checkProject(state, args.expectedJobId);
+      let preCommitDesignRevision: number | null = null;
+      if (port.architectAvailable()) {
+        try {
+          const snap = await port.architect("read", { expectedJobId: args.expectedJobId }) as {
+            ready?: boolean;
+            project?: ArchitectProject;
+          };
+          if (snap?.ready !== false && snap?.project?.revision) {
+            preCommitDesignRevision = snap.project.revision;
+          }
+        } catch {
+          preCommitDesignRevision = null;
+        }
+      }
+      const rejectBeforeCommit = (err: unknown): never => {
+        if (err instanceof ArchitectPreparationRejected) throw err;
+        throw new ArchitectPreparationRejected(err, args.expectedJobId, preCommitDesignRevision);
+      };
+
       const binary = state.activePlanBinary ?? null;
       if (!binary || binary.kind !== "pdf" || state.activePlanProjectId !== state.job.id) {
-        throw Error("Open a source PDF drawing in this project before running build_design_from_plan_trace.");
+        rejectBeforeCommit(Error("Open a source PDF drawing in this project before running build_design_from_plan_trace."));
       }
+      const activePdf = binary!;
       const requestedPage = args.page ?? null;
-      const cached = getLastPlanTrace(binary.sha256);
-      const trace =
-        cached && (requestedPage === null || cached.selection.page === requestedPage)
-          ? cached
-          : await generatePlanTrace(
-              binary,
-              requestedPage,
-              undefined,
-              fetch,
-              lockedTraceScales(state.job.calibrations),
-              args.wallThicknessMm,
-            );
+      const cached = getLastPlanTrace(activePdf.sha256);
+      let trace: Awaited<ReturnType<typeof generatePlanTrace>>;
+      try {
+        trace =
+          cached && (requestedPage === null || cached.selection.page === requestedPage)
+            ? cached
+            : await generatePlanTrace(
+                activePdf,
+                requestedPage,
+                undefined,
+                fetch,
+                lockedTraceScales(state.job.calibrations),
+                args.wallThicknessMm,
+              );
+      } catch (err) {
+        rejectBeforeCommit(err);
+      }
       const afterTrace = await port.getState();
-      checkProject(afterTrace, args.expectedJobId);
+      try {
+        checkProject(afterTrace, args.expectedJobId);
+      } catch (err) {
+        rejectBeforeCommit(err);
+      }
       if (afterTrace.pane !== "sketch") {
         afterTrace.setPane("sketch");
       }
       if (port.openArchitectWorkspace) {
-        await port.openArchitectWorkspace(args.expectedJobId);
+        try {
+          await port.openArchitectWorkspace(args.expectedJobId);
+        } catch (err) {
+          rejectBeforeCommit(err);
+        }
       }
       const readDesign = async () => {
         const res = await port.architect("read", { expectedJobId: args.expectedJobId }) as {
@@ -725,38 +799,61 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         }
         return res.project;
       };
-      let project = await readDesign();
-      const levelId = project.levels[0]?.id;
-      if (!levelId) throw Error("The active architectural design has no level to build on.");
-      const previousCounts = project.walls.length > 0 || project.openings.length > 0
-        ? { walls: project.walls.length, openings: project.openings.length }
+      let project: ArchitectProject;
+      try {
+        project = await readDesign();
+      } catch (err) {
+        rejectBeforeCommit(err);
+      }
+      preCommitDesignRevision = project!.revision;
+      const levelId = project!.levels[0]?.id;
+      if (!levelId) rejectBeforeCommit(Error("The active architectural design has no level to build on."));
+      const previousCounts = project!.walls.length > 0 || project!.openings.length > 0
+        ? { walls: project!.walls.length, openings: project!.openings.length }
         : null;
       const shouldReplace = previousCounts !== null && args.replaceExisting !== false;
-      const existingTags = shouldReplace ? new Set<string>() : new Set(project.openings.map(o => o.tag));
-      const mmPerPt = trace.scene.summary.calibration?.mmPerPt;
-      const pdfRoomLabels =
+      // #210 & #213: Reset stale levels/provenance both when replacing an existing design AND when populating an empty project.
+      const shouldClearAndReset = shouldReplace || previousCounts === null;
+      const existingTags = shouldClearAndReset ? new Set<string>() : new Set(project!.openings.map(o => o.tag));
+      const mmPerPt = trace!.scene.summary.calibration?.mmPerPt;
+      const [pdfRoomLabels, pdfCeiling] = await Promise.all([
         mmPerPt && mmPerPt > 0
-          ? await extractPdfSheetRoomLabels(binary.bytes, trace.selection.page, mmPerPt).catch(() => [])
-          : [];
-      const plan = planTraceToArchitectOperations(trace.scene, {
-        levelId,
+          ? extractPdfSheetRoomLabels(activePdf.bytes, trace!.selection.page, mmPerPt).catch(() => [])
+          : Promise.resolve([]),
+        extractPdfCeilingHeightMm(activePdf.bytes).catch(() => null),
+      ]);
+      const effectiveCeilingMm = args.wallHeightMm ?? pdfCeiling?.heightMm ?? 2400;
+      const plan = planTraceToArchitectOperations(trace!.scene, {
+        levelId: levelId!,
         wallThicknessMm: args.wallThicknessMm,
-        wallHeightMm: args.wallHeightMm,
+        wallHeightMm: effectiveCeilingMm,
         includeSlab: args.includeSlab,
         includeRoof: args.includeRoof,
         existingTags,
         pdfRoomLabels,
       });
       if (plan.operations.length === 0) {
-        throw Error(`Plan trace on sheet ${trace.selection.page} found no buildable walls for Design.`);
+        rejectBeforeCommit(Error(`Plan trace on sheet ${trace!.selection.page} found no buildable walls for Design.`));
       }
+      const clearAndResetFields = shouldClearAndReset
+        ? {
+            clearExisting: true as const,
+            designSourceTag: "plan-trace",
+            resetLevels: {
+              id: levelId!,
+              name: "Ground",
+              elevationMm: 0,
+              heightMm: effectiveCeilingMm,
+            },
+          }
+        : {};
       // Submit walls first (then openings/rooms/slab/roof) within the 200-operation batch limit.
       if (plan.operations.length <= ARCHITECT_BATCH_LIMIT) {
         await port.architect("draw", {
           expectedJobId: args.expectedJobId,
-          expectedRevision: project.revision,
+          expectedRevision: project!.revision,
           operations: plan.operations,
-          ...(shouldReplace ? { clearExisting: true } : {}),
+          ...clearAndResetFields,
         });
       } else {
         // Chunk carefully keeping walls with their openings inside the first batch when possible.
@@ -766,45 +863,81 @@ export function createAppTools(port: AppToolPort): AppTool[] {
             expectedJobId: args.expectedJobId,
             expectedRevision: project.revision,
             operations: plan.operations.slice(offset, offset + ARCHITECT_BATCH_LIMIT),
-            ...(shouldReplace && offset === 0 ? { clearExisting: true } : {}),
+            ...(offset === 0 ? clearAndResetFields : {}),
           });
         }
       }
-      recentPdfReads.delete(`${args.expectedJobId}:${binary.documentId ?? ""}`);
-      recentGeomReads.delete(`${args.expectedJobId}:${binary.documentId ?? ""}`);
+      const docKey = `${args.expectedJobId}:${activePdf.documentId ?? ""}`;
+      recentPdfReads.delete(docKey);
+      recentGeomReads.delete(docKey);
       const finalProject = await readDesign();
+      const qualityGate = verifyPlanTraceDesignQuality(finalProject, {
+        levelId: levelId!,
+        expectedCeilingMm: effectiveCeilingMm,
+        expectedRoomCount: plan.roomCount,
+        expectedRoofPitchDeg: plan.roofPitchDeg,
+        replacedExisting: shouldClearAndReset,
+      });
+      const qualitySummary = `${qualityGate.passedCount}/${qualityGate.totalCount} quality checks passed (${qualityGate.checks.map((c) => `${c.label}: ${c.passed ? "PASS" : "CHECK"}`).join("; ")})`;
+      recentPlanTraceBuilds.set(docKey, {
+        at: Date.now(),
+        designRevision: finalProject.revision,
+        page: trace!.selection.page,
+        walls: plan.wallCount,
+        doors: plan.doorCount,
+        windows: plan.windowCount,
+        rooms: qualityGate.metrics.roomCount || plan.roomCount,
+        footprintMm: plan.footprintMm,
+        ceilingHeightMm: effectiveCeilingMm,
+        qualitySummary,
+      });
       const doorWindowSchedule = finalProject.openings.length > 0
         ? finalProject.openings.map((o) => ({
             tag: o.tag,
+            typeMark: o.typeMark ?? o.tag,
             kind: o.kind,
+            openingType: o.openingType ?? (o.kind === "window" ? "sliding-window" : "hinged"),
             widthMm: o.width,
             heightMm: o.height,
             sillMm: o.sill,
           }))
-        : plan.openingSchedule.map(({ tag, kind, widthMm, heightMm, sillMm }) => ({
+        : plan.openingSchedule.map(({ tag, sourceTag, kind, openingType, widthMm, heightMm, sillMm }) => ({
             tag,
+            typeMark: sourceTag,
             kind,
+            openingType,
             widthMm,
             heightMm,
             sillMm,
           }));
-      const rooms = finalProject.roomTags.length > 0
-        ? finalProject.roomTags.map((r) => r.name)
-        : plan.roomNames;
+      const enclosedRooms = detectDesignRooms(finalProject, levelId!);
+      const rooms = enclosedRooms.length > 0
+        ? enclosedRooms.map((r) => r.name)
+        : finalProject.roomTags.length > 0
+          ? finalProject.roomTags.map((r) => r.name)
+          : plan.roomNames;
+      const roomAreas = enclosedRooms.map((r) => ({
+        name: r.name,
+        areaM2: Math.round(r.areaM2 * 100) / 100,
+        perimeterM: Math.round(r.perimeterM * 100) / 100,
+      }));
       return text({
         built: true,
         replacedExistingDesign: shouldReplace,
         ...(previousCounts ? { previousCounts } : {}),
-        sourceFile: binary.name,
-        sourceSha256: binary.sha256,
-        tracedPage: trace.selection.page,
+        sourceFile: activePdf.name,
+        sourceSha256: activePdf.sha256,
+        tracedPage: trace!.selection.page,
         footprintMm: plan.footprintMm,
+        ceilingHeightMm: effectiveCeilingMm,
+        ceilingHeightSource: pdfCeiling?.source ?? (args.wallHeightMm ? "explicit argument" : "default 2400 mm"),
         wallsCreated: plan.wallCount,
         doorsCreated: plan.doorCount,
         windowsCreated: plan.windowCount,
-        roomsCreated: plan.roomCount,
+        roomsCreated: rooms.length,
         roomNames: rooms,
         rooms,
+        roomAreas,
         slabCreated: plan.slabIncluded,
         roofCreated: plan.roofIncluded,
         roofPitchDeg: plan.roofPitchDeg,
@@ -812,9 +945,12 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         designRevision: finalProject.revision,
         projectRevision: state.job.revision,
         designSavedAutomatically: true,
+        qualityGate,
+        qualitySummary,
+        groupedScheduleMarks: qualityGate.metrics.groupedScheduleMarks,
         openingSchedule: plan.openingSchedule,
         doorWindowSchedule,
-        note: `Design is already built, validated, and saved. (Design revision ${finalProject.revision} is saved independently of project revision ${state.job.revision}; do NOT call save_project.) Report the built footprint, door/window schedule, and rooms directly to the user now; do NOT call show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render. Do not call read_source_geometry, read_architect_design, save_project, or rebuild again unless the user explicitly requests manual edits.`,
+        note: `Design is already built, validated, and saved (${qualitySummary}). (Design revision ${finalProject.revision} is saved independently of project revision ${state.job.revision}; do NOT call save_project.) Report the built footprint, ceiling height, door/window schedule, room count, and quality checks directly to the user now; do NOT call show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render. Do NOT call read_source_geometry, read_architect_design, save_project, or rebuild again.`,
       });
     }),
     ...[roofDraftTool, ductDraftTool, quantityDraftTool, plumbingDraftTool, roofSheetTool, ductWrapTool].map(adapter => tool(adapter.name, adapter.description,

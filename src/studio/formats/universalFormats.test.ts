@@ -219,3 +219,39 @@ test("#196 & #197 synthetic IFC double-import and Design coverage keep one sourc
   assert.equal(ifcViewerCoverageForDesign(arch, replaced.next)?.assemblyCount, count);
   assert.equal(designSyncSummary(arch, replaced.next).add, 0);
 });
+
+test("IFCINDEXEDPOLYGONALFACEWITHVOIDS punches real window cutouts through wall meshes", () => {
+  // 10 m x 3 m single-face wall panel (30 m²) with a 2 m x 1.5 m window cutout (3 m²) -> 27 m² net mesh area.
+  const ifcWithVoid = [
+    "ISO-10303-21;",
+    "HEADER;",
+    "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
+    "FILE_NAME('void-wall.ifc','2026-12-10T00:00:00',(''),(''),'','','');",
+    "FILE_SCHEMA(('IFC4'));",
+    "ENDSEC;",
+    "DATA;",
+    "#1=IFCPROJECT('0000000000000000000001',$,'VoidTest',$,$,$,$,$,#2);",
+    "#2=IFCUNITASSIGNMENT((#3));",
+    "#3=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);",
+    "#10=IFCCARTESIANPOINT((0.,0.,0.));",
+    "#11=IFCAXIS2PLACEMENT3D(#10,$,$);",
+    "#12=IFCLOCALPLACEMENT($,#11);",
+    "#20=IFCCARTESIANPOINTLIST3D(((0.,0.,0.),(10.,0.,0.),(10.,0.,3.),(0.,0.,3.),(2.,0.,1.),(4.,0.,1.),(4.,0.,2.5),(2.,0.,2.5)));",
+    "#21=IFCINDEXEDPOLYGONALFACEWITHVOIDS((1,2,3,4),((5,6,7,8)));",
+    "#22=IFCPOLYGONALFACESET(#20,.F.,(#21),$);",
+    "#23=IFCSHAPEREPRESENTATION($,'Body','Tessellation',(#22));",
+    "#24=IFCPRODUCTDEFINITIONSHAPE($,$,(#23));",
+    "#30=IFCWALL('0000000000000000000030',$,'Basic Wall:Exterior',$,'Basic Wall:Exterior',#12,#24,'30',.STANDARD.);",
+    "ENDSEC;",
+    "END-ISO-10303-21;",
+  ].join("\n");
+
+  const parsed = parseIfc(ifcWithVoid);
+  const wall = parsed.parts.find((p) => p.ifcClass === "IfcWall");
+  assert.ok(wall, "expected parsed wall");
+  assert.ok(wall.indices.length / 3 >= 8, `expected >= 8 void-triangulated triangles, got ${wall.indices.length / 3}`);
+  assert.ok(
+    Math.abs(wall.surfaceAreaM2 - 27) < 0.05,
+    `expected void-punched wall face area = 27.0 m² (30 - 3 window cutout), got ${wall.surfaceAreaM2.toFixed(3)} m²`,
+  );
+});

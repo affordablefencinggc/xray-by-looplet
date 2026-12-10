@@ -12,7 +12,11 @@ import type { AlterationBasis } from "./alterationStage.ts";
 import { calculateAlterationQuantities } from "./alterationQuantities.ts";
 import { calculateAlterationMaterialSchedule } from "./alterationSchedules.ts";
 import { checkArchitectTakeoffSanity } from "../takeoffSanityCheck.ts";
-import { parseIfcSourceModelTag } from "../formats/ifcMaterialBridge.ts";
+import {
+  architectGeometryFingerprint,
+  hasDesignSourceOverrideTag,
+  parseIfcSourceModelTag,
+} from "../formats/ifcMaterialBridge.ts";
 
 export const designPrefix = (p: ArchitectProject) => "design:" + p.id + ":";
 
@@ -51,8 +55,15 @@ export function ifcViewerCoverageForDesign(
       }, 0) * 100,
     ) / 100;
 
+  // #210: A design rebuilt from a PDF plan trace or explicitly replaced is no longer the IFC-imported model.
+  if (hasDesignSourceOverrideTag(p.notes)) return null;
+
   const tag = parseIfcSourceModelTag(p.notes);
   if (tag) {
+    // #210: If the IFC-imported design's geometry has been edited since import, clear the stale coverage badge.
+    if (tag.fp && tag.fp !== architectGeometryFingerprint(p)) {
+      return null;
+    }
     const matched = activeIfcRows.filter((m) => sha12Of(m.physicalKey) === tag.sha12);
     if (matched.length > 0) {
       return {

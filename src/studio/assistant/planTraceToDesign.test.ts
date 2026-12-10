@@ -1,8 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { emptyProject } from "../architect/model.ts";
+import { emptyProject, newWall } from "../architect/model.ts";
+import { polygonArea, rooms, union, wallOutline } from "../architect/geometry.ts";
+import { buildOpeningSchedule } from "../architect/openingLibrary.ts";
+import { ifcViewerCoverageForDesign } from "../architect/materialBridge.ts";
+import { createProjectMaterials } from "../construction/projectMaterials.ts";
+import { exportIfc } from "../architect/ifc.ts";
+import { parseIfc } from "../formats/ifcImport.ts";
+import { buildIfcProjectMaterials, tagArchitectProjectWithIfcSource } from "../formats/ifcMaterialBridge.ts";
 import { prepareArchitectElements } from "./architectBridge.ts";
-import { extractRoomLabelsFromPdfItems, planTraceToArchitectOperations } from "./planTraceToDesign.ts";
+import {
+  extractRoomLabelsFromPdfItems,
+  planTraceToArchitectOperations,
+  verifyPlanTraceDesignQuality,
+} from "./planTraceToDesign.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
 
 type SourceBuildingObject = SourceBuilding["objects"][number];
@@ -259,4 +270,146 @@ test("planTraceToArchitectOperations hosts Python lintel-only openings (doors + 
   // Fallback closed-room detection when neither room objects nor PDF labels are passed
   const fallbackPlan = planTraceToArchitectOperations(scene, { levelId, wallThicknessMm: 90 });
   assert.ok(fallbackPlan.roomCount >= 1, `expected >= 1 closed room tag in fallback, got ${fallbackPlan.roomCount}`);
+});
+
+test("#211 room schedule subtracts enclosed core room and walls and adds inner walls to outer perimeter", () => {
+  const p = emptyProject("core-211");
+  const lvl = p.levels[0]!.id;
+  const addW = (a: [number, number], b: [number, number]) => {
+    const w = newWall(p, lvl, a, b);
+    w.layers = [{ ...w.layers[0]!, thickness: 200 }];
+    p.walls.push(w);
+  };
+  // 24 m × 16 m outer floor with 6 m × 4 m core room inside (200 mm walls)
+  addW([0, 0], [24000, 0]);
+  addW([24000, 0], [24000, 16000]);
+  addW([24000, 16000], [0, 16000]);
+  addW([0, 16000], [0, 0]);
+  addW([9000, 6000], [15000, 6000]);
+  addW([15000, 6000], [15000, 10000]);
+  addW([15000, 10000], [9000, 10000]);
+  addW([9000, 10000], [9000, 6000]);
+  p.roomTags.push(
+    { id: "tag-outer", revision: 1, levelId: lvl, point: [2000, 2000], name: "Main Floor" },
+    { id: "tag-core", revision: 1, levelId: lvl, point: [12000, 8000], name: "Core" },
+  );
+
+  const rs = rooms(p, lvl);
+  assert.equal(rs.length, 2);
+  const outer = rs.find((r) => r.name === "Main Floor")!;
+  const core = rs.find((r) => r.name === "Core")!;
+  assert.ok(outer && core);
+  assert.equal(outer.holes.length, 1);
+  // Inner face of 24x16 (200mm walls) = 79.2 m; outer face of 6x4 core (200mm walls) = 20.8 m -> 100.0 m total perimeter
+  assert.ok(Math.abs(outer.perimeterM - 100.0) < 0.01, `expected outer perimeter 100.0 m, got ${outer.perimeterM}`);
+  const wallUnion = union(...p.walls.map((w) => wallOutline(w, p)));
+  const wallFootprintM2 = polygonArea(wallUnion) / 1e6;
+  const grossM2 = Math.max(...wallUnion.map((poly) => polygonArea([[poly[0]!]]) / 1e6));
+  const totalCheck = outer.areaM2 + core.areaM2 + wallFootprintM2;
+  assert.ok(Math.abs(totalCheck - grossM2) < 1e-4, `rooms (${(outer.areaM2 + core.areaM2).toFixed(4)}) + walls (${wallFootprintM2.toFixed(4)}) must equal gross (${grossM2.toFixed(4)})`);
+});
+
+test("#210, #212, #213, #214, skillion roof closure, and 6-point quality gate on IFC-to-plan-trace rebuild", () => {
+  // Start with a 2-level IFC-imported design whose lowest storey is 1,800 mm high + IFC coverage badge active
+  const ifcProj = emptyProject("ifc-rebuild-test");
+  ifcProj.name = "RP20_039";
+  ifcProj.levels = [
+    { id: "lvl-sub", name: "RL 87.435", elevation: 675, height: 1800 },
+    { id: "lvl-ffl", name: "FFL 90.5", elevation: 3375, height: 2400 },
+  ];
+  const oldW = newWall(ifcProj, "lvl-sub", [0, 0], [5000, 0]);
+  ifcProj.walls.push(oldW);
+  const ifcText = exportIfc(ifcProj);
+  const parsedIfc = parseIfc(ifcText);
+  const ifcSource = { sha256: "a".repeat(64), name: "RP20_039_DA00_25.06.23.ifc", pageCount: 1, discipline: "Architectural" as const };
+  const taggedIfc = tagArchitectProjectWithIfcSource(ifcProj, {
+    sha256: ifcSource.sha256,
+    fileName: ifcSource.name,
+  });
+  const reg = buildIfcProjectMaterials(parsedIfc, createProjectMaterials("ifc-rebuild-test"), ifcSource).next;
+  assert.ok(ifcViewerCoverageForDesign(taggedIfc, reg)?.covered === true, "IFC coverage active before rebuild");
+
+  // Build synthetic plan-trace scene with 5° skillion roof, sliding doors D02/D03, 3× D04 hinged, awning windows, and doorway break
+  const objects: SourceBuildingObject[] = [
+    makeObj("w-n", "wall", "Wall", 0, 0, 0, 14.51, 2.4, 0.09),
+    makeObj("w-s", "wall", "Wall", 0, 0, 8.32, 14.51, 2.4, 8.41),
+    makeObj("w-w", "wall", "Wall", 0, 0, 0, 0.09, 2.4, 8.41),
+    makeObj("w-e", "wall", "Wall", 14.42, 0, 0, 14.51, 2.4, 8.41),
+    // Interior horizontal wall with a 1,100 mm collinear doorway gap
+    makeObj("w-m1", "wall", "Wall", 0.09, 0, 4.15, 2.15, 2.4, 4.24),
+    makeObj("w-m2", "wall", "Wall", 3.25, 0, 4.15, 4.10, 2.4, 4.24),
+    makeObj("w-v1", "wall", "Wall", 4.01, 0, 0.09, 4.10, 2.4, 8.32),
+    // Openings with Revit/PDF schedule descriptions
+    makeObj("op-d02", "door", "D02 (ALUMINIUM FRAME SLIDING DOOR, 5300 x 2100)", 5.0, 0, 0, 10.3, 2.1, 0.09, "D02"),
+    makeObj("op-d03", "door", "D03 (ALUMINIUM FRAME SLIDING DOOR, 3000 x 2100)", 11.0, 0, 0, 14.0, 2.1, 0.09, "D03"),
+    makeObj("op-d04-1", "door", "D04 (INTERNAL HINGED REDICOTE, 820 x 2040)", 2.2, 0, 4.15, 3.02, 2.04, 4.24, "D04"),
+    makeObj("op-d04-2", "door", "D04 (INTERNAL HINGED REDICOTE, 820 x 2040)", 4.01, 0, 1.5, 4.10, 2.04, 2.32, "D04"),
+    makeObj("op-d04-3", "door", "D04 (INTERNAL HINGED REDICOTE, 820 x 2040)", 4.01, 0, 5.5, 4.10, 2.04, 6.32, "D04"),
+    makeObj("op-w01", "window", "W01 (ALUMINIUM FRAME AWNING WINDOW, 2050 x 1457)", 1.0, 0.9, 8.32, 3.05, 2.357, 8.41, "W01"),
+  ];
+  const scene: SourceBuilding = {
+    schema: "xray.source-building/v1",
+    source: { name: "ebden.pdf", sha256: "b".repeat(64), pageCount: 12 },
+    units: "m",
+    coordinateSystem: "right-handed Y-up metres",
+    bounds: { min: [0, 0, 0], max: [14.51, 3.1, 8.41] },
+    materials: { wall: { color: "#ccc" }, door: { color: "#864" }, window: { color: "#6af" }, roof: { color: "#555" } },
+    objects,
+    assumptions: ["5° skillion roof"],
+    sourceSheets: [],
+    summary: {
+      objects: objects.length,
+      wallRuns: 7,
+      openings: 6,
+      roofFaces: 1,
+      visibleNamedRooms: 0,
+      method: "test",
+      status: "ok",
+      roofPitchDeg: 5,
+      roofForm: "skillion",
+    },
+  };
+  const roomLabels = [
+    { name: "Master Bedroom", xM: 2.0, zM: 2.0 },
+    { name: "Ensuite", xM: 2.0, zM: 6.0 },
+    { name: "Kitchen", xM: 7.0, zM: 4.0 },
+    { name: "Living", xM: 12.0, zM: 4.0 },
+  ];
+  const built = planTraceToArchitectOperations(scene, {
+    levelId: "lvl-sub",
+    wallThicknessMm: 90,
+    wallHeightMm: 2400,
+    pdfRoomLabels: roomLabels,
+  });
+  const prep = prepareArchitectElements(taggedIfc, {
+    expectedJobId: taggedIfc.id,
+    expectedRevision: taggedIfc.revision,
+    clearExisting: true,
+    designSourceTag: "plan-trace",
+    resetLevels: { id: "lvl-sub", name: "Ground", elevationMm: 0, heightMm: 2400 },
+    operations: built.operations,
+  });
+
+  // #210: Stale IFC coverage badge cleared
+  assert.equal(ifcViewerCoverageForDesign(prep.draft, reg), null);
+  // #213: 1 clean Ground level at 2,400 mm ceiling
+  assert.equal(prep.draft.levels.length, 1);
+  assert.equal(prep.draft.levels[0]!.height, 2400);
+  // #212: D02/D03 sliding, W01 awning, D04 × 3 grouped on one row
+  const sched = buildOpeningSchedule(prep.draft);
+  assert.equal(sched.grouped.find((g) => g.typeMark === "D02")?.typeLabel, "Sliding glass door");
+  assert.equal(sched.grouped.find((g) => g.typeMark === "D03")?.typeLabel, "Sliding glass door");
+  assert.equal(sched.grouped.find((g) => g.typeMark === "W01")?.typeLabel, "Awning window");
+  assert.equal(sched.grouped.find((g) => g.typeMark === "D04")?.summaryLabel, "D04 × 3");
+  // #214 & Quality Gate: all 4 rooms distinct, 0 mm skillion roof gap, 6/6 quality checks PASS
+  const qg = verifyPlanTraceDesignQuality(prep.draft, {
+    levelId: "lvl-sub",
+    expectedCeilingMm: 2400,
+    expectedRoomCount: 4,
+    expectedRoofPitchDeg: 5,
+    replacedExisting: true,
+  });
+  assert.equal(qg.passed, true, `expected 6/6 quality checks PASS: ${JSON.stringify(qg.checks)}`);
+  assert.equal(qg.metrics.maxRoofGapMm, 0);
+  assert.equal(qg.metrics.roomCount, 4);
 });

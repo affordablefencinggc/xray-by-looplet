@@ -33,7 +33,7 @@ function options(native: boolean, provider: 'minimax' | 'gemini', disabled = fal
 test('desktop offers both providers and says where the MiniMax key is configured', () => {
   const { buttons, chosen, markup } = options(true, 'gemini');
   assert.ok(buttons.every(button => !button.props.disabled));
-  buttons[0].props.onClick();
+  buttons[1].props.onClick();
   assert.deepEqual(chosen, ['minimax']);
   assert.doesNotMatch(markup, /Unavailable/);
   assert.match(markup, /add your MiniMax key in assistant settings/);
@@ -42,7 +42,7 @@ test('desktop offers both providers and says where the MiniMax key is configured
 test('web choices remain available and describe the actual capture scope', () => {
   const { buttons, chosen, markup } = options(false, 'gemini');
   assert.ok(buttons.every(button => !button.props.disabled));
-  buttons[0].props.onClick();
+  buttons[1].props.onClick();
   assert.deepEqual(chosen, ['minimax']);
   assert.match(markup, /visible 3D canvas captures, not full-screen screenshots/);
   assert.match(markup, /Choose a provider/);
@@ -54,15 +54,15 @@ test('an already open menu cannot change provider during a running turn', () => 
   assert.deepEqual(chosen, []);
 });
 
-test('collapsed native control shows the selected MiniMax provider without changing stored choice', () => {
+test('collapsed native control shows the default Gemini provider without changing stored choice', () => {
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
   Object.defineProperty(globalThis, 'window', { value: { __TAURI_INTERNALS__: {} }, configurable: true });
-  useAssistantProvider.setState({ provider: 'minimax' });
+  useAssistantProvider.setState({ provider: 'gemini' });
   try {
     const markup = renderToStaticMarkup(React.createElement(ProviderSwitch));
-    assert.match(markup, /Provider: MiniMax\. Change provider/);
+    assert.match(markup, /Provider: Gemini\. Change provider/);
     assert.doesNotMatch(markup, /Unavailable/);
-    assert.equal(useAssistantProvider.getState().provider, 'minimax');
+    assert.equal(useAssistantProvider.getState().provider, 'gemini');
   } finally {
     if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow);
     else Reflect.deleteProperty(globalThis, 'window');

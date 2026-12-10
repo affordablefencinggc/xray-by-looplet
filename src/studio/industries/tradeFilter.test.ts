@@ -80,9 +80,12 @@ test("workspace mode & workflow relevance filtering hides unrelated modes unless
   assert.ok(architectModes.includes("sketch"));
   assert.ok(architectModes.includes("model"));
   assert.ok(architectModes.includes("render"));
-  assert.ok(!architectModes.includes("cost"), "architect focuses on design/visualise/checks, not pricing");
+  assert.ok(architectModes.includes("measure"), "architect keeps Takeoff visible for quantity checks");
+  assert.ok(architectModes.includes("cost"), "architect keeps Estimate visible for project pricing");
   assert.equal(isWorkflowRelevantToTrade("architect", "Design"), true);
   assert.equal(isWorkflowRelevantToTrade("architect", "Visualise"), true);
+  assert.equal(isWorkflowRelevantToTrade("architect", "Takeoff"), true);
+  assert.equal(isWorkflowRelevantToTrade("architect", "Estimate"), true);
 
   const allModes = getRelevantWorkspaceModes("fencing", true);
   assert.ok(allModes.includes("sketch") && allModes.includes("render") && allModes.includes("cost"));

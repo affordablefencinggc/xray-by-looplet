@@ -719,11 +719,11 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
       const isGlass = part.category === "Windows" || part.category === "Curtain Walls";
       if (isGlass) {
         return new THREE.MeshStandardMaterial({
-          color: new THREE.Color("#7ec2e3"),
+          color: new THREE.Color("#5eaed9"),
           roughness: 0.14,
-          metalness: 0.18,
+          metalness: 0.22,
           transparent: true,
-          opacity: 0.46,
+          opacity: 0.58,
           side: THREE.DoubleSide,
         });
       }

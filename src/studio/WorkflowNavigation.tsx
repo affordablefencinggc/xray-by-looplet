@@ -44,6 +44,7 @@ export function WorkflowNavigation({
   const visibleWorkflows = trade === 'all' || showAll
     ? workflows
     : workflows.filter(w => isWorkflowRelevantToTrade(trade, w.label) || w.panes.some(p => p.id === pane));
+  const hiddenWorkflows = workflows.filter(w => !visibleWorkflows.includes(w));
   const items = trade === 'all' || showAll || checking
     ? rawItems
     : rawItems.filter(p => isWorkflowRelevantToTrade(trade, p.id) || p.id === pane);
@@ -56,15 +57,22 @@ export function WorkflowNavigation({
         <div className="workflow-main-tabs">
           {visibleWorkflows.map(w => <button key={w.label} type="button" aria-current={workflow === w ? 'page' : undefined}
             onClick={() => select(workflow === w ? pane : w.panes[0].id)}>{w.label}</button>)}
-          {trade !== 'all' && (
+          {trade !== 'all' && (hiddenWorkflows.length > 0 || showAll) && (
             <button
               type="button"
               className="workflow-trade-toggle"
+              data-testid="workflow-trade-hidden-badge"
               aria-pressed={showAll}
-              title={showAll ? `Showing all workflows (click to filter to ${tradeDef.shortLabel})` : `Filtered for ${tradeDef.label} (click to show all workflows)`}
+              title={
+                showAll
+                  ? `Showing all workflows (click to filter to ${tradeDef.shortLabel})`
+                  : `${hiddenWorkflows.map(w => w.label).join(', ')} hidden by ${tradeDef.label} filter (click to show all)`
+              }
               onClick={() => setShowAll(v => !v)}
             >
-              {showAll ? `Filter: ${tradeDef.shortLabel}` : 'Show all'}
+              {showAll
+                ? `Filter: ${tradeDef.shortLabel}`
+                : `Show all (${hiddenWorkflows.length} hidden by ${tradeDef.shortLabel})`}
             </button>
           )}
         </div>

@@ -1,6 +1,7 @@
 import { ArchitectPreparationRejected } from './actionOutcome.ts';
 import { z } from "zod";
 import { defaultLayers, newWall, validateProject, type ArchitectProject, type Point } from "../architect/model.ts";
+import { withDesignSourceTag } from "../formats/ifcMaterialBridge.ts";
 
 const id = z.string().min(1).max(100);
 export const ARCHITECT_BATCH_LIMIT = 200;
@@ -10,17 +11,24 @@ const positive = z.number().finite().positive().max(1e6);
 const reference = { ref: z.string().min(1).max(80).optional() };
 const name = z.string().trim().min(1).max(120);
 const polygon = z.array(point).min(3).max(200);
+const doorOpeningType = z.enum([
+  "hinged", "double", "sliding", "stacker", "cavity-slider", "bifold", "garage-sectional", "cased-opening",
+]);
+const windowOpeningType = z.enum([
+  "sliding-window", "awning", "casement", "fixed", "louvre", "bifold-window",
+]);
 const opening = {
   ...reference, wallRef: id, offsetMm: coordinate, widthMm: positive, heightMm: positive,
-  tag: z.string().trim().min(1).max(30), hinge: z.enum(["left", "right"]), swing: z.enum(["in", "out"]),
+  tag: z.string().trim().min(1).max(30), typeMark: z.string().trim().min(1).max(30).optional(),
+  hinge: z.enum(["left", "right"]), swing: z.enum(["in", "out"]),
 };
 const pitch = z.number().min(0).max(89.9);
 const eaves = z.number().min(0).max(3000);
 const gableEdges = z.array(z.number().int().nonnegative().max(199)).max(200);
 export const architectOperationSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("wall"), ...reference, levelId: id, a: point, b: point, heightMm: positive.optional(), thicknessMm: positive.optional(), name: name.optional(), templateWallId: id.optional() }).strict(),
-  z.object({ kind: z.literal("door"), ...opening }).strict(),
-  z.object({ kind: z.literal("window"), ...opening, sillMm: z.number().finite().nonnegative().max(1e6) }).strict(),
+  z.object({ kind: z.literal("wall"), ...reference, levelId: id, a: point, b: point, heightMm: positive.optional(), thicknessMm: positive.optional(), name: name.optional(), templateWallId: id.optional(), attachTopToRoof: z.boolean().optional() }).strict(),
+  z.object({ kind: z.literal("door"), ...opening, openingType: doorOpeningType.optional() }).strict(),
+  z.object({ kind: z.literal("window"), ...opening, openingType: windowOpeningType.optional(), sillMm: z.number().finite().nonnegative().max(1e6) }).strict(),
   z.object({ kind: z.literal("line"), ...reference, levelId: id, a: point, b: point }).strict(),
   z.object({ kind: z.literal("room"), ...reference, levelId: id, point, name: z.string().trim().min(1).max(100) }).strict(),
   /** A new storey. Later operations in the same batch may use its ref as their levelId. */
@@ -42,6 +50,15 @@ export const architectDrawSchema = architectRevisionSchema.extend({
   operations: z.array(architectOperationSchema).min(1).max(ARCHITECT_BATCH_LIMIT),
   /** When true, clears existing building elements before applying operations in one undoable commit (#204). */
   clearExisting: z.boolean().optional(),
+  /** When set with clearExisting, resets stale storeys (e.g. from a prior IFC import) to one clean level (#213). */
+  resetLevels: z.object({
+    id: id.optional(),
+    name: z.string().trim().min(1).max(100),
+    elevationMm: coordinate,
+    heightMm: positive,
+  }).strict().optional(),
+  /** Provenance source marker written on clearExisting rebuilds so stale IFC coverage badges clear (#210). */
+  designSourceTag: z.string().trim().min(1).max(80).optional(),
 }).strict();
 export type ArchitectDrawInput = z.infer<typeof architectDrawSchema>;
 export type ArchitectRevisionInput = z.infer<typeof architectRevisionSchema>;
@@ -77,6 +94,17 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
     draft.balustrades = [];
     draft.stairs = [];
     draft.skylights = [];
+    // #210: Clear any stale IFC Viewer provenance marker when replacing the design.
+    draft.notes = withDesignSourceTag(draft.notes, args.designSourceTag ?? "replaced");
+    // #213: Reset stale imported levels (e.g. a 1.8 m IFC footing storey) to a clean single ground level.
+    if (args.resetLevels) {
+      draft.levels = [{
+        id: args.resetLevels.id ?? draft.levels[0]?.id ?? makeId(),
+        name: args.resetLevels.name,
+        elevation: args.resetLevels.elevationMm,
+        height: args.resetLevels.heightMm,
+      }];
+    }
   }
   const refs = new Map<string, string>(), created: ArchitectCreatedElement[] = [], notices: string[] = [];
   const level = (levelRef: string) => {
@@ -90,7 +118,7 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
     if (templateWallId && !template) throw Error("Wall assembly template was not found.");
     return { template, layers: (template ? structuredClone(template.layers) : defaultLayers()).map(layer => ({ ...layer, id: makeId() })) };
   };
-  const addWall = (levelId: string, a: Point, b: Point, options: { heightMm?: number; thicknessMm?: number; name?: string; templateWallId?: string }) => {
+  const addWall = (levelId: string, a: Point, b: Point, options: { heightMm?: number; thicknessMm?: number; name?: string; templateWallId?: string; attachTopToRoof?: boolean }) => {
     if (options.thicknessMm !== undefined && options.templateWallId) throw Error('Choose an explicit wall thickness or an assembly template, not both.');
     const { template, layers } = wallLayers(options.templateWallId);
     if (options.thicknessMm !== undefined) layers.splice(0, layers.length, { ...layers[0], name: 'Unspecified wall material', thickness: options.thicknessMm, densityKgM3: null, rateM2: null, supplierReference: '', rateRevision: '', hatch: 'none' });
@@ -98,6 +126,7 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
     wall.id = makeId();
     if (options.name) wall.name = options.name;
     if (options.heightMm !== undefined) wall.height = options.heightMm;
+    if (options.attachTopToRoof !== undefined) wall.attachTopToRoof = options.attachTopToRoof;
     draft.walls.push(wall);
     if (!template) notices.push(options.thicknessMm !== undefined ? `Wall ${wall.id} uses an explicit thickness with unspecified, unpriced material. Thickness is not verified source measurement.` : `Wall ${wall.id} uses the existing unpriced default assembly. Review its layers and dimensions.`);
     return wall;
@@ -133,6 +162,8 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
       if (!draft.walls.some(wall => wall.id === wallId)) throw Error("Opening needs an existing wall ID or an earlier wall operation reference.");
       entityId = makeId();
       draft.openings.push({ id: entityId, revision: 1, kind: operation.kind, wallId, tag: operation.tag,
+        ...(operation.typeMark ? { typeMark: operation.typeMark } : {}),
+        ...(operation.openingType ? { openingType: operation.openingType } : {}),
         offset: operation.offsetMm, width: operation.widthMm, height: operation.heightMm,
         sill: operation.kind === "window" ? operation.sillMm : 0, hinge: operation.hinge, swing: operation.swing });
     } else if (operation.kind === "line") {

@@ -2275,7 +2275,9 @@ function ModelPane({
   useEffect(() => {
     if (buildingLaunch) setMode("building");
   }, [buildingLaunch]);
-  const mode = defaultModelPaneMode(binary?.kind, chosenMode);
+  const effectiveDemoFolder = inDemoFolder || isEngineerDemoMode();
+  const rawMode = defaultModelPaneMode(binary?.kind, chosenMode);
+  const mode = !effectiveDemoFolder && rawMode === "engineering" ? "building" : rawMode;
   // R-08: Source-linked components (and engineering/universal viewers) publish no building camera either.
   useEffect(() => {
     if (mode === "source") markModelShown(false);
@@ -2289,7 +2291,6 @@ function ModelPane({
       ? "This CAD sheet has no saved engine view yet. Re-import it to generate a source-linked model from its own components."
       : null);
 
-  const effectiveDemoFolder = inDemoFolder || isEngineerDemoMode();
   return <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5" data-tour-id="model-viewer">
     {inDemoFolder && (
       <div className="demo-folder-banner" data-testid="demo-folder-banner" role="status">
@@ -2334,9 +2335,11 @@ function ModelPane({
       <button type="button" className={`pill ${mode === "building" ? "on" : ""}`} role="tab" aria-selected={mode === "building"} title={GLOSSARY.existingBuilding} onClick={() => setMode("building")}>
         Existing building visualisation
       </button>
-      <button type="button" className={`pill ${mode === "engineering" ? "on" : ""}`} role="tab" aria-selected={mode === "engineering"} data-engineering-studio-tab="true" onClick={() => setMode("engineering")}>
-        Engineering 3D
-      </button>
+      {effectiveDemoFolder && (
+        <button type="button" className={`pill ${mode === "engineering" ? "on" : ""}`} role="tab" aria-selected={mode === "engineering"} data-engineering-studio-tab="true" onClick={() => setMode("engineering")}>
+          Engineering 3D
+        </button>
+      )}
       {!isUploadDisabled() && (
         <button type="button" className={`pill ${mode === "universal" ? "on" : ""}`} role="tab" aria-selected={mode === "universal"} data-universal-model-tab="true" onClick={() => setMode("universal")}>
           Import 3D / BIM

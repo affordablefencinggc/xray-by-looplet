@@ -12,22 +12,23 @@ import { create } from "zustand";
  */
 export type AssistantProvider = "gemini" | "minimax";
 
-// Start existing profiles on MiniMax as well; subsequent explicit choices persist.
-export const PROVIDER_KEY = "xray:assistant-provider:v2";
+// Default new and existing profiles to Gemini (reliable tool calling, vision, web search, and rendering);
+// subsequent explicit choices persist cleanly.
+export const PROVIDER_KEY = "xray:assistant-provider:v3";
 
 /** Native builds only carry the Gemini transport, so the switch is web-only. */
 export const PROVIDERS: ReadonlyArray<{ provider: AssistantProvider; label: string; endpoint: string; hint: string }> = [
+  { provider: "gemini", label: "Gemini", endpoint: "/api/assistant-ai", hint: "Google Gemini. Supports images, reliable plan tracing, and grounded web search." },
   { provider: "minimax", label: "MiniMax", endpoint: "/api/minimax-ai", hint: "MiniMax. M3 supports source images and screenshots; older M2 models are text only. No grounded web search." },
-  { provider: "gemini", label: "Gemini", endpoint: "/api/assistant-ai", hint: "Google Gemini. Supports images and grounded web search." },
 ];
 
 export function isAssistantProvider(value: unknown): value is AssistantProvider {
   return value === "gemini" || value === "minimax";
 }
 
-/** Missing or unreadable preferences use MiniMax without spending Gemini quota. */
+/** Missing or unreadable preferences default to Gemini. */
 export function readProvider(raw: string | null | undefined): AssistantProvider {
-  return isAssistantProvider(raw) ? raw : "minimax";
+  return isAssistantProvider(raw) ? raw : "gemini";
 }
 
 export function providerEndpoint(provider: AssistantProvider): string {
@@ -136,7 +137,7 @@ export function deriveAssistantStatusDisplay(args: {
 /** A throwing or unavailable storage must never stop the panel from rendering. */
 function load(): AssistantProvider {
   try { return readProvider(typeof localStorage === "undefined" ? null : localStorage.getItem(PROVIDER_KEY)); }
-  catch { return "minimax"; }
+  catch { return "gemini"; }
 }
 
 export const useAssistantProvider = create<{ provider: AssistantProvider; setProvider: (value: AssistantProvider) => void }>((set) => ({

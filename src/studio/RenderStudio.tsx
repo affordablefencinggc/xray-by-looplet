@@ -542,6 +542,15 @@ export function RenderStudio() {
           {latestRender && renderMatches ? (
             <div className="mt-2 flex flex-1 flex-col gap-2">
               <img className="max-h-[420px] w-full rounded-xl border border-line bg-paper object-contain" src={latestRender.imageDataUrl} alt="AI-generated visualisation of the captured 3D view" />
+              {latestRender.view.target === "source-building" && (
+                <p
+                  data-testid="render-2d-trace-scope-note"
+                  role="note"
+                  className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1.5 text-xs leading-relaxed text-ink"
+                >
+                  <strong>2D plan-trace scope:</strong> Generated from a 2D plan trace — under-floor posts, subfloor framing, and site slope are not shown. Import a 3D IFC or site terrain model for full sloped-site elevation.
+                </p>
+              )}
               <p className="text-xs leading-relaxed text-muted">{latestRender.provenance}</p>
               <p className="font-mono text-xs text-muted">
                 Model {latestRender.model} · captured {latestRender.view.target} {latestRender.width}×{latestRender.height} frame {latestRender.view.frame} · sheet {latestRender.view.sheet}

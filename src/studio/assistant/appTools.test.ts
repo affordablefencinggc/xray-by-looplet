@@ -507,12 +507,12 @@ test("build_design_from_plan_trace returns persisted door/window schedule, room 
   assert.equal(receipt.designRevision, 2);
   assert.deepEqual(receipt.footprintMm, { widthMm: 14510, depthMm: 8410 });
   assert.deepEqual(receipt.doorWindowSchedule, [
-    { tag: "D01", kind: "door", widthMm: 1390, heightMm: 2090, sillMm: 0 },
-    { tag: "W01", kind: "window", widthMm: 2050, heightMm: 1457, sillMm: 583 },
+    { tag: "D01", typeMark: "D01", kind: "door", openingType: "hinged", widthMm: 1390, heightMm: 2090, sillMm: 0 },
+    { tag: "W01", typeMark: "W01", kind: "window", openingType: "sliding-window", widthMm: 2050, heightMm: 1457, sillMm: 583 },
   ]);
   assert.deepEqual(receipt.rooms, ["Living"]);
   assert.deepEqual(receipt.roomNames, ["Living"]);
-  assert.match(receipt.note, /Design is already built, validated, and saved\./);
+  assert.match(receipt.note, /Design is already built, validated, and saved/);
   assert.match(receipt.note, /do NOT call show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render/i);
 
   // #204: Calling build_design_from_plan_trace a second time on an already-built project replaces cleanly instead of duplicating walls or bumping tags.

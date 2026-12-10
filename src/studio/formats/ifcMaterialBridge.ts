@@ -30,30 +30,64 @@ export function isBuildingModelMaterialKey(physicalKey: string): boolean {
 export interface IfcSourceModelIdentity {
   fileName: string;
   sha12: string;
+  /** Optional geometry fingerprint captured when the IFC was converted to Architect CAD (#210). */
+  fp?: string;
 }
 
-const IFC_SOURCE_TAG_RE = /\[IFC source:\s*([^\]]+?)\s*·\s*SHA-256\s+([a-f0-9]{12})\]/i;
+const IFC_SOURCE_TAG_RE =
+  /\[IFC source:\s*([^\]]+?)\s*·\s*SHA-256\s+([a-f0-9]{12})(?:\s*·\s*fp\s+([a-z0-9:_-]+))?\]/i;
+const DESIGN_SOURCE_TAG_RE = /\[design-source:\s*([^\]]+)\]/i;
+
+/** Compact geometry signature so #210 immediately detects when an IFC-imported design was edited or replaced. */
+export function architectGeometryFingerprint(project: ArchitectProject): string {
+  const wallLenSum = Math.round(
+    project.walls.reduce((sum, w) => sum + Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), 0),
+  );
+  return `l${project.levels.length}-w${project.walls.length}-len${wallLenSum}-o${project.openings.length}-s${project.slabs.length}-r${project.roofs.length}-c${project.columns?.length ?? 0}`;
+}
 
 /** Shared provenance marker written onto an ArchitectProject produced by "Open in Architect CAD". */
-export function formatIfcSourceModelTag(source: { sha256: string; fileName: string }): string {
+export function formatIfcSourceModelTag(source: { sha256: string; fileName: string; fp?: string }): string {
   const cleanName = source.fileName.replace(/[\[\]\r\n]/g, " ").trim() || "model.ifc";
   const sha12 = source.sha256.toLowerCase().slice(0, 12);
-  return `[IFC source: ${cleanName} · SHA-256 ${sha12}]`;
+  return source.fp
+    ? `[IFC source: ${cleanName} · SHA-256 ${sha12} · fp ${source.fp}]`
+    : `[IFC source: ${cleanName} · SHA-256 ${sha12}]`;
 }
 
 export function parseIfcSourceModelTag(notes: string | undefined | null): IfcSourceModelIdentity | null {
   if (!notes) return null;
   const match = notes.match(IFC_SOURCE_TAG_RE);
   if (!match) return null;
-  return { fileName: match[1]!.trim(), sha12: match[2]!.toLowerCase() };
+  return {
+    fileName: match[1]!.trim(),
+    sha12: match[2]!.toLowerCase(),
+    ...(match[3] ? { fp: match[3].toLowerCase() } : {}),
+  };
+}
+
+export function stripIfcSourceModelTag(notes: string | undefined | null): string {
+  return (notes ?? "").replace(IFC_SOURCE_TAG_RE, "").replace(/\s{2,}/g, " ").trim();
+}
+
+export function hasDesignSourceOverrideTag(notes: string | undefined | null): boolean {
+  return DESIGN_SOURCE_TAG_RE.test(notes ?? "");
+}
+
+export function withDesignSourceTag(notes: string | undefined | null, sourceTag: string): string {
+  const clean = stripIfcSourceModelTag(notes).replace(DESIGN_SOURCE_TAG_RE, "").trim();
+  const safeTag = sourceTag.replace(/[\[\]\r\n]/g, " ").trim() || "replaced";
+  const marker = `[design-source: ${safeTag}]`;
+  return (clean ? `${clean} ${marker}` : marker).slice(0, 5000);
 }
 
 export function tagArchitectProjectWithIfcSource(
   project: ArchitectProject,
   source: { sha256: string; fileName: string },
 ): ArchitectProject {
-  const tag = formatIfcSourceModelTag(source);
-  const baseNotes = (project.notes ?? "").replace(IFC_SOURCE_TAG_RE, "").trim();
+  const fp = architectGeometryFingerprint(project);
+  const tag = formatIfcSourceModelTag({ ...source, fp });
+  const baseNotes = stripIfcSourceModelTag(project.notes).replace(DESIGN_SOURCE_TAG_RE, "").trim();
   const combined = baseNotes ? `${baseNotes} ${tag}` : tag;
   return {
     ...project,

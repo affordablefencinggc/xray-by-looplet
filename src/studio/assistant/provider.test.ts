@@ -11,9 +11,9 @@ test('MiniMax cannot silently use Gemini-only tools', () => {
   for (const name of ['draw_floor_plan', 'read_attachments', 'capture_model_view']) assert.equal(providerSupportsTool('minimax', name), true);
 });
 
-test("an unknown, missing or malformed stored value falls back to MiniMax", () => {
+test("an unknown, missing or malformed stored value falls back to Gemini", () => {
   for (const value of [null, undefined, "", "openai", "MINIMAX", "gemini-pro", "{}", "0"]) {
-    assert.equal(readProvider(value as string | null), "minimax", `expected fallback for ${JSON.stringify(value)}`);
+    assert.equal(readProvider(value as string | null), "gemini", `expected fallback for ${JSON.stringify(value)}`);
   }
   assert.equal(readProvider("minimax"), "minimax");
   assert.equal(readProvider("gemini"), "gemini");
@@ -34,8 +34,8 @@ test("each provider routes to its own endpoint and no two share one", () => {
 
 test("an unrecognised provider still resolves to a usable route rather than undefined", () => {
   // Defence in depth: a persisted value from a future build must not produce `fetch(undefined)`.
-  assert.equal(providerEndpoint("openai" as never), "/api/minimax-ai");
-  assert.equal(providerLabel("openai" as never), "MiniMax");
+  assert.equal(providerEndpoint("openai" as never), "/api/assistant-ai");
+  assert.equal(providerLabel("openai" as never), "Gemini");
 });
 
 test("every provider carries a label and a hint that states its limits", () => {
