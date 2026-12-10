@@ -1,7 +1,8 @@
 import { Earcut } from "three/src/extras/Earcut.js";
 import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance.ts';
 import { parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
-import { roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairFootprint, stairMetrics, wallSolids } from "./geometry.ts";
+import { roofElevationAt, roofFaces, roofSurface, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairFootprint, stairMetrics, wallSolids } from "./geometry.ts";
+import { resolveServicePoint } from "./servicePoints.ts";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { add, cross, distance, mul, unit, wallThickness, type ArchitectProject, type Point } from "./model.ts";
 import { designedPartFacets, registerDesignedFacets, type DesignedPartOwner } from "../designedFacets.ts";
@@ -203,7 +204,8 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     !(p.columns?.length) &&
     !(p.beams?.length) &&
     !(p.stairs?.length) &&
-    !(p.balustrades?.length)
+    !(p.balustrades?.length) &&
+    !(p.servicePoints?.length)
   ) {
     throw Error("The design has no walls, slabs or roofs to show in Model yet. Draw in Sketch first.");
   }
@@ -235,7 +237,8 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     (p.columns?.length ?? 0) +
     (p.beams?.length ?? 0) +
     (p.stairs?.length ?? 0) +
-    (p.balustrades?.length ?? 0);
+    (p.balustrades?.length ?? 0) +
+    (p.servicePoints?.length ?? 0);
   // #232: Batch large multi-storey designs (e.g. 60-level glass towers) per (levelId, material) so they stay well under 5,000 objects and stay >=30 fps.
   const batchByLevel = totalElements > 800;
   const wallsById = new Map(p.walls.map((w) => [w.id, w]));
@@ -444,13 +447,45 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     beam(balMesh, bal.a, bal.b, levelElev, bal.heightMm, bal.style === "glass" ? 16 : 50);
     part(`balustrade-${bal.id}`, "window", bal.name, bal.style === "glass" ? "glass" : "frame", bal.levelId, levelOf(bal.levelId), balMesh, `${bal.style} balustrade ${bal.heightMm} mm high.`);
   }
+  // S2: Building service points in Rich 3D viewer (SourceBuildingViewer)
+  for (const sp of p.servicePoints ?? []) {
+    const r = resolveServicePoint(p, sp);
+    const spMesh: Mesh = { positions: [], indices: [] };
+    if (sp.type === "downpipe" || sp.type === "hot-water-unit" || sp.type === "garden-tap") {
+      const segs = 12;
+      const rad = Math.max(35, r.widthMm / 2);
+      const ring: Point[] = Array.from({ length: segs }, (_, k) => {
+        const a = (k / segs) * Math.PI * 2;
+        return [r.position[0] + Math.cos(a) * rad, r.position[1] + Math.sin(a) * rad] as Point;
+      });
+      extrude(spMesh, [ring], r.baseZMm, r.baseZMm + r.meshHeightMm);
+    } else {
+      const hw = r.widthMm / 2;
+      const hd = r.depthMm / 2;
+      const [tx, ty] = r.tangent;
+      const [nx, ny] = r.normal;
+      const [cx, cy] = r.position;
+      const ring: Point[] = [
+        [cx - tx * hw - nx * hd, cy - ty * hw - ny * hd],
+        [cx + tx * hw - nx * hd, cy + ty * hw - ny * hd],
+        [cx + tx * hw + nx * hd, cy + ty * hw + ny * hd],
+        [cx - tx * hw + nx * hd, cy - ty * hw + ny * hd],
+      ];
+      extrude(spMesh, [ring], r.baseZMm, r.baseZMm + r.meshHeightMm);
+    }
+    const matKey = sp.type === "downpipe" || sp.type === "stormwater-outlet" ? "gutter" : "steel";
+    const detail = sp.type === "downpipe"
+      ? `${sp.name} (${sp.tag}) · ${r.downpipeLengthM.toFixed(2)} m drop · ${sp.sizeSpec || r.meta.defaultSizeSpec}`
+      : `${sp.name} (${sp.tag}) · ${sp.sizeSpec || r.meta.defaultSizeSpec}`;
+    part(`service-${sp.id}`, "fixture", `${sp.name} (${sp.tag})`, matKey, sp.levelId, levelOf(sp.levelId), spMesh, detail);
+  }
   let roofFaceCount = 0;
   for (const r of p.roofs) {
     owner = { id: r.id, kind: "roof" };
-    const y = (levelById.get(r.levelId)?.elevation ?? lowest) + r.offset, m: Mesh = { positions: [], indices: [] }, faces = roofFaces(r);
+    const y = (levelById.get(r.levelId)?.elevation ?? lowest) + r.offset, m: Mesh = { positions: [], indices: [] }, faces = roofFaces(r), surf = roofSurface(r);
     for (const f of faces) face(m, f.points.map(([x, z], i) => [x * MM, (y + f.heights[i]) * MM, z * MM]));
     roofFaceCount += faces.length;
-    part(`roof-${r.id}`, "roof", r.name, "roof", r.levelId, "roof", m, `Authored roof over ${faces.length} pitched face(s); covering build-up unspecified.`);
+    part(`roof-${r.id}`, "roof", r.name, "roof", r.levelId, "roof", m, `Authored roof over ${faces.length} pitched face(s) — ${surf.slopedAreaM2.toFixed(2)} m² sloped (${surf.projectedAreaM2.toFixed(2)} m² plan); covering build-up unspecified.`);
     const trims = { fascia: { positions: [], indices: [] } as Mesh, gutter: { positions: [], indices: [] } as Mesh };
     for (const trim of roofTrims(r)) {
       const corners = trim.faces.flat(), centre = corners.reduce((s, c) => [s[0] + c[0], s[1] + c[1], s[2] + c[2]], [0, 0, 0]).map((v) => (v / corners.length) * MM) as [number, number, number];

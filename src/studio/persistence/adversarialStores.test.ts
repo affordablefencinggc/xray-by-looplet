@@ -331,6 +331,8 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:ncc-jurisdiction", "xray:selected-trade", "xray:selected-trade-changed", "xray:play-walkthrough-video", "xray:project-tabs-changed",
     "xray:quote-abn", "xray:quote-licence",
     "xray:arch-canvases-height", "xray:measure-plan-height", "xray:ai-off", "xray:demo-folder-dismissed", "xray:open-architect-workspace", "xray:stale-chunk-reloaded",
+    // Round 23 S1 Scope Completeness Checklist job-type/N/A preference (hostile-bytes fail closed in round23ScopeAndTemplates.test.ts) + DOM CustomEvent names.
+    "xray:scope-checklist", "xray:scope-checklist-changed", "xray:universal-model-changed",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
   // scale-recovery and project-shelf left this list when adversarialScaleShelf.test.ts covered them; the list is empty and a store that cannot yet be covered goes here by name.

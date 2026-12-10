@@ -120,6 +120,7 @@ function designBackupSummary(project: ArchitectProject): DesignBackupSummary {
     ...((project.stairs?.length ?? 0) > 0 ? [{ label: "stairs", count: project.stairs!.length, one: "stair" }] : []),
     ...((project.balustrades?.length ?? 0) > 0 ? [{ label: "balustrades", count: project.balustrades!.length, one: "balustrade" }] : []),
     ...((project.skylights?.length ?? 0) > 0 ? [{ label: "skylights", count: project.skylights!.length, one: "skylight" }] : []),
+    ...((project.servicePoints?.length ?? 0) > 0 ? [{ label: "service points", count: project.servicePoints!.length, one: "service point" }] : []),
   ];
   return { name: project.name, revision: project.revision, holds: counts.map(({ label, count, one }) => ({ label, count, text: plural(count, one) })) };
 }

@@ -103,6 +103,8 @@ export function entityLabel(p: ArchitectProject, id: string): string {
   if (beam) return beam.name;
   const bal = (p.balustrades ?? []).find((e) => e.id === id);
   if (bal) return bal.name;
+  const sp = (p.servicePoints ?? []).find((e) => e.id === id);
+  if (sp) return `${sp.name} (${sp.tag})`;
   return id.slice(0, 8);
 }
 

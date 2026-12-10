@@ -145,7 +145,18 @@ export function recordWorkflowResult(s: WorkflowState, tool: string, args: Recor
     if (args.sheet === undefined) next.evidenceChanged = false;
   }
   if (ARCHITECT_EDITS.has(tool)) {
-    next.designChanged = true; next.mutationCount++; next.designRead = null; next.mounted = null; next.captured = null; next.failure = null;
+    // #240: The assistant's own verified save receipt confirms the resulting designRevision and IDs,
+    // so it counts as a fresh read of that revision and avoids wasting a follow-up read_architect_design turn.
+    const receiptRev = typeof data.designRevision === 'number'
+      ? data.designRevision
+      : (typeof data.revision === 'number' ? data.revision : null);
+    const verifiedReceipt = data.saved === true && receiptRev !== null && receiptRev === after.designRevision;
+    next.designChanged = true;
+    next.mutationCount++;
+    next.designRead = verifiedReceipt ? designKey(after) : null;
+    next.mounted = null;
+    next.captured = null;
+    next.failure = null;
   }
   if (tool === 'build_design_from_plan_trace' && data.built === true) {
     if (!next.selected) next.selected = 'architecture';

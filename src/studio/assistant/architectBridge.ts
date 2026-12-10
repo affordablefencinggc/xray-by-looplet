@@ -66,6 +66,24 @@ export type ArchitectCreatedElement = { ref?: string; kind: string; id: string }
 
 const DEFAULT_STOREY_MM = 3000, DEFAULT_EAVES_MM = 450, DEFAULT_PITCH_DEG = 22.5;
 
+/**
+ * #241: Strip sketch dimension annotations from room tag names so annotations like
+ * "1.8 m CORRIDOR", "BEDROOM 1 (3.6 × 3.2 m)", or "3500 x 2400 OFFICE" become clean
+ * room names ("CORRIDOR", "BEDROOM 1", "OFFICE"). Never empties a purely numeric label.
+ */
+export function sanitiseRoomLabel(raw: string): string {
+  const original = raw.trim();
+  if (!original) return original;
+  const cleaned = original
+    .replace(/\s*\([^)]*\b\d+(?:\.\d+)?\s*(?:mm|cm|m|m²|m2|sqm|ft|in|wide|long|high)\b[^)]*\)/gi, "")
+    .replace(/^\s*(?:\d+(?:\.\d+)?\s*(?:[x×]\s*\d+(?:\.\d+)?\s*)?(?:mm|cm|m²|m2|m|sqm|ft)\b\s*(?:wide|long|high)?\s*[-–:/·]?\s*)+/i, "")
+    .replace(/(?:\s*[-–:/·]?\s*\b\d+(?:\.\d+)?\s*(?:[x×]\s*\d+(?:\.\d+)?\s*)?(?:mm|cm|m²|m2|m|sqm|ft)\b(?:\s*(?:wide|long|high))?)+\s*$/i, "")
+    .replace(/^[-–:/·\s]+|[-–:/·\s]+$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return cleaned.length >= 2 ? cleaned : original;
+}
+
 /** Append-only draft: no persistence or UI mutation occurs until the entire batch validates. */
 export function prepareArchitectElements(project: ArchitectProject, input: unknown, makeId: () => string = () => crypto.randomUUID()) {
   try { return prepareArchitectElementsDraft(project, input, makeId); }
@@ -171,7 +189,7 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
       draft.lines.push({ id: entityId, revision: 1, levelId: level(operation.levelId).id, a: operation.a, b: operation.b });
     } else if (operation.kind === "room") {
       entityId = makeId();
-      draft.roomTags.push({ id: entityId, revision: 1, levelId: level(operation.levelId).id, point: operation.point, name: operation.name });
+      draft.roomTags.push({ id: entityId, revision: 1, levelId: level(operation.levelId).id, point: operation.point, name: sanitiseRoomLabel(operation.name) });
     } else if (operation.kind === "level") {
       entityId = addLevel(operation.name, operation.elevationMm, operation.heightMm).id;
     } else if (operation.kind === "slab") {

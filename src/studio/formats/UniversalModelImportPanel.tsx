@@ -50,6 +50,10 @@ interface CachedUniversalSession {
 /** #173: Persist loaded 3D/BIM model across tab switches (e.g. Visualise -> Design -> Visualise) per project. */
 const universalModelCache = new Map<string, CachedUniversalSession>();
 
+export function getCachedUniversalModel(projectId: string): UniversalLoadedModel | null {
+  return universalModelCache.get(projectId)?.loaded ?? null;
+}
+
 export function queueUniversalModelFile(file: File): void {
   pendingUniversalFile = file;
   if (typeof window !== "undefined") {
@@ -118,6 +122,9 @@ export function UniversalModelImportPanel() {
       showGround,
       includeEntourage,
     });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("xray:universal-model-changed", { detail: { projectId } }));
+    }
   }, [projectId, loaded, notice, sanity, syncedMaterialCount, retiredMaterialCount, ifcSourceSha256, style, selectedStorey, showGround, includeEntourage]);
 
   const viewportRef = useRef<HTMLDivElement>(null);

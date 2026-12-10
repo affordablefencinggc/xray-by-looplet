@@ -293,6 +293,7 @@ export function ArchitectInspector({
     column = (p.columns ?? []).find((c) => c.id === selected),
     beam = (p.beams ?? []).find((b) => b.id === selected),
     balustrade = (p.balustrades ?? []).find((b) => b.id === selected),
+    servicePoint = (p.servicePoints ?? []).find((sp) => sp.id === selected),
     room = rooms(p, levelId).find((r) => r.id === selected),
     level = p.levels.find((l) => l.id === levelId) ?? p.levels[0]!,
     roofWarnings = roofSupportWarnings(p);
@@ -305,7 +306,7 @@ export function ArchitectInspector({
     );
     return onChange(next);
   };
-  const entity = w ?? o ?? slab ?? roof ?? skylight ?? stair ?? column ?? beam ?? balustrade ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc ?? block ?? curve?.object;
+  const entity = w ?? o ?? slab ?? roof ?? skylight ?? stair ?? column ?? beam ?? balustrade ?? servicePoint ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc ?? block ?? curve?.object;
   const draftScope = createArchitectInspectorDraftScope(
     p.id,
     entity?.id ?? room?.id ?? "design-settings:" + level.id,
@@ -844,6 +845,34 @@ export function ArchitectInspector({
             </select>
           </label>
           <NumberField label="Height mm" value={balustrade.heightMm} onCommit={(v) => change("balustrades", balustrade.id, { heightMm: v })} />
+        </>
+      )}
+      {servicePoint && (
+        <>
+          <TextField label="Service name" value={servicePoint.name} onCommit={(v) => change("servicePoints", servicePoint.id, { name: v })} />
+          <TextField label="Tag" value={servicePoint.tag} onCommit={(v) => change("servicePoints", servicePoint.id, { tag: v })} />
+          {servicePoint.hostKind === "wall" && (
+            <NumberField
+              label="Offset along wall mm"
+              value={servicePoint.offsetMm ?? 0}
+              onCommit={(v) => change("servicePoints", servicePoint.id, { offsetMm: Math.max(0, v) })}
+            />
+          )}
+          {servicePoint.hostKind === "roof-edge" && (
+            <NumberField
+              label="Offset along roof edge mm"
+              value={servicePoint.offsetMm ?? 0}
+              onCommit={(v) => change("servicePoints", servicePoint.id, { offsetMm: Math.max(0, v) })}
+            />
+          )}
+          <NumberField
+            label={servicePoint.type === "downpipe" ? "Drop height mm" : "Mounting height mm"}
+            value={servicePoint.heightMm}
+            onCommit={(v) => change("servicePoints", servicePoint.id, { heightMm: Math.max(0, v) })}
+          />
+          <TextField label="Size / specification" value={servicePoint.sizeSpec ?? ""} onCommit={(v) => change("servicePoints", servicePoint.id, { sizeSpec: v })} />
+          <TextField label="Supplier ref" value={servicePoint.supplierReference ?? ""} onCommit={(v) => change("servicePoints", servicePoint.id, { supplierReference: v })} />
+          <TextField label="Notes" value={servicePoint.notes ?? ""} onCommit={(v) => change("servicePoints", servicePoint.id, { notes: v })} />
         </>
       )}
       {slab && (() => {

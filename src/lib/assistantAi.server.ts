@@ -56,6 +56,30 @@ export function assistantFailure(error: unknown, env: Environment = process.env)
 const utf8Bytes = (text: string) => new TextEncoder().encode(text).length;
 type GeminiRequest = { contents: unknown; systemInstruction: { parts: Array<{ text: string }> }; tools?: unknown; toolConfig?: unknown };
 /**
+ * #239: Gemini 2.5/3 thinking models reject any model-role functionCall part that lacks a
+ * thoughtSignature with HTTP 400 ("Function call is missing a thought_signature"). Host-injected
+ * app-preflight tool calls (conversation.ts) have no provider-issued signature, so attach
+ * Google's documented bypass sentinel ONLY when a model functionCall part has no signature;
+ * every existing provider signature remains byte-identical.
+ */
+export function prepareContentsForGemini<T extends ReadonlyArray<{ role: string; parts: ReadonlyArray<Record<string, unknown>> }>>(contents: T): T {
+  let changed = false;
+  const out = contents.map((entry) => {
+    if (entry.role !== "model") return entry;
+    let entryChanged = false;
+    const parts = entry.parts.map((part) => {
+      if (part.functionCall && typeof part.thoughtSignature !== "string") {
+        entryChanged = true;
+        changed = true;
+        return { ...part, thoughtSignature: "skip_thought_signature_validator" };
+      }
+      return part;
+    });
+    return entryChanged ? { ...entry, parts } : entry;
+  });
+  return (changed ? out : contents) as T;
+}
+/**
  * X-11, review finding 10: under a usage cap the input is Gemini's own count of this request, asked for before it is sent; the answer
  * may use only what the cap leaves after it, and a request that would leave too little is not sent. The limit sentence is a part of
  * its own, counted by its bytes at the largest value it can take. If Gemini cannot count, the bound is the request's size in bytes
@@ -93,7 +117,8 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
     const tools = request.webSearch ? [{ google_search: {} }] : request.declarations.length ? [{ functionDeclarations: request.declarations }] : [];
     const call = (method: string, body: string) => (options.fetcher ?? fetch)(`https://generativelanguage.googleapis.com/v1beta/models/${status.model}:${method}`, {
       method: "POST", redirect: "error", signal, headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY || env.GOOGLE_API_KEY! }, body });
-    const gemini: GeminiRequest = { contents: request.contents, systemInstruction: { parts: [{ text: ASSISTANT_SYSTEM_INSTRUCTION }] },
+    const preparedContents = prepareContentsForGemini(request.contents);
+    const gemini: GeminiRequest = { contents: preparedContents, systemInstruction: { parts: [{ text: ASSISTANT_SYSTEM_INSTRUCTION }] },
       ...(tools.length ? { tools } : {}), ...(!request.webSearch && request.declarations.length ? { toolConfig: { functionCallingConfig: { mode: "AUTO" } } } : {}) };
     let maxOutputTokens = budget.maxOutputTokens, capBound: AssistantResponse["capBound"];
     if (request.usageCap) {
@@ -108,7 +133,22 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
       if (signal.aborted) throw error;
       throw new AssistantServiceError("Assistant connection failed before the provider answered. No action has been confirmed.", 502, true);
     });
-    if (!response.ok) throw new AssistantServiceError(`Gemini rejected the assistant request (HTTP ${response.status}). Check provider access and quota.`, response.status === 429 ? 429 : 502, response.status >= 500);
+    if (!response.ok) {
+      let hint = "";
+      try {
+        const rawErr = await response.text();
+        const parsedErr = JSON.parse(rawErr) as { error?: { message?: unknown } };
+        const msg = typeof parsedErr?.error?.message === "string" ? parsedErr.error.message : "";
+        if (/token|exceed|too large|payload|size|limit/i.test(msg)) {
+          hint = " The conversation payload exceeded the provider's request limit — click Continue in new chat to carry your work over.";
+        }
+      } catch { /* ignore unparseable error bodies */ }
+      throw new AssistantServiceError(
+        `Gemini rejected the assistant request (HTTP ${response.status}).${hint || " Check provider access and quota."}`,
+        response.status === 429 ? 429 : 502,
+        response.status >= 500,
+      );
+    }
     const text = await readAssistantBody(response.body, ASSISTANT_LIMITS.responseBytes);
     if (signal.aborted) throw new AssistantServiceError("Assistant request cancelled or timed out.");
     let body;

@@ -12,6 +12,9 @@ import { designQuantitiesTable, openingScheduleTable } from "./designTables";
 import { ArchitectCadExchange } from "./ArchitectCadExchange";
 import { ClashCheckPanel } from "./ClashCheckPanel";
 import { designBackupPreview } from "./importPreview.ts";
+import { buildHouseServicesKit, checkServicePoints, servicePointTakeoff } from "./servicePoints.ts";
+import { derivedBuildingQuantities } from "./derivedQuantities.ts";
+import { StarterTemplatesModal } from "../templates/StarterTemplatesModal";
 import {
   Fragment,
   useEffect,
@@ -247,6 +250,7 @@ export function ArchitectWorkspace() {
     [panel, setPanel] = useState<"draw" | "schedule" | "materials" | "sheets" | "bcf" | "ai">("draw"),
     [show3D, setShow3D] = useState(true),
     [showRoof, setShowRoof] = useState(true),
+    [templatesOpen, setTemplatesOpen] = useState(false),
     // CR-12: All levels in 3D is ON by default so multi-storey houses never appear truncated
     [allLevels, setAllLevels] = useState(true),
     [modifyOpen, setModifyOpen] = useState(false),
@@ -1585,11 +1589,19 @@ export function ArchitectWorkspace() {
           <h1>{projectNameLabel(projectName).text}</h1>
           <p className="arch-design-name" data-testid="design-name">Design: {p.name}</p>
           <p data-testid="design-status-counts">
-            {p.walls.length} walls · {p.openings.length + (p.skylights?.length ?? 0)} openings{(p.columns?.length ?? 0) > 0 ? ` · ${p.columns!.length} columns` : ""} · {p.levels.length} levels{" "}
+            {p.walls.length} walls · {p.openings.length + (p.skylights?.length ?? 0)} openings{(p.columns?.length ?? 0) > 0 ? ` · ${p.columns!.length} columns` : ""} · {p.levels.length} levels{(p.servicePoints?.length ?? 0) > 0 ? ` · ${p.servicePoints!.length} service points` : ""}{" "}
             <span className="arch-saved">{notice || "Saved design workspace"}</span>
           </p>
         </div>
         <div className="arch-button-row">
+          <button
+            type="button"
+            data-testid="open-templates-btn"
+            onClick={() => setTemplatesOpen(true)}
+            disabled={session.blocked}
+          >
+            Templates
+          </button>
           <button
             onClick={async () => {
               if (
@@ -1614,6 +1626,25 @@ export function ArchitectWorkspace() {
           </button>
           <button
             type="button"
+            data-testid="add-services-kit-btn"
+            title="Insert house services kit (downpipes, 2 garden taps, meter box, NBN, gas, hot water, AC) as one undoable step"
+            onClick={() => {
+              const kit = buildHouseServicesKit(p);
+              if (!kit.length) {
+                setError("Draw walls or a roof first before inserting a house services kit.");
+                return;
+              }
+              apply((q) => {
+                q.servicePoints = [...(q.servicePoints ?? []), ...kit];
+              });
+              setNotice(`Added ${kit.length} house service points (downpipes, taps, meter box, NBN, gas, HWU, AC).`);
+            }}
+            disabled={session.blocked}
+          >
+            + Services kit
+          </button>
+          <button
+            type="button"
             className="arch-backup-btn"
             data-testid="arch-backup-btn"
             onClick={() => download(JSON.stringify(p, null, 2), "architect-design-backup.json")}
@@ -1632,9 +1663,19 @@ export function ArchitectWorkspace() {
             onChange={async (e) => {
               const f = e.target.files?.[0];
               if (!f) return;
+              let rawParsed: Record<string, unknown> | undefined;
               try {
                 if (f.size > 8 * 1024 * 1024) throw Error("Design backup exceeds 8 MB.");
-                const incoming = validateProject(JSON.parse(await f.text()));
+                let parsed: unknown;
+                try {
+                  parsed = JSON.parse(await f.text());
+                } catch {
+                  throw Error("File is not valid JSON.");
+                }
+                if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                  rawParsed = parsed as Record<string, unknown>;
+                }
+                const incoming = validateProject(parsed);
                 const preview = designBackupPreview(p, incoming);
                 const previewDetails = (
                   <figure className="import-preview" data-design-backup-preview="" aria-label="Design backup contents and replacement">
@@ -1663,7 +1704,10 @@ export function ArchitectWorkspace() {
                   resetDrawing();
                 }
               } catch (err) {
-                setError(describeDesignError(err));
+                setError(`Could not restore "${f.name}": ${describeDesignError(err, rawParsed)}`);
+                requestAnimationFrame(() => {
+                  document.querySelector(".arch-error")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                });
               }
               e.target.value = "";
             }}
@@ -3146,6 +3190,91 @@ export function ArchitectWorkspace() {
                     </table>
                   )}
                 </div>
+                {/* S2: Services & fixtures takeoff (counts + exact downpipe metres) */}
+                {(() => {
+                  const spLines = servicePointTakeoff(p);
+                  const spChecks = checkServicePoints(p);
+                  return (
+                    <div data-testid="services-takeoff-section" style={{ marginTop: "14px" }}>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "6px" }}>
+                        <h3 style={{ margin: 0 }}>Services &amp; fixtures takeoff</h3>
+                        <button
+                          type="button"
+                          className="pill"
+                          onClick={() => {
+                            const kit = buildHouseServicesKit(p);
+                            if (!kit.length) return;
+                            apply((q) => { q.servicePoints = [...(q.servicePoints ?? []), ...kit]; });
+                          }}
+                        >
+                          + Add house services kit
+                        </button>
+                      </div>
+                      {spLines.length > 0 ? (
+                        <table className="arch-table">
+                          <thead>
+                            <tr>
+                              <th>Service / fixture</th>
+                              <th>Count</th>
+                              <th>Quantity</th>
+                              <th>Tags</th>
+                              <th>Size / specification</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {spLines.map((line) => (
+                              <tr key={line.type} data-service-takeoff-row={line.type}>
+                                <td><strong>{line.label}</strong></td>
+                                <td>{line.count}</td>
+                                <td>{line.unit === "m" ? `${line.downpipeTotalM.toFixed(2)} m` : `${line.count} no.`}</td>
+                                <td>{line.tags.join(", ")}</td>
+                                <td>{line.sizeSpec}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <p className="arch-note">No service points placed yet. Click &quot;+ Add house services kit&quot; to place downpipes, garden taps, meter box, NBN, gas, hot water unit, and AC condenser.</p>
+                      )}
+                      {spChecks.length > 0 && (
+                        <div data-testid="materials-service-checks" style={{ marginTop: "8px", padding: "8px 10px", borderRadius: "6px", background: "#fffbeb", border: "1px solid #d97706", fontSize: "12px" }}>
+                          <strong style={{ color: "#92400e" }}>Services checks ({spChecks.length}):</strong>
+                          <ul style={{ margin: "4px 0 0", paddingLeft: "18px" }}>
+                            {spChecks.map((c) => <li key={c.id} style={{ color: c.severity === "error" ? "#991b1b" : "#92400e" }}>{c.message}</li>)}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+                {/* S3: Derived finishes & linings from drawn rooms, walls, doors & roofs */}
+                {(() => {
+                  const derived = derivedBuildingQuantities(p);
+                  if (!derived.length) return null;
+                  return (
+                    <div data-testid="derived-finishes-section" style={{ marginTop: "14px" }}>
+                      <h3 style={{ margin: "0 0 6px" }}>Derived finishes &amp; linings</h3>
+                      <table className="arch-table">
+                        <thead>
+                          <tr>
+                            <th>Finish / lining</th>
+                            <th>Derived quantity</th>
+                            <th>Geometric basis</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {derived.map((row) => (
+                            <tr key={row.id} data-derived-row={row.id}>
+                              <td><strong>{row.label}</strong></td>
+                              <td>{row.quantity.toFixed(2)} {row.unit}</td>
+                              <td>{row.basis}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })()}
               </>
             );
           })()}
@@ -3310,6 +3439,23 @@ export function ArchitectWorkspace() {
           }
         }}
       />
+      {templatesOpen && (
+        <StarterTemplatesModal
+          projectId={p.id}
+          onClose={() => setTemplatesOpen(false)}
+          onInsert={(design, label) => {
+            const q = { ...design, id: p.id };
+            if (commit(q, true, false, true)) {
+              setLevelId(q.levels[0].id);
+              setSelected(null);
+              resetDrawing();
+              setNotice(`Inserted template "${label}" (${q.walls.length} walls, ${q.openings.length} openings${(q.servicePoints?.length ?? 0) > 0 ? `, ${q.servicePoints!.length} services` : ""}) — 1 undo step.`);
+              setFitToken((n) => n + 1);
+              setTemplatesOpen(false);
+            }
+          }}
+        />
+      )}
     </section>
   );
 }

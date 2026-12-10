@@ -83,6 +83,7 @@ const ID_KEYED_ARRAY_FIELDS = new Set<string>([
   "columns",
   "beams",
   "balustrades",
+  "servicePoints",
   "underlays",
   "lines",
   "circles",

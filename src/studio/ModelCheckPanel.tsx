@@ -6,6 +6,16 @@ import { checkModel, explainRefusedDesign, type ModelIssue, type RefusalFinding 
 import type { ArchitectProject } from "./architect/model";
 import { InformationRequirementsPanel } from "./InformationRequirementsPanel";
 import { auditPdfTitleBlocks, detectJurisdictionFromTexts, type DrawingSetAuditResult } from "./drawingTitleBlockAudit";
+import { checkServicePoints } from "./architect/servicePoints";
+import {
+  evaluateScopeChecklist,
+  loadScopeChecklistState,
+  saveScopeChecklistState,
+  type PersistedScopeState,
+  type ScopeJobType,
+} from "./scopeChecklist";
+import { readBrowserPriceBooks, resolvePricedLine } from "./pricing/priceBooks";
+import { getCachedUniversalModel } from "./formats/UniversalModelImportPanel";
 import {
   isAuStateOrNz,
   NCC_JURISDICTION_OPTIONS,
@@ -36,7 +46,11 @@ export function ModelCheckPanel({
   const activePlanBinary = useStudio(s => s.activePlanBinary);
   const documents = useStudio(s => s.job.documents);
   const activeDocumentId = useStudio(s => s.job.activeDocumentId);
+  const runs = useStudio(s => s.job.runs);
+  const takeoffItems = useStudio(s => s.job.takeoffItems);
   const [state, setState] = useState<State>({ kind: "none" });
+  const [scopeState, setScopeState] = useState<PersistedScopeState>(() => loadScopeChecklistState(projectId));
+  const [scopeTick, setScopeTick] = useState(0);
   const [jurisdiction, setJurisdiction] = useState<AuStateOrNz>(() => readProjectNccSelection(projectId).jurisdiction);
   const [referenceDateIso, setReferenceDateIso] = useState<string>(() => readProjectNccSelection(projectId).referenceDateIso);
   const [drawingAudit, setDrawingAudit] = useState<DrawingSetAuditResult | null>(null);
@@ -47,6 +61,15 @@ export function ModelCheckPanel({
     setJurisdiction(saved.jurisdiction);
     setReferenceDateIso(saved.referenceDateIso);
     setDismissedStateProposal(null);
+    setScopeState(loadScopeChecklistState(projectId));
+  }, [projectId]);
+  useEffect(() => {
+    const onScope = () => {
+      setScopeState(loadScopeChecklistState(projectId));
+      setScopeTick((n) => n + 1);
+    };
+    window.addEventListener("xray:scope-checklist-changed", onScope);
+    return () => window.removeEventListener("xray:scope-checklist-changed", onScope);
   }, [projectId]);
 
   useEffect(() => {
@@ -231,7 +254,199 @@ export function ModelCheckPanel({
         {state.issues.length > 0 && <ul>{state.issues.map((issue, i) => <li key={issue.code + i} data-model-issue={issue.code}>{issue.message}</li>)}</ul>}
         {/* Q-05: the information requirements of the rule set chosen for this project, checked against the same saved design. */}
         <InformationRequirementsPanel projectId={projectId} design={state.design} />
+        {/* S2: Service-point clashes (windows/doors) and gutter runs without downpipes */}
+        {(() => {
+          const spChecks = checkServicePoints(state.design);
+          if (!spChecks.length) return null;
+          return (
+            <div
+              data-testid="service-point-checks"
+              style={{
+                marginTop: "12px",
+                padding: "10px 12px",
+                borderRadius: "8px",
+                border: "1px solid #b45309",
+                background: "#fffbeb",
+                fontSize: "13px",
+              }}
+            >
+              <strong style={{ display: "block", marginBottom: "6px", color: "#92400e" }}>
+                Services &amp; downpipe checks ({spChecks.length})
+              </strong>
+              <ul style={{ margin: 0, paddingLeft: "18px", display: "grid", gap: "4px" }}>
+                {spChecks.map((f) => (
+                  <li key={f.id} data-service-check={f.kind} style={{ color: f.severity === "error" ? "#991b1b" : "#92400e" }}>
+                    {f.message}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })()}
       </>}
+      {/* S1: Trade-by-trade Scope Completeness Checklist (gates Quote PDF when active) */}
+      {(() => {
+        void scopeTick;
+        const design = state.kind === "checked" ? state.design : null;
+        const priceSession = readBrowserPriceBooks(projectId);
+        const pricedDescriptions = priceSession.value.worksheet.map((line) => {
+          try {
+            return resolvePricedLine(priceSession.value, line).row.description;
+          } catch {
+            return line.bom?.key || line.id;
+          }
+        });
+        const prelimDescriptions = (priceSession.value.preliminaries ?? []).map((item) => item.label);
+        const takeoffLabels = [
+          ...runs.map((r) => r.label || "").filter(Boolean),
+          ...(takeoffItems ?? []).map((it) => it.name || "").filter(Boolean),
+        ];
+        const loadedIfc = getCachedUniversalModel(projectId)?.ifc ?? null;
+        const ifcCategories = loadedIfc
+          ? [
+              ...loadedIfc.categorySummary.map((b) => b.category),
+              ...loadedIfc.classQuantities.map((c) => c.ifcClass),
+              ...loadedIfc.typeQuantities.map((t) => t.typeName),
+            ]
+          : [];
+        const ifcElementCount = loadedIfc?.elementCounts?.totalBuildingElements ?? 0;
+        const ifcGutterLengthM = loadedIfc
+          ? loadedIfc.typeQuantities
+              .filter((t) => /gutter/i.test(t.typeName) || /gutter/i.test(t.category))
+              .reduce((s, t) => s + t.lengthM, 0)
+          : 0;
+        const report = evaluateScopeChecklist({
+          projectId,
+          design,
+          pricedDescriptions,
+          prelimDescriptions,
+          takeoffLabels,
+          ifcCategories,
+          ifcElementCount,
+          ifcGutterLengthM,
+          savedState: scopeState,
+        });
+        const updateScope = (next: PersistedScopeState) => {
+          setScopeState(next);
+          saveScopeChecklistState(projectId, next);
+          window.dispatchEvent(new CustomEvent("xray:scope-checklist-changed"));
+        };
+        const toggleNa = (key: string, currentlyNa: boolean) => {
+          const nextOverrides = { ...scopeState.overrides };
+          if (currentlyNa) delete nextOverrides[key];
+          else nextOverrides[key] = { status: "na", note: "N/A / by others", updatedAt: new Date().toISOString() };
+          updateScope({ jobType: report.jobType === "none" ? "house" : report.jobType, overrides: nextOverrides });
+        };
+        const markAllUnresolvedNa = () => {
+          const nextOverrides = { ...scopeState.overrides };
+          const now = new Date().toISOString();
+          for (const row of report.rows) {
+            if (row.status === "unresolved") {
+              nextOverrides[row.key] = { status: "na", note: "N/A / by others", updatedAt: now };
+            }
+          }
+          updateScope({ jobType: report.jobType === "none" ? "house" : report.jobType, overrides: nextOverrides });
+        };
+        return (
+          <div
+            data-testid="scope-checklist-panel"
+            style={{
+              marginTop: "14px",
+              padding: "12px",
+              borderRadius: "8px",
+              border: "1px solid var(--color-line, #d4cbb8)",
+              background: "var(--color-context-surface, #faf8f3)",
+              fontSize: "13px",
+            }}
+          >
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "8px" }}>
+              <div>
+                <strong>Scope completeness checklist (builder quote gate)</strong>
+                {report.active && (
+                  <span style={{ marginLeft: "8px", fontWeight: 600, color: report.unresolvedCount > 0 ? "#991b1b" : "#166534" }} data-testid="scope-checklist-summary">
+                    {report.unresolvedCount > 0
+                      ? `${report.unresolvedCount} unresolved (Quote PDF blocked)`
+                      : `All ${report.rows.length} trades resolved (Quote PDF unlocked)`}
+                  </span>
+                )}
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <label style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                  Job type
+                  <select
+                    aria-label="Scope checklist job type"
+                    data-testid="scope-job-type-select"
+                    value={report.jobType}
+                    onChange={(e) => updateScope({ ...scopeState, jobType: e.target.value as ScopeJobType })}
+                  >
+                    <option value="none">Off (custom single lines)</option>
+                    <option value="house">House / Residential</option>
+                    <option value="fitout">Commercial Fit-out</option>
+                    <option value="fence">Fence / External</option>
+                  </select>
+                </label>
+                {report.active && report.unresolvedCount > 0 && (
+                  <button type="button" className="pill" data-testid="scope-mark-all-na" onClick={markAllUnresolvedNa}>
+                    Mark remaining N/A / by others
+                  </button>
+                )}
+              </div>
+            </div>
+            {!report.active ? (
+              <p style={{ margin: 0, color: "var(--color-muted, #4a443a)" }}>
+                Select a job type (or load a house design / IFC model) to run the per-trade scope checklist before issuing a quote PDF.
+              </p>
+            ) : (
+              <>
+                <p style={{ margin: "0 0 8px", color: "var(--color-muted, #4a443a)" }}>
+                  {report.measuredCount} measured · {report.pricedCount} priced · {report.naCount} N/A / by others · {report.unresolvedCount} unresolved
+                </p>
+                {report.prompts.length > 0 && (
+                  <div
+                    data-testid="scope-auto-prompts"
+                    style={{ marginBottom: "10px", padding: "8px 10px", borderRadius: "6px", background: "#fef2f2", border: "1px solid #fca5a5" }}
+                  >
+                    <strong style={{ display: "block", marginBottom: "4px", color: "#991b1b" }}>Missing scope &amp; coordination prompts ({report.prompts.length})</strong>
+                    <ul style={{ margin: 0, paddingLeft: "18px", display: "grid", gap: "3px" }}>
+                      {report.prompts.map((pr) => (
+                        <li key={pr.id} style={{ color: "#7f1d1d" }}>{pr.message}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div style={{ maxHeight: "300px", overflowY: "auto", border: "1px solid var(--color-line, #d4cbb8)", borderRadius: "6px", background: "#fff" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
+                    <thead>
+                      <tr style={{ textAlign: "left", borderBottom: "1px solid var(--color-line, #d4cbb8)" }}>
+                        <th style={{ padding: "6px 8px" }}>Trade</th>
+                        <th style={{ padding: "6px 8px" }}>Status</th>
+                        <th style={{ padding: "6px 8px" }}>Evidence / detail</th>
+                        <th style={{ padding: "6px 8px" }}>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {report.rows.map((row) => (
+                        <tr key={row.key} data-scope-trade={row.key} data-scope-status={row.status} style={{ borderBottom: "1px solid #eee8db" }}>
+                          <td style={{ padding: "5px 8px", fontWeight: 500 }}>{row.label}</td>
+                          <td style={{ padding: "5px 8px", fontWeight: 600, color: row.status === "unresolved" ? "#991b1b" : row.status === "priced" || row.status === "measured" ? "#166534" : "#57534e" }}>
+                            {row.status === "na" ? "N/A / by others" : row.status === "measured" ? "Measured" : row.status === "priced" ? "Priced" : "Unresolved"}
+                          </td>
+                          <td style={{ padding: "5px 8px", color: "#4a443a" }}>{row.detail}</td>
+                          <td style={{ padding: "5px 8px" }}>
+                            <button type="button" className="pill" onClick={() => toggleNa(row.key, row.status === "na")}>
+                              {row.status === "na" ? "Clear N/A" : "Mark N/A"}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </div>
+        );
+      })()}
     </section>
   );
 }

@@ -10,6 +10,7 @@ import {
   type Point,
   type ArchitectProject,
 } from "./model.ts";
+import { resolveServicePoint } from "./servicePoints.ts";
 import {
   wallAtHeight,
   wallOutline,
@@ -379,6 +380,35 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
     }
     for (const bal of (p.balustrades ?? []).filter((b) => b.levelId === levelId)) {
       line("opening", bal.a, bal.b, bal.id, 12);
+    }
+    // S2: Building services & fixture point plan symbols (downpipes, taps, meter box, NBN, gas, HWU, AC, solar, tank)
+    for (const sp of (p.servicePoints ?? []).filter((item) => item.levelId === levelId)) {
+      const r = resolveServicePoint(p, sp);
+      const [cx, cy] = r.position;
+      const stroke = r.meta.colorHex;
+      if (sp.type === "downpipe" || sp.type === "stormwater-outlet" || sp.type === "garden-tap") {
+        const rad = sp.type === "stormwater-outlet" ? 130 : sp.type === "downpipe" ? 95 : 85;
+        const segs = 16;
+        const pts: Point[] = Array.from({ length: segs }, (_, k) => {
+          const a = (k / segs) * Math.PI * 2;
+          return [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad] as Point;
+        });
+        out.push({ kind: "path", id: sp.id, rings: [pts], fill: sp.type === "downpipe" ? "#dde5eb" : "#e3f2f6", stroke, width: 12, role: "drawn" });
+        out.push({ kind: "line", id: sp.id, points: [[cx - rad * 0.7, cy], [cx + rad * 0.7, cy]], stroke, width: 10, role: "drawn" });
+        out.push({ kind: "line", id: sp.id, points: [[cx, cy - rad * 0.7], [cx, cy + rad * 0.7]], stroke, width: 10, role: "drawn" });
+      } else {
+        const hw = Math.max(130, r.widthMm / 2);
+        const hd = Math.max(95, r.depthMm / 2);
+        const [tx, ty] = r.tangent;
+        const [nx, ny] = r.normal;
+        const c1: Point = [cx - tx * hw - nx * hd, cy - ty * hw - ny * hd];
+        const c2: Point = [cx + tx * hw - nx * hd, cy + ty * hw - ny * hd];
+        const c3: Point = [cx + tx * hw + nx * hd, cy + ty * hw + ny * hd];
+        const c4: Point = [cx - tx * hw + nx * hd, cy - ty * hw + ny * hd];
+        out.push({ kind: "path", id: sp.id, rings: [[c1, c2, c3, c4]], fill: "#f7f3e8", stroke, width: 12, role: "drawn" });
+        out.push({ kind: "line", id: sp.id, points: [c1, c3], stroke, width: 8, role: "drawn" });
+      }
+      text([cx + r.normal[0] * 260, cy + r.normal[1] * 260], sp.tag, 125, sp.id);
     }
     for (const r of rooms(p, levelId)) {
       text(r.point, r.name, 190, r.id);

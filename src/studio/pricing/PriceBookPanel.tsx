@@ -27,6 +27,10 @@ import { addTypedPricedLine, isTypedRateSupplier, localDate, type TypedRateInput
 import { isModelLink, linkFor, missingTakeoffSentence, staleTakeoffLines, takeoffLineState, unlinkTakeoffLine, updateLineFromTakeoff, withModelWallOffers, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 import { useSourceModelParts } from "../SourceModelPartsContext.tsx";
 import { isUploadDisabled } from "../demo/engineerDemoMode.ts";
+import { useStudio } from "../store.ts";
+import { loadArchitectSyncPreferred, subscribeCachedArchitect } from "../architect/architectIdb.ts";
+import { evaluateScopeChecklist } from "../scopeChecklist.ts";
+import { getCachedUniversalModel } from "../formats/UniversalModelImportPanel.tsx";
 /** P-06: why a material carries no rate. */
 type NoRateKind = "no-rate" | "quoted-only";
 import { clearBomMapping, setBomMapping, setBomNoRate, materialPriceCoverage, syncBomPricedLines, type BomPricingChange, type BomPricingSource } from "./bomPricing.ts";
@@ -436,8 +440,64 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     }
     return out;
   }, [library]);
+  const [scopeNonce, setScopeNonce] = useState(0);
+  const job = useStudio((s) => s.job);
+  const setPane = useStudio((s) => s.setPane);
+  useEffect(() => {
+    const bump = () => setScopeNonce((n) => n + 1);
+    window.addEventListener("xray:scope-checklist-changed", bump);
+    window.addEventListener("xray:universal-model-changed", bump);
+    const unsub = subscribeCachedArchitect(() => bump());
+    return () => {
+      window.removeEventListener("xray:scope-checklist-changed", bump);
+      window.removeEventListener("xray:universal-model-changed", bump);
+      unsub();
+    };
+  }, [job.id]);
+  const scopeReport = useMemo(() => {
+    void scopeNonce;
+    const designSession = loadArchitectSyncPreferred(job.id);
+    const design = designSession.error || designSession.blocked ? null : designSession.value;
+    const pricedDescriptions = library.worksheet.map((line) => {
+      try {
+        return resolvePricedLine(library, line).row.description;
+      } catch {
+        return line.bom?.key || line.id;
+      }
+    });
+    const prelimDescriptions = (library.preliminaries ?? []).map((item) => item.label);
+    const takeoffLabels = [
+      ...job.runs.map((r) => r.label || "").filter(Boolean),
+      ...(job.takeoffItems ?? []).map((it) => it.name || "").filter(Boolean),
+    ];
+    const loadedIfc = getCachedUniversalModel(job.id)?.ifc ?? null;
+    const ifcCategories = loadedIfc
+      ? [
+          ...loadedIfc.categorySummary.map((b) => b.category),
+          ...loadedIfc.classQuantities.map((c) => c.ifcClass),
+          ...loadedIfc.typeQuantities.map((t) => t.typeName),
+        ]
+      : [];
+    const ifcElementCount = loadedIfc?.elementCounts?.totalBuildingElements ?? 0;
+    const ifcGutterLengthM = loadedIfc
+      ? loadedIfc.typeQuantities
+          .filter((t) => /gutter/i.test(t.typeName) || /gutter/i.test(t.category))
+          .reduce((s, t) => s + t.lengthM, 0)
+      : 0;
+    return evaluateScopeChecklist({
+      projectId: job.id,
+      design,
+      pricedDescriptions,
+      prelimDescriptions,
+      takeoffLabels,
+      ifcCategories,
+      ifcElementCount,
+      ifcGutterLengthM,
+    });
+  }, [job.id, job.runs, job.takeoffItems, library, scopeNonce]);
   const draftPdfDisabledReason = useMemo(() => {
     if (!library.worksheet.length) return "Add at least one priced line to download a draft quote PDF.";
+    if (scopeReport.active && scopeReport.quoteBlockedReason) return scopeReport.quoteBlockedReason;
     if (!from.trim() || !customer.trim() || !reference.trim()) {
       return "Enter your business name, customer, and quote reference in 'Prepare a draft quote PDF' to enable PDF download.";
     }
@@ -446,7 +506,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       return "Enter a valid number of validity days (1 to 365).";
     }
     return null;
-  }, [library.worksheet.length, from, customer, reference, validDays]);
+  }, [library.worksheet.length, scopeReport, from, customer, reference, validDays]);
   async function updateProjectTaxMode(nextMode: ProjectTaxMode, customPctValue?: string) {
     if (disabled || working) return;
     let parsedCustom: number | undefined;
@@ -609,7 +669,12 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     </div>
     {draftPdfDisabledReason && (
       <p id="draft-quote-disabled-reason" className="price-help" data-quote-disabled-reason="true">
-        {draftPdfDisabledReason}
+        {draftPdfDisabledReason}{" "}
+        {scopeReport.active && scopeReport.unresolvedCount > 0 && (
+          <button type="button" className="pill" data-testid="open-scope-checklist-btn" onClick={() => setPane("review")}>
+            Open Scope Checklist in Checks
+          </button>
+        )}
       </p>
     )}
     {here && <p ref={hereRef} role={here.error ? "alert" : "status"} className={here.error ? "price-warning" : "price-help"} data-quote-message>{here.message}</p>}

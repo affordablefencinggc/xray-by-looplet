@@ -8,6 +8,7 @@ import {
   type ArchitectProject,
 } from "./model.ts";
 import { wallOutline, rectangle, roofFaces, roofTrims, type Polygon } from "./geometry.ts";
+import { resolveServicePoint } from "./servicePoints.ts";
 
 /** The stable 22-character GlobalId string already used for this X-Ray entity in IFC export. */
 export function ifcGlobalId(seed: string) {
@@ -251,6 +252,26 @@ export function exportIfc(project: ArchitectProject) {
       `IFCRAILING(${guid(bal.id)},$,${str(bal.name)},${str(`${bal.style} balustrade`)},$,${placement},${geom},${str(bal.id)},.BALUSTRADE.)`,
     );
     contained.get(bal.levelId)!.push(ref);
+  }
+  // S2: Building service points exported with proper IFC4 classes (IfcPipeSegment / IfcElectricDistributionBoard / IfcFlowTerminal)
+  for (const sp of p.servicePoints ?? []) {
+    const level = p.levels.find((l) => l.id === sp.levelId) ?? p.levels[0];
+    if (!level) continue;
+    const r = resolveServicePoint(p, sp);
+    const ring =
+      sp.type === "downpipe" || sp.type === "hot-water-unit" || sp.type === "garden-tap"
+        ? ellipseRing(r.position[0], r.position[1], Math.max(40, r.widthMm / 2), Math.max(40, r.depthMm / 2))
+        : rotatedRectRing(r.position[0], r.position[1], Math.max(80, r.widthMm), Math.max(80, r.depthMm), (Math.atan2(r.tangent[1], r.tangent[0]) * 180) / Math.PI);
+    const geom = shape([solid([ring], r.baseZMm, Math.max(80, r.meshHeightMm))]);
+    const desc = `${sp.sizeSpec || r.meta.defaultSizeSpec}${sp.supplierReference ? ` · ${sp.supplierReference}` : ""}`;
+    const ref =
+      r.meta.ifcClass === "IFCPIPESEGMENT"
+        ? put(`IFCPIPESEGMENT(${guid(sp.id)},$,${str(`${sp.name} (${sp.tag})`)},${str(desc)},${str(sp.type)},${placement},${geom},${str(sp.id)},${r.meta.ifcPredefinedType})`)
+        : r.meta.ifcClass === "IFCELECTRICDISTRIBUTIONBOARD"
+          ? put(`IFCELECTRICDISTRIBUTIONBOARD(${guid(sp.id)},$,${str(`${sp.name} (${sp.tag})`)},${str(desc)},${str(sp.type)},${placement},${geom},${str(sp.id)},${r.meta.ifcPredefinedType})`)
+          : put(`IFCFLOWTERMINAL(${guid(sp.id)},$,${str(`${sp.name} (${sp.tag})`)},${str(desc)},${str(sp.type)},${placement},${geom},${str(sp.id)})`);
+    const bucket = contained.get(level.id);
+    if (bucket) bucket.push(ref);
   }
   for (const sky of p.skylights ?? []) {
     const level = p.levels.find((l) => l.id === sky.levelId);

@@ -256,6 +256,38 @@ const balustradeSchema = z
     offsetMm: n.optional(),
   })
   .strict();
+const servicePointSchema = z
+  .object({
+    ...entity,
+    lifecycle,
+    levelId: id,
+    type: z.enum([
+      "downpipe",
+      "stormwater-outlet",
+      "garden-tap",
+      "meter-box",
+      "switchboard",
+      "nbn",
+      "gas-meter",
+      "hot-water-unit",
+      "ac-condenser",
+      "solar-inverter",
+      "rainwater-tank",
+    ]),
+    tag: z.string().min(1).max(32),
+    name: z.string().min(1).max(120),
+    hostKind: z.enum(["wall", "roof-edge", "free"]),
+    hostId: id.optional(),
+    edgeIndex: z.number().int().min(0).max(200).optional(),
+    offsetMm: z.number().finite().min(0).max(1e6).optional(),
+    heightMm: z.number().finite().min(0).max(1e6),
+    point: point.optional(),
+    side: z.enum(["outside", "inside"]).optional(),
+    sizeSpec: z.string().max(160).optional(),
+    supplierReference: z.string().max(160).optional(),
+    notes: z.string().max(500).optional(),
+  })
+  .strict();
 const underlaySchema = z
   .object({
     id,
@@ -368,6 +400,8 @@ const schema = z
     columns: z.array(columnSchema).max(3000).optional(),
     beams: z.array(beamSchema).max(2000).optional(),
     balustrades: z.array(balustradeSchema).max(2000).optional(),
+    /** S2: Building services & fixture points (downpipes, taps, meter boxes, NBN, gas, HWU, AC, solar, tanks). */
+    servicePoints: z.array(servicePointSchema).max(2000).optional(),
     /** CR-09: Per-level trace plan underlays (calibrated, lockable, fadable). */
     underlays: z.array(underlaySchema).max(MAX_ARCHITECT_LEVELS).optional(),
     roofs: z.array(roofSchema).max(1000),
@@ -431,6 +465,7 @@ const projectShellSchema = schema.extend({
   columns: z.array(z.unknown()).max(3000).optional(),
   beams: z.array(z.unknown()).max(2000).optional(),
   balustrades: z.array(z.unknown()).max(2000).optional(),
+  servicePoints: z.array(z.unknown()).max(2000).optional(),
   underlays: z.array(z.unknown()).max(MAX_ARCHITECT_LEVELS).optional(),
   roofs: z.array(z.unknown()).max(1000),
   lines: z.array(z.unknown()).max(3000),
@@ -459,6 +494,7 @@ const ENTITY_ELEMENT_SCHEMAS: ReadonlyArray<readonly [keyof ArchitectProject, z.
   ["columns", columnSchema],
   ["beams", beamSchema],
   ["balustrades", balustradeSchema],
+  ["servicePoints", servicePointSchema],
   ["underlays", underlaySchema],
   ["roofs", roofSchema],
   ["lines", lineSchema],
@@ -558,6 +594,7 @@ function validateProjectInvariants(p: ArchitectProject): ArchitectProject {
     p.columns ?? [],
     p.beams ?? [],
     p.balustrades ?? [],
+    p.servicePoints ?? [],
     p.underlays ?? [],
     p.lines,
     p.circles,
@@ -662,7 +699,9 @@ function validateProjectInvariants(p: ArchitectProject): ArchitectProject {
           (oStatus === "demolished" && otherStatus === "new") ||
           (oStatus === "new" && otherStatus === "demolished");
         if (!isNonConcurrentReplacement)
-          throw Error("Hosted openings overlap.");
+          throw Error(
+            `Hosted openings overlap on wall "${w.name}": "${other.tag}" (${Math.round(other.offset - other.width / 2)}–${Math.round(other.offset + other.width / 2)} mm) overlaps "${o.tag}" (${Math.round(o.offset - o.width / 2)}–${Math.round(o.offset + o.width / 2)} mm).`,
+          );
       }
   }
   // C-12: a dimension end that follows an element takes that element's point now, so a reading is never older than the geometry it measures.
@@ -1052,6 +1091,7 @@ export function countElementsOnLevel(
     ["beam", (p.beams ?? []).filter((b) => b.levelId === levelId).length],
     ["stair", (p.stairs ?? []).filter((s) => s.levelId === levelId).length],
     ["balustrade", (p.balustrades ?? []).filter((b) => b.levelId === levelId).length],
+    ["service point", (p.servicePoints ?? []).filter((sp) => sp.levelId === levelId).length],
     ["skylight", (p.skylights ?? []).filter((s) => s.levelId === levelId).length],
     ["room tag", p.roomTags.filter((r) => r.levelId === levelId).length],
     [
@@ -1119,6 +1159,7 @@ export function deleteLevel(p: ArchitectProject, levelId: string): ArchitectProj
   if (q.columns) q.columns = keepOnOtherLevels(q.columns);
   if (q.beams) q.beams = keepOnOtherLevels(q.beams);
   if (q.balustrades) q.balustrades = keepOnOtherLevels(q.balustrades);
+  if (q.servicePoints) q.servicePoints = keepOnOtherLevels(q.servicePoints);
   if (q.underlays) q.underlays = keepOnOtherLevels(q.underlays);
   if (q.freeDimensions) {
     q.freeDimensions = q.freeDimensions.filter(
@@ -1179,7 +1220,7 @@ export function revise(
       }
     }
   }
-  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints", "placedNotes", "skylights", "stairs", "columns", "beams", "balustrades"] as const) {
+  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints", "placedNotes", "skylights", "stairs", "columns", "beams", "balustrades", "servicePoints"] as const) {
     const prevList = previous[key] as { id: string; revision: number }[] | undefined;
     const prevMap = new Map<string, Record<string, unknown>>();
     if (prevList) for (const o of prevList) prevMap.set(o.id, o as unknown as Record<string, unknown>);
@@ -1212,6 +1253,7 @@ export function removeEntity(p: ArchitectProject, id: string) {
   if (q.columns) q.columns = q.columns.filter((e) => e.id !== id);
   if (q.beams) q.beams = q.beams.filter((e) => e.id !== id);
   if (q.balustrades) q.balustrades = q.balustrades.filter((e) => e.id !== id);
+  if (q.servicePoints) q.servicePoints = q.servicePoints.filter((e) => e.id !== id && e.hostId !== id);
   if (q.underlays) q.underlays = q.underlays.filter((e) => e.id !== id);
   withoutConstraintsOn(q, new Set([id]));
   return revise(p, q);

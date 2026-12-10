@@ -11,11 +11,11 @@ import { isAssistantEditTool } from "./skills.ts";
 export const CONTEXT_LIMIT_TOKENS = 300_000;
 export const CONTEXT_WARN_TOKENS = 240_000;
 export const IMAGE_TOKENS = 1_000;
-/** Provider caps the guard must fire before: 40 contents (conversation.ts stops at > 38) and 12 MB per request. */
+/** Provider caps the guard must fire before: 40 contents (conversation.ts stops at > 38) and ~8-12 MB request limits. */
 export const CONTEXT_CONTENTS_FULL = 36;
 export const CONTEXT_CONTENTS_WARN = 30;
-export const CONTEXT_BYTES_FULL = 10 * 1024 * 1024;
-export const CONTEXT_BYTES_WARN = 8 * 1024 * 1024;
+export const CONTEXT_BYTES_FULL = 7.5 * 1024 * 1024;
+export const CONTEXT_BYTES_WARN = 5.5 * 1024 * 1024;
 export const HANDOVER_MAX_CHARS = 6_000;
 export const CONTEXT_FULL_MESSAGE =
   "This chat reached its 300,000-token context limit. Continue in a new chat to carry your work over.";

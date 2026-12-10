@@ -15,6 +15,7 @@ import { ROOF_BLOCKS_START_MESSAGE, ROOF_KIND, roofBlocksWalkStart } from "./wal
 import { createWalkDoors, type WalkDoorState } from "../WalkDoors";
 import { WalkDoorPrompt } from "../WalkDoorPrompt";
 import { createFirstPersonArm } from "../FirstPersonArm";
+import { resolveServicePoint } from "./servicePoints";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairFootprint, stairMetrics, type Polygon } from "./geometry";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
@@ -96,6 +97,7 @@ function architectVisibilityObjects(project: ArchitectProject): VisibilityObject
     ...(project.columns ?? []).map((c) => ({ id: c.id, facets: facetsFor("wall", "Columns", c.lifecycle?.status) })),
     ...(project.beams ?? []).map((b) => ({ id: b.id, facets: facetsFor("wall", "Beams", b.lifecycle?.status) })),
     ...(project.balustrades ?? []).map((b) => ({ id: b.id, facets: facetsFor("opening", "Balustrades", b.lifecycle?.status) })),
+    ...(project.servicePoints ?? []).map((sp) => ({ id: sp.id, facets: facetsFor("opening", "Services", sp.lifecycle?.status) })),
   ];
 }
 
@@ -697,6 +699,8 @@ export function Architect3D({
       for (const bm of p.beams ?? []) { const arr = beamsByLv.get(bm.levelId); if (arr) arr.push(bm); else beamsByLv.set(bm.levelId, [bm]); }
       const balsByLv = new Map<string, NonNullable<ArchitectProject["balustrades"]>>();
       for (const bal of p.balustrades ?? []) { const arr = balsByLv.get(bal.levelId); if (arr) arr.push(bal); else balsByLv.set(bal.levelId, [bal]); }
+      const spsByLv = new Map<string, NonNullable<ArchitectProject["servicePoints"]>>();
+      for (const sp of p.servicePoints ?? []) { const arr = spsByLv.get(sp.levelId); if (arr) arr.push(sp); else spsByLv.set(sp.levelId, [sp]); }
       const roofsByLv = new Map<string, ArchitectProject["roofs"]>();
       for (const rf of p.roofs) { const arr = roofsByLv.get(rf.levelId); if (arr) arr.push(rf); else roofsByLv.set(rf.levelId, [rf]); }
 
@@ -716,6 +720,7 @@ export function Architect3D({
         const lvCols = colsByLv.get(lv.id) ?? [];
         const lvBeams = beamsByLv.get(lv.id) ?? [];
         const lvBals = balsByLv.get(lv.id) ?? [];
+        const lvSps = spsByLv.get(lv.id) ?? [];
         const lvRoofs = roofs ? (roofsByLv.get(lv.id) ?? []) : [];
         const lvEntityIds: string[] = [
           ...lvWalls.map((x) => x.id),
@@ -726,6 +731,7 @@ export function Architect3D({
           ...lvCols.map((x) => x.id),
           ...lvBeams.map((x) => x.id),
           ...lvBals.map((x) => x.id),
+          ...lvSps.map((x) => x.id),
           ...lvRoofs.map((x) => x.id),
         ];
         const lvSelected = s && lvEntityIds.includes(s) ? s : "";
@@ -750,6 +756,7 @@ export function Architect3D({
           JSON.stringify(lvCols),
           JSON.stringify(lvBeams),
           JSON.stringify(lvBals),
+          JSON.stringify(lvSps),
           JSON.stringify(lvRoofs),
           lvStairVoidIds,
         ].join("#");
@@ -1017,6 +1024,24 @@ export function Architect3D({
           }
           for (const bal of lvBals) {
             beam(bal.a, bal.b, lv.elevation + (bal.offsetMm ?? 0), bal.heightMm, bal.style === "glass" ? 16 : 45, bal.id, bal.style === "glass" ? "#8cc0cf" : "#4b555c", bal.style === "glass" ? 0.42 : 1, bal.lifecycle?.status);
+          }
+          // S2: Building service points in Design 3D
+          for (const sp of lvSps) {
+            const r = resolveServicePoint(p, sp);
+            const hM = Math.max(0.08, r.meshHeightMm / 1000);
+            const wM = Math.max(0.07, r.widthMm / 1000);
+            const dM = Math.max(0.07, r.depthMm / 1000);
+            const cy = (r.baseZMm + r.meshHeightMm / 2) / 1000;
+            const g =
+              sp.type === "downpipe" || sp.type === "hot-water-unit" || sp.type === "garden-tap"
+                ? new T.CylinderGeometry(wM / 2, wM / 2, hM, 14)
+                : new T.BoxGeometry(wM, hM, dM);
+            const yaw = Math.atan2(r.tangent[1], r.tangent[0]);
+            if (sp.type !== "downpipe" && sp.type !== "hot-water-unit" && sp.type !== "garden-tap") {
+              g.rotateY(-yaw);
+            }
+            g.translate(r.position[0] / 1000, cy, r.position[1] / 1000);
+            mesh(g, sp.id, r.meta.colorHex, 1, 0.55, sp.type === "downpipe" || sp.type === "meter-box" ? 0.25 : 0.08, sp.lifecycle?.status);
           }
           for (const r of lvRoofs) {
             const y = lv.elevation + r.offset;

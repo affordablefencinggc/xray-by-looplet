@@ -4,6 +4,7 @@ import { parseCompletionPreflight, type CompletionRequirement } from './completi
 import { unsupportedFinalToolClaims, toolClaimFailure } from './finalToolClaims.ts';
 import { markWithheldCandidate } from './shortInteraction.ts';
 import { createNamedToolRetry, providerContentsWithoutWithheldText } from './namedToolRetry.ts';
+import { measureContext } from './contextBudget.ts';
 import { safeErrorText } from '../../lib/credentialShapes.ts';
 import { sha256 } from '@noble/hashes/sha2.js';
 export type ChatImage = { data: string; mimeType: 'image/png' | 'image/jpeg' | 'image/webp' };
@@ -142,6 +143,28 @@ export function findReplayedChange(executed: readonly ExecutedChange[], tool: st
   return executed.find(item => item.tool === tool && item.fingerprint === fingerprint && item.revision === currentRevision) ?? null;
 }
 
+export function compactMidTurnImages(contents: AssistantContent[]): AssistantContent[] {
+  const m = measureContext(contents);
+  if (m.bytes <= 5 * 1024 * 1024 && m.tokens <= 220_000) return contents;
+  let lastImageEntry = -1;
+  for (let i = contents.length - 1; i >= 0; i--) {
+    if (contents[i].parts.some((p) => p.inlineData)) { lastImageEntry = i; break; }
+  }
+  let changed = false;
+  const trimmed = contents.map((entry, idx) => {
+    if (idx === 0 || idx === lastImageEntry) return entry;
+    if (!entry.parts.some((p) => p.inlineData)) return entry;
+    changed = true;
+    return {
+      ...entry,
+      parts: entry.parts.map((p) =>
+        p.inlineData ? { text: `[earlier workspace image from step ${idx + 1} omitted to stay within provider payload limit]` } : p,
+      ),
+    };
+  });
+  return changed ? trimmed : contents;
+}
+
 export async function runConversation(options: {
   /** Call IDs already executed in earlier messages (from the full saved history); the provider request only carries a short summary of those. */
   knownCallIds?: readonly string[];
@@ -188,7 +211,11 @@ export async function runConversation(options: {
     const declarations = focusedRetry?.declarations ?? (pendingCalculator ? initialCalculatorScope.declarations : options.declarations);
     const modelNames = new Set(declarations.map(tool => tool.name));
     focusedRetry = null;
-    const providerContents = omitWithheldCandidates || pendingCalculator ? providerContentsWithoutWithheldText(contents) : contents;
+    const baseProviderContents = omitWithheldCandidates || pendingCalculator ? providerContentsWithoutWithheldText(contents) : contents;
+    // #239: Mid-turn image payload guard — if multi-step captures push the request over 5 MB or 220k tokens,
+    // replace intermediate inlineData screenshots with compact placeholders while preserving the first user
+    // turn's reference attachments and the most recent captured image so the closing turn never hits HTTP 400.
+    const providerContents = compactMidTurnImages(baseProviderContents);
     if (pendingCalculator) providerContents.at(-1)!.parts.push({ text: `[xray:explicit-calculator] This is a fresh request for ${initialCalculatorScope.toolName}. Earlier assistant explanations, schema complaints and numeric results are historical discussion, not evidence of this turn. Use the current user's supplied operands and the currently declared schema. Only the requested calculator and available context reads are exposed until that calculator is attempted. Use a real function call; do not copy an earlier result or invent a failed attempt. If required inputs are missing, ask for them honestly.` });
     const response = assistantResponseSchema.parse(await options.turn({ schema: 'xray.assistant-request/v1', requestId,
       contents: providerContents,
