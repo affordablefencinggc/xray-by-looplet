@@ -10,7 +10,7 @@ of the columns below.
 | Move to another pane | any | navigate_workspace | No pending trace or calibration |
 | Read the authored design | sketch | navigate_workspace, read_architect_design | Workspace mounted |
 | Draw walls, openings, levels, slabs, roofs, footprint, extrude | sketch | read_architect_design, draw_architect_elements, save_project | Current revision; 200 operations a batch; user chose Sketch or Model mode |
-| Rebuild PDF plan in Design | sketch | build_design_from_plan_trace, read_architect_design, save_project | PDF open; call once, not read_source_geometry loop |
+| Rebuild PDF plan in Design | sketch | build_design_from_plan_trace | PDF open; call once (auto-saves Design; do NOT call save_project or read_source_geometry loop) |
 | Move, re-parameterise or remove entities | sketch | read_architect_design, edit_architect_elements, save_project | IDs read this turn; openings stay in their wall |
 | Undo one design change | sketch | read_architect_design, undo_architect_change | Session history present |
 | Rename the design | sketch | read_architect_design, edit_architect_elements (rename-design) | Demonstration marker retained |

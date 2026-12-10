@@ -435,7 +435,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       checkProject(await port.getState(), args.expectedJobId);
       return result;
     }),
-    tool("save_project", "Save and readback-verify the current main project record on this device. This does not export a portable backup or imply every sidecar was saved.", objectSchema(bound), async input => {
+    tool("save_project", "Save and readback-verify the current main project record on this device (expectedRevision must be the main projectRevision from read_project_context, never designRevision). Design changes from build_design_from_plan_trace or draw_architect_elements are already saved automatically and do NOT need save_project. This does not export a portable backup or imply every sidecar was saved.", objectSchema(bound), async input => {
       const args = architectRevisionSchema.parse(input), state = await port.getState(); checkProject(state, args.expectedJobId, args.expectedRevision);
       const result = state.saveCurrentProject(); if (!result.ok) throw Error(result.error || "Project save was not verified.");
       const current = await port.getState(); checkProject(current, args.expectedJobId, args.expectedRevision);
@@ -794,9 +794,11 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         roofPitchDeg: plan.roofPitchDeg,
         skippedOpenings: plan.skippedOpenings,
         designRevision: finalProject.revision,
+        projectRevision: state.job.revision,
+        designSavedAutomatically: true,
         openingSchedule: plan.openingSchedule,
         doorWindowSchedule,
-        note: "Design is already built, validated, and saved. Report the built footprint, door/window schedule, and rooms directly to the user now; do NOT call show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render. Do not call read_source_geometry, read_architect_design, save_project, or rebuild again unless the user explicitly requests manual edits.",
+        note: `Design is already built, validated, and saved. (Design revision ${finalProject.revision} is saved independently of project revision ${state.job.revision}; do NOT call save_project.) Report the built footprint, door/window schedule, and rooms directly to the user now; do NOT call show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render. Do not call read_source_geometry, read_architect_design, save_project, or rebuild again unless the user explicitly requests manual edits.`,
       });
     }),
     ...[roofDraftTool, ductDraftTool, quantityDraftTool, plumbingDraftTool, roofSheetTool, ductWrapTool].map(adapter => tool(adapter.name, adapter.description,
