@@ -179,12 +179,51 @@ test("Dark mode softens selected states & inputs, themes Design/Assistant, and r
   const mark = read("./LoopletMark.tsx");
   assert.match(mark, /looplet-mark-chrome-128\.png/);
 
+  const contrastCss = read("./surfaceContrast.css");
+  assert.match(contrastCss, /\.workbench\[data-skin="navy"\] \.project-tab\.is-active\s*\{[\s\S]*box-shadow:\s*inset 0 2px 0 #8e9289;/);
+  const gettingStartedCss = read("./gettingStarted.css");
+  assert.doesNotMatch(gettingStartedCss, /--color-surface|--color-border|--color-text/);
+  assert.match(gettingStartedCss, /var\(--color-card, #fbf8f2\)/);
+  assert.match(gettingStartedCss, /var\(--color-line, #d8cfbf\)/);
+  const nextStepsCss = read("./nextSteps.css");
+  assert.doesNotMatch(nextStepsCss, /--color-surface|--color-border|--color-text/);
+
   for (const size of [64, 128, 192]) {
     assert.ok(
       existsSync(new URL(`../../public/looplet-mark-chrome-${size}.png`, import.meta.url)),
       `public/looplet-mark-chrome-${size}.png exists`,
     );
   }
+});
+
+test("Default Demo folder tab isolates sample 3D models from customer projects and persists close state", async () => {
+  const { DEMO_FOLDER_DISMISSED_KEY, readDemoFolderDismissed, writeDemoFolderDismissed } = await import("./demoFolder.ts");
+  const map = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => map.get(k) ?? null,
+    setItem: (k: string, v: string) => { map.set(k, v); },
+    removeItem: (k: string) => { map.delete(k); },
+  };
+  assert.equal(DEMO_FOLDER_DISMISSED_KEY, "xray:demo-folder-dismissed:v1");
+  assert.equal(readDemoFolderDismissed(storage), false);
+  assert.equal(writeDemoFolderDismissed(true, storage), true);
+  assert.equal(readDemoFolderDismissed(storage), true);
+  assert.equal(writeDemoFolderDismissed(false, storage), true);
+  assert.equal(readDemoFolderDismissed(storage), false);
+
+  const studio = read("./Studio.tsx");
+  assert.match(studio, /data-demo-folder-tab="true"/);
+  assert.match(studio, /data-testid="demo-folder-tab"/);
+  assert.match(studio, /data-testid="demo-folder-tab-close"/);
+  assert.match(studio, /data-testid="project-menu-open-demo-folder"/);
+  assert.match(studio, /data-testid="open-demo-folder-btn"/);
+  assert.match(studio, /data-testid="demo-folder-banner"/);
+  assert.match(studio, /DEMO FOLDER/);
+  assert.match(studio, /disabled=\{readOnlyWindow\}/);
+
+  const viewer = read("./SourceBuildingViewer.tsx");
+  assert.match(viewer, /inDemoFolder = false/);
+  assert.match(viewer, /data-testid="open-demo-folder-btn"/);
 });
 
 test("Central measurement plan and Design canvas both provide draggable bottom-edge resize handles", () => {

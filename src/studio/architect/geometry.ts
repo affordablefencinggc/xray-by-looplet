@@ -473,7 +473,7 @@ export function rooms(p: ArchitectProject, levelId: string) {
         ring,
         areaM2: area(ring) / 1e6,
         perimeterM: perimeter(ring) / 1000,
-        height: p.levels.find((l) => l.id === levelId)!.height,
+        height: (p.levels.find((l) => l.id === levelId) ?? p.levels[0]!).height,
       });
     }
   return result;

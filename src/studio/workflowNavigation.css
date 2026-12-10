@@ -126,6 +126,105 @@
   box-shadow: inset 0 2px 0 var(--color-action, #075985);
 }
 
+.workbench[data-skin="navy"] .project-tab.is-active {
+  background: var(--color-selected);
+  color: #f2f0e8;
+  border-color: #6f736b;
+  box-shadow: inset 0 2px 0 #8e9289;
+}
+
+.project-tab-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--color-heading-line);
+  background: var(--color-context-surface);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+}
+
+.project-tab-demo.is-active .project-tab-demo-badge {
+  color: var(--color-ink);
+  border-color: var(--color-heading-line);
+}
+
+.demo-folder-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-heading-line);
+  border-radius: 10px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 13px;
+}
+
+.demo-folder-banner-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.demo-folder-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--color-heading-line);
+  background: var(--color-selected);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.demo-folder-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.demo-folder-gate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 680px;
+  margin: 18px auto;
+  padding: 20px 24px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-plane);
+}
+
+.demo-folder-gate-card h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.demo-folder-gate-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
 .project-tab-switch {
   display: inline-flex;
   align-items: center;
@@ -273,8 +372,8 @@
 }
 
 .workflow-trade-toggle:hover {
-  color: var(--ink, #0f172a);
-  border-color: var(--accent, #2563eb);
+  color: var(--color-ink);
+  border-color: var(--color-heading-line);
 }
 
 @media (max-width: 1200px) {

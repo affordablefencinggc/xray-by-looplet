@@ -80,6 +80,8 @@ export interface UniversalModelStats {
   surfaceAreaM2: number;
   volumeM3: number;
   dimensionsM: { width: number; depth: number; height: number };
+  /** Full site/terrain extent when site or entourage geometry extends beyond the building envelope. */
+  siteDimensionsM?: { width: number; depth: number; height: number };
   categories: MeshCategoryTakeoffRow[];
   warnings: string[];
 }
@@ -322,6 +324,7 @@ function computeGroupTakeoff(root: THREE.Group): {
   surfaceAreaM2: number;
   volumeM3: number;
   dimensionsM: { width: number; depth: number; height: number };
+  siteDimensionsM?: { width: number; depth: number; height: number };
   categories: MeshCategoryTakeoffRow[];
 } {
   root.updateMatrixWorld(true);
@@ -400,8 +403,32 @@ function computeGroupTakeoff(root: THREE.Group): {
     catMap.set(cat, row);
   });
 
-  const box = new THREE.Box3().setFromObject(root);
-  const size = box.isEmpty() ? new THREE.Vector3(0, 0, 0) : box.getSize(new THREE.Vector3());
+  const buildingBox = new THREE.Box3();
+  root.traverse((obj) => {
+    const role = obj.userData?.role as string | undefined;
+    if (role === "terrain" || role === "entourage") return;
+    if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.LineSegments || obj instanceof THREE.Line) {
+      obj.geometry.computeBoundingBox();
+      const gb = obj.geometry.boundingBox;
+      if (gb && !gb.isEmpty()) {
+        buildingBox.union(gb.clone().applyMatrix4(obj.matrixWorld));
+      }
+    }
+  });
+  const fullBox = new THREE.Box3().setFromObject(root);
+  const primaryBox = buildingBox.isEmpty() ? fullBox : buildingBox;
+  const size = primaryBox.isEmpty() ? new THREE.Vector3(0, 0, 0) : primaryBox.getSize(new THREE.Vector3());
+  const fullSize = fullBox.isEmpty() ? new THREE.Vector3(0, 0, 0) : fullBox.getSize(new THREE.Vector3());
+  const siteDimensionsM =
+    !buildingBox.isEmpty() &&
+    !fullBox.isEmpty() &&
+    (fullSize.x - size.x > 0.05 || fullSize.z - size.z > 0.05 || fullSize.y - size.y > 0.05)
+      ? {
+          width: Math.round(fullSize.x * 100) / 100,
+          depth: Math.round(fullSize.z * 100) / 100,
+          height: Math.round(fullSize.y * 100) / 100,
+        }
+      : undefined;
   let trueDims: { width: number; depth: number; height: number } | null = null;
   root.traverse((obj) => {
     const td = obj.userData?.trueDimensionsM as { width: number; depth: number; height: number } | undefined;
@@ -442,6 +469,7 @@ function computeGroupTakeoff(root: THREE.Group): {
       depth: Math.round(size.z * 100) / 100,
       height: Math.round(size.y * 100) / 100,
     },
+    ...(siteDimensionsM ? { siteDimensionsM } : {}),
     categories,
   };
 }
@@ -696,6 +724,14 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
     for (const ent of ifc.entourageParts) addIfcPartMesh(ent, "entourage");
 
     const metrics = computeGroupTakeoff(root);
+    const ifcBuildingDimensionsM =
+      ifc.parts.length > 0
+        ? {
+            width: Math.round((ifc.bounds.max[0] - ifc.bounds.min[0]) * 100) / 100,
+            depth: Math.round((ifc.bounds.max[2] - ifc.bounds.min[2]) * 100) / 100,
+            height: Math.round((ifc.bounds.max[1] - ifc.bounds.min[1]) * 100) / 100,
+          }
+        : metrics.dimensionsM;
     return {
       kind: "three-scene",
       root,
@@ -706,6 +742,7 @@ export async function loadUniversalModelFile(file: File): Promise<UniversalLoade
         formatLabel: `${spec.label} (${ifc.schema})`,
         sizeBytes: bytes.byteLength,
         ...metrics,
+        dimensionsM: ifcBuildingDimensionsM,
         surfaceAreaM2: ifc.totalTakeoffAreaM2 > 0 ? ifc.totalTakeoffAreaM2 : metrics.surfaceAreaM2,
         volumeM3: ifc.totalVolumeM3 > 0 ? ifc.totalVolumeM3 : metrics.volumeM3,
         categories: ifc.classQuantities.map((c) => ({

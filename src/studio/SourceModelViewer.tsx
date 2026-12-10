@@ -1018,7 +1018,7 @@ export function SourceModelViewer({ model, planName, message, mode = "components
       <button type="button" className="pill" aria-pressed={wireframe} onClick={changeWireframe}>{wireframe ? "Solid" : "Wireframe"}</button>
       <button type="button" className="pill" onClick={() => { controlsRef.current?.fit(); controlsRef.current?.render(); revealCanvas(hostRef.current?.querySelector("canvas")); }}>Fit</button>
       <button type="button" className="pill" onClick={exportPng} title="Downloads this view; a restored recorded view includes its saved note">PNG</button>
-      {isFraming && <ul className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[0.7rem]" aria-label="Framing role colour key" data-testid="framing-role-legend">
+      {isFraming && <ul className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs" aria-label="Framing role colour key" data-testid="framing-role-legend">
         {FRAMING_ROLE_LEGEND.map((role) => <li key={role.type} className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <span className="size-2 rounded-full border border-ink/30" style={{ backgroundColor: FRAMING_ROLE_COLORS[role.type] }} aria-hidden="true" />
           <span>{role.label} · {visibleObjects.filter((part) => part.type === role.type).length}</span>

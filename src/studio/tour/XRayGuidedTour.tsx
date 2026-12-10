@@ -38,10 +38,32 @@ interface SpotlightRect {
 
 function isElementVisible(el: Element | null): el is HTMLElement {
   if (!el || !(el instanceof HTMLElement)) return false;
+  if (el.closest("[hidden]")) return false;
+  // Never match controls hidden inside a collapsed <details> body (Chromium uses content-visibility: hidden).
+  const closedDetails = el.closest("details:not([open])");
+  if (closedDetails && !el.closest("summary")) return false;
   const rect = el.getBoundingClientRect();
   if (rect.width < 2 || rect.height < 2) return false;
   const style = window.getComputedStyle(el);
   return style.display !== "none" && style.visibility !== "hidden" && style.opacity !== "0";
+}
+
+function findScrollableAncestor(el: HTMLElement): HTMLElement | null {
+  let cur: HTMLElement | null = el.parentElement;
+  while (cur && cur !== document.body && cur !== document.documentElement) {
+    const style = window.getComputedStyle(cur);
+    if ((style.overflowY === "auto" || style.overflowY === "scroll") && cur.scrollHeight > cur.clientHeight + 2) {
+      return cur;
+    }
+    cur = cur.parentElement;
+  }
+  return null;
+}
+
+function sameRect(a: SpotlightRect | null, b: SpotlightRect | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height;
 }
 
 function findTargetElement(selectors: readonly string[]): HTMLElement | null {
@@ -190,6 +212,8 @@ export function XRayGuidedTour({
   const targetRef = useRef<HTMLElement | null>(null);
   const [calloutDims, setCalloutDims] = useState<{ width: number; height: number }>({ width: 340, height: 42 });
   const [dockHeight, setDockHeight] = useState<number>(86);
+  const dockHeightRef = useRef<number>(86);
+  dockHeightRef.current = dockHeight;
 
   const categories = useMemo(
     () => getTourCategoriesForTrade(trade, showAll),
@@ -268,6 +292,43 @@ export function XRayGuidedTour({
     let boundEvent: "click" | "change" = currentStep.advanceOnEvent ?? "click";
     let timerId = 0;
     let switchedSketchToArchitect = false;
+    let paddedScrollHost: { el: HTMLElement; prevPaddingBottom: string } | null = null;
+
+    const restoreScrollPadding = () => {
+      if (paddedScrollHost) {
+        paddedScrollHost.el.style.paddingBottom = paddedScrollHost.prevPaddingBottom;
+        paddedScrollHost = null;
+      }
+    };
+
+    const syncSpotlightRect = (el: HTMLElement) => {
+      const next = measureRect(el);
+      setSpotlight((prev) => (sameRect(prev, next) ? prev : next));
+    };
+
+    const scrollTargetClearOfDock = (el: HTMLElement) => {
+      const dockReserve = Math.max(108, dockHeightRef.current + 28);
+      const safeBottom = window.innerHeight - dockReserve;
+      try {
+        el.scrollIntoView({ behavior: "auto", block: "center", inline: "nearest" });
+      } catch {
+        // Ignore scrollIntoView errors in non-standard environments
+      }
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom > safeBottom) {
+        const scrollHost = findScrollableAncestor(el);
+        if (scrollHost) {
+          if (!paddedScrollHost || paddedScrollHost.el !== scrollHost) {
+            restoreScrollPadding();
+            paddedScrollHost = { el: scrollHost, prevPaddingBottom: scrollHost.style.paddingBottom };
+            scrollHost.style.paddingBottom = `${dockReserve + 48}px`;
+          }
+          scrollHost.scrollTop += Math.ceil(rect.bottom - safeBottom) + 28;
+        } else {
+          window.scrollBy(0, Math.ceil(rect.bottom - safeBottom) + 28);
+        }
+      }
+    };
 
     // Ensure Step 7 ("design-sketch-3d") expands the Drawing tools bar and switches SketchPane from
     // Source annotations to Architectural workspace when a source plan caused SketchPane to open on Source annotations.
@@ -331,9 +392,17 @@ export function XRayGuidedTour({
       }
       const found = findTargetElement(currentStep.targetSelectors);
       if (found) {
-        const isDisabled =
-          (found instanceof HTMLButtonElement || found instanceof HTMLSelectElement || found instanceof HTMLInputElement) &&
-          found.disabled;
+        let isDisabled = false;
+        try {
+          isDisabled =
+            found.matches(":disabled") ||
+            ((found instanceof HTMLButtonElement || found instanceof HTMLSelectElement || found instanceof HTMLInputElement) &&
+              found.disabled);
+        } catch {
+          isDisabled =
+            (found instanceof HTMLButtonElement || found instanceof HTMLSelectElement || found instanceof HTMLInputElement) &&
+            found.disabled;
+        }
         setTargetDisabled(isDisabled);
         if (boundTarget !== found) {
           detachTarget();
@@ -342,22 +411,24 @@ export function XRayGuidedTour({
             currentStep.advanceOnEvent ??
             (found.tagName === "SELECT" ? "change" : "click");
           targetRef.current = found;
-          try {
-            found.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
-          } catch {
-            // Ignore scrollIntoView errors in non-standard environments
-          }
+          scrollTargetClearOfDock(found);
           found.addEventListener(boundEvent, handleTargetInteract, true);
           if (typeof ResizeObserver !== "undefined") {
             resizeObserver = new ResizeObserver(() => {
               if (!cancelled && targetRef.current) {
-                setSpotlight(measureRect(targetRef.current));
+                syncSpotlightRect(targetRef.current);
               }
             });
             resizeObserver.observe(found);
           }
+          window.requestAnimationFrame(() => {
+            if (!cancelled && targetRef.current === found) {
+              scrollTargetClearOfDock(found);
+              syncSpotlightRect(found);
+            }
+          });
         }
-        setSpotlight(measureRect(found));
+        syncSpotlightRect(found);
         setTargetFound(true);
       } else {
         targetRef.current = null;
@@ -388,10 +459,20 @@ export function XRayGuidedTour({
     pollForTarget();
 
     const onViewportChange = () => {
-      if (targetRef.current) {
-        setSpotlight(measureRect(targetRef.current));
+      if (targetRef.current && targetRef.current.isConnected && isElementVisible(targetRef.current)) {
+        syncSpotlightRect(targetRef.current);
       }
     };
+
+    // Track position changes even when target width/height stays constant (e.g. pane/header reflow on Step 8).
+    const positionSyncId = window.setInterval(() => {
+      if (cancelled) return;
+      if (!targetRef.current || !targetRef.current.isConnected || !isElementVisible(targetRef.current)) {
+        bindAndMeasure();
+        return;
+      }
+      syncSpotlightRect(targetRef.current);
+    }, 120);
 
     // Observe main workspace layout reflows (e.g. Live Assistant opening/closing on the right)
     // so the spotlight ring stays pixel-locked to its target button even when horizontal flex columns shift.
@@ -408,10 +489,12 @@ export function XRayGuidedTour({
     return () => {
       cancelled = true;
       window.clearTimeout(timerId);
+      window.clearInterval(positionSyncId);
       layoutObserver?.disconnect();
       window.removeEventListener("resize", onViewportChange);
       window.removeEventListener("scroll", onViewportChange, true);
       detachTarget();
+      restoreScrollPadding();
     };
   }, [open, currentStep, activePane]);
 

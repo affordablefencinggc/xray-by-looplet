@@ -891,6 +891,19 @@ export function sortLevelsByElevation<T extends { elevation: number }>(levels: r
   return [...levels].sort((a, b) => a.elevation - b.elevation);
 }
 
+/** #160: Pick the next active level after deleting `deletedId` (never returning the deleted level, even when deleting index 0). */
+export function fallbackLevelAfterDelete<T extends { id: string; elevation: number }>(
+  levels: readonly T[],
+  deletedId: string,
+): T | null {
+  const ordered = sortLevelsByElevation(levels);
+  const idx = ordered.findIndex((l) => l.id === deletedId);
+  const remaining = ordered.filter((l) => l.id !== deletedId);
+  if (remaining.length === 0) return null;
+  if (idx <= 0) return remaining[0]!;
+  return remaining[Math.min(idx - 1, remaining.length - 1)]!;
+}
+
 /** #155: Format default column material label from shape and cross-section size. */
 export function formatColumnMaterial(
   shape: "square" | "round" | "steel-shs" | "steel-uc",

@@ -280,7 +280,7 @@ export function ArchitectInspector({
     beam = (p.beams ?? []).find((b) => b.id === selected),
     balustrade = (p.balustrades ?? []).find((b) => b.id === selected),
     room = rooms(p, levelId).find((r) => r.id === selected),
-    level = p.levels.find((l) => l.id === levelId)!,
+    level = p.levels.find((l) => l.id === levelId) ?? p.levels[0]!,
     roofWarnings = roofSupportWarnings(p);
   const change = (key: keyof ArchitectProject, id: string, patch: Record<string, unknown>) => {
     const next = structuredClone(p),

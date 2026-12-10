@@ -8,6 +8,7 @@ import {
   countElementsOnLevel,
   deleteLevel,
   emptyProject,
+  fallbackLevelAfterDelete,
   formatColumnMaterial,
   newWall,
   resolveColumnMaterialOnEdit,
@@ -305,6 +306,22 @@ test("#160 deleteLevel counts elements on level, removes them cleanly, refuses l
   assert.equal(undone.levels.length, 2);
   assert.equal(undone.walls.length, 1);
   assert.equal(undone.columns?.length, 1);
+
+  // Regression (#160): deleting the lowest level (idx === 0, e.g. Basement B7 at -21 m) must select the next remaining level, never the deleted level itself
+  const withBasement = [
+    { id: "lvl-b7", name: "Basement B7", elevation: -21000 },
+    { id: "lvl-g", name: "Ground", elevation: 0 },
+    { id: "lvl-1", name: "Level 1", elevation: 3000 },
+  ];
+  assert.equal(fallbackLevelAfterDelete(withBasement, "lvl-b7")?.id, "lvl-g");
+  assert.equal(fallbackLevelAfterDelete(withBasement, "lvl-g")?.id, "lvl-b7");
+  assert.equal(fallbackLevelAfterDelete(withBasement, "lvl-1")?.id, "lvl-g");
+
+  const inspectorSrc = read("ArchitectInspector.tsx");
+  assert.match(inspectorSrc, /p\.levels\.find\(\(l\) => l\.id === levelId\) \?\? p\.levels\[0\]!/);
+  const modelViewerSrc = read("../SourceModelViewer.tsx");
+  assert.doesNotMatch(modelViewerSrc, /framing-role-legend[\s\S]{0,80}text-\[0\.7rem\]/);
+  assert.match(modelViewerSrc, /text-xs" aria-label="Framing role colour key" data-testid="framing-role-legend"/);
 });
 
 test("#161 LiveAssistant walkthrough videos never autoplay or fullscreen without explicit user click", () => {
@@ -793,4 +810,67 @@ test("Revit LT 2026 IFC4 real-world edge cases: NetArea precedence, shared coord
   assert.ok(Math.abs(arch.roofs[0]!.offset) < 10, `expected roof offset near 0 mm, got ${arch.roofs[0]!.offset}`);
   assert.equal(arch.roofs[0]!.edges.filter((e) => !e.gable && Math.abs(e.pitch - 5) < 0.5).length, 1);
   assert.equal(arch.roofs[0]!.edges.filter((e) => e.gable).length, 3);
+});
+
+test("#28/#30 UniversalModelImportPanel renders ifc-vs-pdf-area-crosscheck once and universalModelLoader reports building-only Envelope excluding terrain", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { loadUniversalModelFile } = await import("../formats/universalModelLoader.ts");
+
+  const panelSrc = readFileSync(new URL("../formats/UniversalModelImportPanel.tsx", import.meta.url), "utf8");
+  const crossCheckMatches = panelSrc.match(/data-testid="ifc-vs-pdf-area-crosscheck"/g) ?? [];
+  assert.equal(
+    crossCheckMatches.length,
+    1,
+    `expected exactly 1 ifc-vs-pdf-area-crosscheck card in UniversalModelImportPanel.tsx, found ${crossCheckMatches.length}`,
+  );
+  assert.match(panelSrc, /data-testid="universal-model-site-dimensions"/);
+
+  // Synthetic IFC with a 10 x 8 x 3 m building box AND a 90 x 80 x 20 m site terrain mesh.
+  const ifcWithTerrain = [
+    "ISO-10303-21;",
+    "HEADER;",
+    "FILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');",
+    "FILE_NAME('terrain-envelope.ifc','2026-01-01T00:00:00',(''),(''),'','','');",
+    "FILE_SCHEMA(('IFC4'));",
+    "ENDSEC;",
+    "DATA;",
+    "#1=IFCPROJECT('P1',$,'Envelope Test',$,$,$,$,$,#2);",
+    "#2=IFCUNITASSIGNMENT((#3));",
+    "#3=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);",
+    "#10=IFCCARTESIANPOINT((0.,0.,0.));",
+    "#11=IFCDIRECTION((1.,0.,0.));",
+    "#12=IFCDIRECTION((0.,0.,1.));",
+    "#13=IFCAXIS2PLACEMENT3D(#10,#12,#11);",
+    "#20=IFCLOCALPLACEMENT($,#13);",
+    "#21=IFCBUILDINGSTOREY('S1',$,'Ground',$,$,#20,$,$,.ELEMENT.,0.);",
+    // Building slab 10,000 x 8,000 x 3,000 mm (10 x 8 x 3 m)
+    "#30=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,10000.,8000.);",
+    "#31=IFCCARTESIANPOINT((5000.,4000.,0.));",
+    "#32=IFCAXIS2PLACEMENT3D(#31,$,$);",
+    "#33=IFCEXTRUDEDAREASOLID(#30,#32,#12,3000.);",
+    "#34=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#33));",
+    "#35=IFCPRODUCTDEFINITIONSHAPE($,$,(#34));",
+    "#36=IFCSLAB('SLAB_B1',$,'Building Slab',$,$,#20,#35,$,.FLOOR.);",
+    // Huge site terrain mesh 90,000 x 80,000 x 20,000 mm (90 x 80 x 20 m)
+    "#40=IFCRECTANGLEPROFILEDEF(.AREA.,$,$,90000.,80000.);",
+    "#41=IFCCARTESIANPOINT((0.,0.,-10000.));",
+    "#42=IFCAXIS2PLACEMENT3D(#41,$,$);",
+    "#43=IFCEXTRUDEDAREASOLID(#40,#42,#12,20000.);",
+    "#44=IFCSHAPEREPRESENTATION($,'Body','SweptSolid',(#43));",
+    "#45=IFCPRODUCTDEFINITIONSHAPE($,$,(#44));",
+    "#46=IFCSITE('SITE_1',$,'Site Terrain',$,$,#20,#45,$,.ELEMENT.,$,$,$,$,$);",
+    "#50=IFCRELCONTAINEDINSPATIALSTRUCTURE('C1',$,$,$,(#36),#21);",
+    "ENDSEC;",
+    "END-ISO-10303-21;",
+  ].join("\n");
+
+  const file = new File([ifcWithTerrain], "terrain-envelope.ifc", { type: "application/x-step" });
+  const loaded = await loadUniversalModelFile(file);
+  assert.equal(loaded.stats.dimensionsM.width, 10);
+  assert.equal(loaded.stats.dimensionsM.depth, 8);
+  assert.equal(loaded.stats.dimensionsM.height, 3);
+  assert.ok(loaded.stats.siteDimensionsM, "expected separate siteDimensionsM when terrain extends beyond building");
+  assert.equal(loaded.stats.siteDimensionsM!.width, 90);
+  assert.equal(loaded.stats.siteDimensionsM!.depth, 80);
+  assert.equal(loaded.stats.siteDimensionsM!.height, 20);
 });

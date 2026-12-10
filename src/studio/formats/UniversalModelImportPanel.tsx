@@ -813,45 +813,7 @@ export function UniversalModelImportPanel() {
                     Open in Drawings
                   </button>
                 )}
-                {ifcVsPdfCrossCheck && (
-              <div
-                className={`rounded-lg border px-2.5 py-2 text-xs ${
-                  ifcVsPdfCrossCheck.hasDiscrepancy
-                    ? "border-amber-400 bg-amber-50/90 text-amber-950"
-                    : "border-line bg-paper text-ink"
-                }`}
-                data-testid="ifc-vs-pdf-area-crosscheck"
-              >
-                <div className="font-semibold">
-                  {ifcVsPdfCrossCheck.hasDiscrepancy
-                    ? "⚠ IFC vs PDF printed area discrepancy flagged"
-                    : "IFC vs PDF printed area cross-check"}
-                </div>
-                <ul className="mt-1 space-y-0.5">
-                  {ifcVsPdfCrossCheck.rows.map((row) => (
-                    <li key={row.label}>
-                      <strong>{row.label}:</strong>{" "}
-                      {row.ifcM2 !== null ? `IFC ${row.ifcM2} m²` : "IFC n/a"} vs{" "}
-                      {row.pdfM2 !== null ? `PDF printed ${row.pdfM2} m²` : "PDF n/a"}
-                      {row.diffM2 !== null && row.diffPct !== null ? (
-                        <>
-                          {" "}
-                          ({row.diffM2 >= 0 ? "+" : ""}
-                          {row.diffM2} m², {row.diffPct >= 0 ? "+" : ""}
-                          {row.diffPct}%{row.flagged ? " — review before quoting" : ""})
-                        </>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-                {ifcVsPdfCrossCheck.hasDiscrepancy && (
-                  <p className="mt-1 text-xs">
-                    Both figures are kept visible from {ifcVsPdfCrossCheck.pdfName} and this IFC — confirm which governs instead of picking one silently.
-                  </p>
-                )}
-              </div>
-            )}
-            {loaded.ifc && (
+                {loaded.ifc && (
                   <>
                     <button
                       type="button"
@@ -903,6 +865,11 @@ export function UniversalModelImportPanel() {
                 <div className="font-semibold" data-testid="universal-model-dimensions">
                   {loaded.stats.dimensionsM.width} × {loaded.stats.dimensionsM.depth} × {loaded.stats.dimensionsM.height} m
                 </div>
+                {loaded.stats.siteDimensionsM && (
+                  <div className="mt-0.5 text-xs text-muted" data-testid="universal-model-site-dimensions">
+                    Site/terrain: {loaded.stats.siteDimensionsM.width} × {loaded.stats.siteDimensionsM.depth} × {loaded.stats.siteDimensionsM.height} m
+                  </div>
+                )}
               </div>
               {loaded.stats.pointCount > 0 && loaded.stats.meshCount === 0 ? (
                 <div className="col-span-2 rounded-lg border border-line bg-paper p-2">

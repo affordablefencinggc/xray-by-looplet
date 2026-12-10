@@ -52,6 +52,7 @@ import {
   MAX_ARCHITECT_LEVELS,
   slabCopyName,
   sortLevelsByElevation,
+  fallbackLevelAfterDelete,
   countElementsOnLevel,
   deleteLevel,
   formatColumnMaterial,
@@ -1689,8 +1690,7 @@ export function ArchitectWorkspace() {
                       : `Delete level "${activeLevel.name}" (${fflLabel})? This will remove ${total} element${total === 1 ? "" : "s"} (${breakdown}). One Undo restores the level and all its elements.`;
                   void (async () => {
                     if (!(await confirmDesign(prompt))) return;
-                    const idx = orderedLevels.findIndex((l) => l.id === activeLevel.id);
-                    const fallbackLevel = orderedLevels[Math.max(0, idx - 1)] ?? orderedLevels.find((l) => l.id !== activeLevel.id);
+                    const fallbackLevel = fallbackLevelAfterDelete(p.levels, activeLevel.id);
                     const nextDraft = deleteLevel(p, activeLevel.id);
                     if (commit(nextDraft)) {
                       setSelection([]);

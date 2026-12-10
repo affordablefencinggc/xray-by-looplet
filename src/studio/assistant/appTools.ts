@@ -22,7 +22,7 @@ import { browserDownload, describeExportReceipt, exportDesign, exportDesignSchem
 import { RENDER_TOOL_DESCRIPTION, RENDER_TOOL_INPUT_SCHEMA, RENDER_TOOL_NAME, requestRender } from "./renderTool.ts";
 import { generatePlanTrace, getLastPlanTrace } from "../planTrace.ts";
 import { lockedTraceScales } from "../planTraceGate.ts";
-import { planTraceToArchitectOperations } from "./planTraceToDesign.ts";
+import { extractPdfSheetRoomLabels, planTraceToArchitectOperations } from "./planTraceToDesign.ts";
 import type { ArchitectProject } from "../architect/model.ts";
 import { readBrowserPriceBooks, type PriceBookSession } from "../pricing/priceBooks.ts";
 import type { BackupSummary } from "../projectBackupStorage.ts";
@@ -674,6 +674,11 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       const levelId = project.levels[0]?.id;
       if (!levelId) throw Error("The active architectural design has no level to build on.");
       const existingTags = new Set(project.openings.map(o => o.tag));
+      const mmPerPt = trace.scene.summary.calibration?.mmPerPt;
+      const pdfRoomLabels =
+        mmPerPt && mmPerPt > 0
+          ? await extractPdfSheetRoomLabels(binary.bytes, trace.selection.page, mmPerPt).catch(() => [])
+          : [];
       const plan = planTraceToArchitectOperations(trace.scene, {
         levelId,
         wallThicknessMm: args.wallThicknessMm,
@@ -681,6 +686,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         includeSlab: args.includeSlab,
         includeRoof: args.includeRoof,
         existingTags,
+        pdfRoomLabels,
       });
       if (plan.operations.length === 0) {
         throw Error(`Plan trace on sheet ${trace.selection.page} found no buildable walls for Design.`);
@@ -714,13 +720,14 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         doorsCreated: plan.doorCount,
         windowsCreated: plan.windowCount,
         roomsCreated: plan.roomCount,
+        roomNames: plan.roomNames,
         slabCreated: plan.slabIncluded,
         roofCreated: plan.roofIncluded,
         roofPitchDeg: plan.roofPitchDeg,
         skippedOpenings: plan.skippedOpenings,
         designRevision: finalProject.revision,
         openingSchedule: plan.openingSchedule,
-        note: "Built in Design from the Python plan trace. Verify opening tags, wall thicknesses and room labels against the drawing schedule.",
+        note: "Ground floor design built and saved in Design (walls, hosted doors and windows with schedule tags, room tags, slab and roof). Do not call read_source_geometry or rebuild again unless the user requests manual edits; report the completed build and verify tags against the drawing schedule.",
       });
     }),
     ...[roofDraftTool, ductDraftTool, quantityDraftTool, plumbingDraftTool, roofSheetTool, ductWrapTool].map(adapter => tool(adapter.name, adapter.description,

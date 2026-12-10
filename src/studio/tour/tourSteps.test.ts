@@ -91,16 +91,33 @@ test("interactive click-through tour highlights specific controls, keeps bottom 
   assert.match(tourSrc, /xray:expand-top-row[\s\S]{0,80}design-tools/);
   assert.match(tourSrc, /nav\[aria-label="Sketch workspaces"\] button:first-child/);
 
-  // Engineering 3D belongs under Visualise/3D (measure-design), NOT Checks (checks-standards)
+  // Engineering 3D belongs under Visualise/3D (measure-design), NOT Checks (checks-standards),
+  // and cleanly spotlights Open Demo folder, Engineering 3D tab, or the Demo folder tab.
   const engStep = XRAY_TOUR_STEPS.find((s) => s.id === "engineering-3d-demo");
   assert.ok(engStep, "Engineering 3D step exists");
   assert.equal(engStep.category, "measure-design");
   assert.equal(engStep.pane, "model");
+  assert.ok(engStep.targetSelectors.includes('button[data-testid="open-demo-folder-btn"]'));
+  assert.ok(engStep.targetSelectors.includes('button[data-engineering-studio-tab="true"]'));
+  assert.ok(engStep.targetSelectors.includes('button[data-demo-folder-tab="true"]'));
+  assert.match(engStep.instruction, /Demo folder tab/i);
   const checksCat = TOUR_CATEGORIES.find((c) => c.id === "checks-standards");
   assert.ok(checksCat && !/engineering/i.test(checksCat.description));
 
   // #140: Tour never closes on blur, focusout, or visibilitychange
   assert.doesNotMatch(tourSrc, /addEventListener\(\s*["'](?:blur|focusout|visibilitychange)["']/);
+
+  // Steps 5, 8, 9, 12 spotlight regression guards (#29/#30):
+  // - Step 5 never matches the collapse chevron button[aria-controls="top-row-measure-tools"]
+  const step5 = XRAY_TOUR_STEPS.find((s) => s.id === "measure-runs-areas");
+  assert.ok(step5 && !step5.targetSelectors.includes('button[aria-controls="top-row-measure-tools"]'));
+  // - Step 12 targets collapsed <details> summary first, and XRayGuidedTour skips controls inside collapsed <details>
+  const step12 = XRAY_TOUR_STEPS.find((s) => s.id === "trade-worksheets");
+  assert.ok(step12 && step12.targetSelectors[0]?.includes("details:not([open]) > summary"));
+  assert.match(tourSrc, /el\.closest\("details:not\(\[open\]\)"\)/);
+  // - XRayGuidedTour scrolls bottom targets clear of the fixed bottom dock and tracks layout reflows
+  assert.match(tourSrc, /scrollTargetClearOfDock/);
+  assert.match(tourSrc, /window\.setInterval\(/);
 
   // Every walkthrough video file exists on disk and its durationLabel matches durationSec
   const publicDir = path.resolve(dir, "..", "..", "..", "public");

@@ -1,10 +1,11 @@
-.getting-started { width: min(100%, 680px); margin: 0 auto 24px; padding: 16px 20px; border: 1px solid var(--color-border, #d8cfbf); border-radius: 12px; background: var(--color-surface, #fbf8f2); text-align: left; }
-.getting-started h3 { margin: 0 0 6px; font-size: 15px; }
+.getting-started { width: min(100%, 680px); margin: 0 auto 24px; padding: 16px 20px; border: 1px solid var(--color-line, #d8cfbf); border-radius: 12px; background: var(--color-card, #fbf8f2); color: var(--color-ink, #1d1b16); text-align: left; }
+.getting-started h3 { margin: 0 0 6px; font-size: 15px; color: var(--color-ink, #1d1b16); }
 .getting-started p { margin: 0 0 10px; font-size: 13px; color: var(--color-muted, #5a5448); }
 .getting-started ol { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; counter-reset: gs; }
 .getting-started li { counter-increment: gs; display: grid; grid-template-columns: 24px 1fr auto; column-gap: 10px; align-items: center; font-size: 13px; }
-.getting-started li::before { content: counter(gs); grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--color-border, #d8cfbf); color: var(--color-text, #1d1b16); }
+.getting-started li::before { content: counter(gs); grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--color-line, #d8cfbf); color: var(--color-ink, #1d1b16); }
 .getting-started li[data-current="true"]::before { background: var(--color-accent, #0b6b8a); color: #fff; }
+.workbench[data-skin="navy"] .getting-started li[data-current="true"]::before { background: var(--color-selected, #3e423c); color: var(--color-ink, #f2f0e8); border: 1px solid #6f736b; }
 .getting-started-title { font-weight: 600; grid-column: 2; }
 .getting-started-detail { grid-column: 2; color: var(--color-muted, #5a5448); }
 .getting-started li .pill { grid-column: 3; grid-row: 1 / span 2; }
@@ -28,5 +29,5 @@
 }
 
 /* U-08: the import status line, above the open card or the plan. */
-.import-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(100%, 1240px); margin: 12px auto 0; padding: 10px 14px; border: 1px solid var(--color-border, #d8cfbf); border-radius: 8px; background: var(--color-surface, #fbf8f2); font-size: 13px; color: var(--color-text, #1d1b16); box-sizing: border-box; }
+.import-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(100%, 1240px); margin: 12px auto 0; padding: 10px 14px; border: 1px solid var(--color-line, #d8cfbf); border-radius: 8px; background: var(--color-card, #fbf8f2); font-size: 13px; color: var(--color-ink, #1d1b16); box-sizing: border-box; }
 .import-status .pill { flex: none; }

@@ -136,6 +136,13 @@ import { isShapeTool, SHAPE_CLICKS } from "./shapes.ts";
 import { activePlanForCurrentProject } from "./activePlanScope.ts";
 import { defaultModelPaneMode } from "./modelPaneMode.ts";
 import { setActivePrivacyProjectId } from "./aiPrivacy";
+import {
+  DEMO_FOLDER_GATE_COPY,
+  DEMO_FOLDER_ISOLATION_NOTE,
+  DEMO_REFERENCE_MODELS,
+  readDemoFolderDismissed,
+  writeDemoFolderDismissed,
+} from "./demoFolder";
 
 const PANE_HISTORY_LABELS: Record<Pane, string> = {
   overview: "Project overview",
@@ -239,7 +246,17 @@ function StudioContent() {
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [renameOnOpen, setRenameOnOpen] = useState(false);
   const [phoneMenuOpen, setPhoneMenuOpen] = useState(false);
+  const [demoFolderOpen, setDemoFolderOpen] = useState(false);
+  const [demoFolderDismissed, setDemoFolderDismissed] = useState<boolean>(() =>
+    readDemoFolderDismissed(typeof localStorage === "undefined" ? null : localStorage),
+  );
   const readOnlyWindow = useReadOnlyWindow();
+  // Leaving Visualise returns focus cleanly to the active real project tab.
+  useEffect(() => {
+    if (demoFolderOpen && s.pane !== "model" && !isEngineerDemoMode()) {
+      setDemoFolderOpen(false);
+    }
+  }, [demoFolderOpen, s.pane]);
   // Keep per-project AI-off enforcement bound to the active hydrated project.
   useEffect(() => {
     if (s.persistenceHydrated) setActivePrivacyProjectId(s.job.id);
@@ -381,6 +398,8 @@ function StudioContent() {
         subParam === "J" || subParam === "W" || subParam === "O" ? subParam : undefined;
 
       if (buildingParam && ["crown-wharf", "caroline", "ruffles"].includes(buildingParam)) {
+        setDemoFolderDismissed(false);
+        setDemoFolderOpen(true);
         setBuildingLaunch((prev) => ({
           buildingId: buildingParam,
           jurisdiction: matchedJurisdiction,
@@ -391,6 +410,8 @@ function StudioContent() {
       }
 
       if (matchedDiscipline) {
+        setDemoFolderDismissed(false);
+        setDemoFolderOpen(true);
         setEngineeringLaunch((prev) => ({
           discipline: matchedDiscipline,
           jurisdiction: matchedJurisdiction,
@@ -502,6 +523,8 @@ function StudioContent() {
       const detail = (ev as CustomEvent<{ discipline?: EngineeringDisciplineId }>).detail;
       const discipline = detail?.discipline ?? "roofs";
       setSettingsOpen(false);
+      setDemoFolderDismissed(false);
+      setDemoFolderOpen(true);
       setEngineeringLaunch((prev) => ({ discipline, seq: (prev?.seq ?? 0) + 1 }));
       useStudio.getState().setPane("model");
     };
@@ -509,6 +532,8 @@ function StudioContent() {
       const detail = (ev as CustomEvent<{ buildingId?: string; jurisdiction?: "AU" | "NZ" }>).detail;
       const buildingId = detail?.buildingId ?? "crown-wharf";
       setSettingsOpen(false);
+      setDemoFolderDismissed(false);
+      setDemoFolderOpen(true);
       setBuildingLaunch((prev) => ({
         buildingId,
         jurisdiction: detail?.jurisdiction,
@@ -529,6 +554,8 @@ function StudioContent() {
       if (!detail) return;
       if (detail.type === "navigate-building") {
         setSettingsOpen(false);
+        setDemoFolderDismissed(false);
+        setDemoFolderOpen(true);
         setBuildingLaunch((prev) => ({
           buildingId: detail.buildingId,
           jurisdiction: detail.jurisdiction,
@@ -537,6 +564,8 @@ function StudioContent() {
         useStudio.getState().setPane("model");
       } else if (detail.type === "navigate-discipline") {
         setSettingsOpen(false);
+        setDemoFolderDismissed(false);
+        setDemoFolderOpen(true);
         setEngineeringLaunch((prev) => ({
           discipline: detail.discipline,
           jurisdiction: detail.jurisdiction,
@@ -631,7 +660,41 @@ function StudioContent() {
    * saved through the same compare-and-swap path a normal save uses, and the switch rolls back if
    * any write fails, so a refused save can never lose the current work.
    */
+  function openDemoFolder(options: { view?: "engineering" | "building"; buildingId?: string } = {}) {
+    if (!readOnlyWindow && typeof localStorage !== "undefined") {
+      writeDemoFolderDismissed(false, localStorage);
+    }
+    setDemoFolderDismissed(false);
+    setDemoFolderOpen(true);
+    setSettingsOpen(false);
+    if (options.view === "building") {
+      setBuildingLaunch((prev) => ({
+        buildingId: options.buildingId ?? prev?.buildingId ?? "crown-wharf",
+        jurisdiction: prev?.jurisdiction ?? "AU",
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+    } else {
+      setEngineeringLaunch((prev) => ({
+        discipline: prev?.discipline ?? "roofs",
+        jurisdiction: prev?.jurisdiction ?? "AU",
+        commercialSub: prev?.commercialSub,
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+    }
+    useStudio.getState().setPane("model");
+  }
+
+  function closeDemoFolderTab() {
+    if (readOnlyWindow) return;
+    if (typeof localStorage !== "undefined") {
+      writeDemoFolderDismissed(true, localStorage);
+    }
+    setDemoFolderDismissed(true);
+    setDemoFolderOpen(false);
+  }
+
   async function startNewProject() {
+    setDemoFolderOpen(false);
     await switchToProjectTab(null);
   }
 
@@ -881,9 +944,9 @@ function StudioContent() {
           return (
             <nav className="project-tabs-bar" data-tour-id="project-tabs" aria-label="Open project tabs">
               {resolvedTabs.map((tab) => {
-                const isActive = tab.id === s.job.id;
+                const isActive = !demoFolderOpen && tab.id === s.job.id;
                 const labelInfo = projectNameLabel(tab.name);
-                const canClose = resolvedTabs.length > 1 || !isActive;
+                const canClose = resolvedTabs.length > 1 || tab.id !== s.job.id;
                 return (
                   <div key={tab.id} className={`project-tab ${isActive ? "is-active" : ""}`}>
                     <button
@@ -892,7 +955,7 @@ function StudioContent() {
                       className="project-tab-switch"
                       disabled={switchingTab || creatingProject}
                       title={displayProjectName(tab.name)}
-                      onClick={() => void switchToProjectTab(tab.id)}
+                      onClick={() => { setDemoFolderOpen(false); void switchToProjectTab(tab.id); }}
                     >
                       <span className="project-tab-label" data-untitled={labelInfo.untitled ? "true" : undefined}>
                         {labelInfo.text}
@@ -913,6 +976,36 @@ function StudioContent() {
                   </div>
                 );
               })}
+              {!demoFolderDismissed && (
+                <div
+                  className={`project-tab project-tab-demo ${demoFolderOpen ? "is-active" : ""}`}
+                  data-testid="demo-folder-tab-wrap"
+                >
+                  <button
+                    type="button"
+                    aria-current={demoFolderOpen ? "page" : undefined}
+                    className="project-tab-switch"
+                    data-demo-folder-tab="true"
+                    data-testid="demo-folder-tab"
+                    title="Open pre-made Engineering 3D and Reference 3D examples (isolated from customer projects)"
+                    onClick={() => openDemoFolder({ view: "engineering" })}
+                  >
+                    <span className="project-tab-label">Demo</span>
+                    <span className="project-tab-demo-badge">DEMO</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="project-tab-close"
+                    data-testid="demo-folder-tab-close"
+                    aria-label="Close Demo folder tab"
+                    title={readOnlyWindow ? "Read-only view — click Switch editing here to manage tabs" : "Close Demo tab (reopen anytime from Project menu)"}
+                    disabled={readOnlyWindow}
+                    onClick={closeDemoFolderTab}
+                  >
+                    <X size={13} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
               <button
                 type="button"
                 className="project-tab-add"
@@ -989,7 +1082,10 @@ function StudioContent() {
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onRun={(action) => { if (action.type === "pane") s.setPane(action.pane); else if (action.type === "worksheet") { requestWorksheet(action.industry, window.localStorage, window); s.setPane("cost"); } else if (action.type === "openPlan") void openPlan(); else if (action.type === "settings") setSettingsOpen(true); }} />}
       {projectMenuOpen && <WorkspaceDialog title="Project" onClose={() => { setProjectMenuOpen(false); setRenameOnOpen(false); }}>
         <div className="project-menu-content">
-          <button type="button" className="pill" onClick={() => { s.setPane("overview"); setProjectMenuOpen(false); setRenameOnOpen(false); }}>Open project overview</button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className="pill" onClick={() => { s.setPane("overview"); setProjectMenuOpen(false); setRenameOnOpen(false); }}>Open project overview</button>
+            <button type="button" className="pill" data-testid="project-menu-open-demo-folder" onClick={() => { openDemoFolder({ view: "engineering" }); setProjectMenuOpen(false); setRenameOnOpen(false); }}>Open Demo folder</button>
+          </div>
           <ProjectDetails autoRename={renameOnOpen} />
           <ProjectPlanSwitcher onSelect={async id => { await s.selectDocument(id); setProjectMenuOpen(false); }} onOpenPlan={async () => { await openPlan(); setProjectMenuOpen(false); }} onNewProject={async () => { setNewProjectError(""); setNewProjectOpen(true); setProjectMenuOpen(false); }} />
           <SourceDrawingRegister
@@ -1139,7 +1235,15 @@ function StudioContent() {
               {s.pane === "measure" && <MeasurePane />}
               {s.pane === "sketch" && <SketchPane />}
               {s.pane === "components" && <ComponentsPane />}
-              {s.pane === "model" && <ModelPane engineeringLaunch={engineeringLaunch} buildingLaunch={buildingLaunch} />}
+              {s.pane === "model" && (
+                <ModelPane
+                  engineeringLaunch={engineeringLaunch}
+                  buildingLaunch={buildingLaunch}
+                  inDemoFolder={demoFolderOpen}
+                  onOpenDemoFolder={openDemoFolder}
+                  onExitDemoFolder={() => setDemoFolderOpen(false)}
+                />
+              )}
               {s.pane === "render" && (
                 <div data-tour-id="render-studio" className="flex min-h-0 flex-1 flex-col">
                   <Suspense fallback={<LazyPaneFallback label="Loading render studio…" />}>
@@ -2118,6 +2222,9 @@ function ComponentInventoryPane() {
 function ModelPane({
   engineeringLaunch,
   buildingLaunch,
+  inDemoFolder,
+  onOpenDemoFolder,
+  onExitDemoFolder,
 }: {
   engineeringLaunch: {
     discipline: EngineeringDisciplineId;
@@ -2130,6 +2237,9 @@ function ModelPane({
     jurisdiction?: "AU" | "NZ";
     seq: number;
   } | null;
+  inDemoFolder: boolean;
+  onOpenDemoFolder: (options?: { view?: "engineering" | "building"; buildingId?: string }) => void;
+  onExitDemoFolder: () => void;
 }) {
   const s = useStudio();
   const binary = activePlanForCurrentProject(s);
@@ -2170,7 +2280,44 @@ function ModelPane({
       ? "This CAD sheet has no saved engine view yet. Re-import it to generate a source-linked model from its own components."
       : null);
 
+  const effectiveDemoFolder = inDemoFolder || isEngineerDemoMode();
   return <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5" data-tour-id="model-viewer">
+    {inDemoFolder && (
+      <div className="demo-folder-banner" data-testid="demo-folder-banner" role="status">
+        <div className="demo-folder-banner-copy">
+          <span className="demo-folder-badge">DEMO FOLDER</span>
+          <span>{DEMO_FOLDER_ISOLATION_NOTE}</span>
+        </div>
+        <div className="demo-folder-banner-actions">
+          <button
+            type="button"
+            className={`pill ${mode === "engineering" ? "on" : ""}`}
+            onClick={() => onOpenDemoFolder({ view: "engineering" })}
+          >
+            Engineering 3D
+          </button>
+          {DEMO_REFERENCE_MODELS.map((refModel) => (
+            <button
+              key={refModel.id}
+              type="button"
+              className={`pill ${mode === "building" && buildingLaunch?.buildingId === refModel.id ? "on" : ""}`}
+              data-demo-reference-model={refModel.id}
+              onClick={() => onOpenDemoFolder({ view: "building", buildingId: refModel.id })}
+            >
+              {refModel.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="pill"
+            data-testid="exit-demo-folder-btn"
+            onClick={onExitDemoFolder}
+          >
+            Back to {displayProjectName(s.job.name)}
+          </button>
+        </div>
+      </div>
+    )}
     <nav className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Model views">
       <button type="button" className={`pill ${mode === "source" ? "on" : ""}`} role="tab" aria-selected={mode === "source"} title={GLOSSARY.sourceLinked} onClick={() => setMode("source")}>
         Source-linked components
@@ -2194,25 +2341,43 @@ function ModelPane({
       </Suspense>
     ) : mode === "engineering" ? (
       <div data-tour-id="engineering-studio" className="flex min-h-0 flex-1 flex-col">
-        <Suspense fallback={<LazyPaneFallback label="Loading Engineering 3D…" />}>
-          <EngineeringStudio3D
-            key={
-              engineeringLaunch
-                ? `${engineeringLaunch.discipline}-${engineeringLaunch.jurisdiction ?? "AU"}-${engineeringLaunch.commercialSub ?? "J"}-${engineeringLaunch.seq}`
-                : "default"
-            }
-            initialDiscipline={engineeringLaunch?.discipline ?? "roofs"}
-            initialJurisdiction={engineeringLaunch?.jurisdiction ?? "AU"}
-            initialCommercialSub={engineeringLaunch?.commercialSub ?? "J"}
-          />
-        </Suspense>
+        {effectiveDemoFolder ? (
+          <Suspense fallback={<LazyPaneFallback label="Loading Engineering 3D…" />}>
+            <EngineeringStudio3D
+              key={
+                engineeringLaunch
+                  ? `${engineeringLaunch.discipline}-${engineeringLaunch.jurisdiction ?? "AU"}-${engineeringLaunch.commercialSub ?? "J"}-${engineeringLaunch.seq}`
+                  : "default"
+              }
+              initialDiscipline={engineeringLaunch?.discipline ?? "roofs"}
+              initialJurisdiction={engineeringLaunch?.jurisdiction ?? "AU"}
+              initialCommercialSub={engineeringLaunch?.commercialSub ?? "J"}
+            />
+          </Suspense>
+        ) : (
+          <section className="demo-folder-gate-card" data-testid="engineering-demo-gate-card">
+            <span className="kicker">Sample isolation</span>
+            <h2>Engineering 3D &amp; Reference 3D examples</h2>
+            <p>{DEMO_FOLDER_GATE_COPY}</p>
+            <button
+              type="button"
+              className="pill"
+              data-testid="open-demo-folder-btn"
+              onClick={() => onOpenDemoFolder({ view: "engineering" })}
+            >
+              Open Demo folder
+            </button>
+          </section>
+        )}
       </div>
     ) : mode === "building" ? (
       <Suspense fallback={<LazyPaneFallback label="Loading 3D building viewer…" />}>
         <SourceBuildingViewer
           key={buildingLaunch ? `${buildingLaunch.buildingId}-${buildingLaunch.seq}` : "default-building"}
-          initialBuildingId={buildingLaunch?.buildingId}
-          initialJurisdiction={buildingLaunch?.jurisdiction}
+          initialBuildingId={effectiveDemoFolder ? buildingLaunch?.buildingId : undefined}
+          initialJurisdiction={effectiveDemoFolder ? buildingLaunch?.jurisdiction : undefined}
+          inDemoFolder={effectiveDemoFolder}
+          onOpenDemoFolder={() => onOpenDemoFolder({ view: "building" })}
         />
       </Suspense>
     ) : cad.status === "loading" ? (

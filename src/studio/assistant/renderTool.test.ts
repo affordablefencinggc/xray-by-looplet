@@ -300,5 +300,8 @@ test("render faithfulness: default landscaping is temperate, PDF elevation/title
     assert.match(sentPrompt, /Scyon Axon 133/i);
     assert.match(sentPrompt, /steel posts\/columns/i);
     assert.doesNotMatch(sentPrompt, /Landscape:\s*"[^"]*subtropical/i);
+    // PDF roof finish (Nightsky) supersedes untouched generic warm-white default
+    assert.match(f.sent[0]!.materials.roof, /NIGHTSKY/i);
+    assert.doesNotMatch(sentPrompt, /warm white/i);
   }
 });

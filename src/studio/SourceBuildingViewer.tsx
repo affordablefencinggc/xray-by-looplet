@@ -886,9 +886,13 @@ function createBuildingScene(
 export function SourceBuildingViewer({
   initialBuildingId,
   initialJurisdiction,
+  inDemoFolder = false,
+  onOpenDemoFolder,
 }: {
   initialBuildingId?: string;
   initialJurisdiction?: JurisdictionCode;
+  inDemoFolder?: boolean;
+  onOpenDemoFolder?: () => void;
 } = {}) {
   const job = useStudio(s => s.job);
   const activePlanProjectId = useStudio(s => s.activePlanProjectId);
@@ -940,20 +944,36 @@ export function SourceBuildingViewer({
   if (!hydrated || blocked || (kind === "waiting" && !explicitCatalogRequested)) return <div className="source-building p-5" role="status">
     <strong>{projectNameLabel(job.name).text}</strong><p>{safeErrorText(documentError, "") || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
     {hydrated && !blocked && kind === "waiting" && (
-      <div style={{ marginTop: "14px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
-        <span className="text-xs text-muted">Or explore a curated reference model (clearly marked not your job):</span>
-        {BUILDING_CATALOG.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            className="pill"
-            data-explore-catalog-building={entry.id}
-            onClick={() => setLocalCatalogId(entry.id)}
-          >
-            {entry.title}
-          </button>
-        ))}
-      </div>
+      inDemoFolder ? (
+        <div style={{ marginTop: "14px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
+          <span className="text-xs text-muted">Explore a pre-made Reference 3D model in this Demo folder (isolated from customer jobs):</span>
+          {BUILDING_CATALOG.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              className="pill"
+              data-explore-catalog-building={entry.id}
+              onClick={() => setLocalCatalogId(entry.id)}
+            >
+              {entry.title}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div style={{ marginTop: "14px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px" }}>
+          <span className="text-xs text-muted">Pre-made Engineering 3D and Reference 3D examples live in the Demo folder tab so customer jobs stay clean and isolated from sample data.</span>
+          {onOpenDemoFolder && (
+            <button
+              type="button"
+              className="pill"
+              data-testid="open-demo-folder-btn"
+              onClick={onOpenDemoFolder}
+            >
+              Open Demo folder
+            </button>
+          )}
+        </div>
+      )
     )}
   </div>;
   const content = !explicitCatalogRequested && kind === "live" && binary && !authoredExport

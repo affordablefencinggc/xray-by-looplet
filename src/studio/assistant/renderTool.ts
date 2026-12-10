@@ -3,7 +3,7 @@ import { z } from "zod";
 import { create } from "zustand";
 import type { AppTool, AppToolPort, AppToolResult } from "./appTools.ts";
 import { matchingModelView, recordedModelView, type ModelViewSnapshot } from "../modelViewSnapshot.ts";
-import { renderMaterialsForProject } from "../store.ts";
+import { DEFAULT_RENDER_MATERIALS, renderMaterialsForProject } from "../store.ts";
 import { loadArchitect, type StorageLike } from "../architect/persistence.ts";
 import { getLastPlanTrace } from "../planTrace.ts";
 import { extractPdfRenderSpecs, type PdfExteriorRenderSpecs } from "../drawingTitleBlockAudit.ts";
@@ -524,13 +524,22 @@ export async function requestRender(port: RenderPort, input: unknown, deps: Part
     materials.landscaping ?? "",
     { ...(pdfSpecs ?? {}), architectSummary, architectAddress },
   );
+  // Let grounded PDF exterior finish specs (e.g. Colorbond Nightsky, Scyon Axon 133) supersede untouched generic defaults.
+  const effectiveRoofMaterial =
+    pdfSpecs?.roofMaterial && (materials.roof ?? "").trim() === DEFAULT_RENDER_MATERIALS.roof
+      ? pdfSpecs.roofMaterial.slice(0, RENDER_AI_LIMITS.materialChars)
+      : (materials.roof ?? "");
+  const effectiveWallMaterial =
+    pdfSpecs?.wallCladding && (materials.walls ?? "").trim() === DEFAULT_RENDER_MATERIALS.walls
+      ? pdfSpecs.wallCladding.slice(0, RENDER_AI_LIMITS.materialChars)
+      : (materials.walls ?? "");
   const request = renderAiRequestSchema.parse({
     schema: RENDER_AI_SCHEMA, requestId: (deps.requestId ?? (() => crypto.randomUUID()))(), projectId: state.job.id,
     view: { target: args.view, width: meta.width, height: meta.height, frame: meta.frame, documentId, sourceSha256, sheet: sourceScope.sheet, renderedDesignRevision: meta.renderedDesignRevision, camera },
     image: { mimeType: "image/png", data: imagePart.data, sha256: imageSha256 },
     brief: { planName, ...(sceneBrief ? { scene: sceneBrief } : {}) },
     materials: {
-      roof: materials.roof ?? "", walls: materials.walls ?? "", windows: materials.windows ?? "", landscaping: materials.landscaping ?? "", lighting: materials.lighting ?? "", style: materials.style ?? "",
+      roof: effectiveRoofMaterial, walls: effectiveWallMaterial, windows: materials.windows ?? "", landscaping: materials.landscaping ?? "", lighting: materials.lighting ?? "", style: materials.style ?? "",
       direction: [storedDirection, args.direction ?? ""].filter(Boolean).join(" ").slice(0, RENDER_AI_LIMITS.directionChars),
     },
   } satisfies RenderAiRequest);

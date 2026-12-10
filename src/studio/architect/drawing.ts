@@ -117,7 +117,7 @@ function columnShortLabel(name: string, index: number): string {
 
 function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteScale: number): Primitive[] {
   const out: Primitive[] = [],
-    level = p.levels.find((l) => l.id === levelId)!,
+    level = p.levels.find((l) => l.id === levelId) ?? p.levels[0]!,
     bounds = projectBounds(p),
     line = (role: PlotRole, a: Point, b: Point, id?: string, width = 12, dash = false) =>
       out.push({ kind: "line", points: [a, b], id, width, dash, stroke: "#414952", role }),
