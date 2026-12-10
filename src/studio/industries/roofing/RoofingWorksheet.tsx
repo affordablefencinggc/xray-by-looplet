@@ -126,7 +126,7 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
             <h3 style={{ margin: 0, fontSize: "1.15rem", color: "var(--color-ink, #1c1812)", display: "flex", alignItems: "center", flexWrap: "wrap", gap: "0.5rem" }}>
               <span style={{ color: "var(--color-action, #075985)" }}>❖</span>
               3D Roof Inspector &amp; True Surface Development
-              <span style={{ fontSize: "0.72rem", background: "var(--color-action, #075985)", color: "var(--color-context-surface, #faf8f3)", padding: "2px 8px", borderRadius: "9999px", fontWeight: 600 }}>
+              <span style={{ fontSize: "0.75rem", background: "var(--color-action, #075985)", color: "var(--color-context-surface, #faf8f3)", padding: "2px 8px", borderRadius: "9999px", fontWeight: 600 }}>
                 ROOF-02 / ROOF-03
               </span>
             </h3>
@@ -341,33 +341,33 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
         }}
       >
         <div style={{ background: "var(--color-card, #ffffff)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
-          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>True Slope Area</div>
+          <div style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>True Slope Area</div>
           <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#075985" }}>{takeoff.trueSlopeAreaM2.toFixed(2)} m²</div>
-          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)" }}>Projected: {takeoff.projectedAreaM2.toFixed(2)} m²</div>
+          <div style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)" }}>Projected: {takeoff.projectedAreaM2.toFixed(2)} m²</div>
         </div>
 
         <div style={{ background: "var(--color-card, #ffffff)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
-          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Hip Lineal</div>
+          <div style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Hip Lineal</div>
           <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#b45309" }}>{takeoff.hipLinealM.toFixed(2)} m</div>
-          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "hip").length} hip runs</div>
+          <div style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "hip").length} hip runs</div>
         </div>
 
         <div style={{ background: "var(--color-card, #ffffff)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
-          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Valley Lineal</div>
+          <div style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Valley Lineal</div>
           <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#0e7490" }}>{takeoff.valleyLinealM.toFixed(2)} m</div>
-          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "valley").length} valley troughs</div>
+          <div style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "valley").length} valley troughs</div>
         </div>
 
         <div style={{ background: "var(--color-card, #ffffff)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
-          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Ridge Lineal</div>
+          <div style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Ridge Lineal</div>
           <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#6d28d9" }}>{takeoff.ridgeLinealM.toFixed(2)} m</div>
-          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "ridge").length} ridges</div>
+          <div style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)" }}>{takeoff.edges.filter((e) => e.kind === "ridge").length} ridges</div>
         </div>
 
         <div style={{ background: "var(--color-card, #ffffff)", padding: "10px 12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
-          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Eaves Perimeter</div>
+          <div style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>Eaves Perimeter</div>
           <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "#15803d" }}>{takeoff.eavesLinealM.toFixed(2)} m</div>
-          <div style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)" }}>Gutter run</div>
+          <div style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)" }}>Gutter run</div>
         </div>
       </div>
 
@@ -462,7 +462,7 @@ export function RoofingWorksheet({ draftPlanes: _draftPlanes, disabled = false }
                   style={{
                     display: "flex",
                     gap: "8px",
-                    fontSize: "0.72rem",
+                    fontSize: "0.75rem",
                     background: "#faf8f3",
                     padding: "4px 8px",
                     borderRadius: "6px",

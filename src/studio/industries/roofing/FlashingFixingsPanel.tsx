@@ -411,61 +411,61 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
         }}
       >
         <div style={{ background: "var(--color-context-surface, #faf8f3)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
-          <span style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
+          <span style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
             True Slope Area
           </span>
           <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#075985", marginTop: "2px" }}>
             {deliverable.trueSlopeAreaM2.toFixed(2)} m²
           </div>
-          <span style={{ fontSize: "0.74rem", color: "var(--color-muted, #6b6256)" }}>
+          <span style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)" }}>
             Projected: {deliverable.projectedAreaM2.toFixed(2)} m²
           </span>
         </div>
 
         <div style={{ background: "var(--color-context-surface, #faf8f3)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
-          <span style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
+          <span style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
             Sheet Screws Required
           </span>
           <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#b45309", marginTop: "2px" }}>
             {deliverable.fasteners.totalFastenersWithSpares} screws
           </div>
-          <span style={{ fontSize: "0.74rem", color: "var(--color-muted, #6b6256)" }}>
+          <span style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)" }}>
             {deliverable.fasteners.boxesRequired} boxes ({deliverable.fasteners.boxSize}/box)
           </span>
         </div>
 
         <div style={{ background: "var(--color-context-surface, #faf8f3)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
-          <span style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
+          <span style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
             Roof Battens (@ {battenSchedule.battenSpacingMm}mm max)
           </span>
           <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "var(--color-ink, #1c1812)", marginTop: "2px" }}>
             {battenSchedule.orderLinealM.toFixed(1)} lm
           </div>
-          <span style={{ fontSize: "0.74rem", color: "#075985" }}>
+          <span style={{ fontSize: "0.75rem", color: "#075985" }}>
             {battenSchedule.stockLengthsRequired} × {battenSchedule.stockLengthM}m · {battenSchedule.battenToRafterScrewCount} flange screws
           </span>
         </div>
 
         <div style={{ background: "var(--color-context-surface, #faf8f3)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
-          <span style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
+          <span style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
             Flashing Pieces
           </span>
           <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#15803d", marginTop: "2px" }}>
             {deliverable.flashings.reduce((s, f) => s + f.piecesRequired, 0)} pcs
           </div>
-          <span style={{ fontSize: "0.74rem", color: "var(--color-muted, #6b6256)" }}>
+          <span style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)" }}>
             {deliverable.flashings.reduce((s, f) => s + f.totalLinealM, 0).toFixed(1)} lineal metres
           </span>
         </div>
 
         <div style={{ background: "var(--color-context-surface, #faf8f3)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d4cbb8)" }}>
-          <span style={{ fontSize: "0.72rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
+          <span style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)", textTransform: "uppercase", fontWeight: 600 }}>
             Fixing &amp; Flashing Cost
           </span>
           <div style={{ fontSize: "1.3rem", fontWeight: 700, color: "#8f352f", marginTop: "2px" }}>
             ${deliverable.costBreakdown.estimatedRoofSubtotal.toFixed(2)}
           </div>
-          <span style={{ fontSize: "0.74rem", color: "var(--color-muted, #6b6256)" }}>
+          <span style={{ fontSize: "0.75rem", color: "var(--color-muted, #6b6256)" }}>
             Fixings: ${deliverable.costBreakdown.fastenersSubtotal.toFixed(2)}
           </span>
         </div>
@@ -679,7 +679,7 @@ export function FlashingFixingsPanel({ takeoff, disabled = false }: FlashingFixi
             onClick={() => setTampered((t) => !t)}
             style={{
               padding: "2px 8px",
-              fontSize: "0.72rem",
+              fontSize: "0.75rem",
               borderRadius: "4px",
               border: "1px solid var(--color-line, #d4cbb8)",
               background: "#ffffff",
