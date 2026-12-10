@@ -1141,7 +1141,7 @@ export function ProjectMaterialsPanel() {
                   onChange={(e) => setFilter(e.target.value)}
                 />
               </div>
-              {!source && (
+              {!source && value.sources.length === 0 && (
                 <p className="takeoff-notice">
                   Register the active drawing in Source documents to start entering materials.
                 </p>
