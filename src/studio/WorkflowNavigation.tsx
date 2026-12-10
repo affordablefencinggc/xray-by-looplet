@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AdjustableTopRow } from './AdjustableTopRow';
 import type { Pane } from './store';
 import './workflowNavigation.css';
@@ -20,7 +20,15 @@ const workflows: { label: string; panes: { id: Pane; label: string }[]; hint: st
 ];
 const checks: { id: Pane; label: string }[] = [{ id: 'review', label: 'Review issues' }, { id: 'proof', label: 'Evidence & exports' }];
 
-export function WorkflowNavigation({ pane, onSelect }: { pane: Pane; onSelect: (pane: Pane) => void }) {
+export function WorkflowNavigation({
+  pane,
+  onSelect,
+  leading,
+}: {
+  pane: Pane;
+  onSelect: (pane: Pane) => void;
+  leading?: ReactNode;
+}) {
   const [trade, setTrade] = useState<TradeId>(() => readSelectedTrade());
   const [showAll, setShowAll] = useState(false);
   useEffect(() => {
@@ -44,6 +52,7 @@ export function WorkflowNavigation({ pane, onSelect }: { pane: Pane; onSelect: (
   return <>
     <AdjustableTopRow id="navigation" label="Navigation" minHeight={44}>
       <nav className="workflow-nav" aria-label="Main workflow">
+        {leading}
         <div className="workflow-main-tabs">
           {visibleWorkflows.map(w => <button key={w.label} type="button" aria-current={workflow === w ? 'page' : undefined}
             onClick={() => select(workflow === w ? pane : w.panes[0].id)}>{w.label}</button>)}

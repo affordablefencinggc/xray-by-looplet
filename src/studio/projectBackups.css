@@ -1,5 +1,25 @@
 .workspace-dialog:has(.project-backups) { width: min(960px, calc(100vw - 24px)); }
-.backup-trigger { display: inline-flex; align-items: center; gap: 6px; }
+.backup-trigger,
+.workbench .pill.backup-trigger,
+.workbench[data-skin="navy"] .pill.backup-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(180deg, #eceff2 0%, #cfd5dc 100%);
+  border: 1px solid #9aa3ae;
+  color: #1b1d1b;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 2px rgba(0, 0, 0, 0.16);
+  transition: background-image 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.backup-trigger:hover:not(:disabled),
+.workbench .pill.backup-trigger:hover:not(:disabled),
+.workbench[data-skin="navy"] .pill.backup-trigger:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f5f7f9 0%, #dce1e7 100%);
+  border-color: #7e8894;
+  color: #1b1d1b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 2px 5px rgba(0, 0, 0, 0.22);
+}
 .project-backups { padding: 20px; display: grid; gap: 16px; color: var(--color-ink); }
 .project-backups p { line-height: 1.5; overflow-wrap: anywhere; }
 .project-backups h3 { font-weight: 600; overflow-wrap: anywhere; }

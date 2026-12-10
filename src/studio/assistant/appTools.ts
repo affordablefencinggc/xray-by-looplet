@@ -597,7 +597,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       checkProject(await port.getState(), args.expectedJobId);
       return text({ mounted: false, building: DESIGNED_SCENE_ENTRY.id, origin: "designed", note: "The Model viewer returned to its catalogued source reconstructions." });
     }),
-    tool("build_design_from_plan_trace", "Trace a floor-plan PDF sheet with the Python plan-trace engine and build its walls, hosted doors and windows (with schedule tags), room tags, perimeter slab and roof directly in Design (Sketch) in one step. Use this first when asked to rebuild or reconstruct an attached PDF floor plan in Design rather than looping over read_source_geometry. Pass the 1-based sheet page number (or omit to auto-detect the plan sheet) and optional wallThicknessMm (e.g. 90 for 90 mm stud walls).", objectSchema({
+    tool("build_design_from_plan_trace", "Trace a floor-plan PDF sheet with the Python plan-trace engine and build its walls, hosted doors and windows (with schedule tags), room tags, perimeter slab and roof directly in Design (Sketch) in one step. Use this first when asked to rebuild or reconstruct an attached PDF floor plan in Design rather than looping over read_source_geometry. Pass the 1-based sheet page number (or omit to auto-detect the plan sheet) and optional wallThicknessMm (e.g. 90 for 90 mm stud walls). It builds, validates, saves, and returns the footprint, door/window schedule, and room list directly — do NOT follow it with show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render.", objectSchema({
       expectedJobId: id,
       page: { type: "integer", minimum: 1, maximum: 2000 },
       wallThicknessMm: { type: "number", minimum: 60, maximum: 400 },
@@ -710,6 +710,24 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         }
       }
       const finalProject = await readDesign();
+      const doorWindowSchedule = finalProject.openings.length > 0
+        ? finalProject.openings.map((o) => ({
+            tag: o.tag,
+            kind: o.kind,
+            widthMm: o.width,
+            heightMm: o.height,
+            sillMm: o.sill,
+          }))
+        : plan.openingSchedule.map(({ tag, kind, widthMm, heightMm, sillMm }) => ({
+            tag,
+            kind,
+            widthMm,
+            heightMm,
+            sillMm,
+          }));
+      const rooms = finalProject.roomTags.length > 0
+        ? finalProject.roomTags.map((r) => r.name)
+        : plan.roomNames;
       return text({
         built: true,
         sourceFile: binary.name,
@@ -720,14 +738,16 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         doorsCreated: plan.doorCount,
         windowsCreated: plan.windowCount,
         roomsCreated: plan.roomCount,
-        roomNames: plan.roomNames,
+        roomNames: rooms,
+        rooms,
         slabCreated: plan.slabIncluded,
         roofCreated: plan.roofIncluded,
         roofPitchDeg: plan.roofPitchDeg,
         skippedOpenings: plan.skippedOpenings,
         designRevision: finalProject.revision,
         openingSchedule: plan.openingSchedule,
-        note: "Ground floor design built and saved in Design (walls, hosted doors and windows with schedule tags, room tags, slab and roof). Do not call read_source_geometry or rebuild again unless the user requests manual edits; report the completed build and verify tags against the drawing schedule.",
+        doorWindowSchedule,
+        note: "Design is already built, validated, and saved. Report the built footprint, door/window schedule, and rooms directly to the user now; do NOT call show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render. Do not call read_source_geometry, read_architect_design, save_project, or rebuild again unless the user explicitly requests manual edits.",
       });
     }),
     ...[roofDraftTool, ductDraftTool, quantityDraftTool, plumbingDraftTool, roofSheetTool, ductWrapTool].map(adapter => tool(adapter.name, adapter.description,

@@ -226,6 +226,27 @@ test("Default Demo folder tab isolates sample 3D models from customer projects a
   assert.match(viewer, /data-testid="open-demo-folder-btn"/);
 });
 
+test("History Back/Forward buttons live on the far-left of Row 2 and Backups uses brushed metallic silver", () => {
+  const studio = read("./Studio.tsx");
+  const headerSlice = studio.slice(studio.indexOf("<header className=\"studio-header"), studio.indexOf("</header>"));
+  assert.doesNotMatch(headerSlice, /studio-nav-history/, "Row 1 header no longer hosts Back/Forward history controls");
+  assert.match(studio, /<WorkflowNavigation[\s\S]*leading=\{[\s\S]*className="studio-nav-history"/);
+
+  const navTsx = read("./WorkflowNavigation.tsx");
+  assert.match(navTsx, /<nav className="workflow-nav" aria-label="Main workflow">\s*\{leading\}/);
+
+  const navCss = read("./workflowNavigation.css");
+  assert.match(navCss, /\.workflow-nav \.studio-nav-history\s*\{\s*grid-column:\s*1;\s*justify-self:\s*start;/);
+
+  const backupsCss = read("./projectBackups.css");
+  assert.match(backupsCss, /linear-gradient\(180deg,\s*#eceff2 0%,\s*#cfd5dc 100%\)/);
+  assert.match(backupsCss, /border:\s*1px solid #9aa3ae;/);
+  assert.match(backupsCss, /color:\s*#1b1d1b;/);
+
+  const contrastCss = read("./surfaceContrast.css");
+  assert.match(contrastCss, /\.workbench\[data-skin="navy"\] \.pill\.backup-trigger\s*\{[\s\S]*linear-gradient\(180deg,\s*#eceff2 0%,\s*#cfd5dc 100%\)/);
+});
+
 test("Central measurement plan and Design canvas both provide draggable bottom-edge resize handles", () => {
   const resize = read("./SheetsResize.tsx");
   assert.match(resize, /export function ResizableMeasurePlan/);

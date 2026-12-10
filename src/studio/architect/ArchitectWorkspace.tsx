@@ -1445,6 +1445,9 @@ export function ArchitectWorkspace() {
             Load demonstration
           </button>
           <button
+            type="button"
+            className="arch-backup-btn"
+            data-testid="arch-backup-btn"
             onClick={() => download(JSON.stringify(p, null, 2), "architect-design-backup.json")}
             disabled={session.blocked}
           >

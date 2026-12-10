@@ -895,31 +895,6 @@ function StudioContent() {
           <LoopletMark size={42} spinning={busy} />
           <span className="truncate font-semibold">X-RAY BY LOOPLET</span>
         </div>
-        <div className="studio-nav-history flex items-center gap-1" role="group" aria-label="Workspace navigation history">
-          <button
-            type="button"
-            className="pill"
-            disabled={!canGoBack}
-            onClick={goBackPane}
-            aria-label={prevPaneLabel ? `Back to ${prevPaneLabel}` : "Back"}
-            title={prevPaneLabel ? `Back to ${prevPaneLabel} (Alt+Left)` : "No previous screen"}
-            style={{ display: "inline-flex", alignItems: "center", gap: 4, minHeight: 36, padding: "0 10px" }}
-          >
-            <ArrowLeft size={14} aria-hidden="true" />
-            <span>Back</span>
-          </button>
-          <button
-            type="button"
-            className="pill"
-            disabled={!canGoForward}
-            onClick={goForwardPane}
-            aria-label={nextPaneLabel ? `Forward to ${nextPaneLabel}` : "Forward"}
-            title={nextPaneLabel ? `Forward to ${nextPaneLabel} (Alt+Right)` : "No next screen"}
-            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 36, minHeight: 36, padding: "0 8px" }}
-          >
-            <ArrowRight size={14} aria-hidden="true" />
-          </button>
-        </div>
         <button type="button" className="pill project-menu-trigger" aria-haspopup="dialog" aria-expanded={projectMenuOpen} onClick={() => setProjectMenuOpen(true)}>Project <ChevronDown size={13} /></button>
         <div className="project-identity">
           <button type="button" className="project-name" disabled={readOnlyWindow} data-untitled={projectNameLabel(s.job.name).untitled ? "true" : undefined} title="Rename this project" aria-label={`Project name: ${displayProjectName(s.job.name)}. Click to rename.`} onClick={() => { setRenameOnOpen(true); setProjectMenuOpen(true); }}>
@@ -1126,7 +1101,35 @@ function StudioContent() {
           <div className="flex gap-2"><button type="button" className="pill" disabled={creatingProject} onClick={() => setNewProjectOpen(false)}>Keep current project</button><button type="button" className="pill" disabled={creatingProject || projectActivityBusy || s.persistenceRecoveryBlocked} onClick={() => void startNewProject()}>{creatingProject ? "Saving current project…" : "Save and start new project"}</button></div>
         </div>
       </WorkspaceDialog>}
-      <WorkflowNavigation pane={s.pane} onSelect={s.setPane} />
+      <WorkflowNavigation
+        pane={s.pane}
+        onSelect={s.setPane}
+        leading={
+          <div className="studio-nav-history" role="group" aria-label="Workspace navigation history">
+            <button
+              type="button"
+              className="pill studio-nav-history-btn"
+              disabled={!canGoBack}
+              onClick={goBackPane}
+              aria-label={prevPaneLabel ? `Back to ${prevPaneLabel}` : "Back"}
+              title={prevPaneLabel ? `Back to ${prevPaneLabel} (Alt+Left)` : "No previous screen"}
+            >
+              <ArrowLeft size={14} aria-hidden="true" />
+              <span>Back</span>
+            </button>
+            <button
+              type="button"
+              className="pill studio-nav-history-btn studio-nav-history-forward"
+              disabled={!canGoForward}
+              onClick={goForwardPane}
+              aria-label={nextPaneLabel ? `Forward to ${nextPaneLabel}` : "Forward"}
+              title={nextPaneLabel ? `Forward to ${nextPaneLabel} (Alt+Right)` : "No next screen"}
+            >
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+        }
+      />
       {(() => {
         const hasRightRail = !sourceTakeoffActive && ["review", "proof", "cost", "components"].includes(s.pane);
         const gridCols = s.lifted

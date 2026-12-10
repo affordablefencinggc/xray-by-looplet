@@ -874,3 +874,41 @@ test("#28/#30 UniversalModelImportPanel renders ifc-vs-pdf-area-crosscheck once 
   assert.equal(loaded.stats.siteDimensionsM!.depth, 80);
   assert.equal(loaded.stats.siteDimensionsM!.height, 20);
 });
+
+test("#36 Design header Backup button uses brushed metallic silver styling in both Light and Charcoal Dark Mode (>= 12px)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const ws = readFileSync(new URL("./ArchitectWorkspace.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("./architect.css", import.meta.url), "utf8");
+
+  assert.match(ws, /className="arch-backup-btn"[\s\S]*?data-testid="arch-backup-btn"[\s\S]*?<Save size=\{15\} \/> Backup/);
+  assert.match(css, /\.architect-workspace \.arch-button-row button\.arch-backup-btn\s*\{[\s\S]*?linear-gradient\(180deg, #eceff2 0%, #cfd5dc 100%\)[\s\S]*?border:\s*1px solid #9aa3ae[\s\S]*?color:\s*#1b1d1b[\s\S]*?font-size:\s*12\.5px/);
+  assert.match(css, /\.workbench\[data-skin="navy"\] \.architect-workspace \.arch-button-row button\.arch-backup-btn\s*\{[\s\S]*?linear-gradient\(180deg, #eceff2 0%, #cfd5dc 100%\)[\s\S]*?border:\s*1px solid #9aa3ae[\s\S]*?color:\s*#1b1d1b/);
+  assert.match(css, /button:not\(\.top-row-expand\):not\(\.top-row-toggle\):not\(\.arch-backup-btn\):nth-child\(even\)/);
+});
+
+test("#39 Open canvas focus mode clears .studio-main containment, fills full width up to Live Assistant, keeps 2D/3D canvases generous & resizable, and parks Exit canvas in a non-overlapping dock bar", async () => {
+  const { readFileSync } = await import("node:fs");
+  const focusCss = readFileSync(new URL("../canvasFocus.css", import.meta.url), "utf8");
+  const sheetsCss = readFileSync(new URL("../sheetsLayout.css", import.meta.url), "utf8");
+  const splitTsx = readFileSync(new URL("./PlanModelSplit.tsx", import.meta.url), "utf8");
+
+  // 1. Disables `contain: layout style` on .studio-main so position:fixed never double-offsets top/right.
+  assert.match(focusCss, /\.workspace-rails\[data-canvas-focus="true"\] \.studio-main\s*\{[\s\S]*?contain:\s*none !important;/);
+  // Aligns flush to right: 0 when undocked/collapsed and flush to Live Assistant when docked.
+  assert.match(focusCss, /right:\s*0;/);
+  assert.match(focusCss, /:root\[data-assistant-rail="true"\] \.workspace-rails\[data-canvas-focus="true"\]\[data-assistant-open="true"\]:not\(\[data-right-collapsed="true"\]\) \.architect-workspace[\s\S]*?right:\s*var\(--assistant-rail-width, var\(--right-menu-track\)\);/);
+
+  // 2. Generous default 2D/3D height (520px..900px / 64vh), never crushed to height: 0, scrollable body, adjustable handles intact.
+  assert.doesNotMatch(focusCss, /(?<![a-z-])height:\s*0;/);
+  assert.match(focusCss, /\.workspace-rails\[data-canvas-focus="true"\] \.architect-body\s*\{[\s\S]*?overflow-y:\s*auto;/);
+  assert.match(focusCss, /\.workspace-rails\[data-canvas-focus="true"\] \.arch-canvases-shell > \.arch-canvases\s*\{[\s\S]*?height:\s*var\(--arch-canvases-height, clamp\(520px, 64vh, 900px\)\);[\s\S]*?min-height:\s*280px;/);
+  assert.match(sheetsCss, /\.arch-canvases-shell > \.arch-canvases\s*\{[^}]*min-height:\s*280px;/);
+  assert.match(splitTsx, /ResizeObserver/);
+  assert.match(splitTsx, /className="arch-view-divider"/);
+  assert.match(splitTsx, /<SizeHandle/);
+
+  // 3. Dedicated non-overlapping bottom dock bar (bottom: 78px on canvas + 54px bar from bottom: 24px) for Exit canvas (>= 12px font).
+  assert.match(focusCss, /bottom:\s*78px;/);
+  assert.match(focusCss, /\.workspace-rails\[data-canvas-focus="true"\]::after\s*\{[\s\S]*?bottom:\s*24px;[\s\S]*?height:\s*54px;/);
+  assert.match(focusCss, /\.canvas-focus-exit\s*\{[\s\S]*?bottom:\s*29px;[\s\S]*?min-height:\s*44px;[\s\S]*?font-size:\s*13px;/);
+});

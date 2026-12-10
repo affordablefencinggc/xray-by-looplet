@@ -7,7 +7,15 @@ export const workflowSelectionSchema = z.object({ expectedJobId: z.string().min(
 export const WORKFLOWS = {
   discussion: ['Discuss capabilities or plans; do not claim project actions occurred.'],
   inspect: ['Read project context.', 'Retrieve the relevant design, source sheets, attachments or evidence.', 'Answer with source/revision and unknowns.'],
-  architecture: ['Read project context.', 'Open Sketch when its architectural controller is absent.', 'Read the current design and IDs.', 'Draw or edit a bounded batch through tools.', 'Read back the new revision before another edit.', 'Mount the current design in Model and capture actual pixels.', 'Inspect the returned image; correct with tools or report limitations.'],
+  architecture: [
+    'Read project context.',
+    'Open Sketch when its architectural controller is absent.',
+    'Read the current design and IDs.',
+    'For a PDF floor-plan rebuild, call build_design_from_plan_trace (which builds, validates, and saves Design directly — report its footprint, door/window schedule, and rooms without calling show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render); otherwise draw or edit a bounded batch through tools.',
+    'Read back the new revision before another manual edit.',
+    'For manual draw/edit batches (or when a 3D viewer render is explicitly requested), mount the current design in Model and capture actual pixels.',
+    'Inspect any returned image; correct with tools or report limitations.',
+  ],
   takeoff: ['Read project context and source sheets.', 'Read evidence on the target sheet.', 'Use calibration/trace tools only with their required real inputs and permissions.', 'Read the resulting evidence again; report exclusions and unknowns.'],
   render: ['Read project context.', 'For newly authored geometry, read and mount its current revision.', 'Capture the requested view.', 'Generate a visualisation of that view; it is not new geometry or verified evidence.'],
   export: ['Read project context.', 'Read current authored design, or source sheets for a sheet register.', 'Finish any outstanding authored-design readback and capture.', 'Export the requested format and inspect the actual delivery receipt.'],
@@ -68,7 +76,7 @@ const designStep = (c: RoutingContext): RouteStep => !c.architectReady
 export function nextToolStep(s: WorkflowState, tool: string, args: Record<string, unknown>, c: RoutingContext): RouteStep | null {
   if (tool === 'read_workflow_route' || UNBOUND_READS.has(tool)) return null;
   if (!s.selected) {
-    const workflow = ARCHITECT_EDITS.has(tool) || tool === 'show_design_in_model' ? 'architecture'
+    const workflow = ARCHITECT_EDITS.has(tool) || tool === 'build_design_from_plan_trace' || tool === 'show_design_in_model' ? 'architecture'
       : TAKEOFF_EDITS.has(tool) ? 'takeoff' : tool === 'generate_render_visualisation' ? 'render' : tool === 'export_design_file' ? 'export' : 'inspect';
     return { tool: 'read_workflow_route', args: { ...bound(c), workflow }, reason: 'Select the workflow for this requested tool. Use discussion for a discussion-only task. Selection is not edit permission.' };
   }
@@ -129,6 +137,12 @@ export function recordWorkflowResult(s: WorkflowState, tool: string, args: Recor
   }
   if (ARCHITECT_EDITS.has(tool)) {
     next.designChanged = true; next.mutationCount++; next.designRead = null; next.mounted = null; next.captured = null; next.failure = null;
+  }
+  if (tool === 'build_design_from_plan_trace' && data.built === true) {
+    if (!next.selected) next.selected = 'architecture';
+    if (typeof data.designRevision === 'number' && data.designRevision === after.designRevision) next.designRead = designKey(after);
+    next.mutationCount++;
+    next.failure = null;
   }
   if (TAKEOFF_EDITS.has(tool)) { next.evidenceChanged = true; next.evidenceRead = null; next.mutationCount++; next.failure = null; }
   if (tool === 'generate_render_visualisation') next.rendered = true;

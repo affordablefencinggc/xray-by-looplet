@@ -166,3 +166,37 @@ test('an ungated read does not let a later edit skip its own prerequisites', () 
   assert.equal(nextToolStep(afterFile, 'draw_architect_elements', {}, c)?.tool, 'read_project_context',
     'a drawing edit must still establish project and design state for itself');
 });
+
+test('build_design_from_plan_trace completes an architecture rebuild without forcing Model mount or capture', () => {
+  assert.equal(nextToolStep(emptyWorkflow(), 'build_design_from_plan_trace', {}, c)?.tool, 'read_workflow_route');
+  assert.equal(nextToolStep(emptyWorkflow(), 'build_design_from_plan_trace', {}, c)?.args.workflow, 'architecture');
+  const start = contextRead(selected('architecture'), c);
+  assert.equal(nextToolStep(start, 'build_design_from_plan_trace', { expectedJobId: 'p', page: 8 }, c), null);
+
+  const builtCtx: RoutingContext = { ...c, pane: 'sketch', architectReady: true, designRevision: 2 };
+  const afterBuild = recordWorkflowResult(
+    start,
+    'build_design_from_plan_trace',
+    { expectedJobId: 'p', page: 8 },
+    ok({ built: true, designRevision: 2, doorWindowSchedule: [], rooms: ['Living'] }),
+    c,
+    builtCtx,
+  );
+  assert.equal(afterBuild.mutationCount, 1);
+  assert.equal(afterBuild.designChanged, false);
+  assert.equal(afterBuild.failure, null);
+  assert.equal(completionStep(afterBuild, builtCtx), null,
+    'plan-trace rebuild is already read back and saved, so completion must not force show_design_in_model or capture_workspace_image');
+
+  // A subsequent manual edit is immediately permitted against rev 2 and still enforces the manual readback/mount/capture gate.
+  assert.equal(nextToolStep(afterBuild, 'edit_architect_elements', { expectedJobId: 'p' }, builtCtx), null);
+  const editedCtx = { ...builtCtx, designRevision: 3 };
+  const afterManualEdit = recordWorkflowResult(afterBuild, 'edit_architect_elements', {}, ok({ saved: true }), builtCtx, editedCtx);
+  assert.equal(afterManualEdit.designChanged, true);
+  assert.equal(completionStep(afterManualEdit, editedCtx)?.tool, 'read_architect_design');
+
+  // A failed plan-trace build never credits mutationCount.
+  const failed = recordWorkflowResult(start, 'build_design_from_plan_trace', { expectedJobId: 'p' }, { ...ok({ error: 'No walls' }), isError: true }, c, c);
+  assert.equal(failed.mutationCount, 0);
+  assert.ok(failed.failure);
+});

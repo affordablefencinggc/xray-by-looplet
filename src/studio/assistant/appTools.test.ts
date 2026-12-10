@@ -9,6 +9,7 @@ import { prepareArchitectElements, registerArchitectController, requestArchitect
 import { buildDesignedScene } from "../architect/designedScene.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
 import { hashAttachment } from "./attachmentFiles.ts";
+import { generatePlanTrace } from "../planTrace.ts";
 
 function fixture() {
   const job = createDefaultJob();
@@ -445,4 +446,72 @@ test("Model mode opens the Architectural workspace through the existing UI when 
 test("designed scenes built for Model mode are the same pure geometry the scene builder produces", () => {
   const design = demonstration("job"), scene = buildDesignedScene(design);
   assert.equal(scene.summary.status, "designed"); assert.equal(scene.sourceSheets[0].role, "designed");
+});
+
+test("build_design_from_plan_trace returns persisted door/window schedule, room list, and closing no-mount guidance", async () => {
+  const f = fixture();
+  const pdfBytes = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a]); // %PDF-1.4\n
+  const sha256 = await hashAttachment(new Blob([pdfBytes], { type: "application/pdf" }));
+  const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => ({
+    positions: [x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1],
+    indices: [0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7],
+  });
+  const part = (id: string, category: SourceBuilding["objects"][number]["category"], label: string, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, note = ""): SourceBuilding["objects"][number] => ({
+    id, category, label, level: category === "roof" ? "roof" : "ground", material: category, ...box(x0, y0, z0, x1, y1, z1),
+    evidenceState: "traced", sourceRefs: [{ page: 8, region: [0, 0, 1, 1], evidenceState: "traced", note }],
+  });
+  const scene: SourceBuilding = {
+    schema: "xray.source-building/v1",
+    source: { name: "ebden.pdf", sha256, pageCount: 12, title: "Ebden Street" },
+    units: "m",
+    coordinateSystem: "right-handed Y-up metres",
+    bounds: { min: [0, 0, 0], max: [14.51, 3.4, 8.41] },
+    materials: { wall: { color: "#cccccc" }, door: { color: "#886644" }, window: { color: "#66aaff" }, room: { color: "#dddddd" }, roof: { color: "#555555" } },
+    objects: [
+      part("w-n", "wall", "North wall", 0, 0, 0, 14.51, 2.7, 0.09),
+      part("w-s", "wall", "South wall", 0, 0, 8.32, 14.51, 2.7, 8.41),
+      part("w-w", "wall", "West wall", 0, 0, 0, 0.09, 2.7, 8.41),
+      part("w-e", "wall", "East wall", 14.42, 0, 0, 14.51, 2.7, 8.41),
+      part("d1", "door", "D01 Entry 1390", 3.0, 0, 0, 4.39, 2.09, 0.09, "D01"),
+      part("w1", "window", "W01 Living 2050", 8.0, 0.583, 0, 10.05, 2.04, 0.09, "W01"),
+      part("rm1", "room", "Living", 4.0, 0, 2.0, 10.0, 0.1, 6.0),
+      part("rf1", "roof", "5 deg skillion roof", 0, 2.7, 0, 14.51, 3.4, 8.41, "5 deg skillion"),
+    ],
+    assumptions: ["Skillion roof at 5 deg."],
+    sourceSheets: [{ page: 8, title: "Floor plan", width: 841, height: 594, role: "plan" }],
+    summary: { floors: 1, wallRuns: 4, openings: 2, roofFaces: 1, objects: 8, visibleNamedRooms: 1, method: "plan-trace", status: "traced" },
+  };
+  const binary = { documentId: "doc-ebden", name: "ebden.pdf", kind: "pdf" as const, mimeType: "application/pdf", sizeBytes: pdfBytes.length, sha256, bytes: pdfBytes };
+  await generatePlanTrace(binary, 8, undefined, (async () => new Response(JSON.stringify({
+    schema: "xray.plan-trace-result/v1",
+    selection: { mode: "selected", page: 8, checkedPages: 1, traceablePages: 1, failedPages: 0 },
+    scene,
+  }), { status: 200, headers: { "content-type": "application/json" } })) as unknown as typeof fetch);
+
+  let design = emptyProject(f.state.job.id);
+  f.port.getState = () => ({ ...f.state, activePlanProjectId: f.state.job.id, activePlanBinary: binary });
+  f.port.architect = async (action, args) => {
+    if (action === "read") return { ready: true, pendingDraft: false, project: structuredClone(design) };
+    if (action === "draw") {
+      const prepared = prepareArchitectElements(design, args);
+      design = revise(design, prepared.draft);
+      return { saved: true, designRevision: design.revision };
+    }
+    throw Error(`Unexpected action ${action}`);
+  };
+
+  const result = await f.execute("build_design_from_plan_trace", { expectedJobId: f.state.job.id, page: 8, wallThicknessMm: 90 });
+  assert.equal(result.isError, undefined, message(result));
+  const receipt = JSON.parse(message(result));
+  assert.equal(receipt.built, true);
+  assert.equal(receipt.designRevision, 2);
+  assert.deepEqual(receipt.footprintMm, { widthMm: 14510, depthMm: 8410 });
+  assert.deepEqual(receipt.doorWindowSchedule, [
+    { tag: "D01", kind: "door", widthMm: 1390, heightMm: 2090, sillMm: 0 },
+    { tag: "W01", kind: "window", widthMm: 2050, heightMm: 1457, sillMm: 583 },
+  ]);
+  assert.deepEqual(receipt.rooms, ["Living"]);
+  assert.deepEqual(receipt.roomNames, ["Living"]);
+  assert.match(receipt.note, /Design is already built, validated, and saved\./);
+  assert.match(receipt.note, /do NOT call show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render/i);
 });
