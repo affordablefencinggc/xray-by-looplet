@@ -159,8 +159,8 @@ test("Desktop MCP dialog safely handles HTML SPA responses without raw JSON synt
 
 test("Dark mode softens selected states & inputs, themes Design/Assistant, and renders 42px chrome logo", () => {
   const styles = read("../styles.css");
-  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-field:\s*#3c4350;/);
-  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-selected:\s*#334756;/);
+  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-field:\s*#434343;/);
+  assert.match(styles, /\.workbench\[data-skin="navy"\]\s*\{[\s\S]*--color-selected:\s*#4a4a4a;/);
 
   const archCss = read("./architect/architect.css");
   assert.match(archCss, /\.workbench\[data-skin="navy"\] \.architect-workspace/);
