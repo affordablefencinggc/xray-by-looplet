@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import "../sourceBuilding.css";
 import {
   DEMO_TOUR_ACTION_EVENT,
   dispatchOpenTakeoffPack,

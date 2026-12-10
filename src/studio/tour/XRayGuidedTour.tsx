@@ -272,6 +272,10 @@ export function XRayGuidedTour({
     if (currentStep.pane !== activePane) {
       onNavigatePane(currentStep.pane);
     }
+    if (currentStep.id === "design-sketch-3d") {
+      window.dispatchEvent(new CustomEvent("xray:open-architect-workspace"));
+      window.dispatchEvent(new CustomEvent("xray:expand-top-row", { detail: "design-tools" }));
+    }
   }, [open, currentStep, activePane, onNavigatePane]);
 
   // Locate the exact button DOM target, highlight it with a slow-flashing outline,
@@ -291,7 +295,8 @@ export function XRayGuidedTour({
     let boundTarget: HTMLElement | null = null;
     let boundEvent: "click" | "change" = currentStep.advanceOnEvent ?? "click";
     let timerId = 0;
-    let switchedSketchToArchitect = false;
+    let lastArchitectSwitchAt = 0;
+    let lastDrawingStudioSwitchAt = 0;
     let paddedScrollHost: { el: HTMLElement; prevPaddingBottom: string } | null = null;
 
     const restoreScrollPadding = () => {
@@ -330,21 +335,52 @@ export function XRayGuidedTour({
       }
     };
 
-    // Ensure Step 7 ("design-sketch-3d") expands the Drawing tools bar and switches SketchPane from
-    // Source annotations to Architectural workspace when a source plan caused SketchPane to open on Source annotations.
+    // Ensure Step "design-sketch-3d" ("Click Wall to draw in 2D & live 3D") always opens Architectural
+    // workspace + Drawing studio + expanded Drawing tools — even when a PDF is loaded and SketchPane
+    // defaulted to Source annotations. Keep retrying cleanly on every poll tick until button[data-tool="wall"] mounts.
+    const findSketchArchitectTab = (): HTMLButtonElement | null => {
+      const explicit = document.querySelector<HTMLButtonElement>('button[data-sketch-tab="architect"]');
+      if (explicit) return explicit;
+      const first = document.querySelector<HTMLButtonElement>('nav[aria-label="Sketch workspaces"] button:first-child');
+      if (first) return first;
+      const candidates = document.querySelectorAll<HTMLButtonElement>('nav[aria-label="Sketch workspaces"] button');
+      for (const btn of candidates) {
+        if (/architectural workspace/i.test(btn.textContent ?? "")) return btn;
+      }
+      return null;
+    };
+
     const prepareStepTargets = (): boolean => {
       if (currentStep.id === "design-sketch-3d" && activePane === "sketch") {
         window.dispatchEvent(new CustomEvent("xray:expand-top-row", { detail: "design-tools" }));
         const wallBtn = findTargetElement(['button[data-tool="wall"]', '.arch-toolbar button:not(:disabled)']);
         if (!wallBtn) {
-          const archTab = document.querySelector<HTMLButtonElement>('nav[aria-label="Sketch workspaces"] button:first-child');
-          if (archTab && archTab.getAttribute("aria-pressed") === "false" && !switchedSketchToArchitect) {
-            switchedSketchToArchitect = true;
-            archTab.click();
-            return true;
+          const now = Date.now();
+          window.dispatchEvent(new CustomEvent("xray:open-architect-workspace"));
+          const archTab = findSketchArchitectTab();
+          if (archTab && archTab.getAttribute("aria-pressed") !== "true") {
+            if (now - lastArchitectSwitchAt >= 150) {
+              lastArchitectSwitchAt = now;
+              archTab.click();
+            }
+            if (attempts < 12) return true;
           }
-          // While Architectural workspace is lazy-loading right after switching tabs, wait before binding the fallback nav tab.
-          if (switchedSketchToArchitect && attempts < 25) {
+          // If Architectural workspace is mounted on another sub-tab (e.g. Sheets/3D/Materials), switch to Drawing studio.
+          const drawTab =
+            document.querySelector<HTMLButtonElement>('nav[aria-label="Architectural views"] button:first-child') ??
+            Array.from(document.querySelectorAll<HTMLButtonElement>('nav[aria-label="Architectural views"] button')).find(
+              (btn) => /drawing studio/i.test(btn.textContent ?? ""),
+            ) ??
+            null;
+          if (drawTab && drawTab.getAttribute("aria-pressed") !== "true") {
+            if (now - lastDrawingStudioSwitchAt >= 150) {
+              lastDrawingStudioSwitchAt = now;
+              drawTab.click();
+            }
+            if (attempts < 12) return true;
+          }
+          // While Architectural workspace is lazy-loading right after switching tabs, wait briefly before binding fallback.
+          if (lastArchitectSwitchAt > 0 && attempts < 12) {
             return true;
           }
         }
@@ -464,10 +500,15 @@ export function XRayGuidedTour({
       }
     };
 
-    // Track position changes even when target width/height stays constant (e.g. pane/header reflow on Step 8).
+    // Track position changes even when target width/height stays constant (e.g. pane/header reflow on Step 8),
+    // and keep upgrading design-sketch-3d until button[data-tool="wall"] is mounted and spotlighted.
     const positionSyncId = window.setInterval(() => {
       if (cancelled) return;
-      if (!targetRef.current || !targetRef.current.isConnected || !isElementVisible(targetRef.current)) {
+      const waitingForWall =
+        currentStep.id === "design-sketch-3d" &&
+        activePane === "sketch" &&
+        (!targetRef.current || !targetRef.current.matches('button[data-tool="wall"]'));
+      if (waitingForWall || !targetRef.current || !targetRef.current.isConnected || !isElementVisible(targetRef.current)) {
         bindAndMeasure();
         return;
       }

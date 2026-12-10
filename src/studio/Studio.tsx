@@ -1132,7 +1132,7 @@ function StudioContent() {
       />
       {(() => {
         const hasRightRail = !sourceTakeoffActive && ["review", "proof", "cost", "components"].includes(s.pane);
-        const gridCols = s.lifted
+        const gridCols = s.lifted || s.pane === "model"
           ? "grid-cols-1"
           : !hasRightRail || s.rightCollapsed
             ? "grid-cols-[168px_minmax(0,1fr)]"
@@ -1732,7 +1732,13 @@ function SketchPane() {
   useEffect(() => { if (modeFor.current !== s.job.id) { modeFor.current = s.job.id; setArchitectMode(startMode() === "architect"); } // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.job.id]);
   const setArchitect = (next: boolean) => { setArchitectMode(next); writeDesignMode(window.localStorage, s.job.id, next ? "architect" : "source"); };
-  return <><nav className="takeoff-filters" aria-label="Sketch workspaces"><button className="pill" aria-pressed={architect} onClick={()=>setArchitect(true)}>Architectural workspace</button><button className="pill" aria-pressed={!architect} onClick={()=>setArchitect(false)}>Source annotations</button></nav>{architect?<Suspense fallback={<LazyPaneFallback label="Loading architectural workspace…" />}><ArchitectWorkspace/></Suspense>:<SourceSketchPane/>}</>;
+  useEffect(() => {
+    const openArchitect = () => setArchitect(true);
+    window.addEventListener("xray:open-architect-workspace", openArchitect);
+    return () => window.removeEventListener("xray:open-architect-workspace", openArchitect);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s.job.id]);
+  return <><nav className="takeoff-filters" aria-label="Sketch workspaces"><button className="pill" data-sketch-tab="architect" aria-pressed={architect} onClick={()=>setArchitect(true)}>Architectural workspace</button><button className="pill" data-sketch-tab="source" aria-pressed={!architect} onClick={()=>setArchitect(false)}>Source annotations</button></nav>{architect?<Suspense fallback={<LazyPaneFallback label="Loading architectural workspace…" />}><ArchitectWorkspace/></Suspense>:<SourceSketchPane/>}</>;
 }
 
 function SourceSketchPane() {

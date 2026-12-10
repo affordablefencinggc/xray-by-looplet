@@ -236,6 +236,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
       '[data-tour-id="design-tools"] button',
       '[data-tour-id="design-tools"]',
       'button[aria-controls="top-row-design-tools"]',
+      'button[data-sketch-tab="architect"]',
       'nav[aria-label="Sketch workspaces"] button:first-child',
       'nav[aria-label="Sketch workspaces"]',
     ],

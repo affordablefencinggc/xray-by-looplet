@@ -213,6 +213,7 @@ test("Default Demo folder tab isolates sample 3D models from customer projects a
 
   const studio = read("./Studio.tsx");
   assert.match(studio, /data-demo-folder-tab="true"/);
+  assert.match(studio, /const gridCols = s\.lifted \|\| s\.pane === "model"/);
   assert.match(studio, /data-testid="demo-folder-tab"/);
   assert.match(studio, /data-testid="demo-folder-tab-close"/);
   assert.match(studio, /data-testid="project-menu-open-demo-folder"/);
@@ -265,4 +266,101 @@ test("UniversalModelImportPanel cross-checks IFC floor/deck areas against printe
   assert.match(panel, /auditPdfTitleBlocks/);
   assert.match(panel, /data-testid="ifc-vs-pdf-area-crosscheck"/);
   assert.match(panel, /confirm which governs instead of picking one silently/i);
+});
+
+test("Stale-chunk reload guard catches dynamic-import/preload mismatches once without looping and shows plain-English fallback", async () => {
+  const {
+    STALE_CHUNK_RELOAD_KEY,
+    STALE_CHUNK_RELOAD_COOLDOWN_MS,
+    STALE_CHUNK_MESSAGE,
+    isStaleChunkError,
+    tryStaleChunkReload,
+    reloadTabAfterStaleChunk,
+    installStaleChunkPreloadGuard,
+  } = await import("./staleChunkGuard.ts");
+
+  assert.equal(STALE_CHUNK_RELOAD_KEY, "xray:stale-chunk-reloaded");
+  assert.equal(STALE_CHUNK_MESSAGE, "A newer version of X-Ray is running. Reload this tab to open this view.");
+  assert.equal(
+    isStaleChunkError(new TypeError("Failed to fetch dynamically imported module: http://localhost:8081/assets/EngineeringStudio3D-4G-sKVw7.js")),
+    true,
+  );
+  assert.equal(isStaleChunkError(new TypeError("Importing a module script failed.")), true);
+  assert.equal(isStaleChunkError(Object.assign(new Error("Loading chunk 42 failed."), { name: "ChunkLoadError" })), true);
+  assert.equal(isStaleChunkError(new Error("error loading dynamically imported module: /assets/foo.js")), true);
+  assert.equal(isStaleChunkError(new Error("Unable to preload CSS for /assets/foo.css")), true);
+  assert.equal(isStaleChunkError(new Error("Cannot read properties of undefined")), false);
+  assert.equal(isStaleChunkError(null), false);
+
+  // One-shot sessionStorage guard: reloads once, blocks immediate retry (no loop), allows retry after cooldown.
+  const store = new Map<string, string>();
+  const storage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => { store.set(k, v); },
+  };
+  let reloads = 0;
+  const reload = () => { reloads++; };
+  assert.equal(tryStaleChunkReload(storage, reload, 100_000), true);
+  assert.equal(reloads, 1);
+  assert.equal(tryStaleChunkReload(storage, reload, 105_000), false, "second immediate hit must not loop");
+  assert.equal(reloads, 1);
+  assert.equal(tryStaleChunkReload(storage, reload, 100_000 + STALE_CHUNK_RELOAD_COOLDOWN_MS + 1), true, "a later deploy after cooldown reloads cleanly once");
+  assert.equal(reloads, 2);
+
+  // Throwing/unavailable storage fails closed (never loops).
+  const throwingStorage = {
+    getItem: () => { throw Error("SecurityError"); },
+    setItem: () => { throw Error("SecurityError"); },
+  };
+  assert.equal(tryStaleChunkReload(throwingStorage, reload, 200_000), false);
+  assert.equal(tryStaleChunkReload(null, reload, 200_000), false);
+  assert.equal(reloads, 2);
+
+  // Manual Reload now button always reloads.
+  reloadTabAfterStaleChunk(storage, reload, 200_000);
+  assert.equal(reloads, 3);
+
+  // vite:preloadError listener triggers preventDefault on first hit and lets fallback render on second hit.
+  const listeners = new Map<string, Set<EventListener>>();
+  const fakeWindow = {
+    addEventListener: (type: string, fn: EventListener) => {
+      if (!listeners.has(type)) listeners.set(type, new Set());
+      listeners.get(type)!.add(fn);
+    },
+    removeEventListener: (type: string, fn: EventListener) => {
+      listeners.get(type)?.delete(fn);
+    },
+  };
+  const preloadStore = new Map<string, string>();
+  const preloadStorage = {
+    getItem: (k: string) => preloadStore.get(k) ?? null,
+    setItem: (k: string, v: string) => { preloadStore.set(k, v); },
+  };
+  let preloadReloads = 0;
+  let now = 500_000;
+  const dispose = installStaleChunkPreloadGuard(fakeWindow as unknown as Window, preloadStorage, () => { preloadReloads++; }, () => now);
+  const firePreload = () => {
+    let prevented = false;
+    const ev = { preventDefault: () => { prevented = true; } } as unknown as Event;
+    for (const fn of listeners.get("vite:preloadError") ?? []) fn(ev);
+    return prevented;
+  };
+  assert.equal(firePreload(), true, "first vite:preloadError triggers 1-shot reload and prevents raw error");
+  assert.equal(preloadReloads, 1);
+  now += 2_000;
+  assert.equal(firePreload(), false, "immediate second vite:preloadError does not loop so fallback UI renders");
+  assert.equal(preloadReloads, 1);
+  dispose();
+
+  // Verify router.tsx and __root.tsx wiring keeps AuthProvider & PreviewHostBridge intact and hides raw asset URLs.
+  const routerSrc = read("../router.tsx");
+  assert.match(routerSrc, /isStaleChunkError/);
+  assert.match(routerSrc, /STALE_CHUNK_MESSAGE/);
+  assert.match(routerSrc, /Reload now/);
+  assert.match(routerSrc, /defaultErrorComponent:\s*AppErrorComponent/);
+
+  const rootSrc = read("../routes/__root.tsx");
+  assert.match(rootSrc, /<AuthProvider>/);
+  assert.match(rootSrc, /<PreviewHostBridge \/>/);
+  assert.match(rootSrc, /installStaleChunkPreloadGuard/);
 });

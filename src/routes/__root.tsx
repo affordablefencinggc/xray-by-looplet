@@ -4,6 +4,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { BOOT_GUARD_SOURCE } from "@/lib/boot-guard";
 import { OFFLINE_SHELL_PREP_SOURCE, registerOfflineShell } from "@/lib/offline-shell";
+import { installStaleChunkPreloadGuard } from "../studio/staleChunkGuard";
 // Let Start's client manifest supply the SSR stylesheet URL. A separate ?url
 // transform can produce a server-only CSS hash that the client build never emits.
 import "../styles.css";
@@ -23,6 +24,12 @@ function OfflineShell() {
     else window.addEventListener("load", start, { once: true });
     return () => { cancelled = true; window.removeEventListener("load", start); };
   }, []);
+  return null;
+}
+
+/** One-shot auto-reload when a stale tab requests a dynamic chunk hash from an earlier build. */
+function StaleChunkGuard() {
+  useEffect(() => installStaleChunkPreloadGuard(), []);
   return null;
 }
 
@@ -61,6 +68,7 @@ export const Route = createRootRoute({
       <body>
         <PreviewHostBridge />
         <OfflineShell />
+        <StaleChunkGuard />
         <AuthProvider>
           <Outlet />
         </AuthProvider>

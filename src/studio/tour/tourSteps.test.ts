@@ -82,14 +82,19 @@ test("interactive click-through tour highlights specific controls, keeps bottom 
     assert.equal(step.advanceOnTargetClick, true, `${step.id} must advance on direct user interaction`);
   }
 
-  // Step 7 spotlight targets Architectural workspace Wall tool and expands/switches from Source annotations when needed
+  // Step 7 spotlight targets Architectural workspace Wall tool and reliably switches from Source annotations even with a PDF loaded
   const step7 = XRAY_TOUR_STEPS.find((s) => s.id === "design-sketch-3d");
   assert.ok(step7, "Step 7 (design-sketch-3d) exists");
   assert.equal(step7.pane, "sketch");
   assert.ok(step7.targetSelectors.includes('button[data-tool="wall"]'));
+  assert.ok(step7.targetSelectors.includes('button[data-sketch-tab="architect"]'));
   assert.ok(step7.targetSelectors.includes('nav[aria-label="Sketch workspaces"] button:first-child'));
   assert.match(tourSrc, /xray:expand-top-row[\s\S]{0,80}design-tools/);
+  assert.match(tourSrc, /xray:open-architect-workspace/);
   assert.match(tourSrc, /nav\[aria-label="Sketch workspaces"\] button:first-child/);
+  assert.match(tourSrc, /waitingForWall/);
+  assert.match(studioSrc, /data-sketch-tab="architect"/);
+  assert.match(studioSrc, /addEventListener\("xray:open-architect-workspace"/);
 
   // Engineering 3D belongs under Visualise/3D (measure-design), NOT Checks (checks-standards),
   // and cleanly spotlights Open Demo folder, Engineering 3D tab, or the Demo folder tab.
@@ -119,11 +124,16 @@ test("interactive click-through tour highlights specific controls, keeps bottom 
   assert.match(tourSrc, /scrollTargetClearOfDock/);
   assert.match(tourSrc, /window\.setInterval\(/);
 
-  // Every walkthrough video file exists on disk and its durationLabel matches durationSec
+  // EngineeringStudio3D directly imports sourceBuilding.css so opening the Demo folder tab cold never collapses layout
+  const eng3dSrc = fs.readFileSync(path.join(dir, "..", "engineering", "EngineeringStudio3D.tsx"), "utf8");
+  assert.match(eng3dSrc, /import "\.\.\/sourceBuilding\.css";/);
+
+  // Every walkthrough video file exists on disk (non-empty) and its durationLabel matches durationSec
   const publicDir = path.resolve(dir, "..", "..", "..", "public");
   for (const video of WALKTHROUGH_VIDEOS) {
     const filePath = path.join(publicDir, video.videoUrl.replace(/^\//, ""));
     assert.equal(fs.existsSync(filePath), true, `missing walkthrough video on disk: ${filePath}`);
+    assert.ok(fs.statSync(filePath).size > 100_000, `${video.id} webm on disk should be a non-trivial recording`);
     const expectedLabel = `${Math.floor(video.durationSec / 60)}:${String(video.durationSec % 60).padStart(2, "0")}`;
     assert.equal(video.durationLabel, expectedLabel, `${video.id} durationLabel matches durationSec`);
   }

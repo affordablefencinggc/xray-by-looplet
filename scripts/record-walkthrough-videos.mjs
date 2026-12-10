@@ -236,27 +236,111 @@ async function clickToolTab(page, label) {
   return safeClick(page.getByRole("navigation", { name: "Workspace tools" }).getByRole("button", { name: label, exact: true }));
 }
 
+async function waitNoSuspenseFallback(page, timeout = 15000) {
+  try {
+    await page.waitForFunction(
+      () => {
+        const nodes = Array.from(document.querySelectorAll(".lazy-pane-fallback, [data-lazy-fallback], p, div, span"));
+        return !nodes.some((el) => {
+          const rect = el.getBoundingClientRect();
+          if (rect.width < 10 || rect.height < 10) return false;
+          const text = (el.textContent || "").trim();
+          return (
+            text.length > 0 &&
+            text.length < 90 &&
+            /^Loading (architectural workspace|render studio|Engineering 3D|3D building viewer|industry worksheets|price book|quantities)/i.test(
+              text,
+            )
+          );
+        });
+      },
+      undefined,
+      { timeout },
+    );
+  } catch {
+    // Keep going after timeout so a slow optional chunk never aborts the entire batch.
+  }
+}
+
+async function highlightElement(page, locator, label, holdMs = 800) {
+  try {
+    const target = locator.first();
+    await target.waitFor({ state: "visible", timeout: 3500 });
+    await target.scrollIntoViewIfNeeded();
+    const box = await target.boundingBox();
+    if (box && box.width > 0 && box.height > 0) {
+      await page
+        .evaluate(
+          ({ x, y, w, h, lbl }) => window.__xrayShowButtonHighlight?.(x, y, w, h, lbl),
+          { x: box.x, y: box.y, w: box.width, h: box.height, lbl: label },
+        )
+        .catch(() => {});
+      await glideTo(page, box.x + box.width / 2, box.y + box.height / 2, 14);
+      await page.waitForTimeout(holdMs);
+      await page.evaluate(() => window.__xrayHideButtonHighlight?.()).catch(() => {});
+      return true;
+    }
+  } catch {
+    // Optional emphasis highlight.
+  }
+  return false;
+}
+
 async function waitAppReady(page) {
   await page.goto(`${BASE_URL}/`, { waitUntil: "domcontentloaded", timeout: 45000 });
   await page.locator('[data-hydration-status="ready"], .studio-header').first().waitFor({ state: "visible", timeout: 30000 });
-  await pause(page, 800);
+  await waitNoSuspenseFallback(page, 10000);
+  await pause(page, 700);
 }
 
 async function openSamplePracticePlan(page) {
   await clickWorkflowTab(page, "Drawings");
-  await pause(page, 400);
+  await pause(page, 350);
   const sampleFile = resolve("public/examples/sketch-practice-room.svg");
   let loaded = false;
   try {
     const fileInput = page.locator('input[type="file"]').first();
     await fileInput.setInputFiles(sampleFile);
-    await pause(page, 1200);
+    await page.locator(".source-metadata, .document-preview, .measure-document-preview").first().waitFor({ state: "visible", timeout: 10000 });
+    await pause(page, 700);
     loaded = true;
   } catch {
     loaded = false;
   }
-  await pause(page, loaded ? 800 : 400);
+  await pause(page, loaded ? 500 : 350);
   return loaded;
+}
+
+async function calibratePracticePlan(page, { showPause = true } = {}) {
+  const distInput = page
+    .locator('.measure-inspector input[placeholder*="5.4"], .measure-inspector input[type="text"], .measure-inspector input[inputmode="decimal"]')
+    .first();
+  if (await distInput.isVisible({ timeout: 4000 }).catch(() => false)) {
+    await safeClick(distInput);
+    await distInput.fill("6");
+    await pause(page, 350);
+  }
+  await safeClick(page.locator(".measure-inspector").getByRole("button", { name: /Pick two points|Pick|Calibrate/i }), 4000);
+  await pause(page, 350);
+
+  const planSurface = page
+    .locator(".measure-document-preview svg.plan-overlay, .measure-document-preview svg, .measure-main-column .measure-document-preview")
+    .first();
+  await planSurface.waitFor({ state: "visible", timeout: 6000 }).catch(() => {});
+  const pBox = await planSurface.boundingBox().catch(() => null);
+  if (pBox && pBox.width > 120 && pBox.height > 120) {
+    await glideClick(page, pBox.x + pBox.width * 0.30, pBox.y + pBox.height * 0.44, "Point A");
+    await pause(page, 350);
+    await glideClick(page, pBox.x + pBox.width * 0.70, pBox.y + pBox.height * 0.44, "Point B");
+    await pause(page, 450);
+    const lockBtn = page.locator(".measure-inspector").getByRole("button", { name: /Lock scale/i }).first();
+    if (await lockBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+      await safeClick(lockBtn, 3500);
+      await pause(page, showPause ? 800 : 450);
+      return true;
+    }
+  }
+  return false;
 }
 
 async function loadArchitectDemo(page) {
@@ -265,12 +349,21 @@ async function loadArchitectDemo(page) {
     await pause(page, 300);
     await clickWorkflowTab(page, "Design");
   }
-  await pause(page, 700);
-  await safeClick(page.getByRole("button", { name: "Architectural workspace" }));
-  await pause(page, 700);
+  await pause(page, 400);
+  const archTab = page.locator('button[data-sketch-tab="architect"], nav[aria-label="Sketch workspaces"] button:first-child').first();
+  if (await archTab.isVisible({ timeout: 2500 }).catch(() => false)) {
+    const pressed = await archTab.getAttribute("aria-pressed").catch(() => null);
+    if (pressed !== "true") {
+      await safeClick(archTab, 3500);
+    }
+  }
+  await waitNoSuspenseFallback(page, 15000);
+  await page.locator('button[data-tool="wall"], .arch-toolbar').first().waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
+  await pause(page, 450);
   const loadedDemo = await safeClick(page.getByRole("button", { name: "Load demonstration" }), 5000);
   if (loadedDemo) {
-    await pause(page, 1600);
+    await page.locator('canvas[aria-label="Live architectural 3D model"], .arch-stage canvas').first().waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+    await pause(page, 1200);
   }
   return loadedDemo;
 }
@@ -282,35 +375,15 @@ const SCENARIOS = [
     async run(page) {
       await waitAppReady(page);
       await selectTradeIfPresent(page, "all");
-      await clickWorkflowTab(page, "Drawings");
-      await pause(page, 800);
       await openSamplePracticePlan(page);
-      await pause(page, 1100);
-      await clickWorkflowTab(page, "Takeoff");
       await pause(page, 700);
-      await clickToolTab(page, "Measure");
-      await pause(page, 900);
-      const distInput = page.locator('.measure-inspector input[type="text"], .measure-inspector input[placeholder]').first();
-      if (await distInput.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await safeClick(distInput);
-        await distInput.fill("6");
-        await pause(page, 600);
-      }
-      await safeClick(page.locator(".measure-inspector").getByRole("button", { name: /Pick|Calibrate|Start/i }));
+      await clickWorkflowTab(page, "Takeoff");
       await pause(page, 500);
-      // Click two clear calibration points on the practice plan and lock scale so the end result is visible
-      const planSurface = page.locator(".measure-main-column svg, .measure-main-column canvas, .document-preview").first();
-      const pBox = await planSurface.boundingBox().catch(() => null);
-      if (pBox && pBox.width > 120 && pBox.height > 120) {
-        await glideClick(page, pBox.x + pBox.width * 0.34, pBox.y + pBox.height * 0.44);
-        await pause(page, 450);
-        await glideClick(page, pBox.x + pBox.width * 0.66, pBox.y + pBox.height * 0.44);
-        await pause(page, 650);
-        await safeClick(page.locator(".measure-inspector").getByRole("button", { name: /Lock scale/i }), 2500);
-        await pause(page, 900);
-      } else {
-        await pause(page, 1000);
-      }
+      await clickToolTab(page, "Measure");
+      await waitNoSuspenseFallback(page, 10000);
+      await pause(page, 600);
+      await calibratePracticePlan(page, { showPause: true });
+      await highlightElement(page, page.locator('fieldset[data-tour-id="measure-tools"] button:has-text("Run")'), "Ready to measure", 900);
     },
   },
   {
@@ -321,15 +394,42 @@ const SCENARIOS = [
       await selectTradeIfPresent(page, "fencing");
       await openSamplePracticePlan(page);
       await clickWorkflowTab(page, "Takeoff");
-      await pause(page, 700);
+      await pause(page, 450);
       await clickToolTab(page, "Measure");
-      await pause(page, 900);
-      await safeClick(page.getByRole("button", { name: /Expand measurement tools/i }));
-      await pause(page, 600);
+      await waitNoSuspenseFallback(page, 10000);
+      await pause(page, 500);
+      await calibratePracticePlan(page, { showPause: false });
+      // Trace a real fence run and place a gate opening on the calibrated plan
+      const runBtn = page.locator('fieldset[data-tour-id="measure-tools"] button').filter({ hasText: /^Run\b/i }).first();
+      if (await runBtn.isEnabled({ timeout: 3000 }).catch(() => false)) {
+        await safeClick(runBtn, 3000);
+        const planSurface = page.locator(".measure-document-preview svg.plan-overlay, .measure-document-preview svg").first();
+        const pBox = await planSurface.boundingBox().catch(() => null);
+        if (pBox && pBox.width > 120 && pBox.height > 120) {
+          await glideClick(page, pBox.x + pBox.width * 0.25, pBox.y + pBox.height * 0.28, "Start run");
+          await pause(page, 250);
+          await glideClick(page, pBox.x + pBox.width * 0.75, pBox.y + pBox.height * 0.28, "Corner");
+          await pause(page, 250);
+          await glideClick(page, pBox.x + pBox.width * 0.75, pBox.y + pBox.height * 0.68, "End run");
+          await pause(page, 250);
+          await safeClick(page.getByRole("button", { name: /Finish trace/i }), 2500);
+          await pause(page, 450);
+          const gateBtn = page.locator('fieldset[data-tour-id="measure-tools"] button').filter({ hasText: /^Gate\b/i }).first();
+          if (await gateBtn.isEnabled({ timeout: 2000 }).catch(() => false)) {
+            await safeClick(gateBtn, 2500);
+            await glideClick(page, pBox.x + pBox.width * 0.50, pBox.y + pBox.height * 0.28, "Place gate");
+            await pause(page, 450);
+          }
+        }
+      }
       await clickToolTab(page, "Quantities & components");
-      await pause(page, 1200);
+      await waitNoSuspenseFallback(page, 10000);
+      await page.locator('section[aria-label="Project material takeoff"], h1:has-text("Every material")').first().waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+      await pause(page, 1100);
       await clickWorkflowTab(page, "Estimate");
-      await pause(page, 1200);
+      await waitNoSuspenseFallback(page, 15000);
+      await page.locator("form[data-typed-rate], [data-tour-id='price-book-panel']").first().waitFor({ state: "visible", timeout: 12000 }).catch(() => {});
+      await pause(page, 1100);
     },
   },
   {
@@ -339,12 +439,31 @@ const SCENARIOS = [
       await waitAppReady(page);
       await selectTradeIfPresent(page, "architect");
       await loadArchitectDemo(page);
-      await safeClick(page.getByRole("button", { name: "3D View" }));
-      await pause(page, 1400);
-      await safeClick(page.getByRole("button", { name: "Drawing sheets" }));
+      // Showcase the Wall tool + live synchronised 2D plan and 3D model
+      await highlightElement(page, page.locator('button[data-tool="wall"]'), "Click: Wall tool", 700);
+      const canvas3d = page.locator('canvas[aria-label="Live architectural 3D model"]').first();
+      if (await canvas3d.isVisible({ timeout: 3000 }).catch(() => false)) {
+        await canvas3d.scrollIntoViewIfNeeded().catch(() => {});
+        await pause(page, 600);
+        const cBox = await canvas3d.boundingBox().catch(() => null);
+        if (cBox && cBox.width > 120 && cBox.height > 100) {
+          const cx = cBox.x + cBox.width * 0.5;
+          const cy = cBox.y + cBox.height * 0.5;
+          await glideTo(page, cx - 50, cy, 10);
+          await page.mouse.down();
+          await glideTo(page, cx + 80, cy - 25, 16);
+          await page.mouse.up();
+          await pause(page, 700);
+        }
+      }
+      await safeClick(page.locator('nav[aria-label="Architectural views"] button').filter({ hasText: /Drawing sheets/i }), 4000);
+      await waitNoSuspenseFallback(page, 10000);
       await pause(page, 1100);
-      await clickWorkflowTab(page, "Visualise");
-      await pause(page, 1400);
+      await safeClick(page.locator('nav[aria-label="Architectural views"] button').filter({ hasText: /Materials & cost/i }), 4000);
+      await waitNoSuspenseFallback(page, 10000);
+      await pause(page, 1000);
+      await safeClick(page.locator('nav[aria-label="Architectural views"] button').filter({ hasText: /Drawing studio/i }), 4000);
+      await pause(page, 900);
     },
   },
   {
@@ -355,13 +474,52 @@ const SCENARIOS = [
       await selectTradeIfPresent(page, "structural");
       await loadArchitectDemo(page);
       await clickWorkflowTab(page, "Checks");
-      await pause(page, 900);
+      await waitNoSuspenseFallback(page, 10000);
+      await pause(page, 450);
       await clickToolTab(page, "Review issues");
-      await pause(page, 1400);
-      await clickWorkflowTab(page, "Visualise");
       await pause(page, 1000);
-      await safeClick(page.getByRole("button", { name: /Engineering|Structural/i }));
-      await pause(page, 1400);
+      // Open Visualise -> Engineering 3D -> Open Demo folder to showcase live 3D cutaways & steel framing
+      await clickWorkflowTab(page, "Visualise");
+      await waitNoSuspenseFallback(page, 15000);
+      await pause(page, 500);
+      await safeClick(page.locator('button[data-engineering-studio-tab="true"]'), 4000);
+      await pause(page, 400);
+      const openDemoBtn = page.locator('button[data-testid="open-demo-folder-btn"]').first();
+      if (await openDemoBtn.isVisible({ timeout: 2500 }).catch(() => false)) {
+        await safeClick(openDemoBtn, 4000);
+      } else {
+        await safeClick(page.locator('button[data-demo-folder-tab="true"]').first(), 4000);
+      }
+      await waitNoSuspenseFallback(page, 20000);
+      await page.locator('aside[aria-label="Engineering 3D navigation"], [role="tablist"][aria-label="3D Engineering disciplines"]').first().waitFor({ state: "visible", timeout: 20000 });
+      await page.locator("canvas").first().waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
+      await pause(page, 1300);
+      // Switch to High-Rise 3D Cutaway if not already active, then orbit the live 3D cutaway
+      const highRiseTab = page.locator('[role="tablist"][aria-label="3D Engineering disciplines"] button').filter({ hasText: /High-Rise 3D/i }).first();
+      if (await highRiseTab.isVisible({ timeout: 3000 }).catch(() => false)) {
+        const selected = await highRiseTab.getAttribute("aria-selected").catch(() => null);
+        if (selected !== "true") {
+          await safeClick(highRiseTab, 3500);
+          await waitNoSuspenseFallback(page, 10000);
+          await pause(page, 1000);
+        }
+      }
+      const engCanvas = page.locator(".building-stage canvas, main canvas, canvas").first();
+      const eBox = await engCanvas.boundingBox().catch(() => null);
+      if (eBox && eBox.width > 160 && eBox.height > 120) {
+        await glideTo(page, eBox.x + eBox.width * 0.45, eBox.y + eBox.height * 0.5, 10);
+        await page.mouse.down();
+        await glideTo(page, eBox.x + eBox.width * 0.62, eBox.y + eBox.height * 0.45, 16);
+        await page.mouse.up();
+        await pause(page, 900);
+      }
+      // Switch to Structural 3D & P-Delta steel framing / stiffness view
+      const structTab = page.locator('[role="tablist"][aria-label="3D Engineering disciplines"] button').filter({ hasText: /Structural 3D/i }).first();
+      if (await structTab.isVisible({ timeout: 4000 }).catch(() => false)) {
+        await safeClick(structTab, 4000);
+        await waitNoSuspenseFallback(page, 10000);
+        await pause(page, 1600);
+      }
     },
   },
   {
@@ -372,11 +530,19 @@ const SCENARIOS = [
       await selectTradeIfPresent(page, "architect");
       await loadArchitectDemo(page);
       await clickWorkflowTab(page, "Visualise");
-      await pause(page, 900);
-      await clickToolTab(page, "3D viewer");
-      await pause(page, 1200);
+      await waitNoSuspenseFallback(page, 15000);
+      await pause(page, 500);
       await clickToolTab(page, "Renders");
-      await pause(page, 1400);
+      await waitNoSuspenseFallback(page, 20000);
+      const genBtn = page.locator('button[data-testid="generate-ai-render-btn"]').first();
+      await genBtn.waitFor({ state: "visible", timeout: 20000 });
+      await pause(page, 1100);
+      // Highlight Record camera & Appearance direction, then show Generate AI render cleanly loaded
+      await highlightElement(page, page.getByRole("button", { name: /Record camera/i }), "Record 3D camera", 850);
+      await genBtn.scrollIntoViewIfNeeded().catch(() => {});
+      await pause(page, 600);
+      await highlightElement(page, genBtn, "Generate AI render", 1200);
+      await pause(page, 900);
     },
   },
   {
@@ -386,15 +552,48 @@ const SCENARIOS = [
       await waitAppReady(page);
       await selectTradeIfPresent(page, "quantity-surveying");
       await clickWorkflowTab(page, "Estimate");
-      await pause(page, 900);
-      await safeClick(page.getByRole("button", { name: /Library|Worksheet/i }));
-      await pause(page, 1000);
-      const quoteDetails = page.locator("details").filter({ hasText: /quote/i }).first();
-      if (await quoteDetails.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await quoteDetails.locator("summary").click().catch(() => {});
-        await pause(page, 900);
+      await waitNoSuspenseFallback(page, 18000);
+      const typedForm = page.locator("form[data-typed-rate]").first();
+      await typedForm.waitFor({ state: "visible", timeout: 15000 });
+      await pause(page, 700);
+      // Enter a real priced line so the worksheet shows live AUD subtotal, 10% GST, grand total & Quote PDF
+      const whatInput = typedForm.getByLabel("What is it");
+      await safeClick(whatInput, 3000);
+      await whatInput.fill("Colorbond 1800mm boundary fence");
+      await pause(page, 250);
+      const qtyInput = typedForm.getByLabel("Quantity");
+      await safeClick(qtyInput, 3000);
+      await qtyInput.fill("24");
+      await pause(page, 200);
+      const unitInput = typedForm.getByLabel("Unit", { exact: true });
+      await unitInput.fill("m");
+      const rateInput = typedForm.getByLabel(/Your rate for one unit/i);
+      await safeClick(rateInput, 3000);
+      await rateInput.fill("115");
+      await pause(page, 200);
+      const taxSelect = typedForm.getByLabel(/Is tax in that rate/i);
+      await taxSelect.selectOption("exclusive").catch(() => {});
+      const taxPct = typedForm.getByLabel(/Tax percent/i);
+      if (await taxPct.isVisible({ timeout: 1500 }).catch(() => false)) {
+        await taxPct.fill("10");
       }
-      await pause(page, 1200);
+      await pause(page, 300);
+      await safeClick(typedForm.getByRole("button", { name: /Add priced line/i }), 3500);
+      await pause(page, 1000);
+      // Open Priced worksheet tab + show Download draft quote PDF
+      await safeClick(page.getByRole("button", { name: /Priced worksheet/i }), 3500);
+      await pause(page, 900);
+      const quoteBtn = page.getByRole("button", { name: /Download draft quote PDF/i }).first();
+      if (await quoteBtn.isVisible({ timeout: 2500 }).catch(() => false)) {
+        await highlightElement(page, quoteBtn, "Quote PDF export", 950);
+      } else {
+        const quoteDetails = page.locator('details[aria-label="Draft quote"] > summary').first();
+        if (await quoteDetails.isVisible({ timeout: 2000 }).catch(() => false)) {
+          await safeClick(quoteDetails, 2500);
+          await pause(page, 900);
+        }
+      }
+      await pause(page, 700);
     },
   },
   {
@@ -402,13 +601,19 @@ const SCENARIOS = [
     title: "Evidence Register & Handover Exports",
     async run(page) {
       await waitAppReady(page);
+      await selectTradeIfPresent(page, "all");
       await openSamplePracticePlan(page);
       await clickWorkflowTab(page, "Checks");
-      await pause(page, 900);
+      await waitNoSuspenseFallback(page, 10000);
+      await pause(page, 450);
       await clickToolTab(page, "Review issues");
       await pause(page, 1100);
       await clickToolTab(page, "Evidence & exports");
-      await pause(page, 1500);
+      await waitNoSuspenseFallback(page, 10000);
+      await page.getByRole("button", { name: /Export current manifest/i }).first().waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+      await pause(page, 700);
+      await highlightElement(page, page.getByRole("button", { name: /Export current manifest/i }), "Evidence manifest", 950);
+      await pause(page, 800);
     },
   },
 ];
@@ -459,7 +664,7 @@ async function main() {
       mkdirSync(scenarioTmp, { recursive: true });
 
       const context = await browser.newContext({
-        viewport: { width: 1280, height: 720 },
+        viewport: { width: 1440, height: 810 },
         recordVideo: {
           dir: scenarioTmp,
           size: { width: 1280, height: 720 },
