@@ -408,8 +408,9 @@ interface DimToken {
 
 function parseArchitecturalDimMm(raw: string): number | null {
   const s = raw.trim();
-  // Match explicit millimetre integer strings like "3500", "3,500", "90", "21413", "6230 mm"
-  const mMm = s.match(/^(\d{2,5}(?:,\d{3})?)(?:\s*mm)?$/i);
+  // Match explicit millimetre integer strings like "3500", "3,500", "1,275", "90", "21413", "6230 mm"
+  // (#247: single leading digit with a thousands comma, e.g. "1,275" / "3,680", is how real drawing sets print chains.)
+  const mMm = s.match(/^(\d{1,3}(?:,\d{3})+|\d{2,6})(?:\s*mm)?$/i);
   if (mMm) {
     const num = Number(mMm[1]!.replace(/,/g, ""));
     // Ignore obvious calendar years (2020–2035) unless explicit "mm" suffix is present
@@ -417,6 +418,22 @@ function parseArchitecturalDimMm(raw: string): number | null {
     if (Number.isFinite(num) && num >= 40 && num <= 150_000) return num;
   }
   return null;
+}
+
+/** Drawing number printed in the title block (e.g. "BA-2.0"), taken from the match nearest the bottom-right of the sheet. */
+export function drawingNumberFromItems(items: readonly PositionedTextItem[] | undefined): string | null {
+  if (!items || items.length === 0) return null;
+  const re = /\b([A-Z]{1,4}-\d{1,3}\.\d{1,2})\b/;
+  const maxX = Math.max(1, ...items.map((i) => i.x));
+  const maxY = Math.max(1, ...items.map((i) => i.y));
+  let best: { no: string; score: number } | null = null;
+  for (const it of items) {
+    const m = it.str.match(re);
+    if (!m) continue;
+    const score = it.x / maxX - it.y / maxY;
+    if (!best || score > best.score) best = { no: m[1]!, score };
+  }
+  return best?.no ?? null;
 }
 
 /**
@@ -471,8 +488,10 @@ export function detectWithinSheetDimensionChainConflicts(page: DrawingPageTextIn
               if (j - i + 1 < 2) continue;
               const minAlong = along(items[i]!);
               const maxAlong = along(items[j]!);
-              // Overall label sits near the midpoint of the sub-chain
-              if (along(overall) < minAlong - 45 || along(overall) > maxAlong + 45) continue;
+              // Overall label sits near the midpoint of the sub-chain (#247: real sheets put other dimensions on the same line,
+              // so a label far from the middle of the run is not that run's overall figure).
+              const midAlong = (minAlong + maxAlong) / 2;
+              if (Math.abs(along(overall) - midAlong) > Math.max(30, 0.25 * (maxAlong - minAlong))) continue;
               // Require every sub-dimension to be strictly smaller than the overall
               if (items.slice(i, j + 1).some((it) => it.valueMm >= overall.valueMm)) continue;
               const diff = Math.abs(sum - overall.valueMm);
@@ -596,11 +615,156 @@ export function detectCrossSheetDimensionConflicts(pages: readonly DrawingPageTe
   return conflicts;
 }
 
+/**
+ * #247: Cross-sheet dimension CHAIN conflicts found by shared anchor values, with no reliance on text labels.
+ *
+ * A chain is a run of 3-7 consecutive dimension numbers on one dimension line (e.g. 1,275 · 3,680 · 1,275).
+ * When two sheets carry chains of the same length that share at least one identical anchor value (3,680 is on both)
+ * but whose neighbours differ (1,275 vs 1,185), the two sheets disagree about the same run.
+ */
+export function detectCrossSheetChainConflicts(pages: readonly DrawingPageTextInput[]): DrawingSetContradiction[] {
+  if (pages.length < 2) return [];
+  type Window = { page: number; sheetLabel: string; values: number[]; ids: string };
+  const MIN_ANCHOR_MM = 600;
+  const windowsByKey = new Map<string, Window[]>();
+  const seenWindow = new Set<string>();
+
+  for (const page of pages) {
+    if (!page.items || page.items.length < 3) continue;
+    const sheetLabel = page.sheetLabel || `Sheet ${page.page}`;
+    const tokens: Array<DimToken & { id: string }> = [];
+    page.items.slice(0, 1500).forEach((item, idx) => {
+      const val = parseArchitecturalDimMm(item.str);
+      if (val !== null) tokens.push({ valueMm: val, raw: item.str.trim(), x: item.x, y: item.y, id: `${page.page}:${idx}` });
+    });
+    if (tokens.length < 3) continue;
+
+    for (const axis of ["horizontal", "vertical"] as const) {
+      const perp = (t: DimToken) => (axis === "horizontal" ? t.y : t.x);
+      const along = (t: DimToken) => (axis === "horizontal" ? t.x : t.y);
+      const sorted = [...tokens].sort((a, b) => perp(a) - perp(b) || along(a) - along(b));
+      const tracks: { center: number; items: typeof tokens }[] = [];
+      for (const tok of sorted) {
+        const last = tracks.at(-1);
+        if (last && Math.abs(perp(tok) - last.center) <= 6) {
+          last.items.push(tok);
+          last.center = last.items.reduce((s, it) => s + perp(it), 0) / last.items.length;
+        } else tracks.push({ center: perp(tok), items: [tok] });
+      }
+      for (const track of tracks) {
+        if (track.items.length < 3) continue;
+        track.items.sort((a, b) => along(a) - along(b));
+        const items = track.items;
+        for (let i = 0; i < items.length; i++) {
+          for (let len = 3; len <= 7 && i + len <= items.length; len++) {
+            const slice = items.slice(i, i + len);
+            const values = slice.map((t) => t.valueMm);
+            const total = values.reduce((s, v) => s + v, 0);
+            if (total < 2000) continue;
+            for (const reversed of [false, true]) {
+              const v = reversed ? [...values].reverse() : values;
+              const ids = slice.map((t) => t.id).sort().join(",");
+              const wkey = `${reversed ? "r" : "f"}|${ids}`;
+              if (seenWindow.has(wkey)) continue;
+              seenWindow.add(wkey);
+              const win: Window = { page: page.page, sheetLabel, values: v, ids };
+              for (let k = 0; k < v.length; k++) {
+                if (v[k]! < MIN_ANCHOR_MM) continue;
+                const key = `${v.length}|${k}|${v[k]}`;
+                const bucket = windowsByKey.get(key);
+                if (bucket) bucket.push(win);
+                else windowsByKey.set(key, [win]);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  type Candidate = { a: Window; b: Window; sumA: number; sumB: number; diff: number; anchors: number[]; score: number };
+  // A chain that appears with exactly the same values somewhere on the other sheet is corroborated, so a differing
+  // chain that merely lines up with it by coincidence (e.g. mirrored left/right sides of one fence) is not a conflict.
+  const exactByPage = new Map<number, Set<string>>();
+  for (const bucket of windowsByKey.values()) {
+    for (const w of bucket) {
+      let s = exactByPage.get(w.page);
+      if (!s) exactByPage.set(w.page, (s = new Set()));
+      s.add(w.values.join(","));
+    }
+  }
+  const best = new Map<string, Candidate>();
+  for (const bucket of windowsByKey.values()) {
+    if (bucket.length < 2) continue;
+    for (let i = 0; i < bucket.length; i++) {
+      for (let j = i + 1; j < bucket.length; j++) {
+        const a = bucket[i]!;
+        const b = bucket[j]!;
+        if (a.page === b.page) continue;
+        if (a.values.length !== b.values.length) continue;
+        let equal = 0;
+        let differing = 0;
+        let ok = true;
+        const anchors: number[] = [];
+        for (let k = 0; k < a.values.length; k++) {
+          const x = a.values[k]!;
+          const y = b.values[k]!;
+          if (x === y) {
+            equal++;
+            if (x >= MIN_ANCHOR_MM) anchors.push(x);
+            continue;
+          }
+          const d = Math.abs(x - y);
+          if (d < 15 || d > 0.2 * Math.max(x, y)) {
+            ok = false;
+            break;
+          }
+          differing++;
+        }
+        if (!ok || equal < 1 || differing < 1 || anchors.length < 1) continue;
+        if (exactByPage.get(b.page)?.has(a.values.join(",")) || exactByPage.get(a.page)?.has(b.values.join(","))) continue;
+        const sumA = a.values.reduce((s, v) => s + v, 0);
+        const sumB = b.values.reduce((s, v) => s + v, 0);
+        const diff = Math.abs(sumA - sumB);
+        if (diff < 15 || diff > 0.08 * Math.max(sumA, sumB)) continue;
+        const [lo, hi] = a.page < b.page ? [a, b] : [b, a];
+        const key = `${lo.page}|${hi.page}|${Math.min(sumA, sumB)}|${Math.max(sumA, sumB)}`;
+        const score = a.values.length * 1000 + diff;
+        const prev = best.get(key);
+        if (!prev || score > prev.score) best.set(key, { a: lo, b: hi, sumA: lo === a ? sumA : sumB, sumB: lo === a ? sumB : sumA, diff, anchors, score });
+      }
+    }
+  }
+
+  const fmt = (n: number) => n.toLocaleString("en-AU");
+  const orient = (w: Window, anchors: number[]) => {
+    // Present each chain left-to-right in the orientation where the first value is the smaller edge value when mirrored.
+    const rev = [...w.values].reverse();
+    const keep = w.values.join(",") <= rev.join(",") ? w.values : rev;
+    return keep.map(fmt).join(" + ");
+  };
+  const out: DrawingSetContradiction[] = [];
+  for (const c of best.values()) {
+    const anchorText = [...new Set(c.anchors)].map(fmt).join(", ");
+    out.push({
+      id: `dim-chain-cross-${c.a.page}-${c.b.page}-${c.sumA}-${c.sumB}`,
+      severity: "warning",
+      metricKey: "dimension-conflict",
+      metricLabel: "Cross-sheet dimension chain conflict",
+      summary: `${c.a.sheetLabel} prints ${orient(c.a, c.anchors)} = ${fmt(c.sumA)} mm but ${c.b.sheetLabel} prints ${orient(c.b, c.anchors)} = ${fmt(c.sumB)} mm (${fmt(c.diff)} mm difference; shared ${anchorText} mm).`,
+      detail: `Both sheets carry a dimension chain with the same ${fmt(c.anchors[0]!)} mm anchor, but the neighbouring dimensions differ, so the chain totals are ${fmt(c.sumA)} mm on ${c.a.sheetLabel} and ${fmt(c.sumB)} mm on ${c.b.sheetLabel}. Confirm which sheet governs before ordering or setting out.`,
+      pages: [c.a.page, c.b.page],
+    });
+  }
+  return out;
+}
+
 /** Combined within-sheet chain and cross-sheet labelled dimension conflict check. */
 export function detectDimensionConflicts(pages: readonly DrawingPageTextInput[]): DrawingSetContradiction[] {
   const out: DrawingSetContradiction[] = [];
   for (const p of pages) out.push(...detectWithinSheetDimensionChainConflicts(p));
   out.push(...detectCrossSheetDimensionConflicts(pages));
+  out.push(...detectCrossSheetChainConflicts(pages));
   return out;
 }
 
@@ -656,9 +820,10 @@ export async function auditPdfTitleBlocks(
         items.push({ str: s, x: Number(tr[4] ?? 0), y: Number(tr[5] ?? 0) });
       }
       const customName = sheetNames?.[n - 1]?.trim();
+      const drawingNo = drawingNumberFromItems(items);
       pages.push({
         page: n,
-        sheetLabel: customName ? `Sheet ${n} (${customName})` : `Sheet ${n}`,
+        sheetLabel: customName ? `Sheet ${n} (${customName})` : drawingNo ? `Sheet ${n} (${drawingNo})` : `Sheet ${n}`,
         text: textParts.join(" "),
         items,
       });

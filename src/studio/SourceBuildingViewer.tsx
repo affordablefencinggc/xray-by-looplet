@@ -1746,7 +1746,7 @@ function CatalogBuildingViewer({
           {BUILDING_CATALOG.map((c) => (
             <button
               type="button"
-              className={config.id === c.id ? "active" : ""}
+              className={!designed && config.id === c.id ? "active" : ""}
               key={c.id}
               onClick={() => setChosen(c.id)}
               disabled={loading}
@@ -2338,8 +2338,8 @@ function CatalogBuildingViewer({
             units={model.units} isolated={!!integrityIsolationIds}
             onIsolate={isolateIntegrityFinding} onClearIsolation={() => setIntegrityIsolationIds(null)} />}
           {isDisplayable && model && <ModelFederationControls projectId={job.id} currentId={designed ? "designed" : config.id} current={model} />}
-          {isDisplayable && model && <ModelMeshTakeoffCard model={model} jurisdiction={standardsJurisdiction} />}
-          {isDisplayable && model && (
+          {isDisplayable && model && <ModelMeshTakeoffCard model={model} jurisdiction={standardsJurisdiction} designed={designed} projectId={job.id} />}
+          {isDisplayable && model && !designed && (
             <section
               aria-label="On-screen AU/NZ standards reference check"
               data-source-building-standards-gate="true"

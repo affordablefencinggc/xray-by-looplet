@@ -471,6 +471,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       ...(job.takeoffItems ?? []).map((it) => it.name || "").filter(Boolean),
     ];
     const loadedIfc = getCachedUniversalModel(job.id)?.ifc ?? null;
+    const ifcClasses = loadedIfc ? loadedIfc.classQuantities.map((c) => ({ ifcClass: c.ifcClass, category: c.category, count: c.count, areaM2: c.areaM2, lengthM: c.lengthM, volumeM3: c.volumeM3 })) : [];
     const ifcCategories = loadedIfc
       ? [
           ...loadedIfc.categorySummary.map((b) => b.category),
@@ -493,6 +494,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       ifcCategories,
       ifcElementCount,
       ifcGutterLengthM,
+      ifcClasses,
     });
   }, [job.id, job.runs, job.takeoffItems, library, scopeNonce]);
   const draftPdfDisabledReason = useMemo(() => {

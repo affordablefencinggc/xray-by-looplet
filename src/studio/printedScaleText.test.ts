@@ -19,7 +19,9 @@ test("the note says where the number in the field came from, or that nothing was
 test("the Apply printed scale card reads the sheet, fills the field, names what it found, and says why the button is off", () => {
   const source = readFileSync(new URL("./PrintedScaleAction.tsx", import.meta.url), "utf8");
   assert.match(source, /readSheetScales\(source, s\.sheet\)/);
-  assert.match(source, /if \(scales\[0\]\) setRatio\(String\(scales\[0\]\.denominator\)\)/);
+  // #249: a single printed scale is pre-filled; with two or more distinct scales nothing is pre-filled.
+  assert.match(source, /if \(scales\[0\] && distinctFound\.size <= 1\) setRatio\(String\(scales\[0\]\.denominator\)\)/);
+  assert.match(source, /data-testid="printed-scale-multiple"/);
   assert.match(source, /data-testid="printed-scale-found"/);
   assert.match(source, /data-testid="printed-scale-needs-ratio"/);
   assert.match(source, /disabled=\{needsRatio\}/);

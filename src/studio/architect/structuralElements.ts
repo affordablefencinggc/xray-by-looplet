@@ -36,7 +36,7 @@ export interface StructuralTakeoffLine {
 export interface StructuralCheckFinding {
   id: string;
   severity: "warning";
-  kind: "roof-without-trusses" | "building-without-footings" | "long-truss-span";
+  kind: "roof-without-trusses" | "building-without-footings" | "long-truss-span" | "column-clear-gap";
   message: string;
 }
 
@@ -187,13 +187,17 @@ export function structuralTakeoff(p: ArchitectProject): StructuralTakeoffLine[] 
  * Advisory checks for footings/piers and roof trusses.
  * References AS 2870:2011 (Australia) and AS 1684.2:2021 (Australia) strictly as reference aids — never claims compliance.
  */
-export function checkStructuralElements(p: ArchitectProject): StructuralCheckFinding[] {
+export function checkStructuralElements(
+  p: ArchitectProject,
+  /** Evidence that lives outside the authored design (e.g. an IFC import that holds its own footings). */
+  external: { footings?: number; trusses?: number } = {},
+): StructuralCheckFinding[] {
   const findings: StructuralCheckFinding[] = [];
   const footings = p.footings ?? [];
   const trusses = p.trusses ?? [];
   const hasBuilding = p.walls.length >= 4 || p.slabs.length > 0;
 
-  if (hasBuilding && footings.length === 0) {
+  if (hasBuilding && footings.length === 0 && (external.footings ?? 0) === 0) {
     findings.push({
       id: "struct-no-footings",
       severity: "warning",
@@ -202,7 +206,7 @@ export function checkStructuralElements(p: ArchitectProject): StructuralCheckFin
         "Building slab/walls drawn with 0 footings or piers placed — add edge beams, strip footings, or piers and confirm soil classification under AS 2870:2011 (Australia; reference aid only, does not verify compliance).",
     });
   }
-  if (p.roofs.length > 0 && trusses.length === 0) {
+  if (p.roofs.length > 0 && trusses.length === 0 && (external.trusses ?? 0) === 0) {
     findings.push({
       id: "struct-no-trusses",
       severity: "warning",
@@ -222,7 +226,94 @@ export function checkStructuralElements(p: ArchitectProject): StructuralCheckFin
       });
     }
   }
+  findings.push(...checkColumnClearGaps(p));
   return findings;
+}
+
+/** Columns closer than this (clear gap between their faces) are flagged as a probable input mistake. */
+export const MIN_COLUMN_CLEAR_GAP_MM = 300;
+
+/** Clear gap between two plan-rectangle columns: negative when they overlap, 0 when they touch. */
+function columnClearGapMm(a: { center: Point; widthMm: number; depthMm: number }, b: { center: Point; widthMm: number; depthMm: number }): number {
+  const gx = Math.abs(a.center[0] - b.center[0]) - (a.widthMm + b.widthMm) / 2;
+  const gy = Math.abs(a.center[1] - b.center[1]) - (a.depthMm + b.depthMm) / 2;
+  if (gx < 0 && gy < 0) return Math.max(gx, gy);
+  if (gx >= 0 && gy >= 0) return Math.hypot(gx, gy);
+  return Math.max(gx, gy);
+}
+
+/**
+ * #246: columns whose faces are closer than the minimum clear gap (or overlap) are almost always a typing slip.
+ * Runs of neighbouring columns are reported once, named from the first to the last ("Columns 1–40: 60 mm clear gap").
+ */
+export function checkColumnClearGaps(p: ArchitectProject): StructuralCheckFinding[] {
+  const cols = p.columns ?? [];
+  if (cols.length < 2) return [];
+  const parent = cols.map((_, i) => i);
+  const find = (i: number): number => {
+    while (parent[i] !== i) {
+      parent[i] = parent[parent[i]!]!;
+      i = parent[i]!;
+    }
+    return i;
+  };
+  const minGap = new Map<number, number>();
+  const order = cols.map((_, i) => i).sort((i, j) => cols[i]!.center[0] - cols[j]!.center[0]);
+  const pairs: Array<[number, number, number]> = [];
+  for (let oi = 0; oi < order.length; oi++) {
+    const i = order[oi]!;
+    const a = cols[i]!;
+    for (let oj = oi + 1; oj < order.length; oj++) {
+      const j = order[oj]!;
+      const b = cols[j]!;
+      if (b.center[0] - a.center[0] - (a.widthMm + b.widthMm) / 2 >= MIN_COLUMN_CLEAR_GAP_MM) break;
+      if (a.levelId !== b.levelId) continue;
+      const gap = columnClearGapMm(a, b);
+      if (gap < MIN_COLUMN_CLEAR_GAP_MM) pairs.push([i, j, gap]);
+    }
+  }
+  for (const [i, j] of pairs) {
+    const ri = find(i);
+    const rj = find(j);
+    if (ri !== rj) parent[ri] = rj;
+  }
+  for (const [i, , gap] of pairs) {
+    const root = find(i);
+    minGap.set(root, Math.min(minGap.get(root) ?? Infinity, gap));
+  }
+  const groups = new Map<number, number[]>();
+  for (const [i] of pairs) {
+    const root = find(i);
+    const g = groups.get(root) ?? [];
+    if (!g.includes(i)) g.push(i);
+    groups.set(root, g);
+  }
+  for (const [i, j] of pairs) {
+    const g = groups.get(find(i))!;
+    if (!g.includes(j)) g.push(j);
+  }
+  const out: StructuralCheckFinding[] = [];
+  for (const [root, members] of groups) {
+    const named = members.map((i) => cols[i]!).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    const nums = named.map((c) => /(\d+)\s*$/.exec(c.name)?.[1]).map((n) => (n === undefined ? NaN : Number(n)));
+    const allNumbered = nums.every((n) => Number.isFinite(n));
+    const label = named.length === 1
+      ? named[0]!.name
+      : allNumbered
+        ? `Columns ${Math.min(...(nums as number[]))}\u2013${Math.max(...(nums as number[]))}`
+        : `Columns ${named[0]!.name}\u2013${named.at(-1)!.name}`;
+    const gap = Math.round(minGap.get(root) ?? 0);
+    out.push({
+      id: `struct-column-gap-${named[0]!.id}`,
+      severity: "warning",
+      kind: "column-clear-gap",
+      message:
+        gap < 0
+          ? `${label}: columns overlap by ${Math.abs(gap).toLocaleString("en-AU")} mm \u2014 almost certainly an input mistake; check the spacing you typed (reference aid only).`
+          : `${label}: ${gap.toLocaleString("en-AU")} mm clear gap between columns (less than ${MIN_COLUMN_CLEAR_GAP_MM} mm) \u2014 check the spacing you typed (reference aid only).`,
+    });
+  }
+  return out;
 }
 
 /**

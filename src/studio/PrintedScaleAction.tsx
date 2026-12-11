@@ -40,7 +40,9 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
     readSheetScales(source, s.sheet).then(scales => {
       if (cancelled) return;
       setFound({ key: lookupKey, scales, failed: false });
-      if (scales[0]) setRatio(String(scales[0].denominator));
+      // #249: with more than one printed scale the "one printed most" is a guess for the whole sheet, so nothing is pre-filled.
+      const distinctFound = new Set(scales.map(sc => sc.denominator));
+      if (scales[0] && distinctFound.size <= 1) setRatio(String(scales[0].denominator));
     }).catch(() => { if (!cancelled) setFound({ key: lookupKey, scales: [], failed: true }); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -63,6 +65,13 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
   const foundNote = found?.key !== lookupKey ? 'Looking for a printed scale on this sheet...'
     : found.failed ? 'The text of this sheet could not be read to look for a printed scale. Type the ratio printed on the drawing.'
       : printedScaleFoundNote(found.scales);
+  // #249: the distinct scales printed on this sheet (1:75, 1:325 ...); more than one means no single sheet-wide scale is right for every view.
+  const distinctScales = found?.key === lookupKey ? [...new Set(found.scales.map(sc => sc.denominator))].sort((a, b) => a - b) : [];
+  const multiScale = distinctScales.length >= 2;
+  const otherScaleNote = (chosen: number) => distinctScales.filter(o => o !== chosen).map(o => {
+    const k = o / chosen;
+    return `views drawn at 1:${o} will measure ${(k > 1 ? k : 1 / k).toFixed(2)}× too ${k > 1 ? 'short' : 'long'}`;
+  }).join('; ');
   // U-11 delivery 3: the field takes 100, 1:100 or an imperial scale such as 1/4" = 1'-0" (read as 1:48).
   const typedScale = readPrintedScale(ratio);
   const needsRatio = !reviewed && !typedScale.ok;
@@ -74,8 +83,14 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
     if (part === "apply") return null;
     const drawing = s.pane === 'sketch';
     const activeCheck = scaleCheck?.key === checkKey ? scaleCheck.result : null;
+    const appliedDenominator = Math.round(s.currentCalibration.metresPerUnit * 72 / 0.0254);
     return <section className="integrity-notice printed-scale-ready" role="status">
-      <strong>Scale set: 1:{Math.round(s.currentCalibration.metresPerUnit * 72 / 0.0254)} · Sheet {s.sheet + 1}</strong>
+      <strong>Scale set: 1:{appliedDenominator} · Sheet {s.sheet + 1}</strong>
+      {multiScale && (
+        <span role="alert" data-testid="printed-scale-multi-warning" style={{ fontWeight: 600, color: '#8c2b1d' }}>
+          This scale covers the whole sheet, but the sheet prints {distinctScales.map(d => `1:${d}`).join(' and ')}: {otherScaleNote(appliedDenominator)}. Calibrate each other view with two points on a known dimension before measuring it.
+        </span>
+      )}
       {activeCheck && (
         <span
           role={activeCheck.status === 'warning' ? 'alert' : 'status'}
@@ -142,6 +157,17 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
     {!reviewed && <label>Scale 1:<input type="text" inputMode="decimal" value={ratio} onChange={e => setRatio(e.target.value)} aria-label="Printed scale denominator" placeholder={'100, or 1/4" = 1\'-0"'} /></label>}
     {!reviewed && typedScale.ok && typedScale.imperial && <span role="status" data-testid="printed-scale-reads-as">{typedScale.imperial} reads as 1:{typedScale.denominator}.</span>}
     {!reviewed && <span role="status" data-testid="printed-scale-found">{foundNote}</span>}
+    {!reviewed && multiScale && (
+      <span role="alert" data-testid="printed-scale-multiple" style={{ display: 'grid', gap: 6, fontWeight: 600, color: '#8c2b1d' }}>
+        <span>This sheet prints more than one scale ({distinctScales.map(d => `1:${d}`).join(', ')}), so no single sheet-wide scale is right for every view. Pick the scale of the view you are about to measure, or calibrate each view with two points on a known dimension.</span>
+        <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
+          {distinctScales.map(d => (
+            <button key={d} className="pill" type="button" aria-pressed={ratio === String(d)} data-printed-scale-choice={d} onClick={() => setRatio(String(d))}>The view I am measuring is 1:{d}</button>
+          ))}
+        </span>
+        {typedScale.ok && <span style={{ fontWeight: 400 }}>If you apply 1:{typedScale.denominator} to the whole sheet, {otherScaleNote(typedScale.denominator)}.</span>}
+      </span>
+    )}
     <button className="pill" type="button" disabled={needsRatio} title={needsRatio ? 'Enter the printed ratio first.' : undefined} onClick={apply}>{reviewed ? `Use drawing scale 1:${reviewed.denominator}` : 'Apply printed scale'}</button>
     {needsRatio && <span data-testid="printed-scale-needs-ratio">Enter the printed ratio (for example 100 for 1:100, or 1/4" = 1'-0") and the button applies it.</span>}
     {error && <span role="alert">{safeErrorText(error, "")}</span>}

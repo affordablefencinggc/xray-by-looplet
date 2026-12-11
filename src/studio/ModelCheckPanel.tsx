@@ -286,7 +286,9 @@ export function ModelCheckPanel({
         })()}
         {/* S4: Structural footing & roof truss checks */}
         {(() => {
-          const stChecks = checkStructuralElements(state.design);
+          const stChecks = checkStructuralElements(state.design, {
+            footings: (getCachedUniversalModel(projectId)?.ifc?.elementCounts.footings ?? 0),
+          });
           if (!stChecks.length) return null;
           return (
             <div
@@ -301,7 +303,7 @@ export function ModelCheckPanel({
               }}
             >
               <strong style={{ display: "block", marginBottom: "6px", color: "#92400e" }}>
-                Footings &amp; roof trusses checks ({stChecks.length})
+                Footings, trusses &amp; columns checks ({stChecks.length})
               </strong>
               <ul style={{ margin: 0, paddingLeft: "18px", display: "grid", gap: "4px" }}>
                 {stChecks.map((f) => (
@@ -332,6 +334,7 @@ export function ModelCheckPanel({
           ...(takeoffItems ?? []).map((it) => it.name || "").filter(Boolean),
         ];
         const loadedIfc = getCachedUniversalModel(projectId)?.ifc ?? null;
+        const ifcClasses = loadedIfc ? loadedIfc.classQuantities.map((c) => ({ ifcClass: c.ifcClass, category: c.category, count: c.count, areaM2: c.areaM2, lengthM: c.lengthM, volumeM3: c.volumeM3 })) : [];
         const ifcCategories = loadedIfc
           ? [
               ...loadedIfc.categorySummary.map((b) => b.category),
@@ -354,6 +357,7 @@ export function ModelCheckPanel({
           ifcCategories,
           ifcElementCount,
           ifcGutterLengthM,
+          ifcClasses,
           savedState: scopeState,
         });
         const updateScope = (next: PersistedScopeState) => {

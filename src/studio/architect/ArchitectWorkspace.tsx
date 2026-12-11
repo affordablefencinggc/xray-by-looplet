@@ -16,6 +16,7 @@ import { buildHouseServicesKit, checkServicePoints, servicePointTakeoff } from "
 import { buildStructuralKit, checkStructuralElements, structuralTakeoff } from "./structuralElements.ts";
 import { derivedBuildingQuantities } from "./derivedQuantities.ts";
 import { StarterTemplatesModal } from "../templates/StarterTemplatesModal";
+import { addTemplateToDesign, designIsEmpty } from "../templates/insertTemplate.ts";
 import {
   Fragment,
   useEffect,
@@ -316,6 +317,8 @@ export function ArchitectWorkspace() {
     [tracking, setTracking] = useState<"free" | "ortho" | "polar">("ortho"),
     [angle, setAngle] = useState(45),
     [length, setLength] = useState(""),
+    [lengthError, setLengthError] = useState<string | null>(null),
+    lastValidLength = useRef(""),
     [snaps, setSnaps] = useState<SnapKind[]>(SNAP_KINDS),
     [gridSnapMm, setGridSnapMm] = useState(5),
     [wallPresetId, setWallPresetId] = useState<string>(() =>
@@ -2286,7 +2289,21 @@ export function ArchitectWorkspace() {
                 style={{ width: "24ch" }}
                 title="4500 follows the aim; 4500<30 is a length and angle from the last point (degrees from the X axis toward +Y); 1200,3400 is a point; @4000,0 is an offset from the last point."
                 value={length}
-                onChange={(e) => setLength(e.target.value)}
+                onChange={(e) => {
+                  setLength(e.target.value);
+                  setLengthError(null);
+                  const text = e.target.value.trim();
+                  if (text) {
+                    try {
+                      parseTypedEntry(text, anchor);
+                      lastValidLength.current = e.target.value;
+                    } catch {
+                      /* keep the previous valid text for the revert */
+                    }
+                  } else lastValidLength.current = "";
+                }}
+                aria-invalid={lengthError ? true : undefined}
+                aria-describedby={lengthError ? "exact-length-error" : undefined}
                 onKeyDown={(e) => {
                   if (e.key !== "Enter") return;
                   e.preventDefault();
@@ -2297,17 +2314,27 @@ export function ArchitectWorkspace() {
                       return;
                     }
                     const entry = parseTypedEntry(length, anchor);
+                    setLengthError(null);
                     if (entry.kind === "point") {
                       setError(null);
                       place(entry.point, null, true);
                     } else if (anchor) place(cursor, null);
                     else setError("Place the first point (or type x,y such as 10532,12) before typing a length.");
                   } catch (failure) {
-                    setError(describeDesignError(failure, p));
+                    // #221: say why beside the field and put the last good value back, so a refused entry never lingers.
+                    const reason = failure instanceof Error ? `${failure.message.split(". ")[0]!.replace(/\.$/, "")}.` : "That entry was not understood.";
+                    setLengthError(reason);
+                    setLength(lastValidLength.current);
+                    setError(null);
                   }
                 }}
                 placeholder="10532,12 · @0,10000 · 4500<30"
               />
+              {lengthError && (
+                <span id="exact-length-error" role="alert" data-testid="exact-length-error" style={{ display: "block", color: "#991b1b", fontSize: "12px" }}>
+                  {lengthError}
+                </span>
+              )}
             </label>
             <details>
               <summary>Object snaps ({snaps.length})</summary>
@@ -3524,17 +3551,40 @@ export function ArchitectWorkspace() {
       {templatesOpen && (
         <StarterTemplatesModal
           projectId={p.id}
+          existingDesign={p}
           onClose={() => setTemplatesOpen(false)}
-          onInsert={(design, label) => {
-            const q = { ...design, id: p.id };
-            if (commit(q, true, false, true)) {
-              setLevelId(q.levels[0].id);
-              setSelected(null);
-              resetDrawing();
-              setNotice(`Inserted template "${label}" (${q.walls.length} walls, ${q.openings.length} openings${(q.servicePoints?.length ?? 0) > 0 ? `, ${q.servicePoints!.length} services` : ""}) — 1 undo step.`);
-              setFitToken((n) => n + 1);
-              setTemplatesOpen(false);
-            }
+          onInsert={(design, label, mode, offset) => {
+            setTemplatesOpen(false);
+            void (async () => {
+              const finish = (q: ArchitectProject, notice: string) => {
+                if (commit(q, true, false, mode === "replace")) {
+                  setLevelId(q.levels.find((lv) => lv.id === levelId)?.id ?? q.levels[0].id);
+                  setSelected(null);
+                  resetDrawing();
+                  setNotice(notice);
+                  setFitToken((n) => n + 1);
+                }
+              };
+              if (mode === "add" && !designIsEmpty(p)) {
+                const res = addTemplateToDesign(p, { ...design, id: p.id }, offset);
+                finish(
+                  res.design,
+                  `Added template "${label}" beside your design (${res.added} objects${res.newLevels ? `, ${res.newLevels} new level${res.newLevels === 1 ? "" : "s"}` : ""}). Nothing already drawn was changed — 1 undo step removes only the template.`,
+                );
+                return;
+              }
+              if (!designIsEmpty(p)) {
+                const ok = await confirmDesign(
+                  `Replace the whole current design (${p.walls.length} walls, ${p.openings.length} openings, ${p.slabs.length} slabs, ${p.roofs.length} roofs) with the template "${label}"? Undo brings it back.`,
+                );
+                if (!ok) return;
+              }
+              const q = { ...design, id: p.id };
+              finish(
+                q,
+                `Inserted template "${label}" (${q.walls.length} walls, ${q.openings.length} openings${(q.servicePoints?.length ?? 0) > 0 ? `, ${q.servicePoints!.length} services` : ""}) — 1 undo step.`,
+              );
+            })();
           }}
         />
       )}

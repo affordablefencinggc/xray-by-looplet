@@ -15,6 +15,9 @@ const ENTITY_BUCKETS: EntityBucket[] = [
   { key: "columns", singular: "column", plural: "columns" },
   { key: "beams", singular: "beam", plural: "beams" },
   { key: "balustrades", singular: "balustrade", plural: "balustrades" },
+  { key: "servicePoints", singular: "service point", plural: "service points" },
+  { key: "footings", singular: "footing", plural: "footings" },
+  { key: "trusses", singular: "truss", plural: "trusses" },
   { key: "lines", singular: "line", plural: "lines" },
   { key: "circles", singular: "circle", plural: "circles" },
   { key: "arcs", singular: "arc", plural: "arcs" },
@@ -107,9 +110,11 @@ export function describeArchitectChange(before: ArchitectProject, after: Archite
   }
 
   if (changes.size > 4) {
-    return changes.has("add:level") && changes.has("remove:level")
-      ? "replace design"
-      : "edit multiple objects";
+    if (changes.has("add:level") && changes.has("remove:level")) return "replace design";
+    const all = [...changes.values()];
+    // #242: adding a whole group of things (a template inserted beside the design) is named for what it is.
+    if (all.every((c) => c.verb === "add")) return `add ${all.reduce((s, c) => s + c.count, 0)} objects`;
+    return "edit multiple objects";
   }
 
   return (["add", "remove", "edit"] as const)

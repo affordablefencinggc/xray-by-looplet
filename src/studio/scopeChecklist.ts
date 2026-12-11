@@ -2,6 +2,7 @@ import type { ArchitectProject } from "./architect/model.ts";
 import { derivedBuildingQuantities, totalGutterLengthM } from "./architect/derivedQuantities.ts";
 import { checkServicePoints, servicePointTakeoff } from "./architect/servicePoints.ts";
 import { checkStructuralElements, structuralTakeoff } from "./architect/structuralElements.ts";
+import { isPierFootingSlab } from "./architect/ifc.ts";
 
 export type ScopeJobType = "none" | "house" | "fitout" | "fence";
 
@@ -118,6 +119,8 @@ export type ScopeEvidenceInput = {
   ifcCategories?: readonly string[];
   ifcElementCount?: number;
   ifcGutterLengthM?: number;
+  /** Per-IFC-class totals (IfcSlab, IfcFooting, IfcColumn ...) so rows and prompts use the import's own evidence (#244). */
+  ifcClasses?: readonly { ifcClass: string; category?: string; count: number; areaM2?: number; lengthM?: number; volumeM3?: number }[];
   savedState?: PersistedScopeState;
 };
 
@@ -205,8 +208,13 @@ export function evaluateScopeChecklist(input: ScopeEvidenceInput): ScopeChecklis
   const structLines = d ? structuralTakeoff(d) : [];
   const gutterM = (d ? totalGutterLengthM(d) : 0) || (input.ifcGutterLengthM ?? 0);
   const serviceClashes = d ? checkServicePoints(d) : [];
-  const structFindings = d ? checkStructuralElements(d) : [];
+  const structFindingsAll = d ? checkStructuralElements(d) : [];
   const ifcLower = (input.ifcCategories ?? []).map((c) => c.toLowerCase());
+  const ifcActive = (input.ifcElementCount ?? 0) > 0 || ifcLower.length > 0;
+  const ifcClasses = input.ifcClasses ?? [];
+  const ifcSlab = ifcClasses.find((c) => /slab/i.test(c.ifcClass) && !/footing/i.test(c.ifcClass));
+  const ifcFooting = ifcClasses.find((c) => /footing/i.test(c.ifcClass));
+  const ifcColumn = ifcClasses.find((c) => /column/i.test(c.ifcClass));
   const allPriced = [...input.pricedDescriptions, ...input.prelimDescriptions];
   const takeoff = input.takeoffLabels;
 
@@ -220,9 +228,20 @@ export function evaluateScopeChecklist(input: ScopeEvidenceInput): ScopeChecklis
     let measuredDetail: string | null = null;
 
     // 1. Check direct design geometry & services & derived finishes
-    if (d) {
-      if (trade.key === "slab" && d.slabs.some((s) => !/deck|driveway|path/i.test(`${s.name} ${s.material}`))) {
-        measuredDetail = `${d.slabs.length} floor slab(s) in Design`;
+    // #244: on an IFC job the import's own class totals are the evidence (and the label says so).
+    if (ifcActive && trade.key === "slab" && ifcSlab && ifcSlab.count > 0) {
+      measuredDetail = `${ifcSlab.count} floor slab(s)${ifcSlab.areaM2 ? `, ${ifcSlab.areaM2.toFixed(2)} m²` : ""} from IFC (${ifcSlab.ifcClass})`;
+    } else if (ifcActive && trade.key === "footings_piers" && ((ifcFooting?.count ?? 0) > 0 || (ifcColumn?.count ?? 0) > 0)) {
+      const parts = [
+        (ifcFooting?.count ?? 0) > 0 ? `${ifcFooting!.count} footing(s)/pier(s) (${ifcFooting!.ifcClass})` : null,
+        (ifcColumn?.count ?? 0) > 0 ? `${ifcColumn!.count} column(s) (${ifcColumn!.ifcClass})` : null,
+      ].filter(Boolean);
+      measuredDetail = `${parts.join(" + ")} from IFC`;
+    }
+    if (d && !measuredDetail) {
+      const floorSlabs = d.slabs.filter((s) => !/deck|driveway|path/i.test(`${s.name} ${s.material}`) && !isPierFootingSlab(s));
+      if (trade.key === "slab" && floorSlabs.length > 0) {
+        measuredDetail = `${floorSlabs.length} floor slab(s) in Design`;
       } else if (trade.key === "footings_piers" && ((d.footings?.length ?? 0) > 0 || (d.columns?.length ?? 0) > 0)) {
         const ftVol = structLines.filter((l) => l.category === "footing").reduce((s, l) => s + l.volumeM3, 0);
         measuredDetail = (d.footings?.length ?? 0) > 0
@@ -283,6 +302,7 @@ export function evaluateScopeChecklist(input: ScopeEvidenceInput): ScopeChecklis
     }
 
     // 2. Check IFC categories if present
+    if (ifcActive && measuredDetail) measuredDetail = measuredDetail.replace(/ in Design$/, " from IFC");
     if (!measuredDetail && ifcLower.length > 0) {
       if (trade.key === "wall_frames_cladding" && ifcLower.some((c) => c.includes("wall"))) measuredDetail = "Measured from IFC walls";
       else if (trade.key === "slab" && ifcLower.some((c) => c.includes("slab") || c.includes("floor"))) measuredDetail = "Measured from IFC slabs";
@@ -372,7 +392,14 @@ export function evaluateScopeChecklist(input: ScopeEvidenceInput): ScopeChecklis
       message: clash.message,
     });
   }
-  for (const sf of structFindings) {
+  for (const sf of structFindingsAll) {
+    // #244: a prompt must use the same evidence as its row. A trade that is measured, priced or marked N/A is not "missing".
+    const row = byKey.get(sf.kind === "building-without-footings" ? "footings_piers" : sf.kind === "roof-without-trusses" ? "roof_trusses" : "");
+    if (row && row.status !== "unresolved") continue;
+    if (sf.kind === "long-truss-span" || sf.kind === "column-clear-gap") {
+      prompts.push({ id: sf.id, severity: "warning", tradeKey: "roof_trusses", message: sf.message });
+      continue;
+    }
     prompts.push({
       id: sf.id,
       severity: "warning",

@@ -117,6 +117,86 @@ function columnShortLabel(name: string, index: number): string {
   return name.trim() || `C${index + 1}`;
 }
 
+type ColumnLabel = { text: string; at: Point; ids: string[] };
+
+/**
+ * #245: one tag per isolated column; a run of columns whose tags would overlap gets a single range label instead
+ * (for example "C1–C40 @ 150 crs"). Overlap is decided in model millimetres, so the result reads the same at every zoom.
+ */
+export function declutterColumnLabels(
+  columns: ReadonlyArray<{ id: string; name: string; center: Point; widthMm: number; depthMm: number }>,
+): ColumnLabel[] {
+  const TEXT_MM = 140;
+  const items = columns.map((col, idx) => {
+    const text = columnShortLabel(col.name, idx);
+    const halo = Math.max(col.widthMm, col.depthMm) / 2 + 95;
+    return {
+      col,
+      idx,
+      text,
+      x: col.center[0],
+      y: col.center[1] - halo - 120,
+      w: text.length * TEXT_MM * 0.62 + 40,
+      h: TEXT_MM + 40,
+    };
+  });
+  const parent = items.map((_, i) => i);
+  const find = (i: number): number => {
+    while (parent[i] !== i) {
+      parent[i] = parent[parent[i]!]!;
+      i = parent[i]!;
+    }
+    return i;
+  };
+  const order = items.map((_, i) => i).sort((a, b) => items[a]!.x - items[b]!.x);
+  for (let oi = 0; oi < order.length; oi++) {
+    const a = items[order[oi]!]!;
+    for (let oj = oi + 1; oj < order.length; oj++) {
+      const b = items[order[oj]!]!;
+      if (b.x - a.x >= (a.w + b.w) / 2) break;
+      if (Math.abs(a.y - b.y) < (a.h + b.h) / 2) {
+        const ra = find(order[oi]!);
+        const rb = find(order[oj]!);
+        if (ra !== rb) parent[ra] = rb;
+      }
+    }
+  }
+  const groups = new Map<number, number[]>();
+  items.forEach((_, i) => {
+    const r = find(i);
+    const g = groups.get(r) ?? [];
+    g.push(i);
+    groups.set(r, g);
+  });
+  const out: ColumnLabel[] = [];
+  for (const members of groups.values()) {
+    if (members.length === 1) {
+      const it = items[members[0]!]!;
+      out.push({ text: it.text, at: [it.x, it.y], ids: [it.col.id] });
+      continue;
+    }
+    const group = members.map((i) => items[i]!);
+    const nums = group.map((g) => Number(/(\d+)\s*$/.exec(g.text)?.[1] ?? NaN));
+    const numbered = nums.every((n) => Number.isFinite(n));
+    const sortedByNumber = [...group].sort((a, b) => a.idx - b.idx);
+    const first = numbered ? `C${Math.min(...nums)}` : sortedByNumber[0]!.text;
+    const last = numbered ? `C${Math.max(...nums)}` : sortedByNumber.at(-1)!.text;
+    const xs = group.map((g) => g.col.center[0]);
+    const ys = group.map((g) => g.col.center[1]);
+    const alongX = Math.max(...xs) - Math.min(...xs) >= Math.max(...ys) - Math.min(...ys);
+    const line = [...group].map((g) => (alongX ? g.col.center[0] : g.col.center[1])).sort((a, b) => a - b);
+    const steps = line.slice(1).map((v, i) => Math.round((v - line[i]!) * 10) / 10).filter((s) => s > 0);
+    const regular = steps.length > 0 && steps.every((s) => Math.abs(s - steps[0]!) <= 2);
+    const crs = regular ? ` @ ${Math.round(steps[0]!)} crs` : "";
+    out.push({
+      text: `${first}\u2013${last}${crs}`,
+      at: [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...group.map((g) => g.y))],
+      ids: group.map((g) => g.col.id),
+    });
+  }
+  return out;
+}
+
 function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteScale: number): Primitive[] {
   const out: Primitive[] = [],
     level = p.levels.find((l) => l.id === levelId) ?? p.levels[0]!,
@@ -372,8 +452,11 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
       const crossHw = Math.max(hw, 65), crossHd = Math.max(hd, 65);
       out.push({ kind: "line", id: col.id, points: [[col.center[0] - crossHw, col.center[1] - crossHd], [col.center[0] + crossHw, col.center[1] + crossHd]], stroke: "#1f2930", width: 12, role: "drawn" });
       out.push({ kind: "line", id: col.id, points: [[col.center[0] + crossHw, col.center[1] - crossHd], [col.center[0] - crossHw, col.center[1] + crossHd]], stroke: "#1f2930", width: 12, role: "drawn" });
-      text(add(col.center, [0, -haloRadius - 120]), columnShortLabel(col.name, colIndex), 140, col.id);
     });
+    // #245: tags that would print on top of each other collapse into one range label ("C1–C40 @ 150 crs").
+    for (const lab of declutterColumnLabels(levelColumns)) {
+      text(lab.at, lab.text, 140, lab.ids[0]);
+    }
     for (const bm of (p.beams ?? []).filter((b) => b.levelId === levelId)) {
       line("drawn", bm.a, bm.b, bm.id, 14, true);
       text(mul(add(bm.a, bm.b), 0.5), `${bm.name} (${bm.widthMm}×${bm.depthMm})`, 105, bm.id);

@@ -324,8 +324,10 @@ export function parseTypedEntry(text: string, anchor: Point | null): TypedEntry 
   if (m) {
     const length = Number(m[1]);
     check(length);
-    if (length <= 0) throw Error("A typed length must be greater than 0. " + TYPED_ENTRY_HELP);
+    if (length <= 0) throw Error("Length must be greater than 0. " + TYPED_ENTRY_HELP);
     return { kind: "length", length };
   }
+  // #221: a bare negative number is a mistyped length, not "unrecognised text".
+  if (/^-\s*\d+(?:\.\d+)?$/.test(t)) throw Error("Length must be greater than 0. " + TYPED_ENTRY_HELP);
   throw Error(TYPED_ENTRY_HELP);
 }

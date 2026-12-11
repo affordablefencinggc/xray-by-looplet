@@ -1,5 +1,5 @@
 import { distance, type ArchitectProject, type Wall } from "./model.ts";
-import { roofTrims, rooms, wallSolids } from "./geometry.ts";
+import { roofSurface, roofTrims, rooms, wallSolids } from "./geometry.ts";
 
 export type DerivedFinishRow = {
   id: "ceiling_linings" | "ceiling_batts" | "skirting" | "wall_painting" | "eaves_lining";
@@ -137,19 +137,28 @@ export function derivedBuildingQuantities(p: ArchitectProject): DerivedFinishRow
     });
   }
 
-  // 5. Eaves soffit lining (m²): roof perimeter edges × eaves overhang width
+  // 5. Eaves soffit lining (m²): the overhang ring = roof plan area (eaves included) minus the footprint it overhangs.
+  // (#Round24 minor: perimeter × overhang misses the four corner squares, 4.1% short on a 16 × 12 m house.)
   let totalEaveLenM = 0;
   let totalEavesM2 = 0;
+  let totalPlanM2 = 0;
+  let totalFootprintM2 = 0;
   for (const r of p.roofs) {
     if (r.eaves <= 0 || r.points.length < 3) continue;
     let roofPerimM = 0;
+    let a2 = 0;
     for (let i = 0; i < r.points.length; i++) {
-      const a = r.points[i];
-      const b = r.points[(i + 1) % r.points.length];
+      const a = r.points[i]!;
+      const b = r.points[(i + 1) % r.points.length]!;
       roofPerimM += distance(a, b) / 1000;
+      a2 += a[0] * b[1] - b[0] * a[1];
     }
+    const footprintM2 = Math.abs(a2) / 2e6;
+    const planM2 = roofSurface(r).projectedAreaM2;
     totalEaveLenM += roofPerimM;
-    totalEavesM2 += roofPerimM * (r.eaves / 1000);
+    totalFootprintM2 += footprintM2;
+    totalPlanM2 += planM2;
+    totalEavesM2 += planM2 > footprintM2 ? planM2 - footprintM2 : roofPerimM * (r.eaves / 1000);
   }
   if (totalEavesM2 > 0) {
     out.push({
@@ -157,7 +166,7 @@ export function derivedBuildingQuantities(p: ArchitectProject): DerivedFinishRow
       label: "Eaves soffit lining",
       quantity: Number(totalEavesM2.toFixed(2)),
       unit: "m²",
-      basis: `${totalEaveLenM.toFixed(2)} m roof perimeter × eaves overhang across ${p.roofs.length} roof(s)`,
+      basis: `${totalPlanM2.toFixed(2)} m² roof plan − ${totalFootprintM2.toFixed(2)} m² footprint (${totalEaveLenM.toFixed(2)} m of eaves, corner squares included) across ${p.roofs.length} roof(s)`,
       tradeKey: "roof_cover",
     });
   }

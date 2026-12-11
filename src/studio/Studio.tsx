@@ -1,6 +1,7 @@
 import { safeErrorText } from "../lib/credentialShapes";
 import { McpConnectionButton } from './McpConnectionButton';
 import { PrintedScaleAction } from './PrintedScaleAction';
+import { isRasterConvertedDocument } from "./formats/rasterPlanToPdf";
 import { measureNotice } from "./measureNotice";
 import { showScaleCard } from "./scaleCardLink";
 import { measuringBlockedReason } from "./measureGate";
@@ -1588,7 +1589,7 @@ function MeasurePane() {
           </fieldset>
         </AdjustableTopRow>
         {legacyReadOnly ? <div className="integrity-notice" role="status"><strong>Saved measurements need source-coordinate recovery</strong><span>These older coordinates are preserved read-only. They cannot prove alignment to this source or authorize quantities. Export the current manifest in Proof before a reviewed retrace; automatic conversion is unavailable.</span><button type="button" className="pill" onClick={()=>s.setPane("proof")}>Open Proof for export</button></div> : null}
-        {!legacyReadOnly && notice ? <div className="integrity-notice" role={notice.alert ? "alert" : "status"}><strong>{notice.title}</strong><span>{notice.body}</span>{notice.needsScale && source?.kind === "pdf" ? <button type="button" className="pill" data-testid="notice-scale-link" onClick={() => showScaleCard()}>Apply printed scale</button> : null}{notice.review ? <button type="button" className="pill" onClick={() => window.dispatchEvent(new CustomEvent("xray:open-project-menu"))}>Review drawing register</button> : null}</div> : null}
+        {!legacyReadOnly && notice ? <div className="integrity-notice" role={notice.alert ? "alert" : "status"}><strong>{notice.title}</strong><span>{notice.body}</span>{notice.needsScale && source?.kind === "pdf" ? (() => { const convertedImage = isRasterConvertedDocument(activeDocument, source); return <button type="button" className="pill" data-testid="notice-scale-link" disabled={convertedImage} title={convertedImage ? "Printed scale is unavailable for an image you imported (its paper size is unknown). Use two-point calibration instead." : undefined} onClick={() => showScaleCard()}>{convertedImage ? "Use two-point calibration" : "Apply printed scale"}</button>; })() : null}{notice.review ? <button type="button" className="pill" onClick={() => window.dispatchEvent(new CustomEvent("xray:open-project-menu"))}>Review drawing register</button> : null}</div> : null}
         {s.calibrationError ? <IntegrityNotice title="Calibration needs attention" message={s.calibrationError} /> : null}
         {s.traceError ? <IntegrityNotice title="Trace needs attention" message={s.traceError} /> : null}
         {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}

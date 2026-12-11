@@ -42,5 +42,8 @@ test("the selector is the class the card really carries, and the notice offers t
   assert.equal(SCALE_CARD_SELECTOR, ".printed-scale-action");
   const studio = read("./Studio.tsx");
   assert.match(studio, /import \{ showScaleCard \} from "\.\/scaleCardLink";/);
-  assert.match(studio, /notice\.needsScale && source\?\.kind === "pdf" \? <button type="button" className="pill" data-testid="notice-scale-link" onClick=\{\(\) => showScaleCard\(\)\}>Apply printed scale<\/button>/);
+  // The link only shows above the plan while the scale is unset; on an image the app converted it is disabled with a reason (two-point calibration instead).
+  assert.match(studio, /notice\.needsScale && source\?\.kind === "pdf" \? \(\(\) => \{ const convertedImage = isRasterConvertedDocument\(activeDocument, source\);/);
+  assert.match(studio, /data-testid="notice-scale-link" disabled=\{convertedImage\}/);
+  assert.match(studio, /onClick=\{\(\) => showScaleCard\(\)\}>\{convertedImage \? "Use two-point calibration" : "Apply printed scale"\}<\/button>/);
 });

@@ -3,6 +3,7 @@ import { STARTER_TEMPLATES, buildStarterTemplate, type TemplateCategory } from "
 import type { ArchitectProject } from "../architect/model.ts";
 import { checkServicePoints, servicePointTakeoff } from "../architect/servicePoints.ts";
 import { derivedBuildingQuantities } from "../architect/derivedQuantities.ts";
+import { defaultTemplateOffset, designIsEmpty } from "./insertTemplate.ts";
 
 const CATEGORIES: ReadonlyArray<{ id: "all" | TemplateCategory; label: string }> = [
   { id: "all", label: "All (16)" },
@@ -13,15 +14,22 @@ const CATEGORIES: ReadonlyArray<{ id: "all" | TemplateCategory; label: string }>
   { id: "fencing", label: "Fencing" },
 ];
 
+export type TemplateInsertMode = "add" | "replace";
+
 export function StarterTemplatesModal({
   projectId,
+  existingDesign,
   onInsert,
   onClose,
 }: {
   projectId: string;
-  onInsert: (design: ArchitectProject, label: string) => void;
+  /** The design on the canvas now. When it already holds drawn elements the template is ADDED beside it (#242). */
+  existingDesign: ArchitectProject;
+  onInsert: (design: ArchitectProject, label: string, mode: TemplateInsertMode, offset: [number, number]) => void;
   onClose: () => void;
 }) {
+  const hasDesign = !designIsEmpty(existingDesign);
+  const [offsetOverride, setOffsetOverride] = useState<{ x: string; y: string } | null>(null);
   const [category, setCategory] = useState<"all" | TemplateCategory>("all");
   const [selectedId, setSelectedId] = useState<string>(STARTER_TEMPLATES[0].id);
   const [paramValues, setParamValues] = useState<Record<string, number>>(() => {
@@ -71,6 +79,14 @@ export function StarterTemplatesModal({
       };
     }
   }, [activeSpec.id, activeSpec.supportsServicesKit, includeGas, includeServicesKit, paramValues, projectId]);
+
+  const defaultOffset = useMemo<[number, number]>(
+    () => (hasDesign && preview.design ? defaultTemplateOffset(existingDesign, preview.design) : [0, 0]),
+    [existingDesign, hasDesign, preview.design],
+  );
+  const offsetX = offsetOverride ? Number(offsetOverride.x) : defaultOffset[0];
+  const offsetY = offsetOverride ? Number(offsetOverride.y) : defaultOffset[1];
+  const offsetValid = Number.isFinite(offsetX) && Number.isFinite(offsetY);
 
   return (
     <div
@@ -244,21 +260,60 @@ export function StarterTemplatesModal({
               </div>
             ) : null}
 
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+              {hasDesign && (
+                <div data-testid="template-placement" style={{ marginRight: "auto", display: "grid", gap: "4px", fontSize: "12px" }}>
+                  <strong>Your current design stays exactly as it is. The template is added beside it.</strong>
+                  <span style={{ display: "inline-flex", gap: "8px", alignItems: "center" }}>
+                    Place at X
+                    <input
+                      aria-label="Template X offset (mm)"
+                      inputMode="decimal"
+                      style={{ width: "88px" }}
+                      value={offsetOverride ? offsetOverride.x : String(defaultOffset[0])}
+                      onChange={(e) => setOffsetOverride({ x: e.target.value, y: offsetOverride ? offsetOverride.y : String(defaultOffset[1]) })}
+                    />
+                    Y
+                    <input
+                      aria-label="Template Y offset (mm)"
+                      inputMode="decimal"
+                      style={{ width: "88px" }}
+                      value={offsetOverride ? offsetOverride.y : String(defaultOffset[1])}
+                      onChange={(e) => setOffsetOverride({ x: offsetOverride ? offsetOverride.x : String(defaultOffset[0]), y: e.target.value })}
+                    />
+                    mm
+                  </span>
+                </div>
+              )}
               <button type="button" className="pill" onClick={onClose}>
                 Cancel
               </button>
+              {hasDesign && (
+                <button
+                  type="button"
+                  className="pill"
+                  data-testid="replace-with-template-btn"
+                  disabled={!preview.design}
+                  title="Throws away the current design and starts again from this template. You are asked to confirm first."
+                  onClick={() => {
+                    if (!preview.design) return;
+                    onInsert(preview.design, activeSpec.title, "replace", [0, 0]);
+                  }}
+                >
+                  Start a new design from this template…
+                </button>
+              )}
               <button
                 type="button"
                 className="pill primary"
                 data-testid="insert-template-btn"
-                disabled={!preview.design}
+                disabled={!preview.design || !offsetValid}
                 onClick={() => {
                   if (!preview.design) return;
-                  onInsert(preview.design, activeSpec.title);
+                  onInsert(preview.design, activeSpec.title, hasDesign ? "add" : "replace", [Math.round(offsetX), Math.round(offsetY)]);
                 }}
               >
-                Insert template (1 undo step)
+                {hasDesign ? "Add template beside current design (1 undo step)" : "Insert template (1 undo step)"}
               </button>
             </div>
           </div>
