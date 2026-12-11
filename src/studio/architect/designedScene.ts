@@ -3,7 +3,7 @@ import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance.ts'
 import { parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
 import { roofElevationAt, roofFaces, roofSurface, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairFootprint, stairMetrics, wallSolids } from "./geometry.ts";
 import { resolveServicePoint } from "./servicePoints.ts";
-import { trussChordTopMm, TRUSS_CHORD_DEPTH_MM } from "./roofClearance.ts";
+import { roofCoveringLiftMm, trussChordTopMm, TRUSS_CHORD_DEPTH_MM } from "./roofClearance.ts";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { add, cross, distance, mul, unit, wallThickness, type ArchitectProject, type Point } from "./model.ts";
 import { designedPartFacets, registerDesignedFacets, type DesignedPartOwner } from "../designedFacets.ts";
@@ -543,7 +543,7 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
   let roofFaceCount = 0;
   for (const r of p.roofs) {
     owner = { id: r.id, kind: "roof" };
-    const y = (levelById.get(r.levelId)?.elevation ?? lowest) + r.offset, m: Mesh = { positions: [], indices: [] }, faces = roofFaces(r), surf = roofSurface(r);
+    const y = (levelById.get(r.levelId)?.elevation ?? lowest) + r.offset + roofCoveringLiftMm(p, r), m: Mesh = { positions: [], indices: [] }, faces = roofFaces(r), surf = roofSurface(r);
     for (const f of faces) face(m, f.points.map(([x, z], i) => [x * MM, (y + f.heights[i]) * MM, z * MM]));
     roofFaceCount += faces.length;
     part(`roof-${r.id}`, "roof", r.name, "roof", r.levelId, "roof", m, `Authored roof over ${faces.length} pitched face(s) — ${surf.slopedAreaM2.toFixed(2)} m² sloped (${surf.projectedAreaM2.toFixed(2)} m² plan); covering build-up unspecified.`);

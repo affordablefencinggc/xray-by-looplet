@@ -17,7 +17,7 @@ import { WalkDoorPrompt } from "../WalkDoorPrompt";
 import { createFirstPersonArm } from "../FirstPersonArm";
 import { resolveServicePoint } from "./servicePoints";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { trussChordTopMm, trussPostTopMm } from "./roofClearance";
+import { roofCoveringLiftMm, trussChordTopMm, trussPostTopMm } from "./roofClearance";
 import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairFootprint, stairMetrics, type Polygon } from "./geometry";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { Earcut } from "three/src/extras/Earcut.js";
@@ -1092,7 +1092,7 @@ export function Architect3D({
             }
           }
           for (const r of lvRoofs) {
-            const y = lv.elevation + r.offset;
+            const y = lv.elevation + r.offset + roofCoveringLiftMm(p, r);
             for (const f of roofFaces(r)) {
               const positions = [];
               for (let i = 1; i < f.points.length - 1; i++)

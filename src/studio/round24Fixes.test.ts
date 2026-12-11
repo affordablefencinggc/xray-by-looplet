@@ -239,3 +239,23 @@ test("hip roof: the original defect is real (nominal chord top is above the roof
   assert.ok(tr.elevationMm + 90 > roofAtEnd, "without the fix the chord top is above the roof covering at the truss end");
   assert.ok(trussChordTopMm(p, tr) < roofAtEnd, "with the fix the chord top is below the roof covering at the truss end");
 });
+
+test("roof covering is drawn above the wall plate by more than the drop at the outer wall face, on every pitched template roof", async () => {
+  const { roofCoveringLiftMm } = await import("./architect/roofClearance.ts");
+  const { wallThickness } = await import("./architect/model.ts");
+  const { STARTER_TEMPLATES } = await import("./templates/starterTemplates.ts");
+  let pitched = 0;
+  for (const spec of STARTER_TEMPLATES) {
+    const p = buildStarterTemplate(spec.id, {}, { projectId: "p-lift" });
+    for (const r of p.roofs) {
+      const lift = roofCoveringLiftMm(p, r);
+      assert.ok(lift >= 0 && lift <= 150, `${spec.id}: lift ${lift} within 0..150 mm`);
+      const tanMax = Math.max(0, ...r.edges.filter((e) => !e.gable && e.pitch > 0).map((e) => Math.tan((e.pitch * Math.PI) / 180)));
+      if (tanMax === 0) { assert.equal(lift, 0, `${spec.id}: a flat roof is not lifted`); continue; }
+      pitched += 1;
+      const maxT = Math.max(...p.walls.filter((w) => w.levelId === r.levelId).map((w) => wallThickness(w)));
+      assert.ok(lift >= Math.min(150, tanMax * (maxT / 2)), `${spec.id}: lift ${lift} covers the ${(tanMax * (maxT / 2)).toFixed(0)} mm drop at the outer wall face`);
+    }
+  }
+  assert.ok(pitched >= 4, `expected several pitched roofs, got ${pitched}`);
+});

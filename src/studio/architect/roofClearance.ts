@@ -1,5 +1,5 @@
 import { roofElevationAt } from "./geometry.ts";
-import type { ArchitectProject, Point, RoofTruss } from "./model.ts";
+import { wallThickness, type ArchitectProject, type Point, type RoofTruss } from "./model.ts";
 
 /** Gap kept between the top of a truss member and the underside of the roof covering. */
 export const TRUSS_ROOF_CLEARANCE_MM = 25;
@@ -37,4 +37,17 @@ export function trussPostTopMm(
     if (roofRel !== null) top = Math.min(top, roofRel - TRUSS_ROOF_CLEARANCE_MM);
   }
   return top;
+}
+
+/**
+ * How far (mm) the roof covering is drawn above the top of the wall plate, in the 3D viewers only. The roof surface
+ * is authored through the wall line, so at the outer face of a thick wall it is already lower than the wall top by
+ * tan(pitch) × half the wall thickness; without this lift the top of every wall poked through the sloping roof as a thin
+ * rail along the eaves, on every pitched roof.
+ */
+export function roofCoveringLiftMm(p: ArchitectProject, roof: ArchitectProject["roofs"][number]): number {
+  const tanMax = Math.max(0, ...roof.edges.filter((e) => !e.gable && e.pitch > 0).map((e) => Math.tan((e.pitch * Math.PI) / 180)));
+  if (tanMax === 0) return 0;
+  const maxThickness = Math.max(0, ...p.walls.filter((w) => w.levelId === roof.levelId).map((w) => wallThickness(w)));
+  return Math.min(150, Math.round(tanMax * (maxThickness / 2) + 10));
 }

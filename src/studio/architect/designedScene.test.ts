@@ -18,6 +18,7 @@ import { createHash } from "node:crypto";
 import { demonstration, emptyProject, newWall, removeEntity, validateProject, type ArchitectProject, type Point } from "./model.ts";
 import { BUILDING_CATALOG, parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
 import { DESIGNED_MATERIALS, DESIGNED_SCENE_ID, buildDesignedScene, sha256Hex } from "./designedScene.ts";
+import { roofCoveringLiftMm } from "./roofClearance.ts";
 
 const footprint: Point[] = [[0, 0], [8000, 0], [8000, 5000], [0, 5000]];
 /** One level, four walls, a door, a window, a slab and a hip roof: the smallest complete designed house. */
@@ -65,7 +66,8 @@ test("an empty design is refused; a designed house becomes a valid, fully inferr
 });
 
 test("geometry follows the authored design: wall heights, hosted openings, slab and roof levels", () => {
-  const scene = buildDesignedScene(house());
+  const proj = house();
+  const scene = buildDesignedScene(proj);
   const walls = scene.objects.filter(part => part.category === "wall");
   assert.ok(walls.length >= 4 && walls.every(part => part.level === "ground"));
   for (const wall of walls) {
@@ -83,7 +85,10 @@ test("geometry follows the authored design: wall heights, hosted openings, slab 
   const roof = scene.objects.find(part => part.category === "roof")!;
   assert.equal(roof.level, "roof");
   // The eaves overhang 450 mm past the wall line, so the faces dip below the 2700 mm roof offset by 450·tan(22.5°), exactly as Architect3D draws them.
-  assert.equal(Math.round(extent(roof, 1)[0] * 1000), Math.round(2700 - 450 * Math.tan(Math.PI / 8)));
+  // The roof covering is drawn roofCoveringLiftMm above the wall plate (so wall tops never poke through the eaves), in both viewers.
+  const lift = roofCoveringLiftMm(proj, proj.roofs[0]);
+  assert.ok(lift > 0 && lift <= 150);
+  assert.equal(Math.round(extent(roof, 1)[0] * 1000), Math.round(2700 + lift - 450 * Math.tan(Math.PI / 8)));
   assert.ok(extent(roof, 1)[1] > 3.5);
   assert.ok(scene.objects.filter(part => part.category === "roof-trim").every(part => part.level === "roof" && part.indices.length % 3 === 0));
   assert.ok(scene.objects.every(part => part.indices.every(i => i < part.positions.length / 3)));
