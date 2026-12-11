@@ -3,6 +3,7 @@ import { useDesignConfirmation } from "./useDesignConfirmation";
 import { historyKeyAllowed } from "./historyKeys.ts";
 import { SyncDesignMaterials } from "./SyncDesignMaterials";
 import { prepareArchitectEdits, prepareArchitectElements, registerArchitectController } from "../assistant/architectBridge.ts";
+import { ArchitectPreparationRejected } from "../assistant/actionOutcome.ts";
 import { ArchitectAi } from "./ArchitectAi";
 import { AlterationStagePreview } from "./AlterationStagePreview";
 import { ArchitectSheets } from "./ArchitectSheets";
@@ -1449,13 +1450,21 @@ export function ArchitectWorkspace() {
     },
     draw(args) {
       const current = sessionRef.current;
-      if (!ready || useStudio.getState().pane !== "sketch" || useStudio.getState().job.id !== args.expectedJobId || current.value.id !== args.expectedJobId)
-        throw Error("Open the current project's Architectural workspace before drawing.");
-      if (current.blocked || current.error || error) throw Error(current.error || error || "Architectural design recovery must finish before drawing.");
-      if (current.value.revision !== args.expectedRevision) throw Error("The design revision changed. Read the design again before drawing.");
-      if (current.value !== p) throw Error("The design view is updating. Read the design again after it renders.");
-      if (anchor || points.length || length.trim()) throw Error("Finish or cancel the current drawing gesture before applying assistant edits.");
-      const prepared = prepareArchitectElements(current.value, args);
+      // #254: everything up to the commit is preparation and writes nothing, so a refusal here is a
+      // confirmed non-execution. Without that receipt the task record stays blocked for every later action.
+      let prepared: ReturnType<typeof prepareArchitectElements>;
+      try {
+        if (!ready || useStudio.getState().pane !== "sketch" || useStudio.getState().job.id !== args.expectedJobId || current.value.id !== args.expectedJobId)
+          throw Error("Open the current project's Architectural workspace before drawing.");
+        if (current.blocked || current.error || error) throw Error(current.error || error || "Architectural design recovery must finish before drawing.");
+        if (current.value.revision !== args.expectedRevision) throw Error("The design revision changed. Read the design again before drawing.");
+        if (current.value !== p) throw Error("The design view is updating. Read the design again after it renders.");
+        if (anchor || points.length || length.trim()) throw Error("Finish or cancel the current drawing gesture before applying assistant edits.");
+        prepared = prepareArchitectElements(current.value, args);
+      } catch (cause) {
+        if (cause instanceof ArchitectPreparationRejected) throw cause;
+        throw new ArchitectPreparationRejected(cause, current.value.id, current.value.revision);
+      }
       if (!commit(prepared.draft)) throw Error(sessionRef.current.error || "The drawing change was not saved. Existing design remains active.");
       setPanel("draw"); setTool("select"); setSelected(prepared.created.at(-1)?.id ?? null);
       resetDrawing();
@@ -1467,13 +1476,20 @@ export function ArchitectWorkspace() {
     },
     edit(args) {
       const current = sessionRef.current;
-      if (!ready || useStudio.getState().pane !== "sketch" || useStudio.getState().job.id !== args.expectedJobId || current.value.id !== args.expectedJobId)
-        throw Error("Open the current project's Architectural workspace before editing.");
-      if (current.blocked || current.error || error) throw Error(current.error || error || "Architectural design recovery must finish before editing.");
-      if (current.value.revision !== args.expectedRevision) throw Error("The design revision changed. Read the design again before editing.");
-      if (current.value !== p) throw Error("The design view is updating. Read the design again after it renders.");
-      if (anchor || points.length || length.trim()) throw Error("Finish or cancel the current drawing gesture before applying assistant edits.");
-      const prepared = prepareArchitectEdits(current.value, args);
+      // #254: as in draw, a refusal before the commit wrote nothing and is a confirmed non-execution.
+      let prepared: ReturnType<typeof prepareArchitectEdits>;
+      try {
+        if (!ready || useStudio.getState().pane !== "sketch" || useStudio.getState().job.id !== args.expectedJobId || current.value.id !== args.expectedJobId)
+          throw Error("Open the current project's Architectural workspace before editing.");
+        if (current.blocked || current.error || error) throw Error(current.error || error || "Architectural design recovery must finish before editing.");
+        if (current.value.revision !== args.expectedRevision) throw Error("The design revision changed. Read the design again before editing.");
+        if (current.value !== p) throw Error("The design view is updating. Read the design again after it renders.");
+        if (anchor || points.length || length.trim()) throw Error("Finish or cancel the current drawing gesture before applying assistant edits.");
+        prepared = prepareArchitectEdits(current.value, args);
+      } catch (cause) {
+        if (cause instanceof ArchitectPreparationRejected) throw cause;
+        throw new ArchitectPreparationRejected(cause, current.value.id, current.value.revision);
+      }
       if (!commit(prepared.draft)) throw Error(sessionRef.current.error || "The edit was not saved. Existing design remains active.");
       const saved = sessionRef.current.value;
       const revisionOf = (id: string) => {
@@ -1496,13 +1512,19 @@ export function ArchitectWorkspace() {
     },
     undo(args) {
       const current = sessionRef.current;
-      if (!ready || useStudio.getState().pane !== "sketch" || useStudio.getState().job.id !== args.expectedJobId || current.value.id !== args.expectedJobId)
-        throw Error("Open the current project's Architectural workspace before undoing.");
-      if (current.blocked || current.error || error) throw Error(current.error || error || "Architectural design recovery must finish before undoing.");
-      if (current.value.revision !== args.expectedRevision) throw Error("The design revision changed. Read the design again before undoing.");
-      if (current.value !== p) throw Error("The design view is updating. Wait for the current revision to render.");
-      if (anchor || points.length || length.trim()) throw Error("Finish or cancel the current drawing gesture before undoing.");
-      if (!undo.current.length) throw Error("No architectural change is available to undo in this session.");
+      // #254: the refusals before the undo step wrote nothing and are confirmed non-executions.
+      try {
+        if (!ready || useStudio.getState().pane !== "sketch" || useStudio.getState().job.id !== args.expectedJobId || current.value.id !== args.expectedJobId)
+          throw Error("Open the current project's Architectural workspace before undoing.");
+        if (current.blocked || current.error || error) throw Error(current.error || error || "Architectural design recovery must finish before undoing.");
+        if (current.value.revision !== args.expectedRevision) throw Error("The design revision changed. Read the design again before undoing.");
+        if (current.value !== p) throw Error("The design view is updating. Wait for the current revision to render.");
+        if (anchor || points.length || length.trim()) throw Error("Finish or cancel the current drawing gesture before undoing.");
+        if (!undo.current.length) throw Error("No architectural change is available to undo in this session.");
+      } catch (cause) {
+        if (cause instanceof ArchitectPreparationRejected) throw cause;
+        throw new ArchitectPreparationRejected(cause, current.value.id, current.value.revision);
+      }
       historyStep(true);
       const saved = sessionRef.current;
       if (saved.error || saved.blocked || saved.value.revision !== args.expectedRevision + 1) throw Error(saved.error || "Undo was not saved.");

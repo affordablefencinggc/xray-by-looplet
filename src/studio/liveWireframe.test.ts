@@ -53,10 +53,10 @@ test("mismatched bytes stop before request; unavailable engine never substitutes
   let calls = 0;
   await assert.rejects(generateLiveWireframe({ ...source, sha256: "0".repeat(64) }, 2, undefined, async () => { calls++; return Response.json(fixture()); }), /identity/);
   assert.equal(calls, 0);
-  await assert.rejects(generateLiveWireframe(source, 2, undefined, async () => Response.json({ error: "Python unavailable" }, { status: 503 })), /Python unavailable/);
-  // Z-08: the engine's own words are shown, with any credential-shaped piece in them replaced.
+  await assert.rejects(generateLiveWireframe(source, 2, undefined, async () => Response.json({ error: "Python unavailable" }, { status: 503 })), /drawing lines could not be read/);
+  // #255: an answer that names the engine or a library is replaced by plain words; a credential never reaches the screen either way.
   await assert.rejects(generateLiveWireframe(source, 2, undefined, async () => Response.json({ error: "Python failed: api_key=PlantedEngineKey0123456789abcdef" }, { status: 500 })),
-    (e: unknown) => e instanceof Error && e.message === "Python failed: api_key=[redacted]");
+    (e: unknown) => e instanceof Error && e.message === "This sheet's drawing lines could not be read. The drawing itself still opens in Drawings.");
 });
 test("result rejects other source/page, count mismatches, invalid commands and nonfinite geometry", () => {
   const badSource = fixture(); badSource.source.sha256 = "0".repeat(64);

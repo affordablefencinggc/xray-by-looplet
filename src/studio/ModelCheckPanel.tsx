@@ -1,5 +1,5 @@
 import "./modelCheck.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useStudio } from "./store";
 import { loadArchitectSyncPreferred, subscribeCachedArchitect } from "./architect/architectIdb";
 import { checkModel, explainRefusedDesign, type ModelIssue, type RefusalFinding } from "./architect/modelCheck";
@@ -37,10 +37,18 @@ type State =
  * design was refused by the loader, every problem found in its stored text, named by element. The design is re-read every two seconds, but the
  * check only runs again when the stored text has changed.
  */
+/**
+ * #257: the finding groups this panel renders besides the design geometry check and the drawing-set audit.
+ * The unified overview counts every group it shows, so these travel up the same way the title-block count does.
+ */
+export type ModelCheckOtherIssueCounts = { services: number; structural: number; informationRequirements: number };
+
 export function ModelCheckPanel({
   onTitleBlockIssuesCount,
+  onOtherIssueCounts,
 }: {
   onTitleBlockIssuesCount?: (count: number) => void;
+  onOtherIssueCounts?: (counts: ModelCheckOtherIssueCounts) => void;
 } = {}) {
   const projectId = useStudio(s => s.job.id);
   const projectName = useStudio(s => s.job.name);
@@ -76,6 +84,28 @@ export function ModelCheckPanel({
   useEffect(() => {
     onTitleBlockIssuesCount?.(drawingAudit?.contradictions.length ?? 0);
   }, [drawingAudit, onTitleBlockIssuesCount]);
+
+  // #257: services, footings/trusses/columns and information-requirement findings are rendered here, so the
+  // overview needs their counts. They are computed once per saved design instead of inside the render blocks.
+  const [informationFindings, setInformationFindings] = useState(0);
+  const checkedDesign = state.kind === "checked" ? state.design : null;
+  const serviceChecks = useMemo(() => (checkedDesign ? checkServicePoints(checkedDesign) : []), [checkedDesign]);
+  const structuralChecks = useMemo(
+    () =>
+      checkedDesign
+        ? checkStructuralElements(checkedDesign, {
+            footings: getCachedUniversalModel(projectId)?.ifc?.elementCounts.footings ?? 0,
+          })
+        : [],
+    [checkedDesign, projectId],
+  );
+  useEffect(() => {
+    onOtherIssueCounts?.({
+      services: serviceChecks.length,
+      structural: structuralChecks.length,
+      informationRequirements: informationFindings,
+    });
+  }, [serviceChecks, structuralChecks, informationFindings, onOtherIssueCounts]);
 
   // #181 & #182: Audit every sheet of the active PDF for title-block area contradictions and state/jurisdiction
   useEffect(() => {
@@ -254,67 +284,57 @@ export function ModelCheckPanel({
         <p>{state.issues.length ? `${state.issues.length} problem${state.issues.length === 1 ? "" : "s"} found in ${state.walls} walls and ${state.rooms} rooms.` : `No problems found in ${state.walls} walls and ${state.rooms} rooms.`} Also checked: {state.slabs} slab{state.slabs === 1 ? "" : "s"} and {state.roofs} roof{state.roofs === 1 ? "" : "s"}. This checks wall, room, slab, roof and opening geometry in the saved design only; it does not check imported models, solids or verify building-code compliance.</p>
         {state.issues.length > 0 && <ul>{state.issues.map((issue, i) => <li key={issue.code + i} data-model-issue={issue.code}>{issue.message}</li>)}</ul>}
         {/* Q-05: the information requirements of the rule set chosen for this project, checked against the same saved design. */}
-        <InformationRequirementsPanel projectId={projectId} design={state.design} />
+        <InformationRequirementsPanel projectId={projectId} design={state.design} onFindingsCount={setInformationFindings} />
         {/* S2: Service-point clashes (windows/doors) and gutter runs without downpipes */}
-        {(() => {
-          const spChecks = checkServicePoints(state.design);
-          if (!spChecks.length) return null;
-          return (
-            <div
-              data-testid="service-point-checks"
-              style={{
-                marginTop: "12px",
-                padding: "10px 12px",
-                borderRadius: "8px",
-                border: "1px solid #b45309",
-                background: "#fffbeb",
-                fontSize: "13px",
-              }}
-            >
-              <strong style={{ display: "block", marginBottom: "6px", color: "#92400e" }}>
-                Services &amp; downpipe checks ({spChecks.length})
-              </strong>
-              <ul style={{ margin: 0, paddingLeft: "18px", display: "grid", gap: "4px" }}>
-                {spChecks.map((f) => (
-                  <li key={f.id} data-service-check={f.kind} style={{ color: f.severity === "error" ? "#991b1b" : "#92400e" }}>
-                    {f.message}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })()}
+        {serviceChecks.length > 0 && (
+          <div
+            data-testid="service-point-checks"
+            style={{
+              marginTop: "12px",
+              padding: "10px 12px",
+              borderRadius: "8px",
+              border: "1px solid #b45309",
+              background: "#fffbeb",
+              fontSize: "13px",
+            }}
+          >
+            <strong style={{ display: "block", marginBottom: "6px", color: "#92400e" }}>
+              Services &amp; downpipe checks ({serviceChecks.length})
+            </strong>
+            <ul style={{ margin: 0, paddingLeft: "18px", display: "grid", gap: "4px" }}>
+              {serviceChecks.map((f) => (
+                <li key={f.id} data-service-check={f.kind} style={{ color: f.severity === "error" ? "#991b1b" : "#92400e" }}>
+                  {f.message}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {/* S4: Structural footing & roof truss checks */}
-        {(() => {
-          const stChecks = checkStructuralElements(state.design, {
-            footings: (getCachedUniversalModel(projectId)?.ifc?.elementCounts.footings ?? 0),
-          });
-          if (!stChecks.length) return null;
-          return (
-            <div
-              data-testid="structural-element-checks"
-              style={{
-                marginTop: "10px",
-                padding: "10px 12px",
-                borderRadius: "8px",
-                border: "1px solid #b45309",
-                background: "#fffbeb",
-                fontSize: "13px",
-              }}
-            >
-              <strong style={{ display: "block", marginBottom: "6px", color: "#92400e" }}>
-                Footings, trusses &amp; columns checks ({stChecks.length})
-              </strong>
-              <ul style={{ margin: 0, paddingLeft: "18px", display: "grid", gap: "4px" }}>
-                {stChecks.map((f) => (
-                  <li key={f.id} data-structural-check={f.kind} style={{ color: "#92400e" }}>
-                    {f.message}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })()}
+        {structuralChecks.length > 0 && (
+          <div
+            data-testid="structural-element-checks"
+            style={{
+              marginTop: "10px",
+              padding: "10px 12px",
+              borderRadius: "8px",
+              border: "1px solid #b45309",
+              background: "#fffbeb",
+              fontSize: "13px",
+            }}
+          >
+            <strong style={{ display: "block", marginBottom: "6px", color: "#92400e" }}>
+              Footings, trusses &amp; columns checks ({structuralChecks.length})
+            </strong>
+            <ul style={{ margin: 0, paddingLeft: "18px", display: "grid", gap: "4px" }}>
+              {structuralChecks.map((f) => (
+                <li key={f.id} data-structural-check={f.kind} style={{ color: "#92400e" }}>
+                  {f.message}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </>}
       {/* S1: Trade-by-trade Scope Completeness Checklist (gates Quote PDF when active) */}
       {(() => {

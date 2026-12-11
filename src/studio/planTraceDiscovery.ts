@@ -14,8 +14,8 @@ export function planTraceRequestPage(page: number, tracedBefore: boolean, stacki
 
 /** What the view says while the tracer works: checking every calibrated sheet for the plan, or tracing the one sheet that was asked for. */
 export function planTraceProgressText(requestPage: number | null, stacking: boolean): { status: string; detail: string } {
-  if (stacking) return { status: "Tracing the floors you chose with the local Python engine…", detail: "The Python engine is tracing the wall geometry of each floor you chose." };
+  if (stacking) return { status: "Tracing the floors you chose with the local tracing engine…", detail: "The tracing engine is tracing the wall geometry of each floor you chose." };
   if (requestPage === null)
-    return { status: "Checking drawing scales and tracing plan sheets with the local Python engine…", detail: "The Python engine is finding a calibrated plan sheet and tracing its wall geometry." };
-  return { status: `Tracing sheet ${requestPage} with the local Python engine…`, detail: `The Python engine is tracing the wall geometry of sheet ${requestPage}.` };
+    return { status: "Checking drawing scales and tracing plan sheets with the local tracing engine…", detail: "The tracing engine is finding a calibrated plan sheet and tracing its wall geometry." };
+  return { status: `Tracing sheet ${requestPage} with the local tracing engine…`, detail: `The tracing engine is tracing the wall geometry of sheet ${requestPage}.` };
 }

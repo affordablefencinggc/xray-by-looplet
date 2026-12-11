@@ -11,7 +11,7 @@ export const Route = createFileRoute('/api/source-geometry')({ server: { handler
     const { sourceGeometryAccess, sourceGeometry } = await import('../lib/sourceGeometry.server');
     const denied = sourceGeometryAccess(request);
     if (denied === 'host-unavailable')
-      return Response.json({ error: 'The Python source bridge is unavailable in this host.' }, { status: 503 });
+      return Response.json({ error: 'The local source bridge is unavailable in this host.' }, { status: 503 });
     const { readAssistantBody, assistantFailure } = await import('../lib/assistantAi.server');
     if (denied) return Response.json({ error: 'Cross-site request refused.' }, { status: 403 });
     if (request.headers.get('content-type')?.split(';')[0] !== 'application/json')

@@ -15,7 +15,7 @@ export const AI_OFF_MESSAGE =
 export const AI_DATA_FLOW_STATEMENT = {
   title: "AI privacy & data flow",
   summary:
-    "When AI is turned off for this project, zero drawing files, project records, images, or prompts leave this machine for any AI service. All local tools — Drawings, Takeoff, Design, 3D viewer, Estimate, Checks, local Python tracing, and file exports — continue to work locally.",
+    "When AI is turned off for this project, zero drawing files, project records, images, or prompts leave this machine for any AI service. All local tools — Drawings, Takeoff, Design, 3D viewer, Estimate, Checks, local 3D tracing, and file exports — continue to work locally.",
   whenAiOn:
     "When AI is on and you actively trigger an AI feature, X-Ray sends only the data required for that request to the selected external AI provider:",
   providers: [

@@ -29,10 +29,10 @@ export function sourceEngineCapability(reason: SourceEngineReason): SourceEngine
 
 export function sourceEngineCapabilityMessage(capability: SourceEngineCapability): string {
   switch (capability.reason) {
-    case 'ready': return 'Local Python/PDFium is ready for live 2D PDF outlines.';
+    case 'ready': return 'The local source reader is ready for live 2D PDF outlines.';
     case 'host-unavailable': return 'This host does not provide the local source-engine bridge.';
     case 'cross-site-refused': return 'The source-engine check was refused by the same-origin security policy.';
-    case 'runtime-unavailable': return 'The local Python/PDFium source runtime is unavailable.';
+    case 'runtime-unavailable': return 'The local source reader is unavailable.';
     case 'probe-timeout': return 'The local source-engine readiness check timed out. Retry the check.';
     case 'probe-invalid': return 'The local source engine did not pass its readiness check.';
     case 'cancelled': return 'The source-engine readiness check was cancelled.';

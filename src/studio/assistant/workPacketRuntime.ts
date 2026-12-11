@@ -18,6 +18,7 @@ import { WORK_PACKET_POLICY } from './workPacket';
 import { WORKFLOW_VERSION, emptyWorkflow, nextToolStep, recordWorkflowResult, completionStep, routingBrief, type RoutingContext } from './workflowRouting';
 import { parseCompletionPreflight, completionStepForObjective, type CompletionRequirement } from './completionPreflight';
 import { addResponseUsage, boundOutputToCap, MIN_CAPPED_OUTPUT_TOKENS, reportedCapReached, utf8InputBound } from './usageCost';
+import { reconciledDesignIntent } from './pendingActionReconcile.ts';
 export { shortInteraction } from './shortInteraction.ts';
 
 function routingContext(snapshot: ProjectSnapshot): RoutingContext {
@@ -61,7 +62,8 @@ export async function beginGovernedWork(projectId: string, objective: string, in
   for (const prior of existing.slice(0, 8)) {
     if (!await verifyWorkJournal(prior, await readWorkEvents(prior.id))) throw Error('Saved task audit verification failed. Original records are preserved; review them before continuing.');
   }
-  const uncertain = existing.filter(p => p.pendingAction);
+  let uncertain = existing.filter(p => p.pendingAction);
+  const reconciledNote = (tool: string, revision: number) => `The earlier ${tool} attempt left the design at revision ${revision}, so it is closed as not executed. Read the current design before acting.`;
   const discussionOnly = isDiscussionOnlyObjective(objective);
   // A tools-prohibited message declares no tools at all, so no workflow tool step can ever be
   // satisfied for it. That is the caller's decision, threaded in rather than re-derived here: the
@@ -223,8 +225,34 @@ export async function beginGovernedWork(projectId: string, objective: string, in
     },
     async call(tool: string, args: Record<string, unknown>, execute: () => Promise<ToolResult>, authorize?: () => Promise<string | null>): Promise<ToolResult> {
       if (journalFailed) throw Error('Task audit storage failed. No further tools may run.');
-      if (uncertain.length && isAssistantEditTool(tool)) throw Error('A prior action has an unconfirmed outcome. Read current state and reconcile the saved task record before editing.');
       const snapshot = readLiveProjectSnapshot(projectId);
+      if (isAssistantEditTool(tool)) {
+        // #254: an attempt that provably changed nothing is closed here, so one failed edit cannot
+        // refuse every later action in this task and in every task after it.
+        if (packet.pendingAction) {
+          const reconciled = await reconciledDesignIntent(packet.id, snapshot.designRevision, readWorkEvents, isAssistantEditTool);
+          if (reconciled) {
+            packet = { ...packet, pendingAction: null, nextAction: reconciledNote(reconciled.tool, reconciled.intentDesignRevision) };
+            await write('pending-action-reconciled', { ...reconciled, liveDesignRevision: snapshot.designRevision, packet: packet.id });
+          }
+        }
+        if (uncertain.length) {
+          const stillUncertain: WorkPacket[] = [];
+          for (const prior of uncertain) {
+            const reconciled = await reconciledDesignIntent(prior.id, snapshot.designRevision, readWorkEvents, isAssistantEditTool);
+            if (!reconciled) { stillUncertain.push(prior); continue; }
+            try {
+              await saveWorkEvent(
+                { ...prior, pendingAction: null, nextAction: reconciledNote(reconciled.tool, reconciled.intentDesignRevision) },
+                'pending-action-reconciled',
+                { ...reconciled, liveDesignRevision: snapshot.designRevision, packet: prior.id },
+              );
+            } catch { stillUncertain.push(prior); }
+          }
+          uncertain = stillUncertain;
+        }
+        if (uncertain.length) throw Error('A prior action has an unconfirmed outcome. Read current state and reconcile the saved task record before editing.');
+      }
       packet = refreshWorkPacket(packet, snapshot);
       // Identity, recovery, pending-action and staleness run before the prompt. The professional-authority
       // refusal is a property of the tool name alone, so it is never satisfied by anything the user or

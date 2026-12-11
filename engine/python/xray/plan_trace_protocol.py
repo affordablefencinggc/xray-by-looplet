@@ -665,11 +665,15 @@ def main() -> int:
         sys.stdout.write(json.dumps({"error": str(error)[:1000], "code": error.code, "strokedLines": error.stroked_lines,
                                      "suggestedThicknessMm": error.suggested_mm}, separators=(",", ":")))
         return 1
-    except (ProtocolError, PlanTraceError, json.JSONDecodeError) as error:
+    except (ProtocolError, PlanTraceError, WireframeError, json.JSONDecodeError) as error:
         sys.stdout.write(json.dumps({"error": str(error)[:1000]}, separators=(",", ":")))
         return 1
-    except Exception as error:  # fail closed; details stay out of the response
-        sys.stdout.write(json.dumps({"error": f"Plan tracing failed ({type(error).__name__}); no model was generated."}, separators=(",", ":")))
+    except Exception as error:  # fail closed; #255: no library or class name in the answer, which goes to a screen
+        sys.stdout.write(json.dumps({
+            "error": "This drawing could not be traced automatically, and no model was made. Measure it in Takeoff, or choose one plan sheet in Source page.",
+            # Kept for the server log only; the server never returns it to a browser.
+            "errorClass": type(error).__name__,
+        }, separators=(",", ":")))
         return 1
 
 

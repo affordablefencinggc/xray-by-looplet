@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AssistantServiceError, allowAssistantRequest } from "./assistantAi.server.ts";
 import { parseSourceBuilding, type SourceBuilding } from "../studio/sourceBuilding.ts";
+import { plainFailureText, PLAN_TRACE_UNAVAILABLE_TEXT } from "../studio/plainFailureText.ts";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 
 /** A scale the person locked in Takeoff for one source page: millimetres per PDF point. Verified by the person, not guessed. */
@@ -232,7 +233,7 @@ export function validatePlanTraceResult(
     singleWrong
   ) {
     throw new AssistantServiceError(
-      "Python trace result does not match the active document and selected sheet.",
+      "The trace result does not match the active document and selected sheet.",
       422,
     );
   }
@@ -336,10 +337,10 @@ export async function runPlanTrace(
       );
       signal?.addEventListener("abort", abort, { once: true });
       child.on("error", () =>
-        finish(new AssistantServiceError("The local Python plan tracer is unavailable.", 503)),
+        finish(new AssistantServiceError("The local plan tracer is unavailable.", 503)),
       );
       child.stdin.on("error", () =>
-        finish(new AssistantServiceError("The Python tracer could not read this PDF.", 502)),
+        finish(new AssistantServiceError("The plan tracer could not read this PDF.", 502)),
       );
       child.stderr.resume();
       child.stdout.on("data", (chunk: Buffer) => {
@@ -374,20 +375,25 @@ export async function runPlanTrace(
               });
               return;
             }
-            if (code !== 0 || rawResult.error)
+            if (code !== 0 || rawResult.error) {
+              const detail = typeof rawResult.error === "string" ? rawResult.error : "";
+              const failureClass = typeof rawResult.errorClass === "string" ? rawResult.errorClass : "";
+              // #255: the library or exception class is kept for the server log only. The browser is
+              // told plain words, never the engine's or the library's own text.
+              if (detail || failureClass)
+                console.error(`[plan-trace] ${failureClass || "failed"}: ${detail}`.slice(0, 600));
               throw new AssistantServiceError(
-                typeof rawResult.error === "string"
-                  ? rawResult.error
-                  : "Python plan tracing failed; no scene was generated.",
+                detail ? plainFailureText(detail, PLAN_TRACE_UNAVAILABLE_TEXT) : PLAN_TRACE_UNAVAILABLE_TEXT,
                 422,
               );
+            }
             finish(undefined, validatePlanTraceResult(rawResult, parsed.data));
           } catch (error) {
             finish(
               error instanceof AssistantServiceError
                 ? error
                 : new AssistantServiceError(
-                    error instanceof Error ? error.message : "Invalid Python plan trace result.",
+                    error instanceof Error ? error.message : "Invalid plan trace result.",
                     422,
                   ),
             );

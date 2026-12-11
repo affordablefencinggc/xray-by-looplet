@@ -959,19 +959,29 @@ export function SourceBuildingViewer({
   const savedDesign = useSavedDesignDigest(job.id, boundDesignDigest);
   const designOffered = showDesignOffered(savedDesign, boundDesignDigest);
   const [localCatalogId, setLocalCatalogId] = useState<string | undefined>(undefined);
+  // #256: choosing a demo model from the viewer's own list while a design is shown must actually open that demo,
+  // and the person must be able to come back to the design. The explicit demo choice is remembered here until
+  // the design is asked for again.
+  const [designPreferred, setDesignPreferred] = useState(false);
+  useEffect(() => { setDesignPreferred(false); }, [job.id]);
+  const showAuthoredDesign = (sha?: string) => {
+    setDesignPreferred(true);
+    setLocalCatalogId(undefined);
+    setSelection(sha ? { key: `${key}:${sha}`, kind: "designed" } : { key: viewKey, kind: "designed" });
+  };
   const urlBuildingId =
     typeof window !== "undefined"
       ? new URLSearchParams(window.location.search).get("building") ?? undefined
       : undefined;
   const explicitBuildingId = localCatalogId ?? initialBuildingId ?? urlBuildingId;
-  const explicitCatalogRequested = Boolean(
+  const explicitCatalogRequested = !designPreferred && Boolean(
     explicitBuildingId && BUILDING_CATALOG.some((c) => c.id === explicitBuildingId),
   );
   if (!hydrated || blocked || (kind === "waiting" && !explicitCatalogRequested)) return <div className="source-building p-5" role="status">
     <strong>{projectNameLabel(job.name).text}</strong><p>{safeErrorText(documentError, "") || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : designOffered ? "Your architectural design is ready to explore here with materials, glazing, sky lighting and sun shadows." : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
     {hydrated && !blocked && kind === "waiting" && designOffered && (
       <div style={{ marginTop: "12px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" }}>
-        <ShowDesignButton savedDigest={savedDesign} boundDesignDigest={boundDesignDigest} onShown={(sha) => setSelection({ key: `${key}:${sha}`, kind: "designed" })} />
+        <ShowDesignButton savedDigest={savedDesign} boundDesignDigest={boundDesignDigest} onShown={(sha) => showAuthoredDesign(sha)} />
       </div>
     )}
     {hydrated && !blocked && kind === "waiting" && (
@@ -1015,6 +1025,7 @@ export function SourceBuildingViewer({
         useDesigned={showDesign && !explicitCatalogRequested}
         initialBuildingId={explicitBuildingId}
         initialJurisdiction={initialJurisdiction}
+        onRequestCatalog={(id) => { setDesignPreferred(false); setLocalCatalogId(id); }}
       />;
   return <div className="source-building">
     {/* A selector with one choice is noise: when the live trace is the only model, the row (and its page height) goes. */}
@@ -1027,15 +1038,15 @@ export function SourceBuildingViewer({
           ? <button type="button" className="pill" aria-pressed={kind === "live"} onClick={() => setSelection({ key: viewKey, kind: "live" })}>Current drawing · automatic 3D trace</button>
           : !authoredExport && <span className="text-sm text-muted" role="status" data-testid="live-trace-source-unavailable">{binary?.kind === "pdf" && binary.sizeBytes > MAX_LIVE_TRACE_SOURCE_BYTES ? pdfTooBigForTracingText(binary.sizeBytes) : "Live model generation needs a matching PDF up to 30 MB in the local preview."}</span>}
         {catalog && <button type="button" className="pill" aria-pressed={kind === "catalog"} onClick={() => setSelection({ key: viewKey, kind: "catalog" })}>Prepared reconstruction · not a live engine run</button>}
-        {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => setSelection({ key: viewKey, kind: "designed" })}>Authored design · not measured from PDF</button>}
-        <ShowDesignButton savedDigest={savedDesign} boundDesignDigest={boundDesignDigest} onShown={(sha) => setSelection({ key: `${key}:${sha}`, kind: "designed" })} />
+        {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => showAuthoredDesign()}>Authored design · not measured from PDF</button>}
+        <ShowDesignButton savedDigest={savedDesign} boundDesignDigest={boundDesignDigest} onShown={(sha) => showAuthoredDesign(sha)} />
       </div>
     </AdjustableTopRow>}
     {!binary && (boundDesign || designOffered) && <AdjustableTopRow id="model-source-selection-authored" label="Model source selection" minHeight={50}>
       <div className="live-wireframe-controls p-3">
         <strong>Project: {projectNameLabel(job.name).text}</strong>
-        {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => setSelection({ key: viewKey, kind: "designed" })}>Authored design · materials, glazing &amp; shadows</button>}
-        <ShowDesignButton savedDigest={savedDesign} boundDesignDigest={boundDesignDigest} onShown={(sha) => setSelection({ key: `${key}:${sha}`, kind: "designed" })} />
+        {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => showAuthoredDesign()}>Authored design · materials, glazing &amp; shadows</button>}
+        <ShowDesignButton savedDigest={savedDesign} boundDesignDigest={boundDesignDigest} onShown={(sha) => showAuthoredDesign(sha)} />
       </div>
     </AdjustableTopRow>}
     {binary && (kind === "catalog" || kind === "designed") && (
@@ -1067,10 +1078,13 @@ function CatalogBuildingViewer({
   useDesigned,
   initialBuildingId,
   initialJurisdiction,
+  onRequestCatalog,
 }: {
   useDesigned: boolean;
   initialBuildingId?: string;
   initialJurisdiction?: JurisdictionCode;
+  /** #256: a demo model chosen while an authored design is on screen. The design stays mounted until the parent leaves it for that demo. */
+  onRequestCatalog?: (id: string) => void;
 }) {
   const job = useStudio((s) => s.job);
   const activePlanProjectId = useStudio((s) => s.activePlanProjectId);
@@ -1671,7 +1685,7 @@ function CatalogBuildingViewer({
         opacity: appearance.opacity,
         projection: svgProjection,
         scope:
-          "Fixed Python-generated projection; palette adapted in viewer; source paths unchanged.",
+          "Fixed engine-generated projection; palette adapted in viewer; source paths unchanged.",
       });
       document.documentElement.append(metadata);
       const blob = new Blob([new XMLSerializer().serializeToString(document)], {
@@ -1748,7 +1762,7 @@ function CatalogBuildingViewer({
               type="button"
               className={!designed && config.id === c.id ? "active" : ""}
               key={c.id}
-              onClick={() => setChosen(c.id)}
+              onClick={() => (designed && onRequestCatalog ? onRequestCatalog(c.id) : setChosen(c.id))}
               disabled={loading}
             >
               <Box size={14} />

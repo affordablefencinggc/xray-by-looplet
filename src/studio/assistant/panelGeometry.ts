@@ -1,21 +1,34 @@
 export type AssistantRect = { x: number; y: number; width: number; height: number };
-export type AssistantViewport = { width: number; height: number };
+export type AssistantViewport = {
+  width: number;
+  height: number;
+  /**
+   * #251: the bottom of the app's top rows (header, navigation, mode row) in CSS pixels. The panel never
+   * starts above it, so an open panel cannot cover the navigation on a phone or tablet. Absent or 0 keeps
+   * the previous behaviour.
+   */
+  topInset?: number;
+};
 const MARGIN = 12,
   LAUNCHER = 52;
+/** The least height a panel is given below the top rows, however short the viewport is. */
+const LEAST_ROOM = 120;
 export function fitAssistantRect(rect: AssistantRect, viewport: AssistantViewport): AssistantRect {
+  const inset = Math.max(
+    0,
+    Math.min(viewport.topInset ?? 0, viewport.height - MARGIN * 2 - LAUNCHER - LEAST_ROOM),
+  );
+  const room = viewport.height - inset - MARGIN * 2 - LAUNCHER;
   const width = Math.max(
     Math.min(300, viewport.width - MARGIN * 2),
     Math.min(rect.width, viewport.width - MARGIN * 2),
   );
-  const height = Math.max(
-    Math.min(300, viewport.height - MARGIN * 2 - LAUNCHER),
-    Math.min(rect.height, viewport.height - MARGIN * 2 - LAUNCHER),
-  );
+  const height = Math.max(Math.min(300, room), Math.min(rect.height, room));
   return {
     width,
     height,
     x: Math.max(MARGIN, Math.min(rect.x, viewport.width - width - MARGIN)),
-    y: Math.max(MARGIN, Math.min(rect.y, viewport.height - height - LAUNCHER - MARGIN)),
+    y: Math.max(inset + MARGIN, Math.min(rect.y, viewport.height - height - LAUNCHER - MARGIN)),
   };
 }
 export function defaultAssistantRect(viewport: AssistantViewport): AssistantRect {

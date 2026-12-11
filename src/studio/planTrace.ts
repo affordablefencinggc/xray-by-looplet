@@ -1,4 +1,5 @@
 import { safeErrorText } from "../lib/credentialShapes.ts";
+import { plainFailureText } from "./plainFailureText.ts";
 import { z } from "zod";
 import type { PlanBinary } from "./documentContract.ts";
 import { MAX_LIVE_TRACE_SOURCE_BYTES, pdfTooBigForTracingText } from "./liveWireframe.ts";
@@ -250,21 +251,23 @@ export async function generatePlanTrace(
   const contentType = response.headers.get("content-type") ?? "";
   if (contentType.includes("text/html") || /^\s*</.test(text)) {
     throw Error(
-      "Automatic Python plan tracing is unavailable in standalone desktop mode because no local X-Ray web server is running on this page. Use the local X-Ray server or draft directly in Design.",
+      "Automatic 3D plan tracing is unavailable in standalone desktop mode because no local X-Ray web server is running on this page. Use the local X-Ray server or draft directly in Design.",
     );
   }
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    throw Error("The local Python plan tracer returned no valid scene.");
+    throw Error("The local plan tracer returned no valid scene.");
   }
   if (!response.ok) {
     const error = z.object({ error: z.string().max(1000) }).safeParse(raw);
+    // #255: plain words only; a library or exception name in the answer is replaced, never shown.
     throw Error(
-      error.success
-        ? safeErrorText(error.data.error, "")
-        : "Automatic plan tracing failed; no example model was substituted.",
+      plainFailureText(
+        error.success ? safeErrorText(error.data.error, "") : "",
+        "Automatic plan tracing failed; no example model was substituted.",
+      ),
     );
   }
   if (needsScaleSchema.safeParse(raw).success) throw new PlanTraceNeedsScale();
@@ -273,7 +276,7 @@ export async function generatePlanTrace(
     throw new PlanTraceNeedsWallThickness(needsThickness.data.message, needsThickness.data.strokedLines, needsThickness.data.suggestedThicknessMm);
   const parsedOutput = resultSchema.safeParse(raw);
   if (!parsedOutput.success) {
-    throw Error("The local Python plan tracer returned an unreadable scene for this sheet. No example model was substituted.");
+    throw Error("The local plan tracer returned an unreadable scene for this sheet. No example model was substituted.");
   }
   const output = parsedOutput.data;
   const scene = parseSourceBuilding(output.scene);

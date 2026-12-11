@@ -39,5 +39,5 @@ test("a sheet with more shapes than the source lines can show says so, and any o
   assert.equal(heavy, "This sheet has more drawing shapes than the source lines can show in one piece (Result too large; choose a smaller region). The drawing itself still opens in Drawings.");
   assert.match(sourceExtractionFailure("Path or segment limit exceeded."), /more drawing shapes than the source lines can show/);
   for (const other of ["Source extraction failed.", "PDF bytes do not match the active source identity.", undefined, 7])
-    assert.equal(sourceExtractionFailure(other), "Unsupported or invalid source; Python extraction failed.", String(other));
+    assert.equal(sourceExtractionFailure(other), "Source extraction failed for this sheet: its drawing lines could not be read. The drawing itself still opens in Drawings.", String(other));
 });

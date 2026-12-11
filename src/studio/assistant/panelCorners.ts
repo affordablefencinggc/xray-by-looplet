@@ -33,7 +33,11 @@ export function resizeAssistantRectFromCorner(
   limits: ResizeLimits = {},
 ): AssistantRect {
   const minWidth = Math.min(limits.minWidth ?? MIN_SIDE, viewport.width - MARGIN * 2);
-  const minHeight = Math.min(limits.minHeight ?? MIN_SIDE, viewport.height - MARGIN * 2 - LAUNCHER);
+  const topLimit = Math.max(MARGIN, (viewport.topInset ?? 0) + MARGIN); // #251: the north edge stays below the top rows
+  const minHeight = Math.min(
+    limits.minHeight ?? MIN_SIDE,
+    viewport.height - MARGIN * 2 - LAUNCHER - Math.max(0, viewport.topInset ?? 0),
+  );
   const right = rect.x + rect.width;
   const bottom = rect.y + rect.height;
   const east = corner === "ne" || corner === "se";
@@ -43,7 +47,7 @@ export function resizeAssistantRectFromCorner(
     : clamp(rect.width - dx, minWidth, right - MARGIN);
   const height = south
     ? clamp(rect.height + dy, minHeight, viewport.height - LAUNCHER - MARGIN - rect.y)
-    : clamp(rect.height - dy, minHeight, bottom - MARGIN);
+    : clamp(rect.height - dy, minHeight, bottom - topLimit);
   return fitAssistantRect(
     { width, height, x: east ? rect.x : right - width, y: south ? rect.y : bottom - height },
     viewport,

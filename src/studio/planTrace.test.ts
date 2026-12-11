@@ -370,8 +370,8 @@ test("the 3D trace asks for the plan to be found only on the first sheet of a dr
 test("while it traces, the view says whether it is checking every calibrated sheet or tracing the sheet that was asked for", () => {
   assert.match(planTraceProgressText(null, false).status, /^Checking drawing scales and tracing plan sheets/);
   assert.match(planTraceProgressText(null, false).detail, /finding a calibrated plan sheet/);
-  assert.equal(planTraceProgressText(20, false).status, "Tracing sheet 20 with the local Python engine…");
-  assert.equal(planTraceProgressText(20, false).detail, "The Python engine is tracing the wall geometry of sheet 20.");
+  assert.equal(planTraceProgressText(20, false).status, "Tracing sheet 20 with the local tracing engine…");
+  assert.equal(planTraceProgressText(20, false).detail, "The tracing engine is tracing the wall geometry of sheet 20.");
   assert.match(planTraceProgressText(null, true).status, /floors you chose/);
 });
 

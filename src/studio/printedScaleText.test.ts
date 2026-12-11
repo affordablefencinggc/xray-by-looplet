@@ -14,6 +14,11 @@ test("the note says where the number in the field came from, or that nothing was
   assert.equal(printedScaleFoundNote([]), "No scale text was found on this sheet. Type the ratio printed on the drawing.");
   assert.equal(printedScaleFoundNote([{ denominator: 100, count: 1 }]), "Scale text found on this sheet: 1:100. It is in the field; check it against the drawing, then apply it.");
   assert.equal(printedScaleFoundNote([{ denominator: 50, count: 2 }, { denominator: 5, count: 1 }]), "Scale text found on this sheet: 1:50, 1:5. The field has 1:50, the one printed most; check it against the drawing.");
+  // #259: nothing is pre-filled when two or more scales are printed, so the note must not say the field has a number.
+  assert.equal(printedScaleFoundNote([{ denominator: 75, count: 1 }, { denominator: 325, count: 1 }], false),
+    "Scale text found on this sheet: 1:75, 1:325. Nothing is in the field yet: pick the scale of the view you are about to measure, or type the ratio printed on the drawing.");
+  const card = readFileSync(new URL("./PrintedScaleAction.tsx", import.meta.url), "utf8");
+  assert.match(card, /printedScaleFoundNote\(found\.scales, ratio\.trim\(\)\.length > 0\)/);
 });
 
 test("the Apply printed scale card reads the sheet, fills the field, names what it found, and says why the button is off", () => {

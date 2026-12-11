@@ -65,7 +65,8 @@ describe("Show my design", () => {
       assert.ok(tool.includes(sentence), sentence);
     const viewer = readFileSync(new URL("./SourceBuildingViewer.tsx", import.meta.url), "utf8");
     assert.match(viewer, /\{binary && \(!canBuildFromActiveDrawing \|\| catalog \|\| boundDesign \|\| designOffered\) && <AdjustableTopRow id="model-source-selection"/);
-    assert.match(viewer, /<ShowDesignButton savedDigest=\{savedDesign\} boundDesignDigest=\{boundDesignDigest\} onShown=\{\(sha\) => setSelection\(\{ key: `\$\{key\}:\$\{sha\}`, kind: "designed" \}\)\} \/>/);
+    // #256: showing the design also clears an explicit demo choice made from the viewer's own list.
+    assert.match(viewer, /<ShowDesignButton savedDigest=\{savedDesign\} boundDesignDigest=\{boundDesignDigest\} onShown=\{\(sha\) => showAuthoredDesign\(sha\)\} \/>/);
     const button = readFileSync(new URL("./ShowDesignButton.tsx", import.meta.url), "utf8");
     assert.match(button, /data-testid="show-design-in-viewer"/);
     assert.match(button, /mount: \(scene\) => useStudio\.getState\(\)\.setDesignedBuilding\(scene\)/);

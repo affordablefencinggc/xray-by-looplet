@@ -64,7 +64,7 @@ export function PrintedScaleAction({ part = "all" }: { part?: "all" | "apply" | 
   }, [checkKey, found?.key]);
   const foundNote = found?.key !== lookupKey ? 'Looking for a printed scale on this sheet...'
     : found.failed ? 'The text of this sheet could not be read to look for a printed scale. Type the ratio printed on the drawing.'
-      : printedScaleFoundNote(found.scales);
+      : printedScaleFoundNote(found.scales, ratio.trim().length > 0);
   // #249: the distinct scales printed on this sheet (1:75, 1:325 ...); more than one means no single sheet-wide scale is right for every view.
   const distinctScales = found?.key === lookupKey ? [...new Set(found.scales.map(sc => sc.denominator))].sort((a, b) => a - b) : [];
   const multiScale = distinctScales.length >= 2;

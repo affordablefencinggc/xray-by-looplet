@@ -8,7 +8,7 @@ export const Route = createFileRoute("/api/plan-trace")({
         const denied = planTraceAccess(request);
         if (denied === "host-unavailable")
           return Response.json(
-            { error: "Automatic 3D tracing requires the local Python engine." },
+            { error: "Automatic 3D tracing requires the local tracing engine." },
             { status: 503 },
           );
         if (denied) return Response.json({ error: "Cross-site request refused." }, { status: 403 });

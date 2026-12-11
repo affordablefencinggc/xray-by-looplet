@@ -20,9 +20,9 @@ test('source geometry sends selected page and region and refuses wrong-page repl
     return Response.json({schema:'xray.assistant-source-geometry/v1',sourceSha256:source.sha256,page:2});
   }), /identity mismatch/);
 });
-test('unavailable Python is an explicit error, not a geometry fallback', async () => {
-  await assert.rejects(readSourceGeometry(source,args,async()=>Response.json({error:'Python unavailable'},{status:503})),/Python unavailable/);
-  // Z-08: the engine's own words are shown, with any credential-shaped piece in them replaced.
-  await assert.rejects(readSourceGeometry(source,args,async()=>Response.json({error:'Python failed: api_key=PlantedEngineKey0123456789abcdef'},{status:500})),(e:unknown)=>e instanceof Error&&e.message==='Python failed: api_key=[redacted]');
+test('unavailable engine is an explicit error, not a geometry fallback', async () => {
+  await assert.rejects(readSourceGeometry(source,args,async()=>Response.json({error:'Python unavailable'},{status:503})),/drawing lines could not be read/);
+  // #255: an answer that names the engine or a library is replaced by plain words; a credential never reaches the screen either way.
+  await assert.rejects(readSourceGeometry(source,args,async()=>Response.json({error:'Python failed: api_key=PlantedEngineKey0123456789abcdef'},{status:500})),(e:unknown)=>e instanceof Error&&e.message==="This sheet's drawing lines could not be read. The drawing itself still opens in Drawings.");
   assert.equal(sourceGeometryArgs.safeParse({...args,region:[.9,0,.2,1]}).success,false);
 });

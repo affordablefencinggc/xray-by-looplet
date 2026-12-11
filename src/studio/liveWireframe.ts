@@ -1,4 +1,5 @@
 import { safeErrorText } from "../lib/credentialShapes.ts";
+import { plainFailureText, SOURCE_LINES_UNAVAILABLE_TEXT } from "./plainFailureText.ts";
 import { z } from "zod";
 import type { PlanBinary } from "./documentContract.ts";
 
@@ -87,7 +88,7 @@ export function parseLiveWireframe(raw: unknown, source: Pick<PlanBinary, "sha25
     if (firstPath === "pages.0.page" || firstPath === "source.pageCount") {
       throw Error("This source page is outside the supported range (1–2000). The drawing still opens in Drawings.");
     }
-    throw Error("The live Python source engine returned an unreadable outline for this sheet. No example model was substituted.");
+    throw Error("The local source engine returned an unreadable outline for this sheet. No example model was substituted.");
   }
   const scene = parsed.data;
   if (scene.source.sha256 !== source.sha256 || scene.source.bytes !== source.sizeBytes || scene.pages[0].page !== page || page > scene.source.pageCount || scene.status !== scene.pages[0].status)
@@ -118,7 +119,8 @@ export async function generateLiveWireframe(source: PlanBinary, page: number, si
   signal?.throwIfAborted();
   if (text.length > 12 * 1024 * 1024) throw Error("Wireframe exceeds the bounded result size.");
   let raw;
-  try { raw = JSON.parse(text); } catch { throw Error("The live Python source engine did not return a result. No example model was substituted."); }
-  if (!response.ok) throw Error(typeof raw?.error === "string" ? safeErrorText(raw.error, "") : "Live source extraction failed; no example model was substituted.");
+  try { raw = JSON.parse(text); } catch { throw Error("The local source engine did not return a result. No example model was substituted."); }
+  // #255: the engine's or a library's own words never reach the screen.
+  if (!response.ok) throw Error(plainFailureText(typeof raw?.error === "string" ? safeErrorText(raw.error, "") : "", SOURCE_LINES_UNAVAILABLE_TEXT));
   return parseLiveWireframe(raw, source, page);
 }

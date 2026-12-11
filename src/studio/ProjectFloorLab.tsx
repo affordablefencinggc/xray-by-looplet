@@ -4,6 +4,7 @@ import { LoopletMark } from "./LoopletMark";
 import { useReportBusy } from "./busyIndicator";
 import type { FramingDefaults } from "./framingDefaults.ts";
 import type { LivePlanTrace } from "./planTrace.ts";
+import { plainFailureText, PLAN_TRACE_UNAVAILABLE_TEXT } from "./plainFailureText.ts";
 import type { PresentationModel } from "./sourceModel.ts";
 import type { FramingOutcome } from "./traceFraming.ts";
 import { useStudio } from "./store";
@@ -127,7 +128,7 @@ export function ProjectFloorLab() {
           isNeedsThickness
             ? "This sheet draws its walls as single lines, which do not say how thick they are. Open Visualise > Existing building visualisation and type the wall thickness there."
             : cause instanceof Error
-              ? cause.message
+              ? plainFailureText(cause.message, PLAN_TRACE_UNAVAILABLE_TEXT)
               : "The current drawing could not be traced.",
         );
       })

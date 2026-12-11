@@ -1,4 +1,5 @@
 import { safeErrorText } from '../../lib/credentialShapes.ts';
+import { plainFailureText, SOURCE_LINES_UNAVAILABLE_TEXT } from '../plainFailureText.ts';
 import { z } from 'zod';
 import type { PlanBinary } from '../documentContract.ts';
 import { hashAttachment } from './attachmentFiles.ts';
@@ -14,7 +15,7 @@ export const sourceGeometryArgs = z.object({ expectedJobId: z.string().min(1).ma
 }).strict();
 
 export async function readSourceGeometry(source: PlanBinary, args: z.infer<typeof sourceGeometryArgs>, fetcher: typeof fetch = fetch) {
-  if (source.kind !== 'pdf' || source.bytes.length > 30*1024*1024) throw Error('Python source coordinates require a PDF up to 30 MB.');
+  if (source.kind !== 'pdf' || source.bytes.length > 30*1024*1024) throw Error('Source coordinates require a PDF up to 30 MB.');
   const bytes = Uint8Array.from(source.bytes);
   if (bytes.length !== source.sizeBytes || await hashAttachment(new Blob([bytes])) !== source.sha256) throw Error('Source bytes do not match the document identity.');
   let binary = '';
@@ -22,7 +23,8 @@ export async function readSourceGeometry(source: PlanBinary, args: z.infer<typeo
   const response = await fetcher('/api/source-geometry', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(50000), body: JSON.stringify({ pdfBase64: btoa(binary), sha256: source.sha256, page: args.page, region: args.region, offset: args.offset, minimumLengthPt: args.minimumLengthPt, scaleSegmentId: args.scaleSegmentId, knownLengthMm: args.knownLengthMm }) });
   const result = await response.json();
-  if (!response.ok) throw Error(safeErrorText(result.error, 'Python source extraction failed; no guessed fallback was used.'));
+  // #255: an assistant tool row shows plain words; a library or exception name in the answer is replaced.
+  if (!response.ok) throw Error(plainFailureText(safeErrorText(result.error, ''), SOURCE_LINES_UNAVAILABLE_TEXT));
   if (result.sourceSha256 !== source.sha256 || result.page !== args.page || result.schema !== 'xray.assistant-source-geometry/v1') throw Error('Source geometry result identity mismatch.');
   const { image, ...geometry } = result;
   if (image?.mimeType !== 'image/png' || typeof image.data !== 'string' || !image.data.startsWith('iVBORw0KGgo')) throw Error('Source geometry image is unavailable.');

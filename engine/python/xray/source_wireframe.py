@@ -264,6 +264,17 @@ def extract_pdf(path, pages=None, extra_schedule_marks=None):
                 if wall_schedule is not None:
                     page_record['wallSchedule'] = wall_schedule
                 result_pages.append(page_record)
+            except WireframeError:
+                raise
+            except Exception as error:
+                # #255: the PDF reader itself failed on this sheet (for example a drawing object whose
+                # position it cannot return). The person is told which sheet and what to do, in words;
+                # the library's own message stays out of the answer and in the server log.
+                raise WireframeError(
+                    f"Sheet {page_number} could not be read: one of its drawing objects has no position or content the PDF reader can read. "
+                    "No 3D model was made and nothing was guessed. To go on: measure the sheet in Takeoff (set the scale, then Run), "
+                    "or choose another sheet in Source page. The drawing itself still opens in Drawings."
+                ) from error
             finally:
                 page.close()
         source_pages = len(doc)

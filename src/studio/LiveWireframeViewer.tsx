@@ -7,6 +7,7 @@ import { DocumentPreview } from "./DocumentPreview";
 import { WaitingStatus } from "./WaitingStatus";
 import { useReportBusy } from "./busyIndicator";
 import { lockedTraceScales, noModelStatusLine } from "./planTraceGate";
+import { plainFailureText, PLAN_TRACE_UNAVAILABLE_TEXT, SOURCE_LINES_UNAVAILABLE_TEXT } from "./plainFailureText";
 import type { LivePlanTrace, PlanTraceNeedsWallThickness as PlanTraceNeedsWallThicknessError } from "./planTrace";
 import { WallThicknessForm } from "./WallThicknessForm";
 import { strokedWallsNote } from "./wallThickness";
@@ -136,7 +137,7 @@ export function LiveWireframeViewer({
       setDrawing(null);
       setRunning(false);
       setTraceError(
-        "Automatic plan tracing needs the local Python engine. No example model was substituted.",
+        "Automatic plan tracing needs the local tracing engine. No example model was substituted.",
       );
       setViewMode("outlines");
       return;
@@ -226,7 +227,8 @@ export function LiveWireframeViewer({
               setDrawing(outlines);
           } catch (cause) {
             if (!controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId))
-              setOutlineError(cause instanceof Error ? cause.message : String(cause));
+              // #255: the screen shows plain words; a library or exception name never reaches it.
+              setOutlineError(plainFailureText(cause instanceof Error ? cause.message : String(cause), SOURCE_LINES_UNAVAILABLE_TEXT));
           }
         } catch (cause) {
           if (!PlanTraceNeedsWallThickness) {
@@ -234,7 +236,7 @@ export function LiveWireframeViewer({
           }
           if (floors && !controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId)) {
             // A refused stacking leaves the one-sheet model as it was, with the reason beside it.
-            setStackError(cause instanceof Error ? cause.message : String(cause));
+            setStackError(plainFailureText(cause instanceof Error ? cause.message : String(cause), PLAN_TRACE_UNAVAILABLE_TEXT));
             setFloors(undefined);
             return;
           }
@@ -242,7 +244,7 @@ export function LiveWireframeViewer({
           if (!(cause instanceof PlanTraceNeedsWallThickness)) markDiscovered();
           if (!controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId)) {
             if (cause instanceof PlanTraceNeedsWallThickness) setThicknessAsk(cause);
-            setTraceError(cause instanceof Error ? cause.message : String(cause));
+            setTraceError(plainFailureText(cause instanceof Error ? cause.message : String(cause), PLAN_TRACE_UNAVAILABLE_TEXT));
             setViewMode("outlines");
             setPhase("outlines");
             try {
@@ -254,7 +256,7 @@ export function LiveWireframeViewer({
             } catch (outlineCause) {
               if (!controller.signal.aborted && liveWireframeSourceIsCurrent(useStudio.getState(), source, jobId))
                 setOutlineError(
-                  outlineCause instanceof Error ? outlineCause.message : String(outlineCause),
+                  plainFailureText(outlineCause instanceof Error ? outlineCause.message : String(outlineCause), SOURCE_LINES_UNAVAILABLE_TEXT),
                 );
             }
           }
@@ -730,7 +732,7 @@ export function LiveWireframeViewer({
       </AdjustableTopRow>
       {!trace && !traceError && <p className="live-wireframe-notice">
         <strong>Automatic, source-linked 3D from the drawing’s own vector plan marks.</strong>{" "}
-        Python scans calibrated sheets, traces wall bands and openings, then builds the roof as an
+        The tracing engine scans calibrated sheets, traces wall bands and openings, then builds the roof as an
         additional 3D part. When the PDF has no readable roof pitch, the model uses an explicitly
         labelled 5:12 (22.6°) hip-roof estimate. Estimated geometry is presentation-only and never changes
         takeoff quantities.
@@ -785,7 +787,7 @@ export function LiveWireframeViewer({
           <details className="live-wireframe-notice">
             <summary>How this model was generated</summary>
             <p>
-              <strong>Automatic, source-linked 3D from the drawing’s own vector plan marks.</strong> Python scans calibrated sheets, traces wall bands and openings, then builds the roof as an additional 3D part. When the PDF has no readable roof pitch, the model uses an explicitly labelled 5:12 (22.6°) hip-roof estimate. Estimated geometry is presentation-only and never changes takeoff quantities.
+              <strong>Automatic, source-linked 3D from the drawing’s own vector plan marks.</strong> The tracing engine scans calibrated sheets, traces wall bands and openings, then builds the roof as an additional 3D part. When the PDF has no readable roof pitch, the model uses an explicitly labelled 5:12 (22.6°) hip-roof estimate. Estimated geometry is presentation-only and never changes takeoff quantities.
             </p>
             <p>
               {trace.scene.summary.method}. Source PDF: <code>{source.sha256}</code>. Sheet{" "}

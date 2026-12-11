@@ -18,7 +18,16 @@ const key = (r: RuleSet) => r.id + "@" + r.version;
  * Q-05, in Checks > Review issues beside the design model check: choose the information-requirement rule set this project must meet, and see
  * every required property the saved design lacks, named by element, property and rule. The choice is kept per project.
  */
-export function InformationRequirementsPanel({ projectId, design }: { projectId: string; design: ArchitectProject }) {
+export function InformationRequirementsPanel({
+  projectId,
+  design,
+  onFindingsCount,
+}: {
+  projectId: string;
+  design: ArchitectProject;
+  /** #257: the unified checks overview counts the findings this panel shows. */
+  onFindingsCount?: (count: number) => void;
+}) {
   // Rendered only in the browser (the model check reads the saved design in an effect), but a server render reads no selection rather than failing.
   const read = () => (typeof localStorage === "undefined" ? null : readSelection(localStorage, projectId));
   const [selected, setSelected] = useState<RuleSet | null>(read);
@@ -40,6 +49,10 @@ export function InformationRequirementsPanel({ projectId, design }: { projectId:
   };
   const result = selected ? evaluate(design, selected) : null;
   const elementsWithFindings = result ? new Set(result.findings.map((f) => f.category + ":" + f.elementId)).size : 0;
+  const findingsCount = result ? result.findings.length : 0;
+  useEffect(() => {
+    onFindingsCount?.(findingsCount);
+  }, [findingsCount, onFindingsCount]);
   return (
     <section className="information-requirements" aria-label="Information requirements">
       <h3>Information requirements</h3>

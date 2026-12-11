@@ -75,7 +75,8 @@ test("#191 Checks unified total includes drawing-set title-block contradictions"
 
   const studio = read("./Studio.tsx");
   assert.match(studio, /const \[titleBlockIssueCount, setTitleBlockIssueCount\] = useState\(0\);/);
-  assert.match(studio, /combinedBlockerCount = geometryCheckCount \+ titleBlockIssueCount \+ readinessBlockerCount/);
+  // #257: the total now also carries the services, structural and information-requirement findings the panel renders.
+  assert.match(studio, /combinedBlockerCount = geometryCheckCount \+ titleBlockIssueCount \+ readinessBlockerCount \+ servicesIssueCount \+ structuralIssueCount \+ informationIssueCount/);
 });
 
 test("#192 read-only window state notifies subscribers and WorkspaceStartup locks editing controls", () => {

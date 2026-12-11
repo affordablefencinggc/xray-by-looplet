@@ -89,7 +89,8 @@ test("Checks > Review issues shows the rule set choice and its findings beside t
   const { readFileSync } = await import("node:fs");
   const panel = readFileSync(new URL("../ModelCheckPanel.tsx", import.meta.url), "utf8");
   const view = readFileSync(new URL("../InformationRequirementsPanel.tsx", import.meta.url), "utf8");
-  assert.match(panel, /<InformationRequirementsPanel projectId=\{projectId\} design=\{state\.design\} \/>/);
+  // #257: the panel also reports its findings to the unified checks overview.
+  assert.match(panel, /<InformationRequirementsPanel projectId=\{projectId\} design=\{state\.design\} onFindingsCount=\{setInformationFindings\} \/>/);
   assert.match(view, /aria-label="Information requirement rule set"/);
   assert.match(view, /writeSelection\(localStorage, projectId, next\)/);
   assert.match(view, /readSelection\(localStorage, projectId\)/);

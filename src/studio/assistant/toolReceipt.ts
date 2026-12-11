@@ -3,6 +3,7 @@
  * human title, a status and a one-line summary built from the fields a receipt is known to carry.
  * Unknown shapes fall back to the tool's title alone — never to the raw text.
  */
+import { isRawFailureText } from "../plainFailureText.ts";
 const TITLES: Record<string, string> = {
   calculate_draft_roof_area: "Calculated draft roof areas",
   calculate_draft_roof_sheet_coverage: "Calculated draft roof sheet coverage",
@@ -11,7 +12,7 @@ const TITLES: Record<string, string> = {
   classify_draft_quantities: "Classified draft quantities",
   calculate_draft_plumbing: "Calculated draft plumbing",
   read_project_context: "Read the project context",
-  read_source_geometry: "Read PDF coordinates with Python",
+  read_source_geometry: "Read PDF coordinates with the local engine",
   prepare_source_room: "Prepared a source-aligned room overlay",
   search_standards_library: "Searched Australian NCC (per-PDF edition) and housing references",
   navigate_workspace: "Opened a workspace pane",
@@ -59,7 +60,7 @@ const ATTEMPTS: Record<string, string> = {
   classify_draft_quantities: "Classify draft quantities",
   calculate_draft_plumbing: "Calculate draft plumbing",
   read_project_context: "Read the project context",
-  read_source_geometry: "Read PDF coordinates with Python",
+  read_source_geometry: "Read PDF coordinates with the local engine",
   prepare_source_room: "Prepare a source-aligned room overlay",
   search_standards_library: "Search Australian NCC (per-PDF edition) and housing references",
   navigate_workspace: "Move the workspace",
@@ -134,6 +135,12 @@ function sanitisePlainSummary(summary: string, fallback = ""): string {
     return fallback;
   }
   return clean.length > 200 ? clean.slice(0, 199) + "…" : clean;
+}
+
+/** #255: a failed row never shows a library or exception name; it says the step failed instead. */
+function plainFailureSummary(summary: string, fallback: string): string {
+  const line = sanitisePlainSummary(summary, fallback);
+  return isRawFailureText(line) ? fallback : line;
 }
 
 /** Extract safe scalar details from a truncated JSON tool receipt without emitting any braces or raw JSON. */
@@ -346,7 +353,7 @@ export function describeToolReceipt(entry: { toolName?: string; text: string; fa
       : r && typeof r.reason === "string"
         ? describeRefusal(r)
         : r || looksStructured(body) ? "This step failed." : body;
-    const line = sanitisePlainSummary(message.trim().split("\n")[0] ?? "", "This step failed.");
+    const line = plainFailureSummary(message.trim().split("\n")[0] ?? "", "This step failed.");
     return { title: attempt, status: "failed", summary: line.length > 200 ? line.slice(0, 199) + "…" : line, detail: null };
   }
   return { title, status: "done", summary: summariseReceipt(name, body) || "Completed", detail: null };

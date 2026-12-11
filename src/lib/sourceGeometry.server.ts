@@ -121,7 +121,8 @@ export function sourceExtractionFailure(error: unknown): string {
   const text = typeof error === 'string' ? error : '';
   if (/too large|limit exceeded|exceeds/i.test(text))
     return `This sheet has more drawing shapes than the source lines can show in one piece (${text.replace(/[.\s]+$/, '')}). The drawing itself still opens in Drawings.`;
-  return 'Unsupported or invalid source; Python extraction failed.';
+  // #255: no library or engine name in what the person reads.
+  return 'Source extraction failed for this sheet: its drawing lines could not be read. The drawing itself still opens in Drawings.';
 }
 
 let busy = false;
@@ -165,8 +166,8 @@ export async function sourceGeometry(raw: unknown, signal?: AbortSignal) {
       const abort = () => done(new AssistantServiceError('Source extraction cancelled.', 499));
       const timer = setTimeout(() => done(new AssistantServiceError('Source extraction timed out.', 504)), 45000);
       signal?.addEventListener('abort', abort, { once: true });
-      child.on('error', () => done(new AssistantServiceError('Python source engine is unavailable. No geometry was generated.', 503)));
-      child.stdin.on('error', () => done(new AssistantServiceError('Python source engine could not read the document.', 502)));
+      child.on('error', () => done(new AssistantServiceError('The local source engine is unavailable. No geometry was generated.', 503)));
+      child.stdin.on('error', () => done(new AssistantServiceError('The local source engine could not read the document.', 502)));
       child.stderr.resume();
       child.stdout.on('data', (chunk: Buffer) => {
         bytes += chunk.length;
@@ -185,9 +186,9 @@ export async function sourceGeometry(raw: unknown, signal?: AbortSignal) {
             ? value.schema === 'xray.source-wireframe/v1' && value.source?.sha256 === input.sha256 && value.pages?.length === 1 && value.pages[0].page === input.page
             : value.schema === 'xray.assistant-source-geometry/v1' && value.sourceSha256 === input.sha256 && value.page === input.page;
           if (!matches)
-            throw new Error('Python result does not match the requested source.');
+            throw new Error('The source result does not match the requested source.');
           done(undefined, value);
-        } catch (error) { done(new AssistantServiceError(error instanceof Error ? error.message : 'Invalid Python result.', 422)); }
+        } catch (error) { done(new AssistantServiceError(error instanceof Error ? error.message : 'Invalid source result.', 422)); }
       });
       if (signal?.aborted) abort(); else child.stdin.end(JSON.stringify(input));
     });

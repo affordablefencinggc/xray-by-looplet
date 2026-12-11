@@ -191,6 +191,23 @@ export async function runConversation(options: {
   let toolCalls = 0;
   let finalCorrections = 0;
   let toolClaimCorrections = 0;
+  // #254: a run that is blocked by an unconfirmed earlier action, or that keeps asking for the same thing,
+  // ends with a plain message instead of looping until the chat is full and the composer is gone.
+  let unconfirmedRefusals = 0;
+  let historyReads = 0;
+  let stopReason: string | null = null;
+  const attempts = new Map<string, number>();
+  const UNCONFIRMED_ACTION = /no durable outcome|unconfirmed outcome/i;
+  const BLOCKED_BY_EARLIER_ACTION =
+    'I stopped here: an earlier step did not finish saving, and repeating it could change your design twice. Nothing else was changed. Start a new chat to continue from the saved design.';
+  const REPEATING_MYSELF =
+    'I stopped here: I kept asking for the same step without getting anywhere. Nothing was changed by the repeats. Start a new chat, or tell me the next step directly.';
+  const endWithPlainMessage = (text: string) => {
+    contents.push({ role: 'model', parts: [{ text }] });
+    options.emit({ kind: 'assistant', text });
+    options.checkpoint(contents);
+    return true;
+  };
   let focusedRetry: ReturnType<typeof createNamedToolRetry> = null;
   let focusedRetryUsed = false;
   let omitWithheldCandidates = false;
@@ -338,6 +355,34 @@ ${JSON.stringify({ originalUserRequest, withheldCandidateAnswer: text, currentTu
       options.emit({ kind: 'tool', toolName: call.name, toolCallId, executionOrigin, text: `${appPreflight ? 'App preflight (not a model call)\n' : ''}${output || (result.isError ? 'Tool failed.' : 'Tool completed.')}`, failed: result.isError, images: toolImages, sources });
       results.push({ functionResponse: { name: call.name, ...(call.id ? { id: call.id } : {}), response: { isError: !!result.isError, text: output, images: toolImages.length, executionOrigin } } });
       toolImages.forEach(image => results.push({ inlineData: image }));
+      // #254: stop a turn that is blocked, or that keeps asking for the same thing, with plain words.
+      // Only a failed invocation counts as a repeat, so draw → read → draw → read is not a loop and the
+      // app's own refusals (budget, duplicate id, replay guard) never are. The two task-record reads are
+      // counted whatever they return, because re-reading them never makes progress.
+      if (invoked && result.isError) {
+        const attemptKey = `${call.name}:${canonicalJson(call.args ?? {})}`;
+        const attemptCount = (attempts.get(attemptKey) ?? 0) + 1;
+        attempts.set(attemptKey, attemptCount);
+        if (UNCONFIRMED_ACTION.test(output)) unconfirmedRefusals += 1;
+        if (attemptCount >= 3) stopReason = REPEATING_MYSELF;
+      }
+      if (call.name === 'read_work_packet' || call.name === 'read_work_packet_event') {
+        historyReads += 1;
+        if (historyReads >= 6) stopReason = REPEATING_MYSELF;
+      }
+      if (unconfirmedRefusals >= 2) stopReason = BLOCKED_BY_EARLIER_ACTION;
+      if (stopReason) {
+        // Keep the tool exchange complete: every remaining call is paired with an explicit non-execution.
+        for (const skipped of calls.slice(index + 1)) {
+          const text = 'Not executed: the assistant stopped before this action.';
+          results.push({ functionResponse: { name: skipped.name, ...(skipped.id ? { id: skipped.id } : {}), response: { isError: true, text, executionOrigin } } });
+          options.emit({ kind: 'tool', toolName: skipped.name, text, failed: true, executionOrigin });
+        }
+        contents.push({ role: 'user', parts: results });
+        options.checkpoint(contents);
+        endWithPlainMessage(stopReason);
+        return;
+      }
     }
     contents.push({ role: 'user', parts: results });
     options.checkpoint(contents);

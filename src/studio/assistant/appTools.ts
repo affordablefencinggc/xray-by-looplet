@@ -1,4 +1,6 @@
 import { ArchitectPreparationRejected, preparationReceipt } from './actionOutcome.ts';
+import { isAssistantEditTool } from './skills.ts';
+import { loadArchitectSyncPreferred } from '../architect/architectIdb.ts';
 import { WORKFLOWS, WORKFLOW_VERSION, workflowNames, workflowSelectionSchema } from './workflowRouting.ts';
 import { z } from "zod";
 import { readAttachment } from './readAttachment.ts';
@@ -286,6 +288,37 @@ export async function captureCanvasImage(target: "architect" | "source-building"
   ] };
 }
 
+/**
+ * #254: the live design revision, read the way the task record reads it. An edit refused before anything
+ * was written carries this in its confirmed non-execution receipt, so the record is not left blocked.
+ */
+function liveDesignRevision(projectId: string): number | null {
+  try {
+    const design = loadArchitectSyncPreferred(projectId);
+    return design.blocked ? null : design.value.revision;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * #254: an edit that cannot start because the Architectural workspace is not mounted has written nothing,
+ * so it is a confirmed non-execution rather than an uncertain action. Without that receipt the task record
+ * stays blocked and every later action, in this task and in later ones, is refused.
+ */
+const governedArchitectTool: AppToolPort["architect"] = async (action, args) => {
+  const expectedJobId = (args as { expectedJobId?: unknown } | null)?.expectedJobId;
+  if (action !== "read" && !hasArchitectController() && typeof expectedJobId === "string") {
+    const doing = action === "draw" ? "drawing" : action === "edit" ? "editing" : "undoing";
+    throw new ArchitectPreparationRejected(
+      Error(`Open Sketch → Architectural workspace before ${doing}. Call navigate_workspace with pane "sketch" first, read the design, then try again. Nothing was changed.`),
+      expectedJobId,
+      liveDesignRevision(expectedJobId),
+    );
+  }
+  return requestArchitectTool(action, args);
+};
+
 export function createAppTools(port: AppToolPort): AppTool[] {
   // #204: Track repeated sheet/geometry reads within a session so MiniMax is nudged straight to
   // build_design_from_plan_trace instead of looping over raw sheets/segments for minutes.
@@ -313,10 +346,25 @@ export function createAppTools(port: AppToolPort): AppTool[] {
     map.set(key, { count, updatedAt: now });
     return count;
   };
+  // #254: the task record and its history are read to understand a block, not to make progress. A model
+  // that keeps re-reading them loops until the chat is full, so repeats get a short answer instead of the record.
+  const recentPacketReads = new Map<string, { count: number; updatedAt: number }>();
+  const recentEventReads = new Map<string, { count: number; updatedAt: number }>();
+  const REPEAT_READ_NOTE =
+    "You already have this. Nothing in the task record changes by reading it again: stop reading, continue with the tools that change the saved state, or tell the person plainly what is blocking you.";
   const tool = (name: string, description: string, inputSchema: AppTool["inputSchema"], run: (args: unknown) => Promise<AppToolResult>): AppTool => ({
     name, description, inputSchema, execute: async args => {
       try { return await run(args); }
-      catch (error) { return { isError: true, ...(error instanceof ArchitectPreparationRejected ? { _meta: preparationReceipt(error) } : {}), content: [{ type: "text", text: error instanceof z.ZodError ? "Invalid tool arguments: " + error.issues.map(issue => `${issue.path.join(".")}: ${issue.message}`).join("; ") : error instanceof Error ? error.message : String(error) }] }; }
+      catch (error) {
+        // #254: arguments that fail validation never reach a handler, so an edit tool refused there wrote nothing either.
+        const expectedJobId = (args as { expectedJobId?: unknown } | null)?.expectedJobId;
+        const rejected = error instanceof ArchitectPreparationRejected
+          ? error
+          : error instanceof z.ZodError && isAssistantEditTool(name) && typeof expectedJobId === "string"
+            ? new ArchitectPreparationRejected(error, expectedJobId, liveDesignRevision(expectedJobId))
+            : null;
+        return { isError: true, ...(rejected ? { _meta: preparationReceipt(rejected) } : {}), content: [{ type: "text", text: error instanceof z.ZodError ? "Invalid tool arguments: " + error.issues.map(issue => `${issue.path.join(".")}: ${issue.message}`).join("; ") : error instanceof Error ? error.message : String(error) }] };
+      }
     },
   });
   return [
@@ -356,7 +404,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       }
       return result;
     }),
-    tool("read_source_geometry", "Inspect low-level PDF line endpoints, stable segment IDs, positioned characters and a source close-up through the local Python engine for a small room region. Do NOT use this tool to rebuild or reconstruct an entire floor plan in Design — call build_design_from_plan_trace directly instead (it traces the whole sheet in one step and cleanly replaces any existing design). Region is normalized [left,top,width,height], all returned coordinates are full-page top-left PDF points. Start with a small room region and use offset to retrieve additional groups of 200 segments sorted longest first. minimumLengthPt defaults to 2; use 0 to include short details. Page lines include hatching, fixtures and dimensions, not just walls. For engine-computed millimetres, supply a real scaleSegmentId and its printed knownLengthMm; the dimension association remains unverified, not locked calibration. No wall classification or guessed fallback. Returns unavailable if Python is not connected.", objectSchema({ expectedJobId: id, page: { type: 'integer', minimum: 1, maximum: 2000 }, region: { type: 'array', items: { type: 'number', minimum: 0, maximum: 1 }, minItems: 4, maxItems: 4 }, offset: { type: 'integer', minimum: 0, maximum: 600000 }, minimumLengthPt: { type: 'number', minimum: 0, maximum: 1000 }, scaleSegmentId: { type: 'string', maxLength: 200 }, knownLengthMm: { type: 'number', exclusiveMinimum: 0, maximum: 100000 } }, ['expectedJobId', 'page']), async input => {
+    tool("read_source_geometry", "Inspect low-level PDF line endpoints, stable segment IDs, positioned characters and a source close-up through the local source engine for a small room region. Do NOT use this tool to rebuild or reconstruct an entire floor plan in Design — call build_design_from_plan_trace directly instead (it traces the whole sheet in one step and cleanly replaces any existing design). Region is normalized [left,top,width,height], all returned coordinates are full-page top-left PDF points. Start with a small room region and use offset to retrieve additional groups of 200 segments sorted longest first. minimumLengthPt defaults to 2; use 0 to include short details. Page lines include hatching, fixtures and dimensions, not just walls. For engine-computed millimetres, supply a real scaleSegmentId and its printed knownLengthMm; the dimension association remains unverified, not locked calibration. No wall classification or guessed fallback. Returns unavailable if the local source engine is not connected.", objectSchema({ expectedJobId: id, page: { type: 'integer', minimum: 1, maximum: 2000 }, region: { type: 'array', items: { type: 'number', minimum: 0, maximum: 1 }, minItems: 4, maxItems: 4 }, offset: { type: 'integer', minimum: 0, maximum: 600000 }, minimumLengthPt: { type: 'number', minimum: 0, maximum: 1000 }, scaleSegmentId: { type: 'string', maxLength: 200 }, knownLengthMm: { type: 'number', exclusiveMinimum: 0, maximum: 100000 } }, ['expectedJobId', 'page']), async input => {
       const args = sourceGeometryArgs.parse(input), state = await port.getState(); checkProject(state, args.expectedJobId);
       const source = boundActiveSource(state);
       if (source.kind !== 'pdf') throw Error('Open the matching original PDF before extracting coordinates.');
@@ -395,7 +443,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       }
       return result;
     }),
-    tool('prepare_source_room', 'Prepare an orthogonal room from ordered source wall-face segment IDs and a real door-leaf reference. Python calculates scale; geometry code intersects faces, offsets centerlines by half the stated wall thickness, and places the hosted opening. Returns ready-to-use draw_architect_elements operations plus a blue source overlay for inspection. Does not edit the project. Inspect the overlay before drawing, and use the returned operations unchanged. Caller must identify the correct source faces and printed door-width association; heights and material are unverified.', objectSchema({ expectedJobId:id, page:{type:'integer',minimum:1,maximum:2000}, region:{type:'array',items:{type:'number',minimum:0,maximum:1},minItems:4,maxItems:4},
+    tool('prepare_source_room', 'Prepare an orthogonal room from ordered source wall-face segment IDs and a real door-leaf reference. The local source engine calculates scale; geometry code intersects faces, offsets centerlines by half the stated wall thickness, and places the hosted opening. Returns ready-to-use draw_architect_elements operations plus a blue source overlay for inspection. Does not edit the project. Inspect the overlay before drawing, and use the returned operations unchanged. Caller must identify the correct source faces and printed door-width association; heights and material are unverified.', objectSchema({ expectedJobId:id, page:{type:'integer',minimum:1,maximum:2000}, region:{type:'array',items:{type:'number',minimum:0,maximum:1},minItems:4,maxItems:4},
       boundaryIds:{type:'array',items:{type:'string'},minItems:4,maxItems:12}, doorLeafId:{type:'string'},doorWallIndex:{type:'integer',minimum:0,maximum:11},doorHingeEndpoint:{enum:['a','b']},doorDirection:{enum:['forward','backward']},doorWidthMm:positive,wallThicknessMm:positive,wallHeightMm:positive,doorHeightMm:positive,levelName:name }), async input=>{
       const raw=input as Record<string,unknown>, {expectedJobId,page,region,...room}=raw;
       const args=sourceGeometryArgs.parse({expectedJobId,page,region,minimumLengthPt:10,scaleSegmentId:room.doorLeafId,knownLengthMm:room.doorWidthMm});
@@ -441,8 +489,13 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       if (args.packetId) {
         const packet = packets.find(p => p.id === args.packetId);
         if (!packet) throw Error("Work packet not found in this project.");
+        // #254: the whole record is sent once. A repeat read gets its state in a few words, not the record again.
+        if (bumpReadCounter(recentPacketReads, `${args.expectedJobId}:${args.packetId}`) >= 2)
+          return text({ alreadyRead: true, id: packet.id, state: packet.state, nextAction: packet.nextAction, pendingAction: packet.pendingAction, unresolved: packet.unresolved.slice(0, 5), note: REPEAT_READ_NOTE });
         return text(packet);
       }
+      if (bumpReadCounter(recentPacketReads, `${args.expectedJobId}:list`) >= 3)
+        return text({ alreadyRead: true, total: packets.length, note: REPEAT_READ_NOTE });
       return text({ packets: packets.slice(0, 20).map(p => ({ id: p.id, objective: p.objective.slice(0, 500), state: p.state, nextAction: p.nextAction, pendingAction: p.pendingAction })), total: packets.length });
     }),
     tool("read_work_packet_event", "Retrieve an archived task event by packet ID and event sequence, or list event metadata. Original model responses are unreviewed; use successful tool receipts and current source revisions to check conclusions. Large event text is paged using offset, never silently treated as complete.", objectSchema({ expectedJobId: id, packetId: id, sequence: { type: "integer", minimum: 1 }, offset: { type: "integer", minimum: 0 } }, ["expectedJobId", "packetId"]), async input => {
@@ -451,6 +504,10 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       if (!(await listWorkPackets(args.expectedJobId)).some(p => p.id === args.packetId)) throw Error("Work packet not found in this project.");
       const events = await readWorkEvents(args.packetId);
       checkProject(await port.getState(), args.expectedJobId);
+      // #254: paging through the history is allowed; re-reading it over and over is not. Six reads of one
+      // record is already more than any task needs, and each one is sent back to the model in full.
+      if (bumpReadCounter(recentEventReads, `${args.expectedJobId}:${args.packetId}`) >= 6)
+        return text({ alreadyRead: true, packetId: args.packetId, events: events.length, note: REPEAT_READ_NOTE });
       if (args.sequence === undefined) return text({ events: events.map(e => ({ sequence: e.sequence, kind: e.kind, at: e.at, hash: e.hash })) });
       const event = events.find(e => e.sequence === args.sequence);
       if (!event) throw Error("Task event not found.");
@@ -687,7 +744,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       checkProject(await port.getState(), args.expectedJobId);
       return text({ mounted: false, building: DESIGNED_SCENE_ENTRY.id, origin: "designed", note: "The Model viewer returned to its catalogued source reconstructions." });
     }),
-    tool("build_design_from_plan_trace", "Trace a floor-plan PDF sheet with the Python plan-trace engine and build its walls, hosted doors and windows (with schedule tags), room tags, perimeter slab and roof directly in Design (Sketch) in one step. ALWAYS call this tool first when asked to build, rebuild, or reconstruct an attached PDF floor plan in Design — do NOT loop over read_assistant_file or read_source_geometry. Pass the 1-based sheet page number (or omit to auto-detect the floor-plan sheet) and optional wallThicknessMm (e.g. 90 for 90 mm stud walls). If Design already contains walls, set replaceExisting: true (the default when rebuilding a floor plan) to replace the existing design cleanly in one undoable step, or false to append. It builds, validates, saves, and returns the footprint, door/window schedule, and room list directly — do NOT follow it with show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render.", objectSchema({
+    tool("build_design_from_plan_trace", "Trace a floor-plan PDF sheet with the local plan-trace engine and build its walls, hosted doors and windows (with schedule tags), room tags, perimeter slab and roof directly in Design (Sketch) in one step. ALWAYS call this tool first when asked to build, rebuild, or reconstruct an attached PDF floor plan in Design — do NOT loop over read_assistant_file or read_source_geometry. Pass the 1-based sheet page number (or omit to auto-detect the floor-plan sheet) and optional wallThicknessMm (e.g. 90 for 90 mm stud walls). If Design already contains walls, set replaceExisting: true (the default when rebuilding a floor plan) to replace the existing design cleanly in one undoable step, or false to append. It builds, validates, saves, and returns the footprint, door/window schedule, and room list directly — do NOT follow it with show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render.", objectSchema({
       expectedJobId: id,
       page: { type: "integer", minimum: 1, maximum: 2000 },
       wallThicknessMm: { type: "number", minimum: 60, maximum: 400 },
@@ -1000,7 +1057,7 @@ export const appTools: AppTool[] = createAppTools({
   takeoff: { getState: () => { if (!studioModule) throw Error("Read project context before using takeoff tools."); return studioModule.useStudio.getState(); } },
   priceImport: browserPriceImportDeps(),
   priceBooksChanged: key => { notifyPriceBooksChanged(key); },
-  architect: requestArchitectTool,
+  architect: governedArchitectTool,
   architectAvailable: hasArchitectController,
   capture: captureCanvasImage,
   ensureViewer: async (target, expectedJobId) => {

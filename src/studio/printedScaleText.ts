@@ -30,10 +30,13 @@ export function printedScalesIn(text: string): FoundScale[] {
 const named = (item: FoundScale) => item.printed ? `${item.printed} (1:${item.denominator})` : `1:${item.denominator}`;
 
 /** The sentence that says what was found, or that nothing was, so the person knows where the number in the field came from. */
-export function printedScaleFoundNote(found: readonly FoundScale[]): string {
+export function printedScaleFoundNote(found: readonly FoundScale[], fieldFilled = true): string {
   if (!found.length) return "No scale text was found on this sheet. Type the ratio printed on the drawing.";
   const [first, ...others] = found;
   const list = found.map(named);
+  // #259: with more than one printed scale nothing is put in the field, so the note must not say the field has a number.
+  if (!fieldFilled)
+    return `Scale text found on this sheet: ${list.join(", ")}. Nothing is in the field yet: pick the scale of the view you are about to measure, or type the ratio printed on the drawing.`;
   return others.length
     ? `Scale text found on this sheet: ${list.join(", ")}. The field has ${named(first!)}, the one printed most; check it against the drawing.`
     : `Scale text found on this sheet: ${named(first!)}. It is in the field; check it against the drawing, then apply it.`;

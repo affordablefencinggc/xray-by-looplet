@@ -47,7 +47,7 @@ import { currentBomIssues, REVIEWER_NEEDED_TO_ACCEPT } from "./bomCurrentIssues"
 import "./saveChip.css";
 import { useModuleSaveFailures } from "./persistence/moduleSaveStatus";
 import { ExportLogPanel } from "./ExportLogPanel";
-import { ModelCheckPanel } from "./ModelCheckPanel";
+import { ModelCheckPanel, type ModelCheckOtherIssueCounts } from "./ModelCheckPanel";
 import { loadArchitect } from "./architect/persistence";
 import { checkModel } from "./architect/modelCheck";
 import { logExport } from "./exportLogBrowser";
@@ -3223,8 +3223,13 @@ function ReviewPane() {
     }
   }, [s.job.id, s.job.revision]);
   const [titleBlockIssueCount, setTitleBlockIssueCount] = useState(0);
+  // #257: every finding group the Checks panel renders is counted, not only the three the overview used to sum.
+  const [otherIssueCounts, setOtherIssueCounts] = useState<ModelCheckOtherIssueCounts>({ services: 0, structural: 0, informationRequirements: 0 });
+  const servicesIssueCount = otherIssueCounts.services;
+  const structuralIssueCount = otherIssueCounts.structural;
+  const informationIssueCount = otherIssueCounts.informationRequirements;
   const readinessBlockerCount = noDrawing ? 0 : s.quoteReadiness.blockers.length;
-  const combinedBlockerCount = geometryCheckCount + titleBlockIssueCount + readinessBlockerCount;
+  const combinedBlockerCount = geometryCheckCount + titleBlockIssueCount + readinessBlockerCount + servicesIssueCount + structuralIssueCount + informationIssueCount;
   const jumpToBlocker = (blocker: (typeof s.quoteReadiness.blockers)[number]) => {
     const run = blocker.entityId && s.job.runs.find((entry) => entry.id === blocker.entityId);
     const gate = blocker.entityId && s.job.gates.find((entry) => entry.id === blocker.entityId);
@@ -3248,7 +3253,10 @@ function ReviewPane() {
           </span>
         </div>
         <p className="text-xs text-muted">
-          (1) Design geometry check: <strong>{geometryCheckCount}</strong> · (2) Drawing-set title blocks: <strong>{titleBlockIssueCount}</strong> · (3) Takeoff &amp; quote evidence readiness: <strong>{noDrawing ? "No drawing" : readinessBlockerCount}</strong>
+          (1) Design geometry check: <strong>{geometryCheckCount}</strong> · (2) Drawing-set title blocks: <strong>{titleBlockIssueCount}</strong> · (3) Takeoff &amp; quote evidence readiness: <strong>{noDrawing ? "No drawing" : readinessBlockerCount}</strong> · (4) Services &amp; downpipes: <strong>{servicesIssueCount}</strong> · (5) Footings, trusses &amp; columns: <strong>{structuralIssueCount}</strong> · (6) Information requirements: <strong>{informationIssueCount}</strong>
+        </p>
+        <p className="text-xs text-muted">
+          Scope prompts are not added to this total: they repeat the services and structure findings already counted.
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" className="pill" onClick={() => s.setPane("sketch")}>Open Design geometry</button>
@@ -3263,7 +3271,7 @@ function ReviewPane() {
           <span className="kicker">1. Design geometry check</span>
           <button type="button" className="pill" onClick={() => s.setPane("sketch")}>Fix in Design</button>
         </div>
-        <ModelCheckPanel onTitleBlockIssuesCount={setTitleBlockIssueCount} />
+        <ModelCheckPanel onTitleBlockIssuesCount={setTitleBlockIssueCount} onOtherIssueCounts={setOtherIssueCounts} />
       </div>
       {noDrawing ? <section className="review-blockers" data-testid="review-no-drawing" data-check-group="takeoff-readiness">
         <div className="pane-heading-row"><div><span className="kicker">2. Takeoff &amp; quote evidence readiness</span><h1>No drawing yet</h1></div><span className="asset-state">not applicable</span></div>
