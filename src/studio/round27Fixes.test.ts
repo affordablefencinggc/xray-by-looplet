@@ -79,6 +79,14 @@ test("#260: the design check says a transferred design is read as transferred ou
   assert.match(read("./formats/UniversalModelImportPanel.tsx"), /tagArchitectProjectWithIfcSource\(baseProject/);
 });
 
+test("#260 / #257: the overview counts the same saved geometry findings the panel renders, including IndexedDB transfers", () => {
+  const panel = read("./ModelCheckPanel.tsx");
+  assert.match(panel, /geometry: state\.kind === "checked" \? state\.issues\.length/);
+  const studio = read("./Studio.tsx");
+  assert.match(studio, /const geometryCheckCount = otherIssueCounts\.geometry/);
+  assert.doesNotMatch(studio, /loadArchitect\(s\.job\.id, localStorage\)/);
+});
+
 test("#260: on an IFC job the doors and windows row uses the import's own totals, so a roof window filed as a skylight is still counted", () => {
   const house = buildStarterTemplate("house-single-3bed", { width: 16000, depth: 12000, ceiling: 2700 }, { projectId: "p-r27" });
   const report = evaluateScopeChecklist({

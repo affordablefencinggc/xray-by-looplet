@@ -40,10 +40,9 @@ type State =
  * check only runs again when the stored text has changed.
  */
 /**
- * #257: the finding groups this panel renders besides the design geometry check and the drawing-set audit.
- * The unified overview counts every group it shows, so these travel up the same way the title-block count does.
+ * #257: the overview uses the same saved design as the panel, including transfers stored in IndexedDB.
  */
-export type ModelCheckOtherIssueCounts = { services: number; structural: number; informationRequirements: number };
+export type ModelCheckOtherIssueCounts = { geometry: number; services: number; structural: number; informationRequirements: number };
 
 export function ModelCheckPanel({
   onTitleBlockIssuesCount,
@@ -107,11 +106,12 @@ export function ModelCheckPanel({
   );
   useEffect(() => {
     onOtherIssueCounts?.({
+      geometry: state.kind === "checked" ? state.issues.length : state.kind === "blocked" ? Math.max(1, state.findings.length) : 0,
       services: serviceChecks.length,
       structural: structuralChecks.length,
       informationRequirements: informationFindings,
     });
-  }, [serviceChecks, structuralChecks, informationFindings, onOtherIssueCounts]);
+  }, [state, serviceChecks, structuralChecks, informationFindings, onOtherIssueCounts]);
 
   // #181 & #182: Audit every sheet of the active PDF for title-block area contradictions and state/jurisdiction
   useEffect(() => {

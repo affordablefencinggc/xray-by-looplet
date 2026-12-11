@@ -48,8 +48,6 @@ import "./saveChip.css";
 import { useModuleSaveFailures } from "./persistence/moduleSaveStatus";
 import { ExportLogPanel } from "./ExportLogPanel";
 import { ModelCheckPanel, type ModelCheckOtherIssueCounts } from "./ModelCheckPanel";
-import { loadArchitect } from "./architect/persistence";
-import { checkModel } from "./architect/modelCheck";
 import { logExport } from "./exportLogBrowser";
 import { CommandPalette } from "./CommandPalette";
 import { landingPane, loadRolePreset } from "./rolePreset";
@@ -3211,20 +3209,10 @@ function ReviewPane() {
   // A job with no drawing has nothing for the drawing checks to check: say so instead of listing blockers for steps that cannot have happened yet.
   const reviewedDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId);
   const noDrawing = !reviewedDocument || reviewedDocument.source === "sample";
-  const geometryCheckCount = useMemo(() => {
-    try {
-      if (typeof localStorage === "undefined") return 0;
-      const session = loadArchitect(s.job.id, localStorage);
-      if (session.blocked) return 1;
-      if (session.raw === null) return 0;
-      return checkModel(session.value, { includeAdvisories: true }).length;
-    } catch {
-      return 0;
-    }
-  }, [s.job.id, s.job.revision]);
   const [titleBlockIssueCount, setTitleBlockIssueCount] = useState(0);
   // #257: every finding group the Checks panel renders is counted, not only the three the overview used to sum.
-  const [otherIssueCounts, setOtherIssueCounts] = useState<ModelCheckOtherIssueCounts>({ services: 0, structural: 0, informationRequirements: 0 });
+  const [otherIssueCounts, setOtherIssueCounts] = useState<ModelCheckOtherIssueCounts>({ geometry: 0, services: 0, structural: 0, informationRequirements: 0 });
+  const geometryCheckCount = otherIssueCounts.geometry;
   const servicesIssueCount = otherIssueCounts.services;
   const structuralIssueCount = otherIssueCounts.structural;
   const informationIssueCount = otherIssueCounts.informationRequirements;
