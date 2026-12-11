@@ -238,7 +238,9 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     (p.beams?.length ?? 0) +
     (p.stairs?.length ?? 0) +
     (p.balustrades?.length ?? 0) +
-    (p.servicePoints?.length ?? 0);
+    (p.servicePoints?.length ?? 0) +
+    (p.footings?.length ?? 0) +
+    (p.trusses?.length ?? 0);
   // #232: Batch large multi-storey designs (e.g. 60-level glass towers) per (levelId, material) so they stay well under 5,000 objects and stay >=30 fps.
   const batchByLevel = totalElements > 800;
   const wallsById = new Map(p.walls.map((w) => [w.id, w]));
@@ -478,6 +480,62 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
       ? `${sp.name} (${sp.tag}) · ${r.downpipeLengthM.toFixed(2)} m drop · ${sp.sizeSpec || r.meta.defaultSizeSpec}`
       : `${sp.name} (${sp.tag}) · ${sp.sizeSpec || r.meta.defaultSizeSpec}`;
     part(`service-${sp.id}`, "fixture", `${sp.name} (${sp.tag})`, matKey, sp.levelId, levelOf(sp.levelId), spMesh, detail);
+  }
+  // S4: Structural footings/piers & roof trusses in Rich 3D viewer
+  for (const ft of p.footings ?? []) {
+    const lvElev = levelById.get(ft.levelId)?.elevation ?? lowest;
+    const topZ = lvElev - 100;
+    const ftMesh: Mesh = { positions: [], indices: [] };
+    if ((ft.kind === "strip-footing" || ft.kind === "edge-beam") && ft.a && ft.b) {
+      const dx = ft.b[0] - ft.a[0], dy = ft.b[1] - ft.a[1];
+      const len = Math.hypot(dx, dy);
+      if (len >= 100) {
+        const nx = (-dy / len) * (ft.widthMm / 2);
+        const ny = (dx / len) * (ft.widthMm / 2);
+        const ring: Point[] = [
+          [ft.a[0] + nx, ft.a[1] + ny],
+          [ft.b[0] + nx, ft.b[1] + ny],
+          [ft.b[0] - nx, ft.b[1] - ny],
+          [ft.a[0] - nx, ft.a[1] - ny],
+        ];
+        extrude(ftMesh, [ring], topZ - ft.heightMm, topZ);
+      }
+    } else if (ft.center) {
+      const [cx, cy] = ft.center;
+      if (ft.shape === "round" || ft.kind === "pier-footing") {
+        const rad = ft.widthMm / 2;
+        const ring: Point[] = Array.from({ length: 12 }, (_, k) => {
+          const a = (k / 12) * Math.PI * 2;
+          return [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad] as Point;
+        });
+        extrude(ftMesh, [ring], topZ - ft.heightMm, topZ);
+      } else {
+        const hw = ft.widthMm / 2, hd = ft.depthMm / 2;
+        const ring: Point[] = [[cx - hw, cy - hd], [cx + hw, cy - hd], [cx + hw, cy + hd], [cx - hw, cy + hd]];
+        extrude(ftMesh, [ring], topZ - ft.heightMm, topZ);
+      }
+    }
+    if (ftMesh.positions.length > 0) {
+      part(`footing-${ft.id}`, "slab", `${ft.name} (${ft.tag})`, "concrete", ft.levelId, levelOf(ft.levelId), ftMesh, `${ft.kind} · ${ft.widthMm}×${ft.heightMm} mm · ${ft.concreteGrade ?? "N25"}`);
+    }
+  }
+  for (const tr of p.trusses ?? []) {
+    const lvElev = levelById.get(tr.levelId)?.elevation ?? lowest;
+    const baseZ = lvElev + tr.elevationMm;
+    const dx = tr.b[0] - tr.a[0], dy = tr.b[1] - tr.a[1];
+    const len = Math.hypot(dx, dy);
+    if (len < 300) continue;
+    const nx = (-dy / len) * 22.5;
+    const ny = (dx / len) * 22.5;
+    const chordRing: Point[] = [
+      [tr.a[0] + nx, tr.a[1] + ny],
+      [tr.b[0] + nx, tr.b[1] + ny],
+      [tr.b[0] - nx, tr.b[1] - ny],
+      [tr.a[0] - nx, tr.a[1] - ny],
+    ];
+    const trMesh: Mesh = { positions: [], indices: [] };
+    extrude(trMesh, [chordRing], baseZ, baseZ + 90);
+    part(`truss-${tr.id}`, "column", `${tr.name} (${tr.tag})`, "timber", tr.levelId, "roof", trMesh, `${tr.kind} roof truss · span ${(len / 1000).toFixed(2)} m · ${tr.pitchDeg}° @ ${tr.spacingMm} mm crs`);
   }
   let roofFaceCount = 0;
   for (const r of p.roofs) {

@@ -273,6 +273,40 @@ export function exportIfc(project: ArchitectProject) {
     const bucket = contained.get(level.id);
     if (bucket) bucket.push(ref);
   }
+  // S4: Structural footings/piers (IfcFooting) & roof trusses (IfcMember)
+  for (const ft of p.footings ?? []) {
+    const level = p.levels.find((l) => l.id === ft.levelId) ?? p.levels[0];
+    if (!level) continue;
+    const topZ = level.elevation - 100;
+    const baseZ = topZ - ft.heightMm;
+    let polys: Polygon[] = [];
+    if ((ft.kind === "strip-footing" || ft.kind === "edge-beam") && ft.a && ft.b) {
+      polys = rectangle(ft.a, ft.b, -ft.widthMm / 2, ft.widthMm / 2);
+    } else if (ft.center) {
+      polys = [
+        ft.shape === "round" || ft.kind === "pier-footing"
+          ? [ellipseRing(ft.center[0], ft.center[1], ft.widthMm / 2, ft.widthMm / 2)]
+          : [rotatedRectRing(ft.center[0], ft.center[1], ft.widthMm, ft.depthMm, 0)],
+      ];
+    }
+    if (!polys.length) continue;
+    const geom = shape(polys.map((r) => solid(r, baseZ, ft.heightMm)));
+    const predefined = ft.kind === "pier-footing" ? ".PILE_CAP." : ft.kind === "pad-footing" ? ".PAD_FOOTING." : ".STRIP_FOOTING.";
+    const desc = `${ft.widthMm}×${ft.heightMm} mm · ${ft.concreteGrade ?? "N25 (25 MPa)"}${ft.reinforcement ? ` · ${ft.reinforcement}` : ""}`;
+    const ref = put(`IFCFOOTING(${guid(ft.id)},$,${str(`${ft.name} (${ft.tag})`)},${str(desc)},${str(ft.kind)},${placement},${geom},${str(ft.id)},${predefined})`);
+    const bucket = contained.get(level.id);
+    if (bucket) bucket.push(ref);
+  }
+  for (const tr of p.trusses ?? []) {
+    const level = p.levels.find((l) => l.id === tr.levelId) ?? p.levels[0];
+    if (!level) continue;
+    const baseZ = level.elevation + tr.elevationMm;
+    const geom = shape(rectangle(tr.a, tr.b, -22.5, 22.5).map((r) => solid(r, baseZ, 90)));
+    const desc = `${tr.kind} truss · ${tr.pitchDeg}° @ ${tr.spacingMm} mm crs · ${tr.material ?? "MGP10 pine"}`;
+    const ref = put(`IFCMEMBER(${guid(tr.id)},$,${str(`${tr.name} (${tr.tag})`)},${str(desc)},${str(tr.kind)},${placement},${geom},${str(tr.id)},.CHORD.)`);
+    const bucket = contained.get(level.id);
+    if (bucket) bucket.push(ref);
+  }
   for (const sky of p.skylights ?? []) {
     const level = p.levels.find((l) => l.id === sky.levelId);
     if (!level) continue;

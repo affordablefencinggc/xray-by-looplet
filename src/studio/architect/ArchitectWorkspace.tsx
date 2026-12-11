@@ -13,6 +13,7 @@ import { ArchitectCadExchange } from "./ArchitectCadExchange";
 import { ClashCheckPanel } from "./ClashCheckPanel";
 import { designBackupPreview } from "./importPreview.ts";
 import { buildHouseServicesKit, checkServicePoints, servicePointTakeoff } from "./servicePoints.ts";
+import { buildStructuralKit, checkStructuralElements, structuralTakeoff } from "./structuralElements.ts";
 import { derivedBuildingQuantities } from "./derivedQuantities.ts";
 import { StarterTemplatesModal } from "../templates/StarterTemplatesModal";
 import {
@@ -1589,7 +1590,7 @@ export function ArchitectWorkspace() {
           <h1>{projectNameLabel(projectName).text}</h1>
           <p className="arch-design-name" data-testid="design-name">Design: {p.name}</p>
           <p data-testid="design-status-counts">
-            {p.walls.length} walls · {p.openings.length + (p.skylights?.length ?? 0)} openings{(p.columns?.length ?? 0) > 0 ? ` · ${p.columns!.length} columns` : ""} · {p.levels.length} levels{(p.servicePoints?.length ?? 0) > 0 ? ` · ${p.servicePoints!.length} service points` : ""}{" "}
+            {p.walls.length} walls · {p.openings.length + (p.skylights?.length ?? 0)} openings{(p.columns?.length ?? 0) > 0 ? ` · ${p.columns!.length} columns` : ""} · {p.levels.length} levels{(p.servicePoints?.length ?? 0) > 0 ? ` · ${p.servicePoints!.length} service points` : ""}{(p.footings?.length ?? 0) > 0 ? ` · ${p.footings!.length} footings` : ""}{(p.trusses?.length ?? 0) > 0 ? ` · ${p.trusses!.length} trusses` : ""}{" "}
             <span className="arch-saved">{notice || "Saved design workspace"}</span>
           </p>
         </div>
@@ -1642,6 +1643,26 @@ export function ArchitectWorkspace() {
             disabled={session.blocked}
           >
             + Services kit
+          </button>
+          <button
+            type="button"
+            data-testid="add-structural-kit-btn"
+            title="Generate structural footings/piers and roof trusses from this design as one undoable step"
+            onClick={() => {
+              const kit = buildStructuralKit(p);
+              if (!kit.footings.length && !kit.trusses.length) {
+                setError("Footings and roof trusses are already placed, or draw a slab/walls and roof first.");
+                return;
+              }
+              apply((q) => {
+                if (kit.footings.length) q.footings = [...(q.footings ?? []), ...kit.footings];
+                if (kit.trusses.length) q.trusses = [...(q.trusses ?? []), ...kit.trusses];
+              });
+              setNotice(`Added ${kit.footings.length} footing(s)/pier(s) and ${kit.trusses.length} roof truss(es).`);
+            }}
+            disabled={session.blocked}
+          >
+            + Footings &amp; trusses
           </button>
           <button
             type="button"
@@ -3272,6 +3293,67 @@ export function ArchitectWorkspace() {
                           ))}
                         </tbody>
                       </table>
+                    </div>
+                  );
+                })()}
+                {/* S4: Structural footings/piers & roof trusses takeoff */}
+                {(() => {
+                  const stLines = structuralTakeoff(p);
+                  const stChecks = checkStructuralElements(p);
+                  return (
+                    <div data-testid="structural-takeoff-section" style={{ marginTop: "14px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+                        <h3 style={{ margin: 0 }}>Structural footings, piers &amp; roof trusses takeoff</h3>
+                        <button
+                          type="button"
+                          className="pill"
+                          onClick={() => {
+                            const kit = buildStructuralKit(p);
+                            if (!kit.footings.length && !kit.trusses.length) return;
+                            apply((q) => {
+                              if (kit.footings.length) q.footings = [...(q.footings ?? []), ...kit.footings];
+                              if (kit.trusses.length) q.trusses = [...(q.trusses ?? []), ...kit.trusses];
+                            });
+                            setNotice(`Added ${kit.footings.length} footing(s)/pier(s) and ${kit.trusses.length} roof truss(es).`);
+                          }}
+                        >
+                          + Generate footings &amp; trusses
+                        </button>
+                      </div>
+                      {stLines.length > 0 ? (
+                        <table className="arch-table">
+                          <thead>
+                            <tr>
+                              <th>Structural element</th>
+                              <th>Count</th>
+                              <th>Length (m)</th>
+                              <th>Volume (m³)</th>
+                              <th>Specification</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {stLines.map((line) => (
+                              <tr key={line.key} data-structural-row={line.key}>
+                                <td><strong>{line.label}</strong></td>
+                                <td>{line.count}</td>
+                                <td>{line.lengthM.toFixed(2)} m</td>
+                                <td>{line.volumeM3 > 0 ? `${line.volumeM3.toFixed(3)} m³` : "—"}</td>
+                                <td>{line.spec}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <p className="arch-note">No footings/piers or roof trusses placed yet. Click &quot;+ Generate footings &amp; trusses&quot; to derive edge beams, pads/piers, and roof trusses.</p>
+                      )}
+                      {stChecks.length > 0 && (
+                        <div data-testid="materials-structural-checks" style={{ marginTop: "8px", padding: "8px 10px", borderRadius: "6px", background: "#fffbeb", border: "1px solid #d97706", fontSize: "12px" }}>
+                          <strong style={{ color: "#92400e" }}>Structural checks ({stChecks.length}):</strong>
+                          <ul style={{ margin: "4px 0 0", paddingLeft: "18px" }}>
+                            {stChecks.map((c) => <li key={c.id} style={{ color: "#92400e" }}>{c.message}</li>)}
+                          </ul>
+                        </div>
+                      )}
                     </div>
                   );
                 })()}

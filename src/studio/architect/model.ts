@@ -288,6 +288,44 @@ const servicePointSchema = z
     notes: z.string().max(500).optional(),
   })
   .strict();
+const footingSchema = z
+  .object({
+    ...entity,
+    lifecycle,
+    levelId: id,
+    tag: z.string().min(1).max(32),
+    name: z.string().min(1).max(120),
+    kind: z.enum(["pad-footing", "pier-footing", "strip-footing", "edge-beam"]),
+    center: point.optional(),
+    shape: z.enum(["round", "square"]).optional(),
+    a: point.optional(),
+    b: point.optional(),
+    widthMm: positive,
+    depthMm: positive,
+    heightMm: positive,
+    concreteGrade: z.string().max(80).optional(),
+    reinforcement: z.string().max(160).optional(),
+    notes: z.string().max(500).optional(),
+  })
+  .strict();
+const roofTrussSchema = z
+  .object({
+    ...entity,
+    lifecycle,
+    levelId: id,
+    tag: z.string().min(1).max(32),
+    name: z.string().min(1).max(120),
+    kind: z.enum(["fink", "king-post", "scissor", "skillion", "hip-jack"]),
+    a: point,
+    b: point,
+    pitchDeg: z.number().finite().min(1).max(60),
+    overhangMm: z.number().finite().min(0).max(5000),
+    spacingMm: positive,
+    elevationMm: n,
+    material: z.string().max(160).optional(),
+    notes: z.string().max(500).optional(),
+  })
+  .strict();
 const underlaySchema = z
   .object({
     id,
@@ -402,6 +440,9 @@ const schema = z
     balustrades: z.array(balustradeSchema).max(2000).optional(),
     /** S2: Building services & fixture points (downpipes, taps, meter boxes, NBN, gas, HWU, AC, solar, tanks). */
     servicePoints: z.array(servicePointSchema).max(2000).optional(),
+    /** S4: Structural footings/piers & roof trusses. */
+    footings: z.array(footingSchema).max(3000).optional(),
+    trusses: z.array(roofTrussSchema).max(2000).optional(),
     /** CR-09: Per-level trace plan underlays (calibrated, lockable, fadable). */
     underlays: z.array(underlaySchema).max(MAX_ARCHITECT_LEVELS).optional(),
     roofs: z.array(roofSchema).max(1000),
@@ -466,6 +507,8 @@ const projectShellSchema = schema.extend({
   beams: z.array(z.unknown()).max(2000).optional(),
   balustrades: z.array(z.unknown()).max(2000).optional(),
   servicePoints: z.array(z.unknown()).max(2000).optional(),
+  footings: z.array(z.unknown()).max(3000).optional(),
+  trusses: z.array(z.unknown()).max(2000).optional(),
   underlays: z.array(z.unknown()).max(MAX_ARCHITECT_LEVELS).optional(),
   roofs: z.array(z.unknown()).max(1000),
   lines: z.array(z.unknown()).max(3000),
@@ -495,6 +538,8 @@ const ENTITY_ELEMENT_SCHEMAS: ReadonlyArray<readonly [keyof ArchitectProject, z.
   ["beams", beamSchema],
   ["balustrades", balustradeSchema],
   ["servicePoints", servicePointSchema],
+  ["footings", footingSchema],
+  ["trusses", roofTrussSchema],
   ["underlays", underlaySchema],
   ["roofs", roofSchema],
   ["lines", lineSchema],
@@ -527,6 +572,8 @@ export type Stair = NonNullable<ArchitectProject["stairs"]>[number];
 export type Column = NonNullable<ArchitectProject["columns"]>[number];
 export type Beam = NonNullable<ArchitectProject["beams"]>[number];
 export type Balustrade = NonNullable<ArchitectProject["balustrades"]>[number];
+export type Footing = NonNullable<ArchitectProject["footings"]>[number];
+export type RoofTruss = NonNullable<ArchitectProject["trusses"]>[number];
 export type LevelUnderlay = NonNullable<ArchitectProject["underlays"]>[number];
 export const uuid = () => crypto.randomUUID();
 export const distance = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -595,6 +642,8 @@ function validateProjectInvariants(p: ArchitectProject): ArchitectProject {
     p.beams ?? [],
     p.balustrades ?? [],
     p.servicePoints ?? [],
+    p.footings ?? [],
+    p.trusses ?? [],
     p.underlays ?? [],
     p.lines,
     p.circles,

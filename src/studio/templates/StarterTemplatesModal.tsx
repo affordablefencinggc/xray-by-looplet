@@ -227,6 +227,12 @@ export function StarterTemplatesModal({
                   {(preview.design.servicePoints?.length ?? 0) > 0 && (
                     <span>Service points: <strong>{preview.design.servicePoints!.length}</strong></span>
                   )}
+                  {(preview.design.footings?.length ?? 0) > 0 && (
+                    <span>Footings / piers: <strong>{preview.design.footings!.length}</strong></span>
+                  )}
+                  {(preview.design.trusses?.length ?? 0) > 0 && (
+                    <span>Roof trusses: <strong>{preview.design.trusses!.length}</strong></span>
+                  )}
                   {preview.dpLine && (
                     <span>Downpipes: <strong>{preview.dpLine.count} ({preview.dpLine.downpipeTotalM.toFixed(2)} m)</strong></span>
                   )}

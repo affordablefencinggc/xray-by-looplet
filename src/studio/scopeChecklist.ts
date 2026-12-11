@@ -1,6 +1,7 @@
 import type { ArchitectProject } from "./architect/model.ts";
 import { derivedBuildingQuantities, totalGutterLengthM } from "./architect/derivedQuantities.ts";
 import { checkServicePoints, servicePointTakeoff } from "./architect/servicePoints.ts";
+import { checkStructuralElements, structuralTakeoff } from "./architect/structuralElements.ts";
 
 export type ScopeJobType = "none" | "house" | "fitout" | "fence";
 
@@ -201,8 +202,10 @@ export function evaluateScopeChecklist(input: ScopeEvidenceInput): ScopeChecklis
   const d = input.design ?? null;
   const derived = d ? derivedBuildingQuantities(d) : [];
   const services = d ? servicePointTakeoff(d) : [];
+  const structLines = d ? structuralTakeoff(d) : [];
   const gutterM = (d ? totalGutterLengthM(d) : 0) || (input.ifcGutterLengthM ?? 0);
   const serviceClashes = d ? checkServicePoints(d) : [];
+  const structFindings = d ? checkStructuralElements(d) : [];
   const ifcLower = (input.ifcCategories ?? []).map((c) => c.toLowerCase());
   const allPriced = [...input.pricedDescriptions, ...input.prelimDescriptions];
   const takeoff = input.takeoffLabels;
@@ -220,8 +223,14 @@ export function evaluateScopeChecklist(input: ScopeEvidenceInput): ScopeChecklis
     if (d) {
       if (trade.key === "slab" && d.slabs.some((s) => !/deck|driveway|path/i.test(`${s.name} ${s.material}`))) {
         measuredDetail = `${d.slabs.length} floor slab(s) in Design`;
-      } else if (trade.key === "footings_piers" && (d.columns?.length ?? 0) > 0) {
-        measuredDetail = `${d.columns!.length} column(s)/pier(s) in Design`;
+      } else if (trade.key === "footings_piers" && ((d.footings?.length ?? 0) > 0 || (d.columns?.length ?? 0) > 0)) {
+        const ftVol = structLines.filter((l) => l.category === "footing").reduce((s, l) => s + l.volumeM3, 0);
+        measuredDetail = (d.footings?.length ?? 0) > 0
+          ? `${d.footings!.length} footing(s)/pier(s) (${ftVol.toFixed(2)} m³) in Design`
+          : `${d.columns!.length} column(s)/pier(s) in Design`;
+      } else if (trade.key === "roof_trusses" && (d.trusses?.length ?? 0) > 0) {
+        const trLine = structLines.find((l) => l.category === "truss");
+        measuredDetail = `${d.trusses!.length} roof truss(es)${trLine ? ` (${trLine.lengthM.toFixed(1)} m timber + bracing)` : ""} in Design`;
       } else if (trade.key === "wall_frames_cladding" && d.walls.some((w) => w.layers.reduce((s, l) => s + l.thickness, 0) >= 60)) {
         measuredDetail = `${d.walls.length} wall(s) in Design`;
       } else if (trade.key === "roof_cover" && d.roofs.length > 0) {
@@ -361,6 +370,14 @@ export function evaluateScopeChecklist(input: ScopeEvidenceInput): ScopeChecklis
       severity: clash.severity,
       tradeKey: clash.kind === "gutter-without-downpipe" ? "downpipes" : "meter_box",
       message: clash.message,
+    });
+  }
+  for (const sf of structFindings) {
+    prompts.push({
+      id: sf.id,
+      severity: "warning",
+      tradeKey: sf.kind === "building-without-footings" ? "footings_piers" : "roof_trusses",
+      message: sf.message,
     });
   }
 

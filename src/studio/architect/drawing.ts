@@ -410,6 +410,43 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
       }
       text([cx + r.normal[0] * 260, cy + r.normal[1] * 260], sp.tag, 125, sp.id);
     }
+    // S4: Structural footings/piers & roof trusses in 2D plan
+    for (const ft of (p.footings ?? []).filter((item) => item.levelId === levelId)) {
+      if ((ft.kind === "strip-footing" || ft.kind === "edge-beam") && ft.a && ft.b) {
+        const u = unit(ft.a, ft.b);
+        const perp: Point = [-u[1], u[0]];
+        const hw = ft.widthMm / 2;
+        const ring: Point[] = [
+          add(ft.a, mul(perp, hw)),
+          add(ft.b, mul(perp, hw)),
+          add(ft.b, mul(perp, -hw)),
+          add(ft.a, mul(perp, -hw)),
+        ];
+        out.push({ kind: "path", id: ft.id, rings: [ring], fill: "none", stroke: "#5a636a", width: 8, role: "drawn" });
+        line("drawn", ft.a, ft.b, ft.id, 6, true);
+        text(mul(add(ft.a, ft.b), 0.5), ft.tag, 110, ft.id);
+      } else if (ft.center) {
+        const [cx, cy] = ft.center;
+        if (ft.shape === "round" || ft.kind === "pier-footing") {
+          const rad = ft.widthMm / 2;
+          const pts: Point[] = Array.from({ length: 16 }, (_, k) => {
+            const a = (k / 16) * Math.PI * 2;
+            return [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad] as Point;
+          });
+          out.push({ kind: "path", id: ft.id, rings: [pts], fill: "#e6e8ea", stroke: "#475569", width: 10, role: "drawn" });
+        } else {
+          const hw = ft.widthMm / 2;
+          const hd = ft.depthMm / 2;
+          const ring: Point[] = [[cx - hw, cy - hd], [cx + hw, cy - hd], [cx + hw, cy + hd], [cx - hw, cy + hd]];
+          out.push({ kind: "path", id: ft.id, rings: [ring], fill: "#e6e8ea", stroke: "#475569", width: 10, role: "drawn" });
+        }
+        text([cx, cy + ft.depthMm / 2 + 160], ft.tag, 110, ft.id);
+      }
+    }
+    for (const tr of (p.trusses ?? []).filter((item) => item.levelId === levelId)) {
+      line("drawn", tr.a, tr.b, tr.id, 6, true);
+      text(mul(add(tr.a, tr.b), 0.5), tr.tag, 95, tr.id);
+    }
     for (const r of rooms(p, levelId)) {
       text(r.point, r.name, 190, r.id);
       text(

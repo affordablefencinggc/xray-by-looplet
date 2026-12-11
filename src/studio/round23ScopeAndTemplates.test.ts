@@ -6,6 +6,8 @@ import { exportIfc } from "./architect/ifc.ts";
 import { buildDesignedScene } from "./architect/designedScene.ts";
 import { primitives } from "./architect/drawing.ts";
 import { checkServicePoints, servicePointTakeoff } from "./architect/servicePoints.ts";
+import { checkStructuralElements, structuralTakeoff } from "./architect/structuralElements.ts";
+import { checkModel } from "./architect/modelCheck.ts";
 import { derivedBuildingQuantities } from "./architect/derivedQuantities.ts";
 import { evaluateScopeChecklist, loadScopeChecklistState, saveScopeChecklistState } from "./scopeChecklist.ts";
 import { STARTER_TEMPLATES, buildStarterTemplate } from "./templates/starterTemplates.ts";
@@ -226,4 +228,62 @@ test("S1 Scope Checklist storage fails closed on hostile bytes without throwing 
   const ok = loadScopeChecklistState("p1", fakeStorage);
   assert.equal(ok.jobType, "house");
   assert.equal(ok.overrides.gas?.status, "na");
+});
+
+test("S4 Structural footings/piers & roof trusses: takeoff, 2D plan, Rich 3D, IFC classes, Scope Checklist, Backup round-trip, and zero modelCheck warnings on house-single-3bed", () => {
+  const d = buildStarterTemplate("house-single-3bed", { width: 16000, depth: 12000, ceiling: 2700 });
+  assert.ok((d.footings?.length ?? 0) >= 8, "house-single-3bed includes perimeter edge beams, pads & piers");
+  assert.ok((d.trusses?.length ?? 0) >= 15, "house-single-3bed includes full roof truss array @ 900 mm crs");
+
+  // Wide Alfresco door D11 (2400 mm) is sliding -> 0 Design model check warnings
+  const d11 = d.openings.find((o) => o.tag === "D11");
+  assert.equal(d11?.openingType, "sliding", "2400 mm Alfresco door D11 uses sliding openingType");
+  assert.equal(checkModel(d).length, 0, "house-single-3bed passes Design model check with 0 warnings");
+
+  // Takeoff computes concrete m3 and timber truss linear m + bracing
+  const st = structuralTakeoff(d);
+  assert.ok(st.some((l) => l.category === "footing" && l.volumeM3 > 0), "footing concrete volume > 0 m3");
+  assert.ok(st.some((l) => l.category === "truss" && l.lengthM > 100), "truss linear timber m computed");
+  assert.ok(st.some((l) => l.category === "bracing" && l.lengthM > 10), "roof bracing linear m computed");
+
+  // 2D plan symbols, Rich 3D meshes, Backup/Restore preview & IFC export
+  const prims = primitives(d, d.levels[0].id, "plan");
+  assert.ok(prims.some((pr) => pr.id === d.footings![0].id), "footings rendered in 2D plan");
+  assert.ok(prims.some((pr) => pr.id === d.trusses![0].id), "roof trusses rendered in 2D plan");
+  const scene = buildDesignedScene(d);
+  assert.ok(scene.objects.some((o) => o.id.startsWith("footing-")), "footings rendered in Rich 3D viewer");
+  assert.ok(scene.objects.some((o) => o.id.startsWith("truss-")), "trusses rendered in Rich 3D viewer");
+  const roofObj = scene.objects.find((o) => o.category === "roof");
+  assert.ok(roofObj && /\d+\.\d{2} m² sloped \(\d+\.\d{2} m² plan\)/.test(roofObj.note ?? ""), `#236 Rich 3D roof note carries exact sloped & plan areas: ${roofObj?.note}`);
+
+  const restored = validateProject(JSON.parse(JSON.stringify(d)));
+  assert.equal(restored.footings?.length, d.footings?.length);
+  assert.equal(restored.trusses?.length, d.trusses?.length);
+  const preview = designBackupPreview(d, restored);
+  assert.ok(preview.incoming.holds.some((h) => h.label === "footings" && h.count === d.footings!.length));
+  assert.ok(preview.incoming.holds.some((h) => h.label === "roof trusses" && h.count === d.trusses!.length));
+
+  const ifcText = exportIfc(d);
+  assert.match(ifcText, /IFCFOOTING\(/, "footings exported as IfcFooting");
+  assert.match(ifcText, /IFCMEMBER\(/, "roof trusses exported as IfcMember");
+
+  // Scope Checklist marks both footings_piers and roof_trusses as Measured, and flags when deleted
+  const report = evaluateScopeChecklist({
+    projectId: "p-s4",
+    design: d,
+    pricedDescriptions: [],
+    prelimDescriptions: [],
+    takeoffLabels: [],
+    savedState: { jobType: "house", overrides: {} },
+  });
+  assert.equal(report.rows.find((r) => r.key === "footings_piers")?.status, "measured");
+  assert.equal(report.rows.find((r) => r.key === "roof_trusses")?.status, "measured");
+  assert.equal(checkStructuralElements(d).length, 0);
+
+  const stripped = structuredClone(d);
+  stripped.footings = [];
+  stripped.trusses = [];
+  const warnings = checkStructuralElements(stripped);
+  assert.ok(warnings.some((w) => w.kind === "building-without-footings"), "flags building with 0 footings");
+  assert.ok(warnings.some((w) => w.kind === "roof-without-trusses"), "flags roof with 0 trusses");
 });

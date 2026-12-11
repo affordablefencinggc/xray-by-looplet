@@ -121,8 +121,10 @@ function designBackupSummary(project: ArchitectProject): DesignBackupSummary {
     ...((project.balustrades?.length ?? 0) > 0 ? [{ label: "balustrades", count: project.balustrades!.length, one: "balustrade" }] : []),
     ...((project.skylights?.length ?? 0) > 0 ? [{ label: "skylights", count: project.skylights!.length, one: "skylight" }] : []),
     ...((project.servicePoints?.length ?? 0) > 0 ? [{ label: "service points", count: project.servicePoints!.length, one: "service point" }] : []),
+    ...((project.footings?.length ?? 0) > 0 ? [{ label: "footings", count: project.footings!.length, one: "footing" }] : []),
+    ...((project.trusses?.length ?? 0) > 0 ? [{ label: "roof trusses", count: project.trusses!.length, one: "roof truss" }] : []),
   ];
-  return { name: project.name, revision: project.revision, holds: counts.map(({ label, count, one }) => ({ label, count, text: plural(count, one) })) };
+  return { name: project.name, revision: project.revision, holds: counts.map(({ label, count, one }) => ({ label, count, text: count === 1 ? `1 ${one}` : `${count} ${label}` })) };
 }
 
 /** I-13: compare the validated architectural backup with the design it would replace before the restore confirmation can save it. */

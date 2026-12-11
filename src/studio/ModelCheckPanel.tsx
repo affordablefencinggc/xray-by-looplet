@@ -7,6 +7,7 @@ import type { ArchitectProject } from "./architect/model";
 import { InformationRequirementsPanel } from "./InformationRequirementsPanel";
 import { auditPdfTitleBlocks, detectJurisdictionFromTexts, type DrawingSetAuditResult } from "./drawingTitleBlockAudit";
 import { checkServicePoints } from "./architect/servicePoints";
+import { checkStructuralElements } from "./architect/structuralElements";
 import {
   evaluateScopeChecklist,
   loadScopeChecklistState,
@@ -276,6 +277,35 @@ export function ModelCheckPanel({
               <ul style={{ margin: 0, paddingLeft: "18px", display: "grid", gap: "4px" }}>
                 {spChecks.map((f) => (
                   <li key={f.id} data-service-check={f.kind} style={{ color: f.severity === "error" ? "#991b1b" : "#92400e" }}>
+                    {f.message}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })()}
+        {/* S4: Structural footing & roof truss checks */}
+        {(() => {
+          const stChecks = checkStructuralElements(state.design);
+          if (!stChecks.length) return null;
+          return (
+            <div
+              data-testid="structural-element-checks"
+              style={{
+                marginTop: "10px",
+                padding: "10px 12px",
+                borderRadius: "8px",
+                border: "1px solid #b45309",
+                background: "#fffbeb",
+                fontSize: "13px",
+              }}
+            >
+              <strong style={{ display: "block", marginBottom: "6px", color: "#92400e" }}>
+                Footings &amp; roof trusses checks ({stChecks.length})
+              </strong>
+              <ul style={{ margin: 0, paddingLeft: "18px", display: "grid", gap: "4px" }}>
+                {stChecks.map((f) => (
+                  <li key={f.id} data-structural-check={f.kind} style={{ color: "#92400e" }}>
                     {f.message}
                   </li>
                 ))}

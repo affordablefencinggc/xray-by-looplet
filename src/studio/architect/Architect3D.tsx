@@ -98,6 +98,8 @@ function architectVisibilityObjects(project: ArchitectProject): VisibilityObject
     ...(project.beams ?? []).map((b) => ({ id: b.id, facets: facetsFor("wall", "Beams", b.lifecycle?.status) })),
     ...(project.balustrades ?? []).map((b) => ({ id: b.id, facets: facetsFor("opening", "Balustrades", b.lifecycle?.status) })),
     ...(project.servicePoints ?? []).map((sp) => ({ id: sp.id, facets: facetsFor("opening", "Services", sp.lifecycle?.status) })),
+    ...(project.footings ?? []).map((ft) => ({ id: ft.id, facets: facetsFor("slab", "Footings", ft.lifecycle?.status) })),
+    ...(project.trusses ?? []).map((tr) => ({ id: tr.id, facets: facetsFor("roof", "Trusses", tr.lifecycle?.status) })),
   ];
 }
 
@@ -701,6 +703,10 @@ export function Architect3D({
       for (const bal of p.balustrades ?? []) { const arr = balsByLv.get(bal.levelId); if (arr) arr.push(bal); else balsByLv.set(bal.levelId, [bal]); }
       const spsByLv = new Map<string, NonNullable<ArchitectProject["servicePoints"]>>();
       for (const sp of p.servicePoints ?? []) { const arr = spsByLv.get(sp.levelId); if (arr) arr.push(sp); else spsByLv.set(sp.levelId, [sp]); }
+      const footingsByLv = new Map<string, NonNullable<ArchitectProject["footings"]>>();
+      for (const ft of p.footings ?? []) { const arr = footingsByLv.get(ft.levelId); if (arr) arr.push(ft); else footingsByLv.set(ft.levelId, [ft]); }
+      const trussesByLv = new Map<string, NonNullable<ArchitectProject["trusses"]>>();
+      for (const tr of p.trusses ?? []) { const arr = trussesByLv.get(tr.levelId); if (arr) arr.push(tr); else trussesByLv.set(tr.levelId, [tr]); }
       const roofsByLv = new Map<string, ArchitectProject["roofs"]>();
       for (const rf of p.roofs) { const arr = roofsByLv.get(rf.levelId); if (arr) arr.push(rf); else roofsByLv.set(rf.levelId, [rf]); }
 
@@ -721,6 +727,8 @@ export function Architect3D({
         const lvBeams = beamsByLv.get(lv.id) ?? [];
         const lvBals = balsByLv.get(lv.id) ?? [];
         const lvSps = spsByLv.get(lv.id) ?? [];
+        const lvFootings = footingsByLv.get(lv.id) ?? [];
+        const lvTrusses = roofs ? (trussesByLv.get(lv.id) ?? []) : [];
         const lvRoofs = roofs ? (roofsByLv.get(lv.id) ?? []) : [];
         const lvEntityIds: string[] = [
           ...lvWalls.map((x) => x.id),
@@ -732,6 +740,8 @@ export function Architect3D({
           ...lvBeams.map((x) => x.id),
           ...lvBals.map((x) => x.id),
           ...lvSps.map((x) => x.id),
+          ...lvFootings.map((x) => x.id),
+          ...lvTrusses.map((x) => x.id),
           ...lvRoofs.map((x) => x.id),
         ];
         const lvSelected = s && lvEntityIds.includes(s) ? s : "";
@@ -757,6 +767,8 @@ export function Architect3D({
           JSON.stringify(lvBeams),
           JSON.stringify(lvBals),
           JSON.stringify(lvSps),
+          JSON.stringify(lvFootings),
+          JSON.stringify(lvTrusses),
           JSON.stringify(lvRoofs),
           lvStairVoidIds,
         ].join("#");
@@ -1042,6 +1054,36 @@ export function Architect3D({
             }
             g.translate(r.position[0] / 1000, cy, r.position[1] / 1000);
             mesh(g, sp.id, r.meta.colorHex, 1, 0.55, sp.type === "downpipe" || sp.type === "meter-box" ? 0.25 : 0.08, sp.lifecycle?.status);
+          }
+          // S4: Structural footings/piers (extending below level FFL) & roof trusses in Design 3D
+          for (const ft of lvFootings) {
+            const topY = lv.elevation - 100;
+            if ((ft.kind === "strip-footing" || ft.kind === "edge-beam") && ft.a && ft.b) {
+              beam(ft.a, ft.b, topY - ft.heightMm, ft.heightMm, ft.widthMm, ft.id, "#7f878c", 1, ft.lifecycle?.status);
+            } else if (ft.center) {
+              const hM = Math.max(0.15, ft.heightMm / 1000);
+              const wM = Math.max(0.15, ft.widthMm / 1000);
+              const dM = Math.max(0.15, ft.depthMm / 1000);
+              const g =
+                ft.shape === "round" || ft.kind === "pier-footing"
+                  ? new T.CylinderGeometry(wM / 2, wM / 2, hM, 16)
+                  : new T.BoxGeometry(wM, hM, dM);
+              g.translate(ft.center[0] / 1000, (topY - ft.heightMm / 2) / 1000, ft.center[1] / 1000);
+              mesh(g, ft.id, "#7a8288", 1, 0.85, 0, ft.lifecycle?.status);
+            }
+          }
+          for (const tr of lvTrusses) {
+            const baseZ = lv.elevation + tr.elevationMm;
+            const spanMm = Math.hypot(tr.b[0] - tr.a[0], tr.b[1] - tr.a[1]);
+            if (spanMm < 400) continue;
+            // Bottom chord
+            beam(tr.a, tr.b, baseZ, 90, 45, tr.id, "#b58b52", 1, tr.lifecycle?.status);
+            // Apex king-post strut
+            const mid: Point = [(tr.a[0] + tr.b[0]) / 2, (tr.a[1] + tr.b[1]) / 2];
+            const riseMm = (tr.kind === "skillion" ? spanMm : spanMm / 2) * Math.tan((tr.pitchDeg * Math.PI) / 180);
+            const postG = new T.BoxGeometry(0.045, Math.max(0.15, riseMm / 1000), 0.09);
+            postG.translate(mid[0] / 1000, (baseZ + riseMm / 2) / 1000, mid[1] / 1000);
+            mesh(postG, tr.id, "#b58b52", 1, 0.78, 0, tr.lifecycle?.status);
           }
           for (const r of lvRoofs) {
             const y = lv.elevation + r.offset;

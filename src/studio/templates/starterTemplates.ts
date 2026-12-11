@@ -1,5 +1,6 @@
 import { validateProject, type ArchitectProject, type Layer, type Point } from "../architect/model.ts";
 import { buildHouseServicesKit } from "../architect/servicePoints.ts";
+import { buildStructuralKit } from "../architect/structuralElements.ts";
 type RoofEdge = ArchitectProject["roofs"][number]["edges"][number];
 
 export type TemplateCategory = "residential" | "commercial" | "outbuilding" | "outdoor" | "fencing";
@@ -172,6 +173,9 @@ class DesignBuilder {
       sill: Math.round(sill),
       hinge,
       swing,
+      ...(kind === "door"
+        ? { openingType: width >= 1800 ? "sliding" : width > 1200 ? "double" : "hinged" }
+        : {}),
     });
   }
 
@@ -724,7 +728,7 @@ function buildHouseSingle(
 export function buildStarterTemplate(
   templateId: string,
   params: Record<string, number> = {},
-  options: { projectId?: string; includeServicesKit?: boolean; includeGas?: boolean } = {},
+  options: { projectId?: string; includeServicesKit?: boolean; includeGas?: boolean; includeStructuralKit?: boolean } = {},
 ): ArchitectProject {
   const spec = STARTER_TEMPLATES.find((t) => t.id === templateId);
   if (!spec) throw Error(`Unknown template "${templateId}".`);
@@ -1067,6 +1071,12 @@ export function buildStarterTemplate(
   // v0.2: Attach house services kit on residential templates when enabled (default ON)
   if (spec.supportsServicesKit && options.includeServicesKit !== false) {
     design.servicePoints = buildHouseServicesKit(design, { includeGas: options.includeGas !== false });
+  }
+  // S4: Attach structural footings/piers and roof trusses on residential house templates (default ON)
+  if (spec.supportsServicesKit && options.includeStructuralKit !== false) {
+    const struct = buildStructuralKit(design);
+    if (struct.footings.length) design.footings = struct.footings;
+    if (struct.trusses.length) design.trusses = struct.trusses;
   }
 
   return validateProject(design);
