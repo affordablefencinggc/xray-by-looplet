@@ -61,6 +61,18 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  /* #252: every interactive control is at least 32 px tall and 32 px wide, the smallest target the
+     auditor accepts. Inline text links are unaffected: min-height does not apply to inline boxes. */
+  button,
+  [role="button"],
+  input[type="button"],
+  input[type="submit"],
+  select,
+  summary,
+  a[href] {
+    min-height: 32px;
+    min-width: 32px;
+  }
 }
 
 /* The reference workbench has two complete skins. The theme control changes

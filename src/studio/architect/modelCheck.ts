@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { designQuantities, polygonArea, polygonIntersection, rooms } from "./geometry.ts";
 import { describeWallSolidOverlap, wallSolidOverlap } from "./wallFootprintOverlap.ts";
+import { isPierFootingSlab } from "./ifc.ts";
 import { area, intersection, pointInPolygon, validateProject, wallThickness, type ArchitectProject, type Point, type Roof, type Slab, type Wall } from "./model.ts";
 
 /**
@@ -8,9 +9,9 @@ import { area, intersection, pointInPolygon, validateProject, wallThickness, typ
  * walls drawn on top of each other, rooms whose walls do not close into a loop, slabs and roofs that overlap, rooms with no floor
  * under them, and walls with no material. Every finding names the elements in words, gives the measured numbers and says what to do.
  * The numbers come from the app's own geometry (the same functions that produce the design quantities and the room areas), so a
- * finding cannot claim an effect the quantities do not have. This is a check of authored walls, rooms, slabs and roofs, not of solid
- * geometry: the app holds no B-rep and imports no solid model, so manifold and missing-face checks on imported solids are not made
- * here and nothing here claims them.
+ * finding cannot claim an effect the quantities do not have. This is a check of the design's walls, rooms, slabs and roofs, not of
+ * solid geometry: a design transferred from an imported IFC model is read as the simplified outlines the transfer wrote, and no
+ * manifold or missing-face check on imported solids is made here or claimed.
  */
 export type ModelIssueCode =
   | "duplicate-wall" | "overlapping-walls" | "open-room" | "room-not-enclosed" | "room-tag-in-wall"
@@ -112,7 +113,7 @@ export function checkModel(project: ArchitectProject, options: { includeAdvisori
     }
     return spaces.get(levelId)!;
   };
-  const liveSlabs = project.slabs.filter(s => !demolished(s));
+  const liveSlabs = project.slabs.filter(s => !demolished(s) && !isPierFootingSlab(s));
   for (const tag of project.roomTags) {
     const levelWalls = walls.filter(w => w.levelId === tag.levelId && !demolished(w) && lengthOf(w) >= 1);
     const level = levelName.get(tag.levelId) ?? tag.levelId;
@@ -183,6 +184,8 @@ export function checkModel(project: ArchitectProject, options: { includeAdvisori
   for (let i = 0; i < slabs.length; i++) for (let j = i + 1; j < slabs.length; j++) {
     const a = slabs[i], b = slabs[j];
     if (a.levelId !== b.levelId || demolished(a) || demolished(b)) continue;
+    // A transferred pier can sit inside its floor. Still check two floors or two piers for double counting.
+    if (isPierFootingSlab(a) !== isPierFootingSlab(b)) continue;
     if (Math.min(slabTop(a), slabTop(b)) - Math.max(slabTop(a) - a.thickness, slabTop(b) - b.thickness) <= TOL) continue; // different floors
     const overlap = sharedArea(a.points, b.points);
     if (overlap < MIN_OVERLAP_M2) continue;
@@ -225,7 +228,7 @@ export function checkDesignCompleteness(project: ArchitectProject): ModelIssue[]
   const levelName = new Map(project.levels.map(l => [l.id, l.name]));
   const levelOf = (id: string) => levelName.get(id) ?? id;
   const liveWalls = project.walls.filter(w => !demolished(w) && lengthOf(w) >= 1);
-  const liveSlabs = project.slabs.filter(s => !demolished(s));
+  const liveSlabs = project.slabs.filter(s => !demolished(s) && !isPierFootingSlab(s));
   const liveRoofs = project.roofs.filter(r => !demolished(r));
   const liveOpenings = project.openings.filter(o => !demolished(o));
 

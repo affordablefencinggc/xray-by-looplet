@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useStudio } from "./store";
 import { loadArchitectSyncPreferred, subscribeCachedArchitect } from "./architect/architectIdb";
 import { checkModel, explainRefusedDesign, type ModelIssue, type RefusalFinding } from "./architect/modelCheck";
+import { isPierFootingSlab } from "./architect/ifc";
+import { parseIfcSourceModelTag } from "./formats/ifcMaterialBridge";
 import type { ArchitectProject } from "./architect/model";
 import { InformationRequirementsPanel } from "./InformationRequirementsPanel";
 import { auditPdfTitleBlocks, detectJurisdictionFromTexts, type DrawingSetAuditResult } from "./drawingTitleBlockAudit";
@@ -89,6 +91,10 @@ export function ModelCheckPanel({
   // overview needs their counts. They are computed once per saved design instead of inside the render blocks.
   const [informationFindings, setInformationFindings] = useState(0);
   const checkedDesign = state.kind === "checked" ? state.design : null;
+  // Some IFC slabs represent decks and paths. Separate pier footings without calling every other outline a floor.
+  const ifcSource = checkedDesign ? parseIfcSourceModelTag(checkedDesign.notes) : null;
+  const pierSlabCount = checkedDesign ? checkedDesign.slabs.filter(isPierFootingSlab).length : 0;
+  const otherSlabCount = (checkedDesign?.slabs.length ?? 0) - pierSlabCount;
   const serviceChecks = useMemo(() => (checkedDesign ? checkServicePoints(checkedDesign) : []), [checkedDesign]);
   const structuralChecks = useMemo(
     () =>
@@ -281,7 +287,12 @@ export function ModelCheckPanel({
         {state.findings.length === 0 && state.error && <p>{state.error}</p>}
       </>}
       {state.kind === "checked" && <>
-        <p>{state.issues.length ? `${state.issues.length} problem${state.issues.length === 1 ? "" : "s"} found in ${state.walls} walls and ${state.rooms} rooms.` : `No problems found in ${state.walls} walls and ${state.rooms} rooms.`} Also checked: {state.slabs} slab{state.slabs === 1 ? "" : "s"} and {state.roofs} roof{state.roofs === 1 ? "" : "s"}. This checks wall, room, slab, roof and opening geometry in the saved design only; it does not check imported models, solids or verify building-code compliance.</p>
+        <p data-testid="checked-design-summary">{state.issues.length ? `${state.issues.length} problem${state.issues.length === 1 ? "" : "s"} found in ${state.walls} walls and ${state.rooms} rooms.` : `No problems found in ${state.walls} walls and ${state.rooms} rooms.`} Also checked: {pierSlabCount > 0
+          ? `${pierSlabCount} pier footing slab${pierSlabCount === 1 ? "" : "s"}, ${otherSlabCount} other slab${otherSlabCount === 1 ? "" : "s"}`
+          : `${state.slabs} slab${state.slabs === 1 ? "" : "s"}`} and {state.roofs} roof{state.roofs === 1 ? "" : "s"}.{" "}
+          {ifcSource
+            ? `This design was transferred from the imported model ${ifcSource.fileName}, so the check reads the transferred walls, rooms, slabs, roofs and openings as simplified outlines. It does not check the imported solids or verify building-code compliance.`
+            : "This checks wall, room, slab, roof and opening geometry in the saved design only; it does not check imported models, solids or verify building-code compliance."}</p>
         {state.issues.length > 0 && <ul>{state.issues.map((issue, i) => <li key={issue.code + i} data-model-issue={issue.code}>{issue.message}</li>)}</ul>}
         {/* Q-05: the information requirements of the rule set chosen for this project, checked against the same saved design. */}
         <InformationRequirementsPanel projectId={projectId} design={state.design} onFindingsCount={setInformationFindings} />

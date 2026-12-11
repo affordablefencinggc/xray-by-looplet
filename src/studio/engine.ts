@@ -300,15 +300,20 @@ export async function importIfcModelFile(
     );
   }
   const text = await file.text();
-  const [{ formatIfcImportSummary, parseIfc, ifcToArchitectProject }, { loadArchitect, saveArchitect }, { loadArchitectSyncPreferred, saveArchitectPrimary }, { buildDesignedScene }] =
+  const [{ formatIfcImportSummary, parseIfc, ifcToArchitectProject }, { loadArchitect, saveArchitect }, { loadArchitectSyncPreferred, saveArchitectPrimary }, { buildDesignedScene }, { tagArchitectProjectWithIfcSource, sha256HexFromFile }] =
     await Promise.all([
       import("./formats/ifcImport.ts"),
       import("./architect/persistence.ts"),
       import("./architect/architectIdb.ts"),
       import("./architect/designedScene.ts"),
+      import("./formats/ifcMaterialBridge.ts"),
     ]);
   const parsed = parseIfc(text);
-  const archProject = ifcToArchitectProject(parsed, projectId);
+  // Retain the Drawings import's file identity so Checks can describe the transferred outlines.
+  const archProject = tagArchitectProjectWithIfcSource(ifcToArchitectProject(parsed, projectId), {
+    sha256: await sha256HexFromFile(file),
+    fileName: file.name,
+  });
   if (storage) {
     const isBrowserLocalStorage = typeof window !== "undefined" && storage === window.localStorage;
     if (isBrowserLocalStorage) {

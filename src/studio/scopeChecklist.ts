@@ -215,6 +215,8 @@ export function evaluateScopeChecklist(input: ScopeEvidenceInput): ScopeChecklis
   const ifcSlab = ifcClasses.find((c) => /slab/i.test(c.ifcClass) && !/footing/i.test(c.ifcClass));
   const ifcFooting = ifcClasses.find((c) => /footing/i.test(c.ifcClass));
   const ifcColumn = ifcClasses.find((c) => /column/i.test(c.ifcClass));
+  const ifcDoor = ifcClasses.find((c) => /^IfcDoor$/i.test(c.ifcClass));
+  const ifcWindow = ifcClasses.find((c) => /^IfcWindow$/i.test(c.ifcClass));
   const allPriced = [...input.pricedDescriptions, ...input.prelimDescriptions];
   const takeoff = input.takeoffLabels;
 
@@ -235,6 +237,13 @@ export function evaluateScopeChecklist(input: ScopeEvidenceInput): ScopeChecklis
       const parts = [
         (ifcFooting?.count ?? 0) > 0 ? `${ifcFooting!.count} footing(s)/pier(s) (${ifcFooting!.ifcClass})` : null,
         (ifcColumn?.count ?? 0) > 0 ? `${ifcColumn!.count} column(s) (${ifcColumn!.ifcClass})` : null,
+      ].filter(Boolean);
+      measuredDetail = `${parts.join(" + ")} from IFC`;
+    } else if (ifcActive && trade.key === "windows_doors" && ((ifcDoor?.count ?? 0) > 0 || (ifcWindow?.count ?? 0) > 0)) {
+      // #260: the import's own totals, so a roof window the transfer files as a skylight is still counted as the window it is.
+      const parts = [
+        (ifcDoor?.count ?? 0) > 0 ? `${ifcDoor!.count} door(s) (${ifcDoor!.ifcClass})` : null,
+        (ifcWindow?.count ?? 0) > 0 ? `${ifcWindow!.count} window(s) (${ifcWindow!.ifcClass})` : null,
       ].filter(Boolean);
       measuredDetail = `${parts.join(" + ")} from IFC`;
     }

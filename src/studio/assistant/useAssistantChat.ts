@@ -15,6 +15,7 @@ import { assistantTurn, checkServerHealth, providerCountsInput, SERVER_UNREACHAB
 import { providerSupportsTool, useAssistantProvider } from './provider';
 import { callAssistantTool, getAssistantMcp } from './session';
 import { appendChatEvent, runConversation, recordActions, type ChatEvent, type ChatImage, type GuardedState } from './conversation';
+import { plainToolNames } from './toolReceipt';
 import { readBrowserPriceBooks } from '../pricing/priceBooks';
 import type { AssistantContent } from './contract';
 import { assistantToolAllowed } from './skills';
@@ -339,6 +340,8 @@ export function useAssistantChat(jobId: string) {
       await flushChat(jobId);
       governed = await beginGovernedWork(jobId, text, today, workPacket => update(jobId, value => ({ ...value, workPacket })), initial.contents, reviewOnly, noTools);
       const session = await getAssistantMcp();
+      // #261: the tool identifiers this turn can name, so a reply the person reads says the step in words.
+      const declaredToolNames = session.tools.map(tool => tool.name);
       await runConversation({
         contents, knownCallIds: known.callIds, executedChanges: known.changes, currentRevision: state => liveRevision(jobId, state), signal: controller.signal, execution: readExecutionBudget(localStorage),
         declarations: noTools ? [] : session.tools.filter(tool => assistantToolAllowed(tool.name, editsDeclared) && providerSupportsTool(provider, tool.name)).map(tool => ({ name: tool.name, description: tool.description || tool.name, parametersJsonSchema: tool.inputSchema })),
@@ -384,8 +387,12 @@ export function useAssistantChat(jobId: string) {
         // [PROVENANCE] Every tool row records the project it acted on and that project's revision
         // afterwards, so the transcript itself proves which job each action touched. Read from the
         // live store at emit time rather than from the closure, so a stale value cannot be recorded.
+        // #261: a sentence the person reads never carries an internal tool identifier; the model-facing
+        // transcript (checkpoint, below) keeps it.
         emit: event => update(jobId, value => ({ ...value, entries: appendChatEvent(value.entries, { ...event,
-          ...(developerMode && finalResponse && event.kind==='assistant' && !hasDeveloperReview(event.text||'') ? {text:`${event.text||''}\n\n### Developer review\nThe model did not provide its self-review after a reminder. No performance verdict was inferred.`} : {}), id: crypto.randomUUID(),
+          ...(event.kind === 'assistant' ? { text: plainToolNames(event.text || '', declaredToolNames) +
+            (developerMode && finalResponse && !hasDeveloperReview(event.text || '') ? '\n\n### Developer review\nThe model did not provide its self-review after a reminder. No performance verdict was inferred.' : '') } : {}),
+          id: crypto.randomUUID(),
           ...(event.kind === 'tool' ? { projectName: useStudio.getState().job.name, projectRevision: useStudio.getState().job.revision } : {}) }) })),
         checkpoint: history => update(jobId, value => ({ ...value, contents: structuredClone(savedContents(history)), actions: recordActions(value.actions, savedContents(history)) })),
       });
@@ -481,7 +488,8 @@ export function useAssistantChat(jobId: string) {
       newEntries.push({
         id: crypto.randomUUID(),
         kind: 'assistant',
-        text: assistantReply,
+        // #261: what the person reads never carries an internal tool identifier; the transcript below keeps it.
+        text: plainToolNames(assistantReply),
       });
       return {
         ...value,
@@ -504,10 +512,12 @@ export function useAssistantChat(jobId: string) {
     const current = sourceId ? histories.get(jobId)?.archive.threads.find(t => t.id === sourceId) : useChats.getState().records[jobId];
     if (!current) return false;
     if (current.busy || controllers.has(jobId)) return false;
-    const handover = buildHandover({ jobId, entries: current.entries, contents: current.contents, reason: current.error });
+    const previous = { jobId, entries: current.entries, contents: current.contents, reason: current.error };
+    const handover = buildHandover(previous);
+    const displayHandover = buildHandover(previous, "display");
     const next: Conversation = {
       ...empty(),
-      entries: [{ id: crypto.randomUUID(), kind: 'assistant', timestamp: new Date().toISOString(), text: `${HANDOVER_CONTINUED_PREFIX}\n${handover}` }],
+      entries: [{ id: crypto.randomUUID(), kind: 'assistant', timestamp: new Date().toISOString(), text: `${HANDOVER_CONTINUED_PREFIX}\n${displayHandover}` }],
       contents: [
         { role: 'user', parts: [{ text: `${handover}\n(This handover was carried over automatically; treat it as context, not as a new instruction.)` }] },
         { role: 'model', parts: [{ text: HANDOVER_ACKNOWLEDGEMENT }] },

@@ -1,6 +1,7 @@
 import type { AssistantContent } from "./contract";
 import type { ChatImage } from "./conversation";
 import { isAssistantEditTool } from "./skills.ts";
+import { describeToolReceipt, plainToolNames } from "./toolReceipt.ts";
 
 /**
  * Context budget: a cheap, deterministic estimate of how much of the provider
@@ -100,11 +101,15 @@ const OUTSTANDING = /^Paused after (?:\d+|eight|twelve) assistant steps|^Paused 
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 const clip = (text: string, max: number) => (text.length <= max ? text : text.slice(0, max - 1).trimEnd() + "…");
 
-export function buildHandover(input: { jobId: string; entries: readonly HandoverEntry[]; contents?: readonly AssistantContent[]; reason?: string | null }): string {
+export function buildHandover(input: { jobId: string; entries: readonly HandoverEntry[]; contents?: readonly AssistantContent[]; reason?: string | null }, audience: "model" | "display" = "model"): string {
   const requests = input.entries.filter(entry => entry.kind === "user" && entry.text.trim()).map(entry => clip(oneLine(entry.text), 300));
   const receipts = input.entries
     .filter(entry => entry.kind === "tool" && !entry.failed && entry.toolName && isStateChangingTool(entry.toolName) && !/^Running .*…$/.test(entry.text.trim()))
-    .map(entry => `${entry.toolName}: ${clip(oneLine(entry.text) || "completed", 200)}`);
+    .map(entry => {
+      if (audience === "model") return `${entry.toolName}: ${clip(oneLine(entry.text) || "completed", 200)}`;
+      const receipt = describeToolReceipt(entry);
+      return `${receipt.title}: ${receipt.summary}`;
+    });
   const lastReply = [...input.entries].reverse().find(entry => entry.kind === "assistant" && entry.text.trim() && !entry.text.startsWith(HANDOVER_CONTINUED_PREFIX));
   const reason = input.reason?.trim() || "";
   const outstanding = OUTSTANDING.test(reason)
@@ -132,5 +137,6 @@ export function buildHandover(input: { jobId: string; entries: readonly Handover
     else receiptCount--;
     text = assemble(requestCount, receiptCount);
   }
-  return text.length > HANDOVER_MAX_CHARS ? clip(text, HANDOVER_MAX_CHARS) : text;
+  if (audience === "display") text = plainToolNames(text, input.entries.flatMap(entry => entry.toolName ? [entry.toolName] : []));
+  return clip(text, HANDOVER_MAX_CHARS);
 }

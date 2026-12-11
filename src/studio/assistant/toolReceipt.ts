@@ -18,6 +18,7 @@ const TITLES: Record<string, string> = {
   navigate_workspace: "Opened a workspace pane",
   read_architect_design: "Read the architectural design",
   draw_architect_elements: "Drew design elements",
+  build_design_from_plan_trace: "Built design from plan trace",
   edit_architect_elements: "Edited design elements",
   undo_architect_change: "Undid the last design change",
   capture_workspace_image: "Captured the 3D view",
@@ -66,6 +67,7 @@ const ATTEMPTS: Record<string, string> = {
   navigate_workspace: "Move the workspace",
   read_architect_design: "Read the architectural design",
   draw_architect_elements: "Draw design elements",
+  build_design_from_plan_trace: "Build design from plan trace",
   edit_architect_elements: "Edit design elements",
   undo_architect_change: "Undo the last design change",
   capture_workspace_image: "Capture the 3D view",
@@ -98,6 +100,46 @@ const ATTEMPTS: Record<string, string> = {
 export type ToolReceiptView = { title: string; status: "running" | "done" | "failed"; summary: string; detail: string | null };
 
 const humanise = (name: string) => name.replace(/_/g, " ").replace(/^\w/, c => c.toUpperCase());
+
+/**
+ * #261: a sentence shown to the person never carries an internal tool identifier such as
+ * `draw_architect_elements`; it says the step in words. The model-facing transcript keeps the identifier.
+ * `toolNames` is the turn's declared vocabulary; the built-in list covers the app's own tools for text
+ * written outside a turn (a handover note, a saved thread).
+ */
+const PROSE_NAMES: Readonly<Record<string, string>> = {
+  draw_architect_elements: "drawing design elements",
+  edit_architect_elements: "editing design elements",
+  undo_architect_change: "undoing the last design change",
+  build_design_from_plan_trace: "building the design from the traced plan",
+  read_architect_design: "reading the architectural design",
+  navigate_workspace: "opening a workspace pane",
+  save_project: "saving the project",
+  read_work_packet: "reading the task record",
+  read_work_packet_event: "reading the task history",
+  read_assistant_file: "reading an attached file",
+  read_source_geometry: "reading PDF coordinates",
+  read_project_context: "reading the project context",
+  capture_workspace_image: "capturing the 3D view",
+  show_design_in_model: "showing the design in the 3D model viewer",
+  calibrate_source_sheet: "calibrating a sheet",
+  trace_takeoff_run: "tracing a run",
+};
+const BUILT_IN_TOOL_NAMES: readonly string[] = Object.keys(TITLES);
+const TOOL_NAME_GRAMMAR = /^[A-Za-z_][A-Za-z0-9_.:-]{0,63}$/;
+export function plainToolNames(text: string, toolNames: Iterable<string> = BUILT_IN_TOOL_NAMES): string {
+  if (!text) return text;
+  const names = [...new Set([...toolNames, ...BUILT_IN_TOOL_NAMES])]
+    .filter(name => TOOL_NAME_GRAMMAR.test(name))
+    .sort((a, b) => b.length - a.length);
+  if (!names.length) return text;
+  const pattern = names.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  // A trailing full stop or colon ends a sentence or label. Punctuation between name
+  // components still belongs to the identifier, so leave an unknown qualified name intact.
+  const identifier = new RegExp(`(?<![A-Za-z0-9_][.:-]?)(${pattern})(?![.:-]?[A-Za-z0-9_])`, "g");
+  return text.replace(identifier, match => Object.hasOwn(PROSE_NAMES, match)
+    ? PROSE_NAMES[match]! : match.replace(/[_.:-]+/g, " ").toLowerCase());
+}
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 const bytes = (value: number) => value >= 1024 * 1024 ? `${(value / 1048576).toFixed(1)} MB` : value >= 1024 ? `${Math.round(value / 1024)} KB` : `${value} B`;
 
@@ -353,8 +395,8 @@ export function describeToolReceipt(entry: { toolName?: string; text: string; fa
       : r && typeof r.reason === "string"
         ? describeRefusal(r)
         : r || looksStructured(body) ? "This step failed." : body;
-    const line = plainFailureSummary(message.trim().split("\n")[0] ?? "", "This step failed.");
+    const line = plainToolNames(plainFailureSummary(message.trim().split("\n")[0] ?? "", "This step failed."), [name]);
     return { title: attempt, status: "failed", summary: line.length > 200 ? line.slice(0, 199) + "…" : line, detail: null };
   }
-  return { title, status: "done", summary: summariseReceipt(name, body) || "Completed", detail: null };
+  return { title, status: "done", summary: plainToolNames(summariseReceipt(name, body), [name]) || "Completed", detail: null };
 }
