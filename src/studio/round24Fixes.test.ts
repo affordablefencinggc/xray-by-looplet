@@ -7,7 +7,7 @@ import { buildStarterTemplate } from "./templates/starterTemplates.ts";
 import { designTakeoffRows } from "./architect/designTakeoff.ts";
 import { designAssemblyBreakdown } from "./architect/assemblyBreakdown.ts";
 import { checkColumnClearGaps, checkStructuralElements } from "./architect/structuralElements.ts";
-import { declutterColumnLabels } from "./architect/drawing.ts";
+import { declutterColumnLabels, projectBounds } from "./architect/drawing.ts";
 import { parseTypedEntry } from "./architect/precision.ts";
 import { derivedBuildingQuantities } from "./architect/derivedQuantities.ts";
 import { evaluateScopeChecklist } from "./scopeChecklist.ts";
@@ -188,6 +188,13 @@ test("#244: on an IFC job the scope rows and prompts use the import's own eviden
   const footings = report.rows.find((r) => r.key === "footings_piers")!;
   assert.match(footings.detail, /21 footing\(s\)\/pier\(s\) \(IfcFooting\) \+ 22 column\(s\) \(IfcColumn\) from IFC/);
   assert.ok(!report.prompts.some((p) => /0 footings/.test(p.message)), "no false 0-footings prompt while the row reads Measured");
-  for (const r of report.rows) assert.doesNotMatch(r.detail, / in Design$/, `${r.key} must not say \"in Design\" on an IFC job`);
+  // Rows backed by the IFC's own class totals say "from IFC"; rows measured from drawn design elements stay honestly labelled "in Design".
+  for (const key of ["slab", "footings_piers"]) assert.doesNotMatch(report.rows.find((r) => r.key === key)!.detail, / in Design$/, `${key} must not say "in Design" on an IFC job`);
   void uuid;
+});
+
+test("#245: Fit includes posts and beams that sit outside the walls", () => {
+  const p = { ...emptyProject("p"), levels: [{ id: "L", name: "Ground", elevation: 0, height: 2700 }], columns: [{ id: "c1", revision: 1, levelId: "L", name: "Column 1", center: [-6000, -2000], shape: "steel-shs", widthMm: 90, depthMm: 40, heightMm: 2400, material: "SHS" }], beams: [{ id: "b1", revision: 1, levelId: "L", name: "Beam 1", a: [0, 0], b: [9000, 4000], elevationMm: 2400, widthMm: 90, depthMm: 190, material: "LVL" }] } as unknown as ArchitectProject;
+  const b = projectBounds(p);
+  assert.deepEqual([b.min[0], b.min[1], b.max[0], b.max[1]], [-6000, -2000, 9000, 4000]);
 });

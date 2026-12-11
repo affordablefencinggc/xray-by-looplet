@@ -302,7 +302,6 @@ export function evaluateScopeChecklist(input: ScopeEvidenceInput): ScopeChecklis
     }
 
     // 2. Check IFC categories if present
-    if (ifcActive && measuredDetail) measuredDetail = measuredDetail.replace(/ in Design$/, " from IFC");
     if (!measuredDetail && ifcLower.length > 0) {
       if (trade.key === "wall_frames_cladding" && ifcLower.some((c) => c.includes("wall"))) measuredDetail = "Measured from IFC walls";
       else if (trade.key === "slab" && ifcLower.some((c) => c.includes("slab") || c.includes("floor"))) measuredDetail = "Measured from IFC slabs";

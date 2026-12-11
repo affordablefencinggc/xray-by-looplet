@@ -83,6 +83,9 @@ export function projectBounds(p: ArchitectProject) {
     ...(p.polylines ?? []).flatMap((e) => e.points),
     ...(p.splines ?? []).flatMap((e) => e.controlPoints),
     ...(p.placedNotes ?? []).flatMap((e) => (e.leaderTo ? [e.point, e.leaderTo] : [e.point])),
+    // #245: posts and beams count towards Fit, so a run of posts outside the walls is never off-screen.
+    ...(p.columns ?? []).map((c) => c.center),
+    ...(p.beams ?? []).flatMap((b) => [b.a, b.b]),
     ...blockExtent(p),
     ...p.circles.flatMap(
       (c) =>
