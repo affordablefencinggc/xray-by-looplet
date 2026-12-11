@@ -198,3 +198,44 @@ test("#245: Fit includes posts and beams that sit outside the walls", () => {
   const b = projectBounds(p);
   assert.deepEqual([b.min[0], b.min[1], b.max[0], b.max[1]], [-6000, -2000, 9000, 4000]);
 });
+
+test("trusses stay under the roof covering on every template roof (hip, gable, skillion): no chord or strut pokes through", async () => {
+  const { roofElevationAt } = await import("./architect/geometry.ts");
+  const { trussChordTopMm, trussPostTopMm, TRUSS_ROOF_CLEARANCE_MM } = await import("./architect/roofClearance.ts");
+  const { STARTER_TEMPLATES } = await import("./templates/starterTemplates.ts");
+  let trussCount = 0, roofKinds = new Set<string>();
+  for (const spec of STARTER_TEMPLATES) {
+    const p = buildStarterTemplate(spec.id, {}, { projectId: "p-roof", includeServicesKit: true, includeStructuralKit: true });
+    for (const r of p.roofs) roofKinds.add(`${spec.id}:${r.edges.filter((e) => e.gable).length}g/${r.edges.length}e`);
+    for (const tr of p.trusses ?? []) {
+      trussCount += 1;
+      const chordTop = trussChordTopMm(p, tr);
+      assert.ok(chordTop <= tr.elevationMm + 90, `${spec.id} ${tr.tag}: chord never rises above its nominal top`);
+      for (let i = 0; i <= 24; i++) {
+        const t = i / 24;
+        const pt: [number, number] = [tr.a[0] + (tr.b[0] - tr.a[0]) * t, tr.a[1] + (tr.b[1] - tr.a[1]) * t];
+        const roofRel = roofElevationAt(p, tr.levelId, pt, 60);
+        if (roofRel !== null) assert.ok(chordTop <= roofRel - TRUSS_ROOF_CLEARANCE_MM + 1e-6, `${spec.id} ${tr.tag} chord pokes through the roof at ${i}/24 (${chordTop.toFixed(0)} > ${(roofRel - TRUSS_ROOF_CLEARANCE_MM).toFixed(0)})`);
+      }
+      const span = Math.hypot(tr.b[0] - tr.a[0], tr.b[1] - tr.a[1]);
+      const nominal = tr.elevationMm + (tr.kind === "skillion" ? span : span / 2) * Math.tan((tr.pitchDeg * Math.PI) / 180);
+      const postTop = trussPostTopMm(p, tr, nominal);
+      assert.ok(postTop <= nominal + 1e-6, `${spec.id} ${tr.tag}: strut never rises above its nominal top`);
+      const mid: [number, number] = [(tr.a[0] + tr.b[0]) / 2, (tr.a[1] + tr.b[1]) / 2];
+      const midRoof = roofElevationAt(p, tr.levelId, mid, 0);
+      if (midRoof !== null) assert.ok(postTop <= midRoof - TRUSS_ROOF_CLEARANCE_MM + 1e-6, `${spec.id} ${tr.tag} strut pokes through the roof`);
+    }
+  }
+  assert.ok(trussCount > 40, `expected many trusses across templates, got ${trussCount}`);
+  assert.ok(roofKinds.size >= 3, `expected several roof kinds, got ${[...roofKinds].join(", ")}`);
+});
+
+test("hip roof: the original defect is real (nominal chord top is above the roof at the wall line) and the fix lowers it", async () => {
+  const { roofElevationAt } = await import("./architect/geometry.ts");
+  const { trussChordTopMm } = await import("./architect/roofClearance.ts");
+  const p = buildStarterTemplate("house-single-3bed", {}, { projectId: "p-hip", includeStructuralKit: true });
+  const tr = p.trusses![0]!;
+  const roofAtEnd = roofElevationAt(p, tr.levelId, tr.a, 60)!;
+  assert.ok(tr.elevationMm + 90 > roofAtEnd, "without the fix the chord top is above the roof covering at the truss end");
+  assert.ok(trussChordTopMm(p, tr) < roofAtEnd, "with the fix the chord top is below the roof covering at the truss end");
+});

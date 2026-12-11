@@ -17,6 +17,7 @@ import { WalkDoorPrompt } from "../WalkDoorPrompt";
 import { createFirstPersonArm } from "../FirstPersonArm";
 import { resolveServicePoint } from "./servicePoints";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { trussChordTopMm, trussPostTopMm } from "./roofClearance";
 import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairFootprint, stairMetrics, type Polygon } from "./geometry";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { Earcut } from "three/src/extras/Earcut.js";
@@ -1076,14 +1077,19 @@ export function Architect3D({
             const baseZ = lv.elevation + tr.elevationMm;
             const spanMm = Math.hypot(tr.b[0] - tr.a[0], tr.b[1] - tr.a[1]);
             if (spanMm < 400) continue;
-            // Bottom chord
-            beam(tr.a, tr.b, baseZ, 90, 45, tr.id, "#b58b52", 1, tr.lifecycle?.status);
-            // Apex king-post strut
+            // Bottom chord, kept under the roof covering along its whole length (the ends sit on the wall line, where the roof is lowest)
+            const chordTopMm = lv.elevation + trussChordTopMm(p, tr);
+            beam(tr.a, tr.b, chordTopMm - 90, 90, 45, tr.id, "#b58b52", 1, tr.lifecycle?.status);
+            // Apex king-post strut, capped under the roof covering at its own position (hips and ridges are lower than the nominal rise)
             const mid: Point = [(tr.a[0] + tr.b[0]) / 2, (tr.a[1] + tr.b[1]) / 2];
             const riseMm = (tr.kind === "skillion" ? spanMm : spanMm / 2) * Math.tan((tr.pitchDeg * Math.PI) / 180);
-            const postG = new T.BoxGeometry(0.045, Math.max(0.15, riseMm / 1000), 0.09);
-            postG.translate(mid[0] / 1000, (baseZ + riseMm / 2) / 1000, mid[1] / 1000);
-            mesh(postG, tr.id, "#b58b52", 1, 0.78, 0, tr.lifecycle?.status);
+            const postTopMm = lv.elevation + trussPostTopMm(p, tr, tr.elevationMm + riseMm);
+            const postHeightMm = postTopMm - chordTopMm;
+            if (postHeightMm >= 100) {
+              const postG = new T.BoxGeometry(0.045, postHeightMm / 1000, 0.09);
+              postG.translate(mid[0] / 1000, (chordTopMm + postHeightMm / 2) / 1000, mid[1] / 1000);
+              mesh(postG, tr.id, "#b58b52", 1, 0.78, 0, tr.lifecycle?.status);
+            }
           }
           for (const r of lvRoofs) {
             const y = lv.elevation + r.offset;

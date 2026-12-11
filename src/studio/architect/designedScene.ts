@@ -3,6 +3,7 @@ import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance.ts'
 import { parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
 import { roofElevationAt, roofFaces, roofSurface, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairFootprint, stairMetrics, wallSolids } from "./geometry.ts";
 import { resolveServicePoint } from "./servicePoints.ts";
+import { trussChordTopMm, TRUSS_CHORD_DEPTH_MM } from "./roofClearance.ts";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { add, cross, distance, mul, unit, wallThickness, type ArchitectProject, type Point } from "./model.ts";
 import { designedPartFacets, registerDesignedFacets, type DesignedPartOwner } from "../designedFacets.ts";
@@ -534,7 +535,9 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
       [tr.a[0] - nx, tr.a[1] - ny],
     ];
     const trMesh: Mesh = { positions: [], indices: [] };
-    extrude(trMesh, [chordRing], baseZ, baseZ + 90);
+    // The chord is kept under the roof covering along its whole length: its ends sit on the wall line, where the roof is lowest.
+    const chordTop = lvElev + trussChordTopMm(p, tr);
+    extrude(trMesh, [chordRing], chordTop - TRUSS_CHORD_DEPTH_MM, chordTop);
     part(`truss-${tr.id}`, "column", `${tr.name} (${tr.tag})`, "timber", tr.levelId, "roof", trMesh, `${tr.kind} roof truss · span ${(len / 1000).toFixed(2)} m · ${tr.pitchDeg}° @ ${tr.spacingMm} mm crs`);
   }
   let roofFaceCount = 0;
