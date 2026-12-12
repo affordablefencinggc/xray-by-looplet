@@ -186,6 +186,19 @@ export default defineConfig(({ command, isPreview }) => ({
   resolve: { tsconfigPaths: true },
   plugins: [
     {
+      name: "xray:local-service-routing",
+      apply: "serve",
+      configureServer(server) {
+        server.middlewares.use(async (request, response, next) => {
+          if (request.url !== "/api/service-routing") return next();
+          try {
+            const { serveServiceRouting } = await import("./src/lib/serviceRoutingHttp.server.ts");
+            await serveServiceRouting(request, response);
+          } catch { response.writeHead(503).end(); }
+        });
+      },
+    },
+    {
       name: "xray:local-chatgpt",
       apply: "serve",
       configureServer(server) {

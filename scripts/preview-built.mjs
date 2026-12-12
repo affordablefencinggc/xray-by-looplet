@@ -157,6 +157,10 @@ async function runWorker() {
   server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url ?? "/", `http://${request.headers.host ?? `${host}:${port}`}`);
+      if (request.url === "/api/service-routing") {
+        const { serveServiceRouting } = await import("../src/lib/serviceRoutingHttp.server.ts");
+        return await serveServiceRouting(request, response);
+      }
       if (request.url === "/api/chatgpt-ai") {
         const { serveChatGpt } = await import("../src/lib/chatGptHttp.server.ts");
         return await serveChatGpt(request, response);

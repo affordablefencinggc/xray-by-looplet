@@ -67,6 +67,7 @@ const OPERATIONS: Operation[] = [
 ];
 // Files that mention a signal but start nothing the person owns: views, downloads, previews, server-only routes. Each is a dropped late result, never a write.
 const VIEW_ONLY: Record<string, string> = {
+  "lib/serviceRoutingHttp.server.ts": "local Python calculation uses bounded stdin and stdout only, writes no project or files on cancellation",
   "studio/SourceBuildingViewer.tsx": "fetches the building bytes for display; a late result is dropped",
   "studio/SourceComponents.tsx": "builds the component list for display",
   "studio/assistant/NccLibraryPanel.tsx": "lists the NCC library for display",

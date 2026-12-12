@@ -65,6 +65,10 @@ def _build_parser() -> argparse.ArgumentParser:
                         help="read one bounded CAD view request from stdin")
     view_p.add_argument("--result", required=True, metavar="PATH",
                         help="absent result file in the host working directory")
+    coord = sub.add_parser("coordinate", help="route service envelopes and export a draft DXF, GLB, sheet and schedule")
+    coord.add_argument("request", help="xray.services/v1 JSON in millimetres")
+    coord.add_argument("--design", help="optional xray.architect/v1 JSON matching the request")
+    coord.add_argument("--out", required=True, help="new output directory")
     run_p = sub.add_parser("run", help="run a takeoff on a plan PDF")
     run_p.add_argument("pdf", help="path to the plan PDF")
     run_p.add_argument("--out", default=None, metavar="DIR",
@@ -126,6 +130,9 @@ def _summary(result: dict) -> str:
 
 def main(argv=None) -> int:
     args = _build_parser().parse_args(argv)
+    if args.cmd == "coordinate":
+        from xray.services import run
+        return run(args.request, args.out, args.design)
     if args.cmd == "contract-status":
         from xray.bom_protocol import ProtocolError, contract_status
         try:

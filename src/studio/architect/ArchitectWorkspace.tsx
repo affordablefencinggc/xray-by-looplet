@@ -12,6 +12,7 @@ import { tableCsv, type Table } from "../tabular";
 import { designQuantitiesTable, openingScheduleTable } from "./designTables";
 import { ArchitectCadExchange } from "./ArchitectCadExchange";
 import { ClashCheckPanel } from "./ClashCheckPanel";
+import { ServiceRoutingPanel } from "./ServiceRoutingPanel";
 import { designBackupPreview } from "./importPreview.ts";
 import { buildHouseServicesKit, checkServicePoints, servicePointTakeoff } from "./servicePoints.ts";
 import { buildStructuralKit, checkStructuralElements, structuralTakeoff } from "./structuralElements.ts";
@@ -251,7 +252,7 @@ export function ArchitectWorkspace() {
     [noteDraft, setNoteDraft] = useState<NoteDraft>({ text: "", height: "" }),
     [levelId, setLevelId] = useState(""),
     [view, setView] = useState<View>("plan"),
-    [panel, setPanel] = useState<"draw" | "schedule" | "materials" | "sheets" | "bcf" | "ai">("draw"),
+    [panel, setPanel] = useState<"draw" | "services" | "schedule" | "materials" | "sheets" | "bcf" | "ai">("draw"),
     [show3D, setShow3D] = useState(true),
     [showRoof, setShowRoof] = useState(true),
     [templatesOpen, setTemplatesOpen] = useState(false),
@@ -1796,10 +1797,11 @@ export function ArchitectWorkspace() {
         </div>
       )}
       <nav className="arch-tabs" aria-label="Architectural views">
-        {(["draw", "schedule", "materials", "sheets", "bcf", "ai"] as const).map((tab) => (
+        {(["draw", "services", "schedule", "materials", "sheets", "bcf", "ai"] as const).map((tab) => (
           <button key={tab} aria-pressed={panel === tab} onClick={() => setPanel(tab)}>
             {tab === "draw"
               ? "Drawing studio"
+              : tab === "services" ? "Coordinate services"
               : tab === "schedule"
                 ? "Door & window schedule"
                 : tab === "materials"
@@ -2931,6 +2933,9 @@ export function ArchitectWorkspace() {
           </div>
         </>
       )}
+      <div hidden={panel !== "services"}>
+        <ServiceRoutingPanel key={p.id} project={p} />
+      </div>
       {panel === "schedule" && (() => {
         const schedule = buildOpeningSchedule(p);
         return (
