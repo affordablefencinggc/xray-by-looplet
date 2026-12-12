@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import type { SavedStudy } from "./serviceStudy.ts";
+import { serviceLegs } from "./serviceRouteGeometry.ts";
 import * as T from "three";
 import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance';
 import { useState } from "react";
@@ -290,6 +292,7 @@ function extrude(
   return g;
 }
 export function Architect3D({
+  serviceStudy,
   project,
   levelId,
   selected,
@@ -304,6 +307,7 @@ export function Architect3D({
   onUserZoomStep,
   onSnapshotCaptured,
 }: {
+  serviceStudy?: SavedStudy | null;
   project: ArchitectProject;
   levelId: string;
   selected: string | null;
@@ -362,7 +366,7 @@ export function Architect3D({
     );
   const host = useRef<HTMLDivElement>(null),
     api = useRef<{
-      update: (scope: Architect3DScope, p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean, visibility: ModelVisibility, section: ModelSection) => boolean;
+      update: (scope: Architect3DScope, p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean, visibility: ModelVisibility, section: ModelSection, study?: SavedStudy | null) => boolean;
       fit: (scope: Architect3DScope) => boolean;
       zoomBy: (factor: number) => boolean;
       setWheelZoomEnabled: (enabled: boolean) => void;
@@ -479,6 +483,12 @@ export function Architect3D({
     };
     const levelGroups = new Map<string, CachedLevel3D>();
     const sectionCapGroup = new T.Group();
+    const servicesGroup = new T.Group();
+    scene.add(servicesGroup);
+    function clearServices() {
+      disposeObjectGeometries(servicesGroup, true);
+      servicesGroup.clear();
+    }
     let lastUpdateSig = "";
     let lastSceneBounds = new T.Box3();
     const disposeObjectGeometries = (root: T.Object3D, disposeMaterials = false) => {
@@ -632,6 +642,7 @@ export function Architect3D({
     };
     renderer.domElement.addEventListener("wheel", onCanvasWheel, { passive: false });
     const clear = () => {
+      clearServices();
       for (const cached of levelGroups.values()) {
         disposeObjectGeometries(cached.group, false);
         cached.group.clear();
@@ -652,6 +663,7 @@ export function Architect3D({
       showLifecycleColors: boolean,
       visibility: ModelVisibility,
       section: ModelSection,
+      study?: SavedStudy | null,
     ) {
       if (!scopeIsCurrentRef.current(scope)) return false;
       const priorSceneScope = currentSceneScope;
@@ -660,7 +672,7 @@ export function Architect3D({
       const clipping = threeSectionPlanes(section);
       const visKey = JSON.stringify(visibility);
       const secKey = sectionData.length ? JSON.stringify(section) : "none";
-      const fullSig = `${p.id}|${p.revision}|${l}|${s ?? ""}|${roofs ? 1 : 0}|${showLifecycleColors ? 1 : 0}|${visKey}|${secKey}`;
+      const fullSig = `${p.id}|${p.revision}|${l}|${s ?? ""}|${roofs ? 1 : 0}|${showLifecycleColors ? 1 : 0}|${visKey}|${secKey}|${study ? JSON.stringify(study.routes) : ""}`;
       // Skip duplicate rebuilds fired on the same project revision by secondary state hydration effects.
       if (fullSig === lastUpdateSig && priorSceneScope?.projectId === scope.projectId) {
         invalidate();
@@ -1197,6 +1209,18 @@ export function Architect3D({
         if (sectionCapCount > 0) group.add(sectionCapGroup);
       }
 
+      // Review envelopes have no collision or support role in walk mode and never intercept picking.
+      clearServices();
+      const legs = study ? serviceLegs(study, p.levels, l) : [];
+      for (const leg of legs) {
+        const material = new T.MeshStandardMaterial({ color: leg.colour, clippingPlanes: clipping });
+        const mesh = new T.Mesh(new T.BoxGeometry(...leg.size), material);
+        mesh.position.set(...leg.centre);
+        mesh.name = leg.id;
+        servicesGroup.add(mesh);
+      }
+      if (legs.length) totalBox.expandByObject(servicesGroup);
+      renderer.domElement.dataset.serviceLegs = String(legs.length);
       lastUpdateSig = fullSig;
       lastSceneBounds = totalBox.clone();
       const b = totalBox;
@@ -1521,9 +1545,10 @@ export function Architect3D({
       architect3DScopedStateForProject(lifecycleColorsState, project.id)?.value ?? true,
       visibility,
       section,
+      serviceStudy,
     );
     if (updated && scopeIsCurrentRef.current(scope)) setSceneScope(scope);
-  }, [project, levelId, selected, roofVisible, lifecycleColorsState, visibility, section]);
+  }, [project, levelId, selected, roofVisible, lifecycleColorsState, visibility, section, serviceStudy]);
   useEffect(() => {
     const scope = createArchitect3DScope(project, scopeGeneration.current);
     if (scopeIsCurrentRef.current(scope)) api.current?.fit(scope);

@@ -1,3 +1,4 @@
+import { serviceBookForCopy } from "./architect/serviceBook.ts";
 import { fencingJobSchema, type FencingJob } from "./domain.ts";
 import { readVerifiedProjectPlan, validateImportedPlan } from "./documents.ts";
 import { verifyPhotoContent, type PhotoBinaryContent, type PhotoContentStore } from "./evidence.ts";
@@ -195,6 +196,11 @@ export function planProjectDuplicate(
   }
 
   const job = structuredClone(sourceJob);
+  if (job.serviceBook) {
+    const copied = serviceBookForCopy(job.serviceBook);
+    if (copied) job.serviceBook = copied;
+    else delete job.serviceBook;
+  }
   job.id = input.id;
   job.name = name;
   job.createdAt = input.createdAt;

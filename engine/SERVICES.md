@@ -2,11 +2,11 @@
 
 Open **Design → Sketch & redesign → Coordinate services** in the local preview. Choose **Study example → Calculate routes → 3D routes** to run an isolated example. Drag to orbit, scroll to zoom and choose Fit routes to reset. Use Plan and elevation for the vector overview. The current design and example have separate inputs. Changes recalculate only on request.
 
-**Current design** uses your open architectural revision. Replace the starter coordinates, sizes and clearance with the intended zone, absolute terminal coordinates and obstruction data in whole millimetres. Include the vertical coordinate relative to the project datum. Size is the full X, Y and Z envelope, fixed to the project axes even after a bend. Earlier routes have priority. The panel keeps inputs in memory during the session. Download request.json for replay before leaving. Design-bound replay also needs the matching architectural JSON. Calculations do not write geometry, submit quotes, approve a design or contact an AI provider.
+**Current design** uses your open architectural revision. Replace the starter coordinates, sizes and clearance with the intended zone, absolute terminal coordinates and obstruction data in whole millimetres. Include the vertical coordinate relative to the project datum. Size is the full X, Y and Z envelope, fixed to the project axes even after a bend. Earlier routes have priority. Unsaved changes stay in the panel only. Use **Review changes → Save routes to project** after a complete design calculation to keep one editable set. See [saved studies and waypoints](SERVICE-STUDIES.md). Download request.json for replay before leaving. Design-bound replay also needs the matching architectural JSON. Calculations do not write geometry, submit quotes, approve a design or contact an AI provider.
 
 ## Replay in Python
 
-The command uses only the Python standard library. Run from `engine/python` using Python 3.12 and a fresh output directory. Leave off `--design` for an independent study.
+The coordinate command uses only the Python standard library. Run from `engine/python` using Python 3.12 and a fresh output directory. Leave off `--design` for an independent study.
 
 ```sh
 python -B -m xray coordinate ../fixtures/cad/service-room.json --out study-output
@@ -23,7 +23,7 @@ The [study fixture](fixtures/cad/service-room.json) is an assumed 2,350 × 2,100
 | clearance | Required axis separation between an envelope and each obstruction or earlier service. Equality is accepted. |
 | bendCost | Optional nonnegative penalty in equivalent millimetres per turn. Does not change physical quantities. |
 | obstacles | Explicit boxes with ID, minimum and maximum corners. |
-| services | Ordered records with ID, trade, start, end and size. Allowed trades are hvac, plumbing, electrical and fire. |
+| services | Ordered records with ID, trade, start, end and size. Optional `via` carries up to eight distinct intermediate XYZ points. Allowed trades are hvac, plumbing, electrical and fire. |
 | design | Optional object with matching id and integer revision. Supply the actual `xray.architect/v1` record alongside. |
 
 Use distinct case-insensitive IDs of up to 20 ASCII letters, numbers, hyphens or underscores, starting with a letter. XR- is reserved for model obstacles. Zone limits are 32 routes, 256 obstacles, 1,024 expanded exclusions per search and 125,000 grid points per search. The local HTTP bridge is available on the direct loopback Vite server and built preview with Python on PATH. It accepts one calculation at a time, with an 8 MiB request limit, 24 MiB response limit and 15 second deadline. The command line also works offline. Hosted and packaged desktop transport are outside this implementation.

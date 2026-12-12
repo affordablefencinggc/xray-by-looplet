@@ -1,3 +1,4 @@
+import { serviceBookSchema } from "./architect/serviceBook.ts";
 import { z } from "zod";
 import {
   calibrationSchema,
@@ -577,6 +578,7 @@ const fencingJobDataSchema = z.object({
   site: siteDetailsSchema,
   documents: z.array(documentRevisionSchema),
   /** Optional for legacy v2 jobs; absent records are never reconstructed from filenames. */
+  serviceBook: serviceBookSchema.optional(),
   sourceDrawingRegister: sourceDrawingRegisterSchema.optional(),
   /** Optional project-scoped links to imported supporting documents and explicit requirements. */
   supportingDocumentRegister: supportingDocumentRegisterSchema.optional(),
@@ -613,6 +615,9 @@ function refineFencingJob(
   job: z.infer<typeof fencingJobDataSchema>,
   context: z.RefinementCtx,
 ): void {
+  if ([job.serviceBook?.current, job.serviceBook?.alternate].some(s => s && s.designId !== job.id)) {
+    context.addIssue({ code: "custom", path: ["serviceBook"], message: "Service routes belong to another design." });
+  }
   const documentIds = new Set<string>();
   for (let index = 0; index < job.documents.length; index += 1) {
     const document = job.documents[index];

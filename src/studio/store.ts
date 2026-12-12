@@ -1,3 +1,4 @@
+import { persistRouteChange, ServiceWriteConflict } from "./architect/serviceCommit.ts";
 import { POLAR_STEPS, type AngleLock } from "./linework.ts";
 import { buildShape, isShapeTool, SHAPE_CLICKS, type ShapeTool } from "./shapes.ts";
 import { create } from "zustand";
@@ -298,6 +299,10 @@ export function renderMaterialsForProject(
   return { ...DEFAULT_RENDER_MATERIALS, ...(state.renderMaterials ?? {}) };
 }
 
+// A service change commits the stored bytes before updating the UI. Consume that
+// exact reference once so the normal autosave subscriber does not write it twice.
+const storedServiceChanges = new WeakSet<FencingJob>();
+
 type StudioState = {
   discipline: string;
   setDiscipline: (id: string) => void;
@@ -511,6 +516,7 @@ type StudioState = {
   saveCurrentInventory: () => InventoryPersistenceWriteResult;
   loadCurrentInventory: () => InventoryPersistenceLoadResult;
   updateSite: (site: Partial<SiteDetails>) => void;
+  commitRouteChange: (design: Parameters<typeof persistRouteChange>[1], expected: Parameters<typeof persistRouteChange>[2], change: Parameters<typeof persistRouteChange>[3]) => void;
   updateJobName: (name: string) => void;
   /** Returns the new item's id, or null with takeoffItemError set. */
   addTakeoffItem: (draft: TakeoffItemDraft) => string | null;
@@ -3216,6 +3222,17 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         },
       ),
     })),
+  commitRouteChange: (design, expected, change) => {
+    try {
+      const saved = persistRouteChange(get(), design, expected, change);
+      storedServiceChanges.add(saved.job);
+      set(saved);
+    } catch (error) {
+      if (error instanceof ServiceWriteConflict)
+        set({ persistenceError: error.message, projectWriteStale: true, persistenceRecoveryBlocked: true });
+      throw error;
+    }
+  },
   updateJobName: (name) => {
     if (!name.trim()) return;
     set((state) => ({
@@ -4244,6 +4261,7 @@ useStudio.subscribe((state, previous) => {
 if (typeof window !== "undefined") {
   useStudio.subscribe((state, previous) => {
     if (isReadOnlyWindow() || state.job === previous.job || !state.persistenceHydrated || state.persistenceRecoveryBlocked) return;
+    if (storedServiceChanges.delete(state.job)) return;
     state.saveCurrentProject();
   });
   // Cross-window detection: 'storage' fires only in other windows, so same-window writes rely on the

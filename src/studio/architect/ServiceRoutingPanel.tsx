@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { createServiceStudy, type SavedStudy } from "./serviceStudy.ts";
+import type { ServiceBook, ServiceChange } from "./serviceBook.ts";
+import { SavedRouteSet, RouteComparison } from "./ServiceStudyView";
+import { OfficeCoordination } from "./OfficeCoordination";
 import example from "../../../engine/fixtures/cad/service-room.json";
 import type { ArchitectProject } from "./model.ts";
 import { parseServiceRoutingResult, routingDownloads, serviceRoutingBody, serviceTrades, type RoutingSpec } from "./serviceRouting.ts";
@@ -13,7 +17,12 @@ const starter: RoutingSpec = {
 const unsupported = "Routing needs the local X-Ray server and Python engine. This host cannot calculate routes.";
 type Result = ReturnType<typeof parseServiceRoutingResult>;
 
-function StudyRun({ spec, project }: { spec: RoutingSpec; project?: ArchitectProject }) {
+function StudyRun({ spec, project, book, current, apply }: {
+  spec: RoutingSpec; project?: ArchitectProject; book?: ServiceBook; current: boolean;
+  apply: (change: ServiceChange) => void;
+}) {
+  const [candidate, setCandidate] = useState<SavedStudy | null>(null);
+  const [review, setReview] = useState(false);
   const [result, setResult] = useState<Result>();
   const [model, setModel] = useState(false);
   const [error, setError] = useState("");
@@ -24,6 +33,8 @@ function StudyRun({ spec, project }: { spec: RoutingSpec; project?: ArchitectPro
     setModel(false);
     setError("");
     setResult(undefined);
+    setCandidate(null);
+    setReview(false);
     try {
       const body = serviceRoutingBody(spec, project);
       if (location.protocol !== "http:" || !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) throw Error(unsupported);
@@ -35,7 +46,12 @@ function StudyRun({ spec, project }: { spec: RoutingSpec; project?: ArchitectPro
       if (!response.headers.get("content-type")?.includes("application/json")) throw Error(unsupported);
       const data = await response.json();
       if (!response.ok) throw Error(typeof data?.error === "string" ? data.error : unsupported);
-      setResult(parseServiceRoutingResult(data));
+      const parsed = parseServiceRoutingResult(data);
+      if (project && parsed.report.status === "routed") {
+        const draft = createServiceStudy(project, spec, parsed.report);
+        setCandidate(draft);
+      }
+      setResult(parsed);
     } catch (e) {
       setError(e instanceof Error ? e.message : unsupported);
     } finally { setBusy(false); }
@@ -43,7 +59,7 @@ function StudyRun({ spec, project }: { spec: RoutingSpec; project?: ArchitectPro
   return <>
     <div className="sr-actions">
       <button type="button" className="sr-calculate" disabled={busy} onClick={run}>{busy ? "Calculating…" : "Calculate routes"}</button>
-      <span>Local Python · Read only · No AI</span>
+      <span>Local Python · Preview only until saved · No AI</span>
     </div>
     {error && <p role="alert">{error}</p>}
     {result && <section data-routing-result={result.report.status}>
@@ -67,6 +83,12 @@ function StudyRun({ spec, project }: { spec: RoutingSpec; project?: ArchitectPro
               <td>{row.bends ?? "—"}</td><td>{row.status === "blocked" ? `Blocked. ${row.reason ?? ""}` : "Routed"}</td>
             </tr>)}</tbody>
           </table>
+          {project && result.report.blocked.length > 0 && <p role="status">Resolve all blocked routes before saving. The saved set is unchanged.</p>}
+          {candidate && (candidate.contentSha256 === book?.current?.contentSha256
+            ? <p role="status">These routes are already saved.</p>
+            : review ? <RouteComparison before={book?.current ?? null} after={candidate}
+              apply={() => apply({kind: "accept", study: candidate})} cancel={() => setReview(false)} stale={!!book?.current && !current} />
+              : <div className="sr-actions"><button className="sr-calculate" type="button" onClick={() => setReview(true)}>Review changes</button></div>)}
           <div className="sr-actions" aria-label="Download routing files">
             <a download="request.json" href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(serviceRoutingBody(spec, project).request, null, 2))}`}>request.json</a>
             {(Object.keys(routingDownloads) as (keyof typeof routingDownloads)[]).map(name => result.files[name] &&
@@ -78,13 +100,32 @@ function StudyRun({ spec, project }: { spec: RoutingSpec; project?: ArchitectPro
   </>;
 }
 
-export function ServiceRoutingPanel({ project }: { project: ArchitectProject }) {
+export function ServiceRoutingPanel({ project, book, current, viewInDesign, commit }: {
+  project: ArchitectProject; book?: ServiceBook; current: boolean;
+  viewInDesign: () => void; commit: (change: ServiceChange) => void;
+}) {
+  const [office, setOffice] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [problem, setProblem] = useState("");
   const [sample, setSample] = useState(false);
-  const [liveSpec, setLiveSpec] = useState(starter);
+  const [liveSpec, setLiveSpec] = useState(book?.current?.spec ?? book?.copiedInputs ?? starter);
   const [sampleSpec, setSampleSpec] = useState(example as RoutingSpec);
   const [version, setVersion] = useState(0);
   const spec = sample ? sampleSpec : liveSpec;
+  const apply = (action: ServiceChange) => {
+    setNotice("");
+    setProblem("");
+    try {
+      commit(action);
+      const restored = action.kind === "accept" ? action.study : action.kind === "remove" ? null : book?.alternate;
+      setLiveSpec(restored?.spec ?? book?.copiedInputs ?? starter);
+      setVersion(v => v + 1);
+      setNotice(({ accept: "Routes saved to this project.", undo: "Route edit undone.", redo: "Route edit redone.", remove: "Saved route set removed." })[action.kind]);
+    } catch (e) { setProblem(e instanceof Error ? e.message : "Routes could not be saved."); }
+  };
   const change = (edit: (draft: RoutingSpec) => void) => {
+    setNotice("");
+    setProblem("");
     const next = structuredClone(spec);
     edit(next);
     (sample ? setSampleSpec : setLiveSpec)(next);
@@ -104,11 +145,19 @@ export function ServiceRoutingPanel({ project }: { project: ArchitectProject }) 
   return <section className="sr-panel" data-service-routing="" onKeyDown={event => event.stopPropagation()} aria-label="Service routing inputs and results">
     <div className="sr-content">
       <div className="sr-actions">
-        <button type="button" aria-pressed={!sample} onClick={() => setSample(false)}>Current design</button>
-        <button type="button" aria-pressed={sample} onClick={() => setSample(true)}>Study example</button>
+        <button type="button" aria-pressed={!office && !sample} onClick={() => { setOffice(false); setSample(false); }}>Current design</button>
+        <button type="button" aria-pressed={!office && sample} onClick={() => { setOffice(false); setSample(true); }}>Study example</button>
+        <button type="button" aria-pressed={office} onClick={() => setOffice(true)}>8-storey office</button>
       </div>
+      {office ? <OfficeCoordination /> : <>
+      {!sample && notice && <p role="status">{notice}</p>}
+      {!sample && problem && <p role="alert">{problem}</p>}
+      {!sample && book && <SavedRouteSet key={JSON.stringify([book.current?.contentSha256, book.next, project.revision])} book={book} current={current}
+        apply={apply} viewInDesign={viewInDesign} restore={() => {
+          if (book.current) { setLiveSpec(book.current.spec); setVersion(n => n + 1); setProblem(""); setNotice("Saved route inputs reloaded."); }
+        }} />}
       <p>{sample ? "Synthetic room. This study is separate from your design and sends no project data."
-        : `Current design · revision ${project.revision}. Check the starter values. The local engine reads the design and uses boxes around walls, columns, beams and slabs.`}</p>
+        : `Current design · revision ${project.revision}. Check the draft values. The local engine reads the design and uses boxes around walls, columns, beams and slabs.`}</p>
       <p>Use whole millimetres. Routes run in order, with earlier routes taking priority. Bend cost adds a distance penalty per turn.</p>
       <div className="sr-grid">
         <div className="sr-card">
@@ -131,6 +180,20 @@ export function ServiceRoutingPanel({ project }: { project: ArchitectProject }) 
           {xyz("Start", s.start, d => d.services[i].start)}
           {xyz("End", s.end, d => d.services[i].end)}
           {xyz("Size", s.size, d => d.services[i].size)}
+          <div className="sr-via">
+            {s.via?.map((pin, j) => <div className="sr-pin" key={j}>
+              {xyz(`Via ${j + 1}`, pin, d => d.services[i].via![j])}
+              <button type="button" aria-label={`Remove waypoint ${j+1} from ${s.id}`} onClick={() => change(d => {
+                d.services[i].via!.splice(j, 1);
+                if (!d.services[i].via?.length) delete d.services[i].via;
+              })}>×</button>
+            </div>)}
+            <button type="button" disabled={(s.via?.length ?? 0) >= 8} onClick={() => change(d => {
+              const route = d.services[i], last = route.via?.at(-1) ?? route.start;
+              (route.via ??= []).push(route.end.map((n, k) => Math.round((last[k] + n) / 2)));
+            })}>+ Add waypoint</button>
+            {!!s.via?.length && <p>Pass through these points in order. Enter the centreline coordinates in mm.</p>}
+          </div>
           <div className="sr-actions">
             <button type="button" disabled={!i} onClick={() => move(i, i - 1)}>Earlier</button>
             <button type="button" disabled={i === spec.services.length - 1} onClick={() => move(i, i + 1)}>Later</button>
@@ -156,7 +219,9 @@ export function ServiceRoutingPanel({ project }: { project: ArchitectProject }) 
         })}>Add obstacle</button>
       </details>
       {/* Changes unmount the old response and its pending work before it can publish stale files. */}
-      <StudyRun key={JSON.stringify([sample, version, project.id, project.revision])} spec={spec} project={sample ? undefined : project} />
+      <StudyRun key={JSON.stringify([sample, version, project.id, project.revision, book?.current?.contentSha256, book?.next])}
+        spec={spec} project={sample ? undefined : project} book={sample ? undefined : book} current={current} apply={apply} />
+      </>}
     </div>
   </section>;
 }

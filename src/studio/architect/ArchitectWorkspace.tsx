@@ -13,6 +13,7 @@ import { designQuantitiesTable, openingScheduleTable } from "./designTables";
 import { ArchitectCadExchange } from "./ArchitectCadExchange";
 import { ClashCheckPanel } from "./ClashCheckPanel";
 import { ServiceRoutingPanel } from "./ServiceRoutingPanel";
+import { serviceStudyCurrent } from "./serviceStudy.ts";
 import { designBackupPreview } from "./importPreview.ts";
 import { buildHouseServicesKit, checkServicePoints, servicePointTakeoff } from "./servicePoints.ts";
 import { buildStructuralKit, checkStructuralElements, structuralTakeoff } from "./structuralElements.ts";
@@ -410,6 +411,10 @@ export function ArchitectWorkspace() {
   // The fallback keeps pre-render hooks safe; the render boundary below keeps
   // every visible Design surface hidden until the matching session is ready.
   const p = activeSession?.value ?? emptyProject(jobId);
+  const serviceBook = useStudio(s => s.job.serviceBook);
+  const [hiddenServices, setHiddenServices] = useState<string | null>(null);
+  const savedServices = serviceBook?.current;
+  const currentServices = useMemo(() => savedServices && serviceStudyCurrent(savedServices, p) ? savedServices : null, [p, savedServices]);
   const previousForUndo = undo.current.at(-1);
   const nextForRedo = redo.current.at(-1);
   const undoLabel = useMemo(
@@ -2485,6 +2490,11 @@ export function ArchitectWorkspace() {
                   />{" "}
                   All levels in 3D
                 </label>
+                {show3D && currentServices && <label title="Draft service envelopes in the 3D view">
+                  <input type="checkbox" checked={hiddenServices !== jobId}
+                    onChange={e => setHiddenServices(e.target.checked ? null : jobId)} /> Services ({currentServices.routes.length})
+                </label>}
+                {savedServices && !currentServices && <button type="button" onClick={() => setPanel("services")}>Review changed services</button>}
                 {show3D && (
                   <button
                     type="button"
@@ -2714,6 +2724,7 @@ export function ArchitectWorkspace() {
                 </div>
                 } model={show3D && (
                   <Architect3D
+                    serviceStudy={hiddenServices === jobId ? null : currentServices}
                     project={p}
                     levelId={allLevels ? "all" : levelId}
                     selected={selected}
@@ -2934,7 +2945,15 @@ export function ArchitectWorkspace() {
         </>
       )}
       <div hidden={panel !== "services"}>
-        <ServiceRoutingPanel key={p.id} project={p} />
+        <ServiceRoutingPanel key={p.id} project={p} book={serviceBook} current={!!currentServices}
+          viewInDesign={() => { setHiddenServices(null); setShow3D(true); setAllLevels(true); setPanel("draw"); }}
+          commit={change => {
+            if (useStudio.getState().job.id !== jobId || sessionRef.current !== session ||
+                session.value !== p || session.blocked || session.error || !ready)
+              throw Error("The architectural project changed or is still loading. Reopen Coordinate services.");
+            useStudio.getState().commitRouteChange(p, serviceBook, change);
+            setHiddenServices(null);
+          }} />
       </div>
       {panel === "schedule" && (() => {
         const schedule = buildOpeningSchedule(p);

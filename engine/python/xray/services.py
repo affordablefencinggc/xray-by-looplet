@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import sys
 
-from .service_router import route
+from .service_router import ViaBudget, route, route_via
 
 TRADES = ("hvac", "plumbing", "electrical", "fire")
 MAX_MM = 10_000_000
@@ -186,6 +186,32 @@ def _id(value, used):
     return value
 
 
+def _via_bends(path, stops, half, clearance, budget):
+    """Independently check order and full-size envelopes of nonadjacent runs."""
+    _require([p for p in path if p in stops] == stops, "Router changed the ordered waypoints.")
+    corners = [path[0]]
+    direction = None
+    for a, b in zip(path, path[1:]):
+        axes = [i for i in range(3) if a[i] != b[i]]
+        _require(len(axes) == 1, "Router returned an invalid waypoint segment.")
+        axis = axes[0]
+        next_direction = (axis, b[axis] > a[axis])
+        if next_direction == direction:
+            corners[-1] = b
+        else:
+            _require(direction is None or direction[0] != axis, "Waypoint route backtracks.")
+            corners.append(b)
+            direction = next_direction
+    runs = []
+    for a, b in zip(corners, corners[1:]):
+        leg = _leg(a, b, half)
+        budget.comparisons -= max(0, len(runs) - 1)
+        budget.check()
+        _require(all(_gap(leg, prior) >= clearance for prior in runs[:-1]), "Waypoint route crosses itself.")
+        runs.append(leg)
+    return len(runs) - 1
+
+
 def coordinate(spec, design=None):
     keys = {"schema", "units", "bounds", "clearance", "bendCost", "obstacles", "services", "design"}
     _require(isinstance(spec, dict) and spec.keys() <= keys and spec["schema"] == "xray.services/v1"
@@ -209,13 +235,20 @@ def coordinate(spec, design=None):
         items.extend(item for item in _design_boxes(design) if _gap(bounds, item["box"]) <= clearance)
     _require(len(items) <= 256, "Too many obstacles in this zone. Split the zone.")
     occupied = [(item["id"], item["box"]) for item in items]
+    budget = ViaBudget()
     for record in spec["services"]:
-        _require(set(record) == {"id", "trade", "start", "end", "size"}, "Expected service ID, trade, start, end and size.")
+        _require(isinstance(record, dict) and set(record) - {"via"} == {"id", "trade", "start", "end", "size"},
+                 "Expected service ID, trade, start, end, size and optional via points.")
         sid = _id(record["id"], used)
         trade = record["trade"]
         _require(trade in TRADES, "Unsupported trade.")
         start, end = _point(record["start"]), _point(record["end"])
         _require(start != end, "Separate the two service terminals.")
+        raw_via = record.get("via", [])
+        _require(isinstance(raw_via, list) and len(raw_via) <= 8, "Use a list of up to 8 via waypoints.")
+        via = [_point(p) for p in raw_via]
+        stops = [start, *via, end]
+        _require(len(set(stops)) == len(stops), "Waypoints and terminals must be distinct.")
         size = _point(record["size"], 1)
         half = tuple((n + 1) // 2 for n in size)
         box = _expand(bounds, tuple(-h for h in half))
@@ -229,13 +262,41 @@ def coordinate(spec, design=None):
                          if _gap(_leg(pt, pt, half), obstacle) < clearance})
         if blocks:
             reason = "A terminal lacks clearance."
-        path = None if reason else route(start, end, box, [_expand(o, pad) for _, o in occupied], bend)
+        if via:
+            base["via"] = via
+            for i, p in enumerate(via, 1):
+                if reason:
+                    break
+                if not all(lo <= x <= hi for lo, hi, x in zip(*box, p)):
+                    reason = f"Waypoint {i} or its service envelope is outside routing bounds."
+                    break
+                envelope = _leg(p, p, half)
+                blocker = next((name for name, obstacle in occupied if _gap(envelope, obstacle) < clearance), None)
+                if blocker:
+                    reason = f"Waypoint {i} lacks clearance from {blocker}."
+        path = None
+        if not reason:
+            forbidden = [_expand(o, pad) for _, o in occupied]
+            if via:
+                separation = tuple(2 * h + clearance for h in half)
+                path = route_via(stops, box, forbidden, bend, separation, budget)
+                # A cheap prefix may box in a later waypoint. Try the other
+                # end once under the same budget, preserving the input order.
+                if path is None:
+                    reverse = route_via(stops[::-1], box, forbidden, bend, separation, budget)
+                    if reverse:
+                        path = reverse[::-1]
+                if path is None:
+                    reason = "No clear route found through the ordered waypoints without retracing or self-conflict."
+            else:
+                path = route(start, end, box, forbidden, bend)
         if path is None:
             reports.append(dict(base, status="blocked", reason=reason or "No route in the supplied zone and priority order.",
                                 terminalBlockers=blocks, lengthMm=None, bends=None))
             continue
         # Independent post-check on the original boxes, never just the solver's grid.
         _require(path[0] == start and path[-1] == end, "Router changed terminals.")
+        bends = _via_bends(path, stops, half, clearance, budget) if via else len(path) - 2
         legs, length, closest = [], 0, None
         for a, b in zip(path, path[1:]):
             _require(sum(x != y for x, y in zip(a, b)) == 1, "Router returned an invalid segment.")
@@ -249,7 +310,7 @@ def coordinate(spec, design=None):
             length += sum(abs(x - y) for x, y in zip(a, b))
             legs.append((sid, leg))
         occupied.extend(legs)
-        result = dict(base, status="routed", points=path, bends=len(path) - 2, lengthMm=length,
+        result = dict(base, status="routed", points=path, bends=bends, lengthMm=length,
                       detourMm=length - baseline, nearestPrevious=closest)
         reports.append(result)
         items.append(dict(id=sid, trade=trade, size=size, points=path))

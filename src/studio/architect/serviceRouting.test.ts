@@ -6,6 +6,15 @@ import { parseServiceRoutingResult, serviceRoutingBody } from "./serviceRouting.
 
 const example = JSON.parse(readFileSync(new URL("../../../engine/fixtures/cad/service-room.json", import.meta.url), "utf8"));
 
+test("route waypoints are optional, ordered, distinct integer XYZ pins limited to eight", () => {
+  const service = example.services[0];
+  const pins = Array.from({ length: 8 }, (_, i) => [600 + 100 * i, 2800, 8240]);
+  const request = (via: unknown[]) => serviceRoutingBody({ ...example, services: [{ ...service, via }] }).request;
+  assert.deepEqual(request(pins).services[0].via, pins);
+  for (const via of [[service.start], [service.end], [pins[0], pins[1], pins[0]], [...pins, [1500, 2800, 8240]], [[1.1, 1, 1]], [[1, 1]]])
+    assert.throws(() => request(via));
+});
+
 test("the example never includes a design and a project calculation binds its actual ID and revision", () => {
   const p = emptyProject("job-routing");
   const original = structuredClone(p);
