@@ -1,0 +1,30 @@
+/* Keep the build identifier and the collapse action out of the scrolling tab strip. */
+.workspace-rails .workspace-diagnostics[data-expanded="true"] .workspace-diagnostics-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  height: auto;
+  min-height: 44px;
+  flex: 0 0 auto;
+}
+.workspace-rails .workspace-diagnostics[data-expanded="true"] .workspace-diagnostics-bar button {
+  min-height: 44px;
+  min-width: 44px;
+  white-space: nowrap;
+}
+.workspace-rails .workspace-diagnostics[data-expanded="true"] .workspace-diagnostics-bar .workspace-diagnostics-toggle {
+  width: max-content;
+}
+.workspace-rails .workspace-diagnostics[data-expanded="true"] .workspace-diagnostic-status {
+  padding-bottom: 56px;
+}
+@media (max-width: 640px) {
+  .workspace-rails .workspace-diagnostics[data-expanded="true"] .workspace-diagnostics-bar {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .workspace-rails .workspace-diagnostics[data-expanded="true"] .workspace-diagnostics-bar [role="tablist"] {
+    grid-column: 1 / -1;
+  }
+  .workspace-rails .workspace-diagnostics[data-expanded="true"] .workspace-build-label {
+    margin-left: 0;
+  }
+}

@@ -14,6 +14,7 @@ import { VERIFIED_BUILD_ID } from "./capabilityContract";
 import { diagnosticBuild } from "./diagnosticBuild";
 import { readBuildIdentity } from "./supportReport";
 import "./workspace-shell.css";
+import "./diagnosticBuild.css";
 
 const TABS = ["Logs", "Console", "Errors", "Status", "Report a problem"] as const;
 /** An element id for a tab: its name with the spaces replaced. */
