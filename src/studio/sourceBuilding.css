@@ -181,6 +181,37 @@
   position: absolute;
   inset: 0;
 }
+
+/* Folding the tools leaves the actual rendered floor available for a point pick. */
+.building-stage > .building-toolbar .building-fold-tools {
+  min-height: 44px;
+  min-width: 44px;
+  background: var(--color-paper, #faf8f3);
+  color: var(--color-ink, #222);
+  border: 1px solid var(--color-line, #afa698);
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.building-stage > .building-toolbar[data-folded="true"] > :not(.building-fold-tools),
+.workbench .source-building .building-stage[data-walking="true"] > .building-toolbar,
+.building-stage[data-walking="true"] > :is(.building-visual-settings, .building-canvas-note, .building-view-label, .building-svg-export) {
+  display: none;
+}
+.building-stage[data-walking="true"] .building-walk-overlay {
+  bottom: 12px;
+}
+.building-stage[data-walking="true"] .building-navigation-hint { text-align: center; }
+.building-stage[data-walking="true"] .walk-touch { order: 2; }
+.building-stage[data-walking="true"] .walk-touch button { min-height: 44px; }
+@media (max-width: 720px) {
+  .building-stage[data-walking="true"] .building-walk-overlay {
+    bottom: 6px; left: 6px; right: 6px; gap: 4px;
+  }
+}
+
 .building-canvas canvas {
   display: block;
   width: 100%;

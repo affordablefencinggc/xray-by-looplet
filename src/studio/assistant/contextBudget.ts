@@ -19,7 +19,7 @@ export const CONTEXT_BYTES_FULL = 7.5 * 1024 * 1024;
 export const CONTEXT_BYTES_WARN = 5.5 * 1024 * 1024;
 export const HANDOVER_MAX_CHARS = 6_000;
 export const CONTEXT_FULL_MESSAGE =
-  "This chat reached its 300,000-token context limit. Continue in a new chat to carry your work over.";
+  "This chat reached its context limit. Continue in a new chat to carry your work over.";
 
 export type ContextLevel = "ok" | "warn" | "full";
 export type ContextState = { level: ContextLevel; percent: number; tokens: number; limit: number };
@@ -87,6 +87,33 @@ export function describeContext(tokens: number): { label: string; title: string;
   const state = contextState(tokens);
   const format = (value: number) => value.toLocaleString("en-US");
   return { label: `Context ${state.percent}%`, title: `≈${format(state.tokens)} of ${format(state.limit)} tokens`, state };
+}
+
+/** The live transcript has three independent limits. The largest fraction
+ * drives the percentage, but another limit can reach its warning first. */
+export function describeChatContext(tokens: number, estimate: ContextMeasure, contents: readonly AssistantContent[]) {
+  const state = contextState(tokens, estimate);
+  const { count, bytes } = estimate;
+  const format = (value: number) => value.toLocaleString("en-US");
+  const mib = (value: number) => format(Math.round(value / (1024 * 1024) * 10) / 10);
+  const limits = [
+    { fraction: count / CONTEXT_CONTENTS_FULL, warn: count >= CONTEXT_CONTENTS_WARN, detail: `${count}/${CONTEXT_CONTENTS_FULL} entries` },
+    { fraction: bytes / CONTEXT_BYTES_FULL, warn: bytes >= CONTEXT_BYTES_WARN, detail: `≈${mib(bytes)}/${mib(CONTEXT_BYTES_FULL)} MiB` },
+    { fraction: state.tokens / state.limit, warn: state.tokens >= CONTEXT_WARN_TOKENS, detail: `≈${format(state.tokens)} tokens` },
+  ].sort((a, b) => b.fraction - a.fraction);
+  const leading = limits[0];
+  const label = `Context ${state.percent}%` + (leading.fraction ? ` · ${leading.detail}` : "");
+  const toolEntries = contents.filter(entry => entry.parts.some(part => part.functionCall || part.functionResponse)).length;
+  const title = [
+    "X-Ray shows the highest percentage of three chat limits.",
+    `${count} of ${CONTEXT_CONTENTS_FULL} entries. ${toolEntries} ${toolEntries === 1 ? "entry includes" : "entries include"} tool calls or results.`,
+    `Estimated size ≈${format(bytes)} bytes of ${mib(CONTEXT_BYTES_FULL)} MiB.`,
+    `Estimated usage ≈${format(state.tokens)} of ${format(state.limit)} tokens.`,
+  ].join(" ");
+  const notice = state.level === "full" ? `Context limit reached (${leading.detail}). Continue in a new chat to carry your work over.`
+    : state.level === "warn" ? `Near the context limit (${limits.find(limit => limit.warn)!.detail}). Continue in a new chat soon to carry your work over.`
+    : null;
+  return { label, title, state, notice };
 }
 
 /** Structural view of a chat entry so the handover builder has no runtime dependency on the store. */

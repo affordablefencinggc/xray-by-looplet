@@ -152,6 +152,16 @@ describe("menuItemsFor", () => {
     assert.deepEqual(menuItemsFor(part, { native: true }).map(item => item.id), ["reference", "explain", "improve", "modify", "draw", "pick"]);
     assert.deepEqual(filterForShell(menuItemsFor(wall, { native: false }), true).map(item => item.id), ["reference", "explain", "improve", "modify", "draw", "pick"]);
   });
+  it("offers local walk only on a registered model viewer, also in the native shell", () => {
+    const source = sourceBuildingViewReference(null);
+    for (const native of [false, true]) {
+      assert.deepEqual(menuItemsFor(source, { native, canWalk: true })[0], {
+        id: "walk", label: "Walk through from here", action: { type: "walk" },
+      });
+      for (const ref of [planView, wall]) assert.ok(!menuItemsFor(ref, { native, canWalk: true }).some(i => i.id === "walk"));
+      assert.ok(!menuItemsFor(source, { native }).some(i => i.id === "walk"));
+    }
+  });
   it("gives view targets the view set only", () => {
     const items = menuItemsFor(planView, { native: false });
     assert.deepEqual(items.map(item => item.id), ["reference", "explain", "improve", "modify", "render", "pick"]);

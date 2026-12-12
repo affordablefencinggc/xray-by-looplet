@@ -8,6 +8,9 @@
   z-index: 90;
   box-sizing: border-box;
   width: min(300px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0;
   padding: 6px;
   border: 1px solid var(--menu-edge);
@@ -42,6 +45,14 @@
 }
 .canvas-context-item:hover, .canvas-context-item:focus-visible { background: color-mix(in srgb, var(--menu-silver) 70%, transparent); outline: none; }
 .canvas-context-item:focus-visible { box-shadow: inset 0 0 0 2px var(--menu-edge); }
+.canvas-context-item[data-item="walk"] {
+  background: var(--color-navy, #243e48);
+  color: var(--color-on-navy, #fff);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.canvas-context-item[data-item="walk"]:hover { filter: brightness(1.16); }
+.canvas-context-item[data-item="walk"]:focus-visible { outline: 2px solid var(--menu-edge); outline-offset: 1px; }
 .canvas-context-item:disabled { opacity: .55; cursor: default; }
 .canvas-context-item.is-note { min-height: 36px; font-size: 12px; color: var(--color-muted, #6b6256); }
 .canvas-context-item[aria-expanded="true"] { background: color-mix(in srgb, var(--menu-silver) 45%, transparent); border-radius: 8px 8px 0 0; }

@@ -110,6 +110,7 @@ export interface ArchitectAgentApi {
     width?: number;
     length?: number;
     riseMm: number;
+    angleDeg?: number;
     cutUpperSlab?: boolean;
   }): AgentResult;
   addColumn(args: {
@@ -340,6 +341,7 @@ export function createArchitectAgentApi(host: AgentApiHost): ArchitectAgentApi {
           width: roundCoordMm(args.width ?? 1000),
           length: roundCoordMm(args.length ?? 3600),
           riseMm: roundCoordMm(args.riseMm),
+          angleDeg: args.angleDeg ?? 0,
           cutUpperSlab: args.cutUpperSlab ?? true,
         };
         q.stairs = [...(q.stairs ?? []), stair];

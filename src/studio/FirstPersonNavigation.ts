@@ -2,6 +2,32 @@ import * as THREE from "three";
 import { movementVector, type NavigationMode } from "./navigationMovement.ts";
 import type { WalkStart } from "./WalkStartDialog";
 import type { WalkCollisionWorld } from "./walkCollision.ts";
+
+/** A movement button is held, never toggled. Only start if the release can be tracked. */
+export function walkHoldHandlers(hold: (down: boolean) => void) {
+  const release = () => hold(false);
+  return {
+    onPointerDown(e: { button: number; pointerId: number; currentTarget: Pick<HTMLButtonElement, "setPointerCapture"> }) {
+      if (e.button !== 0) return;
+      try { e.currentTarget.setPointerCapture(e.pointerId); }
+      catch { return; }
+      hold(true);
+    },
+    onPointerUp: release,
+    onLostPointerCapture: release,
+    onPointerCancel: release,
+    onBlur: release,
+    onKeyDown(e: Pick<KeyboardEvent, "key" | "preventDefault">) {
+      if (e.key !== " " && e.key !== "Enter") return;
+      e.preventDefault();
+      hold(true);
+    },
+    onKeyUp(e: Pick<KeyboardEvent, "key">) {
+      if (e.key === " " || e.key === "Enter") release();
+    },
+  };
+}
+
 /** Playwright, CDP and WebDriver browsers. Chrome on Windows enforces pointer lock by confining
  * the real desktop cursor to the browser window, even a headless one, which traps whoever is
  * using the PC while browser proofs run. Those browsers use drag look instead. */
@@ -41,11 +67,14 @@ export function createFirstPersonNavigation({
     generation = 0,
     captureSequence = 0,
     captureState: "locked" | "drag" | null = null;
+  const heldWalk = new Set<string>();
   const pendingCaptures = new Set<number>();
   let drag: { id: number; x: number; y: number } | null = null;
   const originalTabIndex = canvas.tabIndex;
   canvas.tabIndex = Math.max(0, originalTabIndex);
   canvas.dataset.navigationCapture = "none";
+  canvas.dataset.navigation = mode;
+  canvas.dataset.navigationTransition = "idle";
   const keys = new Set<string>(),
     velocity = new THREE.Vector3(),
     direction = new THREE.Vector3(),
@@ -77,6 +106,7 @@ export function createFirstPersonNavigation({
     onCaptureChange?.(value);
   }
   function clearInput() {
+    heldWalk.clear();
     keys.clear();
     velocity.set(0, 0, 0);
     if (drag) {
@@ -124,6 +154,8 @@ export function createFirstPersonNavigation({
   }
   function keyDown(e: KeyboardEvent) {
     if (mode === "orbit" || editing(e.target) || editing(document.activeElement)) return;
+    // The capture listener must leave Space to a focused movement, door or exit button.
+    if (e.code === "Space" && document.activeElement?.closest?.('button, [role="button"]')) return;
     if (e.code === "Escape") {
       e.preventDefault();
       stop();
@@ -352,6 +384,12 @@ export function createFirstPersonNavigation({
       }
       await capture();
     },
+    holdWalk(direction: "KeyW" | "KeyS", down: boolean) {
+      if (mode !== "walk" || disposed) return;
+      if (down) heldWalk.add(direction);
+      else heldWalk.delete(direction);
+      invalidate();
+    },
     capture,
     stop,
     tick() {
@@ -378,7 +416,7 @@ export function createFirstPersonNavigation({
       }
       const speed =
         (mode === "walk" ? 1.8 : 7) * (keys.has("ShiftLeft") || keys.has("ShiftRight") ? 3 : 1);
-      const target = new THREE.Vector3(...movementVector(keys, yaw, pitch, mode)).multiplyScalar(
+      const target = new THREE.Vector3(...movementVector(heldWalk.size ? new Set([...keys, ...heldWalk]) : keys, yaw, pitch, mode)).multiplyScalar(
         speed,
       );
       velocity.lerp(target, 1 - Math.exp(-(mode === "walk" ? 5 : 10) * dt));

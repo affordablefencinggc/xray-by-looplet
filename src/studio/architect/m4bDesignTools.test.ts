@@ -125,7 +125,11 @@ test("#107 stair rise uses level-to-level difference (ceiling + slab depth) and 
   const workspace = read("ArchitectWorkspace.tsx");
   assert.match(workspace, /Single-level design: stair placed without upper floor slab cutout/);
   assert.match(workspace, /Stair placed outside enclosed floor\/building footprint/);
-  assert.match(workspace, /cutUpperSlab \? " with automatic upper-slab void cutout" : ""/);
+  assert.match(workspace, /cutUpperSlab \? " · cuts any overlapping upper slab" : ""/);
+  assert.match(workspace, /angleDeg: stairHeading/);
+  assert.match(workspace, /data-stair-preview=\{stairHeading\}/);
+  assert.match(workspace, /Click the first corner, press Enter or choose Finish boundary/);
+  assert.match(read("ArchitectInspector.tsx"), /Rotate stair 90°/);
 });
 
 test("#108 column and section primitives are high-contrast with cross, halo, label, arrows and A bubbles", () => {

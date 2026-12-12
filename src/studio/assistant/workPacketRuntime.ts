@@ -3,6 +3,7 @@ import { isConfirmedRejection } from './actionOutcome';
 import { useStudio } from '../store';
 import { loadArchitectSyncPreferred } from '../architect/architectIdb';
 import { isAssistantEditTool } from './skills';
+import { prepareToolPermission } from './permissions';
 import { createWorkPacket, refreshWorkPacket, assertWorkPacketSourceScope, awaitWorkPacketSourceScope, awaitWorkPacketActionScope, dispatchWorkPacketWithinSourceScope, executeWorkPacketSourceTool, persistWorkPacketToolResult, WorkPacketSourceScopeChangedError, checkPacketAction, checkPacketIntegrity, checkProfessionalAction, renderWorkPacket, type ProjectSnapshot, type WorkPacket } from './workPacket';
 import { listWorkPackets, saveWorkEvent, readWorkEvents, verifyWorkJournal } from './workPacketStore';
 import type { AssistantContent, AssistantRequest, AssistantResponse } from './contract';
@@ -223,7 +224,7 @@ export async function beginGovernedWork(projectId: string, objective: string, in
         return { instruction, readOnlyPrerequisite };
       } catch { return instruction; } // Missing inputs, UI changes, renders, exports and edits stay model/user controlled.
     },
-    async call(tool: string, args: Record<string, unknown>, execute: () => Promise<ToolResult>, authorize?: () => Promise<string | null>): Promise<ToolResult> {
+    async call(tool: string, args: Record<string, unknown>, execute: () => Promise<ToolResult>, signal: AbortSignal): Promise<ToolResult> {
       if (journalFailed) throw Error('Task audit storage failed. No further tools may run.');
       const snapshot = readLiveProjectSnapshot(projectId);
       if (isAssistantEditTool(tool)) {
@@ -271,6 +272,8 @@ export async function beginGovernedWork(projectId: string, objective: string, in
         await write('workflow-action-deferred', { tool, next });
         return { isError: true, content: [{ type: 'text', text: JSON.stringify({ status: 'not-executed', reason: 'Workflow prerequisite missing.', requestedTool: tool, next }) }] };
       }
+      const permission = prepareToolPermission(tool, args, signal);
+      const { authorize } = permission;
       const refusal = await authorize?.();
       if (refusal) {
         packet.routing = { ...packet.routing!, failure: `${tool}: ${refusal}` };
@@ -278,12 +281,14 @@ export async function beginGovernedWork(projectId: string, objective: string, in
         return { isError: true, content: [{ type: 'text', text: refusal }] };
       }
       checkPacketAction(packet, tool, args, readLiveProjectSnapshot(projectId));
+      const permissionBasis = permission.assertCurrent();
       const edits = isAssistantEditTool(tool), previousPending = packet.pendingAction;
       packet = { ...packet, pendingAction: edits ? crypto.randomUUID() : previousPending, nextAction: `Await actual result from ${tool}.` };
       // Persistence is asynchronous; recheck source/project identity after it and before execution.
       try {
         await awaitWorkPacketActionScope({ ...packet, pendingAction: null }, tool, args,
-          write('tool-intent', { tool, args, snapshot, instructions }), () => readLiveProjectSnapshot(projectId));
+          write('tool-intent', { tool, args, snapshot, instructions, permissionBasis }), () => readLiveProjectSnapshot(projectId));
+        permission.assertCurrent();
       }
       catch (error) {
         if (journalFailed) throw error;

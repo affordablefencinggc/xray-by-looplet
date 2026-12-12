@@ -5,6 +5,8 @@ import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { Box3, PerspectiveCamera, Vector3 } from "three";
+import { createFirstPersonNavigation, walkHoldHandlers } from "../FirstPersonNavigation.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const componentPath = join(here, "Architect3D.tsx");
@@ -28,6 +30,7 @@ const helperNames = [
   "architect3DScopedStateForProject",
   "architect3DScopeIsCurrent",
   "navigateArchitect3DInScope",
+  "architectWalkPoint",
 ];
 const cacheRoot = resolve("node_modules/.cache");
 mkdirSync(cacheRoot, { recursive: true });
@@ -42,6 +45,7 @@ writeFileSync(
       "exports.architect3DScopedStateForProject = architect3DScopedStateForProject;",
       "exports.architect3DScopeIsCurrent = architect3DScopeIsCurrent;",
       "exports.navigateArchitect3DInScope = navigateArchitect3DInScope;",
+      "exports.architectWalkPoint = architectWalkPoint;",
     ].join("\n"),
     { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } },
   ).outputText,
@@ -51,6 +55,7 @@ type Project = { id: string; revision: number };
 type Scope = { projectId: string; revision: number; generation: number };
 type Scoped<T> = { projectId: string; value: T };
 type Harness = {
+  architectWalkPoint(point: { x: number; y: number; z: number }, floor: string | undefined, normalY: number, ray: { x: number; z: number }): { x: number; z: number; elevation: number; level: string; yaw: number } | null;
   createArchitect3DScope(project: Project, generation: number): Scope;
   architect3DScopedStateForProject<T extends { projectId: string }>(
     value: T | null,
@@ -207,6 +212,85 @@ test("the current project can complete a walk without a false error", async () =
 
   assert.equal(completed, true);
   assert.equal(errors, 0);
+});
+
+test("the design canvas walks from the exact support in metres, rejecting sides, undersides and missing floors", () => {
+  const point = { x: 4.25, y: 3.125, z: -9.5 }, ray = { x: -1, z: 0 };
+  assert.deepEqual(harness.architectWalkPoint(point, "upper", 1, ray),
+    { x: 4.25, elevation: 3.125, z: -9.5, level: "upper", yaw: Math.PI / 2 });
+  assert.equal(harness.architectWalkPoint(point, undefined, 1, ray), null);
+  assert.equal(harness.architectWalkPoint(point, "upper", 0, ray), null);
+  assert.equal(harness.architectWalkPoint(point, "upper", -1, ray), null);
+  assert.equal(harness.architectWalkPoint({ ...point, y: NaN }, "upper", 1, ray), null);
+});
+
+test("architectural walking buttons track holds until release, cancellation or lost focus", () => {
+  let down = false, pointer = 0;
+  const handlers = walkHoldHandlers(held => { down = held; });
+  const press = { button: 0, pointerId: 4, currentTarget: { setPointerCapture(id: number) { pointer = id; } } };
+  handlers.onPointerDown({ ...press, button: 2 });
+  assert.equal(down, false);
+  handlers.onPointerDown({ ...press, currentTarget: { setPointerCapture() { throw Error("Inactive pointer"); } } });
+  assert.equal(down, false);
+  for (const release of [handlers.onPointerUp, handlers.onPointerCancel, handlers.onLostPointerCapture, handlers.onBlur]) {
+    handlers.onPointerDown(press);
+    assert.equal(pointer, 4);
+    assert.equal(down, true);
+    release();
+    assert.equal(down, false);
+  }
+  for (const key of [" ", "Enter"]) {
+    handlers.onKeyDown({ key, preventDefault() {} });
+    assert.equal(down, true);
+    handlers.onKeyUp({ key: "Shift" });
+    assert.equal(down, true);
+    handlers.onKeyUp({ key });
+    assert.equal(down, false);
+  }
+  assert.match(source, /if \(sceneIsCurrent\(scope\)\) navigation\?\.holdWalk\(direction, down\)/);
+  assert.match(source, /mode === "walk" && capture === "drag" && sceneReady &&/);
+});
+
+test("Space activates a focused walking control, while the canvas still handles fly altitude", async t => {
+  const doc = Object.assign(new EventTarget(), { activeElement: null as unknown, pointerLockElement: null });
+  const canvas = Object.assign(new EventTarget(), {
+    dataset: {}, tabIndex: 0, focus() { doc.activeElement = this; },
+  });
+  let now = 0;
+  for (const [name, value] of Object.entries({ document: doc, window: new EventTarget(), matchMedia: () => ({ matches: true }), performance: { now: () => now } })) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true });
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, name, original);
+      else Reflect.deleteProperty(globalThis, name);
+    });
+  }
+  const camera = new PerspectiveCamera();
+  const nav = createFirstPersonNavigation({
+    canvas: canvas as unknown as HTMLCanvasElement, camera,
+    bounds: new Box3(new Vector3(-5, 0, -5), new Vector3(5, 5, 5)),
+    floor: () => 0, onChange() {}, invalidate() {},
+  });
+  const space = () => doc.dispatchEvent(Object.assign(new Event("keydown", { cancelable: true }), { code: "Space" }));
+  try {
+    await nav.start("walk", { x: 0, elevation: 0, z: 0 });
+    doc.activeElement = { closest: (selector: string) => selector.includes("button") ? {} : null };
+    assert.equal(space(), true, "the document capture listener must let a button handle Space");
+    const forward = walkHoldHandlers(held => nav.holdWalk("KeyW", held));
+    forward.onKeyDown({ key: " ", preventDefault() {} });
+    now += 50;
+    nav.tick();
+    assert.ok(camera.position.z < 0);
+    nav.stop();
+    await nav.start("walk", { x: 0, elevation: 0, z: 0 });
+    now += 50;
+    nav.tick();
+    assert.equal(camera.position.z, 0, "leaving walk clears held input even without a release event");
+    await nav.start("fly");
+    assert.equal(space(), false, "Space on the flying canvas is consumed as altitude input");
+  } finally {
+    nav.dispose();
+  }
 });
 
 test("Architect3D hides stale canvas state and guards pointer, picker, and delayed navigation boundaries", () => {

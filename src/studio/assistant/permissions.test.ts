@@ -1,16 +1,88 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createDefaultJob } from "../domain.ts";
 import type { Pane } from "../store.ts";
 import { createAppTools, type AppToolPort } from "./appTools.ts";
 import { isAssistantEffectfulTool, isAssistantGatedTool } from "./skills.ts";
 import {
   DENIED_MESSAGE, INTENT_KEYS, READONLY_MESSAGE, STOPPED_MESSAGE, TOOL_TITLES, describeToolIntent, gateToolCall, permissionVerdict,
-  readPermissionMode, usePermissions,
+  readPermissionMode, usePermissions, prepareToolPermission,
 } from "./permissions.ts";
 
 /** The five tools that change live workspace state or spend a render without editing the project (defects D5 and D8). */
 const EFFECTFUL = ["navigate_workspace", "show_design_in_model", "hide_designed_model", "control_draftsman", "generate_render_visualisation"];
+
+test("governed dispatch checks live permission even for resumed or previously automatic sends", async () => {
+  const hook = readFileSync(new URL("./useAssistantChat.ts", import.meta.url), "utf8");
+  const runtime = readFileSync(new URL("./workPacketRuntime.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(hook, /allowProjectEdits\s*(?:\?|\|\|)/);
+  assert.match(runtime, /prepareToolPermission\(tool, args, signal\)/);
+  const store = usePermissions;
+  const signal = new AbortController().signal;
+  store.setState({ mode: "ask", grantedForChat: new Set(), pending: null });
+  const draw = () => prepareToolPermission("draw_architect_elements", { operations: Array.from({ length: 15 }, () => ({ kind: "wall" })) }, signal);
+  const first = draw();
+  assert.throws(() => first.assertCurrent(), /permission/i);
+  const decision = first.authorize!();
+  assert.equal(store.getState().pending?.summary, "15 walls");
+  assert.throws(() => first.assertCurrent(), /permission/i);
+  store.getState().decide(store.getState().pending!.id, "once");
+  assert.equal(await decision, null);
+  assert.equal(first.assertCurrent(), "once");
+  const save = prepareToolPermission("save_project", {}, signal);
+  const saving = save.authorize!();
+  store.getState().decide(store.getState().pending!.id, "deny");
+  assert.equal(await saving, DENIED_MESSAGE);
+  assert.throws(() => save.assertCurrent(), /permission/i);
+  store.getState().setMode("auto");
+  const auto = draw();
+  assert.equal(await auto.authorize!(), null);
+  assert.equal(auto.assertCurrent(), "auto");
+  store.getState().setMode("ask");
+  assert.throws(() => auto.assertCurrent(), /permission/i);
+  assert.throws(() => first.assertCurrent(), /permission/i);
+});
+
+test("Stop while recording an approved intent prevents the edit reaching its handler", async () => {
+  const runtime = readFileSync(new URL("./workPacketRuntime.ts", import.meta.url), "utf8");
+  const intent = runtime.indexOf("write('tool-intent'");
+  const recheck = runtime.indexOf("permission.assertCurrent()", intent);
+  assert.ok(intent > 0 && recheck > intent && recheck < runtime.indexOf("executeWorkPacketSourceTool("));
+  usePermissions.setState({ mode: "ask", grantedForChat: new Set(), pending: null });
+  const controller = new AbortController();
+  const permission = prepareToolPermission("draw_architect_elements", {}, controller.signal);
+  const gate = permission.authorize!();
+  usePermissions.getState().decide(usePermissions.getState().pending!.id, "once");
+  assert.equal(await gate, null);
+  assert.equal(permission.assertCurrent(), "once");
+  controller.abort();
+  assert.throws(() => permission.assertCurrent(), /permission/i);
+});
+
+test("mode and chat changes revoke prior grants and pending requests", async () => {
+  const store = usePermissions;
+  store.setState({ mode: "ask", grantedForChat: new Set(), pending: null });
+  const draw = () => prepareToolPermission("draw_architect_elements", {}, new AbortController().signal);
+  const permitted = draw();
+  const decision = permitted.authorize!();
+  store.getState().decide(store.getState().pending!.id, "chat");
+  assert.equal(await decision, null);
+  assert.equal(permitted.assertCurrent(), "chat");
+  const repeat = draw();
+  assert.equal(await repeat.authorize!(), null);
+  assert.equal(repeat.assertCurrent(), "chat-grant");
+  store.getState().setMode("readonly");
+  assert.equal(await draw().authorize!(), READONLY_MESSAGE);
+  store.getState().setMode("ask");
+  const prompt = draw().authorize!();
+  const oldId = store.getState().pending!.id;
+  store.getState().resetChatGrants();
+  store.getState().decide(oldId, "chat");
+  assert.equal(await prompt, DENIED_MESSAGE);
+  assert.equal(store.getState().grantedForChat.size, 0);
+  assert.throws(() => repeat.assertCurrent(), /permission/i);
+});
 
 test("verdicts: read tools always run; edits and effectful non-edits depend on the mode and on chat grants", () => {
   const none = new Set<string>();

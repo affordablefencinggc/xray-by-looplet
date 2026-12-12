@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   CONTEXT_LIMIT_TOKENS, CONTEXT_WARN_TOKENS, HANDOVER_MAX_CHARS, IMAGE_TOKENS,
-  buildHandover, contextState, describeContext, estimateContextTokens, type HandoverEntry,
+  buildHandover, contextState, describeContext, describeChatContext, estimateContextTokens, measureContext, type HandoverEntry,
+  CONTEXT_BYTES_FULL, CONTEXT_BYTES_WARN, CONTEXT_FULL_MESSAGE,
 } from "./contextBudget.ts";
 import type { AssistantContent } from "./contract.ts";
 
@@ -51,6 +52,38 @@ test("meter text reads as a percentage with a token tooltip", () => {
   assert.equal(meter.label, "Context 12%");
   assert.equal(meter.title, "≈36,000 of 300,000 tokens");
   assert.equal(meter.state.level, "ok");
+});
+
+test("the live meter explains 67% as 24 transcript entries, including grouped tool calls and results", () => {
+  const contents: AssistantContent[] = Array.from({ length: 22 }, () => ({ role: "user", parts: [{ text: "Hi" }] }));
+  const call = { functionCall: { name: "read_project_context", args: {} } };
+  contents.push({ role: "model", parts: [call, call] },
+    { role: "user", parts: [{ functionResponse: { name: "read_project_context", response: { text: "private receipt" } } }] });
+  const estimate = measureContext(contents);
+  const meter = describeChatContext(estimate.tokens, estimate, contents);
+  assert.equal(meter.label, "Context 67% · 24/36 entries");
+  assert.match(meter.title, /24 of 36 entries/);
+  assert.match(meter.title, /2 entries include tool calls or results/);
+  assert.match(meter.title, /7.5 MiB/);
+  assert.match(meter.title, /300,000 tokens/);
+  assert.doesNotMatch(meter.title, /private receipt|read_project_context/);
+  assert.equal(meter.notice, null);
+});
+
+test("meter warnings name the actual guard, including when a different limit has the highest percentage", () => {
+  const meter = (tokens: number, count: number, bytes: number) => describeChatContext(tokens, { tokens, count, bytes }, []);
+  assert.match(meter(10, 30, 0).notice!, /30\/36 entries/);
+  assert.match(meter(10, 36, 0).notice!, /36\/36 entries/);
+  assert.doesNotMatch(meter(10, 36, 0).notice! + CONTEXT_FULL_MESSAGE, /token/i);
+  const large = meter(1000, 1, CONTEXT_BYTES_FULL);
+  assert.match(large.label, /Context 100%.*7.5.*MiB/);
+  assert.match(large.notice!, /MiB/);
+  assert.doesNotMatch(large.notice!, /token/i);
+  const mixed = meter(228_000, 1, CONTEXT_BYTES_WARN);
+  assert.match(mixed.label, /Context 76%.*tokens/);
+  assert.match(mixed.notice!, /5.5.*MiB/);
+  assert.equal(mixed.state.level, "warn");
+  assert.match(meter(300_000, 3, 16).notice!, /300,000 tokens/);
 });
 
 const entries: HandoverEntry[] = [

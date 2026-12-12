@@ -15,7 +15,15 @@ export async function listStandardsLibrary(): Promise<StandardsDocument[]> {
 export async function searchStandardsLibrary(topic:string,edition?:string,signal?:AbortSignal):Promise<NccMatch[]> {
   const params = new URLSearchParams({q:topic}); if(edition)params.set('edition',edition);
   const response=await fetch(`/api/standards-library?${params}`,{signal});
-  if(!response.ok)throw Error('The indexed standards library is unavailable on this host.');
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null);
+    const reason = body && typeof body === 'object' && 'error' in body ? body.error : null;
+    if (reason === 'This computer’s standards library is not connected on this host.')
+      throw Error('Standards search requires a local development host with the indexed library connected. No standards were checked.');
+    if (reason === 'The local reference library could not be read. Original files are preserved.')
+      throw Error('The local standards index could not be read. Check the index and search service before retrying. No standards were checked.');
+    throw Error('The indexed standards library is unavailable on this host. No standards were checked.');
+  }
   const rows=await response.json() as Array<{document:{id:string;filename:string;edition:string|null;sha256:string};pdf_page:number;excerpt:string}>;
   return rows.map(row=>({id:`library:${row.document.id}:${row.pdf_page}`,documentId:row.document.id,
     documentName:row.document.filename,edition:row.document.edition||'Edition not established',sha256:row.document.sha256,

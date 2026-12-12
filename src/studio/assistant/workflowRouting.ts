@@ -9,7 +9,7 @@ export const WORKFLOWS = {
   inspect: ['Read project context.', 'Retrieve the relevant design, source sheets, attachments or evidence.', 'Answer with source/revision and unknowns.'],
   architecture: [
     'Read project context.',
-    'Open Sketch when its architectural controller is absent.',
+    'Design uses pane "sketch". After viewing Model, return to Design before another architectural read if the controller is absent.',
     'Read the current design and IDs.',
     'For a PDF floor-plan rebuild, call build_design_from_plan_trace (which builds, validates, and saves Design directly — report its footprint, door/window schedule, and rooms without calling show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render). Otherwise (including blank projects with no PDF and projects with an attached sketch/reference image), default directly to Design (Sketch) and draw or edit a bounded batch through draw_architect_elements / edit_architect_elements without asking "Sketch or Model?".',
     'Read back the new revision before another manual edit.',
@@ -70,7 +70,8 @@ const UNBOUND_READS = new Set(['read_project_context', 'read_workbench_structure
 const bound = (c: RoutingContext) => ({ expectedJobId: c.projectId });
 const contextStep = (): RouteStep => ({ tool: 'read_project_context', args: {}, reason: 'Read the current project identity, revision and workspace state.' });
 const designStep = (c: RoutingContext): RouteStep => !c.architectReady
-  ? { tool: 'navigate_workspace', args: { ...bound(c), pane: 'sketch' }, reason: 'Mount the architectural workspace; no geometry edit is required.' }
+  ? { tool: 'navigate_workspace', args: { ...bound(c), pane: 'sketch' },
+    reason: 'Open Design with navigate_workspace using pane "sketch". Wait for its successful receipt, then call read_architect_design for the same project. If navigation is unavailable or permission is refused, report the limitation and stop. Do not repeat edits.' }
   : { tool: 'read_architect_design', args: bound(c), reason: 'Retrieve current design IDs and revision before authoring, mounting or exporting.' };
 
 /** Selects a known process, never infers permissions or invents coordinates from user text. */
@@ -194,12 +195,20 @@ export function completionStep(s: WorkflowState, c: RoutingContext): RouteStep |
   if (s.selected === 'takeoff' && !s.evidenceRead) return { tool: 'read_takeoff_evidence', args: bound(c), reason: 'Retrieve current takeoff evidence before reporting results.' };
   if (s.selected === 'render' && !s.rendered) return { tool: 'generate_render_visualisation', args: { ...bound(c), view: c.pane === 'model' ? 'source-building' : 'architect' }, reason: 'No render has completed in this task. Capture the intended view, then call the render tool.' };
   if (s.selected === 'export' && !s.exported) return { tool: 'export_design_file', args: bound(c), reason: 'No export delivery has completed in this task. Use the requested format and its current revision; inspect the actual export receipt.' };
-  if (s.selected === 'architecture' && s.mutationCount === 0) return { tool: 'read_architect_design', args: bound(c), reason: 'No architectural edit has completed in this task. Continue the requested creation with tools; if the request is discussion/inspection only, select that workflow instead.' };
+  if (s.selected === 'architecture' && s.mutationCount === 0) {
+    // A read-only completion preflight cannot navigate. Leave the pane switch
+    // to the normal permission-checked tool path before requesting the read.
+    if (!c.architectReady) return designStep(c);
+    return { tool: 'read_architect_design', args: bound(c), reason: 'No architectural edit has completed in this task. Continue the requested creation with tools; if the request is discussion/inspection only, select that workflow instead.' };
+  }
   return null;
 }
 
 export function routingBrief(s: WorkflowState, c: RoutingContext): string {
+  // Conditional guidance, never a requirement to leave a completed Model view.
+  const beforeDesignRead = c.pane === 'model' && !c.architectReady && !s.failure && s.selected && s.selected !== 'discussion'
+    ? nextToolStep(s, 'read_architect_design', bound(c), c) : undefined;
   return '[xray:workflow-route]\n' + JSON.stringify({ version: WORKFLOW_VERSION, selected: s.selected, workflows: WORKFLOWS,
-    nextRequired: completionStep(s, c), lastFailure: s.failure,
+    nextRequired: completionStep(s, c), beforeDesignRead, lastFailure: s.failure,
     rules: 'Select read_workflow_route for the user’s task. Follow the declared process using actual tools throughout; a narrative is not an action. Route selection grants no permission. When Design (Sketch) is open, no source PDF is bound, or the user asks to build/draw without asking questions, default straight to Sketch mode and draw directly using draw_architect_elements / edit_architect_elements (attached PNG/JPEG sketches are valid visual references for illustrative drafting — never ask "Sketch or Model?" or refuse for lack of a PDF). If drawing dimensions disagree (e.g. sub-dimensions do not add up to the overall dimension), report the exact conflict clearly rather than silently choosing one. If show_design_in_model fails, retry at most once, then report what is saved in Design and stop. Read receipts and returned images, correct or report defects. Capture/readback establish inspection, not engineering approval. Do not invent a procedural, array or mesh tool; these are not implemented. If a tool is rejected, use the returned next step, then retry only when appropriate. Re-read revisions after changes. If required input or permission is missing, report it instead of retrying indefinitely.' });
 }

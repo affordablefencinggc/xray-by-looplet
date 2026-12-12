@@ -20,7 +20,7 @@ import { readBrowserPriceBooks } from '../pricing/priceBooks';
 import type { AssistantContent } from './contract';
 import { assistantToolAllowed } from './skills';
 import { safeErrorText } from '../../lib/credentialShapes';
-import { gateToolCall, usePermissions } from './permissions';
+import { usePermissions } from './permissions';
 import { CONTEXT_FULL_MESSAGE, HANDOVER_CONTINUED_PREFIX, applyContextFloor, buildHandover, contextState, measureContext, readContextFloor, type ContextMeasure, type ContextState } from './contextBudget';
 // [SC-22 context] begin
 import { beginGovernedWork, readLiveProjectSnapshot, shortInteraction } from './workPacketRuntime';
@@ -266,8 +266,7 @@ export function useAssistantChat(jobId: string) {
   },[jobId, workspaceReady]);
   // View changes, docking and React refresh can unmount this hook. Only Stop,
   // a real project switch or recovery may cancel the project-owned request.
-  /** `allowProjectEdits` is kept for callers that still pass it; the permission mode (permissions.ts) is what decides. */
-  const sendWithinActivity = async (text: string, images: ChatImage[], allowProjectEdits = false, fileContext = '', onAccepted?: () => void, reviewOnly = false) => {
+  const sendWithinActivity = async (text: string, images: ChatImage[], fileContext = '', onAccepted?: () => void, reviewOnly = false) => {
     if (isProjectAiOff(jobId)) {
       throw Error(AI_OFF_MESSAGE);
     }
@@ -285,7 +284,7 @@ export function useAssistantChat(jobId: string) {
     await flushChat(jobId);
     if(changingChats.has(jobId))throw Error('Wait for the saved conversation to open.');
     const noTools = reviewOnly || prohibitsAllTools(text);
-    const editsDeclared = !noTools && (allowProjectEdits || usePermissions.getState().mode !== 'readonly');
+    const editsDeclared = !noTools && usePermissions.getState().mode !== 'readonly';
     if (controllers.size) throw Error('Wait for the current assistant response or stop it first.');
     if (!reviewOnly && !noTools) {
       const screen = await captureScreenContext().catch(() => ({ text: 'Current screen capture failed. Do not claim to see the screen.', images: [] }));
@@ -370,9 +369,8 @@ export function useAssistantChat(jobId: string) {
         },
         call: async (name, args, signal) => {
           if (noTools) throw Error('Tools are prohibited for this request; no project action was executed.');
-          // Ask / edit freely / read only, plus per-call prompts in ask mode (permissions.ts). A refusal is a tool error the model can read.
-          return governed!.call(name, args, () => callAssistantTool(name, args, signal, { allowProjectEdits: !reviewOnly, provider }),
-            () => allowProjectEdits ? Promise.resolve(null) : gateToolCall(name, args, signal));
+          // The governed call checks live permission for each action, including resumed tasks.
+          return governed!.call(name, args, () => callAssistantTool(name, args, signal, { allowProjectEdits: editsDeclared, provider }), signal);
         },
         assertContext: () => { const current = useStudio.getState(); if (current.job.id !== jobId || current.persistenceRecoveryBlocked) throw Error('Project changed or recovery is active. Assistant stopped before the next action.'); },
         beforeFinal: async () => {
@@ -439,9 +437,10 @@ export function useAssistantChat(jobId: string) {
       // [SC-22 capture] end
     }
   };
-  const send = async (text: string, images: ChatImage[], allowProjectEdits = false, fileContext = '', onAccepted?: () => void, reviewOnly = false) => {
+  // Preserve the old positional API without letting a send-time flag grant permission.
+  const send = async (text: string, images: ChatImage[], _legacyAllowProjectEdits = false, fileContext = '', onAccepted?: () => void, reviewOnly = false) => {
     if (!workspaceReady) throw Error('Your saved project and conversation are still opening.');
-    return withProjectActivity(() => sendWithinActivity(text, images, allowProjectEdits, fileContext, onAccepted, reviewOnly));
+    return withProjectActivity(() => sendWithinActivity(text, images, fileContext, onAccepted, reviewOnly));
   };
   /**
    * X-12: rejects an applied design change from its receipt. Only the newest unrejected change qualifies, and only while the
@@ -532,7 +531,6 @@ export function useAssistantChat(jobId: string) {
     return send(
       'Continue the interrupted task from where it stopped. Review the preserved work packet and completed tool receipts above, do not repeat actions already completed, and finish the remaining steps.',
       [],
-      usePermissions.getState().mode === 'auto',
     );
   };
   return {

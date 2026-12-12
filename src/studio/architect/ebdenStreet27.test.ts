@@ -347,6 +347,9 @@ test("CR-15 & 27 Ebden Street Full Regression: 25 walls, 8 doors, 7 windows, 4 s
   assert.deepEqual(sel, [wRes.id!]);
   const delRes = api.deleteObject(skRes.id!);
   assert.equal(delRes.ok, true);
+  const flight = api.addStair({ origin: [2500, 2000], riseMm: 3000, angleDeg: 270 });
+  assert.ok(flight.ok);
+  assert.equal(proj.stairs?.find(s => s.id === flight.id)?.angleDeg, 270);
   assert.ok(api.getActionLog().length >= 5);
   assert.equal(api.validateModel().valid, true);
   assert.equal(removeEntity(proj, wRes.id!).walls.length, 0);

@@ -272,9 +272,12 @@ export function stairMetrics(stair: Stair) {
   return { riserCount, treadCount, riserHeightMm, goingMm, slopeDeg };
 }
 
-export function stairFootprint(stair: Stair): Point[] {
-  const ang = ((stair.angleDeg ?? 0) * Math.PI) / 180;
-  const dx = Math.cos(ang), dy = Math.sin(ang);
+export function stairFootprint(stair: Pick<Stair, "origin" | "angleDeg" | "length" | "width" | "layout">): Point[] {
+  const degrees = (stair.angleDeg ?? 0) % 360;
+  const ang = (degrees * Math.PI) / 180;
+  // Keep right-angle edges coincident with the floor, even for negative rotations.
+  const dx = Math.abs(degrees % 180) === 90 ? 0 : Math.cos(ang);
+  const dy = degrees % 180 === 0 ? 0 : Math.sin(ang);
   const nx = -dy, ny = dx;
   const o = stair.origin;
   const w = stair.layout === "U" ? stair.width * 2 + 120 : stair.width;
@@ -285,6 +288,20 @@ export function stairFootprint(stair: Stair): Point[] {
     [o[0] + dx * l + nx * w, o[1] + dy * l + ny * w],
     [o[0] + nx * w, o[1] + ny * w],
   ];
+}
+
+/** The same rotated flight in Design 3D and Model. Display rounding must not move the landing. */
+export function stairSteps(stair: Stair, levelElevation: number) {
+  const [a, b, c, d] = stairFootprint(stair);
+  const { riserCount } = stairMetrics(stair);
+  const along = (from: Point, to: Point, i: number) =>
+    i === riserCount ? to : add(from, mul(sub(to, from), i / riserCount));
+  const height = (i: number) => levelElevation + stair.riseMm * (i / riserCount);
+  return Array.from({ length: riserCount }, (_, i) => ({
+    ring: [along(a, b, i), along(a, b, i + 1), along(d, c, i + 1), along(d, c, i)],
+    bottom: height(i),
+    top: height(i + 1),
+  }));
 }
 
 /** #170: True when a slab carries genuine per-vertex sloped elevations (> 1 mm rise across its footprint). */
@@ -392,24 +409,31 @@ export function slabSurfaceMetrics(
   return { areaM2, projectedAreaM2, volumeM3 };
 }
 
-/** CR-10: Returns slab polygon(s) with upper-floor stairwell voids cut out automatically. */
-export function slabPolygonsWithVoids(slab: Slab, p: ArchitectProject): MultiPolygon {
-  const base: MultiPolygon = [[close(slab.points)]];
-  const stairs = p.stairs ?? [];
-  if (!stairs.length) return base;
-  const sortedLevels = [...p.levels].sort((a, b) => a.elevation - b.elevation);
-  const slabLevelIdx = sortedLevels.findIndex((l) => l.id === slab.levelId);
-  const voids: MultiPolygon[] = [];
-  for (const st of stairs) {
+/** The actual opening rings are also the per-level 3D cache dependency for stairs on another level. */
+export function stairOpeningsByLevel(p: ArchitectProject) {
+  const openings = new Map<string, Point[][]>();
+  if (!p.stairs?.length) return openings;
+  const levels = [...p.levels].sort((a, b) => a.elevation - b.elevation);
+  const byId = new Map(levels.map(level => [level.id, level]));
+  for (const st of p.stairs) {
     if (st.cutUpperSlab === false) continue;
-    const targetsThisSlab =
-      st.toLevelId === slab.levelId ||
-      (!st.toLevelId && slabLevelIdx > 0 && sortedLevels[slabLevelIdx - 1]?.id === st.levelId);
-    if (!targetsThisSlab) continue;
-    voids.push([[close(stairFootprint(st))]]);
+    const source = byId.get(st.levelId);
+    if (!source) continue;
+    const target = st.toLevelId ? byId.get(st.toLevelId) : levels.find(level => level.elevation > source.elevation);
+    if (!target || target.elevation <= source.elevation) continue;
+    const rings = openings.get(target.id) ?? [];
+    rings.push(stairFootprint(st));
+    openings.set(target.id, rings);
   }
-  if (!voids.length) return base;
-  return difference(base, union(...voids));
+  return openings;
+}
+
+/** CR-10: Returns slab polygon(s) with upper-floor stairwell voids cut out automatically. */
+export function slabPolygonsWithVoids(slab: Slab, p: ArchitectProject, openings = stairOpeningsByLevel(p)): MultiPolygon {
+  const base: MultiPolygon = [[close(slab.points)]];
+  const rings = openings.get(slab.levelId);
+  if (!rings?.length) return base;
+  return difference(base, union(...rings.map(ring => [[close(ring)]])));
 }
 
 /** CR-11: Computes timber deck m² and lineal metres (lm) from authored board width and gap. */

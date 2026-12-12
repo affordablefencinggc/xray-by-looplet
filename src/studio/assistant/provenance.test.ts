@@ -39,7 +39,7 @@ test('the intake, every tool intent and every tool result in the journal name th
   const runtime = fs.readFileSync(new URL('./workPacketRuntime.ts', import.meta.url), 'utf8');
   assert.match(runtime, /packet\.provenance = await instructionProvenance\(/);
   assert.match(runtime, /write\('intake', \{[^}]*instructions: packet\.provenance \}\)/);
-  assert.match(runtime, /write\('tool-intent', \{ tool, args, snapshot, instructions \}\)/);
+  assert.match(runtime, /write\('tool-intent', \{ tool, args, snapshot, instructions, permissionBasis \}\)/);
   assert.match(runtime, /write\('tool-result', \{ tool, result, instructions \}\)/);
   const panel = fs.readFileSync(new URL('./WorkPacketPanel.tsx', import.meta.url), 'utf8');
   assert.match(panel, /Instructions in force: operating manual/);

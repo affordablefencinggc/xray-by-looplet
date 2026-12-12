@@ -1,6 +1,6 @@
 import { ArchitectPreparationRejected } from './actionOutcome.ts';
 import { z } from "zod";
-import { defaultLayers, newWall, validateProject, type ArchitectProject, type Point } from "../architect/model.ts";
+import { defaultLayers, NCC_MIN_STAIR_GOING_MM, newWall, validateProject, type ArchitectProject, type Point } from "../architect/model.ts";
 import { withDesignSourceTag } from "../formats/ifcMaterialBridge.ts";
 
 const id = z.string().min(1).max(100);
@@ -34,6 +34,11 @@ export const architectOperationSchema = z.discriminatedUnion("kind", [
   /** A new storey. Later operations in the same batch may use its ref as their levelId. */
   z.object({ kind: z.literal("level"), ...reference, name: z.string().trim().min(1).max(100), elevationMm: coordinate, heightMm: positive }).strict(),
   z.object({ kind: z.literal("slab"), ...reference, levelId: id, points: polygon, thicknessMm: positive, offsetMm: coordinate.optional(), name: name.optional(), material: z.string().trim().max(100).optional() }).strict(),
+  z.object({
+    kind: z.literal("stair"), ...reference, levelId: id, toLevelId: id, origin: point,
+    widthMm: positive, lengthMm: positive, angleDeg: coordinate.optional(), cutUpperSlab: z.boolean().optional(),
+    layout: z.literal("straight").optional(), name: name.optional(),
+  }).strict(),
   z.object({ kind: z.literal("roof"), ...reference, levelId: id, points: polygon, offsetMm: coordinate.optional(), eavesMm: eaves.optional(), pitchDeg: pitch.optional(), gableEdges: gableEdges.optional(), name: name.optional() }).strict(),
   /** Closed wall loop around a polygon on one level; one wall per edge. */
   z.object({ kind: z.literal("footprint"), levelId: id, points: polygon, heightMm: positive.optional(), name: name.optional(), templateWallId: id.optional() }).strict(),
@@ -195,6 +200,23 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
     } else if (operation.kind === "slab") {
       const host = level(operation.levelId);
       entityId = addSlab(host.id, operation.points, operation.thicknessMm, operation.offsetMm ?? 0, operation.name ?? `${host.name} slab`, operation.material ?? "Concrete").id;
+    } else if (operation.kind === "stair") {
+      const lower = level(operation.levelId), upper = level(operation.toLevelId);
+      const riseMm = upper.elevation - lower.elevation;
+      if (riseMm <= 0) throw Error("A straight stair needs a destination higher than its starting level.");
+      const riserCount = Math.max(2, Math.round(riseMm / 180));
+      if (riserCount > 60) throw Error("The rise exceeds the 60-riser limit for one straight stair.");
+      // Keep the requested footprint. Lengthening it automatically could cut a different slab area.
+      const goingMm = Math.round(operation.lengthMm / (riserCount - 1) * 10) / 10;
+      entityId = makeId();
+      const stairs = draft.stairs ??= [];
+      stairs.push({
+        id: entityId, revision: 1, name: operation.name ?? `Stair ${stairs.length + 1}`,
+        levelId: lower.id, toLevelId: upper.id, layout: "straight", origin: operation.origin,
+        width: operation.widthMm, length: operation.lengthMm, angleDeg: operation.angleDeg ?? 0,
+        riseMm, riserCount, goingMm, cutUpperSlab: operation.cutUpperSlab ?? true,
+      });
+      if (goingMm < NCC_MIN_STAIR_GOING_MM) notices.push(`Stair ${entityId} has a ${goingMm} mm going. Review its length before relying on this layout.`);
     } else if (operation.kind === "roof") {
       const host = level(operation.levelId);
       entityId = addRoof(host.id, operation.points, operation.offsetMm ?? host.height, operation.eavesMm ?? DEFAULT_EAVES_MM, operation.pitchDeg ?? DEFAULT_PITCH_DEG, operation.gableEdges ?? [], operation.name ?? `${host.name} roof`).id;
@@ -302,11 +324,18 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
     if (operation.kind === "remove") {
       const levelIndex = draft.levels.findIndex(item => item.id === operation.id);
       if (levelIndex >= 0) {
-        const occupants = ENTITY_LISTS.reduce((count, key) => count + draft[key].filter(item => "levelId" in item && item.levelId === operation.id).length, 0);
+        const linkedStairs = (draft.stairs ?? []).filter(stair => stair.levelId === operation.id || stair.toLevelId === operation.id);
+        const occupants = ENTITY_LISTS.reduce((count, key) => count + draft[key].filter(item => "levelId" in item && item.levelId === operation.id).length, linkedStairs.length);
         if (occupants) throw Error(`Level ${operation.id} still hosts ${occupants} entit${occupants === 1 ? "y" : "ies"}. Remove or move them before removing the level.`);
         if (draft.levels.length === 1) throw Error("The design needs at least one level.");
         draft.levels.splice(levelIndex, 1);
         removed.push({ kind: "level", id: operation.id });
+        continue;
+      }
+      const stairIndex = draft.stairs?.findIndex(stair => stair.id === operation.id) ?? -1;
+      if (draft.stairs && stairIndex >= 0) {
+        draft.stairs.splice(stairIndex, 1);
+        removed.push({ kind: "stair", id: operation.id });
         continue;
       }
       const key = ENTITY_LISTS.find(list => draft[list].some(item => item.id === operation.id));

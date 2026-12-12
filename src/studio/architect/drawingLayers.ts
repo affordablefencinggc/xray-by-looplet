@@ -31,7 +31,7 @@ export const layersOf = (p: Pick<ArchitectProject, "drawingLayers">): DrawingLay
 
 type Member = { id: string; layerId?: string; wallId?: string };
 /** The kinds that carry their own layer, and the two kinds that follow the wall that hosts them unless they carry one. */
-const OWN = ["walls", "slabs", "roofs", "lines", "circles", "arcs", "polylines", "splines", "blockInstances", "grids", "roomTags", "freeDimensions", "placedNotes"] as const;
+const OWN = ["walls", "slabs", "roofs", "stairs", "lines", "circles", "arcs", "polylines", "splines", "blockInstances", "grids", "roomTags", "freeDimensions", "placedNotes"] as const;
 const HOSTED = ["openings", "dimensions"] as const;
 /** The one section line of a design has no record of its own: it is always on the default layer. */
 const SECTION_ID = "section";
@@ -69,6 +69,7 @@ export function withoutHidden(p: ArchitectProject): ArchitectProject {
   const keep = <T extends { id: string }>(list: T[]) => list.filter((e) => !hidden.has(e.id));
   return {
     ...p,
+    ...(p.stairs ? { stairs: keep(p.stairs) } : {}),
     walls: keep(p.walls), openings: keep(p.openings), slabs: keep(p.slabs), roofs: keep(p.roofs), lines: keep(p.lines), circles: keep(p.circles), arcs: keep(p.arcs),
     grids: keep(p.grids), roomTags: keep(p.roomTags), dimensions: keep(p.dimensions), ...(p.freeDimensions ? { freeDimensions: keep(p.freeDimensions) } : {}), ...(p.placedNotes ? { placedNotes: keep(p.placedNotes) } : {}),
     ...(p.polylines ? { polylines: keep(p.polylines) } : {}), ...(p.splines ? { splines: keep(p.splines) } : {}), ...(p.blockInstances ? { blockInstances: keep(p.blockInstances) } : {}),
@@ -104,6 +105,7 @@ const ALL = [...OWN, ...HOSTED] as const;
 const KIND_WORD: Record<string, string> = { walls: "Wall", openings: "Opening", slabs: "Slab", roofs: "Roof", lines: "Reference line", circles: "Reference circle", arcs: "Curve", polylines: "Polyline", splines: "Spline", blockInstances: "Block", grids: "Grid line", roomTags: "Room tag", dimensions: "Dimension", freeDimensions: "Free dimension", placedNotes: "Note" };
 /** The words that name one object: a wall's name, an opening's tag, a room tag's name, otherwise its kind. */
 function labelOf(key: (typeof ALL)[number], r: Member & { name?: string; tag?: string; label?: string }): string {
+  if (key === "stairs") return r.name ?? "Stair";
   if (key === "walls" || key === "slabs" || key === "roofs" || key === "roomTags") return r.name ?? KIND_WORD[key];
   if (key === "openings") return r.tag ?? KIND_WORD[key];
   if (key === "grids") return `Grid ${r.label ?? ""}`.trim();

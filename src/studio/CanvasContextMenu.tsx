@@ -34,12 +34,14 @@ import {
   type Point,
   type PointerPress,
 } from "./canvasContextMenuModel";
+import { Footprints } from "lucide-react";
+import { captureWalkOffer, type WalkOffer } from "./walkFromHere";
 import "./canvasContextMenu.css";
 
 /**
  * Global canvas right-click menu and "select a shape" pick mode. Mounted once next to the
- * Live assistant; renders nothing until a menu or a pick request is active. Every item only
- * puts a precise reference (plus an optional intent line) into the chat draft; nothing is sent.
+ * Live assistant; renders nothing until a menu or a pick request is active. Walk is local navigation. AI items only
+ * put a reference and optional intent into the chat draft. Nothing is sent.
  */
 
 type Building = { id: string; title: string };
@@ -88,6 +90,7 @@ type MenuState = {
   /** The project that was active when this menu began reading canvas data. */
   projectId: string;
   anchor: Point;
+  walk: WalkOffer | null;
   target: MenuTarget;
   ref: CanvasReference | null;
   items: MenuItem[];
@@ -218,24 +221,24 @@ export function CanvasContextMenu({ native = isNativeShell() }: { native?: boole
     setInstruction("");
   }, []);
 
-  const open = useCallback((anchor: Point, target: MenuTarget) => {
+  const open = useCallback((anchor: Point, target: MenuTarget, walk: WalkOffer | null) => {
     const key = ++opening.current;
     const projectId = useStudio.getState().job.id;
     setPosition(null);
     setModifyOpen(false);
     setInstruction("");
-    setMenu({ key, projectId, anchor, target, ref: null, items: [], caption: null, loading: true });
+    setMenu({ key, projectId, anchor, target, walk, ref: null, items: [], caption: null, loading: true });
     void describeTarget(target).then(({ ref, awaitingSelection }) => {
       if (opening.current !== key || useStudio.getState().job.id !== projectId) return;
       setMenu(current => current && current.key === key
-        ? { ...current, ref, items: menuItemsFor(ref, { native, awaitingSelection }), caption: menuCaption(ref), loading: false }
+        ? { ...current, ref, items: menuItemsFor(ref, { native, canWalk: !!walk, awaitingSelection }), caption: menuCaption(ref), loading: false }
         : current);
     }).catch(() => {
       // A design or scene that cannot be described still gets a menu: the view reference only.
       if (opening.current !== key || useStudio.getState().job.id !== projectId) return;
       const ref: CanvasReference = { kind: "view", target: target.kind === "source-building" ? "source-building" : target.kind === "source-sheet" ? "source-sheet" : target.kind === "architect-3d" ? "architect-3d" : "architect-plan", summary: "current view (details unavailable)" };
       setMenu(current => current && current.key === key
-        ? { ...current, ref, items: menuItemsFor(ref, { native, awaitingSelection: false }), caption: menuCaption(ref), loading: false }
+        ? { ...current, ref, items: menuItemsFor(ref, { native, canWalk: !!walk, awaitingSelection: false }), caption: menuCaption(ref), loading: false }
         : current);
     });
   }, [native]);
@@ -261,7 +264,11 @@ export function CanvasContextMenu({ native = isNativeShell() }: { native?: boole
       event.preventDefault();
       const keyboard = event.clientX === 0 && event.clientY === 0 && target;
       const rect = keyboard ? target.getBoundingClientRect() : null;
-      open(rect ? { x: rect.left + Math.min(rect.width / 2, 120), y: rect.top + Math.min(rect.height / 2, 80) } : { x: event.clientX, y: event.clientY }, resolved);
+      const anchor = rect ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+        : { x: event.clientX, y: event.clientY };
+      const canvas = resolved.kind === "source-building" || resolved.kind === "architect-3d"
+        ? target?.closest("canvas") ?? null : null;
+      open(anchor, resolved, captureWalkOffer(canvas, anchor.x, anchor.y));
     };
     document.addEventListener("pointerdown", down, true);
     document.addEventListener("pointermove", move, true);
@@ -317,7 +324,7 @@ export function CanvasContextMenu({ native = isNativeShell() }: { native?: boole
       event.stopPropagation();
       close();
     };
-    const away = () => close();
+    const away = (e: Event) => { if (!(e.target instanceof Node && root.current?.contains(e.target))) close(); };
     document.addEventListener("pointerdown", pointer, true);
     document.addEventListener("keydown", key, true);
     window.addEventListener("resize", away);
@@ -378,7 +385,10 @@ export function CanvasContextMenu({ native = isNativeShell() }: { native?: boole
       return;
     }
     if (!menu.ref || item.disabled) return;
-    if (item.action.type === "insert") {
+    if (item.action.type === "walk") {
+      close();
+      menu.walk?.();
+    } else if (item.action.type === "insert") {
       insertReference(menu.ref, item.action.intent, menu.projectId);
       close();
     } else if (item.action.type === "modify") {
@@ -451,6 +461,7 @@ export function CanvasContextMenu({ native = isNativeShell() }: { native?: boole
                 aria-expanded={item.action.type === "modify" ? modifyOpen : undefined}
                 onClick={() => activate(item)}
               >
+                {item.id === "walk" && <Footprints size={17} aria-hidden="true" />}
                 {item.label}
               </button>
               {item.action.type === "modify" && modifyOpen && (

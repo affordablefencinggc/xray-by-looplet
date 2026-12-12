@@ -12,6 +12,8 @@ import { useCanvasPick } from './canvasReference';
 import { ReplyBlocks } from './ReplyBlocks';
 import { displayProjectName } from '../projectIdentity';
 import { describeToolReceipt } from './toolReceipt';
+import { elapsedLabel } from '../waitingNotes';
+import { usePermissions } from './permissions';
 import { rejectionRecordNote } from './rejectionJournal';
 import { quoteIntoComposer, referenceEntityById } from './referenceById';
 import '../liveAssistant.css';
@@ -95,6 +97,26 @@ function ToolRow({ entry, canReject = false, onRejectChange }: { entry: ChatEntr
   </div>;
 }
 
+function ActivityStatus({ last }: { last?: ChatEntry }) {
+  const approvalPending = usePermissions(state => !!state.pending);
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const start = Date.now();
+    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const receipt = last?.kind === 'tool' ? describeToolReceipt(last) : null;
+  const message = approvalPending ? 'Waiting for your decision'
+    : receipt?.status === 'running' ? receipt.title
+    : last?.failed ? 'Last step failed or was skipped. Waiting for the assistant'
+    : 'Waiting for the assistant';
+  return <p role="status" className="assistant-working">
+    <LoaderCircle size={14} className="is-spinning" aria-hidden="true" />
+    <span>{message} <span role="timer" aria-live="off">· {elapsedLabel(seconds)}</span>
+      {!approvalPending && seconds >= 45 && ' since the last update. You can stop and review completed actions.'}</span>
+  </p>;
+}
+
 export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, entries, busy, error, notice = null, rejectableChangeId = null, onRejectChange, loadingHistory = false, onAction, onAttachImage, suggestions, disabled = false }: ConversationViewProps) {
   // The seeded handover note is context, never a set of choices to re-send.
   const parsed = useMemo(() => new Map(entries.filter(entry => entry.kind === 'assistant' && !entry.text.startsWith(HANDOVER_CONTINUED_PREFIX)).map(entry => [entry.id, parseReplyOptions(entry.text)] as const)), [entries]);
@@ -142,7 +164,7 @@ export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, ent
       </article>;
     })}
     {notice && <p role="status" className="assistant-retry-notice" data-retry-notice>{safeErrorText(notice, "")}</p>}
-    {busy && <p role="status" className="assistant-working"><LoaderCircle size={14} className="is-spinning" aria-hidden="true" />Assistant is working…</p>}
+    {busy && !notice && <ActivityStatus key={entries.at(-1)?.id + ':' + entries.at(-1)?.timestamp + ':' + entries.at(-1)?.text.length} last={entries.at(-1)} />}
     {error && <p className="assistant-chat-error" role="alert">{safeErrorText(error, "")}</p>}
   </div>
   {/* Suggestions sit outside the live region so screen readers are not re-read every pill after each reply. */}

@@ -70,7 +70,7 @@ export const PICK_PROMPT = "Click a shape to reference it";
 export const PICK_ACCEPT: ReadonlyArray<"architect-entity" | "source-part"> = ["architect-entity", "source-part"];
 export const MODIFY_PLACEHOLDER = "e.g. make this wall 3 m longer";
 
-export type MenuAction = { type: "insert"; intent?: string } | { type: "modify" } | { type: "pick" } | { type: "note" };
+export type MenuAction = { type: "walk" } | { type: "insert"; intent?: string } | { type: "modify" } | { type: "pick" } | { type: "note" };
 export type MenuItem = { id: string; label: string; action: MenuAction; disabled?: boolean; webOnly?: boolean };
 
 /** Web-only items (AI rendering) are hidden in the native shell where rendering is unavailable. */
@@ -79,9 +79,11 @@ export function filterForShell(items: MenuItem[], native: boolean): MenuItem[] {
 }
 
 /** Entity references get every AI action; view references skip "draw something like this"; nothing here sends anything. */
-export function menuItemsFor(ref: CanvasReference, options: { native: boolean; awaitingSelection?: boolean }): MenuItem[] {
+export function menuItemsFor(ref: CanvasReference, options: { native: boolean; canWalk?: boolean; awaitingSelection?: boolean }): MenuItem[] {
   const view = ref.kind === "view";
   const items: MenuItem[] = [{ id: "reference", label: view ? "Reference this view in chat" : "Reference in chat", action: { type: "insert" } }];
+  if (options.canWalk && ((ref.kind === "view" && (ref.target === "source-building" || ref.target === "architect-3d")) || ref.kind === "source-part"))
+    items.unshift({ id: "walk", label: "Walk through from here", action: { type: "walk" } });
   if (options.awaitingSelection) items.push({ id: "select-note", label: "Select a part first (left-click it)", action: { type: "note" }, disabled: true });
   items.push(
     { id: "explain", label: "Explain this", action: { type: "insert", intent: CANVAS_INTENTS.explain } },

@@ -177,6 +177,17 @@ test("a workflow refusal reads as a sentence, never as raw JSON", () => {
   assert.match(view.summary, /read the workflow route/i, "the next step must be named in plain words");
 });
 
+test("a deferred design read names Design and does not claim navigation happened", () => {
+  const text = JSON.stringify({
+    status: "not-executed", reason: "Workflow prerequisite missing.", requestedTool: "read_architect_design",
+    next: { tool: "navigate_workspace", args: { expectedJobId: "private-project", pane: "sketch" }, reason: "private details" },
+  });
+  const view = describeToolReceipt({ toolName: "read_architect_design", text, failed: true });
+  assert.equal(view.status, "failed");
+  assert.match(view.summary, /Not run.*Open Design.*read/i);
+  assert.doesNotMatch(view.summary, /opened|workflow prerequisite|private|navigate_workspace/i);
+});
+
 test("a refusal without a next step still reads as a sentence", () => {
   const view = describeToolReceipt({
     toolName: "draw_architect_elements",

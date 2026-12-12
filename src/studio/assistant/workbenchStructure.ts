@@ -24,8 +24,9 @@ export const WORKBENCH_STRUCTURE = {
       roof: "closed convex polygon on a level with per-edge pitch or gable flags, eaves, fascia and gutter dimensions; offset is height above the level",
       line: "reference line", room: "room label point", circle: "reference circle", arc: "reference arc", grid: "grid axis", dimension: "wall dimension string",
     },
+    designInspection: "Read the current design before editing. For details use read_architect_design with a section such as roofs, stairs or checks (wall/column box pairs). Use nextOffset and the returned designRevision as expectedRevision to page.",
     wireframeOperations: {
-      draw_architect_elements: ["wall", "door", "window", "line", "room", "level", "slab", "roof", "footprint (closed wall loop on one level)", "extrude (footprint repeated over N storeys with new levels, optional slabs and top roof)"],
+      draw_architect_elements: ["wall", "door", "window", "line", "room", "level", "slab", "roof", "stair (straight, origin and clockwise angleDeg on plan, connects two levels)", "footprint (closed wall loop on one level)", "extrude (footprint repeated over N storeys with new levels, optional slabs and top roof)"],
       renderedBy: "Architectural workspace plan view and its live 3D model (Live 3D, all levels in 3D); capture_workspace_image target 'architect' returns its pixels",
       limits: `≤${ARCHITECT_BATCH_LIMIT} operations per batch, ≤100 levels, ≤3000 walls, convex roof zones; draw is append-only, edit_architect_elements supports moves and removals`,
     },

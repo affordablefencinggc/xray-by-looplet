@@ -138,6 +138,12 @@ type PermissionState = {
   resetChatGrants: () => void;
 };
 let waiter: Waiter | null = null;
+// Switching away and back must not revive an earlier approval while a tool intent is being saved.
+let permissionEpoch = 0;
+function invalidatePermissions() {
+  permissionEpoch++;
+  waiter?.resolve("deny");
+}
 const storage = () => (typeof localStorage === "undefined" ? null : localStorage);
 
 export const usePermissions = create<PermissionState>((set, get) => ({
@@ -147,7 +153,9 @@ export const usePermissions = create<PermissionState>((set, get) => ({
   pending: null,
   setMode: mode => {
     try { storage()?.setItem(PERMISSION_MODE_KEY, mode); } catch { /* storage unavailable */ }
-    set({ mode });
+    if (get().mode === mode) return;
+    invalidatePermissions();
+    set({ mode, grantedForChat: new Set() });
   },
   request: (toolName, args, signal) => new Promise<PermissionDecision>(resolve => {
     if (signal?.aborted) { resolve("deny"); return; }
@@ -179,18 +187,44 @@ export const usePermissions = create<PermissionState>((set, get) => ({
     // re-keyed, so re-scoping to the project already in scope is a no-op and a hydration or
     // readiness flip inside one chat cannot silently drop a grant the user did give.
     if (get().grantedProjectId === projectId) return;
+    invalidatePermissions();
     set({ grantedProjectId: projectId, grantedForChat: new Set() });
   },
-  resetChatGrants: () => set({ grantedForChat: new Set() }),
+  resetChatGrants: () => {
+    invalidatePermissions();
+    set({ grantedForChat: new Set() });
+  },
 }));
+
+/** One permission per call. Only reads may skip authorization. Journal the basis for an
+ * edit and check again after asynchronous persistence, just before dispatch. */
+export function prepareToolPermission(toolName: string, args: Record<string, unknown>, signal?: AbortSignal) {
+  if (!isAssistantGatedTool(toolName)) return { authorize: undefined, assertCurrent: () => "read" };
+  const epoch = permissionEpoch;
+  const state = usePermissions.getState();
+  let basis: "auto" | "once" | "chat" | "chat-grant" | null = null;
+  const current = () => epoch === permissionEpoch && !signal?.aborted;
+  return {
+    async authorize(): Promise<string | null> {
+      if (!current()) return STOPPED_MESSAGE;
+      const verdict = permissionVerdict(toolName, state.mode, state.grantedForChat);
+      if (verdict === "blocked") return READONLY_MESSAGE;
+      if (verdict === "allowed") basis = state.mode === "auto" ? "auto" : "chat-grant";
+      else {
+        const decision = await state.request(toolName, args, signal);
+        if (decision === "deny" || !current()) return signal?.aborted ? STOPPED_MESSAGE : DENIED_MESSAGE;
+        basis = decision;
+      }
+      return null;
+    },
+    assertCurrent() {
+      if (!basis || !current()) throw Error("Permission is missing or changed before dispatch. Nothing was changed.");
+      return basis;
+    },
+  };
+}
 
 /** The gate a tool call passes before it runs; returns null when it may run, otherwise the refusal text. */
 export async function gateToolCall(toolName: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<string | null> {
-  const state = usePermissions.getState();
-  const verdict = permissionVerdict(toolName, state.mode, state.grantedForChat);
-  if (verdict === "allowed") return null;
-  if (verdict === "blocked") return READONLY_MESSAGE;
-  const decision = await state.request(toolName, args, signal);
-  if (decision === "deny") return signal?.aborted ? STOPPED_MESSAGE : DENIED_MESSAGE;
-  return null;
+  return (await prepareToolPermission(toolName, args, signal).authorize?.()) ?? null;
 }

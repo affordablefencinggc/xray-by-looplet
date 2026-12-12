@@ -18,6 +18,7 @@ import { isDesignedBuildingCurrent, type DesignedBuildingScope } from "../design
 import { applySheetAction, backupSchema, describePriceBooks, describeSourceSheets, describeTakeoffEvidence, sheetActionSchema, sheetReadSchema, takeoffReadSchema } from "./workbenchTools.ts";
 import { sheetLifecycleStorageKey, sheetSourceIdentity } from "../sheetLifecycle.ts";
 import { architectEditSchema } from "./architectBridge.ts";
+import { designSections, inspectDesign, inspectionFields } from "./designInspection.ts";
 import { calibrateSheet, calibrateSheetSchema, removeTrace, removeTraceSchema, reviewTakeoffItem, reviewTakeoffItemSchema, traceRun, traceRunSchema, type TakeoffPort } from "./takeoffTools.ts";
 import { browserPriceImportDeps, importPriceBook, notifyPriceBooksChanged, priceImportInputSchema, type PriceImportDeps } from "./priceImportTool.ts";
 import { browserDownload, describeExportReceipt, exportDesign, exportDesignSchema, exportFormats, type ExportDeliveryDeps } from "./exportTools.ts";
@@ -116,6 +117,7 @@ const operations = {
     objectSchema({ kind: { const: "room" }, ref, levelId: id, point, name: { type: "string", minLength: 1, maxLength: 100 } }, ["kind", "levelId", "point", "name"]),
     objectSchema({ kind: { const: "level" }, ref, name: { type: "string", minLength: 1, maxLength: 100 }, elevationMm: num, heightMm: positive }, ["kind", "name", "elevationMm", "heightMm"]),
     objectSchema({ kind: { const: "slab" }, ref, levelId: id, points: polygon, thicknessMm: positive, offsetMm: num, name, material: { type: "string", maxLength: 100 } }, ["kind", "levelId", "points", "thicknessMm"]),
+    objectSchema({ kind: { const: "stair" }, ref, levelId: id, toLevelId: id, origin: point, widthMm: positive, lengthMm: positive, angleDeg: num, cutUpperSlab: { type: "boolean" }, layout: { const: "straight" }, name }, ["kind", "levelId", "toLevelId", "origin", "widthMm", "lengthMm"]),
     objectSchema({ kind: { const: "roof" }, ref, levelId: id, points: polygon, offsetMm: num, eavesMm, pitchDeg, gableEdges, name }, ["kind", "levelId", "points"]),
     objectSchema({ kind: { const: "footprint" }, levelId: id, points: polygon, heightMm: positive, name, templateWallId: id }, ["kind", "levelId", "points"]),
     objectSchema({ kind: { const: "extrude" }, points: polygon, storeys: { type: "integer", minimum: 1, maximum: 100 }, storeyHeightMm: positive, baseLevelId: id, levelNamePrefix: { type: "string", minLength: 1, maxLength: 60 }, slabs: { type: "boolean" },
@@ -514,11 +516,17 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       const data = JSON.stringify(event), offset = args.offset ?? 0;
       return text({ sequence: event.sequence, offset, text: data.slice(offset, offset + 12000), nextOffset: offset + 12000 < data.length ? offset + 12000 : null, totalCharacters: data.length, status: "archived-unreviewed" });
     }),
-    tool("read_architect_design", "Read the real mounted architectural design in millimetres, including stable entity IDs, sheet layouts, revision and pending-draft status. Open Sketch / Architectural workspace first.", objectSchema({ expectedJobId: id }), async input => {
-      const args = architectReadSchema.parse(input);
+    tool("read_architect_design", "Read the real mounted architectural design in millimetres, including stable entity IDs, sheet layouts, revision and pending-draft status. Open Sketch / Architectural workspace first. Omit section for the initial read before editing. For clipped or targeted results use section, e.g. roofs, stairs, or checks for wall/column clash pairs and IDs (default clearance 100 mm). Follow nextOffset with the same section, clearance and expectedRevision from designRevision until null.", objectSchema({
+      expectedJobId: id, section: { type: "string", enum: [...designSections] }, expectedRevision: bound.expectedRevision,
+      offset: { type: "integer", minimum: 0 }, clearanceMm: { type: "number", minimum: 0 },
+    }, ["expectedJobId"]), async input => {
+      const args = architectReadSchema.extend(inspectionFields).parse(input);
       const state = await port.getState();
       checkProject(state, args.expectedJobId);
-      const raw = await port.architect("read", args);
+      const raw = await port.architect("read", { expectedJobId: args.expectedJobId });
+      checkProject(await port.getState(), args.expectedJobId);
+      if (args.section || args.expectedRevision !== undefined || args.offset !== undefined || args.clearanceMm !== undefined)
+        return text(inspectDesign(raw, args));
       if (
         raw &&
         typeof raw === "object" &&
@@ -534,7 +542,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       }
       return text(raw);
     }),
-    tool("draw_architect_elements", "Append 1-200 validated operations to the active design in millimetres: walls, hosted doors/windows, reference lines, room labels, new levels (storeys), slabs, roofs, a footprint (closed wall loop on one level) or an extrude (footprint repeated over N storeys with new levels, optional slabs and a top roof) — this is how a multi-storey wireframe is drawn; it renders in the workspace's live 3D model. wallRef/levelId may refer to an existing ID or an earlier operation ref. The whole batch validates and saves once; existing geometry and sheets remain intact. No deletions or moves. Unspecified wall assembly uses the unpriced default and is reported for review.", objectSchema({ ...bound, operations }), async input => {
+    tool("draw_architect_elements", "Append 1-200 validated operations to the active design in millimetres: walls, hosted doors/windows, reference lines, room labels, new levels (storeys), slabs, roofs, straight stairs, a footprint (closed wall loop on one level) or an extrude (footprint repeated over N storeys with new levels, optional slabs and a top roof) — this is how a multi-storey wireframe is drawn; it renders in the workspace's live 3D model. Use kind stair with lower levelId, higher toLevelId, origin [x,y] at the lower corner, widthMm and lengthMm. angleDeg points uphill from +X toward +Y, default 0. Rise follows the levels. cutUpperSlab defaults true for the overlapping footprint. Author a separate landing as a slab. wallRef/levelId/toLevelId may refer to an existing ID or an earlier operation ref. The whole batch validates and saves once; existing geometry and sheets remain intact. No deletions or moves. Unspecified wall assembly uses the unpriced default and is reported for review.", objectSchema({ ...bound, operations }), async input => {
       const args = architectDrawSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
       return text(await port.architect("draw", args));
     }),
@@ -653,7 +661,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       if (summary.jobId !== args.expectedJobId || summary.jobRevision !== args.expectedRevision) throw Error("The stored backup does not match the expected project revision.");
       return text({ saved: true, verified: true, backupId: summary.id, name: summary.name, storedAt: summary.storedAt, sha256: summary.sha256, sizeBytes: summary.sizeBytes, plans: summary.plans, photos: summary.photos, records: summary.records, scope: "Stored in this browser's backup database. Download it from Backups to keep a copy outside the app." });
     }),
-    tool("edit_architect_elements", "Edit, move or remove existing Architectural design entities by stable ID in one validated, undoable batch (max 200 operations): remove (a wall takes its hosted openings and dimensions with it; a level only when empty), move-wall, set-wall, set-level, set-slab, set-roof, set-opening (offsets are measured from the wall's a end; include set-opening in the same batch when a move would leave a door or window outside its wall, otherwise the whole batch is rejected) set-lifecycle (explicit existing/new/demolished/repaired status and supplied survey/client reference; null clears to unassigned; walls/openings/slabs/roofs only; does not filter quantities or verify evidence), set-opening-disposition (demolished door/window only: retain-void preserves an empty aperture; infill explicitly closes the full aperture with host wall layers; partial-infill reduces the cut to a smaller remaining void with offset, width, height, sill; each requires a supplied reference; null clears intent; no invented layers), set-wall-repair-basis (repaired walls only: supplied before-repair heightMm and reference; proposed height stays unchanged; null clears the before basis), and rename-design (the demonstration marker is kept). Read the design first for expectedRevision and IDs.", objectSchema({ ...bound, operations: editOperations }), async input => {
+    tool("edit_architect_elements", "Edit, move or remove existing Architectural design entities by stable ID in one validated, undoable batch (max 200 operations): remove (including a stair by ID, which removes its automatic upper-slab opening without deleting the slab; a wall takes its hosted openings and dimensions with it; a level only when empty), move-wall, set-wall, set-level, set-slab, set-roof, set-opening (offsets are measured from the wall's a end; include set-opening in the same batch when a move would leave a door or window outside its wall, otherwise the whole batch is rejected) set-lifecycle (explicit existing/new/demolished/repaired status and supplied survey/client reference; null clears to unassigned; walls/openings/slabs/roofs only; does not filter quantities or verify evidence), set-opening-disposition (demolished door/window only: retain-void preserves an empty aperture; infill explicitly closes the full aperture with host wall layers; partial-infill reduces the cut to a smaller remaining void with offset, width, height, sill; each requires a supplied reference; null clears intent; no invented layers), set-wall-repair-basis (repaired walls only: supplied before-repair heightMm and reference; proposed height stays unchanged; null clears the before basis), and rename-design (the demonstration marker is kept). Read the design first for expectedRevision and IDs.", objectSchema({ ...bound, operations: editOperations }), async input => {
       const args = architectEditSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
       return text(await port.architect("edit", args));
     }),

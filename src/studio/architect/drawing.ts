@@ -21,6 +21,8 @@ import {
   slabPolygonsWithVoids,
   stairFootprint,
   stairMetrics,
+  stairOpeningsByLevel,
+  stairSteps,
   timberDeckTakeoff,
   type MultiPolygon,
 } from "./geometry.ts";
@@ -71,6 +73,7 @@ export function projectBounds(p: ArchitectProject) {
   const points = [
     ...p.walls.flatMap((w) => [w.a, w.b]),
     ...p.slabs.flatMap((s) => s.points),
+    ...(p.stairs ?? []).flatMap(stairFootprint),
     ...p.roofs.flatMap((r) => r.points),
     ...p.arcs.flatMap(
       (c) =>
@@ -215,8 +218,9 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
           out.push({ kind: "line", points: pair, id, stroke: "#7f8985", width: 4, role: "hatch" });
     };
   if (view === "plan") {
+    const stairOpenings = stairOpeningsByLevel(p);
     for (const s of p.slabs.filter((s) => s.levelId === levelId)) {
-      const netPolys = slabPolygonsWithVoids(s, p);
+      const netPolys = slabPolygonsWithVoids(s, p, stairOpenings);
       const deck = timberDeckTakeoff(s, 1);
       const slabFill =
         s.slabType === "pool"
@@ -426,15 +430,17 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
       const fp = stairFootprint(st);
       const metrics = stairMetrics(st);
       poly([fp], st.id, "#f1ebe0", 10);
-      for (let i = 1; i < metrics.riserCount; i++) {
-        const t = i / metrics.riserCount;
-        const p1: Point = [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t];
-        const p2: Point = [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t];
-        line("drawn", p1, p2, st.id, 6);
+      for (const step of stairSteps(st, level.elevation).slice(1)) {
+        line("drawn", step.ring[0], step.ring[3], st.id, 6);
       }
       const midA = mul(add(fp[0]!, fp[3]!), 0.5);
       const midB = mul(add(fp[1]!, fp[2]!), 0.5);
       line("dimension", midA, midB, st.id, 10);
+      const head = Math.min(300, distance(midA, midB) * 0.15, st.width * 0.32);
+      const base = sub(midB, mul(unit(midA, midB), head));
+      const wing = mul(unit(fp[1], fp[2]), head * 0.5);
+      line("dimension", midB, add(base, wing), st.id, 14);
+      line("dimension", midB, sub(base, wing), st.id, 14);
       text(mul(add(midA, midB), 0.5), `${st.name} UP · ${metrics.riserCount}R/${metrics.goingMm}G`, 115, st.id);
     }
     const levelColumns = (p.columns ?? []).filter((c) => c.levelId === levelId);

@@ -1,4 +1,5 @@
 import type { BuildingPart, SourceBuilding } from "./sourceBuilding.ts";
+import type { Intersection, Vector3 } from "three";
 
 export type WalkFloor = { id: string; label: string; elevation: number };
 export type WalkPlacement = { x: number; z: number; elevation: number; level: string; yaw: number;
@@ -139,6 +140,61 @@ export function assessWalkStart(model: SourceBuilding, floorId: string, point: P
   const ctx = prepare(model, floorId);
   return ctx ? assess(ctx, point) : { ok: false, reason: "This model has no supported elevation for that floor." };
 }
+export type WalkSurfaceHit = {
+  floor: string;
+  partId: string;
+  category: BuildingPart["category"];
+  x: number;
+  y: number;
+  z: number;
+  normalY: number;
+  /** Horizontal direction towards the camera. */
+  towardX: number;
+  towardZ: number;
+};
+
+/** The exploded view translates meshes vertically. Walking uses their original model elevations. */
+export function walkSurfaceFromIntersection(part: BuildingPart, hit: Intersection, ray: Vector3): WalkSurfaceHit | null {
+  const floor = levelOf(part);
+  if (!floor || !hit.face || hit.object.userData.partId !== part.id) return null;
+  const y = hit.object.worldToLocal(hit.point.clone()).y;
+  return { floor, partId: part.id, category: part.category, x: hit.point.x, y, z: hit.point.z,
+    normalY: hit.face.normal.clone().transformDirection(hit.object.matrixWorld).y, towardX: -ray.x, towardZ: -ray.z };
+}
+
+/**
+ * A floor click is literal. On a vertical face seek a nearby landing on the
+ * same storey, checking the camera side first. Never jump levels or send a
+ * miss to a default point. The live collision world also checks the result.
+ */
+export function walkStartAtHit(model: SourceBuilding, hit: WalkSurfaceHit | null): WalkAssessment {
+  if (!hit || ![hit.x, hit.y, hit.z, hit.normalY, hit.towardX, hit.towardZ].every(Number.isFinite))
+    return { ok: false, reason: "No floor at that point. Pick a starting spot on the plan." };
+  const floor = hit.category === "room" || hit.category === "slab";
+  if (!floor && !["window", "wall", "door", "opening", "column"].includes(hit.category))
+    return { ok: false, reason: "Choose a clear floor near that part on the plan." };
+  const ctx = prepare(model, hit.floor);
+  if (!ctx) return { ok: false, reason: "No supported floor on that level. Choose a start on the plan." };
+  const { x, z } = hit;
+  if (floor) {
+    const result = assess(ctx, { x, z });
+    if (!result.ok) return result;
+    // Multiple surfaces may share one storey and X/Z. Do not substitute another slab or the underside.
+    if (hit.normalY < .65 || result.placement.supportId !== hit.partId || Math.abs(result.placement.elevation - hit.y) > .001)
+      return { ok: false, reason: "That surface has no matching walkable floor. Pick a clear starting spot on the plan." };
+    return result;
+  }
+  const toward = Math.atan2(hit.towardZ, hit.towardX);
+  for (const radius of [.55, .9, 1.25]) {
+    for (const step of [0, 1, -1, 2, -2, 3, -3, 4]) {
+      const a = toward + step * Math.PI / 4;
+      const test = assess(ctx, { x: x + radius * Math.cos(a), z: z + radius * Math.sin(a) });
+      if (test.ok) return test;
+    }
+  }
+  return { ok: false, reason: "No clear landing beside that part. Pick a starting spot on the plan." };
+}
+
 /** Model geometry suggests starts; these are not surveyed circulation or accessibility assessments. */
 export function recommendWalkStarts(model: SourceBuilding, floorId: string): WalkPlacement[] {
   const ctx = prepare(model, floorId); if (!ctx) return [];

@@ -4,7 +4,8 @@ import { createDefaultJob } from "../domain.ts";
 import type { Pane } from "../store.ts";
 import { emptyProject, revise, area } from "../architect/model.ts";
 import { createAppTools, type AppToolPort } from "./appTools.ts";
-import { prepareArchitectElements } from "./architectBridge.ts";
+import { prepareArchitectEdits, prepareArchitectElements } from "./architectBridge.ts";
+import { polygonArea, slabPolygonsWithVoids, stairSteps } from "../architect/geometry.ts";
 import { assistantToolAllowed } from "./skills.ts";
 import { WORKBENCH_STRUCTURE, loadCatalogScene, sourceBuildingQuerySchema, summariseSourceBuilding } from "./workbenchStructure.ts";
 
@@ -38,6 +39,54 @@ test("level, footprint, slab and roof operations produce validated storey geomet
   assert.equal(result.created.find(row => row.ref === "top")!.id, roof.id);
   assert.equal(result.notices.length, 4);
   assert.equal(revise(p, result.draft).revision, p.revision + 1);
+});
+
+test("a straight stair connects an existing floor to a new level, and removal heals its void without rewriting the slab", () => {
+  const p = emptyProject("wire-stair"), lower = p.levels[0].id;
+  const original = revise(p, draw(p, [{ kind: "slab", levelId: lower, points: rect(8000, 7000), thicknessMm: 200 }]).draft);
+  const before = JSON.stringify(original);
+  const result = draw(original, [
+    { kind: "level", ref: "upper", name: "First", elevationMm: 3000, heightMm: 2700 },
+    { kind: "slab", levelId: "upper", points: rect(8000, 7000), thicknessMm: 200 },
+    { kind: "stair", ref: "flight", levelId: lower, toLevelId: "upper", origin: [3000, 1000], lengthMm: 4000, widthMm: 1000, angleDeg: 90 },
+  ]);
+  const next = revise(original, result.draft), flight = next.stairs![0], upper = next.slabs[1];
+  assert.equal(JSON.stringify(original), before);
+  assert.deepEqual(next.slabs[0], original.slabs[0]);
+  assert.deepEqual(result.created.at(-1), { kind: "stair", ref: "flight", id: flight.id });
+  assert.equal(flight.toLevelId, next.levels[1].id);
+  assert.equal(flight.layout, "straight");
+  assert.equal(flight.goingMm, 250);
+  const steps = stairSteps(flight, 0);
+  assert.equal(steps.length, 17);
+  assert.equal(steps.at(-1)!.top, 3000);
+  assert.deepEqual(steps.at(-1)!.ring[1], [3000, 5000]);
+  assert.equal(polygonArea(slabPolygonsWithVoids(upper, next)), 52e6);
+  const removed = prepareArchitectEdits(next, { expectedJobId: next.id, expectedRevision: next.revision, operations: [{ kind: "remove", id: flight.id }] });
+  assert.deepEqual(removed.removed, [{ kind: "stair", id: flight.id }]);
+  assert.deepEqual(removed.draft.slabs, next.slabs);
+  assert.equal(polygonArea(slabPolygonsWithVoids(upper, removed.draft)), 56e6);
+  assert.equal(next.stairs!.length, 1);
+});
+
+test("stair drawing refuses stale, reversed, unbound, malformed or oversized batches atomically", () => {
+  const p = emptyProject("stair-guards");
+  p.levels.push({ id: "upper", name: "Upper", elevation: 3000, height: 2700 });
+  const before = JSON.stringify(p), ground = p.levels[0].id;
+  const stair = { kind: "stair", levelId: ground, toLevelId: "upper", origin: [0, 0], lengthMm: 4000, widthMm: 1000 };
+  const bound = { expectedJobId: p.id, expectedRevision: p.revision };
+  for (const bad of [{ toLevelId: ground }, { levelId: "upper", toLevelId: ground }, { toLevelId: "missing" },
+    { widthMm: 0 }, { lengthMm: -1 }, { angleDeg: NaN }, { layout: "U" }, { riseMm: 1234 }]) {
+    assert.throws(() => draw(p, [stair, { ...stair, ...bad }]));
+  }
+  assert.throws(() => draw(p, Array(201).fill(stair)));
+  assert.throws(() => prepareArchitectElements(p, { ...bound, expectedJobId: "elsewhere", operations: [stair] }), /project changed/);
+  assert.throws(() => prepareArchitectElements(p, { ...bound, expectedRevision: p.revision + 1, operations: [stair] }), /revision changed/);
+  const result = draw(p, [{ ...stair, cutUpperSlab: false }]);
+  assert.equal(result.draft.stairs![0].cutUpperSlab, false);
+  assert.equal(result.draft.stairs![0].angleDeg, 0);
+  for (const id of [ground, "upper"]) assert.throws(() => prepareArchitectEdits(result.draft, { ...bound, operations: [{ kind: "remove", id }] }), /still hosts/);
+  assert.equal(JSON.stringify(p), before);
 });
 
 test("extrude draws a three-storey 20 m by 12 m wireframe: new levels, walls per storey, slabs and one top roof", () => {
@@ -101,8 +150,25 @@ test("structure tool is a static, permission-free reference that lists wireframe
   assert.equal(assistantToolAllowed("draw_architect_elements", false), false);
   const draw = f.tools.find(tool => tool.name === "draw_architect_elements")!;
   const kinds = (draw.inputSchema.properties as { operations: { items: { oneOf: Array<{ properties: { kind: { const: string } } }> } } }).operations.items.oneOf.map(item => item.properties.kind.const);
-  assert.deepEqual(kinds, ["wall", "door", "window", "line", "room", "level", "slab", "roof", "footprint", "extrude"]);
+  assert.deepEqual(kinds, ["wall", "door", "window", "line", "room", "level", "slab", "stair", "roof", "footprint", "extrude"]);
   assert.match(draw.description, /multi-storey wireframe/);
+});
+
+test("draw_architect_elements forwards a validated straight stair to the design controller", async () => {
+  const f = fixture(), p = emptyProject(f.state.job.id), calls: string[] = [];
+  f.port.architect = async (kind, args) => {
+    calls.push(kind);
+    return { created: prepareArchitectElements(p, args).created };
+  };
+  const stair = { kind: "stair", layout: "straight", levelId: p.levels[0].id, toLevelId: "next", origin: [500, 1000], lengthMm: 4200, widthMm: 1100 };
+  const args = { expectedJobId: p.id, expectedRevision: p.revision, operations: [
+    { kind: "level", ref: "next", name: "Upper", elevationMm: 3000, heightMm: 2700 }, stair,
+  ] };
+  const result = await f.execute("draw_architect_elements", args);
+  assert.equal(result.isError, undefined);
+  assert.equal(JSON.parse(message(result)).created.at(-1).kind, "stair");
+  assert.equal((await f.execute("draw_architect_elements", { ...args, operations: [{ ...stair, layout: "L" }] })).isError, true);
+  assert.deepEqual(calls, ["draw"]);
 });
 
 test("source building tool validates its query, binds to the project and forwards to the reader", async () => {

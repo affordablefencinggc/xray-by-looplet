@@ -525,3 +525,40 @@ test("build_design_from_plan_trace returns persisted door/window schedule, room 
   assert.equal(design.walls.length, 4, "replaced existing walls cleanly rather than duplicating");
   assert.deepEqual(secondReceipt.doorWindowSchedule.map((o: { tag: string }) => o.tag), ["D01", "W01"]);
 });
+
+test("targeted design reads page the current revision, recover the last roofs and isolate clash pairs without writing", async () => {
+  const f = fixture(), project = demonstration(f.state.job.id);
+  const expectedJobId = project.id, expectedRevision = project.revision;
+  const roof = project.roofs[0];
+  assert.ok(roof);
+  project.roofs = Array.from({length: 42}, (_, i) => ({ ...roof, id: "roof-" + i }));
+  const a = project.walls[0];
+  project.walls = [a, { ...a, id: "clashing", a: [a.a[0] + 500, a.a[1]], b: [a.b[0] + 500, a.b[1]] }];
+  const before = structuredClone(project);
+  f.port.architect = async (action, input) => {
+    assert.equal(action, "read");
+    assert.deepEqual(input, { expectedJobId });
+    return { project, pendingDraft: false, ready: true };
+  };
+  const read = async (opts: Record<string, unknown>) => f.execute("read_architect_design", { expectedJobId, ...opts });
+  const page = JSON.parse(message(await read({ section: "roofs" })));
+  assert.equal(page.total, 42);
+  assert.equal(page.nextOffset, 40);
+  assert.equal(page.designRevision, expectedRevision);
+  assert.equal(page.project, undefined);
+  const last = JSON.parse(message(await read({ section: "roofs", offset: page.nextOffset, expectedRevision })));
+  assert.deepEqual(last.items.map((item: { id: string }) => item.id), ["roof-40", "roof-41"]);
+  assert.equal(last.nextOffset, null);
+  const checks = JSON.parse(message(await read({ section: "checks", expectedRevision })));
+  assert.equal(checks.clearanceMm, 100);
+  assert.ok(checks.hardCount >= 1);
+  assert.deepEqual(new Set([checks.items[0].elementAId, checks.items[0].elementBId]), new Set([a.id, "clashing"]));
+  assert.equal(JSON.parse(message(await read({ section: "stairs", expectedRevision }))).total, project.stairs?.length ?? 0);
+  for (const bad of [{expectedJobId: "other"}, {section: "roofs", expectedRevision: expectedRevision + 1},
+    {section: "roofs", offset: 40}, {section: "roofs", clearanceMm: 70}, {section: "checks", clearanceMm: -1},
+    {section: "roofs", expectedRevision, offset: 80}, {section: "unknown"}]) {
+    assert.equal((await read(bad)).isError, true);
+  }
+  assert.deepEqual(project, before);
+  assert.equal(f.writes, 0);
+});

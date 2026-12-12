@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyWorkflow, nextToolStep, recordWorkflowResult, completionStep, type RoutingContext, type WorkflowState } from './workflowRouting.ts';
+import { emptyWorkflow, nextToolStep, recordWorkflowResult, completionStep, routingBrief, type RoutingContext, type WorkflowState } from './workflowRouting.ts';
+import { parseCompletionPreflight } from './completionPreflight.ts';
 import { WORKBENCH_STRUCTURE } from './workbenchStructure.ts';
 import { architectDrawSchema, architectEditSchema } from './architectBridge.ts';
 const c: RoutingContext = { projectId: 'p', projectRevision: 1, designRevision: 1, sourceKey: 'doc/rev1', sheet: 0, architectReady: false, pane: 'sheets', renderedSceneSha256: null };
@@ -125,7 +126,42 @@ test('actual errors stop completion nudges; a successful retry of that tool clea
 
 test('discussion does not force geometry actions, while an architectural task cannot claim an edit without one', () => {
   assert.equal(completionStep(selected('discussion'), c), null);
-  assert.equal(completionStep(contextRead(selected()), c)?.tool, 'read_architect_design');
+  assert.equal(completionStep(contextRead(selected()), { ...c, pane: 'sketch', architectReady: true })?.tool, 'read_architect_design');
+});
+
+test('after a Model capture a requested design read is guided back to Design without auto-navigation or editing', () => {
+  const model = { ...c, pane: 'model', renderedSceneSha256: 'authored' };
+  const sketch = { ...model, pane: 'sketch', architectReady: true };
+  const state = recordWorkflowResult(contextRead(selected('inspect')), 'capture_workspace_image',
+    { target: 'source-building' }, image(), model, model);
+  assert.ok(state.captured);
+  assert.equal(completionStep(state, model), null, 'looking at a model alone does not require leaving it');
+  const step = nextToolStep(state, 'read_architect_design', { expectedJobId: 'p' }, model)!;
+  assert.equal(step.tool, 'navigate_workspace');
+  assert.deepEqual(step.args, { expectedJobId: 'p', pane: 'sketch' });
+  assert.match(step.reason, /Design.*read_architect_design/);
+  assert.match(step.reason, /permission/i);
+  assert.throws(() => parseCompletionPreflight({ tool: step.tool, args: step.args }));
+  const brief = (s: WorkflowState, view: RoutingContext) => JSON.parse(routingBrief(s, view).split('\n')[1]);
+  assert.deepEqual(brief(state, model).beforeDesignRead, step);
+  assert.equal(brief(state, sketch).beforeDesignRead, undefined);
+  const denied = recordWorkflowResult(state, step.tool, step.args, { ...ok({}), isError: true }, model, model);
+  assert.equal(brief(denied, model).beforeDesignRead, undefined);
+  assert.equal(completionStep(denied, model), null);
+  const navigated = recordWorkflowResult(state, step.tool, step.args, ok({ pane: 'sketch', controllerReady: true }), model, sketch);
+  assert.equal(navigated.captured, null);
+  assert.equal(navigated.mutationCount, 0);
+  assert.equal(nextToolStep(navigated, 'read_architect_design', step.args, sketch), null);
+  assert.equal(nextToolStep(navigated, 'edit_architect_elements', {}, sketch)?.tool, 'read_architect_design');
+  assert.equal(nextToolStep(navigated, 'read_architect_design', {}, { ...sketch, projectRevision: 2 })?.tool, 'read_project_context');
+});
+
+test('a completion check never attempts an automatic design read while Design is unmounted', () => {
+  const model = { ...c, pane: 'model' };
+  const next = completionStep(contextRead(selected()), model)!;
+  assert.equal(next.tool, 'navigate_workspace');
+  assert.deepEqual(next.args, { expectedJobId: 'p', pane: 'sketch' });
+  assert.throws(() => parseCompletionPreflight({ tool: next.tool, args: next.args }));
 });
 
 test('capability reference derives the batch limit from the live draw schema', () => {

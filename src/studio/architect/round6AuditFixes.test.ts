@@ -21,6 +21,7 @@ import {
 } from "./model.ts";
 import { saveArchitect, loadArchitect } from "./persistence.ts";
 import { saveArchitectHistory } from "./history.ts";
+import { slabWallGaps } from "./slabWallGaps.ts";
 import { ENTITY_KINDS, KIND_NAMES, idsOfKind } from "./selection.ts";
 import { fieldSummary, previewEdit } from "./batchEdit.ts";
 import { copySelection, transformSelection } from "./transforms.ts";
@@ -1049,4 +1050,63 @@ test("#170 & #198 Ebden IFC import preserves genuinely sloped continuous drivewa
     maxY = Math.max(maxY, lower3d.positions[i]!);
   }
   assert.ok(maxY - minY > 2.5, `expected sloped 3D lower driveway ramp spanning > 2.5 m, got ${(maxY - minY).toFixed(3)} m`);
+});
+
+function twoFloorSlab() {
+  const p = emptyProject("slab-gap-test");
+  const lower = p.levels[0]!;
+  p.levels.unshift({ id: "loft", name: "Loft", elevation: 3000, height: 2700 });
+  const wall = newWall(p, lower.id, [500, 1000], [3500, 1000]);
+  p.walls.push(wall);
+  p.slabs.push({
+    id: "floor", levelId: "loft", revision: 1, name: "Floor", thickness: 150, offset: 0, material: "Concrete",
+    points: [[0, 0], [4000, 0], [4000, 2000], [0, 2000]],
+  });
+  return { p, wall, slab: p.slabs[0]! };
+}
+
+test("slab clearance uses actual wall height and slab underside once per wall without changing the design", () => {
+  const { p, slab, wall } = twoFloorSlab();
+  const before = structuredClone(p);
+  assert.deepEqual(slabWallGaps(p, slab), [{ wallId: wall.id, wallName: wall.name, gapMm: 150 }]);
+  assert.deepEqual(p, before);
+  p.levels.reverse();
+  slab.offset = 50;
+  wall.height = 2750;
+  assert.equal(slabWallGaps(p, slab)[0]?.gapMm, 150);
+  wall.height = 2900;
+  assert.deepEqual(slabWallGaps(p, slab), []);
+  wall.height = 3000;
+  assert.deepEqual(slabWallGaps(p, slab), []);
+});
+
+test("slab clearance only checks flat walls on the immediately lower level in elevation order", () => {
+  const { p, slab, wall } = twoFloorSlab();
+  wall.attachTopToRoof = true;
+  assert.deepEqual(slabWallGaps(p, slab), []);
+  wall.attachTopToRoof = false;
+  slab.vertexElevationsMm = [0, 50, 50, 0];
+  assert.deepEqual(slabWallGaps(p, slab), []);
+  delete slab.vertexElevationsMm;
+  p.levels.push({ id: "mezz", name: "Mezzanine", elevation: 1000, height: 1500 });
+  assert.deepEqual(slabWallGaps(p, slab), []);
+  slab.levelId = wall.levelId;
+  assert.deepEqual(slabWallGaps(p, slab), []);
+});
+
+test("slab clearance requires positive area over solid wall material, excluding stairs, cavities and edge contact", () => {
+  const { p, slab, wall } = twoFloorSlab();
+  p.stairs = [{ id: "stairs", revision: 1, name: "Stairs", layout: "straight", levelId: wall.levelId,
+    toLevelId: slab.levelId, origin: [250, 500], width: 1000, length: 3500, riseMm: 3000 }];
+  assert.deepEqual(slabWallGaps(p, slab), []);
+  p.stairs[0]!.cutUpperSlab = false;
+  assert.equal(slabWallGaps(p, slab).length, 1);
+  slab.points = [[0, 990], [4000, 990], [4000, 1020], [0, 1020]];
+  assert.deepEqual(slabWallGaps(p, slab), []);
+  for (const z of [1130, 1400]) {
+    slab.points = [[0, z], [4000, z], [4000, 2000], [0, 2000]];
+    assert.deepEqual(slabWallGaps(p, slab), []);
+  }
+  slab.points = [[0, 1125], [4000, 1125], [4000, 2000], [0, 2000]];
+  assert.equal(slabWallGaps(p, slab).length, 1);
 });

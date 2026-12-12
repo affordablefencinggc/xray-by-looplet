@@ -23,6 +23,7 @@ import {
   resolveColumnMaterialOnEdit,
 } from "./model";
 import { rooms, designQuantities, roofSupportWarnings, stairMetrics, timberDeckTakeoff } from "./geometry";
+import { slabWallGaps } from "./slabWallGaps";
 import {
   DOOR_TYPE_PRESETS,
   WINDOW_TYPE_PRESETS,
@@ -730,6 +731,15 @@ export function ArchitectInspector({
         return (
           <>
             <TextField label="Stair name" value={stair.name} onCommit={(v) => change("stairs", stair.id, { name: v })} />
+            <div className="arch-field-pair">
+              <NumberField label="Direction ° clockwise" value={stair.angleDeg ?? 0}
+                onCommit={angle => change("stairs", stair.id, { angleDeg: ((angle % 360) + 360) % 360 })} />
+              <button type="button" title="Turn the flight clockwise about its bottom corner"
+                onClick={() => change("stairs", stair.id, { angleDeg: ((stair.angleDeg ?? 0) % 360 + 450) % 360 })}>
+                Rotate stair 90°
+              </button>
+            </div>
+            <p className="arch-note">0° points right on plan. The arrow shows the direction of ascent.</p>
             <label className="arch-field">
               Layout
               <select value={stair.layout} onChange={(e) => change("stairs", stair.id, { layout: e.target.value })}>
@@ -877,6 +887,7 @@ export function ArchitectInspector({
       )}
       {slab && (() => {
         const deck = timberDeckTakeoff(slab, 1);
+        const gaps = slabWallGaps(p, slab).sort((a, b) => b.gapMm - a.gapMm);
         return (
           <>
             <TextField
@@ -925,6 +936,14 @@ export function ArchitectInspector({
                 onCommit={(v) => change("slabs", slab.id, { offset: v })}
               />
             </div>
+            {gaps.length > 0 && (
+              <div className="arch-field-problem" role="status" data-testid="slab-wall-gaps">
+                <strong>Gap below slab</strong>
+                <div>{gaps.slice(0, 3).map(g => `${g.wallName || g.wallId} (${g.gapMm} mm)`).join(", ")}
+                  {gaps.length > 3 && ` and ${gaps.length - 3} more`}</div>
+                Check the wall heights, level, slab thickness and offset. Allow for any planned floor layers.
+              </div>
+            )}
             {(slab.slabType === "concrete" || !slab.slabType) && (
               <NumberField
                 label="Edge beam thickening mm"

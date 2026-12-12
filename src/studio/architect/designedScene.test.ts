@@ -15,10 +15,12 @@ test('explicit landscape materials render distinctly without changing geometry o
   assert.equal(surfaceMaterialKey('  WATER  '), 'water');
 });
 import { createHash } from "node:crypto";
-import { demonstration, emptyProject, newWall, removeEntity, validateProject, type ArchitectProject, type Point } from "./model.ts";
+import { demonstration, emptyProject, newWall, pointInPolygon, removeEntity, validateProject, type ArchitectProject, type Point } from "./model.ts";
 import { BUILDING_CATALOG, parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
 import { DESIGNED_MATERIALS, DESIGNED_SCENE_ID, buildDesignedScene, sha256Hex } from "./designedScene.ts";
 import { roofCoveringLiftMm } from "./roofClearance.ts";
+import { polygonArea, slabPolygonsWithVoids, stairOpeningsByLevel } from "./geometry.ts";
+import { primitives, projectBounds } from "./drawing.ts";
 
 const footprint: Point[] = [[0, 0], [8000, 0], [8000, 5000], [0, 5000]];
 /** One level, four walls, a door, a window, a slab and a hip roof: the smallest complete designed house. */
@@ -39,6 +41,88 @@ const extent = (part: SourceBuilding["objects"][number], axis: number) => {
   const values = part.positions.filter((_, i) => i % 3 === axis);
   return [Math.min(...values), Math.max(...values)];
 };
+
+function stairProject() {
+  const p = emptyProject("stair-opening");
+  p.levels.push({ id: "upper", name: "First", elevation: 3000, height: 2700 });
+  for (const level of p.levels) {
+    p.slabs.push({ id: level.id + "-floor", levelId: level.id, revision: 1, name: "Floor", material: "Concrete",
+      points: [[0, 0], [10000, 0], [10000, 10000], [0, 10000]], thickness: 200, offset: 0 });
+  }
+  p.stairs = [{ id: "flight", revision: 1, name: "Main", levelId: p.levels[0].id, toLevelId: "upper",
+    layout: "straight", origin: [5000, 1000], length: 4000, width: 1000, riseMm: 3000, riserCount: 17,
+    angleDeg: 90, cutUpperSlab: true }];
+  return validateProject(p);
+}
+
+test("a rotated stair meets the landing exactly and only its footprint is removed from the upper floor", () => {
+  const p = stairProject(), before = JSON.stringify(p);
+  const scene = buildDesignedScene(p);
+  const flight = scene.objects.find(part => part.id === "stair-flight")!;
+  assert.deepEqual(extent(flight, 0), [4, 5]);
+  assert.deepEqual(extent(flight, 2), [1, 5]);
+  assert.deepEqual(extent(flight, 1), [0, 3], "rounded displayed riser heights must not accumulate");
+  const floor = scene.objects.find(part => part.id === "slab-upper-floor")!;
+  let topArea = 0;
+  for (let i = 0; i < floor.indices.length; i += 3) {
+    const [a, b, c] = floor.indices.slice(i, i + 3).map(index => floor.positions.slice(index * 3, index * 3 + 3));
+    if (a[1] === 3 && b[1] === 3 && c[1] === 3)
+      topArea += Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2])) / 2;
+  }
+  assert.equal(topArea, 96);
+  assert.equal(polygonArea(slabPolygonsWithVoids(p.slabs[0], p)), 100e6);
+  assert.equal(JSON.stringify(p), before);
+});
+
+test("Fit and the UP arrow follow the full rotated flight, including outside the slab", () => {
+  const p = stairProject(), stair = p.stairs![0];
+  stair.origin = [13000, 1000];
+  assert.deepEqual(projectBounds(p).max, [13000, 10000]);
+  const arrow = primitives(p, stair.levelId).filter(mark => mark.id === stair.id && mark.role === "dimension");
+  assert.equal(arrow.length, 3);
+  assert.deepEqual(arrow[0].points, [[12500, 1000], [12500, 5000]]);
+  const wings = arrow.slice(1).map(mark => mark.points![1]);
+  assert.ok(wings.every(pt => pt[1] < 5000));
+  assert.ok(wings.some(pt => pt[0] < 12500) && wings.some(pt => pt[0] > 12500));
+});
+
+test("a stair only cuts an upper level, never its own or a lower level", () => {
+  const p = stairProject(), stair = p.stairs![0];
+  stair.toLevelId = stair.levelId;
+  assert.equal(polygonArea(slabPolygonsWithVoids(p.slabs[0], p)), 100e6);
+  stair.levelId = "upper";
+  assert.equal(polygonArea(slabPolygonsWithVoids(p.slabs[0], p)), 100e6);
+});
+
+test("upper-floor cache input and plan void follow rotation, relocation, cut toggles and target changes", () => {
+  const p = stairProject(), stair = p.stairs![0];
+  const openings = () => stairOpeningsByLevel(p).get("upper") ?? [];
+  const planRings = () => primitives(p, "upper").find(mark => mark.kind === "path" && mark.id === "upper-floor")!.rings!;
+  const original = openings();
+  assert.deepEqual(original, [[[5000, 1000], [5000, 5000], [4000, 5000], [4000, 1000]]]);
+  assert.ok(pointInPolygon([4500, 3000], planRings()[1]));
+  stair.angleDeg = 30;
+  const rotated = openings();
+  assert.notDeepEqual(rotated, original);
+  assert.ok(!pointInPolygon([4500, 3000], planRings()[1]));
+  assert.ok(pointInPolygon([6500, 2450], planRings()[1]));
+  stair.origin = [1500, 6000];
+  const moved = openings();
+  assert.notDeepEqual(moved, rotated);
+  assert.ok(!pointInPolygon([6500, 2450], planRings()[1]));
+  assert.ok(pointInPolygon([3000, 7450], planRings()[1]));
+  assert.ok(Math.abs(polygonArea(slabPolygonsWithVoids(p.slabs[1], p)) / 1e6 - 96) < 0.00001);
+  stair.cutUpperSlab = false;
+  assert.deepEqual(openings(), []);
+  assert.equal(planRings().length, 1);
+  stair.cutUpperSlab = true;
+  p.levels.push({ id: "middle", name: "Mezzanine", elevation: 1500, height: 1200 });
+  assert.deepEqual(openings(), moved, "an explicit destination is preserved");
+  delete stair.toLevelId;
+  assert.deepEqual(openings(), [], "an implicit destination moves to the next level");
+  assert.deepEqual(stairOpeningsByLevel(p).get("middle"), moved);
+  assert.equal(planRings().length, 1);
+});
 
 test("synchronous sha256 matches node:crypto across block and padding boundaries", () => {
   for (const text of ["", "abc", "a".repeat(55), "a".repeat(56), "a".repeat(63), "a".repeat(64), "a".repeat(120), "xray.designed/job/1", "ünïcode ✓ 日本"])

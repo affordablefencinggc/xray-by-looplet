@@ -8,17 +8,18 @@ import { WalkFloorRail } from "../WalkFloorRail";
 import { walkStartYaw } from "../walkStartHeading";
 import { hiddenFloorsNote, walkableLevels } from "./walkLevels";
 
-export function ArchitectWalkStart({ project, initialLevel, onClose, onStart }: {
+export function ArchitectWalkStart({ project, initialLevel, preferredLevel, reason, onClose, onStart }: {
+  preferredLevel?: string; reason?: string;
   project: ArchitectProject; initialLevel: string; onClose: () => void; onStart: (point: WalkStart) => void;
 }) {
   const { levels, hidden } = walkableLevels(project, initialLevel), hiddenNote = hiddenFloorsNote(hidden);
-  const [levelId, setLevelId] = useState(levels.find(l => l.id === initialLevel)?.id ?? levels[0].id);
+  const [levelId, setLevelId] = useState(levels.find(l => l.id === (preferredLevel ?? initialLevel))?.id ?? levels[0].id);
   const [point, setPoint] = useState<Point | null>(null);
   const [aiming, setAiming] = useState(false);
   const [yaw, setYaw] = useState(0);
   const walls = useMemo(() => project.walls.filter(w => w.levelId === levelId), [project, levelId]);
   const sections = useMemo(() => walls.map(w => ({ id: w.id, polygons: wallAtHeight(w, project, 1000) })), [walls, project]);
-  const points = walls.flatMap(w => [w.a, w.b]);
+  const points = [...walls.flatMap(w => [w.a, w.b]), ...project.slabs.filter(s => s.levelId === levelId).flatMap(s => s.points)];
   const minX = Math.min(0, ...points.map(p => p[0])) - 500, minZ = Math.min(0, ...points.map(p => p[1])) - 500;
   const width = Math.max(9000, ...points.map(p => p[0])) - minX + 500;
   const height = Math.max(6000, ...points.map(p => p[1])) - minZ + 500;
@@ -29,6 +30,7 @@ export function ArchitectWalkStart({ project, initialLevel, onClose, onStart }: 
       <div className="walk-start-layout">
       <WalkFloorRail floors={levels.map(l => ({ id: l.id, label: l.name, elevation: l.elevation / 1000 }))} selected={levelId} onSelect={id => { setLevelId(id); setPoint(null); setAiming(false); setYaw(0); }} />
       <div className="walk-start-main">
+      {reason && !point && <p className="walk-start-instruction" role="status">{reason}</p>}
       {hiddenNote && <p className="walk-start-hidden-floors" role="note">{hiddenNote}</p>}
       <p className="walk-start-instruction" role="status">{aiming ? "Steer the view - move your pointer to aim. Click again to enter." : "Choose a floor, then click its plan to place your starting point."}</p>
       <div className="walk-plan-caption"><span>Floor plan · walls and openings</span><span>↑ Plan up</span></div>

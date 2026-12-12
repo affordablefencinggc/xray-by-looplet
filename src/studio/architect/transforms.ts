@@ -1,6 +1,6 @@
-import { uuid, type ArchitectProject, type Point } from "./model.ts";
+import { computeStairRiseAndRisers, uuid, type ArchitectProject, type Point, type Stair } from "./model.ts";
 import { anchorAt, type AnchorRef } from "./dimensionAnchors.ts";
-import { rooms } from "./geometry.ts";
+import { rooms, stairFootprint } from "./geometry.ts";
 import { SECTION_ID, kindIndex } from "./selection.ts";
 import { flattenSpline } from "./draftingCurves.ts";
 import { carriedRoofs } from "./transformCarriedRoofs.ts";
@@ -56,6 +56,15 @@ function mapper(t: Transform): (pt: Point) => Point {
     const x = pt[0] - t.about[0], y = pt[1] - t.about[1];
     return [r6(t.about[0] + x * cos - y * sin), r6(t.about[1] + x * sin + y * cos)];
   };
+}
+
+// The stair origin is the first corner of the flight. Turn that corner about
+// the selected pivot and rotate the local axes by the same angle.
+function placeStair(stair: Stair, at: (pt: Point) => Point, degrees: number) {
+  stair.origin = at(stair.origin);
+  if (!degrees) return;
+  const heading = r6((stair.angleDeg ?? 0) + degrees);
+  stair.angleDeg = r6(((heading % 360) + 360) % 360);
 }
 
 /** Why a request is not a request at all, in words, or null. */
@@ -232,6 +241,10 @@ export function transformSelection(
     }
   }
   for (const s of [...q.slabs, ...q.roofs]) if (take(s.id)) s.points = s.points.map(at);
+  for (const stair of q.stairs ?? []) if (take(stair.id)) {
+    placeStair(stair, at, t.kind === "rotate" ? t.degrees : 0);
+    if (t.kind === "scale") notes.push(`${stair.name} keeps its run, width and rise. Scaling moves its starting point only.`);
+  }
   for (const col of q.columns ?? []) if (take(col.id)) col.center = at(col.center);
   for (const l of q.lines) if (take(l.id)) { l.a = at(l.a); l.b = at(l.b); }
   for (const e of q.polylines ?? []) if (take(e.id)) e.points = e.points.map(at);
@@ -338,6 +351,29 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
       (q[key] as (typeof copy)[]).push(copy);
       created.push(copy.id);
     }
+  const stairNames = new Set((q.stairs ?? []).map((s) => s.name));
+  for (const stair of p.stairs ?? []) {
+    if (!moving.has(stair.id)) continue;
+    const copy = fresh(stair);
+    forget(copy);
+    copy.name = nextName(stairNames, stair.name, 120);
+    stairNames.add(copy.name);
+    placeStair(copy, at, (radians * 180) / Math.PI);
+    if (toLevel && toLevel !== stair.levelId) {
+      // The old destination may now be the floor beneath the copy.
+      const { nextLevel } = computeStairRiseAndRisers(p, toLevel, copy.length);
+      if (nextLevel) {
+        copy.toLevelId = nextLevel.id;
+        notes.add(`${copy.name} keeps its original rise. Check the connection to ${nextLevel.name}.`);
+      } else {
+        delete copy.toLevelId;
+        copy.cutUpperSlab = false;
+        notes.add(`${copy.name} has no level above it, so the copy has no upper floor cutout.`);
+      }
+    }
+    (q.stairs ??= []).push(copy);
+    created.push(copy.id);
+  }
   for (const col of p.columns ?? []) {
     if (!moving.has(col.id)) continue;
     const copy = fresh(col);
@@ -395,7 +431,7 @@ function copyOnce(q: ArchitectProject, p: ArchitectProject, sorted: Sorted, at: 
 /** The levels the selected objects that belong to a level are on (a door, window or hosted dimension has none of its own). */
 export function levelsOfSelection(p: ArchitectProject, moving: ReadonlySet<string>): string[] {
   const levels = new Set<string>();
-  for (const list of [p.walls, p.slabs, p.roofs, p.columns ?? [], p.lines, p.circles, p.arcs, p.roomTags, p.polylines ?? [], p.splines ?? [], p.blockInstances ?? [], p.freeDimensions ?? [], p.placedNotes ?? []] as { id: string; levelId: string }[][])
+  for (const list of [p.walls, p.slabs, p.roofs, p.stairs ?? [], p.columns ?? [], p.lines, p.circles, p.arcs, p.roomTags, p.polylines ?? [], p.splines ?? [], p.blockInstances ?? [], p.freeDimensions ?? [], p.placedNotes ?? []] as { id: string; levelId: string }[][])
     for (const e of list) if (moving.has(e.id)) levels.add(e.levelId);
   return [...levels];
 }
@@ -457,6 +493,7 @@ export function selectionCentre(p: ArchitectProject, ids: readonly string[]): Po
   const kinds = kindIndex(p), chosen = new Set(ids.filter((id) => kinds.has(id))), points: Point[] = [];
   for (const w of p.walls) if (chosen.has(w.id)) points.push(w.a, w.b);
   for (const s of [...p.slabs, ...p.roofs]) if (chosen.has(s.id)) points.push(...s.points);
+  for (const stair of p.stairs ?? []) if (chosen.has(stair.id)) points.push(...stairFootprint(stair));
   for (const col of p.columns ?? []) if (chosen.has(col.id)) points.push(col.center);
   for (const l of p.lines) if (chosen.has(l.id)) points.push(l.a, l.b);
   for (const e of p.polylines ?? []) if (chosen.has(e.id)) points.push(...e.points);

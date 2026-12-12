@@ -10,8 +10,8 @@ import { walkStartYaw } from "./walkStartHeading";
 /** yaw=0 faces world -Z; positive yaw turns toward -X (THREE camera basis). */
 export type WalkStart = { x: number; z: number; elevation: number; level?: string; yaw?: number };
 
-export function WalkStartDialog({ model, initialFloor, onClose, onStart }: {
-  model: SourceBuilding; initialFloor: string; onClose: () => void;
+export function WalkStartDialog({ model, initialFloor, reason, onClose, onStart }: {
+  model: SourceBuilding; initialFloor: string; reason?: string; onClose: () => void;
   onStart: (floor: string, point: WalkStart) => void;
 }) {
   const floors = useMemo(() => listWalkFloors(model), [model]);
@@ -44,6 +44,7 @@ export function WalkStartDialog({ model, initialFloor, onClose, onStart }: {
       <div className="walk-start-layout">
       <WalkFloorRail floors={floors} selected={floor} onSelect={id => { setFloor(id); setChosen(null); setAiming(false); setError(""); }} />
       <div className="walk-start-main">
+      {reason && !chosen && <p role="status" className="walk-start-instruction">{reason}</p>}
       <p className="walk-start-instruction" role="status">{aiming ? "Steer the view - move your pointer to aim. Click again to enter." : "Choose a floor, then click a clear spot on the plan."}</p>
       {!floors.length && <p role="alert">This model has no supported floor elevations for walking. Use orbit navigation to inspect it.</p>}
       {suggestions.length > 0 && <div className="walk-start-suggestions" role="group" aria-label="Suggested walking starts">{suggestions.map((p, i) => <button className="pill" key={p.supportId} aria-pressed={point?.x === p.x && point?.z === p.z} onClick={() => { setChosen({ floor, point: p }); setAiming(true); setError(""); }}>

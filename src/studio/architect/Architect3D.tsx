@@ -3,13 +3,14 @@ import * as T from "three";
 import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance';
 import { useState } from "react";
 import { useStudio } from "../store";
-import { createFirstPersonNavigation } from "../FirstPersonNavigation";
+import { createFirstPersonNavigation, walkHoldHandlers } from "../FirstPersonNavigation";
 import { attachOrbitKeyboard } from "../orbitKeyboard";
 import { composeDesignPng, designImageFooter, designImageName } from "./designImage";
 import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "../canvasBlank";
 import type { NavigationMode } from "../navigationMovement";
 import type { WalkStart } from "../WalkStartDialog";
 import { ArchitectWalkStart } from "./ArchitectWalkStart";
+import { bindWalkViewer } from "../walkFromHere";
 import { createWalkCollisionWorld, type WalkCollisionWorld } from "../walkCollision";
 import { ROOF_BLOCKS_START_MESSAGE, ROOF_KIND, roofBlocksWalkStart } from "./walkLevels";
 import { createWalkDoors, type WalkDoorState } from "../WalkDoors";
@@ -18,7 +19,7 @@ import { createFirstPersonArm } from "../FirstPersonArm";
 import { resolveServicePoint } from "./servicePoints";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { roofCoveringLiftMm, trussChordTopMm, trussPostTopMm } from "./roofClearance";
-import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairFootprint, stairMetrics, type Polygon } from "./geometry";
+import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairOpeningsByLevel, stairSteps, type Polygon } from "./geometry";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { Earcut } from "three/src/extras/Earcut.js";
 import { unit, add, mul, wallThickness, type ArchitectProject, type Point } from "./model";
@@ -196,6 +197,16 @@ export async function navigateArchitect3DInScope(
   }
 }
 
+/** A Three hit is already in metres, including the slab offset or the precise height of a tread. */
+export function architectWalkPoint(
+  point: { x: number; y: number; z: number }, floor: string | undefined, normalY: number,
+  ray: { x: number; z: number },
+): WalkStart | null {
+  if (!floor || normalY < 0.65 || ![point.x, point.y, point.z, normalY, ray.x, ray.z].every(Number.isFinite)) return null;
+  return { x: point.x, elevation: point.y, z: point.z, level: floor,
+    yaw: Math.hypot(ray.x, ray.z) > 1e-6 ? Math.atan2(-ray.x, -ray.z) : 0 };
+}
+
 function signedPlanArea(ring: Point[]): number {
   let s = 0;
   for (let i = 0; i < ring.length; i++) {
@@ -307,10 +318,11 @@ export function Architect3D({
   onUserZoomStep?: (factor: number) => void;
   onSnapshotCaptured?: (dataUrl: string, label: string) => void;
 }) {
+  const [hiddenToolsFor, setHiddenToolsFor] = useState<string | null>(null);
   const [sceneScope, setSceneScope] = useState<Architect3DScope | null>(null);
   const [modeState, setModeState] = useState<ProjectScoped<NavigationMode> | null>(null);
   const [captureState, setCaptureState] = useState<ProjectScoped<"locked" | "drag" | null> | null>(null);
-  const [walkPickerState, setWalkPickerState] = useState<Architect3DScope | null>(null);
+  const [walkPickerState, setWalkPickerState] = useState<(Architect3DScope & { preferredLevel?: string; reason?: string }) | null>(null);
   const [navigationErrorState, setNavigationErrorState] = useState<ProjectScoped<string> | null>(null);
   const [walkFloorState, setWalkFloorState] = useState<ProjectScoped<string> | null>(null);
   const [doorState, setDoorState] = useState<ProjectScoped<WalkDoorState | null> | null>(null);
@@ -356,6 +368,7 @@ export function Architect3D({
       setWheelZoomEnabled: (enabled: boolean) => void;
       navigate: (scope: Architect3DScope, mode: "fly" | "walk", start?: WalkStart) => Promise<void>;
       capture: (scope: Architect3DScope) => Promise<boolean>;
+      holdWalk: (scope: Architect3DScope, direction: "KeyW" | "KeyS", down: boolean) => void;
       stop: (scope: Architect3DScope) => boolean;
       interactDoor: (scope: Architect3DScope) => boolean;
       png: (scope: Architect3DScope) => string | null;
@@ -421,6 +434,7 @@ export function Architect3D({
     let syncKeyHint = () => {};
     let shownLevel = "all", shownRoof = true;
     let walkWorld: WalkCollisionWorld | null = null;
+    let walkReturn: { scope: Architect3DScope; position: T.Vector3; target: T.Vector3; near: number } | null = null;
     let roofBlocksStart: ((start: WalkStart) => boolean) | null = null;
     let doors: ReturnType<typeof createWalkDoors> | null = null;
     let arm: ReturnType<typeof createFirstPersonArm> | null = null;
@@ -547,8 +561,17 @@ export function Architect3D({
         controls.enabled = next === "orbit";
         syncKeyHint();
         if (next === "orbit") {
-          controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new T.Vector3()), 3);
+          if (walkReturn && sceneIsCurrent(walkReturn.scope)) {
+            camera.position.copy(walkReturn.position);
+            controls.target.copy(walkReturn.target);
+            camera.near = walkReturn.near;
+            camera.updateProjectionMatrix();
+          } else controls.target.copy(camera.position).addScaledVector(camera.getWorldDirection(new T.Vector3()), 3);
+          walkReturn = null;
           controls.update();
+        } else if (next === "walk") {
+          camera.near = 0.05;
+          camera.updateProjectionMatrix();
         }
         setModeState({ projectId: scope.projectId, value: next });
       },
@@ -695,6 +718,7 @@ export function Architect3D({
       const skylightsByLv = new Map<string, NonNullable<ArchitectProject["skylights"]>>();
       for (const sk of p.skylights ?? []) { const arr = skylightsByLv.get(sk.levelId); if (arr) arr.push(sk); else skylightsByLv.set(sk.levelId, [sk]); }
       const stairsByLv = new Map<string, NonNullable<ArchitectProject["stairs"]>>();
+      const stairOpenings = stairOpeningsByLevel(p);
       for (const st of p.stairs ?? []) { const arr = stairsByLv.get(st.levelId); if (arr) arr.push(st); else stairsByLv.set(st.levelId, [st]); }
       const colsByLv = new Map<string, NonNullable<ArchitectProject["columns"]>>();
       for (const col of p.columns ?? []) { const arr = colsByLv.get(col.levelId); if (arr) arr.push(col); else colsByLv.set(col.levelId, [col]); }
@@ -747,10 +771,6 @@ export function Architect3D({
         ];
         const lvSelected = s && lvEntityIds.includes(s) ? s : "";
         const lvVisMask = lvEntityIds.map((id) => (visibleEntityIds.has(id) ? "1" : "0")).join("");
-        const lvStairVoidIds = (p.stairs ?? [])
-          .filter((st) => st.toLevelId === lv.id || (!st.toLevelId && st.cutUpperSlab !== false))
-          .map((st) => `${st.id}:${st.origin.join(",")}:${st.length}:${st.width}:${st.angleDeg ?? 0}`)
-          .join("|");
         const lvSig = [
           lv.id,
           lv.elevation,
@@ -771,7 +791,7 @@ export function Architect3D({
           JSON.stringify(lvFootings),
           JSON.stringify(lvTrusses),
           JSON.stringify(lvRoofs),
-          lvStairVoidIds,
+          JSON.stringify(stairOpenings.get(lv.id) ?? []),
         ].join("#");
 
         let cached = levelGroups.get(lv.id);
@@ -798,6 +818,7 @@ export function Architect3D({
             const material = getSharedMaterial(visibleColor, opacity, roughness, metalness, polygonOffset);
             const m = new T.Mesh(g, material);
             m.userData.entityId = id;
+            m.userData.levelId = lv.id;
             m.visible = visibleEntityIds.has(id);
             m.castShadow = opacity === 1;
             m.receiveShadow = true;
@@ -902,7 +923,7 @@ export function Architect3D({
                   : SURFACE_APPEARANCES[surfaceMaterialKey(slab.material)];
             const shouldInset = !sloped && slab.slabType !== "timber-deck" && slab.slabType !== "paving" && lvWalls.length > 0;
             const zClear = !sloped && slab.thickness > 10 ? 0.5 : 0;
-            for (const polyRings of slabPolygonsWithVoids(slab, p)) {
+            for (const polyRings of slabPolygonsWithVoids(slab, p, stairOpenings)) {
               const renderRings = shouldInset && polyRings.length > 0
                 ? [insetOuterSlabRing(polyRings[0]!, 4), ...polyRings.slice(1)]
                 : polyRings;
@@ -1003,17 +1024,8 @@ export function Architect3D({
             }
           }
           for (const st of lvStairs) {
-            const fp = stairFootprint(st);
-            const metrics = stairMetrics(st);
-            for (let i = 0; i < metrics.riserCount; i++) {
-              const t0 = i / metrics.riserCount, t1 = (i + 1) / metrics.riserCount;
-              const stepQuad: Point[] = [
-                [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t0, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t0],
-                [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t1, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t1],
-                [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t1, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t1],
-                [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t0, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t0],
-              ];
-              supports.push(mesh(extrude([stepQuad], lv.elevation + i * metrics.riserHeightMm, lv.elevation + (i + 1) * metrics.riserHeightMm), st.id, "#b59168", 1, 0.72, 0, st.lifecycle?.status));
+            for (const step of stairSteps(st, lv.elevation)) {
+              supports.push(mesh(extrude([step.ring], step.bottom, step.top), st.id, "#b59168", 1, 0.72, 0, st.lifecycle?.status));
             }
           }
           for (const col of lvCols) {
@@ -1189,6 +1201,7 @@ export function Architect3D({
       lastSceneBounds = totalBox.clone();
       const b = totalBox;
       const solids = allRenderSolids, supports = allRenderSupports;
+      for (const support of supports) support.userData.walkSupport = true;
       walkWorld = createWalkCollisionWorld({ solids: () => solids, supports: () => supports });
       roofBlocksStart = (start) => roofBlocksWalkStart({ solids, supports, feet: new T.Vector3(start.x, start.elevation, start.z) });
       doors = createWalkDoors({
@@ -1261,12 +1274,39 @@ export function Architect3D({
     };
     const observer = new ResizeObserver(resize);
     observer.observe(el);
+    const unbindWalk = bindWalkViewer(renderer.domElement, (x, y) => {
+      const scope = currentSceneScope, world = walkWorld;
+      if (!scope || !sceneIsCurrent(scope) || !world || navigation?.mode !== "orbit") return null;
+      const r = renderer.domElement.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      const ray = new T.Raycaster();
+      camera.updateMatrixWorld();
+      group.updateMatrixWorld(true);
+      ray.setFromCamera(new T.Vector2((x - r.left) * 2 / r.width - 1, 1 - (y - r.top) * 2 / r.height), camera);
+      const hit = ray.intersectObjects(group.children, true).find(({ object, point }) =>
+        object instanceof T.Mesh && object.visible && visibleEntityIds.has(object.userData.entityId) &&
+        !(object.material as T.Material).clippingPlanes?.some(plane => plane.distanceToPoint(point) < 0));
+      const floor = hit?.object.userData.levelId;
+      const point = hit?.face && hit.object.userData.walkSupport
+        ? architectWalkPoint(hit.point, floor, hit.face.normal.clone().transformDirection(hit.object.matrixWorld).y, ray.ray.direction)
+        : null;
+      return () => {
+        if (!sceneIsCurrent(scope) || world !== walkWorld || navigation?.mode !== "orbit") return;
+        if (!point) {
+          setNavigationErrorState(null);
+          setWalkPickerState({ ...scope, preferredLevel: floor, reason: "Choose a clear floor surface on the plan to start walking." });
+          return;
+        }
+        navigate("walk", point, scope);
+      };
+    });
     let down = [0, 0];
     const pointerDown = (e: PointerEvent) => {
         down = [e.clientX, e.clientY];
         viewportCallbacks.current.onActivate?.();
       },
       pointerUp = (e: PointerEvent) => {
+        if (e.button !== 0) return;
         const scope = currentSceneScope;
         if (!scope || !sceneIsCurrent(scope)) return;
         if (navigation?.mode !== "orbit") return;
@@ -1298,18 +1338,25 @@ export function Architect3D({
         controls.enableZoom = false;
         renderer.domElement.dataset.viewportActive = enabled ? "true" : "false";
       },
-      navigate: (scope, mode, start) =>
-        sceneIsCurrent(scope)
-          ? navigation!.start(mode, start).catch((error) => {
-              // A walk start the roof alone refuses says so, instead of the plain "no clear landing".
-              if (mode === "walk" && start && roofBlocksStart?.(start)) throw Error(ROOF_BLOCKS_START_MESSAGE);
-              throw error;
-            })
-          : Promise.reject(Error("The active project changed before navigation could start.")),
+      navigate: (scope, mode, start) => {
+        if (!sceneIsCurrent(scope)) return Promise.reject(Error("The active project changed before navigation could start."));
+        if (mode === "walk" && navigation?.mode === "orbit") {
+          walkReturn = { scope, position: camera.position.clone(), target: controls.target.clone(), near: camera.near };
+        }
+        return navigation!.start(mode, start).catch((error) => {
+          if (walkReturn?.scope === scope) walkReturn = null;
+          // A walk start the roof alone refuses says so, instead of the plain "no clear landing".
+          if (mode === "walk" && start && roofBlocksStart?.(start)) throw Error(ROOF_BLOCKS_START_MESSAGE);
+          throw error;
+        });
+      },
       capture: (scope) =>
         sceneIsCurrent(scope)
           ? navigation!.capture()
           : Promise.resolve(false),
+      holdWalk: (scope, direction, down) => {
+        if (sceneIsCurrent(scope)) navigation?.holdWalk(direction, down);
+      },
       stop: (scope) => {
         if (!sceneIsCurrent(scope)) return false;
         navigation?.stop();
@@ -1400,6 +1447,7 @@ export function Architect3D({
     resize();
     return () => {
       disposed = true;
+      unbindWalk();
       renderer.domElement.removeEventListener("wheel", onCanvasWheel);
       renderer.domElement.removeEventListener("pointerdown", pointerDown);
       renderer.domElement.removeEventListener("pointerup", pointerUp);
@@ -1495,7 +1543,7 @@ export function Architect3D({
   const mode = architect3DScopedStateForProject(modeState, project.id)?.value ?? "orbit";
   const capture = architect3DScopedStateForProject(captureState, project.id)?.value ?? null;
   const walkFloor = architect3DScopedStateForProject(walkFloorState, project.id)?.value ?? null;
-  const walkPicker = architect3DScopedStateForProject(walkPickerState, project.id);
+  const walkPicker = walkPickerState && scopeIsCurrentRef.current(walkPickerState) ? walkPickerState : null;
   const navigationError = architect3DScopedStateForProject(navigationErrorState, project.id)?.value ?? null;
   const activeDoorState = architect3DScopedStateForProject(doorState, project.id)?.value ?? null;
   const lifecycleColorsEnabled =
@@ -1505,9 +1553,13 @@ export function Architect3D({
       ? activeSceneScope
       : null;
   }
-  function navigate(next: "fly" | "walk", start?: WalkStart) {
-    const scope = currentInteractionScope();
-    if (!scope) return;
+  function navigate(next: "fly" | "walk", start?: WalkStart, pickedScope?: Architect3DScope) {
+    const scope = pickedScope ?? currentInteractionScope();
+    if (!scope || !scopeIsCurrentRef.current(scope)) return;
+    if (pickedScope && start) {
+      const name = latest.current.levels.find(level => level.id === start.level)?.name ?? "this floor";
+      setWalkFloorState({ projectId: scope.projectId, value: `${name} · floor at ${start.elevation.toFixed(3)} m` });
+    }
     setWalkPickerState(null);
     setNavigationErrorState(null);
     void navigateArchitect3DInScope(
@@ -1517,6 +1569,10 @@ export function Architect3D({
         api.current?.navigate(scope, next, start) ??
         Promise.reject(Error("The 3D viewer is not ready for this project.")),
       (error) => {
+        if (pickedScope && scopeIsCurrentRef.current(scope)) {
+          setWalkPickerState({ ...scope, preferredLevel: start?.level, reason: error instanceof Error ? error.message : String(error) });
+          return;
+        }
         if (scopeIsCurrentRef.current(scope))
           setNavigationErrorState({
             projectId: scope.projectId,
@@ -1534,6 +1590,8 @@ export function Architect3D({
   return <div
     className={`architect-3d ${active ? "arch-viewport-active" : ""}`}
     data-viewport="3d"
+    data-tools-hidden={hiddenToolsFor === project.id || mode !== "orbit" ? "true" : "false"}
+    data-navigating={mode !== "orbit" ? "true" : "false"}
     data-viewport-active={active ? "true" : "false"}
     onPointerDown={() => onActivate?.()}
   >
@@ -1599,6 +1657,7 @@ export function Architect3D({
     <div className="arch-navigation" aria-label="Architectural 3D navigation">
       <button
         disabled={!sceneReady}
+        className="arch-return"
         aria-pressed={mode === "orbit"}
         onClick={() => {
           const scope = currentInteractionScope();
@@ -1662,7 +1721,12 @@ export function Architect3D({
           }
         }}
       >Rich 3D viewer</button>
-      {mode !== "orbit" && capture === "drag" && <button onClick={() => {
+      {mode === "orbit" && <button type="button" className="arch-fold-tools"
+        aria-expanded={hiddenToolsFor !== project.id}
+        onClick={() => setHiddenToolsFor(hiddenToolsFor === project.id ? null : project.id)}>
+        {hiddenToolsFor === project.id ? "Show tools" : "Hide tools"}
+      </button>}
+      {mode !== "orbit" && capture === "drag" && <button className="arch-capture" onClick={() => {
         const scope = currentInteractionScope();
         if (scope) void api.current?.capture(scope);
       }}>Capture mouse</button>}
@@ -1757,12 +1821,30 @@ export function Architect3D({
         const scope = currentInteractionScope();
         if (scope) api.current?.interactDoor(scope);
       }} />}
-      <p className="architect-3d-caption">WASD move · {capture === "locked" ? "mouse look" : "drag to look · Capture mouse for free look"} · Shift faster · Esc or Orbit to exit{mode === "fly" ? " · Space/Ctrl altitude" : " · solid boundaries · E opens doors"}</p>
+      {mode === "walk" && capture === "drag" && sceneReady && (
+        <div className="walk-touch" role="group" aria-label="Walking controls">
+          {(["KeyW", "KeyS"] as const).map(direction => (
+            <button type="button" key={direction} {...walkHoldHandlers(down => {
+              const scope = currentInteractionScope();
+              if (scope) api.current?.holdWalk(scope, direction, down);
+            })}>{direction === "KeyW" ? "Forward" : "Back"}</button>
+          ))}
+          <button type="button" onClick={() => {
+            const scope = currentInteractionScope();
+            if (scope) api.current?.stop(scope);
+          }}>Exit walk</button>
+        </div>
+      )}
+      <p className="architect-3d-caption">{mode === "walk" && capture === "drag"
+        ? "Hold Forward or Back · Drag to look · WASD to move · E opens doors"
+        : <>WASD move · {capture === "locked" ? "mouse look" : "drag to look · Capture mouse for free look"} · Shift faster · Esc or Orbit to exit{mode === "fly" ? " · Space/Ctrl altitude" : " · solid boundaries · E opens doors"}</>}</p>
     </div>}
     {navigationError && <p role="alert" className="architect-3d-caption">{navigationError}</p>}
     {walkPicker && <ArchitectWalkStart
       project={project}
       initialLevel={levelId}
+      preferredLevel={walkPicker.preferredLevel}
+      reason={walkPicker.reason}
       onClose={() => {
         if (scopeIsCurrentRef.current(walkPicker)) setWalkPickerState(null);
       }}

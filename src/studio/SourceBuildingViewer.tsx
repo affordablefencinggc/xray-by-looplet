@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { Box, Download, Expand, Layers, MousePointer2, Pencil, ScanLine, X, ZoomIn, ZoomOut } from "lucide-react";
+import { PanelTopClose, PanelTopOpen, Box, Download, Expand, Layers, MousePointer2, Pencil, ScanLine, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useStudio } from "./store";
 import { inspectPlanBytes } from "./documents";
 import { activePlanForCurrentProject } from "./activePlanScope";
@@ -22,7 +22,9 @@ import { useLiveAssistant } from './liveAssistantState';
 import { createModelScope, type ModelScopeOptions } from "./ModelScope";
 import { BuildingVisualSettings } from "./BuildingVisualSettings";
 import { createBuildingEnvironment } from "./BuildingEnvironment";
-import { createFirstPersonNavigation } from "./FirstPersonNavigation";
+import { createFirstPersonNavigation, walkHoldHandlers } from "./FirstPersonNavigation";
+import { bindWalkViewer } from "./walkFromHere";
+import { walkStartAtHit, walkSurfaceFromIntersection, type WalkSurfaceHit } from "./walkStartPlacement";
 import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard";
 import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank";
 import { WalkStartDialog, type WalkStart } from "./WalkStartDialog";
@@ -92,6 +94,10 @@ type ViewOptions = {
 };
 type SceneApi = {
   navigate: (mode: "fly" | "walk", start?: WalkStart) => Promise<void>;
+  canvas: HTMLCanvasElement;
+  walkHit: (x: number, y: number) => WalkSurfaceHit | null;
+  rememberOrbit: () => () => void;
+  holdWalk: (direction: "KeyW" | "KeyS", down: boolean) => void;
   captureNavigation: () => Promise<boolean>;
   stopNavigation: () => void;
   interactDoor: () => void;
@@ -148,7 +154,7 @@ function createBuildingScene(
   onError: (message: string) => void,
   onScopeZoom: (zoom: number) => void,
   binding: { projectId: string; documentId: string; sceneId: string; sceneSha256: string },
-  onNavigation: (mode: NavigationMode) => void,
+  onNavigation: (mode: NavigationMode, viewChanged: boolean) => void,
   onCapture: (capture: "locked" | "drag" | null) => void,
   onDoor: (state: WalkDoorState | null) => void,
   onDraftsmanStatus?: (status: DraftsmanStatus | null) => void,
@@ -203,6 +209,7 @@ function createBuildingScene(
     visibility: EMPTY_MODEL_VISIBILITY,
   };
   let scope: ReturnType<typeof createModelScope> | null = null;
+  let viewChanging = false;
   let navigation: ReturnType<typeof createFirstPersonNavigation> | null = null;
   let syncKeyHint = () => {};
   let doors: ReturnType<typeof createWalkDoors> | null = null;
@@ -575,7 +582,7 @@ function createBuildingScene(
     ray = new THREE.Raycaster();
   let down: { x: number; y: number } | null = null;
   const onDown = (event: PointerEvent) => {
-    down = { x: event.clientX, y: event.clientY };
+    down = event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
   };
   const onUp = (event: PointerEvent) => {
     if (navigation && navigation.mode !== "orbit") return;
@@ -585,25 +592,21 @@ function createBuildingScene(
     }
     down = null;
     if (measureLayer?.pick(event.clientX, event.clientY)) return;
+    onSelect(visibleHit(event.clientX, event.clientY)?.object.userData.partId ?? null);
+  };
+  function visibleHit(x: number, y: number) {
     const rect = renderer.domElement.getBoundingClientRect();
-    pointer.set(
-      ((event.clientX - rect.left) / rect.width) * 2 - 1,
-      (-(event.clientY - rect.top) / rect.height) * 2 + 1,
-    );
+    if (rect.width <= 0 || rect.height <= 0) return;
+    pointer.set(((x - rect.left) / rect.width) * 2 - 1, 1 - ((y - rect.top) / rect.height) * 2);
+    camera.updateMatrixWorld();
     ray.setFromCamera(pointer, camera);
-    const hit = ray
+    return ray
       .intersectObjects(
         [...meshMap.values()].filter((m) => m.visible),
         false,
       )
-      .find(
-        (h) =>
-          !options.cutaway ||
-          !WALL_CATEGORIES.has(parts.get(h.object.userData.partId)!.category) ||
-          h.point.y <= plane.constant,
-      );
-    onSelect(hit?.object.userData.partId ?? null);
-  };
+      .find(h => !meshMap.get(h.object.userData.partId)?.material.clippingPlanes?.some(p => p.distanceToPoint(h.point) < 0));
+  }
   const lost = (event: Event) => {
     event.preventDefault();
     onError("The 3D graphics context was interrupted. Reopen Model to restore the viewer.");
@@ -635,8 +638,12 @@ function createBuildingScene(
       if (mode === "orbit") {
         controls.target.copy(perspective.position).addScaledVector(perspective.getWorldDirection(new THREE.Vector3()), 5);
         controls.update();
+      } else if (mode === "walk") {
+        // The orbit near plane can reach 2.5 m on a large model, hiding nearby doors and walls.
+        perspective.near = 0.05;
+        perspective.updateProjectionMatrix();
       }
-      onNavigation(mode);
+      onNavigation(mode, viewChanging);
     },
   });
   // R-14: the canvas takes focus, and orbit, pan, zoom and fit work from the keyboard while the orbit controls own the view (not during fly or walk).
@@ -644,6 +651,30 @@ function createBuildingScene(
   syncKeyHint = detachKeyboard.sync;
   return {
     interactDoor: () => doors?.interact(),
+    canvas: renderer.domElement,
+    walkHit(x, y) {
+      const hit = visibleHit(x, y);
+      if (!hit) return null;
+      const part = parts.get(hit.object.userData.partId);
+      return part ? walkSurfaceFromIntersection(part, hit, ray.ray.direction) : null;
+    },
+    rememberOrbit() {
+      const moved = viewMoved;
+      const position = camera.position.clone(), target = controls.target.clone(), up = camera.up.clone(), zoom = camera.zoom;
+      return () => {
+        if (disposed) return;
+        viewMoved = moved;
+        camera.position.copy(position);
+        camera.up.copy(up);
+        camera.zoom = zoom;
+        controls.target.copy(target);
+        camera.lookAt(target);
+        camera.updateProjectionMatrix();
+        controls.update();
+        invalidate();
+      };
+    },
+    holdWalk: (direction, down) => navigation?.holdWalk(direction, down),
     navigate: (mode, start) => navigation!.start(mode, start),
     captureNavigation: () => navigation!.capture(),
     stopNavigation: () => navigation?.stop(),
@@ -682,7 +713,11 @@ function createBuildingScene(
     options(next) {
       const changed = next.plan !== options.plan,
         exploded = next.explode !== options.explode || next.level !== options.level;
-      if (changed || exploded) { navigation?.stop(); doors?.reset(); }
+      if (changed || exploded) {
+        // A chosen floor or projection takes precedence over the pre-walk orbit.
+        viewChanging = true;
+        try { navigation?.stop(); doors?.reset(); } finally { viewChanging = false; }
+      }
       options = next;
       visibleIdentityIds = visibleObjectIds(modelVisibilityObjects, options.visibility);
       if (changed) {
@@ -1095,8 +1130,10 @@ function CatalogBuildingViewer({
   const binary = activePlanForCurrentProject({ job, activePlanProjectId, activePlanBinary });
   const controlDock = useRef<HTMLDivElement>(null);
   const [navigationMode, setNavigationMode] = useState<NavigationMode>("orbit");
+  const [toolsFolded, setToolsFolded] = useState(false);
   const [navigationCapture, setNavigationCapture] = useState<"locked" | "drag" | null>(null);
-  const [walkPicker, setWalkPicker] = useState(false);
+  const [walkPicker, setWalkPicker] = useState<{ floor?: string; reason?: string } | null>(null);
+  const walkReturn = useRef<(() => void) | null>(null);
   const [navigationError, setNavigationError] = useState<string | null>(null);
   const [doorState, setDoorState] = useState<WalkDoorState | null>(null);
   const [scopeOptions, setScopeOptions] = useState<ModelScopeOptions>({
@@ -1262,7 +1299,7 @@ function CatalogBuildingViewer({
     designed ? designedBuilding.source.sha256 : binary?.sha256 ?? config.sha256,
   );
   useEffect(() => {
-    sessionViewOptions.set(optionsScope, options);
+    if (!walkReturn.current) sessionViewOptions.set(optionsScope, options);
   }, [optionsScope, options]);
   const [verifiedBytes, setVerifiedBytes] = useState<Uint8Array | null>(null);
   const [draftsmanActive, setDraftsmanActive] = useState(false);
@@ -1388,7 +1425,14 @@ function CatalogBuildingViewer({
         setError,
         (zoom) => setScopeOptions((value) => ({ ...value, zoom })),
         designed ? { projectId: job.id, documentId: "designed", sceneId: "designed", sceneSha256: sceneDigest } : { projectId: job.id, documentId: binary?.documentId ?? config.id, sceneId: config.id, sceneSha256: sceneDigest }, // [SC-21 designed model]
-        setNavigationMode,
+        (mode, viewChanged) => {
+          setNavigationMode(mode);
+          if (mode === "orbit") {
+            const restore = walkReturn.current;
+            walkReturn.current = null;
+            if (!viewChanged) restore?.();
+          }
+        },
         setNavigationCapture,
         setDoorState,
         (status) => setDraftsmanStatus(status),
@@ -1399,6 +1443,8 @@ function CatalogBuildingViewer({
       setError(e instanceof Error ? e.message : String(e));
     }
     return () => {
+      walkReturn.current = null;
+      setWalkPicker(null);
       api.current?.dispose();
       api.current = null;
     };
@@ -1602,13 +1648,51 @@ function CatalogBuildingViewer({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [draftsmanActive, draftsmanStatus?.mode]);
+  useEffect(() => {
+    const scene = api.current;
+    if (!scene || !model || draftsmanActive || navigationMode !== "orbit" ||
+        measureState.phase === "first" || measureState.phase === "second") return;
+    return bindWalkViewer(scene.canvas, (x, y) => {
+      const hit = scene.walkHit(x, y);
+      return () => {
+        if (scene !== api.current || useStudio.getState().job.id !== job.id) return;
+        const landing = walkStartAtHit(model, hit);
+        if (!landing.ok) {
+          setNavigationError(null);
+          setWalkPicker({ floor: hit?.floor, reason: landing.reason });
+          return;
+        }
+        navigate("walk", landing.placement);
+      };
+    });
+  }, [model, sceneDigest, job.id, binary?.documentId, config.id, matched, previewMode, designed, draftsmanActive, navigationMode, measureState.phase, options]);
+
   function navigate(mode: "fly" | "walk", start?: WalkStart) {
+    const scene = api.current;
+    if (!scene) return;
+    if (mode === "walk" && navigationMode === "orbit") {
+      const restore = scene.rememberOrbit();
+      walkReturn.current = () => {
+        if (scene !== api.current) return;
+        scene.options(options);
+        setOptions(options);
+        restore();
+      };
+    }
     const next: ViewOptions = { ...options, plan: false, explode: false, level: mode === "walk" ? "all" : options.level };
     api.current?.options(next);
     setOptions(next);
-    setWalkPicker(false);
+    setWalkPicker(null);
     setNavigationError(null);
-    void api.current?.navigate(mode, start).catch((e) => setNavigationError(String(e.message)));
+    void scene.navigate(mode, start).catch((e) => {
+      if (scene !== api.current) return;
+      if (mode === "walk") {
+        const restore = walkReturn.current;
+        walkReturn.current = null;
+        restore?.();
+        setWalkPicker({ floor: start?.level, reason: String(e.message) });
+      } else setNavigationError(String(e.message));
+    });
   }
   useEffect(() => {
     api.current?.select(selected);
@@ -1865,7 +1949,7 @@ function CatalogBuildingViewer({
             <button type="button" onClick={() => useLiveAssistant.setState({open:true, draftProjectId: job.id, draft:`Read the active imported source ${binary.name}, document ID ${binary.documentId}, page ${pageIndex + 1}, using read_assistant_file. Draw an editable draft from that sheet with draw_architect_elements, preserving my existing design. Use a separate named level for the draft. Read the source before drawing; do not substitute a catalog reconstruction. Clearly identify inferred geometry and missing dimensions, then show the result in the wireframe model viewer.`})}>Ask assistant to draw this sheet</button>
             <DocumentPreview binary={binary} pageIndex={pageIndex} pageCount={activeDocument?.pageCount} className="building-comparison-document" />
           </section>}
-          <div className="building-stage">
+          <div className="building-stage" data-walking={navigationMode === "walk"}>
           {isDisplayable && (
             <BuildingVisualSettings
               value={appearance}
@@ -1878,7 +1962,13 @@ function CatalogBuildingViewer({
           {isDisplayable ? (
             <>
               <div className="building-canvas" ref={host} />
-              <div className="building-toolbar" role="toolbar" aria-label="3D view controls">
+              <div className="building-toolbar" role="toolbar" aria-label="3D view controls" data-folded={toolsFolded && navigationMode === "orbit"}>
+                {navigationMode === "orbit" && <button type="button" className="building-fold-tools" aria-expanded={!toolsFolded}
+                  title={toolsFolded ? "Show 3D controls" : "Hide 3D controls to pick a walking start"}
+                  onClick={() => setToolsFolded(v => !v)}>
+                  {toolsFolded ? <PanelTopOpen size={16} /> : <PanelTopClose size={16} />}
+                  {toolsFolded ? "Show tools" : "Hide tools"}
+                </button>}
                 <div className="building-tool-group">
                   <button
                     type="button"
@@ -1935,7 +2025,7 @@ function CatalogBuildingViewer({
                     Orbit
                   </button>
                   <button type="button" aria-pressed={navigationMode === "fly"} onClick={() => navigate("fly")}>Fly</button>
-                  <button type="button" aria-pressed={navigationMode === "walk"} onClick={() => { api.current?.stopNavigation(); setWalkPicker(true); }}>Walk-through</button>
+                  <button type="button" aria-pressed={navigationMode === "walk"} onClick={() => { api.current?.stopNavigation(); setWalkPicker({}); }}>Walk-through</button>
                   {navigationMode !== "orbit" && navigationCapture === "drag" && <button type="button" onClick={() => { void api.current?.captureNavigation(); }}>Capture mouse</button>}
                   <button
                     type="button"
@@ -2017,9 +2107,21 @@ function CatalogBuildingViewer({
               {navigationError && <p className="building-navigation-hint" role="alert">{navigationError}</p>}
               {navigationMode !== "orbit" && <div className="building-walk-overlay">
                 {navigationMode === "walk" && <WalkDoorPrompt state={doorState} onInteract={() => api.current?.interactDoor()} />}
-                <p className="building-navigation-hint">{navigationMode === "fly" ? "Fly · Space/Ctrl altitude" : "Walk · solid boundaries · stairs follow floor · E opens doors"} · WASD move · {navigationCapture === "locked" ? "mouse look" : "drag to look · Capture mouse for free look"} · Shift faster · Esc or Orbit to exit</p>
+                {navigationMode === "walk" && navigationCapture === "drag" && (
+                  <div className="walk-touch" role="group" aria-label="Walking controls">
+                    {(["KeyW", "KeyS"] as const).map(direction => (
+                      <button type="button" key={direction}
+                        {...walkHoldHandlers(down => api.current?.holdWalk(direction, down))}
+                      >{direction === "KeyW" ? "Forward" : "Back"}</button>
+                    ))}
+                    <button type="button" onClick={() => api.current?.stopNavigation()}>Exit walk</button>
+                  </div>
+                )}
+                <p className="building-navigation-hint">
+                  {navigationMode === "fly" ? "Fly · Space/Ctrl altitude" : "Walk · E opens doors"} · WASD to move · {navigationCapture === "locked" ? "Mouse to look" : "Drag to look"} · Esc to exit
+                </p>
               </div>}
-              {walkPicker && <WalkStartDialog model={model} initialFloor={options.level} onClose={() => setWalkPicker(false)} onStart={(_floor, point) => navigate("walk", point)} />}
+              {walkPicker && <WalkStartDialog model={model} initialFloor={walkPicker.floor ?? options.level} reason={walkPicker.reason} onClose={() => setWalkPicker(null)} onStart={(_floor, point) => navigate("walk", point)} />}
               {config.id === "caroline" && (
                 <div className="building-svg-export">
                   {svgAvailable ? (
@@ -2037,8 +2139,7 @@ function CatalogBuildingViewer({
                 </div>
               )}
               <div className="building-canvas-note">
-                <MousePointer2 size={13} /> Drag to orbit · wheel to zoom · right-drag to pan ·
-                click a part
+                <MousePointer2 size={13} /> Drag to orbit · wheel to zoom · right-drag to pan · right-click to walk
               </div>
               <div
                 className="building-view-label"

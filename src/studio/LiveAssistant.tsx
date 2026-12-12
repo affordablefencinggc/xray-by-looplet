@@ -91,7 +91,7 @@ import {
   CONTEXT_FULL_MESSAGE,
   applyContextFloor,
   contextState,
-  describeContext,
+  describeChatContext,
   readContextFloor,
 } from "./assistant/contextBudget";
 import { latestReplyImage, suggestionsFor } from "./assistant/richReply";
@@ -767,18 +767,10 @@ export function LiveAssistant() {
       readContextFloor(typeof localStorage === "undefined" ? null : localStorage),
     );
   }, [chat.tokens, contextFloorTick]);
-  const effectiveContext = useMemo(
-    () => contextState(effectiveContextTokens, { count: chat.estimate?.count, bytes: chat.estimate?.bytes }),
-    [effectiveContextTokens, chat.estimate?.count, chat.estimate?.bytes],
+  const meter = useMemo(
+    () => describeChatContext(effectiveContextTokens, chat.estimate, chat.contents),
+    [effectiveContextTokens, chat.estimate, chat.contents],
   );
-  const meter = useMemo(() => {
-    const described = describeContext(effectiveContextTokens);
-    return {
-      label: `Context ${effectiveContext.percent}%`,
-      title: described.title,
-      state: effectiveContext,
-    };
-  }, [effectiveContextTokens, effectiveContext]);
   const contextWarn = meter.state.level === "warn";
   const contextFull = meter.state.level === "full";
 
@@ -1829,11 +1821,7 @@ export function LiveAssistant() {
               role={contextFull ? "alert" : "status"}
               data-testid={contextFull ? "assistant-context-full-banner" : "assistant-context-warn-banner"}
             >
-              <span>
-                {contextFull
-                  ? CONTEXT_FULL_MESSAGE
-                  : `Context is at ${meter.state.percent}% (${meter.title}). Continue in a new chat soon to carry your work over cleanly.`}
-              </span>
+              <span>{meter.notice}</span>
               <button
                 type="button"
                 className="assistant-pill"
@@ -2076,9 +2064,10 @@ export function LiveAssistant() {
               )}
             </div>
           </form>
-          <div className="assistant-footer-status">
+          <div className="assistant-footer-status" style={{ flexWrap: "wrap" }}>
             <span
               className="assistant-context-meter"
+              style={{ whiteSpace: "normal", maxWidth: "100%", overflowWrap: "anywhere" }}
               data-level={meter.state.level}
               title={meter.title}
               role="status"

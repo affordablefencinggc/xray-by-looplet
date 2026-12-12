@@ -122,7 +122,7 @@ import {
   wallPresetLabel,
 } from "./wallPresets.ts";
 import { isPointInsideBuilding, primitives, projectBounds, type View } from "./drawing";
-import { rooms, designQuantities } from "./geometry";
+import { rooms, designQuantities, stairFootprint } from "./geometry";
 import { designAssemblyBreakdown } from "./assemblyBreakdown";
 import { modelLineProvenance, modelProvenanceSummary, registerStatusLabel } from "./quantityProvenance";
 import { ifcViewerCoverageForDesign } from "./materialBridge";
@@ -245,6 +245,7 @@ export function ArchitectWorkspace() {
     })),
     [ready, setReady] = useState(false),
     [tool, setTool] = useState<Tool>("select"),
+    [stairHeading, setStairHeading] = useState(0),
     [selection, setSelection] = useState<string[]>([]),
     // C-12 (c): the words and letter height typed in the Notes panel, which the Note tool places with a click.
     [noteDraft, setNoteDraft] = useState<NoteDraft>({ text: "", height: "" }),
@@ -1095,13 +1096,14 @@ export function ArchitectWorkspace() {
               riseMm,
               goingMm,
               riserCount,
-              angleDeg: 0,
-              cutUpperSlab,
+              angleDeg: stairHeading,
+              ...(cutUpperSlab ? { cutUpperSlab: true } : {}),
             },
           ];
         })
       ) {
         setSelected(id);
+        setTool("select");
         const warnings: string[] = [];
         if (!hasUpperLevel) {
           warnings.push("Single-level design: stair placed without upper floor slab cutout — add Level 2 to connect.");
@@ -1109,7 +1111,7 @@ export function ArchitectWorkspace() {
         if (!insideBuilding) {
           warnings.push("Stair placed outside enclosed floor/building footprint — verify exterior stair intent.");
         }
-        const summary = `Placed Stair (${riseMm} mm rise, ${riserCount} risers @ ${riserHeightMm} mm, ${goingMm} mm going)${cutUpperSlab ? " with automatic upper-slab void cutout" : ""}.`;
+        const summary = `Placed Stair (${riseMm} mm rise, ${riserCount} risers @ ${riserHeightMm} mm, ${goingMm} mm going)${cutUpperSlab ? " · cuts any overlapping upper slab" : ""}.`;
         setNotice(warnings.length ? `${warnings.join(" ")} ${summary}` : summary);
       }
       return;
@@ -2157,6 +2159,17 @@ export function ArchitectWorkspace() {
                 </label>
               </>
             )}
+            {tool === "stair" && (
+              <label>
+                Flight direction
+                <select aria-label="Stair direction on plan" value={stairHeading} onChange={e => setStairHeading(Number(e.target.value))}>
+                  <option value={0}>→ Right</option>
+                  <option value={90}>↓ Down</option>
+                  <option value={180}>← Left</option>
+                  <option value={270}>↑ Up</option>
+                </select>
+              </label>
+            )}
             {tool === "column" && (
               <>
                 <label>
@@ -2399,7 +2412,13 @@ export function ArchitectWorkspace() {
               </button>
             )}
             <span>
-              {tool === "note"
+              {tool === "stair"
+                ? "Choose the direction of ascent. Click the bottom corner to place the flight."
+                : tool === "roof" || tool === "slab"
+                ? points.length < 3
+                  ? "Pick at least three corners. Return to the first corner to close the outline."
+                  : "Click the first corner, press Enter or choose Finish boundary to close the outline."
+                : tool === "note"
                 ? noteToolHint(anchor ? "second" : noteDraft.text.trim() ? "first" : "text")
                 : tool === "polyline" || tool === "spline"
                 ? anchor
@@ -2569,6 +2588,20 @@ export function ArchitectWorkspace() {
                       width={Math.abs(marquee.b[0] - marquee.a[0])}
                       height={Math.abs(marquee.b[1] - marquee.a[1])}
                     />
+                  )}
+                  {view === "plan" && tool === "stair" && (() => {
+                    const { lengthMm } = computeStairRiseAndRisers(p, levelId, 3600);
+                    const outline = stairFootprint({ origin: cursor, width: 1000, length: lengthMm, angleDeg: stairHeading, layout: "straight" });
+                    return <g pointerEvents="none" stroke="#15647c" strokeWidth={24} data-stair-preview={stairHeading}>
+                      <polygon points={outline.map(pt => pt.join(",")).join(" ")} fill="#15647c" fillOpacity={.12} strokeDasharray="100 45" />
+                      <g transform={`translate(${cursor.join(" ")}) rotate(${stairHeading})`}>
+                        <path d={`M 180 500 H ${lengthMm - 180} l -280 -170 m 280 170 l -280 170`} fill="none" strokeWidth={45} />
+                      </g>
+                    </g>;
+                  })()}
+                  {(tool === "roof" || tool === "slab") && points.length >= 3 && (
+                    <circle cx={points[0][0]} cy={points[0][1]} r={100} pointerEvents="none"
+                      fill={distance(cursor, points[0]) < 100 ? "#15647c" : "white"} stroke="#15647c" strokeWidth={26} />
                   )}
                   {points.length > 0 && (
                     <polyline

@@ -329,6 +329,13 @@ export function summariseReceipt(toolName: string, text: string): string {
     if (Array.isArray(p.beams) && p.beams.length > 0) parts.push(plural(p.beams.length, "beam"));
     if (Array.isArray(p.stairs) && p.stairs.length > 0) parts.push(plural(p.stairs.length, "stair"));
   }
+  if (toolName === "read_architect_design" && str("section")) {
+    if (str("section") === "checks") {
+      parts.push(`${num("hardCount")} hard, ${num("clearanceCount")} clearance at ${num("clearanceMm")} mm (walls and columns)`);
+    } else {
+      parts.push(`${str("section")} · ${arr("items")?.length ?? 0} of ${num("total")}`);
+    }
+  }
   if (arr("created")) parts.push(`created ${plural(arr("created")!.length, "element")}`);
   if (arr("changed")) parts.push(`changed ${plural(arr("changed")!.length, "element")}`);
   if (arr("removed")) parts.push(`removed ${plural(arr("removed")!.length, "element")}`);
@@ -372,6 +379,10 @@ export function summariseReceipt(toolName: string, text: string): string {
  * JSON. The next step is named by its human title so the sentence matches the rest of the chat.
  */
 function describeRefusal(r: Record<string, unknown>): string {
+  if (r.status === "not-executed" && r.requestedTool === "read_architect_design" &&
+      object(r.next) && r.next.tool === "navigate_workspace" && object(r.next.args) && r.next.args.pane === "sketch") {
+    return "Not run. Open Design, then read the architectural design again.";
+  }
   const reason = typeof r.reason === "string" ? r.reason.replace(/\.$/, "") : "This step was not run";
   const next = r.next && typeof r.next === "object" ? (r.next as { tool?: unknown }).tool : undefined;
   const step = typeof next === "string" ? (TITLES[next] ?? humanise(next)) : null;

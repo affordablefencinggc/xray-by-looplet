@@ -1,9 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { demonstration, validateProject, distance, type ArchitectProject } from "./model.ts";
-import { designQuantities } from "./geometry.ts";
-import { previewDraft } from "./batchEdit.ts";
+import { demonstration, validateProject, distance, revise, type ArchitectProject } from "./model.ts";
+import { designQuantities, stairFootprint } from "./geometry.ts";
+import { previewDelete, previewDraft } from "./batchEdit.ts";
+import { defaultLayer, placeOnCurrentLayer, withoutHidden } from "./drawingLayers.ts";
+import { describeSelection, designObjects, idsOfKind, selectInRect } from "./selection.ts";
 import { shownMm } from "./displayNumbers.ts";
 import { primitives } from "./drawing.ts";
 
@@ -14,6 +16,7 @@ import {
   copySelection,
   describeCopy,
   describeTransform,
+  levelsOfSelection,
   selectionCentre,
   transformSelection,
   type TransformResult,
@@ -29,6 +32,106 @@ function c08Design(): ArchitectProject {
   return validateProject(p);
 }
 const within = (actual: number, expected: number, message: string, tolerance = 1e-5) => assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} is not ${expected}`);
+
+function stairDesign(): ArchitectProject {
+  const p = c08Design();
+  p.levels.push({ id: "upper", name: "Upper", elevation: 3000, height: 2700 });
+  p.stairs = [{
+    id: "flight", name: "Stair 1", revision: 3, levelId: p.levels[0].id, toLevelId: "upper",
+    origin: [1000, 2000], width: 1000, length: 4000, layout: "straight", riseMm: 3000,
+    riserCount: 17, goingMm: 250, cutUpperSlab: true, lifecycle: { status: "existing", reference: "Synthetic plan" },
+  }];
+  return validateProject(p);
+}
+
+test("stairs appear in the design list, level selection and marquees and can be deleted in a batch", () => {
+  const p = stairDesign(), level = p.levels[0].id;
+  assert.deepEqual(designObjects(p).find(row => row.id === "flight"), { id: "flight", kind: "stair", label: "Stair 1" });
+  assert.equal(describeSelection(p, ["flight"]), "1 stair");
+  assert.deepEqual(idsOfKind(p, "stair", level), ["flight"]);
+  assert.deepEqual(idsOfKind(p, "stair", "upper"), []);
+  const whole = { x0: 950, y0: 1950, x1: 5050, y1: 3050 }, edge = { ...whole, x1: 1020 };
+  assert.ok(selectInRect(p, level, whole, "window").includes("flight"));
+  assert.ok(!selectInRect(p, level, edge, "window").includes("flight"));
+  assert.ok(selectInRect(p, level, edge, "crossing").includes("flight"));
+  const deleted = previewDelete(p, ["flight", "c08-line"]);
+  assert.equal(deleted.refusal, null);
+  assert.equal(deleted.draft.stairs?.length, 0);
+  assert.deepEqual(deleted.items.map(item => item.id).sort(), ["c08-line", "flight"]);
+});
+
+test("stairs turn about the plan footprint centre or a typed pivot, then move without changing their heading or rise", () => {
+  const p = stairDesign(), before = structuredClone(p), ids = ["flight"];
+  const centre = selectionCentre(p, ids);
+  assert.deepEqual(centre, [3000, 2500]);
+  const turned = transformSelection(p, ids, { kind: "rotate", about: centre!, degrees: 90 });
+  assert.equal(turned.refusal, null);
+  assert.deepEqual(selectionCentre(turned.draft, ids), centre);
+  assert.deepEqual(turned.draft.stairs![0], { ...p.stairs![0], origin: [3500, 500], angleDeg: 90 });
+  assert.deepEqual(previewDraft(p, turned.draft).items.map(item => item.id), ids);
+  const rotated = revise(p, turned.draft);
+  assert.equal(rotated.stairs![0].revision, 4);
+  const moved = transformSelection(rotated, ids, { kind: "move", dx: -750, dy: 200 });
+  assert.equal(moved.refusal, null);
+  assert.deepEqual(moved.draft.stairs![0], { ...rotated.stairs![0], origin: [2750, 700] });
+  const pivoted = transformSelection(moved.draft, ids, { kind: "rotate", about: [100, 50], degrees: -180 });
+  assert.deepEqual(pivoted.draft.stairs![0], { ...rotated.stairs![0], origin: [-2550, -600], angleDeg: 270 });
+  const scaled = transformSelection(p, ids, { kind: "scale", about: [0, 0], factor: 2 });
+  assert.deepEqual(scaled.draft.stairs![0], { ...p.stairs![0], origin: [2000, 4000] });
+  assert.match(scaled.notes.join(" "), /keeps its run, width and rise/);
+  assert.deepEqual(p, before);
+});
+
+test("rotated stair copies track their full footprints and a copy to another level never cuts its own floor", () => {
+  const p = stairDesign(), original = p.stairs![0];
+  original.angleDeg = 350;
+  original.layout = "U";
+  const ids = [original.id], target = copySelection(p, ids, { kind: "around", about: [50, 100], copies: 1, degrees: 90 });
+  assert.equal(target.refusal, null);
+  const copy = target.draft.stairs![1];
+  assert.deepEqual(target.created, [copy.id]);
+  assert.notEqual(copy.id, original.id);
+  assert.notEqual(copy.name, original.name);
+  assert.equal(copy.revision, 1);
+  assert.equal(copy.lifecycle, undefined);
+  assert.equal(copy.angleDeg, 80);
+  const sourcePoints = stairFootprint(original);
+  stairFootprint(copy).forEach(([x, y], i) => {
+    within(x, 50 - (sourcePoints[i][1] - 100), "rotated footprint x");
+    within(y, 100 + (sourcePoints[i][0] - 50), "rotated footprint y");
+  });
+  assert.deepEqual(levelsOfSelection(p, new Set(ids)), [p.levels[0].id]);
+  const upstairs = copySelection(p, ids, { kind: "level", toLevelId: "upper", dx: 0, dy: 0 });
+  assert.equal(upstairs.refusal, null);
+  const top = validateProject(upstairs.draft).stairs![1];
+  assert.equal(top.levelId, "upper");
+  assert.equal(top.toLevelId, undefined);
+  assert.equal(top.cutUpperSlab, false);
+  p.levels.push({ id: "third", name: "Third", elevation: 6000, height: 2700 });
+  const connected = copySelection(p, ids, { kind: "level", toLevelId: "upper", dx: 250, dy: -500 });
+  const middle = validateProject(connected.draft).stairs![1];
+  assert.equal(middle.toLevelId, "third");
+  assert.equal(middle.cutUpperSlab, true);
+  assert.deepEqual(middle.origin, [1250, 1500]);
+  assert.equal(middle.angleDeg, 350);
+  assert.equal(original.toLevelId, "upper");
+});
+
+test("stairs follow the current layer and respect hidden and locked layer edits", () => {
+  const draft = stairDesign(), level = draft.levels[0].id;
+  draft.drawingLayers = [defaultLayer(), { id: "access", name: "Access", visible: true, locked: false }];
+  const p = placeOnCurrentLayer({ ...draft, stairs: [] }, draft, "access");
+  assert.equal(p.stairs![0].layerId, "access");
+  p.drawingLayers![1].visible = false;
+  assert.deepEqual(idsOfKind(p, "stair", level), []);
+  assert.deepEqual(withoutHidden(p).stairs, []);
+  assert.ok(!selectInRect(p, level, { x0: 0, y0: 0, x1: 6100, y1: 4000 }, "window").includes("flight"));
+  p.drawingLayers![1].visible = true;
+  p.drawingLayers![1].locked = true;
+  const move = transformSelection(p, ["flight"], { kind: "move", dx: 100, dy: 0 });
+  assert.match(previewDraft(p, move.draft).refusal ?? "", /Stair 1.*locked layer.*Access/);
+  assert.match(previewDelete(p, ["flight"]).refusal ?? "", /Stair 1.*locked layer.*Access/);
+});
 
 test("C-08: a move shifts what is selected by exactly the amount typed, keeps every id, leaves the doors, windows and dimensions a wall hosts with their wall, and does not touch the design given", () => {
   const p = c08Design(), before = structuredClone(p);

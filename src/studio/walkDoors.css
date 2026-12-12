@@ -52,6 +52,41 @@
   pointer-events: none;
 }
 .architect-walk-overlay { bottom: 88px; }
+.architect-3d[data-tools-hidden="true"] > :is(.arch-viewport-overlay-controls, .architect-lifecycle-legend, .arch-viewport-focus-hint),
+.architect-3d[data-tools-hidden="true"] > .arch-navigation > button:not(.arch-fold-tools, .arch-capture, .arch-return),
+.architect-3d[data-tools-hidden="true"][data-navigating="false"] > .arch-navigation > .arch-return {
+  display: none;
+}
+.architect-3d[data-navigating="true"] > .arch-navigation { right: auto; max-width: calc(100% - 16px); }
+.architect-3d[data-navigating="true"] .architect-walk-overlay { bottom: 10px; }
+:is(.building-walk-overlay, .architect-walk-overlay) .walk-touch {
+  display: flex;
+  order: 2;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  pointer-events: auto;
+}
+.workbench :is(.building-walk-overlay, .architect-walk-overlay) .walk-touch button {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  padding: 6px 12px;
+  border: 1px solid var(--color-line, #afa698);
+  border-radius: 8px;
+  background: var(--color-paper, white);
+  color: var(--color-ink, #202120);
+  touch-action: none;
+  user-select: none;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.workbench :is(.building-walk-overlay, .architect-walk-overlay) .walk-touch button:active,
+.workbench :is(.building-walk-overlay, .architect-walk-overlay) .walk-touch button:last-child {
+  background: var(--color-navy, #253c48);
+  color: var(--color-on-navy, white);
+}
 .building-walk-overlay > .walk-door-prompt,
 .architect-walk-overlay > .walk-door-prompt {
   order: 0;

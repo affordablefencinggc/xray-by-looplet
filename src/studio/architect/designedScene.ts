@@ -1,7 +1,7 @@
 import { Earcut } from "three/src/extras/Earcut.js";
 import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance.ts';
 import { parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
-import { roofElevationAt, roofFaces, roofSurface, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairFootprint, stairMetrics, wallSolids } from "./geometry.ts";
+import { roofElevationAt, roofFaces, roofSurface, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairMetrics, stairOpeningsByLevel, stairSteps, wallSolids } from "./geometry.ts";
 import { resolveServicePoint } from "./servicePoints.ts";
 import { roofCoveringLiftMm, trussChordTopMm, TRUSS_CHORD_DEPTH_MM } from "./roofClearance.ts";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
@@ -303,6 +303,7 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     part(`mullion-${mKey.replace(/[^a-zA-Z0-9_-]/g, "-")}`, "trim", `${levelById.get(mEntry.levelId)?.name ?? "Level"} curtain wall mullions`, "mullion", mEntry.levelId, levelOf(mEntry.levelId), mEntry.mesh,
       "Authored curtain-wall aluminium mullion & transom framing.");
   }
+  const stairOpenings = stairOpeningsByLevel(p);
   for (const slab of p.slabs) {
     owner = { id: slab.id, kind: "slab" };
     const levelElev = levelById.get(slab.levelId)?.elevation ?? lowest;
@@ -312,7 +313,7 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     const bottomAt = topAt ? (pt: Point) => topAt(pt) - slab.thickness : undefined;
     const shouldInset = !sloped && slab.slabType !== "timber-deck" && slab.slabType !== "paving" && (wallCountByLevel.get(slab.levelId) ?? 0) > 0;
     const m: Mesh = { positions: [], indices: [] };
-    for (const polyRings of slabPolygonsWithVoids(slab, p)) {
+    for (const polyRings of slabPolygonsWithVoids(slab, p, stairOpenings)) {
       const renderRings = shouldInset && polyRings.length > 0
         ? [insetOuterSlabRing(polyRings[0]!, 4), ...polyRings.slice(1)]
         : polyRings;
@@ -379,18 +380,10 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
   // CR-10: Stairs, Columns, Beams, Balustrades in Designed Model
   for (const st of p.stairs ?? []) {
     const levelElev = levelById.get(st.levelId)?.elevation ?? lowest;
-    const fp = stairFootprint(st);
     const metrics = stairMetrics(st);
     const stairMesh: Mesh = { positions: [], indices: [] };
-    for (let i = 0; i < metrics.riserCount; i++) {
-      const t0 = i / metrics.riserCount, t1 = (i + 1) / metrics.riserCount;
-      const stepQuad: Point[] = [
-        [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t0, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t0],
-        [fp[0]![0] + (fp[1]![0] - fp[0]![0]) * t1, fp[0]![1] + (fp[1]![1] - fp[0]![1]) * t1],
-        [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t1, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t1],
-        [fp[3]![0] + (fp[2]![0] - fp[3]![0]) * t0, fp[3]![1] + (fp[2]![1] - fp[3]![1]) * t0],
-      ];
-      extrude(stairMesh, [stepQuad], levelElev + i * metrics.riserHeightMm, levelElev + (i + 1) * metrics.riserHeightMm);
+    for (const step of stairSteps(st, levelElev)) {
+      extrude(stairMesh, [step.ring], step.bottom, step.top);
     }
     part(`stair-${st.id}`, "slab", st.name, "timber", st.levelId, levelOf(st.levelId), stairMesh, `${metrics.riserCount} risers @ ${metrics.riserHeightMm} mm, going ${metrics.goingMm} mm.`);
   }
