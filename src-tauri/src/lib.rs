@@ -4,6 +4,7 @@
 mod assistant_ai;
 mod bundled_engine;
 mod cad;
+mod chatgpt;
 mod handover;
 mod material_ai;
 mod minimax_ai;
@@ -939,6 +940,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(MaterialAiState::default())
         .manage(assistant_ai::AssistantAiState::default())
+        .manage(chatgpt::ChatGptState::default())
         .manage(minimax_ai::MinimaxState::default())
         .manage(cad::CadState::default())
         .manage(CadViewInvocationState::default())
@@ -971,6 +973,7 @@ pub fn run() {
                 window.state::<BomInvocationState>().cancel_all();
                 window.state::<CadViewInvocationState>().cancel_all();
                 window.state::<cad::CadState>().cancel_all();
+                window.state::<chatgpt::ChatGptState>().cancel_all();
                 window
                     .state::<assistant_ai::AssistantAiState>()
                     .cancel_all();
@@ -986,6 +989,9 @@ pub fn run() {
             assistant_ai::xray_assistant_status,
             assistant_ai::xray_assistant_turn,
             assistant_ai::xray_cancel_assistant,
+            chatgpt::xray_chatgpt_connection,
+            chatgpt::xray_chatgpt_turn,
+            chatgpt::xray_chatgpt_cancel,
             minimax_ai::xray_minimax_status,
             minimax_ai::xray_minimax_turn,
             minimax_ai::xray_configure_minimax,
@@ -1011,6 +1017,7 @@ pub fn run() {
                 app.state::<CadViewInvocationState>().cancel_all();
                 app.state::<cad::CadState>().cancel_all();
                 app.state::<assistant_ai::AssistantAiState>().cancel_all();
+                app.state::<chatgpt::ChatGptState>().cancel_all();
             }
         });
 }
@@ -1803,7 +1810,9 @@ mod tests {
     #[test]
     fn bom_ipc_enforces_frozen_request_and_source_bounds_before_runner() {
         assert_eq!(MAX_BOM_REQUEST_BYTES, 1_048_576);
-        assert_eq!(MAX_PLAN_BASE64_BYTES, 139_810_136);
+        // The plan contract and native picker both moved to 500 MiB in ce4615a30.
+        assert_eq!(MAX_PLAN_BYTES, 524_288_000);
+        assert_eq!(MAX_PLAN_BASE64_BYTES, 699_050_668);
         let runner = Arc::new(StaticRunner {
             calls: AtomicUsize::new(0),
             response: Value::Null,

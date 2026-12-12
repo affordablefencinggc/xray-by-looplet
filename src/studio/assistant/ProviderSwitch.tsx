@@ -5,7 +5,9 @@ import "./providerSwitch.css";
 
 const nativeBuild = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 const providerHint = (provider: AssistantProvider, native: boolean) =>
-  provider === "minimax"
+  provider === "chatgpt"
+    ? "Sign in through your browser. Supports source images and 3D canvas captures. No web search or image generation."
+    : provider === "minimax"
     ? `M3 supports source images and visible 3D canvas captures, not full-screen screenshots. Older M2 models are text only. No grounded web search.${native ? " On desktop, add your MiniMax key in assistant settings." : ""}`
     : "Supports source images, visible 3D canvas captures and grounded web search. The configured model is shown in connection details.";
 

@@ -185,6 +185,19 @@ export default defineConfig(({ command, isPreview }) => ({
   },
   resolve: { tsconfigPaths: true },
   plugins: [
+    {
+      name: "xray:local-chatgpt",
+      apply: "serve",
+      configureServer(server) {
+        server.middlewares.use(async (request, response, next) => {
+          if (request.url !== "/api/chatgpt-ai") return next();
+          try {
+            const { serveChatGpt } = await import("./src/lib/chatGptHttp.server.ts");
+            await serveChatGpt(request, response);
+          } catch { response.writeHead(503).end(); }
+        });
+      },
+    },
     pgliteBootstrapPlugin(),
     // Before tanstackStart so /auth/popup never falls through to the SPA.
     authPopupPlugin(),

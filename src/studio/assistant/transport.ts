@@ -1,6 +1,8 @@
 import { assistantRequestSchema, assistantResponseSchema, type AssistantRequest, type AssistantResponse } from './contract.ts';
 import { safeErrorText } from '../../lib/credentialShapes.ts';
-import { providerEndpoint, providerToolError, useAssistantProvider, type AssistantProvider } from './provider.ts';
+import { chatGptConnection, nativeChatGptTurn } from './chatGptConnection.ts';
+import { readReportedTokenCap } from './usageCost.ts';
+import { providerEndpoint, providerLabel, providerToolError, useAssistantProvider, type AssistantProvider } from './provider.ts';
 import { AssistantTransportError } from './providerRetry.ts';
 import { AI_OFF_MESSAGE, isProjectAiOff } from '../aiPrivacy.ts';
 import { z } from 'zod';
@@ -63,13 +65,14 @@ export async function assistantStatus(
 ) {
   if (isProjectAiOff(projectId)) {
     return {
-      provider: provider === 'minimax' ? 'MiniMax' : 'Gemini',
+      provider: providerLabel(provider),
       model: '',
       configured: false,
       available: false,
       message: AI_OFF_MESSAGE,
     };
   }
+  if (provider === 'chatgpt') return chatGptConnection('status');
   if (native()) { const { invoke } = await import('@tauri-apps/api/core'); return invoke<{ provider: string; model: string; configured: boolean; available: boolean; message: string }>(provider === 'minimax' ? 'xray_minimax_status' : 'xray_assistant_status').catch(nativeError); }
   const response = await fetch(providerEndpoint(provider), { cache: 'no-store' }).catch(async () => {
     const health = await checkServerHealth().catch(() => ({ ok: false }));
@@ -94,7 +97,14 @@ export async function assistantTurn(
   if (isProjectAiOff(projectId ?? extractProjectIdFromRequest(request))) {
     throw new AssistantTransportError(AI_OFF_MESSAGE, { retryable: false });
   }
-  if (provider === 'minimax' && request.webSearch) throw Error(providerToolError(provider, 'web_search'));
+  if (provider === 'chatgpt') {
+    // Codex exec has no hard output token limit. Preserve the user's cap by
+    // refusing the turn before dispatch instead of silently overspending.
+    if (request.usageCap || readReportedTokenCap(typeof localStorage === 'undefined' ? undefined : localStorage) !== null)
+      throw new AssistantTransportError('ChatGPT cannot enforce the configured token cap. Choose another provider. Nothing was sent.', { retryable: false });
+    if (native()) return nativeChatGptTurn(request, signal);
+  }
+  if (provider !== 'gemini' && request.webSearch) throw Error(providerToolError(provider, 'web_search'));
   const body = JSON.stringify(assistantRequestSchema.parse(request));
   let result: unknown;
   if (native()) {
@@ -105,7 +115,7 @@ export async function assistantTurn(
     finally { signal.removeEventListener('abort', cancel); }
   } else {
     // A dropped connection is an outage (trying again can help). A stop is not: it is passed on untouched.
-    const response = await fetch(providerEndpoint(provider), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal })
+    const response = await fetch(providerEndpoint(provider), { method: 'POST', headers: { 'Content-Type': 'application/json', ...(provider === 'chatgpt' ? { 'X-Xray-Client': 'live-assistant' } : {}) }, body, signal, redirect: 'error' })
       .catch(async (error) => {
         if (signal.aborted) throw error;
         const health = await checkServerHealth().catch(() => ({ ok: false }));
@@ -132,5 +142,6 @@ export async function assistantTurn(
   signal.throwIfAborted();
   const parsed = assistantResponseSchema.parse(result);
   if (parsed.requestId !== request.requestId) throw Error('Assistant response identity mismatch.');
+  if (provider === 'chatgpt' && parsed.model !== 'ChatGPT-Codex') throw Error('ChatGPT provider mismatch.');
   return parsed;
 }

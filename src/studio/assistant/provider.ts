@@ -10,20 +10,21 @@ import { create } from "zustand";
  * Persisted per browser profile so a reload does not silently move the user back to a provider
  * they switched away from.
  */
-export type AssistantProvider = "gemini" | "minimax";
+export type AssistantProvider = "gemini" | "minimax" | "chatgpt";
 
 // Default new and existing profiles to Gemini (reliable tool calling, vision, web search, and rendering);
 // subsequent explicit choices persist cleanly.
 export const PROVIDER_KEY = "xray:assistant-provider:v3";
 
-/** Native builds only carry the Gemini transport, so the switch is web-only. */
+/** The local X-Ray server and desktop app use an isolated Codex sign-in for ChatGPT. */
 export const PROVIDERS: ReadonlyArray<{ provider: AssistantProvider; label: string; endpoint: string; hint: string }> = [
   { provider: "gemini", label: "Gemini", endpoint: "/api/assistant-ai", hint: "Google Gemini. Supports images, reliable plan tracing, and grounded web search." },
   { provider: "minimax", label: "MiniMax", endpoint: "/api/minimax-ai", hint: "MiniMax. M3 supports source images and screenshots; older M2 models are text only. No grounded web search." },
+  { provider: "chatgpt", label: "ChatGPT", endpoint: "/api/chatgpt-ai", hint: "Sign in through Codex on this computer. Supports images and X-Ray tools. No web search or image generation." },
 ];
 
 export function isAssistantProvider(value: unknown): value is AssistantProvider {
-  return value === "gemini" || value === "minimax";
+  return value === "gemini" || value === "minimax" || value === "chatgpt";
 }
 
 /** Missing or unreadable preferences default to Gemini. */
@@ -66,7 +67,7 @@ export function resolveAvailableDefaultProvider(args: {
   fallbackProvider: AssistantProvider;
   fallbackAvailable: boolean;
 }): AssistantProvider {
-  if (!args.explicit && !args.selectedAvailable && args.fallbackAvailable) return args.fallbackProvider;
+  if (args.selected !== "chatgpt" && args.fallbackProvider !== "chatgpt" && !args.explicit && !args.selectedAvailable && args.fallbackAvailable) return args.fallbackProvider;
   return args.selected;
 }
 

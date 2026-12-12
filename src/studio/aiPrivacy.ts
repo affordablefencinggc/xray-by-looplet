@@ -27,6 +27,10 @@ export const AI_DATA_FLOW_STATEMENT = {
       name: "MiniMax",
       uses: "Live Assistant (when MiniMax is selected) — conversation messages, tool receipts, and any sheet or viewport images attached to your prompt.",
     },
+    {
+      name: "ChatGPT",
+      uses: "Live Assistant when selected. X-Ray passes the conversation, project context, requested tool results and attached images to OpenAI through the local Codex CLI. Browser sign-in is separate from project files.",
+    },
   ],
   localOnlyNote:
     "API keys are never stored inside project files or exported backups. Switching AI off applies immediately to this project in this browser.",

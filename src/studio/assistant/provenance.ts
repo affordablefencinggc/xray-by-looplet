@@ -9,11 +9,11 @@ import { ASSISTANT_OPERATING_MANUAL } from './skills.ts';
  */
 export const instructionProvenanceSchema = z.object({
   manualSha256: z.string().regex(/^[a-f0-9]{64}$/), manualBytes: z.number().int().positive().safe(),
-  policyVersion: z.string().min(1).max(80), workflowVersion: z.string().min(1).max(80), provider: z.enum(['gemini', 'minimax']),
+  policyVersion: z.string().min(1).max(80), workflowVersion: z.string().min(1).max(80), provider: z.enum(['gemini', 'minimax', 'chatgpt']),
 }).strict();
 export type InstructionProvenance = z.infer<typeof instructionProvenanceSchema>;
 
-export async function instructionProvenance(input: { provider: 'gemini' | 'minimax'; policyVersion: string; workflowVersion: string; manual?: string }): Promise<InstructionProvenance> {
+export async function instructionProvenance(input: { provider: InstructionProvenance['provider']; policyVersion: string; workflowVersion: string; manual?: string }): Promise<InstructionProvenance> {
   const bytes = new TextEncoder().encode(input.manual ?? ASSISTANT_OPERATING_MANUAL);
   const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
   return instructionProvenanceSchema.parse({ manualSha256: digest, manualBytes: bytes.length, policyVersion: input.policyVersion, workflowVersion: input.workflowVersion, provider: input.provider });

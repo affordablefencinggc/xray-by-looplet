@@ -69,12 +69,13 @@ test("SEC: per-project AI-off switch persists under xray:ai-off:<projectId> and 
   assert.equal(setProjectAiOff("proj-a", true, broken), false);
 });
 
-test("SEC: Data-Flow Statement names Google Gemini and MiniMax and confirms zero bytes leave when AI is off", () => {
+test("SEC: Data-Flow Statement names Google Gemini, MiniMax and ChatGPT and confirms zero bytes leave when AI is off", () => {
   assert.match(AI_DATA_FLOW_STATEMENT.summary, /zero drawing/i);
   assert.match(AI_DATA_FLOW_STATEMENT.summary, /leave this machine/i);
   const names = AI_DATA_FLOW_STATEMENT.providers.map((p) => p.name);
   assert.ok(names.includes("Google Gemini"), "must name Google Gemini");
   assert.ok(names.includes("MiniMax"), "must name MiniMax");
+  assert.ok(names.includes("ChatGPT"), "must name ChatGPT");
 });
 
 test("SEC: assistantStatus and assistantTurn make zero outbound AI requests when AI is off for the project", async () => {

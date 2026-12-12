@@ -1,6 +1,8 @@
 ﻿import { useState } from 'react';
 import { Plug, RefreshCw, Copy } from 'lucide-react';
 import { WorkspaceDialog } from './WorkspaceDialog';
+import { ChatGptConnect } from './assistant/ChatGptConnect';
+import { useLiveAssistant } from './liveAssistantState';
 import { GLOSSARY } from "./glossary";
 import { safeErrorText } from "../lib/credentialShapes";
 
@@ -31,7 +33,7 @@ export function McpConnectionButton() {
         setConfig('');
         setStatus(
           isTauri
-            ? 'Built-in AI (MiniMax Live Assistant) is already connected inside this desktop app with direct access to X-Ray tools — no separate MCP setup is required. External stdio MCP (for Claude Desktop / Cursor) is available when running the local X-Ray web server.'
+            ? 'External stdio MCP requires the local X-Ray server. Live Assistant connects to workspace tools separately.'
             : 'External stdio MCP is not enabled on this hosted web server. Use the built-in Live Assistant, or run X-Ray locally to expose stdio MCP for Claude Desktop / Cursor.',
         );
         return;
@@ -61,9 +63,15 @@ export function McpConnectionButton() {
     finally { setChecking(false); }
   }
   return <>
-    <button type="button" className="pill" aria-label="MCP connections" title={GLOSSARY.mcp} onClick={() => { setOpen(true); void load(); }}><Plug size={16} /> MCP</button>
-    {open && <WorkspaceDialog title="External model connections" onClose={() => setOpen(false)}>
+    <button type="button" className="pill" aria-label="MCP connections" title={GLOSSARY.mcp} onClick={() => setOpen(true)}><Plug size={16} /> MCP</button>
+    {open && <WorkspaceDialog title="AI connections" onClose={() => setOpen(false)}>
       <div className="mcp-connection-body">
+        <ChatGptConnect mode="dialog" onReady={() => {
+          setOpen(false);
+          useLiveAssistant.setState({ open: true });
+        }} />
+        <details className="external-mcp-details" onToggle={event => { if (event.currentTarget.open) void load(); }}>
+        <summary>Advanced · External MCP clients (stdio)</summary>
         <p>Connect Claude Desktop, Cursor or another MCP-compatible client to the X-Ray engine on this computer. Your external model launches the server when it connects.</p>
         <p role="status">{status}</p>
         {!standaloneDesktop && (
@@ -76,6 +84,7 @@ export function McpConnectionButton() {
         )}
         <p>These engine tools read source files, perform takeoff and calibration, and produce marked PDFs and wireframe scenes. They do not control the open chat or automatically read this browser’s unsaved project.</p>
         {!!tools.length && <details><summary>Verified external tools ({tools.length})</summary><ul>{tools.map(name => <li key={name}>{name}</li>)}</ul></details>}
+        </details>
       </div>
     </WorkspaceDialog>}
   </>;

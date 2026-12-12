@@ -157,6 +157,10 @@ async function runWorker() {
   server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url ?? "/", `http://${request.headers.host ?? `${host}:${port}`}`);
+      if (request.url === "/api/chatgpt-ai") {
+        const { serveChatGpt } = await import("../src/lib/chatGptHttp.server.ts");
+        return await serveChatGpt(request, response);
+      }
       const file = staticFile(url.pathname);
       if (file) {
         const ext = extname(file.path).toLowerCase();

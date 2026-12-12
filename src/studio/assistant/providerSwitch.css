@@ -48,6 +48,8 @@
      across the canvas. Bounded by the panel's own width rather than the viewport's. */
   min-width: min(240px, 100%);
   max-width: 100%;
+  max-height: min(46vh, 330px);
+  overflow-y: auto;
   box-sizing: border-box;
   padding: 4px;
   border: 1px solid var(--assistant-edge, #aea493);
@@ -103,3 +105,62 @@
   line-height: 1.35;
   color: var(--assistant-muted, #6b6256);
 }
+
+.workspace-dialog:has(.mcp-connection-body) { width: min(560px, calc(100vw - 28px)); }
+.workspace-dialog .mcp-connection-body { grid-template-columns: minmax(0, 1fr); padding: clamp(12px, 4vw, 24px); }
+.external-mcp-details { border-top: 1px solid var(--color-line); overflow-wrap: anywhere; }
+.external-mcp-details > summary { cursor: pointer; padding: 13px 0; font-weight: 600; min-height: 44px; }
+.external-mcp-details > :not(summary) { margin: 0 0 12px; }
+.external-mcp-details pre { max-height: 180px; overflow: auto; }
+.chatgpt-connect {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px;
+  background: var(--assistant-paper, var(--color-paper, #faf8f3));
+  border: 1px solid var(--assistant-line, var(--color-line, #d4cbb8));
+  border-radius: 12px;
+  color: var(--assistant-ink, var(--color-ink, #1c1812));
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.chatgpt-connect.is-compact { padding: 0; border: 0; margin-block: 10px; background: transparent; font-size: 13px; }
+.chatgpt-connect h3 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 17px; font-weight: 650; }
+.chatgpt-connect p { margin: 0; }
+.chatgpt-connect-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.assistant-canvas-action:has(.chatgpt-connect) {
+  display: grid;
+  grid-template-columns: minmax(95px, 1fr) minmax(140px, 1.3fr);
+  gap: 8px;
+  align-items: center;
+}
+.assistant-canvas-action .chatgpt-connect.is-compact { margin: 0; }
+.assistant-canvas-action .chatgpt-connect-actions small { display: none; }
+.assistant-canvas-action .chatgpt-connect-actions > button[type="button"] { font-size: 12px; padding-inline: 6px; gap: 5px; }
+.assistant-canvas-action:has(.chatgpt-connect p) { grid-template-columns: 1fr; }
+.assistant-canvas-action .chatgpt-connect:has(p) { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+.assistant-canvas-action .chatgpt-connect p { font-size: 12px; }
+.assistant-canvas-action .chatgpt-connect .chatgpt-connect-actions button.chatgpt-primary:hover:not(:disabled) { background: #064769; }
+.chatgpt-connect .chatgpt-connect-actions > button[type="button"] {
+  cursor: pointer;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: max(44px, 2.75rem);
+  max-width: 100%;
+  padding: 8px 13px;
+  gap: 7px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--assistant-edge, var(--color-line));
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+}
+.chatgpt-connect .chatgpt-connect-actions > button.chatgpt-primary[type="button"] { background: #075985; border-color: #075985; color: white; }
+.chatgpt-connect-actions button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
+.chatgpt-connect-actions button.chatgpt-primary:hover:not(:disabled) { background: #064769; }
+.chatgpt-connect-actions button:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+.chatgpt-connect-actions button:disabled { cursor: not-allowed; opacity: .6; }

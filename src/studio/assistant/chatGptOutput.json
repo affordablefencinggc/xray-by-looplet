@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "answer",
+        "tool"
+      ]
+    },
+    "text": {
+      "type": "string"
+    },
+    "tool": {
+      "type": "string"
+    },
+    "arguments": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "text",
+    "tool",
+    "arguments"
+  ],
+  "additionalProperties": false
+}

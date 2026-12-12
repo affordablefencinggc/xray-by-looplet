@@ -538,10 +538,9 @@ mod tests {
     /// brief behind SAFETY_MANUAL and one space, so SYSTEM_INSTRUCTION_LEN is
     /// SAFETY_MANUAL.len() + 1 + COMPOSED_BRIEF_LEN; the pinned assertion computes exactly that
     /// right-hand side, so a failure reports the figure to paste as the `left:` value it prints.
-    // Includes the current authored calculator and receipt guidance (e7c0c4d), and the
-    // corrected execution-budget figures in skills-atlas.md.
-    const COMPOSED_BRIEF_LEN: usize = 11994;
-    const SYSTEM_INSTRUCTION_LEN: usize = 14641;
+    // Pinned against build-assistant-context.mjs --check and the web manual.
+    const COMPOSED_BRIEF_LEN: usize = 11722;
+    const SYSTEM_INSTRUCTION_LEN: usize = 14554;
     #[test]
     fn system_instruction_appends_the_brief_to_the_safety_manual() {
         let instruction: &str = SYSTEM_INSTRUCTION.as_str();
@@ -588,6 +587,12 @@ mod tests {
             instruction.len(),
             SYSTEM_INSTRUCTION_LEN,
             "SYSTEM_INSTRUCTION length moved; it is SAFETY_MANUAL.len() + 1 + COMPOSED_BRIEF_LEN, so update this pin to the `left:` value printed above"
+        );
+        // Pin the actual bytes used by the ChatGPT and web providers as well as the length.
+        use sha2::{Digest, Sha256};
+        assert_eq!(
+            format!("{:x}", Sha256::digest(instruction.as_bytes())),
+            "e815220ef710baccc4403f4ec6b15c602bc22b5b760f11097bffd5f93cad161f"
         );
         // Every section must actually reach the instruction, in the fixed composition order
         // build-assistant-context.mjs pins, so a reordered or missing include_str! is caught.

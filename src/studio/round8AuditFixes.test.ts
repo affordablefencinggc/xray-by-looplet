@@ -155,7 +155,9 @@ test("Desktop MCP dialog safely handles HTML SPA responses without raw JSON synt
   const mcp = read("./McpConnectionButton.tsx");
   assert.match(mcp, /!ct\.includes\(['"]application\/json['"]\)/);
   assert.match(mcp, /text\.trimStart\(\)\.startsWith\(['"]<['"]\)/);
-  assert.match(mcp, /Built-in AI \(MiniMax Live Assistant\) is already connected inside this desktop app/);
+  assert.match(mcp, /External stdio MCP requires the local X-Ray server/);
+  assert.doesNotMatch(mcp, /is already connected inside this desktop app/);
+  assert.match(mcp, /<ChatGptConnect/);
 });
 
 test("Dark mode softens selected states & inputs, themes Design/Assistant, and renders 42px chrome logo", () => {

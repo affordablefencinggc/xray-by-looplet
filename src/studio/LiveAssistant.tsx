@@ -47,6 +47,7 @@ import {
 } from "lucide-react";
 import { useStudio } from "./store";
 import { isProjectAiOff, subscribeAiPrivacy } from "./aiPrivacy";
+import { ChatGptConnect, CHATGPT_CONNECTION_CHANGED } from "./assistant/ChatGptConnect";
 import { CANVAS_FOCUS_EVENT } from "./canvasFocus";
 import { assistantProjectScopeMatches, assistantUiForProject, assistantUiForStoredProject, useLiveAssistant } from "./liveAssistantState";
 import { PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity, withProjectActivity } from "./projectActivity.ts";
@@ -154,6 +155,11 @@ export function LiveAssistant() {
   const sheet = useStudio((s) => s.sheet);
   const hydrated = useStudio((s) => s.persistenceHydrated);
   const jobId = useStudio((s) => s.job.id);
+  const aiOffForProject = useSyncExternalStore(
+    subscribeAiPrivacy,
+    () => isProjectAiOff(jobId),
+    () => false,
+  );
   const assistantUi = useLiveAssistant();
   const { open, guide } = assistantUi;
   const { draft, nccReferences: selectedNcc } = assistantUiForProject(assistantUi, jobId);
@@ -257,6 +263,15 @@ export function LiveAssistant() {
   }, [continued]);
   const [loading, setLoading] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    const refreshChatGpt = () => {
+      if (useAssistantProvider.getState().provider !== "chatgpt") return;
+      setAcknowledgedError(chat.error ?? null);
+      setRefresh(value => value + 1);
+    };
+    window.addEventListener(CHATGPT_CONNECTION_CHANGED, refreshChatGpt);
+    return () => window.removeEventListener(CHATGPT_CONNECTION_CHANGED, refreshChatGpt);
+  }, [chat.error]);
   const input = useRef<HTMLTextAreaElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const fileInput = useRef<HTMLInputElement>(null),
@@ -378,14 +393,14 @@ export function LiveAssistant() {
   useEffect(() => {
     let active = true;
     setStatusResult(null);
-    assistantStatus(selectedProvider)
+    assistantStatus(selectedProvider, jobId)
       .then(async (value) => {
         if (!active) return;
         const explicit = hasExplicitStoredProvider(typeof localStorage === "undefined" ? null : localStorage);
-        if (!explicit && !value.available && !autoSwitchedProvider.current) {
+        if (selectedProvider !== "chatgpt" && !explicit && !value.available && !autoSwitchedProvider.current) {
           const fallbackProvider: AssistantProvider = selectedProvider === "minimax" ? "gemini" : "minimax";
           try {
-            const fallbackStatus = await assistantStatus(fallbackProvider);
+            const fallbackStatus = await assistantStatus(fallbackProvider, jobId);
             if (!active) return;
             const resolved = resolveAvailableDefaultProvider({
               explicit,
@@ -394,7 +409,7 @@ export function LiveAssistant() {
               fallbackProvider,
               fallbackAvailable: fallbackStatus.available,
             });
-            if (resolved !== selectedProvider) {
+            if (resolved !== selectedProvider && !chatBusyRef.current && useAssistantProvider.getState().provider === selectedProvider) {
               autoSwitchedProvider.current = true;
               setStatusResult({ provider: resolved, value: fallbackStatus });
               useAssistantProvider.setState({ provider: resolved });
@@ -421,7 +436,7 @@ export function LiveAssistant() {
     return () => {
       active = false;
     };
-  }, [open, refresh, selectedProvider]);
+  }, [open, refresh, selectedProvider, jobId, aiOffForProject]);
   useEffect(() => {
     if (!hydrated) return;
     updateAttachmentSession(jobId, () => emptyAssistantAttachmentSession(jobId));
@@ -979,11 +994,6 @@ export function LiveAssistant() {
     [selectedTrade, showAllTradeItems],
   );
   const activeVideo = findWalkthroughVideoById(activeVideoId) ?? walkthroughVideos[0] ?? null;
-  const aiOffForProject = useSyncExternalStore(
-    subscribeAiPrivacy,
-    () => isProjectAiOff(jobId),
-    () => false,
-  );
   if (!panel.rect) return null;
   const rect = panel.rect;
   const activeProviderError = chat.error && chat.error !== acknowledgedError ? chat.error : null;
@@ -994,7 +1004,14 @@ export function LiveAssistant() {
     lastError: activeProviderError,
     aiOff: aiOffForProject,
   });
-  const statusLabel = statusDisplay.label;
+  const statusLabel = selectedProvider === "chatgpt" && statusDisplay.ready && !chat.busy
+    ? "ChatGPT connected" : statusDisplay.label;
+  const chatGptReady = () => {
+    setDrawer(null);
+    setMessage("");
+    setAcknowledgedError(chat.error ?? null);
+    requestAnimationFrame(() => input.current?.focus());
+  };
   return createPortal(
     <aside
       className={`live-assistant ${open ? "is-open" : ""} ${panel.gesturing ? "is-gesturing" : ""}`}
@@ -1151,6 +1168,9 @@ export function LiveAssistant() {
               <Maximize2 size={15} aria-hidden="true" />
               Open canvas
             </button>
+            {!drawer && <div className="assistant-chatgpt-actions">
+              <ChatGptConnect mode="compact" disabled={chat.busy || readingImages || switching} onReady={chatGptReady} />
+            </div>}
           </div>
           <WorkPacketPanel projectId={jobId} current={chat.workPacket} />
           <MonkeyPanel record={monkey.records.filter(r=>r.projectId===jobId).at(-1)} error={monkey.error} busy={chat.busy||chat.loadingHistory} onReview={()=>{
@@ -1685,6 +1705,7 @@ export function LiveAssistant() {
             {drawer === "settings" && (
               <div className="assistant-connection-settings">
                 <SectionJump scope=".assistant-connection-settings" targets={ASSISTANT_SETTINGS_SECTIONS} />
+                <ChatGptConnect mode="settings" disabled={chat.busy || readingImages || switching} onReady={chatGptReady} />
                 <fieldset className="assistant-diagram-settings"><legend>Developer mode</legend>
                   <label><input type="checkbox" checked={developerMode.enabled} onChange={event=>setDeveloperMode(event.target.checked)}/>Review assistant performance after each task</label>
                   <small>Off by default. When enabled, adds a brief internal self-review of the result, mistakes and improvements. Changes apply to the next task; project permissions stay the same.</small>
@@ -1717,7 +1738,9 @@ export function LiveAssistant() {
                 <p id="assistant-provider-status">
                   <strong>AI provider</strong>
                   <br />
-                  {status
+                  {aiOffForProject ? "AI is off for this project." : selectedProvider === "chatgpt"
+                    ? statusLabel
+                    : status
                     ? statusDisplay.failed
                       ? `${status.provider} · ${status.model} — ${statusDisplay.detail}`
                       : status.available
@@ -2095,7 +2118,7 @@ export function LiveAssistant() {
           className={`assistant-status-light ${statusDisplay.ready ? "is-on" : "is-off"}`}
           role="img"
           aria-label={statusDisplay.failed ? "Assistant provider request failed" : statusDisplay.ready ? "Assistant provider configured" : "Assistant provider not ready"}
-          title={statusDisplay.detail}
+          title={selectedProvider === "chatgpt" ? statusLabel : statusDisplay.detail}
         />
         <ChevronUp size={14} className={open ? "is-flipped" : ""} />
       </button>
