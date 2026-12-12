@@ -27,8 +27,9 @@ test('only a local same-origin JSON request may initiate ChatGPT sign-in', async
   t.after(close);
   const post=(headers:Record<string,string>,action:object={action:'login'})=>fetch(origin,{method:'POST',
     headers:{origin,'Content-Type':'application/json','X-Xray-Client':'live-assistant',...headers},body:JSON.stringify(action)});
-  for(const headers of [{origin:'https://example.org'}, {origin:''},{'X-Xray-Client':''},{'X-Forwarded-For':'127.0.0.1'},{'Sec-Fetch-Site':'cross-site'}]){
-    assert.equal((await post(headers as Record<string,string>)).status,403);
+  const denied: Record<string, string>[] = [{origin:'https://example.org'}, {origin:''},{'X-Xray-Client':''},{'X-Forwarded-For':'127.0.0.1'},{'Sec-Fetch-Site':'cross-site'}];
+  for(const headers of denied){
+    assert.equal((await post(headers)).status,403);
   }
   assert.equal((await post({'Content-Type':'text/plain'})).status,415);
   assert.equal((await post({}, {action:'login',args:['--version']})).status,400);
