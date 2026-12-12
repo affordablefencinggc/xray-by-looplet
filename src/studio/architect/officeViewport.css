@@ -1,0 +1,386 @@
+.ov-panel,
+.ov-inline,
+.ov-surface {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.ov-panel {
+  min-height: 536px;
+  height: auto;
+  background: #101e2c;
+}
+.ov-panel .ov-inline {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.ov-hint {
+  display: none;
+  color: #a5b9ce;
+  font-size: 12px;
+}
+@container office3d (min-width:1030px) {
+  .ov-hint {
+    display: block;
+    padding-right: 120px;
+  }
+}
+.ov-panel .ov-dialog {
+  padding: 0;
+  margin: auto;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  background: #101e2c;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.ov-dialog::backdrop {
+  background: #0b1420;
+}
+.ov-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: #1a3443;
+  color: white;
+  gap: 8px;
+  padding: 12px;
+}
+.ov-fallback svg {
+  width: 100%;
+  max-height: 520px;
+}
+.ov-surface {
+  container: office3d / inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.ov-layout {
+  inset: 0;
+  position: absolute;
+  color: #edf6ff;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 12px 0;
+  background: radial-gradient(ellipse at 58% 45%, #364d62, #1a2b3c 52%, #0d1926 100%);
+  font-size: 12px;
+  line-height: 1.25;
+  user-select: none;
+}
+.ov-layout .ov-header,
+.ov-layout .ov-footer {
+  padding: 0 12px;
+}
+.ov-header,
+.ov-readout,
+.ov-footer {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+}
+.ov-tools,
+.ov-stepper,
+.ov-trades {
+  display: flex;
+  align-items: center;
+}
+.ov-tools,
+.ov-stepper {
+  border-radius: 10px;
+  background: #0b1521ba;
+  box-shadow:
+    0 0 0 1px #d9efff2b,
+    0 4px 12px #04142b26;
+  backdrop-filter: blur(12px);
+}
+.ov-tools svg,
+.ov-stepper svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  stroke-width: 1.8;
+}
+.workbench .architect-workspace .sr-panel .ov-surface .ov-layout button {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px !important;
+  height: 44px;
+  border: 0 !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 10px;
+  font: inherit;
+  font-weight: 550;
+  line-height: 1;
+  border-radius: 9px;
+  color: #c3d2e3 !important;
+  background: transparent !important;
+  box-shadow: none;
+  isolation: isolate;
+}
+.ov-layout button::before {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  border-radius: 6px;
+  inset: 4px 3px;
+  pointer-events: none;
+}
+.ov-layout button:hover::before {
+  background: #bddbff20;
+}
+.ov-layout button[aria-pressed="true"]::before {
+  background: #45778b5e;
+  box-shadow: inset 0 0 0 1px #87c8d02e;
+}
+.ov-layout .ov-tools button[aria-pressed="true"] :is(svg, span) {
+  color: #9ff8ec;
+}
+.ov-layout button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ov-layout :is(button, div):focus-visible {
+  outline: 2px solid #81f7e2 !important;
+  outline-offset: -2px !important;
+}
+.ov-stepper {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  flex-direction: row;
+}
+.ov-stepper strong {
+  padding: 3px 0;
+  font-size: 12px;
+  color: #9ff8ec;
+}
+.ov-scene {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+}
+.ov-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ov-tower,
+.ov-level {
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+.ov-scene :is(.ov-tower, .ov-level):active {
+  cursor: grabbing;
+}
+.ov-layout[data-view="tower"] .ov-level,
+.ov-layout[data-view="floor"] .ov-tower {
+  display: none;
+}
+.ov-layout [data-plate],
+.ov-layout :is([data-obstacle], [data-route]) {
+  position: absolute;
+  pointer-events: none;
+  transform: translateY(-50%);
+  color: #a1b6c9;
+  letter-spacing: 0.035em;
+  font:
+    600 11px/1.4 ui-monospace,
+    Consolas,
+    monospace;
+  border-radius: 4px;
+  padding: 3px 5px;
+  text-shadow: 0 1px 4px #091729;
+}
+.ov-layout [data-plate][data-active="true"] {
+  color: #9affec;
+  background: #0f373c;
+  outline: 1px solid #6df5de8a;
+}
+.ov-layout [data-plate][data-active="true"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  height: 1px;
+  width: 14px;
+  background: #73ebda;
+}
+.ov-layout :is([data-obstacle], [data-route]) {
+  transform: translate(-50%, calc(-100% - 32px));
+  background: #301f19;
+  border: 1px solid #ffb375;
+  color: #ffd49f;
+  font-weight: 600;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  letter-spacing: 0;
+}
+.ov-layout [data-route] {
+  color: #edf7ff;
+  background: #102334;
+}
+.ov-layout [data-obstacle="Blocked"] {
+  color: #ffc3c4;
+  border-color: #ff808a;
+  background: #351b26;
+}
+.ov-layout :is([data-obstacle], [data-route])::after,
+.ov-layout :is([data-obstacle], [data-route])::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 32px;
+  background: currentColor;
+}
+.ov-layout :is([data-obstacle], [data-route])::after {
+  transform: translate(-50%, 30px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #27152475;
+}
+.ov-footer {
+  flex-direction: column;
+  gap: 5px;
+}
+.ov-readout {
+  color: #a8bfd2;
+  font-size: 11px;
+  width: 100%;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ov-readout span + span::before {
+  content: "·";
+  margin: 0 6px 0 2px;
+}
+.ov-trades {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ov-trades i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+@container office3d (min-width:670px) {
+  [data-view="auto"] .ov-scene {
+    grid-template-columns: minmax(256px, 34%) minmax(0, 1fr);
+  }
+  [data-view="auto"] .ov-level::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9%;
+    width: 1px;
+    height: 82%;
+    background: linear-gradient(transparent, #a4cbed40, transparent);
+    pointer-events: none;
+  }
+  .ov-layout .ov-header,
+  .ov-layout .ov-footer {
+    padding-inline: 20px;
+  }
+  .ov-layout {
+    padding-block: 18px;
+  }
+  .ov-tools {
+    position: relative;
+    z-index: 1;
+  }
+  .ov-layout .ov-stepper {
+    right: 168px;
+    top: -44px;
+  }
+  .ov-footer {
+    flex-direction: row;
+    gap: 12px;
+  }
+  .ov-readout {
+    width: auto;
+    font-size: 12px;
+    flex-direction: column;
+    align-items: end;
+  }
+  .ov-readout span + span::before {
+    display: none;
+  }
+  .ov-trades {
+    border-radius: 10px;
+    background: #0b15219e;
+    box-shadow: 0 0 0 1px #d9efff20;
+  }
+}
+@container office3d (max-width:669.98px) {
+  .ov-layout .ov-stepper {
+    top: auto;
+    bottom: 3px;
+    right: 9px;
+  }
+  .ov-trades button {
+    padding-inline: 7px !important;
+  }
+}
+@container office3d (max-width:339px) {
+  .ov-tools span {
+    display: none;
+  }
+  .ov-layout .ov-header,
+  .ov-layout .ov-footer {
+    padding-inline: 6px;
+  }
+  .ov-layout .ov-trades {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .ov-layout .ov-readout {
+    flex-direction: column;
+  }
+  .ov-readout span + span::before {
+    display: none;
+  }
+}
+@container office3d (max-width:239px) {
+  .ov-layout .ov-header {
+    flex-direction: column;
+  }
+  .ov-layout .ov-stepper {
+    right: 5px;
+    top: auto;
+    bottom: 0;
+  }
+  .ov-layout .ov-trades button {
+    font-size: 10px !important;
+    min-width: 0 !important;
+    padding-inline: 3px !important;
+  }
+}
+@media (max-width: 720px) {
+  .ov-panel {
+    min-height: 540px;
+    order: 2;
+  }
+}

@@ -3,6 +3,7 @@ import study from "../../../engine/fixtures/cad/office-review.json";
 import { serviceColours } from "./serviceRouteGeometry.ts";
 import { serviceTrades } from "./serviceRouting.ts";
 import "./officeCoordination.css";
+import { OfficeViewport } from "./OfficeViewport.tsx";
 
 // Precomputed Python outputs. This view never reads the active project or estimates a missing path.
 const { before, after } = study;
@@ -19,10 +20,10 @@ const draw = (points: number[][], transform: (p: number[]) => string) => points.
 const coord = ([x,y]: number[]) => x + "," + y;
 const iso = ([x,y,z]: number[]) => [155 + (x-y) * .012, 438 + (x+y) * .0046 - z * .0139].join(",");
 function Building({level, select}: {level: number; select: (n: number) => void}) {
-  return <div className="of-stack">
+  return <OfficeViewport level={level} select={select}>
     <svg viewBox="0 0 344 548" role="img" aria-label="Eight floor plates, coordinated paths and a continuous riser">
       {levels.slice().reverse().map(n => {
-        const z = rowsAt(after,n)[0].start[2], selected = n === level, floor = z - 1100;
+        const selected = n === level, floor = (n-1)*3600;
         const outline = [[0,0,floor],[12000,0,floor],[12000,8000,floor],[0,8000,floor]];
         return <g key={n} opacity={selected ? 1 : .72} onClick={() => select(n)} style={{cursor:"pointer"}}>
           <polygon points={draw(outline,iso)} fill={selected ? "#346b72" : "#284252"} stroke={selected ? "#a5f5dc" : "#6b8795"} strokeWidth={selected ? 2 : 1}/>
@@ -37,7 +38,7 @@ function Building({level, select}: {level: number; select: (n: number) => void})
       <polyline points={draw([riser.start,riser.end],iso)} stroke="#55d1bd" strokeWidth="4" strokeLinecap="round"/>
     </svg>
     <span>Riser reservation · {mm(riser.lengthMm!)} </span>
-  </div>;
+  </OfficeViewport>;
 }
 
 function Plan({ level, phase, name }: { level: number; phase: Phase; name: string }) {
