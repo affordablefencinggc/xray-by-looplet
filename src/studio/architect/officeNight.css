@@ -1,0 +1,471 @@
+/* The office study shares one transparent canvas between the tower and level.
+   Keep the city behind the tower only, and reserve the first row for route metrics. */
+.ov-layout {
+  --tower: 0px;
+  --deck: 0px;
+  --trim: clamp(10px, 1.25cqw, 28px);
+}
+.ov-layout[data-view="auto"] {
+  --tower: max(220px, 30%);
+}
+.ov-layout[data-view="tower"] {
+  --tower: 100%;
+}
+.ov-layout[data-dusk="true"] {
+  background:
+    radial-gradient(ellipse at 63% 76%, #98644640, transparent 44%),
+    radial-gradient(ellipse at 70% 50%, #394859, #142436 52%, #08111b 87%);
+}
+.ov-layout[data-dusk="true"]:not([data-view="floor"])::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--tower);
+  z-index: -1;
+  background:
+    linear-gradient(#040f1d 0%, #0a2035c9 22%, #0a1b2d4d 66%, #06111fd9 82%, #06111f 91%),
+    linear-gradient(90deg, #07243c5c, transparent, #0b192a57),
+    url("./office-manhattan.jpg") 52% 100% / auto 77% no-repeat,
+    #132b48;
+  box-shadow: inset -1px 0 #98dfff17;
+}
+.ov-layout .ov-readout {
+  color: #c8d7e5;
+  line-height: 1.32;
+}
+.ov-layout .on-byline,
+.ov-layout .on-byline a {
+  color: #a2bccd;
+  font-size: 10px;
+  text-decoration: none;
+}
+.ov-layout .on-byline a:hover {
+  text-decoration: underline;
+  color: white;
+}
+.ov-layout .ov-tools,
+.ov-layout .ov-stepper,
+.ov-layout .ov-trades {
+  background: #07101cdb;
+  box-shadow:
+    0 0 0 1px #d9efff38,
+    0 5px 16px #0002;
+}
+.ov-layout .ov-header .ov-tools:first-child button[aria-pressed="true"]::before,
+.ov-layout .ov-footer .ov-tools .ov-walk::before {
+  background: linear-gradient(115deg, #007d87d6, #006972b3);
+  box-shadow:
+    inset 0 0 0 1px #7debe957,
+    0 1px 16px #00e2fd1a;
+}
+.ov-layout .ov-walk :is(span, svg),
+.ov-layout .ov-header .ov-tools:first-child button[aria-pressed="true"] :is(svg, span) {
+  color: #efffff;
+}
+.ov-layout .ov-trades i {
+  box-shadow:
+    0 0 9px #7cffff38,
+    inset 0 1px 1px #ffffff6b;
+  width: 10px;
+  height: 10px;
+}
+.ov-layout [data-plate] {
+  color: #edf8ff;
+  font: 550 clamp(11px, 0.94cqw, 16px)/1.45 system-ui;
+  text-shadow:
+    0 1px 4px #000,
+    0 0 8px #061629;
+}
+.ov-layout [data-plate][data-active="true"] {
+  background: #074d59ed;
+  outline: 1px solid #44f8e3;
+  color: #ecfffd;
+  box-shadow: 0 0 15px #0bfaf239;
+}
+.ov-layout .ov-level {
+  container: floor3d / size;
+  margin-top: var(--deck);
+}
+.ov-layout .ov-hint i {
+  color: #738395;
+  font-style: normal;
+}
+.ov-layout .ov-hint b {
+  color: white;
+  font-weight: 550;
+}
+.ov-layout .ov-hint em {
+  color: #67f8d8;
+  font-style: normal;
+  border: 1px solid #46ffff45;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #08151d;
+}
+@container office3d (min-width:1121px) {
+  .ov-layout .ov-hint {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #c0cfdd;
+    font-size: clamp(12px, 0.87cqw, 17px);
+  }
+}
+@container office3d (min-width:1500px) {
+  .ov-layout {
+    font-size: 15px;
+  }
+  .ov-layout .ov-tools svg,
+  .ov-layout .ov-stepper svg {
+    width: 21px;
+    height: 21px;
+  }
+  .ov-layout .ov-header .ov-tools:first-child button,
+  .ov-layout .ov-footer button {
+    padding-inline: clamp(14px, 1cqw, 22px) !important;
+  }
+  .ov-layout .ov-readout {
+    font-size: 14px;
+  }
+  .ov-layout .ov-hint {
+    margin-right: auto;
+    padding-left: 3cqw;
+  }
+}
+@container office3d (min-width:670px) {
+  .ov-layout[data-view="auto"] .ov-scene {
+    grid-template-columns: var(--tower) minmax(0, 1fr);
+  }
+  .ov-layout[data-walk="false"] {
+    --deck: clamp(86px, 7.25cqw, 138px);
+  }
+  .ov-layout .ov-readout {
+    margin-left: auto;
+  }
+}
+@container office3d (min-width:670px) and (max-width:795px) {
+  .ov-layout .ov-footer .ov-tools span {
+    display: none;
+  }
+  .ov-layout .ov-readout {
+    font-size: 11px;
+  }
+}
+@container office3d (max-width:669.99px) {
+  .ov-layout .ov-tools.ov-walk-compact {
+    display: flex;
+  }
+  .ov-layout .ov-readout {
+    font-size: 10px;
+  }
+}
+@container office3d (max-width:329px) {
+  .ov-layout .ov-tools.ov-walk-compact .ov-walk span {
+    display: none;
+  }
+}
+@container office3d (max-width:239px) {
+  .ov-layout .ov-walk-compact button {
+    min-width: 0 !important;
+    padding-inline: 6px !important;
+  }
+}
+.ov-layout .on-cards {
+  display: none;
+}
+@container office3d (min-width:670px) {
+  .ov-layout .on-cards {
+    display: grid;
+    position: absolute;
+    inset: clamp(10px, 1cqw, 20px) var(--trim) auto calc(var(--tower) + var(--trim));
+    height: calc(var(--deck) - clamp(12px, 1cqw, 20px));
+    gap: clamp(5px, 0.65cqw, 18px);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+.workbench .architect-workspace .sr-panel .ov-surface .ov-layout .on-reading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: clamp(6px, 0.6cqw, 15px);
+  min-width: 0;
+  height: 100%;
+  padding: clamp(7px, 0.7cqw, 16px);
+  background: linear-gradient(122deg, #192939d9, #101b27e3) !important;
+  border: 1px solid #86a5c43b !important;
+  box-shadow:
+    inset 0 1px 1px #dae9ff0c,
+    0 5px 14px #0003;
+  border-radius: clamp(8px, 0.6cqw, 14px);
+}
+.workbench
+  .architect-workspace
+  .sr-panel
+  .ov-surface
+  .ov-layout
+  button.on-reading:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--tint) !important;
+  box-shadow:
+    inset 0 0 25px color-mix(in srgb, var(--tint) 15%, transparent),
+    0 5px 14px #0003;
+}
+.ov-layout :is(.on-reading, .on-flag)::before {
+  display: none;
+}
+.ov-layout .on-orb {
+  display: grid;
+  place-items: center;
+  width: clamp(24px, 2.1cqw, 42px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex: none;
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 13%, transparent);
+}
+.ov-layout .on-orb svg {
+  width: 62%;
+  height: 62%;
+  stroke-width: 2.3;
+}
+.ov-layout .on-stats {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  color: #dae5ed;
+  line-height: 1.1;
+  font-size: clamp(11px, 0.88cqw, 16px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ov-layout .on-stats strong {
+  color: white;
+  font-size: clamp(16px, 1.34cqw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.ov-layout .on-stats small {
+  font-size: 0.83em;
+  color: #c9d7e1;
+}
+.ov-layout .on-stats em {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: clamp(10px, 0.74cqw, 15px);
+  color: #4ce6c1;
+  font-style: normal;
+}
+.ov-layout .on-stats em svg {
+  width: 1em;
+  height: 1em;
+}
+.ov-layout .on-stats em[data-ok="false"] {
+  color: #ff989a;
+}
+@container office3d (max-width:1329px) {
+  .ov-surface .ov-layout .on-cards .on-extra:last-child {
+    display: none !important;
+  }
+}
+@container office3d (max-width:1089px) {
+  .ov-surface .ov-layout .on-cards .on-extra {
+    display: none !important;
+  }
+}
+@container office3d (max-width:855px) {
+  .ov-layout .on-stats em svg {
+    display: none;
+  }
+  .ov-layout .on-reading .on-orb {
+    width: 18px;
+  }
+  .ov-layout .on-cards .on-reading {
+    gap: 4px !important;
+    padding: 8px 5px !important;
+  }
+}
+@container office3d (max-width:753px) {
+  .ov-layout .on-reading .on-orb {
+    display: none;
+  }
+}
+.ov-layout .on-markers,
+.ov-layout .on-pin,
+.ov-layout .on-pin > svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  color: var(--tint);
+}
+.ov-layout .on-pin > svg {
+  filter: drop-shadow(0 0 2px #041428cc);
+}
+.ov-layout .on-pin > svg path {
+  stroke: var(--tint);
+  stroke-width: 1.6;
+  fill: none;
+}
+.ov-layout .on-pin circle {
+  stroke: white;
+  stroke-width: 2;
+  fill: var(--tint);
+  filter: drop-shadow(0 0 4px var(--tint));
+}
+.ov-layout .on-pin circle + circle {
+  fill: white;
+  stroke: none;
+}
+.workbench .architect-workspace .sr-panel .ov-surface .ov-layout .on-flag {
+  display: flex;
+  position: absolute;
+  justify-content: flex-start;
+  gap: clamp(6px, 0.55cqw, 12px);
+  align-items: flex-start;
+  background: linear-gradient(
+    116deg,
+    color-mix(in srgb, var(--tint) 13%, #06111bea),
+    #0d1726ed
+  ) !important;
+  border: 1.5px solid var(--tint) !important;
+  box-shadow:
+    0 4px 12px #020b1880,
+    inset 0 0 8px color-mix(in srgb, var(--tint) 15%, transparent);
+  text-align: left;
+  color: #f2f8ff !important;
+  font-size: clamp(11px, 1.12cqw, 17px);
+  line-height: 1.22;
+  padding: clamp(6px, 0.63cqw, 12px) clamp(8px, 0.75cqw, 15px);
+  border-radius: 9px;
+  height: auto;
+}
+.ov-layout button.on-flag {
+  pointer-events: auto;
+}
+.ov-layout button.on-flag:hover {
+  outline: 2px solid var(--tint) !important;
+  outline-offset: 2px;
+}
+.ov-layout .on-flag > svg {
+  color: var(--tint);
+  width: 1.35em;
+  height: 1.35em;
+  stroke-width: 2.3;
+}
+.ov-layout .on-flag span {
+  display: grid;
+  gap: 0.23em;
+  text-align: left;
+}
+.ov-layout .on-flag b {
+  font-weight: 600;
+  color: white;
+}
+.ov-layout .on-flag em {
+  font-style: normal;
+  color: #e5f2ff;
+  font-weight: 500;
+}
+.ov-layout .on-flag small {
+  font-size: 0.92em;
+  color: #acbfd1;
+  font-weight: 450;
+}
+.ov-layout [data-kind="hvac"] .on-flag {
+  left: 2%;
+  top: 8%;
+}
+.ov-layout [data-kind="shaft"] .on-flag {
+  left: 4%;
+  top: 44%;
+}
+.ov-layout [data-kind="electrical"] .on-flag {
+  left: 41%;
+  top: 3%;
+}
+.ov-layout [data-kind="plumbing"] .on-flag {
+  left: 31%;
+  bottom: 10%;
+}
+.ov-layout [data-kind="fire"] .on-flag {
+  right: 2%;
+  top: 42%;
+}
+.ov-layout [data-kind="beam"] .on-flag {
+  right: 8%;
+  top: 6%;
+}
+@container floor3d (max-width:840px) or (max-height:448px) {
+  .ov-layout .on-flag small {
+    display: none;
+  }
+  .ov-layout .on-flag {
+    font-size: 11px !important;
+    padding: 6px !important;
+  }
+}
+@container floor3d (max-width:610px) or (max-height:365px) {
+  .ov-layout
+    .on-markers[data-solo="false"]
+    .on-pin:is(
+      [data-kind="shaft"],
+      [data-kind="beam"],
+      [data-kind="plumbing"],
+      [data-kind="electrical"]
+    ) {
+    display: none;
+  }
+  .ov-layout [data-kind="fire"] .on-flag {
+    top: auto;
+    bottom: 14%;
+  }
+  .ov-layout [data-kind="hvac"] .on-flag {
+    top: 5%;
+  }
+}
+/* In portrait there is room for four separate service flags around the model. */
+@container floor3d (min-width:330px) and (max-width:610px) and (min-height:540px) {
+  .ov-layout
+    .on-markers[data-solo="false"]
+    .on-pin:is([data-kind="plumbing"], [data-kind="electrical"]) {
+    display: block;
+  }
+  .ov-layout [data-kind="electrical"] .on-flag {
+    right: 2%;
+    left: auto;
+    top: 5%;
+  }
+  .ov-layout [data-kind="plumbing"] .on-flag {
+    left: 2%;
+    bottom: 14%;
+  }
+}
+@container floor3d (min-aspect-ratio:2/1) {
+  .ov-layout [data-kind="hvac"] .on-flag {
+    left: calc(50% - 88cqh);
+  }
+  .ov-layout [data-kind="shaft"] .on-flag {
+    left: calc(50% - 94cqh);
+  }
+  .ov-layout [data-kind="fire"] .on-flag {
+    right: calc(50% - 93cqh);
+  }
+  .ov-layout [data-kind="beam"] .on-flag {
+    right: calc(50% - 76cqh);
+  }
+  .ov-layout [data-kind="plumbing"] .on-flag {
+    left: calc(50% - 38cqh);
+  }
+}
+@container floor3d (max-width:310px) or (max-height:260px) {
+  .ov-layout .on-pin[data-kind="beam"] {
+    display: none;
+  }
+  .ov-layout .on-markers[data-solo="false"] .on-pin[data-kind="fire"] {
+    display: none;
+  }
+}

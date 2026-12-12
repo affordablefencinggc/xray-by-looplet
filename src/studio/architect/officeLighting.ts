@@ -1,4 +1,5 @@
 import * as T from "three";
+import panorama from "./office-manhattan.jpg";
 import { createInterior } from "./officeKit.ts";
 
 function swatch() {
@@ -12,7 +13,7 @@ function swatch() {
   return { ctx, map };
 }
 
-// Coordinate-seeded procedural finishes. No external environment, imagery or generated assets.
+// Coordinate-seeded procedural materials for the floor and daylight skyline.
 function noise() {
   let seed = 5381;
   return () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
@@ -133,7 +134,7 @@ export function skyline(dusk: boolean) {
 
 // Keep the shadow caster fixed in model space on orbit. These presets are for display,
 // not a geolocated sun-path or illumination calculation.
-export function createLighting(scene: T.Scene) {
+export function createLighting(scene: T.Scene, ready: () => void) {
   const sun = new T.DirectionalLight();
   sun.shadow.mapSize.set(1536, 1536);
   Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 0.5, far: 42 });
@@ -154,25 +155,48 @@ export function createLighting(scene: T.Scene) {
     return lamp;
   });
   scene.add(sun, sun.target, fill, rim, ...pools);
-  const day = skyline(false),
-    night = skyline(true);
-  day.wrapS = night.wrapS = T.RepeatWrapping;
+  const day = skyline(false);
+  day.wrapS = T.MirroredRepeatWrapping;
+  let closed = false,
+    available = false;
+  const night = new T.TextureLoader().load(
+    panorama,
+    () => {
+      if (closed) {
+        night.dispose();
+        return;
+      }
+      available = true;
+      ready();
+    },
+    undefined,
+    () => {
+      if (!closed) ready();
+    },
+  );
+  night.colorSpace = T.SRGBColorSpace;
+  night.wrapS = T.MirroredRepeatWrapping;
+  night.anisotropy = 4;
   return {
     position(base: number, dusk: boolean, withShadows: boolean) {
       sun.position.set(-2.8, base + 11.2, 9);
       sun.target.position.set(6, base + 1.4, 4);
       sun.color.set(dusk ? 0x91bbff : 0xffdec0);
-      sun.intensity = dusk ? 0.88 : 2.16;
-      rim.intensity = dusk ? 0.64 : 0.78;
-      fill.intensity = dusk ? 0.72 : 1.46;
+      sun.intensity = dusk ? 1.16 : 2.16;
+      rim.intensity = dusk ? 0.97 : 0.78;
+      fill.intensity = dusk ? 0.76 : 1.46;
       sun.castShadow = withShadows;
       for (const lamp of pools) {
         lamp.position.y = base + 2.19;
-        lamp.intensity = withShadows ? (dusk ? 6.72 : 1.25) : 0;
+        lamp.intensity = withShadows ? (dusk ? 8.05 : 1.25) : dusk ? 11 : 1.25;
       }
-      return dusk ? night : day;
+      return dusk && available ? night : day;
+    },
+    photo() {
+      return available;
     },
     dispose() {
+      closed = true;
       day.dispose();
       night.dispose();
       sun.shadow.dispose();

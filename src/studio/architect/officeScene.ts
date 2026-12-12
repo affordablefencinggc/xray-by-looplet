@@ -1,4 +1,6 @@
 import * as T from "three";
+import { createTowerLevel } from "./officeTower.ts";
+import { createPlaza } from "./officePlaza.ts";
 import { enclosure, eyeCamera } from "./officeWalk.ts";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import study from "../../../engine/fixtures/cad/office-review.json";
@@ -7,10 +9,10 @@ import { createLighting, studioFloor } from "./officeLighting.ts";
 
 const phase = study.after;
 export const trades = {
-  hvac: "#3ca7ff",
-  electrical: "#ffb13c",
+  hvac: "#168bff",
+  electrical: "#ffb318",
   plumbing: "#20d7b8",
-  fire: "#ff5b64",
+  fire: "#ff3541",
 };
 export type Trade = keyof typeof trades;
 export const riser = phase.services.find((r) => r.zone === "Shaft")!;
@@ -112,6 +114,10 @@ function cutaway(box: T.BoxGeometry, metal: T.Material) {
   for (const side of [true, false]) {
     const span = side ? depth : width;
     const wall = new T.Mesh(new T.PlaneGeometry(span, 3.02), glass);
+    // The return corner shares a single continuous crop of the panorama.
+    const uv = wall.geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++)
+      uv.setX(i, (side ? 0 : 0.4) + (uv.getX(i) * span) / (width + depth));
     wall.position.set(side ? 0.074 : span / 2, 1.61, side ? span / 2 : 0.074);
     if (side) wall.rotation.y = Math.PI / 2;
     group.add(wall);
@@ -323,6 +329,35 @@ function meetingDisplay() {
   return { screen, show };
 }
 
+// Keep label boxes at the margins and move only the projection onto the model during orbit.
+// CSS places each flag in a distinct slot. No leader is drawn to a clipped anchor.
+function projectLabels(host: HTMLElement, camera: T.Camera, w: number, h: number) {
+  const labels = host.querySelectorAll<HTMLElement>(".on-pin");
+  const updates = Array.from(labels, (pin) => {
+    const world = point(pin.dataset.xyz!.split(",").map(Number)).project(camera);
+    const x = ((world.x + 1) * w) / 2,
+      y = ((1 - world.y) * h) / 2;
+    const flag = pin.lastElementChild as HTMLElement;
+    const left = flag.offsetLeft,
+      top = flag.offsetTop,
+      right = left + flag.offsetWidth,
+      bottom = top + flag.offsetHeight;
+    const x1 = Math.max(left, Math.min(x, right)),
+      y1 = Math.max(top, Math.min(y, bottom));
+    const clipped = x < 7 || y < 7 || x > w - 7 || y > h - 7 || flag.offsetWidth === 0;
+    return { pin, x, y, x1, y1, clipped };
+  });
+  for (const { pin, x, y, x1, y1, clipped } of updates) {
+    pin.style.visibility = clipped ? "hidden" : "visible";
+    if (clipped) continue;
+    pin.querySelector("path")!.setAttribute("d", `M${x1},${y1} L${x},${y}`);
+    for (const mark of pin.querySelectorAll("circle")) {
+      mark.setAttribute("cx", String(x));
+      mark.setAttribute("cy", String(y));
+    }
+  }
+}
+
 function groundPlane() {
   const map = texture((c) => {
     c.scale(1.5, 1);
@@ -385,46 +420,76 @@ export function createOfficeScene(
     color: 0x9db7d5,
     specular: 0x25354d,
     transparent: true,
-    opacity: 0.46,
+    opacity: 0.83,
     depthWrite: false,
   });
   const veil = new T.MeshPhongMaterial({
-    color: 0x769bb8,
+    color: 0x635c5b,
     transparent: true,
-    opacity: 0.16,
+    opacity: 0.94,
     side: T.DoubleSide,
     depthWrite: false,
   });
-  const highlight = new T.MeshBasicMaterial({ color: 0x80f9ee });
+  const highlight = new T.MeshBasicMaterial({ color: 0x5dffff });
+  const halo = new T.MeshBasicMaterial({
+    color: 0x0cfff3,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.29,
+    blending: T.AdditiveBlending,
+  });
+  const plaza = createPlaza();
+  scene.add(plaza);
+  const offices = createTowerLevel();
+  const cobalt = new T.MeshPhongMaterial({ shininess: 68, specular: 0x7f94b6, emissive: 0x010a11 });
   const plates = storeys.map((_, i) => {
     const structure = i === 0 ? shell : shell.clone();
     structure.position.y = rise * i;
-    const routes = services(i + 1, box, pipe, metal);
+    const routes = services(i + 1, box, pipe, cobalt);
+    const suite = i === 0 ? offices : offices.clone();
+    suite.position.y = i * rise;
+    scene.add(suite);
     const edge = new T.Group();
     const rails = new Parts();
-    for (const z of [0, depth]) rails.add("#ffffff", width / 2, -0.08, z, width + 0.22, 0.15, 0.22);
+    for (const z of [0, depth]) rails.add("#ffffff", width / 2, -0.08, z, width + 0.18, 0.1, 0.13);
+    for (const z of [0, depth])
+      for (const x of [0, width]) rails.add("#ffffff", x, 1.56, z, 0.084, 3.27, 0.084);
+    for (const z of [0, depth]) rails.add("#ffffff", 6, 3.2, z, 12.12, 0.08, 0.08);
+    for (const x of [0, width]) rails.add("#ffffff", x, 3.2, 4, 0.08, 0.08, 8.12);
     for (const x of [0, width]) rails.add("#ffffff", x, -0.08, depth / 2, 0.22, 0.15, depth + 0.22);
     rails.bind(edge, box, highlight);
+    // A shallow additive rim follows the actual perimeter, including after orbit.
+    const glow = new Parts();
+    for (const y of [-0.08, 3.2]) {
+      for (const z of [0, depth]) glow.add("#ffffff", width / 2, y, z, width + 0.2, 0.29, 0.3);
+      for (const x of [0, width]) glow.add("#ffffff", x, y, depth / 2, 0.31, 0.29, depth + 0.2);
+    }
+    for (const x of [0, width])
+      for (const z of [0, depth]) glow.add("#ffffff", x, 1.56, z, 0.25, 3.33, 0.25);
+    glow.bind(edge, box, halo);
     edge.position.y = rise * i;
     scene.add(structure, routes, edge);
-    return { structure, routes, edge };
+    return { structure, routes, edge, suite };
   });
   const grid = groundPlane();
   const surround = enclosure(glass);
   const skyGeo = new T.CylinderGeometry(26, 26, 35, 112, 1, true);
   const uv = skyGeo.getAttribute("uv");
-  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 3);
+  // Inside-facing UVs preserve the photograph's direction. The mirrored return joins
+  // the two edges of this partial panorama without an abrupt wrap at the back.
+  for (let i = 0; i < uv.count; i++)
+    uv.setXY(i, 1.634 - uv.getX(i) * 2, 0.53 + (uv.getY(i) - 0.5) * 1.63);
   const skyline = new T.Mesh(skyGeo, new T.MeshBasicMaterial({ side: T.BackSide }));
   scene.add(grid, surround, skyline);
   const walk = eyeCamera(floor, schedule);
   renderer.shadowMap.autoUpdate = false;
   let regenerate = true;
-  const light = createLighting(scene);
+  const light = createLighting(scene, schedule);
   let state: Display = {
     level: 4,
     shell: true,
     focus: null,
-    dusk: false,
+    dusk: true,
     furnished: true,
     walk: false,
   };
@@ -448,7 +513,7 @@ export function createOfficeScene(
       camera.position
         .copy(controls.target)
         .addScaledVector(
-          (full ? new T.Vector3(0.93, 0.57, 1.24) : new T.Vector3(0.88, 1.16, 1.38)).normalize(),
+          (full ? new T.Vector3(0.98, 0.248, 1.52) : new T.Vector3(0.88, 1.16, 1.38)).normalize(),
           72,
         );
       camera.zoom = 1;
@@ -555,7 +620,8 @@ export function createOfficeScene(
       if (!w || !h) return;
       const base = full ? 0 : (state.level - 1) * rise;
       grid.position.set(width / 2, base - 0.47, depth / 2);
-      grid.visible = !state.walk;
+      plaza.visible = full && state.shell;
+      grid.visible = !state.walk && !plaza.visible;
       surround.visible = state.walk;
       surround.position.y = base;
       if (!full && regenerate && state.shell) {
@@ -566,13 +632,18 @@ export function createOfficeScene(
       interior.visible = occupied;
       if (occupied) monitor.show(state.level);
       interior.position.y = (state.level - 1) * rise;
-      glass.map = light.position(base, state.dusk, !full && state.shell);
-      glass.opacity = full ? 0.27 : state.walk ? 0.085 : 1;
+      glass.map = light.position(
+        full ? (state.level - 1) * rise : base,
+        state.dusk,
+        !full && state.shell,
+      );
+      glass.opacity = full ? 0.59 : state.walk ? 0.012 : 0.93;
       skyline.visible = state.walk;
-      skyline.position.set(6, base + 5.5, 4);
+      skyline.position.set(6, base + 1.3 + (4 - state.level) * 0.38, 4);
       skyline.material.map = glass.map;
-      for (const [i, { structure, routes, edge }] of plates.entries()) {
+      for (const [i, { structure, routes, edge, suite }] of plates.entries()) {
         const selected = i + 1 === state.level;
+        suite.visible = full && !selected && occupied;
         structure.visible = state.shell && (full || selected);
         edge.visible = full && selected && state.shell;
         routes.visible = full || selected;
@@ -595,8 +666,8 @@ export function createOfficeScene(
       }
       // Retain orbit and pan when changing floors. Framing follows the actual available pane.
       const span = full
-        ? Math.max(33.5 / h, 16.2 / Math.max(1, w - 42))
-        : Math.max(12.6 / h, 16.1 / w);
+        ? Math.max(34.6 / h, 15.25 / Math.max(1, w - 42))
+        : Math.max(11.8 / h, 16.1 / w);
       const shift = full ? Math.min(21, w * 0.06) * span : 0;
       Object.assign(camera, {
         left: (-span * w) / 2 - shift,
@@ -632,6 +703,7 @@ export function createOfficeScene(
             Math.max(3, ((1 + p.x) * w) / 2 - (7.3 * camera.zoom) / span - 41) + "px";
         });
       } else {
+        projectLabels(host, camera, w, h);
         const tag = host.querySelector<HTMLElement>("[data-obstacle],[data-route]");
         const issue = obstacleAt(state.level);
         const run = levelRuns(state.level).find((r) => r.trade === state.focus);
@@ -682,6 +754,7 @@ export function createOfficeScene(
     canvas.dataset.level = String(state.level);
     canvas.dataset.walk = String(state.walk);
     canvas.dataset.light = state.dusk ? "dusk" : "day";
+    canvas.dataset.environment = state.dusk ? (light.photo() ? "manhattan" : "loading") : "day";
     canvas.dataset.interior = interior.visible ? "furnished" : "off";
   }
   const resize = new ResizeObserver(schedule);

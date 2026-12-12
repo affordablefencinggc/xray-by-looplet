@@ -4,6 +4,7 @@ import { locations, type Location } from "./officeWalk.ts";
 import {
   Building2,
   Moon,
+  Tags,
   Sun,
   Armchair,
   Footprints,
@@ -27,7 +28,9 @@ import {
   type Trade,
 } from "./officeScene.ts";
 import { serviceTrades } from "./serviceRouting.ts";
+import { ServiceCards, Leaders } from "./officeCallouts.tsx";
 import "./officeViewport.css";
+import "./officeNight.css";
 
 type View = "auto" | "tower" | "floor";
 const floors = [8, 7, 6, 5, 4, 3, 2, 1];
@@ -48,7 +51,8 @@ export function OfficeViewport({ level, select, children }: Props) {
   const [mode, setMode] = useState<View>("auto");
   const [wide, setWide] = useState(false);
   const [walk, setWalk] = useState(false);
-  const [dusk, setDusk] = useState(false);
+  const [dusk, setDusk] = useState(true);
+  const [labels, setLabels] = useState(true);
   const [furnished, setFurnished] = useState(true);
   const [shell, setShell] = useState(true);
   const [focus, setFocus] = useState<Trade | null>(null);
@@ -125,7 +129,7 @@ export function OfficeViewport({ level, select, children }: Props) {
   }, [select, failed]);
   useEffect(() => {
     scene.current?.update({ level, shell, focus, dusk, furnished, walk });
-  }, [level, shell, focus, select, mode, large, wide, dusk, furnished, walk]);
+  }, [level, shell, focus, select, mode, large, wide, dusk, furnished, walk, labels]);
   if (!surface || failed)
     return (
       <div className="ov-fallback">
@@ -134,6 +138,7 @@ export function OfficeViewport({ level, select, children }: Props) {
       </div>
     );
 
+  const toggle = (id: Trade) => setFocus((t) => (t === id ? null : id));
   const active = levelRuns(level).find((r) => r.trade === focus);
   const view = walk ? "floor" : mode === "auto" && !wide ? "tower" : mode;
   const walkButton = (
@@ -154,6 +159,18 @@ export function OfficeViewport({ level, select, children }: Props) {
     >
       <Footprints />
       <span>{walk ? "Exit walk" : "Step inside"}</span>
+    </button>
+  );
+  const labelButton = !walk && view !== "tower" && (
+    <button
+      type="button"
+      aria-pressed={labels}
+      aria-label="Service labels"
+      title="Show or hide service labels"
+      onClick={() => setLabels(!labels)}
+    >
+      <Tags />
+      <span>Labels</span>
     </button>
   );
   const obstacle = obstacleAt(level);
@@ -207,17 +224,18 @@ export function OfficeViewport({ level, select, children }: Props) {
                     <span>{name}</span>
                   </button>
                 ))}
-              {wide && walkButton}
             </div>
             <span className="ov-hint">
-              {walk ? "Drag to look · WASD to move" : "Drag to orbit · Scroll to zoom"}
+              <Building2 size={18} /> Office study <i>/</i> Building services <i>/</i>{" "}
+              <b>Level {String(level).padStart(2, "0")}</b>
+              <em>Rev B</em>
             </span>
             <div className="ov-tools">
               <button
                 type="button"
-                title={dusk ? "Switch to daylight" : "Switch to dusk"}
+                title={dusk ? "Switch to daylight" : "Switch to New York night"}
                 aria-pressed={dusk}
-                aria-label="Dusk lighting"
+                aria-label="Night lighting"
                 onClick={() => setDusk(!dusk)}
               >
                 {dusk ? <Moon /> : <Sun />}
@@ -267,6 +285,9 @@ export function OfficeViewport({ level, select, children }: Props) {
           </div>
           <div className="ov-scene">
             <canvas aria-hidden="true" ref={canvas} />
+            {!walk && view !== "tower" && (
+              <ServiceCards level={level} focus={focus} toggle={toggle} />
+            )}
             <div
               ref={tower}
               tabIndex={0}
@@ -291,7 +312,9 @@ export function OfficeViewport({ level, select, children }: Props) {
               }
               role="group"
             >
-              {walk ? null : active && active.lengthMm !== null ? (
+              {walk ? null : labels ? (
+                <Leaders level={level} focus={focus} toggle={toggle} />
+              ) : active && active.lengthMm !== null ? (
                 <span data-route="" style={{ borderColor: trades[active.trade as Trade] }}>
                   {active.id} · {toMm(active.lengthMm)}
                 </span>
@@ -299,7 +322,12 @@ export function OfficeViewport({ level, select, children }: Props) {
                 issue && <span data-obstacle={issue}>{issue}</span>
               )}
             </div>
-            {!wide && <div className="ov-tools ov-walk-compact">{walkButton}</div>}
+            {!wide && (
+              <div className="ov-tools ov-walk-compact">
+                {walkButton}
+                {labelButton}
+              </div>
+            )}
             <div className="ov-stepper" role="group" aria-label="Inspect floor">
               <button
                 type="button"
@@ -347,7 +375,7 @@ export function OfficeViewport({ level, select, children }: Props) {
                     aria-label={"Isolate " + serviceTrades[id]}
                     aria-pressed={focus === id}
                     title={focus === id ? "Show all services" : "Isolate " + serviceTrades[id]}
-                    onClick={() => setFocus(focus === id ? null : id)}
+                    onClick={() => toggle(id)}
                   >
                     <i style={{ backgroundColor: trades[id] }} />
                     {serviceTrades[id]}
@@ -355,10 +383,16 @@ export function OfficeViewport({ level, select, children }: Props) {
                 ))}
               </div>
             )}
+            {wide && (
+              <div className="ov-tools">
+                {walkButton}
+                {labelButton}
+              </div>
+            )}
             <div className="ov-readout">
               <span aria-live="polite">
                 {walk
-                  ? levelName(level) + " · Drag to look"
+                  ? levelName(level) + " · Drag to look · WASD to move"
                   : active
                     ? active.label +
                       " · " +
@@ -372,6 +406,26 @@ export function OfficeViewport({ level, select, children }: Props) {
                     : "Illustrative shell"
                   : "Routes & obstacles"}
               </span>
+              {dusk && (walk || view !== "floor") && (
+                <small className="on-byline">
+                  <a
+                    href="https://commons.wikimedia.org/wiki/File:NYC_Panorama_with_Empire_State_Building_at_night.jpg"
+                    target="_blank"
+                    rel="noreferrer"
+                    title="New York night panorama, cropped and mirrored"
+                  >
+                    NYC · Bruno_53
+                  </a>{" "}
+                  ·{" "}
+                  <a
+                    href="https://creativecommons.org/licenses/by/2.0/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    CC BY 2.0
+                  </a>
+                </small>
+              )}
             </div>
           </div>
         </div>,
