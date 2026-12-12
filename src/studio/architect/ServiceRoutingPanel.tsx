@@ -61,7 +61,9 @@ function StudyRun({ spec, project, book, current, apply }: {
       if (!controller.signal.aborted) setError(e instanceof Error ? e.message : unsupported);
     } finally {
       pending.current = null;
-      if (!controller.signal.aborted) setBusy(false);
+      // A hidden React tree can retain state after its effects disconnect.
+      // Release its busy flag even when the preview request was cancelled.
+      setBusy(false);
     }
   }
   return <>

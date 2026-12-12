@@ -466,6 +466,7 @@ const CLEANUP_ONLY: Record<string, { count: number; reason: string }> = {
   "src/studio/RenderStudio.tsx": { count: 1, reason: "aborts an in-flight render request if the Render pane unmounts while rendering" },
   "src/studio/TakeoffTransferPanel.tsx": { count: 1, reason: "ends a file read still under way exactly as Cancel import does, and tells the parent it is no longer busy (tested)" },
   "src/studio/WorkspaceRails.tsx": { count: 2, reason: "cancels a pending resize frame and clears portaled root assistant-rail CSS/attributes on shell unmount" },
+  "src/studio/architect/ServiceRoutingPanel.tsx": { count: 1, reason: "aborts the old routing preview on cleanup. Its finally handler releases the controller and busy flag even when a hidden tree retains state. Each new run creates a fresh controller." },
   "src/studio/architect/useDesignConfirmation.tsx": { count: 1, reason: "answers an open question no and closes its dialog, so no dialog is left whose Confirm resolves nothing (tested)" },
   "src/studio/assistant/AssistantFiles.tsx": { count: 1, reason: "cancels reads and downloads under way; the listing effect sets up again on show and operations started later are current (tested)" },
   "src/studio/assistant/WorkPacketPanel.tsx": { count: 1, reason: "cancels exports under way; the listing effect sets up again on show and exports started later are current (tested)" },
