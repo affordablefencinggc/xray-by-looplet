@@ -417,7 +417,8 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
     !!breakdown &&
     (distinctBreakdownCurrencies.length < breakdown.groups.length ||
       breakdown.groups.some(
-        g => (g.taxBasis === "exclusive" && g.taxPercent === null) || g.taxBasis === "inclusive" || g.taxBasis === "unspecified",
+        // New estimates already include project GST. Keep their GST summary alongside older null-rate issues.
+        g => g.components.some(c => c.usesProjectTax) || (g.taxBasis === "exclusive" && g.taxPercent === null) || g.taxBasis === "inclusive" || g.taxBasis === "unspecified",
       ));
   const totalsRule = !breakdown || breakdownUsesUnifiedTaxSummary ? ruleOver(10) : 8;
   y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + totalsRule }, end: { x: PAGE.margin + width, y: y + totalsRule }, thickness: 0.7, color: grey });

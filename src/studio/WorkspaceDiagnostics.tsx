@@ -10,14 +10,15 @@ import {
   type DiagnosticEntry,
 } from "./diagnosticsBuffer";
 import { SupportReportPanel } from "./SupportReportPanel";
+import { VERIFIED_BUILD_ID } from "./capabilityContract";
+import { diagnosticBuild } from "./diagnosticBuild";
+import { readBuildIdentity } from "./supportReport";
 import "./workspace-shell.css";
 
 const TABS = ["Logs", "Console", "Errors", "Status", "Report a problem"] as const;
 /** An element id for a tab: its name with the spaces replaced. */
 const tabId = (name: string) => `workspace-tab-${name.replaceAll(" ", "-")}`;
-const buildId = import.meta.env.VITE_XRAY_BUILD_ID;
-const buildLabel = typeof buildId === "string" && /^[a-f0-9]{12}$/.test(buildId)
-  ? `Build ${buildId}` : import.meta.env.DEV ? "Development" : "Build not identified";
+const build = diagnosticBuild(readBuildIdentity(import.meta.env));
 const collapsedBarHeight = () => typeof document === 'undefined' ? 38 : Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--workspace-bottom-bar-height')) || 38;
 type Tab = (typeof TABS)[number];
 
@@ -297,7 +298,7 @@ export function WorkspaceDiagnostics() {
             </button>
           ))}
         </div>}
-        {expanded && <span className="workspace-build-label" data-xray-build={buildId || "development"} title="Identifies the application build currently running">{buildLabel}</span>}
+        {expanded && <span className="workspace-build-label" data-xray-build={build.id} title={build.detail}>{build.label}</span>}
         {!expanded && <button type="button" className="workspace-report-problem" onClick={openReport}>
           Report a problem
         </button>}
@@ -325,6 +326,14 @@ export function WorkspaceDiagnostics() {
           ) : tab === "Status" ? (
             <div className="workspace-diagnostic-status">
               <dl>
+                <div>
+                  <dt>This copy</dt>
+                  <dd>{build.detail}</dd>
+                </div>
+                <div>
+                  <dt>Reference</dt>
+                  <dd>Latest verified desktop package <strong>{VERIFIED_BUILD_ID}</strong></dd>
+                </div>
                 <div>
                   <dt>Workspace</dt>
                   <dd>

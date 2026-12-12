@@ -20,7 +20,9 @@ const NO_ADJUSTMENTS: EstimateAdjustments = { discountPercent: "0", contingencyP
  * component's base, which is what the math uses, so converting the merged amount once keeps the totals exactly as before. Absent on groups sealed earlier. */
 export type ComposedPreliminaryItem = { label: string; basis: string; minor: number };
 export type ComposedComponent = { currency: string; fromDecimals: number; baseMinor: number; escalatedMinor: number; convertedBaseMinor: number; convertedMinor: number; rate: string | null; toDecimals: number; preliminary?: true;
-  items?: ComposedPreliminaryItem[] };
+  items?: ComposedPreliminaryItem[];
+  /** At least one measured line used the project rate instead of a supplier declaration. */
+  usesProjectTax?: true };
 export type ComposedConversion = { id: string; from: string; to: string; rate: string; source: string; effectiveDate: string; reviewedBy: string };
 export type ComposedGroup = {
   currency: string; taxBasis: string; taxPercent: number | null; decimals: number; count: number;
@@ -63,6 +65,7 @@ function atFinest(entry: Gathered): Merged {
     // The same keys in the same order as before, so a record composed from one precision is byte for byte what it was.
     components: entry.parts.map(({ component: c, convertedBase, converted }) => ({ currency: c.currency, fromDecimals: c.fromDecimals, baseMinor: c.baseMinor, escalatedMinor: c.escalatedMinor,
       convertedBaseMinor: Number(up(convertedBase, c.toDecimals)), convertedMinor: Number(up(converted, c.toDecimals)), rate: c.rate, toDecimals: c.toDecimals,
+      ...(c.usesProjectTax ? { usesProjectTax: true as const } : {}),
       ...(c.preliminary ? { preliminary: true as const, items: c.items } : {}) })) };
 }
 
@@ -70,10 +73,11 @@ export function composeEstimate(library: PriceBookLibrary, targetCurrency: strin
   const current = priceBookLibrarySchema.parse(library);
   const adjustments = current.adjustments ?? NO_ADJUSTMENTS;
   const { lines } = escalatedWorksheet(current);
-  const sources = new Map<string, { currency: string; taxBasis: string; taxPercent: number | null; decimals: number; count: number; base: bigint; escalated: bigint; preliminary?: true; items?: ComposedPreliminaryItem[] }>();
+  const sources = new Map<string, { currency: string; taxBasis: string; taxPercent: number | null; decimals: number; count: number; base: bigint; escalated: bigint; usesProjectTax?: true; preliminary?: true; items?: ComposedPreliminaryItem[] }>();
   for (const line of lines) {
     const key = JSON.stringify([line.currency, line.taxBasis, line.taxPercent, line.decimals]);
     const entry = sources.get(key) ?? { currency: line.currency, taxBasis: line.taxBasis, taxPercent: line.taxPercent, decimals: line.decimals, count: 0, base: 0n, escalated: 0n };
+    if (line.usesProjectTax) entry.usesProjectTax = true;
     entry.count++; entry.base += BigInt(line.baseMinor); entry.escalated += BigInt(line.escalatedMinor); sources.set(key, entry);
   }
   const amounts = preliminaryAmounts(current);
@@ -99,7 +103,8 @@ export function composeEstimate(library: PriceBookLibrary, targetCurrency: strin
       }
     }
     const component: Part["component"] = { currency: source.currency, fromDecimals: source.decimals, baseMinor: Number(source.base), escalatedMinor: Number(source.escalated),
-      rate, toDecimals: decimals, ...(source.preliminary ? { preliminary: true as const, items: source.items } : {}) };
+      rate, toDecimals: decimals, ...(source.usesProjectTax ? { usesProjectTax: true as const } : {}),
+      ...(source.preliminary ? { preliminary: true as const, items: source.items } : {}) };
     // One group per currency and tax treatment: the precision a source keeps is not part of the key (finding 12).
     const key = JSON.stringify([currency, source.taxBasis, source.taxPercent]);
     const entry = merged.get(key) ?? { currency, taxBasis: source.taxBasis, taxPercent: source.taxPercent, count: 0, parts: [], conversions: [] };

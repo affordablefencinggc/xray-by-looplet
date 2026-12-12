@@ -20,6 +20,33 @@ const rates: PriceImport = {
 };
 const details = { from: "Affordable Fencing Gold Coast", customer: "QA customer", siteAddress: "74-78 Annie Street, Auchenflower", reference: "Q-TEST-1", validDays: 30, notes: "Training fixture." };
 
+test("E-14: preserve historical seals and line evidence without presenting a tax correction as two price movements", async () => {
+  const { compareQuoteRevision } = await import("./quoteRevision.ts");
+  const { sealContentJson, verifyIssuedQuote } = await import("./quoteSeal.ts");
+  const { createHash } = await import("node:crypto");
+  const incoming = { ...rates, metadata: { ...rates.metadata, taxPercent: null } };
+  const base = appendPriceBookRevision(emptyPriceBookLibrary("legacy"), incoming, "Synthetic", null, () => bookId, now);
+  const priced = addPricedLine(base, bookId, 1, 2, "10", makeId, now);
+  const lib = issueQuote(priced, details, null, new Date(now), makeId, {
+    approvedBy: "Reviewer", basis: "Synthetic", revisionLabel: "A", exclusions: ["None"], targetCurrency: null, includeLineSources: true,
+  });
+  const quote = lib.issuedQuotes![0], group = quote.seal!.composed.groups[0];
+  // Reconstruct an older issue whose lines carried project tax but whose sealed group did not.
+  Object.assign(group, { taxPercent: null, taxMinor: 0, tax: null, total: group.net, totalMinor: group.netMinor });
+  delete group.components[0].usesProjectTax;
+  quote.seal!.delivery.contentSha256 = createHash("sha256").update(sealContentJson(quote)).digest("hex");
+  assert.ok(verifyIssuedQuote(quote).ok);
+  const frozen = JSON.stringify(quote);
+  lib.worksheet[0].quantity = "12.5";
+  const comparison = compareQuoteRevision(lib, quote, null, []);
+  assert.ok("groups" in comparison);
+  assert.deepEqual(comparison.groups, []);
+  assert.match(comparison.warnings.join(" "), /omitted a tax rate.*new approval/i);
+  assert.equal(comparison.changes?.[0].difference, "+46.25");
+  assert.equal(JSON.stringify(quote), frozen);
+  assert.ok(verifyIssuedQuote(quote).ok);
+});
+
 test("unpriced materials remain visible, block an unreviewed issue and freeze explicit exclusions in every handover", async () => {
   const register = { commitRevision: 3, current: true, lines: [
     { key: "TP-PALING", description: "Timber palings", quantity: "815", unit: "ea" },

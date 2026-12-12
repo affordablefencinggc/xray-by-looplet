@@ -86,14 +86,36 @@ function measuredDrawing(revision = "A", length = 10, offset = 0): FencingJob {
   return job;
 }
 
-function issuedDrawing() {
+function issuedDrawing(supplierTax: number | null = 10) {
   const lib = library([["AUD", 40, "10"]]);
+  lib.books[0].revisions[0].metadata.taxPercent = supplierTax;
   lib.books[0].revisions[0].rows[0].unit = "m";
   const offers = drawingTakeoffOffers(measuredDrawing());
   assert.equal(offers[0]?.quantity, "10");
   lib.worksheet[0].takeoff = linkFor(offers[0], "10");
   return issueQuote(lib, details("Q-DRAW"), null, now, makeId, { ...seal(), includeLineSources: true }, offers);
 }
+
+test("E-14: project GST on a tax-excluded drawing rate survives issue, reload and revision", () => {
+  const saved = parsePriceBookLibrary(JSON.stringify(issuedDrawing(null)), "job-e13");
+  const issued = saved.issuedQuotes![0], frozen = JSON.stringify(issued);
+  assert.equal(saved.books[0].revisions[0].metadata.taxPercent, null);
+  assert.equal(issued.lines[0].taxPercent, 10);
+  assert.equal(issued.totals[0].totalWithTax, "440.00");
+  const offers = drawingTakeoffOffers(measuredDrawing("B", 12.5));
+  const revised = updateLineFromTakeoff(saved, saved.worksheet[0].id, offers);
+  const result = compareQuoteRevision(revised, issued, null, offers);
+  assert.ok("groups" in result && result.changes);
+  assert.deepEqual(result.groups.map(g => [g.before, g.after, g.difference]), [["440.00", "550.00", "+110.00"]]);
+  assert.deepEqual(result.groups[0].components, [
+    { name: "Priced lines", difference: "+100.00" }, { name: "Tax added", difference: "+10.00" },
+  ]);
+  assert.equal(result.changes[0].difference, "+100.00");
+  assert.equal(result.groups[0].taxPercent, 10);
+  assert.deepEqual(result.warnings, []);
+  assert.equal(JSON.stringify(revised.issuedQuotes![0]), frozen);
+  assert.ok(verifyIssuedQuote(issued).ok);
+});
 
 test("drawing review seals the original sheet and reconciles a refreshed measured line to the cent", () => {
   const saved = parsePriceBookLibrary(JSON.stringify(issuedDrawing()), "job-e13");

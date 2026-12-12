@@ -165,6 +165,34 @@ test("the build: what this copy exposes today (the release build id, development
   assert.match(supportTicketId(new Date("2026-10-29T23:59:00Z"), new Uint8Array([0xa1, 0xb2, 0x0c, 0xff])), /^XR-20261029-A1B20C$/);
 });
 
+test("Diagnostics identifies a locally built copy by its source and keeps the packaged reference separate", async () => {
+  const drawer = readFileSync(new URL("./WorkspaceDiagnostics.tsx", import.meta.url), "utf8");
+  assert.ok(drawer.includes("diagnosticBuild(readBuildIdentity(import.meta.env))"), "Diagnostics must use the same build identity as the support report");
+  assert.ok(drawer.includes("data-xray-build={build.id}") && drawer.includes("{build.label}</span>"));
+  assert.ok(drawer.includes("<dt>This copy</dt>") && drawer.includes("<dd>{build.detail}</dd>"));
+  assert.ok(drawer.includes("Latest verified desktop package") && drawer.includes("{VERIFIED_BUILD_ID}"));
+  const { diagnosticBuild } = await import("./diagnosticBuild.ts");
+  const env = { VITE_XRAY_SOURCE_COMMIT: "0123456789abcdef0123456789abcdef01234567", VITE_XRAY_SOURCE_CHANGED_FILES: "0" };
+  const clean = diagnosticBuild(readBuildIdentity(env));
+  assert.equal(clean.id, "0123456789ab");
+  assert.equal(clean.label, "Commit 0123456789ab");
+  assert.equal(clean.detail, "Built from commit 0123456789ab with no uncommitted changes");
+  const dirty = diagnosticBuild(readBuildIdentity({ ...env, VITE_XRAY_SOURCE_CHANGED_FILES: "2", VITE_XRAY_SOURCE_DIFF_SHA256: "f".repeat(64) }));
+  assert.match(dirty.label, /0123456789ab \+ edits/);
+  assert.match(dirty.detail, /uncommitted changes in 2 files .*ffffffffffff/);
+  const release = diagnosticBuild(readBuildIdentity({ ...env, VITE_XRAY_BUILD_ID: "a123456789ab" }));
+  assert.equal(release.id, "a123456789ab");
+  assert.equal(release.label, "Build a123456789ab");
+  assert.match(release.detail, /commit 0123456789ab .*build a123456789ab/);
+  const dev = diagnosticBuild(readBuildIdentity({ ...env, DEV: true }));
+  assert.equal(dev.id, "development");
+  assert.equal(dev.label, "Development");
+  assert.match(dev.detail, /Development server, built from commit 0123456789ab/);
+  const malformed = diagnosticBuild(readBuildIdentity({ VITE_XRAY_SOURCE_COMMIT: "bad", VITE_XRAY_BUILD_ID: "old" }));
+  assert.equal(malformed.id, "unknown");
+  assert.equal(malformed.label, "Build not identified");
+});
+
 test("the sealed report: the downloaded file's name, its exact bytes and their SHA-256, and the ticket that names them with the build and recovery", async () => {
   const report = buildSupportReport(snapshot());
   const sealed = await sealSupportReport(report);

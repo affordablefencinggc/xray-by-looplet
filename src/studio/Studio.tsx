@@ -12,6 +12,8 @@ import { CLOSE_SETTINGS_EVENT } from "./railLayout";
 import { WorkspaceRails } from "./WorkspaceRails";
 import { WorkflowNavigation } from "./WorkflowNavigation";
 import { WorkspaceDialog } from "./WorkspaceDialog";
+import { DrawingRevisionImport, DrawingRevisionCaption } from "./DrawingRevisionImport";
+import type { PdfRevisionRequest } from "./pdfRevision.ts";
 import { AdjustableTopRow } from "./AdjustableTopRow";
 import { LoopletMark } from "./LoopletMark";
 import { useAnyBusy, useReportBusy } from "./busyIndicator";
@@ -702,10 +704,14 @@ function StudioContent() {
     await switchToProjectTab(null);
   }
 
-  async function openPlanFiles(files: readonly File[]) {
+  async function openPlanFiles(files: readonly File[], revision?: PdfRevisionRequest) {
     if (isUploadDisabled() || files.length === 0) return;
     const initial = useStudio.getState();
     if (initial.persistenceRecoveryBlocked) return;
+    if (revision && (files.length !== 1 || !/\.pdf$/i.test(files[0].name))) {
+      useStudio.setState({ documentError: "Choose one PDF for the new revision." });
+      return;
+    }
     const projectId = initial.job.id;
     if (getImportState()?.phase === "working" || getImportState()?.phase === "saving") return;
 
@@ -794,7 +800,7 @@ function StudioContent() {
       if (current.persistenceRecoveryBlocked) {
         throw new Error("Project recovery needs attention before plans can be imported. No selected plans were saved.");
       }
-      await current.importPlans(importedPlans);
+      await current.importPlans(importedPlans, revision);
       if (revitFiles.length > 0) {
         useStudio.setState({ documentError: RVT_MIGRATION_NOTE });
       }
@@ -1255,7 +1261,7 @@ function StudioContent() {
             <>
               <ProjectSaveFailure />
               {s.pane === "overview" && <Overview />}
-              {s.pane === "sheets" && <SheetsPane onOpenPlan={() => void openPlan()} onOpenPlanFiles={(files) => void openPlanFiles(files)} />}
+              {s.pane === "sheets" && <SheetsPane onOpenPlan={() => void openPlan()} onOpenPlanFiles={(files, revision) => void openPlanFiles(files, revision)} />}
               {s.pane === "measure" && <MeasurePane />}
               {s.pane === "sketch" && <SketchPane />}
               {s.pane === "components" && <ComponentsPane />}
@@ -1390,7 +1396,7 @@ function isUniversalDropFileName(name: string): boolean {
 const DRAWINGS_FILE_ACCEPT =
   ".pdf,.dxf,.dwg,.svg,.ifc,.ifczip,.zip,.rvt,.skp,.step,.stp,.iges,.igs,.3dm,.e57,.laz,.las,.kml,.kmz,.shp,.tif,.tiff,.glb,.gltf,.obj,.stl,.fbx,.dae,.png,.jpg,.jpeg,.webp,.bmp,.gif,application/pdf,application/zip,image/svg+xml,image/png,image/jpeg,image/webp";
 
-function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; onOpenPlanFiles: (files: File[]) => void }) {
+function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; onOpenPlanFiles: (files: File[], revision?: PdfRevisionRequest) => void }) {
   const s = useStudio();
   const source = activePlanForCurrentProject(s);
   const activeDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId && document.source !== "sample");
@@ -1462,9 +1468,10 @@ function SheetsPane({ onOpenPlan, onOpenPlanFiles }: { onOpenPlan: () => void; o
       )}
       <ImportStatus />
       {source && <div className="pane-heading-row">
-          <div><span className="kicker">Source drawings</span><h1>{source ? pageName : "Your drawing starts here"}</h1></div>
-          <div className="pane-heading-actions">
+          <div><span className="kicker">Source drawings</span><h1>{pageName}</h1>{source.kind === "pdf" && <DrawingRevisionCaption />}</div>
+          <div className="pane-heading-actions" style={{ flexWrap: "wrap" }}>
             {!isUploadDisabled() && <button type="button" className="pill" data-tour-id="open-drawing" onClick={triggerOpen} disabled={!s.persistenceHydrated} title="Add another drawing or plan set to this project (or drag and drop files anywhere here)">Add drawing</button>}
+            {!isUploadDisabled() && source.kind === "pdf" && <DrawingRevisionImport key={JSON.stringify([s.job.id, source.documentId, s.job.revision])} onImport={onOpenPlanFiles} />}
             <button type="button" className="pill" onClick={openSheetControls} title="Jump to Manage sheets: rename, archive, recover, group">Sheet controls</button>
             {source ? <span className={`asset-state ${s.assetReadiness.document.state}`}>{s.assetReadiness.document.state}</span> : null}
           </div>

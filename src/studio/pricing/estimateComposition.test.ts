@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addPricedLine, appendPriceBookRevision, emptyPriceBookLibrary, type PriceImport, type PriceBookLibrary } from "./priceBooks.ts";
+import { addPricedLine, appendPriceBookRevision, emptyPriceBookLibrary, setProjectTaxSetting, type PriceImport, type PriceBookLibrary } from "./priceBooks.ts";
 import { addReviewedConversion } from "./currencyConversion.ts";
 import { addReviewedEscalation } from "./estimateEscalation.ts";
 import { setEstimateAdjustments } from "./estimateAdjustments.ts";
@@ -32,6 +32,36 @@ function full(): PriceBookLibrary {
   lib = addReviewedConversion(lib, conversion, makeId, "2026-12-01T00:00:00.000Z");
   return setEstimateAdjustments(lib, adjustments);
 }
+
+test("E-14: only a missing exclusive rate inherits project tax, with zero, mixed and unknown bases preserved", () => {
+  const lib = library([["AUD", 100, "1"], ["AUD", 20, "1"], ["AUD", 30, "1"], ["AUD", 40, "1", "inclusive"], ["AUD", 50, "1"]]);
+  const rates = lib.books.map(b => b.revisions[0].metadata);
+  rates[0].taxPercent = null;
+  rates[1].taxPercent = 0;
+  rates[3].taxPercent = null;
+  rates[4].taxBasis = "unspecified";
+  rates[4].taxPercent = null;
+  const { groups } = composeEstimate(setProjectTaxSetting(lib, "custom", 7.5));
+  assert.deepEqual(groups.map(g => [g.taxBasis, g.taxPercent, g.tax, g.total]), [
+    ["exclusive", 7.5, "7.50", "107.50"], ["exclusive", 0, "0.00", "20.00"], ["exclusive", 10, "3.00", "33.00"],
+    ["inclusive", null, null, "40.00"], ["unspecified", null, null, "50.00"],
+  ]);
+  assert.ok(groups.every(verifyComposedGroup));
+  const free = composeEstimate(setProjectTaxSetting(lib, "gst-free")).groups;
+  assert.deepEqual(free.map(g => [g.taxPercent, g.total]), [[0, "120.00"], [10, "33.00"], [null, "40.00"], [null, "50.00"]]);
+});
+
+test("E-14: project and declared rates share one rounding group and measured allowance base", () => {
+  const lib = library([["AUD", 0.05, "1"], ["AUD", 0.05, "1"]]);
+  lib.books[0].revisions[0].metadata.taxPercent = null;
+  const summed = composeEstimate(lib).groups;
+  assert.deepEqual(summed.map(g => [g.tax, g.total]), [["0.01", "0.11"]]);
+  const withAllowance = addPreliminary(lib, { label: "Site allowance", kind: "percent-of-measured", currency: "AUD",
+    taxBasis: "exclusive", taxPercent: 10, percent: "20", source: "Synthetic", notInMeasuredRates: true }, makeId, "2026-10-22T00:00:00.000Z");
+  const [group] = composeEstimate(withAllowance).groups;
+  assert.deepEqual([group.preliminariesMinor, group.tax, group.total], [2, "0.01", "0.13"]);
+  assert.ok(verifyComposedGroup(group));
+});
 
 test("the fixed order is escalation, conversion, discount, contingency, margin, then tax once", () => {
   assert.deepEqual([...COMPOSITION_ORDER], ["escalation", "conversion", "discount", "contingency", "margin", "tax"]);

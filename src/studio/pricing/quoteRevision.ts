@@ -162,12 +162,19 @@ export function compareQuoteRevision(library: PriceBookLibrary, issued: IssuedQu
       warnings.push("An issued takeoff line has no saved drawing evidence. Its drawing revision cannot be compared.");
     if (!changes) warnings.push("This earlier quote has no saved line identities. Only the totals can be compared.");
     if (next.unconverted.length || seal.composed.unconverted.length) warnings.push("Some currencies lack a reviewed conversion. Review each group separately.");
-    if ([...seal.composed.groups, ...next.groups].some(g => g.taxBasis === "exclusive" && g.taxPercent === null))
+    // Older approvals could omit the project rate from a measured group while taxing its lines.
+    // A new tax key would make one quantity change look like a full credit and a new charge.
+    // Preserve the seal and line evidence, but do not offer a misleading total comparison.
+    const missingSealedRate = seal.composed.groups.some(g =>
+      g.taxBasis === "exclusive" && g.taxPercent === null && g.components.some(c => !c.preliminary));
+    if (missingSealedRate)
+      warnings.push("The earlier approval omitted a tax rate from its sealed total. Totals are withheld. Review the original issue and obtain a new approval before comparing totals.");
+    else if ([...seal.composed.groups, ...next.groups].some(g => g.taxBasis === "exclusive" && g.taxPercent === null))
       warnings.push("A group has no declared tax rate. Its sealed calculation excludes additional tax.");
     if (library.costControl?.some(event => event.quoteId === issued.issue.id)) warnings.push("Check existing variations separately before proposing a change. These totals use the original issue.");
     if ([issued, draft].some(q => q.materialCoverage?.lines.some(line => line.status !== "priced")))
       warnings.push("Materials without a rate are excluded from the priced totals. Review material coverage.");
-    return { groups: compareGroups(seal.composed.groups, next.groups), changes,
+    return { groups: missingSealedRate ? [] : compareGroups(seal.composed.groups, next.groups), changes,
       unchanged: changes ? after.size - changes.filter(c => c.after).length : 0, warnings };
   } catch {
     return { blocked: "The source records or totals could not be reconciled. Check the issued quote and current prices." };

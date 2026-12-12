@@ -1,4 +1,4 @@
-import { priceBookLibrarySchema, pricedWorksheetTotals, resolvePricedLine, reviewedEscalationSchema, type PriceBookLibrary } from "./priceBooks.ts";
+import { priceBookLibrarySchema, pricedWorksheetTotals, resolvePricedLine, resolveProjectTaxSetting, reviewedEscalationSchema, type PriceBookLibrary } from "./priceBooks.ts";
 
 /**
  * E-12: reviewed escalation. Each factor carries its source, effective date and reviewer and is applied per priced line,
@@ -10,7 +10,7 @@ export type ReviewedEscalation = NonNullable<PriceBookLibrary["escalations"]>[nu
 export type EscalationInput = Omit<ReviewedEscalation, "id" | "reviewedAt">;
 export type EscalationStep = { id: string; label: string; percent: string; source: string; effectiveDate: string; reviewedBy: string; afterMinor: number };
 export type EscalatedLine = { lineId: string; description: string; currency: string; taxBasis: string; taxPercent: number | null; decimals: number; baseMinor: number; escalatedMinor: number;
-  steps: EscalationStep[]; applied: EscalationStep[]; skipped: string[] };
+  usesProjectTax?: true; steps: EscalationStep[]; applied: EscalationStep[]; skipped: string[] };
 type Group = ReturnType<typeof pricedWorksheetTotals>[number];
 export type EscalatedGroup = Pick<Group, "currency" | "taxBasis" | "taxPercent" | "decimals" | "count"> & { base: string; escalated: string; baseMinor: number; escalatedMinor: number };
 
@@ -36,6 +36,7 @@ const format = (minor: bigint, decimals: number) => {
 
 export function escalatedWorksheet(library: PriceBookLibrary): { lines: EscalatedLine[]; groups: EscalatedGroup[] } {
   const current = priceBookLibrarySchema.parse(library);
+  const projectTax = resolveProjectTaxSetting(current);
   const factors = [...(current.escalations ?? [])].sort((a, b) => a.effectiveDate.localeCompare(b.effectiveDate) || a.reviewedAt.localeCompare(b.reviewedAt) || a.id.localeCompare(b.id));
   const lines = current.worksheet.map(line => {
     const resolved = resolvePricedLine(current, line), meta = resolved.revision.metadata;
@@ -48,7 +49,11 @@ export function escalatedWorksheet(library: PriceBookLibrary): { lines: Escalate
       amount = raise(amount, factor.percent);
       steps.push({ id: factor.id, label: factor.label, percent: factor.percent, source: factor.source, effectiveDate: factor.effectiveDate, reviewedBy: factor.reviewedBy, afterMinor: Number(amount) });
     }
-    return { lineId: line.id, description: resolved.row.description, currency: meta.currency, taxBasis: meta.taxBasis, taxPercent: meta.taxPercent, decimals: meta.amountDecimals,
+    // Match the draft before grouping measured bases and composing the estimate. A declared zero wins.
+    // Inclusive amounts remain gross and an unknown basis still needs review.
+    const usesProjectTax = meta.taxBasis === "exclusive" && meta.taxPercent === null;
+    return { lineId: line.id, description: resolved.row.description, currency: meta.currency, taxBasis: meta.taxBasis,
+      taxPercent: usesProjectTax ? projectTax.taxPercent : meta.taxPercent, ...(usesProjectTax ? { usesProjectTax: true as const } : {}), decimals: meta.amountDecimals,
       baseMinor: Number(base), escalatedMinor: Number(amount), steps, applied: steps, skipped };
   });
   const groups = new Map<string, { group: EscalatedGroup; base: bigint; escalated: bigint }>();

@@ -16,6 +16,7 @@ import {
 } from "./documentContract.ts";
 import type { DocumentRevision } from "./domain.ts";
 import { useStudio } from "./store.ts";
+import { sourceDrawingRevisionStatus } from "./sourceDrawingRevisionStatus.ts";
 import {
   createBrowserPlanStore,
   inspectPlanBytes,
@@ -688,6 +689,72 @@ describe("plan source identity protection", () => {
 });
 
 describe("project-scoped plan content", () => {
+  it("links a PDF revision only by explicit current project, drawing, predecessor and hash, preserving both workspaces", async () => {
+    const previous = useStudio.getState();
+    try {
+      await withFakePlanIndexedDb(async fake => {
+        useStudio.setState({ persistenceHydrated: true, persistenceRecoveryBlocked: false, projectWriteStale: false });
+        const a = await inspectPlanBytes({ name: "S-101-Rev-A.pdf", bytes: minimalPdf(2), source: "web" }, at);
+        const b = await inspectPlanBytes({ name: "S-101-Rev-B.pdf", bytes: minimalPdf(1), source: "web" }, at);
+        await useStudio.getState().importPlans([a]);
+        const { job, importPlans } = useStudio.getState();
+        const original = job.sourceDrawingRegister!.drawings.at(-1)!;
+        const link = { projectId: job.id, jobRevision: job.revision, drawingId: original.id,
+          supersedesDocumentId: a.revision.id, sourceSha256: a.binary.sha256, revisionLabel: "Rev B" };
+        await importPlans([b], link);
+        const revised = useStudio.getState().job;
+        assert.equal(revised.id, previous.job.id);
+        assert.equal(revised.sourceDrawingRegister!.drawings.length, job.sourceDrawingRegister!.drawings.length);
+        const drawing = revised.sourceDrawingRegister!.drawings.at(-1)!;
+        assert.equal(drawing.id, original.id);
+        assert.equal(drawing.drawingNumber, "S-101");
+        assert.deepEqual(drawing.revisions.map(r => [r.revisionLabel, r.sourceSha256, r.supersedesDocumentId]), [
+          ["A", a.binary.sha256, null], ["B", b.binary.sha256, a.revision.id],
+        ]);
+        assert.equal(sourceDrawingRevisionStatus(drawing, a.revision.id), "superseded");
+        assert.equal(sourceDrawingRevisionStatus(drawing, b.revision.id), "current");
+        assert.equal(revised.activeDocumentId, b.revision.id);
+        assert.equal(revised.documentWorkspaces?.[a.revision.id]?.sourceSha256, a.binary.sha256);
+        assert.equal(revised.documentWorkspaces?.[a.revision.id]?.calibrations.length, 2);
+        assert.equal(revised.calibrations.length, 1);
+        assert.equal(revised.calibrations[0].locked, false);
+        assert.equal(fake.scopedRecordCount(), 2);
+        const other = await inspectPlanBytes({ name: "S-101-Rev-C.pdf", bytes: minimalPdf(3), source: "web" }, at);
+        await importPlans([other]);
+        const separate = useStudio.getState().job;
+        assert.equal(separate.id, job.id);
+        assert.equal(separate.sourceDrawingRegister!.drawings.length, revised.sourceDrawingRegister!.drawings.length + 1);
+        assert.equal(separate.sourceDrawingRegister!.drawings.at(-1)!.revisions[0].supersedesDocumentId, null);
+      });
+    } finally { useStudio.setState(previous, true); }
+  });
+
+  it("refuses stale, ambiguous or duplicate PDF revision requests before storing new bytes", async () => {
+    const previous = useStudio.getState();
+    try {
+      await withFakePlanIndexedDb(async fake => {
+        useStudio.setState({ persistenceHydrated: true, persistenceRecoveryBlocked: false, projectWriteStale: false });
+        const a = await inspectPlanBytes({ name: "S-101-Rev-A.pdf", bytes: minimalPdf(2), source: "web" }, at);
+        const b = await inspectPlanBytes({ name: "unrelated.pdf", bytes: minimalPdf(1), source: "web" }, at);
+        const copy = await inspectPlanBytes({ name: "copy.pdf", bytes: minimalPdf(2), source: "web" }, at);
+        await useStudio.getState().importPlans([a]);
+        const { job, importPlans } = useStudio.getState();
+        const link = { projectId: job.id, jobRevision: job.revision, drawingId: job.sourceDrawingRegister!.drawings.at(-1)!.id,
+          supersedesDocumentId: a.revision.id, sourceSha256: a.binary.sha256, revisionLabel: "B" };
+        for (const patch of [{projectId: "other"}, {jobRevision: job.revision - 1}, {sourceSha256: "e".repeat(64)},
+          {drawingId: "other"}, {supersedesDocumentId: "other"}, {revisionLabel: "  "}, {revisionLabel: "a"}]) {
+          await assert.rejects(importPlans([b], { ...link, ...patch }), /revision|drawing|project/i);
+        }
+        await assert.rejects(importPlans([copy], link), /already|same/i);
+        await assert.rejects(importPlans([b, copy], link), /one PDF/i);
+        useStudio.setState({ projectWriteStale: true });
+        await assert.rejects(importPlans([b], link), /project/i);
+        assert.equal(useStudio.getState().job, job);
+        assert.equal(fake.scopedRecordCount(), 1);
+      });
+    } finally { useStudio.setState(previous, true); }
+  });
+
   it("stores a validated multi-source import batch in one project-scoped write", async () => {
     await withFakePlanIndexedDb(async () => {
       const store = createBrowserPlanStore();

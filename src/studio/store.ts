@@ -32,6 +32,8 @@ import {
   prepareDocumentSelection,
 } from "./documentWorkspaces.ts";
 import { isReadOnlyWindow } from "./persistence/readOnlyWindow.ts";
+import { activePlanForCurrentProject } from "./activePlanScope.ts";
+import { pdfLabels, preparePdfRevision, type PdfRevisionRequest } from "./pdfRevision.ts";
 import { FENCING_JOB_STORAGE_KEY, loadOrCreateBrowserProject, saveFencingJob, type JobPersistenceResult } from "./persistence.ts";
 import type { ImportedPlan, PlanBinary, ProjectStoredPlanContent, StoredPlanContent } from "./documentContract.ts";
 import { polygonProblem } from "./polygon.ts";
@@ -58,6 +60,7 @@ import {
   createBrowserPlanStore,
   isPlanMimeType,
   persistImportedPlanContents,
+  readVerifiedProjectPlan,
 } from "./documents.ts";
 import { printedScaleMetresPerPoint } from './printedScale.ts';
 import {
@@ -464,7 +467,7 @@ type StudioState = {
   setPan2d: (pan: { x: number; y: number }) => void;
   setPlanName: (name: string | null) => void;
   importPlan: (imported: ImportedPlan) => Promise<void>;
-  importPlans: (importedPlans: ImportedPlan[]) => Promise<void>;
+  importPlans: (importedPlans: ImportedPlan[], revision?: PdfRevisionRequest) => Promise<void>;
   selectDocument: (documentId: string) => Promise<void>;
   updateSourceDrawingRegister: (
     command: SourceDrawingRegisterCommand,
@@ -1326,8 +1329,9 @@ function jobForImportedPlan(job: FencingJob, imported: ImportedPlan, sheet = 0):
       const cleanTitle = imported.revision.name.replace(/\.[^/.]+$/, "").trim() || imported.revision.name;
       const codeMatch = /^([A-Z]{1,4}\d{1,4}(?:[_-]\d{1,5})?)/i.exec(cleanTitle);
       const revMatch = /\b((?:DA|REV|R|ISSUE)[-_ ]?\d{1,3}[A-Z]?)\b/i.exec(cleanTitle);
-      const inferredNumber = (codeMatch?.[1] ?? cleanTitle.slice(0, 32)).trim();
-      const inferredRevision = (revMatch?.[1] ?? "Issue 1").trim();
+      const pdf = imported.revision.kind === "pdf" ? pdfLabels(imported.revision.name) : null;
+      const inferredNumber = (pdf?.number ?? codeMatch?.[1] ?? cleanTitle.slice(0, 32)).trim();
+      const inferredRevision = (pdf?.label ?? revMatch?.[1] ?? "Issue 1").trim();
       restored = {
         ...restored,
         sourceDrawingRegister: {
@@ -2392,7 +2396,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     }
   },
   importPlan: async (imported) => get().importPlans([imported]),
-  importPlans: async (importedPlans) => {
+  importPlans: async (importedPlans, revision) => {
     const before = get();
     let selectionVersion: number | null = null;
     try {
@@ -2410,15 +2414,34 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       }
       if (before.job.documents.some((item) => ids.has(item.id)))
         throw Error("A selected source ID already exists in this project. Select the saved plan instead.");
+      const revisionBlocked = () => {
+        if (!revision) return false;
+        const current = get();
+        return !current.persistenceHydrated || current.persistenceRecoveryBlocked || current.projectWriteStale ||
+          isReadOnlyWindow() || current.assetReadiness.document.state !== "ready" ||
+          activePlanForCurrentProject(current) !== before.activePlanBinary || !before.activePlanBinary;
+      };
+      if (revisionBlocked()) throw Error("Wait for this project and its current drawing to finish loading before adding a revision.");
       const version = ++documentSelectionVersion;
       selectionVersion = version;
+      let revisedJob: FencingJob | undefined;
+      if (revision) {
+        if (importedPlans.length !== 1) throw Error("Choose one PDF for the new revision.");
+        // Pin both identities across the predecessor read. The normal import path checks
+        // the incoming bytes against this same metadata before committing them.
+        const plan = importedPlans[0];
+        importedPlans = [{ ...plan, revision: { ...plan.revision }, binary: { ...plan.binary } }];
+        revisedJob = preparePdfRevision(before.job, before.sheet, importedPlans[0].revision, revision);
+        const prior = before.job.documents.find(d => d.id === before.job.activeDocumentId)!;
+        await readVerifiedProjectPlan(before.job.id, prior);
+      }
       const validated = await persistImportedPlanContents(
         importedPlans,
         before.job.id,
         createBrowserPlanStore(),
         () => {
           if (
-            version !== documentSelectionVersion ||
+            version !== documentSelectionVersion || revisionBlocked() ||
             get().job !== before.job ||
             get().pending !== before.pending ||
             get().calibrationCapture !== before.calibrationCapture
@@ -2429,7 +2452,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         },
       );
       if (
-        version !== documentSelectionVersion ||
+        version !== documentSelectionVersion || revisionBlocked() ||
         get().job !== before.job ||
         get().pending !== before.pending ||
         get().calibrationCapture !== before.calibrationCapture
@@ -2438,7 +2461,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           "The workbench changed while the source was stored. Current evidence was preserved; open the plan again.",
         );
       const active = validated[validated.length - 1];
-      const importedJob = validated.reduce(
+      const importedJob = revisedJob ?? validated.reduce(
         (job, imported) => jobForImportedPlan(job, imported, before.sheet),
         before.job,
       );
