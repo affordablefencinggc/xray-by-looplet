@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createServiceStudy, type SavedStudy } from "./serviceStudy.ts";
 import type { ServiceBook, ServiceChange } from "./serviceBook.ts";
 import { SavedRouteSet, RouteComparison } from "./ServiceStudyView";
@@ -27,8 +27,12 @@ function StudyRun({ spec, project, book, current, apply }: {
   const [model, setModel] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => { pending.current?.abort(); }, []);
   async function run() {
-    if (busy) return;
+    if (busy || pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
     setBusy(true);
     setModel(false);
     setError("");
@@ -39,12 +43,13 @@ function StudyRun({ spec, project, book, current, apply }: {
       const body = serviceRoutingBody(spec, project);
       if (location.protocol !== "http:" || !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) throw Error(unsupported);
       const response = await fetch("/api/service-routing", {
-        method: "POST", mode: "same-origin", redirect: "error", cache: "no-store",
+        method: "POST", mode: "same-origin", redirect: "error", cache: "no-store", signal: controller.signal,
         headers: { "Content-Type": "application/json", "X-Xray-Client": "service-routing" },
         body: JSON.stringify(body),
       }).catch(() => { throw Error(unsupported); });
       if (!response.headers.get("content-type")?.includes("application/json")) throw Error(unsupported);
       const data = await response.json();
+      if (controller.signal.aborted) return;
       if (!response.ok) throw Error(typeof data?.error === "string" ? data.error : unsupported);
       const parsed = parseServiceRoutingResult(data);
       if (project && parsed.report.status === "routed") {
@@ -53,8 +58,11 @@ function StudyRun({ spec, project, book, current, apply }: {
       }
       setResult(parsed);
     } catch (e) {
-      setError(e instanceof Error ? e.message : unsupported);
-    } finally { setBusy(false); }
+      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : unsupported);
+    } finally {
+      pending.current = null;
+      if (!controller.signal.aborted) setBusy(false);
+    }
   }
   return <>
     <div className="sr-actions">
