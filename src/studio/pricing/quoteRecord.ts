@@ -11,6 +11,32 @@ const decimal = z.string().regex(/^\d+(?:\.\d+)?$/);
 const frozen = <T>() => z.custom<T>(value => typeof value === "object" && value !== null);
 // Snapshotted with the lines, in their original order. An older issue must never acquire
 // identities by matching its text or position against today's worksheet.
+// A compact snapshot of a verified takeoff. The digest covers every contributing sheet,
+// including those beyond the first twelve shown in the price comparison.
+export const drawingEvidenceSchema = z.object({
+  projectId: z.string().min(1).max(200),
+  itemId: z.string().min(1).max(120),
+  quantity: decimal,
+  unit: z.enum(["m", "m2", "each"]),
+  documentId: z.string().min(1).max(200),
+  sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  registered: z.boolean(),
+  drawingId: z.string().min(1).max(200).nullable(),
+  previous: z.object({
+    documentId: z.string().min(1).max(200), sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }).strict().nullable(),
+  drawingNumber: z.string().max(80).nullable(),
+  revisionLabel: z.string().max(80).nullable(),
+  measurementSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  sheetCount: z.number().int().positive(),
+  sheets: z.array(z.object({
+    page: z.number().int().positive(), measured: decimal, count: z.number().int().positive(),
+  }).strict()).min(1).max(12),
+}).strict().refine(d => d.sheets.length === Math.min(d.sheetCount, 12)
+  && d.sheets.every((s, i) => !i || d.sheets[i - 1].page < s.page)
+  && (d.registered ? !!d.drawingId : !d.drawingId && !d.previous && d.drawingNumber === null && d.revisionLabel === null));
+export type DrawingEvidence = z.infer<typeof drawingEvidenceSchema>;
+
 const quoteLineSourceSchema = z.object({
   projectId: z.string().min(1).max(200),
   lineId: z.string().uuid(),
@@ -20,6 +46,7 @@ const quoteLineSourceSchema = z.object({
   worksheet: z.string().optional(),
   materialKey: z.string().min(1).max(500).optional(),
   materialBasis: z.string().optional(),
+  drawing: drawingEvidenceSchema.optional(),
   takeoffItemId: z.string().min(1).max(120).optional(),
   measuredQuantity: decimal.optional(),
   wastePercent: z.number().finite().min(0).max(1000).optional(),

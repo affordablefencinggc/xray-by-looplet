@@ -533,7 +533,12 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   const exclusions = exclusionsText.split(String.fromCharCode(10)).map(line => line.trim()).filter(Boolean);
   const composedPreview = useMemo(() => { try { return composeEstimate(library, sealCurrency || null); } catch { return null; } }, [library, sealCurrency]);
   const details = { from, customer, ...(abn.trim() ? { abn: abn.trim() } : {}), ...(licenceNumber.trim() ? { licenceNumber: licenceNumber.trim() } : {}), siteAddress, reference, validDays: Number(validDays), notes };
-  const signature = JSON.stringify([library, register, details]), currentSignature = useRef(signature); currentSignature.current = signature;
+  // Revoke a draft review if its linked measurements change, even at the same price.
+  const linkedOffers = useMemo(() => {
+    const ids = new Set(library.worksheet.flatMap(line => line.takeoff ? [line.takeoff.itemId] : []));
+    return takeoffOffers?.filter(offer => ids.has(offer.itemId)) ?? [];
+  }, [library.worksheet, takeoffOffers]);
+  const signature = JSON.stringify([library, register, details, linkedOffers]), currentSignature = useRef(signature); currentSignature.current = signature;
   const currentReview = review?.signature === signature ? review.quote : null;
   // The review shows the lines' own totals only when they are the estimate total; preliminaries, escalation, conversion or an adjustment make
   // the estimate differ, and a total of the measured lines alone above the breakdown read as the quote total (chief, 2026-10-29).

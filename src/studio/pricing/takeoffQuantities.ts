@@ -1,4 +1,5 @@
 import { priceBookLibrarySchema, type PriceBookLibrary, type TakeoffLink } from "./priceBooks.ts";
+import type { DrawingEvidence } from "./quoteRecord.ts";
 import type { ItemTotal, MeasurementUnit, TakeoffMeasurement, TakeoffTotals } from "../takeoffItems.ts";
 
 /**
@@ -8,7 +9,7 @@ import type { ItemTotal, MeasurementUnit, TakeoffMeasurement, TakeoffTotals } fr
  */
 export type TakeoffQuantityUnit = "m" | "m2" | "each";
 /** A takeoff item the person can price: its counted quantity in the unit a rate is written in. */
-export type TakeoffQuantityOffer = { itemId: string; label: string; unit: TakeoffQuantityUnit; quantity: string; basis: string };
+export type TakeoffQuantityOffer = { itemId: string; label: string; unit: TakeoffQuantityUnit; quantity: string; basis: string; drawing?: DrawingEvidence; drawingIssue?: string };
 export type { TakeoffLink };
 export type TakeoffLineState =
   | { state: "current" }

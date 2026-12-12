@@ -75,9 +75,9 @@ import { QsMeasuredGeometryScope } from "./industries/quantity-surveying/QsMeasu
 import { qsMeasuredGeometry } from "./industries/quantity-surveying/qsMeasuredGeometry";
 import { SourceAreaEditor } from "./SourceAreaEditor";
 import { measureSourceArea, measureSourcePerimeter } from "./sourceAreaMeasurement";
-import { computeTakeoffTotals, listTakeoffMeasurements } from "./takeoffItems.ts";
+import { listTakeoffMeasurements } from "./takeoffItems.ts";
 import { MarkupAreaBasis } from "./takeoffAreaBasis.ts";
-import { takeoffQuantityOffers } from "./pricing/takeoffQuantities.ts";
+import { drawingTakeoffOffers } from "./pricing/drawingTakeoff.ts";
 import { MarkupQuantity, markupQuantityMeasurements } from "./MarkupQuantity.tsx";
 import { invalidateModelViews, markModelShown } from "./modelViewSnapshot";
 import type { EngineeringDisciplineId } from "./engineering/EngineeringStudio3D";
@@ -3557,7 +3557,7 @@ function CostPane() {
     const document = s.job.documents.find((entry) => entry.id === s.job.activeDocumentId);
     const ready = s.persistenceHydrated && Boolean(document && (document.source === "sample" || (document.sha256 && s.activePlanProjectId === s.job.id
       && s.activePlanBinary?.documentId === document.id && s.activePlanBinary.sha256 === document.sha256 && s.assetReadiness.document.state === "ready")));
-    return ready ? takeoffQuantityOffers(computeTakeoffTotals(s.job, listTakeoffMeasurements(s.job, { sourceReady: true }))) : null;
+    return ready ? drawingTakeoffOffers(s.job) : null;
   }, [s.job, s.persistenceHydrated, s.activePlanProjectId, s.activePlanBinary, s.assetReadiness.document.state]);
   useEffect(() => {
     let active = true;

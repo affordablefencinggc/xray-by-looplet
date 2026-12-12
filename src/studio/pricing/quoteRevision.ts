@@ -59,6 +59,17 @@ function compareLines(before: Map<string, RevisionLine>, after: Map<string, Revi
     else {
       const old = a.line, next = b.line;
       if (Number(old.quantity) !== Number(next.quantity)) reasons.push("Quantity");
+      const from = a.source.drawing, to = b.source.drawing;
+      if (from && to) {
+        if (from.documentId !== to.documentId || from.sourceSha256 !== to.sourceSha256 ||
+            from.drawingNumber !== to.drawingNumber || from.revisionLabel !== to.revisionLabel ||
+            from.drawingId !== to.drawingId || from.previous?.documentId !== to.previous?.documentId ||
+            from.previous?.sourceSha256 !== to.previous?.sourceSha256) {
+          const successor = from.drawingId && from.drawingId === to.drawingId && from.documentId !== to.documentId &&
+            to.previous?.documentId === from.documentId && to.previous.sourceSha256 === from.sourceSha256;
+          reasons.push(successor ? "Drawing revision" : "Drawing source");
+        } else if (from.measurementSha256 !== to.measurementSha256) reasons.push("Measurement evidence");
+      }
       if (old.unit !== next.unit) reasons.push("Unit");
       if (old.rate !== next.rate) reasons.push("Rate");
       if (old.currency !== next.currency) reasons.push("Currency");
@@ -137,11 +148,18 @@ export function compareQuoteRevision(library: PriceBookLibrary, issued: IssuedQu
     const next = composeEstimate(library, seal.composed.targetCurrency);
     const before = seal.lineSources ? indexLines(issued, seal.lineSources, library.jobId) : null;
     const after = indexLines(draft, captureQuoteSources(library, draft, offers), library.jobId);
+    if (before) for (const [key, previous] of before) {
+      const current = after.get(key);
+      if (previous.source.drawing && current?.source.takeoffItemId === previous.source.takeoffItemId && !current?.source.drawing)
+        return { blocked: "Reopen the drawing to verify the source of this measured quantity." };
+    }
     const changes = before ? compareLines(before, after) : null;
     const warnings: string[] = [];
     const latest = new Map(library.books.map(book => [book.id, book.revisions.at(-1)!.revision]));
     const earlier = library.worksheet.filter(line => line.bookRevision < (latest.get(line.bookId) ?? 0)).length;
     if (earlier) warnings.push(`${earlier} worksheet ${earlier === 1 ? "line uses" : "lines use"} an earlier price book revision. Review these rates before issuing.`);
+    if (before && [...before.values()].some(({ source }) => source.takeoffItemId && !source.drawing && !source.takeoffItemId.startsWith("model:")))
+      warnings.push("An issued takeoff line has no saved drawing evidence. Its drawing revision cannot be compared.");
     if (!changes) warnings.push("This earlier quote has no saved line identities. Only the totals can be compared.");
     if (next.unconverted.length || seal.composed.unconverted.length) warnings.push("Some currencies lack a reviewed conversion. Review each group separately.");
     if ([...seal.composed.groups, ...next.groups].some(g => g.taxBasis === "exclusive" && g.taxPercent === null))

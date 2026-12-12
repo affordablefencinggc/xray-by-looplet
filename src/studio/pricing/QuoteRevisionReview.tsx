@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { PriceBookLibrary } from "./priceBooks.ts";
 import type { QuoteRegister } from "./quotePdf.ts";
-import type { IssuedQuote } from "./quoteRecord.ts";
+import type { DrawingEvidence, IssuedQuote } from "./quoteRecord.ts";
 import type { TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 import { compareQuoteRevision, type RevisionLine, type LineChange } from "./quoteRevision.ts";
 import { isTypedRateSupplier } from "./typedRate.ts";
@@ -14,6 +14,21 @@ type ReviewProps = {
   offers: readonly TakeoffQuantityOffer[] | null;
 };
 
+function DrawingSource({ drawing }: { drawing: DrawingEvidence }) {
+  const unit = drawing.unit === "m2" ? "m²" : drawing.unit;
+  return <div className="qr-drawing">
+    <strong>{drawing.drawingNumber || "Drawing"} · {drawing.registered
+      ? (drawing.revisionLabel ? "Rev " + drawing.revisionLabel : "Revision unlabelled") : "Unregistered source"}</strong>
+    {drawing.sheets.map(sheet => <p key={sheet.page}>Sheet {sheet.page} · {sheet.measured} {unit} measured · {sheet.count} {sheet.count === 1 ? "measurement" : "measurements"}</p>)}
+    {drawing.sheetCount > drawing.sheets.length && <p>Showing {drawing.sheets.length} of {drawing.sheetCount} contributing sheets.</p>}
+    <details>
+      <summary>Drawing and measurement IDs</summary>
+      <p className="qr-hash">Drawing SHA-256 {drawing.sourceSha256}</p>
+      <p className="qr-hash">Measurement SHA-256 {drawing.measurementSha256}</p>
+    </details>
+  </div>;
+}
+
 function LineEvidence({ side, entry }: { side: string; entry?: RevisionLine }) {
   if (!entry) return <div><strong>{side}</strong><p>No line</p></div>;
   const { line, book, source } = entry;
@@ -23,6 +38,8 @@ function LineEvidence({ side, entry }: { side: string; entry?: RevisionLine }) {
     <p>{line.description} {line.stockCode && " · " + line.stockCode}</p>
     <p>{line.quantity} {line.unit} × {line.rate} = {line.currency} {line.amount}</p>
     <p>{line.taxLabel} · {line.source === "entered" ? "Quantity entered manually" : line.source}</p>
+    {source.drawing ? <DrawingSource drawing={source.drawing} /> :
+      source.takeoffItemId && !source.takeoffItemId.startsWith("model:") && <p>Drawing evidence not recorded.</p>}
     {source.materialBasis && <p>{source.materialBasis}</p>}
     {source.takeoffItemId && <p>Takeoff ID {source.takeoffItemId}
       {source.measuredQuantity !== undefined && " · measured " + source.measuredQuantity + " " + line.unit}
@@ -36,10 +53,20 @@ function LineEvidence({ side, entry }: { side: string; entry?: RevisionLine }) {
 function Change({ change }: { change: LineChange }) {
   const { before, after, difference, reasons } = change;
   const { line } = (after ?? before)!;
+  const oldDrawing = before?.source.drawing, nextDrawing = after?.source.drawing;
   return <details className="qr-line">
     <summary><span>{line.description}{line.stockCode && " · " + line.stockCode}</span>
       <b>{difference === null ? "Review units or terms" : line.currency + " " + difference}</b>
-      <small>{reasons.join(" · ")}</small></summary>
+      <small>{reasons.join(" · ")}</small>
+      {oldDrawing && nextDrawing && <span className="qr-path">
+        {oldDrawing.drawingNumber && oldDrawing.drawingNumber === nextDrawing.drawingNumber &&
+          <strong>{oldDrawing.drawingNumber} · </strong>}
+        {reasons.includes("Drawing revision") && oldDrawing.revisionLabel && nextDrawing.revisionLabel && oldDrawing.revisionLabel !== nextDrawing.revisionLabel &&
+          <>Rev {oldDrawing.revisionLabel} → Rev {nextDrawing.revisionLabel} · </>}
+        Priced quantity {oldDrawing.quantity} {oldDrawing.unit} → {nextDrawing.quantity} {nextDrawing.unit}
+      </span>}
+    </summary>
+    {reasons.includes("Drawing source") && <p className="price-help">The drawing source changed. A direct revision link could not be confirmed.</p>}
     <div className="qr-evidence">
       <LineEvidence side="Issued" entry={before} />
       <LineEvidence side="Worksheet" entry={after} />

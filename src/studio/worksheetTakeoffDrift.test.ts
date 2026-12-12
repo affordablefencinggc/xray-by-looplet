@@ -193,7 +193,7 @@ test("the readiness rule is the one Studio.tsx uses for the priced worksheet (a 
   const at = studio.indexOf("const takeoffOffers = useMemo(() => {");
   assert.ok(at > 0, "Studio computes the takeoff offers for the worksheet");
   const block = studio.slice(at, studio.indexOf("[s.job, s.persistenceHydrated", at));
-  for (const term of ["s.persistenceHydrated", 'document.source === "sample"', "document.sha256", "s.activePlanProjectId === s.job.id", "s.activePlanBinary?.documentId === document.id", "s.activePlanBinary.sha256 === document.sha256", 's.assetReadiness.document.state === "ready"', "takeoffQuantityOffers(computeTakeoffTotals(s.job, listTakeoffMeasurements(s.job, { sourceReady: true })))"])
+  for (const term of ["s.persistenceHydrated", 'document.source === "sample"', "document.sha256", "s.activePlanProjectId === s.job.id", "s.activePlanBinary?.documentId === document.id", "s.activePlanBinary.sha256 === document.sha256", 's.assetReadiness.document.state === "ready"', "drawingTakeoffOffers(s.job)"])
     assert.ok(block.includes(term), "Studio's guard still holds: " + term);
 });
 

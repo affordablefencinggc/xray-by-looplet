@@ -6,7 +6,7 @@ import { syncBomPricedLines } from "./bomPricing.ts";
 import { normalizeMaterialQuantity } from "./unitNormalization.ts";
 import { takeoffLineState, type TakeoffQuantityOffer } from "./takeoffQuantities.ts";
 import type { QuoteRegister } from "./quotePdf.ts";
-import { quoteRate, quoteSealSchema, type IssuedQuote, type QuoteDraft, type QuoteLineSource } from "./quoteRecord.ts";
+import { drawingEvidenceSchema, quoteRate, quoteSealSchema, type IssuedQuote, type QuoteDraft, type QuoteLineSource } from "./quoteRecord.ts";
 
 /**
  * E-13: seals an issued quote. Approval, explicit exclusions and a revision label are required. The seal records the ONE
@@ -41,6 +41,11 @@ export function quoteSourceProblem(library: PriceBookLibrary, register: QuoteReg
         takeoffLineState(link, offers)?.state !== "current")
       return "Reopen the source and update changed, missing or duplicate takeoff quantities.";
     const current = offers.find(offer => offer.itemId === link.itemId)!;
+    if (current.drawingIssue) return current.drawingIssue;
+    const evidence = current.drawing;
+    if (evidence && (!drawingEvidenceSchema.safeParse(evidence).success || evidence.projectId !== library.jobId ||
+        evidence.itemId !== link.itemId || evidence.unit !== current.unit || evidence.quantity !== current.quantity))
+      return "Reopen this project's drawing and check the measured line.";
     const basis = allowance(current);
     if (/not countable yet/i.test(current.basis) ||
         (link.wastePercent !== undefined && link.wastePercent !== (basis.wastePercent ?? 0)) ||
@@ -64,6 +69,7 @@ export function captureQuoteSources(library: PriceBookLibrary, draft: QuoteDraft
   return library.worksheet.map((line, index) => {
     const { row, amount, revision } = resolvePricedLine(library, line);
     const priced = draft.lines[index];
+    const offer = line.takeoff && offers?.find(o => o.itemId === line.takeoff!.itemId);
     if (priced.rate !== quoteRate(row.rate) || priced.amount !== amount ||
         priced.quantity !== line.quantity || priced.unit !== row.unit || priced.currency !== revision.metadata.currency ||
         priced.stockCode !== row.stockCode || priced.description !== row.description ||
@@ -77,7 +83,7 @@ export function captureQuoteSources(library: PriceBookLibrary, draft: QuoteDraft
       projectId: library.jobId, lineId: line.id, bookId: line.bookId, bookRevision: line.bookRevision, sourceLine: line.sourceLine,
       ...(revision.source.worksheet ? { worksheet: revision.source.worksheet } : {}),
       ...(line.bom ? { materialKey: line.bom.key, materialBasis } : {}),
-      ...(line.takeoff ? { takeoffItemId: line.takeoff.itemId, ...allowance(offers?.find(offer => offer.itemId === line.takeoff!.itemId)) } : {}),
+      ...(line.takeoff ? { takeoffItemId: line.takeoff.itemId, ...allowance(offer), ...(offer?.drawing ? { drawing: drawingEvidenceSchema.parse(offer.drawing) } : {}) } : {}),
     };
   });
 }

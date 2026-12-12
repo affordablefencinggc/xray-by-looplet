@@ -11,6 +11,11 @@ import { canonicalJson, sealContentJson, verifyIssuedQuote } from "./quoteSeal.t
 import { assertDeliveryContentIntact } from "../industries/deliveryRecord.ts";
 import { sha256Hex } from "../architect/designedScene.ts";
 
+import { createDefaultJob, createReviewDecision, createRunSpecification, type FencingJob } from "../domain.ts";
+import { createScaleCalibrationCandidate, createUnverifiedCalibration, lockCalibration } from "../calibration.ts";
+import { drawingTakeoffOffers } from "./drawingTakeoff.ts";
+import { linkFor, updateLineFromTakeoff } from "./takeoffQuantities.ts";
+
 /** Synthetic E-13 seal fixture: invented rates, names and ids, no customer data. */
 let counter = 1300;
 const makeId = () => `00000000-0000-4000-8000-${String(counter++).padStart(12, "0")}` as `${string}-${string}-${string}-${string}-${string}`;
@@ -51,6 +56,138 @@ test("revision review freezes the worksheet identity and supplier row inside the
   assert.equal(verifyIssuedQuote(quote).ok, true);
   record.sourceLine = 7;
   assert.equal(verifyIssuedQuote(quote).ok, false);
+});
+
+function measuredDrawing(revision = "A", length = 10, offset = 0): FencingJob {
+  const job = createDefaultJob();
+  job.id = "job-e13";
+  const documentId = "plan-" + revision;
+  const sourceSha256 = revision.toLowerCase().repeat(64);
+  job.documents = [{ id: documentId, name: "Test.pdf", kind: "pdf", source: "web", pageCount: 2, sha256: sourceSha256, importedAt: now.toISOString() }];
+  job.activeDocumentId = documentId;
+  job.sourceDrawingRegister = { schemaVersion: 1, drawings: [{ id: "set", drawingNumber: "S-101", title: "Boundary",
+    discipline: null, currentDocumentId: documentId, revisions: [{ documentId, sourceSha256, revisionLabel: revision,
+      issueDateText: null, metadataConfirmed: true, supersedesDocumentId: null }] }] };
+  if (revision === "B") {
+    const versions = job.sourceDrawingRegister.drawings[0].revisions;
+    versions[0].supersedesDocumentId = "plan-A";
+    versions.unshift({ ...versions[0], documentId: "plan-A", sourceSha256: "a".repeat(64), revisionLabel: "A", supersedesDocumentId: null });
+  }
+  job.calibrations = [0, 1].map(sheet => {
+    const candidate = createScaleCalibrationCandidate({ id: "checked-" + sheet, pageRotationDeg: 0, source: "declared",
+      metresPerUnit: 0.1, confidence: 1, provenance: { method: "Synthetic scale", evidence: "Known scale", documentId, sourceSha256 } });
+    return lockCalibration({ ...createUnverifiedCalibration(sheet), coordinateSpace: "source-page-v1", candidates: [candidate] }, candidate.id);
+  });
+  job.runs = [{ id: "trace", revision: 1, label: "Boundary", sheet: 0, sourceRef: { documentId, sourceSha256 },
+    points: [{ x: 10, y: 10 + offset }, { x: 10 + length * 10, y: 10 + offset }], lengthM: length,
+    photoIds: [], review: createReviewDecision(), specification: createRunSpecification() }];
+  job.takeoffItems = [{ id: "edge", kind: "length", name: "Boundary fence", wastePercent: 0, note: "" }];
+  job.takeoffAssignments = [{ itemId: "edge", entityType: "run", entityId: "trace" }];
+  return job;
+}
+
+function issuedDrawing() {
+  const lib = library([["AUD", 40, "10"]]);
+  lib.books[0].revisions[0].rows[0].unit = "m";
+  const offers = drawingTakeoffOffers(measuredDrawing());
+  assert.equal(offers[0]?.quantity, "10");
+  lib.worksheet[0].takeoff = linkFor(offers[0], "10");
+  return issueQuote(lib, details("Q-DRAW"), null, now, makeId, { ...seal(), includeLineSources: true }, offers);
+}
+
+test("drawing review seals the original sheet and reconciles a refreshed measured line to the cent", () => {
+  const saved = parsePriceBookLibrary(JSON.stringify(issuedDrawing()), "job-e13");
+  const issued = saved.issuedQuotes![0];
+  const proof = issued.seal!.lineSources![0].drawing;
+  assert.equal(proof?.drawingNumber, "S-101");
+  assert.equal(proof?.revisionLabel, "A");
+  assert.deepEqual(proof?.sheets, [{ page: 1, measured: "10", count: 1 }]);
+  const offers = drawingTakeoffOffers(measuredDrawing("B", 12.5));
+  assert.ok("blocked" in compareQuoteRevision(saved, issued, null, offers));
+  const revised = updateLineFromTakeoff(saved, saved.worksheet[0].id, offers);
+  const result = compareQuoteRevision(revised, issued, null, offers);
+  assert.ok("groups" in result && result.changes);
+  assert.equal(result.groups[0].difference, "+110.00");
+  assert.equal(result.changes[0].difference, "+100.00");
+  assert.ok(result.changes[0].reasons.includes("Drawing revision"));
+  assert.equal(result.changes[0].after?.source.drawing?.sheets[0].measured, "12.5");
+  assert.ok(verifyIssuedQuote(issued).ok);
+  proof!.sheets[0].page = 2;
+  assert.equal(verifyIssuedQuote(issued).ok, false);
+});
+
+test("drawing review detects equal-price revisions and moved traces without inventing quantity changes", () => {
+  const lib = issuedDrawing(), issued = lib.issuedQuotes![0];
+  for (const [job, reason] of [[measuredDrawing("B"), "Drawing revision"], [measuredDrawing("A", 10, 8), "Measurement evidence"]] as const) {
+    const result = compareQuoteRevision(lib, issued, null, drawingTakeoffOffers(job));
+    assert.ok("groups" in result && result.changes);
+    assert.deepEqual(result.changes[0].reasons, [reason]);
+    assert.equal(result.groups[0].difference, "0.00");
+  }
+  const unchanged = compareQuoteRevision(lib, issued, null, drawingTakeoffOffers(measuredDrawing()));
+  assert.ok("groups" in unchanged && unchanged.changes?.length === 0);
+});
+
+test("drawing review reconciles all contributing sheets and keeps its digest stable across display reordering", () => {
+  const job = measuredDrawing();
+  job.runs.push({ ...job.runs[0], id: "second", sheet: 1 });
+  job.takeoffAssignments!.push({ itemId: "edge", entityType: "run", entityId: "second" });
+  job.takeoffItems![0].wastePercent = 10;
+  const before = drawingTakeoffOffers(job)[0];
+  assert.equal(before.quantity, "22");
+  assert.deepEqual(before.drawing?.sheets, [{ page: 1, measured: "10", count: 1 }, { page: 2, measured: "10", count: 1 }]);
+  job.runs.reverse();
+  assert.deepEqual(drawingTakeoffOffers(job)[0].drawing, before.drawing);
+  job.calibrations[1].locked = false;
+  assert.ok(drawingTakeoffOffers(job)[0].drawingIssue);
+});
+
+test("drawing review fails closed on a different project, missing current evidence and ambiguous register", () => {
+  const saved = issuedDrawing(), issued = saved.issuedQuotes![0];
+  const [offer] = drawingTakeoffOffers(measuredDrawing());
+  for (const drawing of [undefined, { ...offer.drawing!, projectId: "other-job" }, { ...offer.drawing!, itemId: "other-item" },
+    { ...offer.drawing!, quantity: "20" }, { ...offer.drawing!, sheetCount: 2 }]) {
+    const result = compareQuoteRevision(saved, issued, null, [{ ...offer, drawing }]);
+    assert.ok("blocked" in result);
+  }
+  const job = measuredDrawing();
+  const register = job.sourceDrawingRegister!.drawings[0];
+  register.revisions.push({ ...register.revisions[0], documentId: "successor", supersedesDocumentId: job.activeDocumentId });
+  const invalid = drawingTakeoffOffers(job);
+  assert.ok(invalid[0].drawingIssue);
+  assert.throws(() => issueQuote(saved, details("Q-STALE"), null, now, makeId, { ...seal(), includeLineSources: true }, invalid), /current drawing/);
+  assert.ok("blocked" in compareQuoteRevision(saved, issued, null, invalid));
+});
+
+test("drawing review never infers a historic drawing for a legacy takeoff approval or an unregistered source", () => {
+  const saved = issuedDrawing(), [current] = drawingTakeoffOffers(measuredDrawing());
+  const legacy = issueQuote(saved, details("Q-LEGACY"), null, now, makeId, { ...seal(), includeLineSources: true }, [{ ...current, drawing: undefined }]);
+  const result = compareQuoteRevision(legacy, legacy.issuedQuotes!.at(-1)!, null, [current]);
+  assert.ok("groups" in result && !result.changes?.length && result.warnings.some(w => w.includes("no saved drawing")));
+  const job = measuredDrawing();
+  delete job.sourceDrawingRegister;
+  job.takeoffAssignments = [];
+  const free = drawingTakeoffOffers(job)[0];
+  assert.equal(free.itemId, "measurement:run:trace");
+  assert.equal(free.drawing?.registered, false);
+  assert.equal(free.drawing?.revisionLabel, null);
+  assert.equal(free.drawing?.drawingNumber, null);
+  assert.equal(free.drawing?.sheets[0].measured, "10");
+});
+
+test("drawing review refuses to infer a successor from the same drawing number or revision letters", () => {
+  const lib = issuedDrawing(), issued = lib.issuedQuotes![0];
+  for (const change of ["different drawing", "unknown predecessor", "different earlier bytes"]) {
+    const other = measuredDrawing("B");
+    const set = other.sourceDrawingRegister!.drawings[0];
+    if (change === "different drawing") set.id = "another-set";
+    if (change === "unknown predecessor") set.revisions.at(-1)!.supersedesDocumentId = null;
+    if (change === "different earlier bytes") set.revisions[0].sourceSha256 = "c".repeat(64);
+    const result = compareQuoteRevision(lib, issued, null, drawingTakeoffOffers(other));
+    assert.ok("groups" in result && result.changes);
+    assert.deepEqual(result.changes[0].reasons, ["Drawing source"]);
+    assert.equal(result.groups[0].difference, "0.00");
+  }
 });
 
 function linkedIssue(value: PriceBookLibrary) {
