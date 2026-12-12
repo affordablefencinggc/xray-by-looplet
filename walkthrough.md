@@ -4014,3 +4014,12 @@ The chief advanced integration to `7683fbe5d2223dae570a744277ac999d5ba56e5d`, me
 - #257: the unified checks overview counts services, footings/trusses/columns and information requirements as well as geometry, title blocks and readiness. Scope prompts are not added because they repeat the same findings. Forty-post project: 1 issue (was 0 / all clear).
 - #259: the printed-scale card no longer says the field has a number when nothing was pre-filled.
 - Gates on this commit: `npm run typecheck` exit 0; `npm run test:src` 7,021 tests, 7,020 pass, 0 fail, 1 named skip (the real Python bridge suite); `npm run build` exit 0. Live proof, multi-view and the three consecutive image-sheet builds are recorded in the evidence folder. No safety, compliance, production or native claim is made.
+
+
+## 2026-12-12 - E-13 / E-14 follow-up, review a revised worksheet
+
+- Scope is the selected issued quote compared with this project's current worksheet. The comparison cannot post variations, issue a replacement or change the original. New UI issues freeze supplier rows and quantity links. Historical approvals without line identities get totals only. No attempt to infer links from a description or code.
+- Files under src/studio/pricing are PriceBookPanel.tsx, QuoteRevisionReview.tsx, quoteRevision.css, quoteRevision.ts, quoteRecord.ts, quotePdf.ts, quoteSeal.ts and quoteSeal.test.ts. This entry is the only other change.
+- Private proof under gate-proof/quote-review-20261212. Red test in red.txt. The existing quoteSeal suite now has seven further cases. The targeted node --experimental-strip-types --test run passed 110 checks. npm run typecheck exited 0. See gates.txt and steps for the final suite, capped build, patch and audit results.
+- Local development audit dev2/desktop-phone.png and dev2/desktop-tablet.png plus dev2/desktop.png, dev2/tablet.png and dev2/phone.png. A read-only synthetic six-line example reconciled AUD 781.55 to 916.85, up 135.30 including 12.30 additional tax. Three prices still use an earlier revision. The stored library was byte-identical. An initial device-frame navigation produced a router error. Mounting the frame and setting its mode in one browser evaluation gave a clean repeat.
+- A separate synthetic 5,000-line reversed worksheet with a common stock code matched 2,500 changed and 2,500 unchanged lines. No claim about source drawing interpretation, calibrated construction measurements, live supplier access, competitive performance or customer issue. No register status change. Publication remains on hold.

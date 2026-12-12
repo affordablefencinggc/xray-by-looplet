@@ -291,7 +291,7 @@ export function issueQuote(library: PriceBookLibrary, details: QuoteDraftDetails
     throw Error("That reference is already issued. Enter a new quote reference for a revision.");
   const issued = { ...draft, issue: { id: makeId(), issuedAt: now.toISOString() } };
   return priceBookLibrarySchema.parse({ ...library, revision: library.revision + 1,
-    issuedQuotes: [...(library.issuedQuotes ?? []), seal ? sealIssuedQuote(library, issued, seal) : issued] });
+    issuedQuotes: [...(library.issuedQuotes ?? []), seal ? sealIssuedQuote(library, issued, seal, register, takeoffOffers) : issued] });
 }
 
 const PAGE = { width: 595.28, height: 841.89, margin: 48 };

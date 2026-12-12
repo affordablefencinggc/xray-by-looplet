@@ -9,8 +9,25 @@ export type FrozenConversion = { id: string; from: string; to: string; rate: str
 
 const decimal = z.string().regex(/^\d+(?:\.\d+)?$/);
 const frozen = <T>() => z.custom<T>(value => typeof value === "object" && value !== null);
+// Snapshotted with the lines, in their original order. An older issue must never acquire
+// identities by matching its text or position against today's worksheet.
+const quoteLineSourceSchema = z.object({
+  projectId: z.string().min(1).max(200),
+  lineId: z.string().uuid(),
+  bookId: z.string().uuid(),
+  bookRevision: z.number().int().positive(),
+  sourceLine: z.number().int().positive(),
+  worksheet: z.string().optional(),
+  materialKey: z.string().min(1).max(500).optional(),
+  materialBasis: z.string().optional(),
+  takeoffItemId: z.string().min(1).max(120).optional(),
+  measuredQuantity: decimal.optional(),
+  wastePercent: z.number().finite().min(0).max(1000).optional(),
+}).strict();
+export type QuoteLineSource = z.infer<typeof quoteLineSourceSchema>;
 /** E-13: approval, exclusions, revision, the ONE composed total and the frozen sets, pinned by a content hash. The hash is verified by quoteSeal.ts. */
 export const quoteSealSchema = z.object({
+  lineSources: z.array(quoteLineSourceSchema).min(1).max(5000).optional(),
   revisionLabel: z.string().trim().min(1).max(40),
   exclusions: z.array(z.string().trim().min(1).max(300)).min(1).max(50),
   approval: z.object({ approvedBy: z.string().trim().min(1).max(200), approvedAt: z.string().datetime(), basis: z.string().trim().max(500) }).strict(),

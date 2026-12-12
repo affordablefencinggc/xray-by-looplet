@@ -5,6 +5,8 @@ import { addReviewedConversion } from "./currencyConversion.ts";
 import { addReviewedEscalation } from "./estimateEscalation.ts";
 import { setEstimateAdjustments } from "./estimateAdjustments.ts";
 import { issueQuote } from "./quotePdf.ts";
+import { compareQuoteRevision } from "./quoteRevision.ts";
+import { setBomMapping, syncBomPricedLines } from "./bomPricing.ts";
 import { canonicalJson, sealContentJson, verifyIssuedQuote } from "./quoteSeal.ts";
 import { assertDeliveryContentIntact } from "../industries/deliveryRecord.ts";
 import { sha256Hex } from "../architect/designedScene.ts";
@@ -35,6 +37,140 @@ function full(): PriceBookLibrary {
   lib = addReviewedConversion(lib, { from: "USD", to: "AUD", rate: "1.5", toDecimals: 2, source: "Synthetic treasury sheet", effectiveDate: "2026-12-01", reviewedBy: "QA reviewer" }, makeId, "2026-12-01T00:00:00.000Z");
   return setEstimateAdjustments(lib, { discountPercent: "10", contingencyPercent: "5", marginPercent: "12", note: "Synthetic" });
 }
+
+test("revision review freezes the worksheet identity and supplier row inside the approved content", () => {
+  const original = library([["AUD", 12.5, "2"]]);
+  const saved = issueQuote(original, details("Q-REVIEW"), null, now, makeId, { ...seal(), includeLineSources: true });
+  const quote = saved.issuedQuotes![0];
+  const record = quote.seal!.lineSources?.[0];
+  assert.ok(record, "issued line is missing its source binding");
+  assert.equal(record.lineId, original.worksheet[0].id);
+  assert.equal(record.bookId, original.books[0].id);
+  assert.equal(record.projectId, original.jobId);
+  assert.equal(record.sourceLine, 2);
+  assert.equal(verifyIssuedQuote(quote).ok, true);
+  record.sourceLine = 7;
+  assert.equal(verifyIssuedQuote(quote).ok, false);
+});
+
+function linkedIssue(value: PriceBookLibrary) {
+  return issueQuote(value, details("Q-BASE"), null, now, makeId, { ...seal(), includeLineSources: true });
+}
+
+function review(lib: PriceBookLibrary) {
+  const comparison = compareQuoteRevision(lib, lib.issuedQuotes![0], null, null);
+  if ("blocked" in comparison) assert.fail(comparison.blocked);
+  return comparison;
+}
+
+test("quote revision explains exact, offsetting debits and credits without joining duplicate codes or mutating an issue", () => {
+  const base = linkedIssue(library([["AUD", 1.005, "1"], ["AUD", 7, "1"]]));
+  const issued = base.issuedQuotes![0];
+  const frozen = JSON.stringify(issued);
+  const [first, second] = base.worksheet;
+  const next = addPricedLine({ ...base, worksheet: [{ ...first, quantity: "2" }] }, second.bookId, 1, 2, "1", makeId, now.toISOString());
+  next.worksheet.reverse();
+  const before = JSON.stringify(next);
+  const result = review(next);
+  assert.deepEqual(result.changes?.map(c => [c.reasons, c.difference]), [
+    [["Quantity"], "+1.00"], [["Removed"], "-7.00"], [["Added"], "+7.00"],
+  ]);
+  assert.equal(result.groups[0].difference, "+1.10");
+  assert.deepEqual(result.groups[0].components.map(step => step.difference), ["+1.00", "+0.10"]);
+  assert.equal(JSON.stringify(next), before);
+  assert.equal(JSON.stringify(next.issuedQuotes![0]), frozen);
+  assert.equal(verifyIssuedQuote(issued).ok, true);
+});
+
+test("quote revision shows both rate sources, same-price repins, and mixed precision after storage round-trip", () => {
+  const base = linkedIssue(library([["AUD", 10, "3"], ["AUD", 7, "1"]]));
+  const old = base.books[0];
+  const replacement = book("AUD", 9.125);
+  replacement.source = { ...replacement.source, sha256: "b".repeat(64) };
+  replacement.metadata.amountDecimals = 3;
+  const updated = appendPriceBookRevision(base, replacement, old.name, old.id, makeId, now.toISOString());
+  assert.match(review(updated).warnings[0], /1 worksheet line uses an earlier price book revision/);
+  updated.worksheet[0].bookRevision = 2;
+  const result = review(parsePriceBookLibrary(JSON.stringify(updated), base.jobId));
+  assert.equal(result.unchanged, 1);
+  assert.equal(result.changes![0].difference, "-2.625");
+  assert.deepEqual(result.changes![0].reasons, ["Rate", "Rate source"]);
+  assert.equal(result.changes![0].before?.book.sha256, "a".repeat(64));
+  assert.equal(result.changes![0].after?.book.sha256, "b".repeat(64));
+  assert.equal(result.groups[0].difference, "-2.887");
+  const samePrice = appendPriceBookRevision(base, book("AUD", 10), old.name, old.id, makeId, now.toISOString());
+  samePrice.worksheet[0].bookRevision = 2;
+  assert.deepEqual(review(samePrice).changes?.map(c => [c.reasons, c.difference]), [[["Rate source"], "0.00"]]);
+});
+
+test("quote revision keeps currencies and tax groups separate and explains non-line adjustments", () => {
+  const base = linkedIssue(library([["AUD", 10, "2"], ["USD", 20, "1"], ["AUD", 30, "1", "inclusive"]]));
+  const next = setEstimateAdjustments(base, { discountPercent: "10", contingencyPercent: "0", marginPercent: "0", note: "Trial" });
+  const result = review(next);
+  assert.equal(result.unchanged, 3);
+  assert.equal(result.changes?.length, 0);
+  assert.deepEqual(result.groups.map(g => [g.currency, g.taxBasis, g.difference]).sort(), [
+    ["AUD", "exclusive", "-2.20"], ["AUD", "inclusive", "-3.00"], ["USD", "exclusive", "-2.20"],
+  ]);
+  assert.equal(result.warnings.length, 1);
+  assert.equal(review(linkedIssue(full())).groups[0].difference, "0.00");
+});
+
+test("quote revision never invents historical matches, trusts a broken seal or crosses projects", () => {
+  const base = library([["AUD", 10, "3"]]);
+  const legacy = issueQuote(base, details("Q-ORIGINAL"), null, now, makeId, seal());
+  assert.equal(review(legacy).changes, null);
+  assert.match(review(legacy).warnings[0], /no saved line identities/);
+  const current = linkedIssue(base);
+  const issued = current.issuedQuotes![0];
+  assert.ok("blocked" in compareQuoteRevision({ ...current, jobId: "other-job" }, issued, null, null));
+  issued.lines[0].quantity = "4";
+  assert.ok("blocked" in compareQuoteRevision(current, issued, null, null));
+  const unsealed = issueQuote(base, details("Q-UNSEALED"), null, now, makeId);
+  assert.ok("blocked" in compareQuoteRevision(unsealed, unsealed.issuedQuotes![0], null, null));
+});
+
+test("quote revision refuses unchecked, ambiguous or changed takeoff evidence, including equal numbers with different units", () => {
+  const base = library([["AUD", 10, "11"]]);
+  const item = { itemId: "item-7", label: "Gate", unit: "each" as const, quantity: "11", basis: "measured 10 plus 10% allowance" };
+  base.worksheet[0].takeoff = { itemId: item.itemId, label: item.label, unit: item.unit, quantity: item.quantity, wastePercent: 10, measuredQuantity: "10" };
+  base.books[0].revisions[0].rows[0].unit = "ea";
+  const opts = { ...seal(), includeLineSources: true };
+  assert.throws(() => issueQuote(base, details("Q-T"), null, now, makeId, opts, null), /takeoff/);
+  const frozen = issueQuote(base, details("Q-T"), null, now, makeId, opts, [item]);
+  const issued = frozen.issuedQuotes![0];
+  assert.equal(issued.seal!.lineSources![0].wastePercent, 10);
+  for (const offers of [null, [], [item, item], [{ ...item, quantity: "12" }], [{ ...item, basis: "as measured" }]])
+    assert.ok("blocked" in compareQuoteRevision(frozen, issued, null, offers));
+  assert.ok("groups" in compareQuoteRevision(frozen, issued, null, [item]));
+  for (const rateUnit of ["m", "mm", "pack"]) {
+    base.books[0].revisions[0].rows[0].unit = rateUnit;
+    assert.throws(() => issueQuote(base, details("Q-T"), null, now, makeId, opts, [item]), /unit/);
+  }
+});
+
+test("quote revision rechecks a material mapping even at the same register revision", () => {
+  const base = library([["AUD", 10, "1"]]);
+  base.worksheet = [];
+  const mapped = setBomMapping(base, { key: "Gate", bookId: base.books[0].id, bookRevision: 1, sourceLine: 2, factor: "1", rounding: "exact" });
+  const register = { current: true, commitRevision: 2, lines: [{ key: "Gate", description: "Gate panel", quantity: "2", unit: "each" }] };
+  const synced = syncBomPricedLines(mapped, register).library;
+  const sealed = issueQuote(synced, details("Q-R"), register, now, makeId, { ...seal(), includeLineSources: true });
+  const issued = sealed.issuedQuotes![0];
+  assert.match(issued.seal!.lineSources![0].materialBasis!, /2 each/);
+  assert.ok("groups" in compareQuoteRevision(sealed, issued, register, null));
+  assert.ok("blocked" in compareQuoteRevision(sealed, issued, { ...register, lines: [] }, null));
+  assert.ok("blocked" in compareQuoteRevision(sealed, issued, { ...register, current: false }, null));
+  const changed = { ...register, commitRevision: 3, lines: [{ ...register.lines[0], quantity: "3" }] };
+  const next = syncBomPricedLines(sealed, changed).library;
+  next.worksheet[0].id = makeId();
+  const result = compareQuoteRevision(next, issued, changed, null);
+  if ("blocked" in result) assert.fail(result.blocked);
+  assert.equal(result.changes!.length, 1);
+  assert.equal(result.changes![0].difference, "+10.00");
+  next.worksheet[0].quantity = "2";
+  assert.ok("blocked" in compareQuoteRevision(next, issued, changed, null));
+});
 
 test("a sealed issue freezes approval, exclusions, revision, ONE composed total and the frozen sets under a content hash", () => {
   const lib = issueQuote(full(), details("Q-SEAL-1"), null, now, makeId, seal());

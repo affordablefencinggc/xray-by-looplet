@@ -39,6 +39,7 @@ import { buildQuoteDraft, issueQuote, quoteDraftPdf, type QuoteDraft, type Quote
 import { quoteRate } from "./quoteRecord.ts";
 import { breakdownRows, composeEstimate, lineTotalsAreTheEstimate, type ComposedGroup } from "./estimateComposition.ts";
 import { verifyIssuedQuote } from "./quoteSeal.ts";
+import { QuoteRevisionReview } from "./QuoteRevisionReview.tsx";
 import type { IssuedQuote } from "./quoteRecord.ts";
 import { quoteEmailLink, quoteGmailLink, quoteHandoverFiles, quoteHandoverZip, type HandoverFile } from "./quoteHandover.ts";
 import type { BomBuildRequest } from "../bomContract.ts";
@@ -592,7 +593,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     if (!currentReview || disabled || working) return;
     setWorking(true);
     try {
-      const next = issueQuote(library, details, register, new Date(), undefined, { approvedBy, basis: approvalBasis, exclusions, revisionLabel, targetCurrency: sealCurrency || null }, takeoffOffers);
+      const next = issueQuote(library, details, register, new Date(), undefined, { approvedBy, basis: approvalBasis, exclusions, revisionLabel, targetCurrency: sealCurrency || null, includeLineSources: true }, takeoffOffers);
       if (await onSave(next, `Quote ${reference.trim()} marked as issued. Its saved quantities, rates and details are frozen. Nothing was sent.`)) {
         setSelectedIssue(next.issuedQuotes!.at(-1)!.issue.id); setReview(null); setShowIssued(true);
       }
@@ -721,7 +722,8 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   {!!issued.length && <details ref={issuedBox} className="price-review" aria-label="Issued quotes" open><summary>Issued quotes ({issued.length})</summary>
     <label>Saved issue<select aria-label="Saved quote issue" value={selected?.issue.id ?? ""} onChange={e => setSelectedIssue(e.target.value)}>
       {[...issued].reverse().map(q => <option key={q.issue.id} value={q.issue.id}>{q.reference} · {new Date(q.issue.issuedAt).toLocaleString()}</option>)}</select></label>
-    {selected && <><QuoteSummary quote={selected} /><p className="price-help">Frozen on issue. Changes to the worksheet or supplier library apply to future quotes.</p>
+    {selected && <><QuoteRevisionReview issued={selected} library={library} register={register} offers={takeoffOffers} />
+      <QuoteSummary quote={selected} /><p className="price-help">Frozen on issue. Changes to the worksheet or supplier library apply to future quotes.</p>
       <div className="price-actions"><button className="pill" disabled={working} onClick={() => void run("pdf", selected)}>Download issued quote PDF</button>
         <button className="pill" disabled={working} onClick={() => void run("package", selected)}>Download issued handover (ZIP)</button>
         {desktop && <button className="pill" disabled={working} onClick={() => void run("folder", selected)}>Save issued handover to a folder…</button>}</div></>}
