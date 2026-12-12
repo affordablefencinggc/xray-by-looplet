@@ -67,6 +67,46 @@ function registerCurrent(job: FencingJob) {
 }
 
 describe("per-sheet calibration source lineage", () => {
+  it("heads a linked PDF with its active file when the family title still names the original issue", () => {
+    const job = importedJob();
+    registerCurrent(job);
+    const drawing = job.sourceDrawingRegister!.drawings[0];
+    const active = job.documents[0];
+    active.name = "S-101-Rev-B.pdf";
+    const prior = { ...active, id: "drawing-revision-a", name: "S-101-Rev-A.pdf", sha256: otherSha256 };
+    job.documents.push(prior);
+    drawing.drawingNumber = "S-101";
+    drawing.title = "S-101-Rev-A";
+    drawing.revisions[0].supersedesDocumentId = prior.id;
+    drawing.revisions.unshift({
+      documentId: prior.id, sourceSha256: otherSha256, revisionLabel: "A",
+      issueDateText: null, metadataConfirmed: true, supersedesDocumentId: null,
+    });
+    const stored = structuredClone(drawing);
+    const lineage = calibrationLineageForSheet(job, 0);
+    assert.equal(lineage.drawingTitle ?? lineage.sourceName, active.name);
+    assert.equal(lineage.drawingNumber, "S-101");
+    assert.equal(lineage.revisionLabel, "B");
+    assert.equal(lineage.sourceSha256, sourceSha256);
+    assert.equal(lineage.state, "locked");
+    assert.deepEqual(drawing, stored, "displaying a revision must not edit the family or its evidence");
+
+    drawing.title = "Ground floor framing";
+    drawing.drawingNumber = "ST-01";
+    drawing.revisions[1].revisionLabel = "For construction";
+    const custom = calibrationLineageForSheet(job, 0);
+    assert.equal(custom.drawingTitle, drawing.title);
+    assert.equal(custom.drawingNumber, "ST-01");
+    assert.equal(custom.revisionLabel, "For construction");
+
+    job.activeDocumentId = prior.id;
+    const historical = calibrationLineageForSheet(job, 0);
+    assert.equal(historical.sourceName, prior.name);
+    assert.equal(historical.revisionLabel, "A");
+    assert.equal(historical.status, "not-current");
+    assert.equal(historical.state, "stale");
+  });
+
   it("shows the explicitly confirmed drawing and revision while accepting its matching calibration", () => {
     const job = importedJob();
     registerCurrent(job);

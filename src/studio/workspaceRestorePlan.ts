@@ -17,13 +17,25 @@ import { modelIssueStorageKey, validateBackedUpModelIssues } from "./modelIssues
 import { federationStorageKey, validateBackedUpFederation } from "./modelFederation.ts";
 import type { RestoreMutation, RestoreOperation } from "./workspaceRestore.ts";
 
-/** One explicit address list serves preparation and replay validation. No arbitrary storage keys. */
+type RestoreRead = (storage: RestoreMutation["storage"], key: string) => Promise<string | null>;
+
 export async function planRestoreMutations(backup: ProjectBackup, includeRates: boolean,
-  read: (storage: RestoreMutation["storage"], key: string) => Promise<string | null>, draftGeneration: string = crypto.randomUUID()): Promise<RestoreMutation[]> {
+  read: RestoreRead, draftGeneration: string = crypto.randomUUID()): Promise<RestoreMutation[]> {
+  return deriveRestoreMutations(backup, includeRates, read, draftGeneration, "prepare");
+}
+
+/** One explicit address list serves preparation and replay validation. No arbitrary storage keys. */
+async function deriveRestoreMutations(backup: ProjectBackup, includeRates: boolean, read: RestoreRead,
+  draftGeneration: string, mode: "prepare" | "validate"): Promise<RestoreMutation[]> {
   if (!isRestorableBackupFormat(backup.format)) throw Error("This older package can be inspected, but restoration requires a v2 or v3 package.");
   const currentRaw = await read("local", FENCING_JOB_STORAGE_KEY);
   if (!currentRaw) throw Error("Save the current workspace before restoring a backup.");
   const current = fencingJobSchema.parse(JSON.parse(currentRaw)), target = backup.job;
+  const registryRaw = await read("local", PROJECT_REGISTRY_KEY);
+  let registry = readRegistryStrict({ getItem: () => registryRaw, setItem() {}, removeItem() {} });
+  // Replacing a binned shelf can strand compressed records omitted from a backup. Older journals still need rollback.
+  if (mode === "prepare" && registry.entries.some(entry => entry.id === target.id && entry.deletedAt))
+    throw Error("Restore this project from the recycle bin before restoring its backup.");
   const mutations: RestoreMutation[] = [];
   const add = async (storage: RestoreMutation["storage"], key: string, label: string, after: string | null) => {
     mutations.push({ storage, key, label, before: await read(storage, key), after });
@@ -74,13 +86,11 @@ export async function planRestoreMutations(backup: ProjectBackup, includeRates: 
     for (const key of [...sheetKeys].sort()) await add("local", key, "Sheet organisation", sheets.get(key) ?? null);
   }
   if (includeRates) await add("local", referencePriceSheetKey(target.id), "Project reference rates", backup.records.referenceRates);
-  const registryRaw = await read("local", PROJECT_REGISTRY_KEY);
-  let registry = readRegistryStrict({ getItem: () => registryRaw, setItem() {}, removeItem() {} });
   registry = upsertEntry(upsertEntry(registry, current), target);
   registry = { ...registry, entries: registry.entries.map(v => v.id === target.id ? { ...v, archived: false } : v) };
   if (current.id !== target.id) await add("local", shelfKey(current.id), "Previous project shelf", currentRaw);
   await add("local", shelfKey(target.id), "Restored project shelf", null);
-  await add("local", PROJECT_REGISTRY_KEY, "Project library", serializeRegistry(registry));
+  mutations.push({ storage: "local", key: PROJECT_REGISTRY_KEY, label: "Project library", before: registryRaw, after: serializeRegistry(registry) });
   await add("local", FENCING_JOB_STORAGE_KEY, "Active editing project", JSON.stringify(target));
   return mutations;
 }
@@ -102,11 +112,11 @@ export async function validateRestorePlan(operation: RestoreOperation, backup: P
   if (backup.records.industryDrafts !== undefined && !generation) throw Error("Recovery journal is missing its industry draft generation.");
   if (generation && draftMutation?.before != null && parseIndustryDraftLibrary(draftMutation.before, backup.job.id).generation === generation)
     throw Error("Recovery journal must replace the industry draft generation.");
-  const expected = await planRestoreMutations(backup, operation.restoreReferenceRates, async (storage, key) => {
+  const expected = await deriveRestoreMutations(backup, operation.restoreReferenceRates, async (storage, key) => {
     const id = `${storage}:${key}`;
     if (!before.has(id)) throw Error("Recovery journal is incomplete.");
     return before.get(id)!;
-  }, generation);
+  }, generation ?? crypto.randomUUID(), "validate");
   if (JSON.stringify(expected) !== JSON.stringify(operation.plan.mutations) || operation.plan.targetId !== backup.job.id || operation.plan.targetName !== backup.job.name)
     throw Error("Recovery journal does not match its verified package and allowed storage addresses.");
 }

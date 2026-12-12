@@ -4,4 +4,4 @@ export function isQuotaError(error: unknown): boolean {
 }
 
 /** The plain sentence shown for a quota failure, before any technical detail. */
-export const STORAGE_FULL_SENTENCE = "This browser's storage is full, so nothing was saved. Free some space (for example delete old projects or backups) and try again.";
+export const STORAGE_FULL_SENTENCE = "This browser's storage is full, so nothing was saved. Keep this window open. In Project library, choose Recycle bin and compress a large project, then retry.";

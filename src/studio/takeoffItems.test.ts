@@ -244,7 +244,7 @@ describe("totals from real measurements", () => {
     }
   });
 
-  it("withholds quantities when the active file is an explicitly superseded drawing issue", () => {
+  function supersededJob() {
     drawRun([{ x: 0, y: 0 }, { x: 10, y: 0 }]);
     const runRecord = useStudio.getState().job.runs[0];
     useStudio.getState().upsertGate({ runId: runRecord.id, point: { x: 5, y: 0 }, widthM: 1 });
@@ -264,11 +264,55 @@ describe("totals from real measurements", () => {
         currentDocumentId: "doc-current",
       }],
     };
+    job.takeoffItems = items(["Fence", "length"]);
+    job.takeoffAssignments = [{ entityType: "run", entityId: runRecord.id, itemId: job.takeoffItems[0].id }];
+    return fencingJobSchema.parse(JSON.parse(JSON.stringify(job)));
+  }
+
+  it("withholds quantities when the active file is an explicitly superseded drawing issue", () => {
+    const job = supersededJob();
     const quantities = listTakeoffMeasurements(job, { sourceReady: true });
     for (const entityType of ["run", "gate"] as const) {
       const measurement = quantities.find((entry) => entry.entityType === entityType)!;
       assert.equal(measurement.quantity, null);
       assert.match(measurement.reason ?? "", /not confirmed as current/);
+    }
+  });
+
+  it("recomputes a historical run on a reopened superseded issue without adding it to current totals", () => {
+    const job = supersededJob();
+    const measurements = listTakeoffMeasurements(job, { sourceReady: true });
+    const run = measurements.find(entry => entry.entityType === "run")!;
+    assert.deepEqual(run.historicalRun, { grossLengthM: 5, gateDeductionM: 1, netLengthM: 4 });
+    assert.equal(run.quantity, null);
+    assert.equal(measurements.find(entry => entry.entityType === "gate")?.historicalRun, undefined);
+    const total = computeTakeoffTotals(job, measurements).items[0];
+    assert.equal(total.quantity, 0);
+    assert.equal(total.countedMeasurements, 0);
+    assert.equal(total.uncounted, 1);
+    assert.equal(job.sourceDrawingRegister!.drawings[0].currentDocumentId, "doc-current");
+  });
+
+  it("withholds a historical run with broken lineage, calibration, source evidence, gate or geometry", () => {
+    const valid = supersededJob();
+    const run = (job: FencingJob, sourceReady = true) =>
+      listTakeoffMeasurements(job, { sourceReady }).find(m => m.entityType === "run")!;
+    assert.equal(run(valid, false).historicalRun, undefined);
+    for (const tamper of [
+      (job: FencingJob) => { job.sourceDrawingRegister!.drawings[0].revisions[1].supersedesDocumentId = null; },
+      (job: FencingJob) => { job.sourceDrawingRegister!.drawings[0].revisions[0].metadataConfirmed = false; },
+      (job: FencingJob) => { job.sourceDrawingRegister!.drawings[0].revisions[1].sourceSha256 = "e".repeat(64); },
+      (job: FencingJob) => { job.calibrations[0].candidates[0].provenance.documentId = "doc-current"; },
+      (job: FencingJob) => { job.calibrations[0].locked = false; },
+      (job: FencingJob) => { job.runs[0].sourceRef = null; },
+      (job: FencingJob) => { job.runs[0].points[1].x += 2; },
+      (job: FencingJob) => { job.runs[0].lengthM = 999; },
+      (job: FencingJob) => { job.gates[0].sourceRef!.sourceSha256 = "b".repeat(64); },
+    ]) {
+      const job = structuredClone(valid);
+      tamper(job);
+      assert.equal(run(job).historicalRun, undefined, String(tamper));
+      assert.equal(run(job).quantity, null, String(tamper));
     }
   });
 

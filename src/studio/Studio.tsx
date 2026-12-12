@@ -341,7 +341,7 @@ function StudioContent() {
   }, []);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [creatingProject, setCreatingProject] = useState(false);
-  const [newProjectError, setNewProjectError] = useState("");
+  const [projectTabError, setProjectTabError] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   useEffect(() => {
@@ -603,39 +603,39 @@ function StudioContent() {
     };
   }, []);
 
+  function showProjectTabError(message: string) {
+    setNewProjectOpen(false);
+    setProjectTabError(safeErrorText(message, "The project change could not be completed."));
+    return false;
+  }
+
   async function switchToProjectTab(targetId: string | null) {
     const state = useStudio.getState();
-    if (state.persistenceRecoveryBlocked || creatingProject || switchingTab) return;
-    if (targetId !== null && targetId === state.job.id) return;
-    if (isProjectActivityBusy()) {
-      setNewProjectError(PROJECT_ACTIVITY_BUSY_MESSAGE);
-      return;
-    }
-    const storage = typeof localStorage === "undefined" ? null : localStorage;
-    if (!storage) {
-      setNewProjectError("Browser storage is unavailable, so a project cannot be switched.");
-      return;
-    }
+    if (state.persistenceRecoveryBlocked || creatingProject || switchingTab) return false;
+    if (targetId === state.job.id) { setDemoFolderOpen(false); return true; }
+    if (isProjectActivityBusy()) return showProjectTabError(PROJECT_ACTIVITY_BUSY_MESSAGE);
     if (targetId === null) setCreatingProject(true);
     else setSwitchingTab(true);
-    setNewProjectError("");
+    setProjectTabError("");
     try {
+      const storage = typeof localStorage === "undefined" ? null : localStorage;
+      if (!storage) return showProjectTabError("Browser storage is unavailable. Allow site storage before changing projects.");
       const result = await switchProject(targetId, {
         store: { getState: () => useStudio.getState(), setState: (patch) => useStudio.setState(patch) },
         storage,
         saveJob: (job, options) => saveFencingJob(job, undefined, options),
         busy: projectActivityBusy,
       });
-      if (!result.ok) {
-        setNewProjectError(result.error);
-      } else {
-        setHeaderTabs(result.tabs);
-        setHeaderRegistry(result.registry);
-        window.dispatchEvent(new Event("xray:project-tabs-changed"));
-        setNewProjectOpen(false);
-      }
+      if (!result.ok) return showProjectTabError(result.error);
+      setHeaderTabs(result.tabs);
+      setHeaderRegistry(result.registry);
+      window.dispatchEvent(new Event("xray:project-tabs-changed"));
+      setDemoFolderOpen(false);
+      setNewProjectOpen(false);
+      return true;
     } catch (error) {
-      setNewProjectError(error instanceof Error ? error.message : "The project could not be switched. Your current project remains open.");
+      return showProjectTabError(error instanceof Error && error.name !== "SecurityError" ? error.message
+        : "Browser storage is unavailable. Allow site storage before changing projects.");
     } finally {
       if (targetId === null) setCreatingProject(false);
       else setSwitchingTab(false);
@@ -648,7 +648,7 @@ function StudioContent() {
     if (id === s.job.id) {
       const nextId = nextTabAfterClose(currentTabs, id);
       if (!nextId) return;
-      await switchToProjectTab(nextId);
+      if (!(await switchToProjectTab(nextId))) return;
       const after = closeTab(readTabs(localStorage), id);
       setHeaderTabs(writeTabs(localStorage, after));
       window.dispatchEvent(new Event("xray:project-tabs-changed"));
@@ -700,7 +700,6 @@ function StudioContent() {
   }
 
   async function startNewProject() {
-    setDemoFolderOpen(false);
     await switchToProjectTab(null);
   }
 
@@ -940,7 +939,7 @@ function StudioContent() {
                       className="project-tab-switch"
                       disabled={switchingTab || creatingProject}
                       title={displayProjectName(tab.name)}
-                      onClick={() => { setDemoFolderOpen(false); void switchToProjectTab(tab.id); }}
+                      onClick={() => { void switchToProjectTab(tab.id); }}
                     >
                       <span className="project-tab-label" data-untitled={labelInfo.untitled ? "true" : undefined}>
                         {labelInfo.text}
@@ -1089,7 +1088,7 @@ function StudioContent() {
             <button type="button" className="pill" data-testid="project-menu-open-demo-folder" onClick={() => { openDemoFolder({ view: "engineering" }); setProjectMenuOpen(false); setRenameOnOpen(false); }}>Open Demo folder</button>
           </div>
           <ProjectDetails autoRename={renameOnOpen} />
-          <ProjectPlanSwitcher onSelect={async id => { await s.selectDocument(id); setProjectMenuOpen(false); }} onOpenPlan={async () => { await openPlan(); setProjectMenuOpen(false); }} onNewProject={async () => { setNewProjectError(""); setNewProjectOpen(true); setProjectMenuOpen(false); }} />
+          <ProjectPlanSwitcher onSelect={async id => { await s.selectDocument(id); setProjectMenuOpen(false); }} onOpenPlan={async () => { await openPlan(); setProjectMenuOpen(false); }} onNewProject={async () => { setNewProjectOpen(true); setProjectMenuOpen(false); }} />
           <SourceDrawingRegister
             job={s.job}
             onCommand={(command, expectedJobId, expectedJobRevision) =>
@@ -1120,10 +1119,15 @@ function StudioContent() {
           <ProjectLibrary />
         </div>
       </WorkspaceDialog>}
+      {projectTabError && <WorkspaceDialog title="Project tabs" onClose={() => setProjectTabError("")}>
+        <div className="project-menu-content">
+          <p role="alert">{projectTabError}</p>
+          <button type="button" className="pill" onClick={() => { setProjectTabError(""); setProjectMenuOpen(true); }}>Open Project menu</button>
+        </div>
+      </WorkspaceDialog>}
       {newProjectOpen && <WorkspaceDialog title="Start a new project" onClose={() => { if (!creatingProject) setNewProjectOpen(false); }}>
         <div className="project-menu-content">
           <p><strong>{s.job.name}</strong> will be saved to the project library before the new workspace opens. You can return to it from Project library.</p>
-          {newProjectError && <p role="alert">{newProjectError}</p>}
           {projectActivityBusy && <p role="status">Wait for assistant or file activity to finish before starting a new project.</p>}
           <div className="flex gap-2"><button type="button" className="pill" disabled={creatingProject} onClick={() => setNewProjectOpen(false)}>Keep current project</button><button type="button" className="pill" disabled={creatingProject || projectActivityBusy || s.persistenceRecoveryBlocked} onClick={() => void startNewProject()}>{creatingProject ? "Saving current project…" : "Save and start new project"}</button></div>
         </div>
@@ -1630,7 +1634,7 @@ function MeasurePane() {
           </Suspense>
         </div>
       </div>
-      <fieldset className="measure-inspector-boundary" disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly}><MeasureInspector selectedRun={selectedRun} sourceReady={sourceReady && sourceIdentityReady} legacyReadOnly={legacyReadOnly} lineage={calibrationLineage} editMode={editMode} onEditModeChange={(mode) => { s.setTool("none"); setEditMode(mode); }} verifiedRunQuantity={selectedRunMeasurement?.quantity ?? null} runQuantityReason={selectedRunMeasurement?.reason ?? null} /></fieldset>
+      <fieldset className="measure-inspector-boundary" disabled={!sourceReady || !sourceIdentityReady || legacyReadOnly}><MeasureInspector selectedRun={selectedRun} sourceReady={sourceReady && sourceIdentityReady} legacyReadOnly={legacyReadOnly} lineage={calibrationLineage} editMode={editMode} onEditModeChange={(mode) => { s.setTool("none"); setEditMode(mode); }} verifiedRunQuantity={selectedRunMeasurement?.quantity ?? null} historicalRun={selectedRunMeasurement?.historicalRun} runQuantityReason={selectedRunMeasurement?.reason ?? null} /></fieldset>
     </div>
   );
 }
@@ -1643,7 +1647,7 @@ function placedGate(gate: GateRecord): PlacedGate {
   return { ...gate, revision: gate.revision ?? 1, segmentIndex: gate.segmentIndex ?? null, segmentT: gate.segmentT ?? null };
 }
 
-function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = false, lineage, editMode, onEditModeChange, verifiedRunQuantity, runQuantityReason }: { selectedRun: EditableFenceRun | null; sourceReady?: boolean; legacyReadOnly?: boolean; lineage: CalibrationLineage; editMode: TraceEditMode; onEditModeChange: (mode: TraceEditMode) => void; verifiedRunQuantity?: number | null; runQuantityReason?: string | null }) {
+function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = false, lineage, editMode, onEditModeChange, verifiedRunQuantity, historicalRun, runQuantityReason }: { selectedRun: EditableFenceRun | null; sourceReady?: boolean; legacyReadOnly?: boolean; lineage: CalibrationLineage; editMode: TraceEditMode; onEditModeChange: (mode: TraceEditMode) => void; verifiedRunQuantity?: number | null; historicalRun?: import("./tracing.ts").RunLengthSummary; runQuantityReason?: string | null }) {
   const s = useStudio();
   const [distanceValue, setDistanceValue] = useState("");
   // U-11 delivery 3: the known distance starts in feet when imperial is chosen, and follows the choice while the default is untouched.
@@ -1709,6 +1713,7 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
       <TraceEditorPanel
         selectedRun={selectedRun}
         verifiedRunQuantity={verifiedRunQuantity}
+        historicalRun={historicalRun}
         runQuantityReason={runQuantityReason}
         selectedGate={selectedGate}
         selectedVertexIndex={s.selectedVertexIndex}
@@ -3181,17 +3186,18 @@ function MarkupList() {
         const edge = outline ? measureSourcePerimeter(s.job, outline, sourceReady) : null;
         const measuredQuantities = markupQuantityMeasurements(m, takeoffMeasurements);
         return (
-        <li key={m.id} className="flex justify-between rounded-xl bg-card px-3 py-2">
+        <li key={m.id} className="flex flex-col gap-1 rounded-xl bg-card px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <span>
             {m.label} · sheet {m.sheet + 1}
             {edge?.value != null ? <span className="text-muted"> · perimeter {formatLength(edge.value, units)}</span> : null}
             <MarkupAreaBasis markupId={m.id} measurements={takeoffMeasurements} />
           </span>
-          <span>
+          <span className="flex items-center justify-between gap-2">
             <MarkupQuantity
               markup={m}
               sourceReady={sourceReady}
               lengthQuantity={measuredQuantities.lengthQuantity}
+              historicalRun={measuredQuantities.historicalRun}
               areaQuantity={quantity?.value ?? null}
               countQuantity={measuredQuantities.countQuantity}
             />

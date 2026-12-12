@@ -434,6 +434,7 @@ export function planProjectSwitch(request: ProjectSwitchRequest): ProjectSwitchP
     kind = "new";
     removes = [];
   } else {
+    if (findEntry(request.registry, request.targetId)?.deletedAt) throw new Error("Restore this project from the recycle bin before opening it.");
     if (findEntry(request.registry, request.targetId)?.archived) throw new Error("Restore this project from Archived before opening it.");
     if (request.targetId === current.id) throw new Error("This project is already open.");
     if (typeof request.shelvedTargetText !== "string" || !request.shelvedTargetText)

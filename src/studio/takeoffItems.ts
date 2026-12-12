@@ -1,6 +1,7 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { getCalibrationForSheet, sourceBoundCalibrationIssue } from "./calibration.ts";
 import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
+import { sourceDrawingRevisionStatus } from "./sourceDrawingRevisionStatus.ts";
 import { AREA_DUPLICATE_SHARE, MARKER_DUPLICATE_DISTANCE, takeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
 import { coverShare, needsClip, prepareArea, type PreparedArea } from "./takeoffAreaOverlap.ts";
 
@@ -17,7 +18,7 @@ import {
 } from "./domain.ts";
 import { measureSourceArea, measureSourcePerimeter, type SourceAreaBasis } from "./sourceAreaMeasurement.ts";
 import { tableCsv, type Table } from "./tabular.ts";
-import { calculatePolylineDistanceM, calculateRunLengths } from "./tracing.ts";
+import { calculatePolylineDistanceM, calculateRunLengths, type RunLengthSummary } from "./tracing.ts";
 
 /**
  * Named takeoff items and the totals they give.
@@ -63,6 +64,8 @@ export type TakeoffMeasurement = {
   quantityOrigin?: QuantityOrigin;
   /** Null when this measurement cannot be counted yet; `reason` says why. */
   quantity: number | null;
+  /** Display only. A verified predecessor never supplies a live quantity. */
+  historicalRun?: RunLengthSummary;
   reason: string | null;
   itemId: string | null;
   /** Set on an area: what its quantity is (plan area, sloped roof surface, or not established). */
@@ -144,7 +147,8 @@ function reasonFrom(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
-function sourceCalibrationIssue(
+/** Source and scale evidence, independent of whether this issue is current. */
+function sourceEvidenceIssue(
   job: FencingJob,
   sheet: number,
   sourceRef?: { documentId: string; sourceSha256: string } | null,
@@ -164,8 +168,6 @@ function sourceCalibrationIssue(
   if (document.pageCount !== null && sheet >= document.pageCount) {
     return "This measurement is on a page outside the active source drawing.";
   }
-  const revision = sourceDrawingRevisionContext(job);
-  if (revision.issue) return revision.issue;
   const calibration = getCalibrationForSheet(job.calibrations, sheet);
   return sourceBoundCalibrationIssue(calibration, { sheet, documentId: document.id, sourceSha256: document.sha256 });
 }
@@ -189,7 +191,21 @@ function annotationSourceIssue(job: FencingJob, annotation: SourceAnnotationReco
   if (document.pageCount !== null && annotation.sheet >= document.pageCount) {
     return "This measurement is on a page outside the active source drawing.";
   }
-  return sourceCalibrationIssue(job, annotation.sheet, undefined, sourceReady);
+  return sourceDrawingRevisionContext(job).issue ?? sourceEvidenceIssue(job, annotation.sheet, undefined, sourceReady);
+}
+
+/** A non-current source may also be unlinked or under review. Only show history for
+ * an explicit predecessor whose register still matches the project documents. */
+function isVerifiedPredecessor(job: FencingJob, documentId: string): boolean {
+  const drawing = job.sourceDrawingRegister?.drawings.find(d => d.revisions.some(r => r.documentId === documentId));
+  if (!drawing || sourceDrawingRevisionStatus(drawing, documentId) !== "superseded") return false;
+  const documents = new Map(job.documents.map(d => [d.id, d]));
+  if (documents.size !== job.documents.length ||
+      new Set(drawing.revisions.map(r => r.documentId)).size !== drawing.revisions.length) return false;
+  return drawing.revisions.every(r => {
+    const source = documents.get(r.documentId);
+    return source && source.source !== "sample" && source.sha256 === r.sourceSha256;
+  });
 }
 
 function linkedGateIssue(job: FencingJob, run: FenceRun): string | null {
@@ -262,11 +278,15 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
     return out;
   }
 
+  const revision = sourceDrawingRevisionContext(job);
+  const showHistory = options.sourceReady && revision.status === "not-current" &&
+    isVerifiedPredecessor(job, activeDocuments[0].id);
   for (const run of job.runs) {
-    const authorityIssue = sourceCalibrationIssue(job, run.sheet, run.sourceRef ?? null, options.sourceReady) ?? linkedGateIssue(job, run);
+    const evidenceIssue = sourceEvidenceIssue(job, run.sheet, run.sourceRef ?? null, options.sourceReady) ?? linkedGateIssue(job, run);
     let quantity: number | null = null;
-    let reason = authorityIssue;
-    if (!authorityIssue) {
+    let historicalRun: RunLengthSummary | undefined;
+    let reason = evidenceIssue ?? revision.issue;
+    if (!evidenceIssue && (!revision.issue || showHistory)) {
       const calibration = getCalibrationForSheet(job.calibrations, run.sheet);
       if (!calibration) {
         reason = "Lock a calibration for this sheet to measure the run.";
@@ -287,6 +307,8 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
             value === undefined || (Number.isFinite(value) && Math.abs(value - expected) <= 1e-6));
           if (!storedLengthsMatchGeometry) {
             reason = "The stored run lengths do not match its current drawing geometry and linked gates. Recalculate the run before using this measurement.";
+          } else if (showHistory) {
+            historicalRun = measured;
           } else {
             quantity = measured.netLengthM;
             reason = null;
@@ -299,6 +321,7 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
     out.push({
       entityType: "run", entityId: run.id, label: run.label, sheet: run.sheet, kind: "length", unit: "m",
       quantityOrigin: recordedOrigin(run),
+      ...(historicalRun && { historicalRun }),
       quantity: quantity !== null && Number.isFinite(quantity) ? quantity : null,
       reason: reason ?? (quantity !== null && Number.isFinite(quantity) ? null : "This run has no measured length."),
       itemId: itemFor("run", run.id),

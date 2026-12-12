@@ -115,11 +115,20 @@ export function sourceDrawingRevisionContext(
   };
 
   const { drawing, revision } = matches[0];
+  // The PDF importer seeds the family title with the first filename stem. On a
+  // linked issue, let both lineage views fall back to the active filename if
+  // that default still names the original PDF. Keep custom titles and every
+  // registered number, label and supersession decision as recorded.
+  const first = document.kind === "pdf" && revision.supersedesDocumentId
+    ? drawing.revisions.find(entry => entry.supersedesDocumentId === null)
+    : null;
+  const original = first && job.documents.find(entry => entry.id === first.documentId && entry.sha256 === first.sourceSha256);
+  const inheritedTitle = original?.kind === "pdf" && drawing.title === original.name.replace(/\.pdf$/i, "").trim();
   const base = {
     sourceName: document.name,
     documentId: document.id,
     sourceSha256: document.sha256,
-    drawingTitle: drawing.title,
+    drawingTitle: inheritedTitle ? null : drawing.title,
     drawingNumber: drawing.drawingNumber,
     revisionLabel: revision.revisionLabel,
   };

@@ -108,6 +108,17 @@ function render(overrides: Partial<React.ComponentProps<typeof TraceEditorPanel>
 }
 
 describe("trace editor panel", () => {
+  it("shows separate historical run figures only from the verified superseded measurement", () => {
+    const markup = render({ selectedRun: run(), verifiedRunQuantity: null,
+      historicalRun: { grossLengthM: 5, gateDeductionM: 1, netLengthM: 4 } });
+    assert.match(markup, /Historical lengths · superseded · not counted/);
+    assert.match(markup, /5\.00 m/);
+    assert.match(markup, /−1\.00 m/);
+    assert.match(markup, /4\.00 m/);
+    assert.doesNotMatch(markup, /10\.50 m|12\.00 m|Unverified/);
+    assert.match(render({ selectedRun: run(), verifiedRunQuantity: null }), /Unverified/);
+  });
+
   it("allows split only at internal vertices and removal only when geometry remains valid", () => {
     const selected = run();
     assert.equal(canSplitRunAt(selected, 0), false);

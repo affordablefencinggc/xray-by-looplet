@@ -174,7 +174,7 @@ export function loadOrCreateProject(fallback: FencingJob, storage: StorageLike |
   // current project (even an empty one), or reinterpret unreadable active bytes as absence.
   let candidate = fallback;
   try {
-    const entries = readRegistryStrict(storage).entries.filter(entry => !entry.archived);
+    const entries = readRegistryStrict(storage).entries.filter(entry => !entry.archived && !entry.deletedAt);
     const jobs = entries.map(entry => {
       const raw = storage.getItem(shelfKey(entry.id));
       if (raw === null) throw Error(`The saved record for “${entry.name}” (${entry.id}) is missing.`);

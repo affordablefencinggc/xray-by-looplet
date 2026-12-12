@@ -1,8 +1,10 @@
 import { createDefaultJob, fencingJobSchema, parseFencingJob, type FencingJob } from "../domain.ts";
+import { isStorageFullFailure } from "../../lib/storageFailure.ts";
 import type { JobPersistenceResult } from "../persistence.ts";
 import { withProjectLifecycle } from "../projectArchive.ts";
 import { ProjectActivityBusyError } from "../projectActivity.ts";
 import {
+  ASSISTANT_PROJECT_TABS_KEY,
   applySwitchRemoves,
   applySwitchWrites,
   entriesNewestFirst,
@@ -12,8 +14,6 @@ import {
   planProjectSwitch,
   readRegistryStrict,
   readTabs,
-  writeRegistry,
-  writeTabs,
   type ProjectRegistry,
   type ProjectSummary,
   type ProjectSwitchPlan,
@@ -26,8 +26,8 @@ import {
  * Pure apart from the injected store, storage and main-key writer, so the whole sequence is
  * testable under node. Order (see `switchProject`): refuse while the chat is busy or the store is
  * not ready → save the open project through the store's compare-and-swap path → plan the switch
- * → parse the target → shelve + index (writes) → CAS write of the main key → on failure roll the
- * writes back, on success free the target shelf, open the tab, index, block autosave and re-hydrate.
+ * → parse the target → shelve + index + tabs → CAS write of the main key → on failure roll the
+ * writes back, on success block autosave, free the target shelf and re-hydrate.
  * After hydration `job.id` changes and `useAssistantChat(jobId)` shows that project's thread.
  */
 
@@ -70,6 +70,14 @@ export const SWITCH_NOT_READY_MESSAGE =
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+/** A quota exception may have no message or already have been wrapped by the save path. */
+function switchFailure(targetId: string | null, error: unknown): string {
+  const action = targetId === null ? "The new project could not be created." : "The project could not be opened.";
+  if (isStorageFullFailure(error))
+    return `${action} This browser's storage is full. Keep this window open. In Project, choose Project library > Recycle bin > Compress, then try again.`;
+  return messageOf(error).trim() || action;
+}
+
 /** The exact bytes `saveFencingJob` writes for a fresh job: schema-parsed, then JSON.stringify. */
 export function defaultProjectText(now?: string): string {
   return JSON.stringify(fencingJobSchema.parse(createDefaultJob(now)));
@@ -79,7 +87,7 @@ export async function switchProject(targetId: string | null, deps: ProjectSwitch
   try { return await withProjectLifecycle(() => switchProjectLocked(targetId, deps)); }
   catch (error) {
     if (error instanceof ProjectActivityBusyError) return { ok: false, stage: "busy", error: messageOf(error) };
-    return { ok: false, stage: "write", error: messageOf(error) };
+    return { ok: false, stage: "write", error: switchFailure(targetId, error) };
   }
 }
 
@@ -94,7 +102,7 @@ async function switchProjectLocked(targetId: string | null, deps: ProjectSwitchD
 
   // 1. The open project must be on disk before it is shelved; the store's CAS path reports staleness.
   const saved = store.getState().saveCurrentProject();
-  if (!saved.ok) return { ok: false, stage: "save", error: saved.error ?? "The open project could not be saved." };
+  if (!saved.ok) return { ok: false, stage: "save", error: switchFailure(targetId, saved.error ?? "The open project could not be saved.") };
   const state = store.getState();
   const currentRaw = state.lastSavedJobRaw;
 
@@ -116,42 +124,44 @@ async function switchProjectLocked(targetId: string | null, deps: ProjectSwitchD
     return { ok: false, stage: "plan", error: messageOf(error) };
   }
 
-  // 3. Shelve the open project and index both, then swap the main key under the CAS guard.
-  // Rollback restores each slot's PREVIOUS value rather than deleting it: when two windows shelve the same
-  // project at once and one loses the CAS race, the winner's shelf copy must survive.
-  const previous = new Map(plan.writes.map(write => [write.key, storage.getItem(write.key)] as const));
-  const rollback = () => {
-    for (const [key, value] of previous) { if (value === null) storage.removeItem(key); else storage.setItem(key, value); }
-    for (const key of plan.rollback.removes) if (!previous.has(key)) storage.removeItem(key);
+  // 3. Stage every write that may need more space, including the tab, before swapping the active project.
+  const tabs = openTab(readTabs(storage), plan.targetId);
+  const writes = [...plan.writes, { key: ASSISTANT_PROJECT_TABS_KEY, value: JSON.stringify(tabs) }];
+  const previous = new Map(writes.map(write => [write.key, storage.getItem(write.key)] as const));
+  const rollback = (stage: "write" | "main", failure: unknown): ProjectSwitchResult => {
+    let restored = true;
+    for (const { key, value } of writes) {
+      try {
+        const before = previous.get(key);
+        // Leave another window's newer value alone, and don't rewrite the slot that refused the write.
+        if (before === value || storage.getItem(key) !== value) continue;
+        if (before == null) storage.removeItem(key);
+        else storage.setItem(key, before);
+      } catch { restored = false; }
+    }
+    return { ok: false, stage, error: restored ? switchFailure(targetId, failure)
+      : "The project change could not be fully undone. Keep this window open and back up the current project before continuing." };
   };
   try {
-    applySwitchWrites(storage, plan);
+    applySwitchWrites(storage, { ...plan, writes });
   } catch (error) {
-    try {
-      rollback();
-    } catch {
-      // Storage is failing; the rollback error is not more useful than the write error.
-    }
-    return { ok: false, stage: "write", error: `The open project could not be shelved: ${messageOf(error)}` };
+    return rollback("write", error);
   }
-  const written = deps.saveJob(targetJob, { expectedRaw: currentRaw });
-  if (!written.ok) {
-    rollback();
-    return { ok: false, stage: "main", error: written.error ?? "The project could not be opened." };
+  try {
+    const written = deps.saveJob(targetJob, { expectedRaw: currentRaw });
+    if (!written.ok) return rollback("main", written.error ?? "The project could not be opened.");
+  } catch (error) {
+    return rollback("main", error);
   }
 
   // 4. Commit: the main key now holds the target, so block the old in-memory project first, then tidy and re-hydrate.
   store.setState({ persistenceRecoveryBlocked: true });
-  let tabs: string[];
   try {
     applySwitchRemoves(storage, plan);
-    tabs = writeTabs(storage, openTab(readTabs(storage), plan.targetId));
-    writeRegistry(storage, plan.registry);
   } catch (error) {
-    tabs = readTabs(storage);
     // The switch itself succeeded; a failed tidy-up must not leave the store on the old project.
     await store.getState().retryProjectLoad();
-    return { ok: false, stage: "reload", error: `The project was opened but its tabs could not be saved: ${messageOf(error)}` };
+    return { ok: false, stage: "reload", error: `The project was opened but its old library copy could not be removed. ${messageOf(error)}` };
   }
   await store.getState().retryProjectLoad();
   const after = store.getState();

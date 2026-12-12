@@ -63,6 +63,20 @@ function renderSketch(sourceReady: boolean, lengthQuantity: number | null) {
 }
 
 describe("MarkupQuantity", () => {
+  it("shows a historical run separately from live length only for its verified source", () => {
+    const markup = { ...sketch, kind: "length" as const };
+    const historicalRun = { grossLengthM: 5, gateDeductionM: 1, netLengthM: 4 };
+    const record = { entityType: "run" as const, entityId: markup.id, quantity: null, historicalRun };
+    const measured = markupQuantityMeasurements(markup, [record]);
+    assert.equal(measured.lengthQuantity, null);
+    const render = (sourceReady: boolean) => renderToStaticMarkup(React.createElement(MarkupQuantity, {
+      markup, sourceReady, ...measured, areaQuantity: null,
+    }));
+    assert.equal(render(true), "Historical 4.00 m · superseded · not counted");
+    assert.equal(render(false), "Unverified length");
+    assert.equal(markupQuantityMeasurements(sketch, [record]).historicalRun, undefined);
+  });
+
   it("does not expose a cached sketch scalar while the source is unready", () => {
     const html = renderSketch(false, null);
     assert.equal(html, "Unverified length");

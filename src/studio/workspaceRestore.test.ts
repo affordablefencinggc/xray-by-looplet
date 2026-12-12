@@ -5,7 +5,7 @@ import { planRestoreMutations, validateRestorePlan } from "./workspaceRestorePla
 import { createDefaultJob } from "./domain.ts";
 import { BACKUP_FORMAT, BACKUP_PREVIOUS_FORMAT, BACKUP_PREVIOUS_V2_FORMAT, emptyBackupRecords, type ProjectBackup } from "./projectBackup.ts";
 import { FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
-import { shelfKey } from "./projectRegistry.ts";
+import { emptyRegistry, PROJECT_REGISTRY_KEY, serializeRegistry, shelfKey, summarize } from "./projectRegistry.ts";
 import { LEGACY_REFERENCE_PRICE_SHEET_KEY, referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 import { modelViewRecordKey } from "./modelViewSnapshot.ts";
 import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
@@ -95,6 +95,39 @@ for (const phase of ["writing", "committed"] as const) test(`lost acknowledgemen
   await assert.rejects(executeWorkspaceRestore(h.saved(), h.ports), /acknowledgement failed/);
   assert.equal(h.saved().phase, phase); h.ports.journal = journal;
   assert.equal((await executeWorkspaceRestore(h.saved(), h.ports)).phase, phase === "committed" ? "verified" : "rolled-back");
+});
+test("a backup cannot replace a binned project until it has been restored from the recycle bin", async () => {
+  const current = createDefaultJob(), target = { ...createDefaultJob(), id: crypto.randomUUID() };
+  const backup: ProjectBackup = { format: BACKUP_FORMAT, createdAt: new Date().toISOString(), name: "Snapshot", job: target, records: emptyBackupRecords(), assets: [] };
+  const registry = { ...emptyRegistry(), entries: [summarize(current), summarize(target)] };
+  const binned = serializeRegistry({ ...registry, entries: [summarize(current), { ...summarize(target), deletedAt: target.updatedAt }] });
+  const live = serializeRegistry(registry);
+  const read = async (_storage: string, key: string) => key === FENCING_JOB_STORAGE_KEY ? JSON.stringify(current)
+    : key === PROJECT_REGISTRY_KEY ? binned : key === shelfKey(target.id) ? JSON.stringify(target) : null;
+  await assert.rejects(planRestoreMutations(backup, false, read), /restore .* from the recycle bin/i);
+
+  // The same checked registry snapshot must be used for the write precondition, even if the library changes again.
+  let checked = false;
+  const mutations = await planRestoreMutations(backup, false, async (storage, key) => {
+    if (key === PROJECT_REGISTRY_KEY && !checked) { checked = true; return live; }
+    return read(storage, key);
+  });
+  assert.equal(mutations.find(item => item.key === PROJECT_REGISTRY_KEY)!.before, live);
+});
+test("a restore interrupted before the recycle bin guard can still validate its rollback journal", async () => {
+  const current = createDefaultJob(), target = { ...createDefaultJob(), id: crypto.randomUUID() };
+  const backup: ProjectBackup = { format: BACKUP_FORMAT, createdAt: new Date().toISOString(), name: "Snapshot", job: target, records: emptyBackupRecords(), assets: [] };
+  const mutations = await planRestoreMutations(backup, false, async (_storage, key) => key === FENCING_JOB_STORAGE_KEY
+    ? JSON.stringify(current) : key === shelfKey(target.id) ? JSON.stringify(target) : null);
+  const library = mutations.find(item => item.key === PROJECT_REGISTRY_KEY)!;
+  const binned = { ...summarize(target), deletedAt: target.updatedAt };
+  library.before = serializeRegistry({ ...emptyRegistry(), entries: [summarize(current), binned] });
+  library.after = serializeRegistry({ ...emptyRegistry(), entries: [summarize(current), { ...binned, archived: false }] });
+  const operation: RestoreOperation = { ...harness().saved(), phase: "writing",
+    plan: { mutations, recoveryBackupId: crypto.randomUUID(), targetId: target.id, targetName: target.name } };
+  await validateRestorePlan(operation, backup);
+  library.after = null;
+  await assert.rejects(validateRestorePlan(operation, backup), /allowed storage/);
 });
 test("planner shelves the previous project, restores absent records and validates its address allowlist", async () => {
   const current = createDefaultJob(), target = { ...createDefaultJob(), id: crypto.randomUUID(), name: "Restored project" };

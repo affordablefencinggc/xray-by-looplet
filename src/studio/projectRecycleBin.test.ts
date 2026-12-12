@@ -5,7 +5,7 @@ import {
   PROJECT_REGISTRY_KEY, ASSISTANT_PROJECT_TABS_KEY, emptyRegistry, parseRegistry, serializeRegistry, shelfKey, upsertEntry, readRegistryStrict,
 } from "./projectRegistry.ts";
 import { FENCING_JOB_STORAGE_KEY } from "./persistence.ts";
-import { PURGE_EXPIRED_CONFIRMATION, binRetention, describeProjectDeletion, expiredBinEntries, libraryEntries, moveProjectToBin, permanentlyDeleteProject, purgeExpiredBin, restoreProjectFromBin } from "./projectRecycleBin.ts";
+import { compressBinnedProject, PURGE_EXPIRED_CONFIRMATION, binRetention, describeProjectDeletion, expiredBinEntries, libraryEntries, moveProjectToBin, permanentlyDeleteProject, purgeExpiredBin, restoreProjectFromBin } from "./projectRecycleBin.ts";
 import { keyBelongsToProject, projectLocalKeys } from "./projectData.ts";
 
 /** Synthetic B-08 fixture: invented projects, no customer data. */
@@ -338,4 +338,100 @@ test("the delete review counts the photos the project record names, without read
 test("the browser delete covers the assistant context log as well as the other IndexedDB families", async () => {
   const { browserProjectRecordStores } = await import("./projectDataBrowser.ts");
   assert.deepEqual(browserProjectRecordStores().map(store => store.id).sort(), ["assistant-files", "chat", "context-log", "materials", "sites", "work-packets"]);
+});
+
+// Synthetic high-pressure local store. The real browser data is never opened here.
+function largeBin() {
+  const w = world();
+  for (let i = 0; i < 150; i++) w.store.set(`xray:scale-recovery:job-1:${i}:0`, JSON.stringify({ value: "historical fence \u{1F33F} ".repeat(420), i }));
+  moveProjectToBin(w.storage, "job-1", w.raw(), T);
+  return w;
+}
+
+test("Compress at capacity shrinks only binned records, retains ownership and restores every byte", async () => {
+  const w = largeBin(), before = new Map(w.store);
+  const full = { ...w.storage, setItem(k: string, v: string) {
+    assert.ok(v.length <= w.store.get(k)!.length, "no scratch storage available");
+    w.storage.setItem(k, v);
+  }};
+  const saved = compressBinnedProject(full, "job-1", w.raw());
+  assert.ok(saved > 1_000_000);
+  assert.equal(JSON.parse(w.store.get(shelfKey("job-1"))!).documents[0].id, "doc-a");
+  for (const [k, v] of before) if (!keyBelongsToProject(k, "job-1")) assert.equal(w.store.get(k), v, k);
+  assert.equal(compressBinnedProject(w.storage, "job-1", w.raw()), 0);
+  const counts = await describeProjectDeletion(w.storage, "job-1", w.stores);
+  assert.equal(counts.plans, 1);
+  assert.equal(counts.keys, 154);
+  restoreProjectFromBin(w.storage, "job-1", w.raw());
+  for (const [k, v] of before) if (keyBelongsToProject(k, "job-1")) assert.equal(w.store.get(k), v, k);
+});
+
+test("No compaction for a stale, open or non-binned selection", () => {
+  const w = largeBin(), before = new Map(w.store);
+  for (const id of ["job-open", "job-10"]) assert.throws(() => compressBinnedProject(w.storage, id, w.raw()));
+  assert.throws(() => compressBinnedProject(w.storage, "job-1", w.raw() + " "));
+  assert.deepEqual(w.store, before);
+});
+
+test("a quota failure part way through restore keeps the project binned and retryable", () => {
+  const w = largeBin(), before = new Map(w.store);
+  compressBinnedProject(w.storage, "job-1", w.raw());
+  const compact = new Map(w.store);
+  let writes = 0;
+  const full = { ...w.storage, setItem(k: string, v: string) {
+    if (++writes === 3) throw new DOMException("Full", "QuotaExceededError");
+    w.storage.setItem(k, v);
+  }};
+  assert.throws(() => restoreProjectFromBin(full, "job-1", w.raw()), /space/);
+  assert.equal(w.raw(), before.get(PROJECT_REGISTRY_KEY));
+  assert.deepEqual(w.store, compact);
+  restoreProjectFromBin(w.storage, "job-1", w.raw());
+  for (const [k, v] of before) if (keyBelongsToProject(k, "job-1")) assert.equal(w.store.get(k), v, k);
+});
+
+test("restore rejects a missing or swapped packed record before writing anything", () => {
+  const w = largeBin();
+  compressBinnedProject(w.storage, "job-1", w.raw());
+  const k = "xray:scale-recovery:job-1:7:0";
+  w.store.set(k, w.store.get("xray:scale-recovery:job-1:8:0")!);
+  const snapshot = new Map(w.store);
+  assert.throws(() => restoreProjectFromBin(w.storage, "job-1", w.raw()), /check|damaged|unreadable/);
+  assert.deepEqual(w.store, snapshot);
+  w.store.delete(k);
+  assert.throws(() => restoreProjectFromBin(w.storage, "job-1", w.raw()));
+});
+
+test("partial compression leaves a readable bin record, with no missing originals", () => {
+  const w = largeBin(), before = new Map(w.store);
+  let writes = 0;
+  const stopped = { ...w.storage, setItem(k: string, v: string) {
+    if (++writes === 4) throw Error("interrupted");
+    w.storage.setItem(k, v);
+  }};
+  assert.throws(() => compressBinnedProject(stopped, "job-1", w.raw()));
+  restoreProjectFromBin(w.storage, "job-1", w.raw());
+  for (const [k, v] of before) if (keyBelongsToProject(k, "job-1")) assert.equal(w.store.get(k), v, k);
+});
+
+test("Compress never rewrites similarly named shelves, issued books, unknown records or foreign modules", () => {
+  const w = largeBin();
+  const other = job("job-1:copy", "Different project");
+  const untouched = [shelfKey(other.id), "xray:architect:v1:job-1:copy", "xray:unknown:v1:job-1", "xray:price-books:v1:job-1"];
+  for (const k of untouched) w.store.set(k, JSON.stringify(other));
+  assert.ok(compressBinnedProject(w.storage, "job-1", w.raw()) > 0);
+  for (const k of untouched) assert.equal(w.store.get(k), JSON.stringify(other), k);
+  restoreProjectFromBin(w.storage, "job-1", w.raw());
+  for (const k of untouched) assert.equal(w.store.get(k), JSON.stringify(other), k);
+});
+
+test("restore refuses a replaced shelf or a changed drawing ownership index", () => {
+  const w = largeBin(), k = shelfKey("job-1"), raw = w.store.get(k)!;
+  compressBinnedProject(w.storage, "job-1", w.raw());
+  const envelope = JSON.parse(w.store.get(k)!);
+  for (const tampered of [raw, JSON.stringify({ ...envelope, documents: [] })]) {
+    w.store.set(k, tampered);
+    const before = new Map(w.store);
+    assert.throws(() => restoreProjectFromBin(w.storage, "job-1", w.raw()), /checks/);
+    assert.deepEqual(w.store, before);
+  }
 });

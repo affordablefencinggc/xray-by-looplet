@@ -1,5 +1,5 @@
 import type { GateRecord, GateSpecification } from "./domain";
-import type { EditableFenceRun, PlacedGate } from "./tracing";
+import type { EditableFenceRun, PlacedGate, RunLengthSummary } from "./tracing";
 import { currentUnitSystem, formatLength, useUnitSystem } from "./units";
 
 export type TraceEditMode = "select" | "move" | "insert";
@@ -10,6 +10,7 @@ export type TraceEditorPanelProps = {
   selectedRun: EditableFenceRun | null;
   /** Null means the stored run number is not currently authorized for display. */
   verifiedRunQuantity?: number | null;
+  historicalRun?: RunLengthSummary;
   runQuantityReason?: string | null;
   selectedGate: PlacedGate | null;
   selectedVertexIndex: number | null;
@@ -60,6 +61,7 @@ export function TraceEditorPanel(props: TraceEditorPanelProps) {
   const {
     selectedRun,
     verifiedRunQuantity,
+    historicalRun,
     runQuantityReason,
     selectedGate,
     selectedVertexIndex,
@@ -119,11 +121,18 @@ export function TraceEditorPanel(props: TraceEditorPanelProps) {
             <span className="trace-revision">Revision {selectedRun.revision}</span>
           </div>
 
-          <dl className="trace-length-summary">
+          {verifiedRunQuantity === null && historicalRun ? <>
+            <strong>Historical lengths · superseded · not counted</strong>
+            <dl className="trace-length-summary">
+              <div><dt>Gross</dt><dd>{formatMetres(historicalRun.grossLengthM)}</dd></div>
+              <div><dt>Gate deduction</dt><dd>−{formatMetres(historicalRun.gateDeductionM)}</dd></div>
+              <div className="net"><dt>Net run</dt><dd>{formatMetres(historicalRun.netLengthM)}</dd></div>
+            </dl>
+          </> : <dl className="trace-length-summary">
             <div><dt>Gross</dt><dd>{verifiedRunQuantity === undefined || verifiedRunQuantity !== null ? formatMetres(selectedRun.grossLengthM) : "Unverified"}</dd></div>
             <div><dt>Gate deduction</dt><dd>{verifiedRunQuantity === undefined || verifiedRunQuantity !== null ? `−${formatMetres(selectedRun.gateDeductionM)}` : "Unverified"}</dd></div>
             <div className="net"><dt>Net run</dt><dd>{verifiedRunQuantity === undefined ? formatMetres(selectedRun.netLengthM) : verifiedRunQuantity === null ? "Unverified" : formatMetres(verifiedRunQuantity)}</dd></div>
-          </dl>
+          </dl>}
           {verifiedRunQuantity === null && runQuantityReason ? <small className="text-muted" role="status">{runQuantityReason}</small> : null}
 
           <fieldset className="trace-edit-modes">

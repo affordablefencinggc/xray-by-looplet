@@ -24,3 +24,13 @@
   .project-library-toolbar [role=group] { flex-wrap: wrap; }
   .project-library-toolbar > label { flex: 1 1 100%; }
 }
+.project-library .project-storage { display: grid; gap: 4px; padding: 12px 14px; border-left: 3px solid var(--color-navy); background: var(--color-card); font-size: 13px; }
+.project-storage span { color: var(--color-muted); }
+.project-library .project-library-actions { flex-wrap: wrap; }
+.project-library-list { padding-inline-start: 0; }
+.project-library-list li { flex-wrap: wrap; }
+.project-library-list li > div:first-child { flex: 1 1 185px; }
+@media (max-width: 520px) {
+  .project-library-list li > div:first-child { flex: 0 1 auto; }
+  .project-library { grid-template-columns: minmax(0,1fr); padding: 12px; }
+}

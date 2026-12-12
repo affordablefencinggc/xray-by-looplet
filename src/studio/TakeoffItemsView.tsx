@@ -526,7 +526,11 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                       </td>
                       <td className="takeoff-number">
                         {measurement.quantity === null
-                          ? <span className="takeoff-warning" title={measurement.reason ?? undefined}>not counted</span>
+                          ? <span className="takeoff-warning" title={measurement.reason ?? undefined}>
+                              {measurement.entityType === "run" && measurement.historicalRun
+                                ? `Historical ${formatLength(measurement.historicalRun.netLengthM, units)} · superseded · not counted`
+                                : "not counted"}
+                            </span>
                           : <>{show(measurement.quantity, measurement.unit)}</>}
                         {measurement.areaBasis && <AreaBasisNote basis={measurement.areaBasis} />}
                         {overlap.status !== "clear" && <small className={overlap.status === "needs-review" || overlap.status === "scan-incomplete" || overlap.status === "excluded-duplicate" ? "takeoff-warning" : "takeoff-muted"}>{overlapStatus[overlap.status]}</small>}

@@ -109,6 +109,15 @@ function render(over: Partial<TakeoffItemsViewProps> = {}, items: TakeoffItem[] 
 }
 
 describe("TakeoffItemsView", () => {
+  it("labels the historical run as superseded and excluded from the measured total", () => {
+    const html = render({}, [fence], [measurement({
+      itemId: fence.id, quantity: null, reason: "Earlier issue",
+      historicalRun: { grossLengthM: 5, gateDeductionM: 1, netLengthM: 4 },
+    })]);
+    assert.ok(html.includes("Historical 4.00 m · superseded · not counted"));
+    assert.match(html, /Assigned but not counted/);
+  });
+
   it("shows source-linked actions and held totals for an unresolved overlap", () => {
     const pair: TakeoffOverlapPair = {
       id: "f".repeat(64), projectId: "project-a", documentId: "doc-a", sourceSha256: "a".repeat(64),

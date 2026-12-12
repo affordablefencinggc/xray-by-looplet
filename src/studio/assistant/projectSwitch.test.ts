@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { createDefaultJob, parseFencingJob, type FencingJob } from "../domain.ts";
 import { FENCING_JOB_STORAGE_KEY, saveFencingJob } from "../persistence.ts";
@@ -214,6 +215,50 @@ describe("switchProject refusals", () => {
 });
 
 describe("switchProject rollback", () => {
+  for (const step of ["save", "shelf", "registry", "tabs", "main"] as const) {
+    it(`new project quota failure at ${step} keeps the open project and tabs, and explains how to retry`, async () => {
+      const storage = new MemoryStorage();
+      const open = job("Open", "2026-05-01T00:00:00.000Z");
+      const store = new FakeStore(open, storage);
+      writeRegistry(storage, upsertEntry(emptyRegistry(), open));
+      writeTabs(storage, [open.id]);
+      const snapshot = () => storage.keys().map(key => [key, storage.getItem(key)]);
+      const before = snapshot();
+      const write = storage.setItem.bind(storage);
+      storage.setItem = (key, value) => {
+        if ((step === "save" && key === FENCING_JOB_STORAGE_KEY)
+          || (step === "shelf" && key === shelfKey(open.id))
+          || (step === "registry" && key === PROJECT_REGISTRY_KEY)
+          || (step === "tabs" && key === ASSISTANT_PROJECT_TABS_KEY))
+          throw new DOMException("", "QuotaExceededError");
+        write(key, value);
+      };
+      const result = await switchProject(null, depsFor(store, storage, step === "main" ? {
+        saveJob: () => ({ ok: false, error: "Failed to execute setItem on Storage. The key xray:private exceeded the quota." }),
+      } : {}));
+      assert.equal(result.ok, false);
+      if (result.ok) return;
+      assert.equal(result.stage, step === "main" || step === "save" ? step : "write");
+      assert.match(result.error, /new project could not be created/i);
+      assert.match(result.error, /storage is full/i);
+      assert.match(result.error, /Project library > Recycle bin > Compress.*try again/);
+      assert.doesNotMatch(result.error, /xray:|setItem|QuotaExceededError/);
+      assert.equal(store.state.job.id, open.id);
+      assert.equal(store.state.persistenceRecoveryBlocked, false);
+      assert.deepEqual(snapshot(), before);
+      storage.setItem = write;
+      const retry = await switchProject(null, depsFor(store, storage));
+      assert.ok(retry.ok);
+      assert.deepEqual(retry.tabs, [open.id, retry.target.id]);
+    });
+  }
+
+  it("surfaces tab errors independently of the optional new project confirmation", () => {
+    const studio = readFileSync(new URL("../Studio.tsx", import.meta.url), "utf8");
+    assert.match(studio, /\{projectTabError && <WorkspaceDialog title="Project tabs"[^]*?<p role="alert">\{projectTabError\}<\/p>[^]*?Open Project menu<\/button>/);
+    assert.match(studio, /if \(!\(await switchToProjectTab\(nextId\)\)\) return;/);
+  });
+
   it("rolls the shelf and registry back when the main-key write is stale, and leaves the store alone", async () => {
     const storage = new MemoryStorage();
     const open = job("Open", "2026-05-01T00:00:00.000Z");
@@ -282,7 +327,8 @@ describe("switchProject rollback", () => {
     storage.failSetItem = /project-shelf/;
     const result = await switchProject(target.id, depsFor(store, storage));
     assert.equal(!result.ok && result.stage, "write");
-    assert.match(!result.ok ? result.error : "", /quota exceeded/);
+    assert.match(!result.ok ? result.error : "", /project could not be opened.*storage is full/i);
+    assert.doesNotMatch(!result.ok ? result.error : "", /project-shelf/);
     assert.equal(storage.getItem(PROJECT_REGISTRY_KEY), registryBefore);
     assert.equal(storage.getItem(FENCING_JOB_STORAGE_KEY), store.state.lastSavedJobRaw, "main key still holds the open project");
     assert.deepEqual(store.log, ["saveCurrentProject"]);
@@ -290,7 +336,7 @@ describe("switchProject rollback", () => {
 });
 
 describe("switchProject success", () => {
-  it("opens a shelved project in order: save → shelve+index → CAS main key → free shelf → tab → index → block → reload", async () => {
+  it("stages shelf, index and tab before the CAS swap, then frees the redundant shelf and reloads", async () => {
     const storage = new MemoryStorage();
     const open = job("Open", "2026-05-01T00:00:00.000Z");
     const target = job("Rear fence", "2026-04-01T00:00:00.000Z");
@@ -306,11 +352,10 @@ describe("switchProject success", () => {
       `set ${FENCING_JOB_STORAGE_KEY}`, // saveCurrentProject
       `set ${shelfKey(open.id)}`,
       `set ${PROJECT_REGISTRY_KEY}`,
+      `set ${ASSISTANT_PROJECT_TABS_KEY}`,
       `saveJob ${target.id} expecting current`,
       `set ${FENCING_JOB_STORAGE_KEY}`,
       `remove ${shelfKey(target.id)}`,
-      `set ${ASSISTANT_PROJECT_TABS_KEY}`,
-      `set ${PROJECT_REGISTRY_KEY}`,
     ]);
     assert.deepEqual(store.log, ["saveCurrentProject", 'setState({"persistenceRecoveryBlocked":true})', "retryProjectLoad(blocked=true)"]);
     assert.equal(store.state.job.id, target.id, "the store now holds the target");

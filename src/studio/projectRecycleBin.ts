@@ -1,3 +1,5 @@
+import { isQuotaError } from "../lib/storageErrors.ts";
+import { expandBinSlots, packBinSlots, readBinSlots } from "./persistence/binCompression.ts";
 import { parseFencingJob } from "./domain.ts";
 import type { PlanContentStore } from "./documentContract.ts";
 import type { PhotoContentStore } from "./evidence.ts";
@@ -43,7 +45,10 @@ function guardedEntry(storage: StorageLike, id: string, expectedRegistryRaw: str
 function shelfIsIntact(storage: StorageLike, id: string) {
   const shelf = storage.getItem(shelfKey(id));
   if (!shelf) return null;
-  try { return parseFencingJob(JSON.parse(shelf)).id === id ? shelf : null; } catch { return null; }
+  try {
+    const text = readBinSlots(storage, id, shelf)[0].original;
+    return parseFencingJob(text).id === id ? text : null;
+  } catch { return null; }
 }
 
 function writeRegistry(storage: StorageLike, next: ProjectRegistry, expectedRaw: string | null, message: string) {
@@ -65,10 +70,27 @@ export function moveProjectToBin(storage: StorageLike, id: string, expectedRegis
   return written;
 }
 
+/** Explicit opt-in. Binning alone never rewrites project records. */
+export function compressBinnedProject(storage: RecycleStorage, id: string, expectedRegistryRaw: string | null): number {
+  const { entry } = guardedEntry(storage, id, expectedRegistryRaw);
+  if (!entry.deletedAt) throw Error("Only a project in the recycle bin can be compressed.");
+  const raw = storage.getItem(shelfKey(id));
+  if (!raw) throw Error("This project's saved record is missing.");
+  return packBinSlots(storage, id, raw, expectedRegistryRaw);
+}
+
 export function restoreProjectFromBin(storage: StorageLike, id: string, expectedRegistryRaw: string | null): ProjectRegistry {
   const { registry, entry } = guardedEntry(storage, id, expectedRegistryRaw);
   if (!entry.deletedAt) throw Error("This project is not in the recycle bin.");
-  if (!shelfIsIntact(storage, id)) throw Error("This project's saved record is missing or unreadable. It was not restored.");
+  const shelf = storage.getItem(shelfKey(id));
+  if (!shelf) throw Error("This project's saved record is missing or unreadable. It was not restored.");
+  const slots = readBinSlots(storage, id, shelf);
+  if (parseFencingJob(slots[0].original).id !== id) throw Error("This project's identity could not be confirmed.");
+  try { expandBinSlots(storage, slots, expectedRegistryRaw); }
+  catch (error) {
+    if (isQuotaError(error)) throw Error("More space is needed to restore this project. It stays in the bin. Compress another project and retry.");
+    throw error;
+  }
   const next = { ...registry, entries: registry.entries.map(item => { if (item.id !== id) return item; const { deletedAt: _gone, ...rest } = item; return rest; }) };
   const written = writeRegistry(storage, next, expectedRegistryRaw, "The restore was not confirmed saved. Refresh the library to check its state.");
   restoreBinnedTab(storage, id);
