@@ -1,6 +1,9 @@
 import * as T from "three";
+import { enclosure, eyeCamera } from "./officeWalk.ts";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import study from "../../../engine/fixtures/cad/office-review.json";
+
+import { createLighting, studioFloor } from "./officeLighting.ts";
 
 const phase = study.after;
 export const trades = {
@@ -21,7 +24,14 @@ const rise = height / storeys.length;
 const centre = (level: number) =>
   new T.Vector3(width / 2, level ? (level - 0.5) * rise : height / 2, depth / 2);
 const point = ([x, y, z]: number[]) => new T.Vector3(x, z, y).multiplyScalar(0.001);
-export type Display = { level: number; shell: boolean; focus: Trade | null };
+export type Display = {
+  level: number;
+  shell: boolean;
+  focus: Trade | null;
+  dusk: boolean;
+  furnished: boolean;
+  walk: boolean;
+};
 
 // Batch recurring pieces so orbiting does not submit a draw call per rail, fin or coupling.
 class Parts {
@@ -57,70 +67,21 @@ function texture(draw: (ctx: CanvasRenderingContext2D) => void) {
   return map;
 }
 
-// A diagrammatic cutaway for spatial context only. All of this layer can be hidden.
-// Edge occlusion and the tile joints are baked into a single reusable floor map.
-function floorFinish() {
-  return texture((c) => {
-    c.fillStyle = "#c7d1da";
-    c.fillRect(0, 0, 1200, 800);
-    for (let x = 0; x < 1200; x += 60)
-      for (let y = 0; y < 800; y += 60) {
-        c.fillStyle = (x + y) % 120 ? "#ebeff2" : "#e6ebef";
-        c.fillRect(x + 1, y + 1, 59, 59);
-      }
-    for (const vertical of [true, false]) {
-      const g = c.createLinearGradient(0, 0, vertical ? 0 : 128, vertical ? 128 : 0);
-      g.addColorStop(0, "#1e3549d4");
-      g.addColorStop(0.37, "#24394f46");
-      g.addColorStop(1, "#31476300");
-      c.fillStyle = g;
-      c.fillRect(0, 0, 1200, 800);
-    }
-    for (const x of [24, 600, 1176])
-      for (const y of [24, 776]) {
-        if (x === 600 && y === 776) continue;
-        const g = c.createRadialGradient(x, y, 13, x, y, 95);
-        g.addColorStop(0, "#253d5499");
-        g.addColorStop(1, "#253d5400");
-        c.fillStyle = g;
-        c.fillRect(x - 95, y - 95, 190, 190);
-      }
-  });
-}
-
-function glazing() {
-  return texture((c) => {
-    const g = c.createLinearGradient(0, 0, 0, 800);
-    for (const [at, shade] of [
-      [0, "#213446"],
-      [0.08, "#6996b5"],
-      [0.49, "#c5e5f2"],
-      [0.66, "#7299ad"],
-      [1, "#365469"],
-    ] as const)
-      g.addColorStop(at, shade);
-    c.fillStyle = g;
-    c.fillRect(0, 0, 1200, 800);
-    c.transform(1, 0, -0.54, 1, 0, 0);
-    c.fillStyle = "#ffffff35";
-    for (const x of [130, 320, 1010, 1080]) c.fillRect(x, 0, x === 320 ? 220 : 32, 800);
-  });
-}
-
 function cutaway(box: T.BoxGeometry, metal: T.Material) {
   const group = new T.Group(),
     frame = new Parts();
+  const { map, interior } = studioFloor();
   const finish = new T.Mesh(
     new T.PlaneGeometry(width, depth),
-    new T.MeshPhongMaterial({ map: floorFinish(), shininess: 6 }),
+    new T.MeshPhongMaterial({ map, shininess: 8, specular: 0x11100e }),
   );
   finish.rotation.x = -Math.PI / 2;
   finish.position.set(width / 2, 0.001, depth / 2);
   finish.receiveShadow = true;
   group.add(finish);
-  const silver = "#c2d2dd",
-    steel = "#52697c",
-    dark = "#293d50";
+  const silver = "#d2d2ce",
+    steel = "#4a5863",
+    dark = "#23323c";
   const slab = new Parts();
   slab.add(silver, 6, -0.14, 4, 12, 0.28, 8);
   slab.add(steel, 6, -0.31, 4, 11.94, 0.075, 7.94);
@@ -133,12 +94,16 @@ function cutaway(box: T.BoxGeometry, metal: T.Material) {
     for (const z of [0.24, 7.76]) {
       // Keep the front of the model open for inspection.
       if (x === 6 && z > 4) continue;
+      if (x > 10 && z > 4) {
+        frame.add(silver, x, 0.09, z, 0.32, 0.18, 0.32);
+        frame.add(steel, x, 0.185, z, 0.34, 0.01, 0.34);
+        continue;
+      }
       frame.add(silver, x, 1.65, z, 0.32, 3.3, 0.32);
       for (const h of [0.06, 3.19]) frame.add(steel, x, h, z, 0.39, 0.12, 0.39);
       frame.add(steel, x, 1.64, z + 0.162, 0.18, 3.02, 0.008);
     }
   const glass = new T.MeshBasicMaterial({
-    map: glazing(),
     transparent: true,
     opacity: 0.69,
     side: T.DoubleSide,
@@ -161,16 +126,16 @@ function cutaway(box: T.BoxGeometry, metal: T.Material) {
     ) => frame.add(colour, side ? off : p, h, side ? p : off, side ? d : w, t, side ? w : d);
     for (let i = 0; i <= span; i++) {
       strip(dark, i, 1.61, 0.056, 3.19, 0.145);
-      strip(silver, i, 1.61, 0.032, 3.19, 0.16);
+      strip(steel, i, 1.61, 0.032, 3.19, 0.16);
     }
-    for (const h of [0.09, 0.93, 2.72, 3.17]) strip(steel, span / 2, h, span, 0.058, 0.15);
+    for (const h of [0.09, 2.72, 3.17]) strip(steel, span / 2, h, span, 0.058, 0.15);
     strip(silver, span / 2, 3.19, span, 0.15, 0.24);
     strip(dark, span / 2, 0.12, span, 0.24, 0.23);
     for (let h = 2.8; h < 3.16; h += 0.1) strip(silver, span / 2, h, span, 0.026, 0.19, -0.05);
     for (let i = 1; i < span; i++) strip(steel, i, -0.14, 0.014, 0.28, 0.009, side ? width : depth);
   }
   frame.bind(group, box, metal);
-  return { shell: group, finish: finish.material };
+  return { shell: group, finish: finish.material, interior, glass };
 }
 
 function services(level: number, box: T.BoxGeometry, pipe: T.CylinderGeometry, metal: T.Material) {
@@ -287,6 +252,77 @@ function services(level: number, box: T.BoxGeometry, pipe: T.CylinderGeometry, m
   addBatch("obstacles", obstacles, new Parts());
   return group;
 }
+// This screen is a texture on the meeting room wall. It reads the exact same level rows as the cutaway.
+function meetingDisplay() {
+  const panel = document.createElement("canvas");
+  panel.width = 1024;
+  panel.height = 576;
+  const ctx = panel.getContext("2d")!;
+  const map = new T.CanvasTexture(panel);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  const screen = new T.Mesh(new T.PlaneGeometry(1.87, 1.05), new T.MeshBasicMaterial({ map }));
+  screen.position.set(9.84, 1.505, 0.619);
+  let previous = 0;
+  function show(n: number) {
+    if (n === previous) return;
+    previous = n;
+    const gradient = ctx.createLinearGradient(0, 0, 940, 550);
+    gradient.addColorStop(0, "#1e3041");
+    gradient.addColorStop(1, "#0b131d");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 1024, 576);
+    ctx.fillStyle = "#72edd5";
+    ctx.font = "bold 32px Arial";
+    ctx.fillText("X–RAY", 54, 73);
+    ctx.fillStyle = "#bcc9d8";
+    ctx.font = "24px Arial";
+    ctx.fillText("OFFICE   /   REV B", 755, 73);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 44px Arial";
+    ctx.fillText(levelName(n) + "   Services", 54, 155);
+    ctx.strokeStyle = "#304359";
+    ctx.lineWidth = 1.4;
+    const plan = ([x, y]: number[]) => [57 + x * 0.041, 211 + y * 0.041] as const;
+    for (let i = 0; i < 12; i++)
+      for (let j = 0; j < 8; j++) ctx.strokeRect(57 + 41 * i, 211 + 41 * j, 41, 41);
+    for (const [i, row] of levelRuns(n).entries()) {
+      const colour = trades[row.trade as Trade],
+        y = 231 + i * 82;
+      ctx.fillStyle = colour;
+      ctx.fillRect(612, y - 16, 20, 20);
+      ctx.font = "bold 26px Arial";
+      ctx.fillText(row.id, 654, y + 2);
+      ctx.fillStyle = "#eff5ff";
+      ctx.font = "26px Arial";
+      ctx.textAlign = "right";
+      ctx.fillText(
+        row.lengthMm === null ? "Blocked" : row.lengthMm.toLocaleString("en-AU") + " mm",
+        960,
+        y + 2,
+      );
+      ctx.textAlign = "left";
+      if ("points" in row && row.points) {
+        ctx.lineWidth = row.trade === "hvac" ? 15 : 6;
+        ctx.strokeStyle = colour;
+        ctx.beginPath();
+        ctx.moveTo(...plan(row.points[0]));
+        for (const p of row.points.slice(1)) ctx.lineTo(...plan(p));
+        ctx.stroke();
+      }
+    }
+    const issue = obstacleAt(n);
+    if (issue) {
+      const [x, y] = plan(issue.box[0]),
+        [x2, y2] = plan(issue.box[1]);
+      ctx.fillStyle = "#ff8441";
+      ctx.fillRect(x, y, x2 - x, y2 - y);
+    }
+    map.needsUpdate = true;
+  }
+  return { screen, show };
+}
+
 function groundPlane() {
   const map = texture((c) => {
     c.scale(1.5, 1);
@@ -316,7 +352,7 @@ function groundPlane() {
   });
   const grid = new T.Mesh(
     new T.PlaneGeometry(54, 54),
-    new T.MeshBasicMaterial({ map, transparent: true, opacity: 0.45, depthWrite: false }),
+    new T.MeshBasicMaterial({ map, transparent: true, opacity: 0.28, depthWrite: false }),
   );
   grid.rotation.x = -Math.PI / 2;
   grid.renderOrder = -1;
@@ -340,29 +376,26 @@ export function createOfficeScene(
   const box = new T.BoxGeometry(),
     pipe = new T.CylinderGeometry(0.5, 0.5, 1, 20);
   const metal = new T.MeshPhongMaterial({ shininess: 32, specular: 0x344258 });
-  const { shell, finish } = cutaway(box, metal);
+  const { shell, finish, interior, glass } = cutaway(box, metal);
+  const plain = new T.MeshPhongMaterial({ color: 0xacb8bf, shininess: 8 });
+  const monitor = meetingDisplay();
+  interior.add(monitor.screen);
+  scene.add(interior);
   const muted = new T.MeshPhongMaterial({
     color: 0x9db7d5,
     specular: 0x25354d,
     transparent: true,
-    opacity: 0.57,
+    opacity: 0.46,
     depthWrite: false,
   });
   const veil = new T.MeshPhongMaterial({
     color: 0x769bb8,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.16,
     side: T.DoubleSide,
     depthWrite: false,
   });
-  const tint = new T.MeshPhongMaterial({
-    color: 0x30f4db,
-    transparent: true,
-    opacity: 0.42,
-    side: T.DoubleSide,
-    depthWrite: false,
-  });
-  const highlight = new T.MeshBasicMaterial({ color: 0x50ffe2 });
+  const highlight = new T.MeshBasicMaterial({ color: 0x80f9ee });
   const plates = storeys.map((_, i) => {
     const structure = i === 0 ? shell : shell.clone();
     structure.position.y = rise * i;
@@ -377,16 +410,24 @@ export function createOfficeScene(
     return { structure, routes, edge };
   });
   const grid = groundPlane();
-  const sun = new T.DirectionalLight(0xfff7e6, 2.02);
-  sun.shadow.mapSize.set(1536, 1536);
-  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 0.5, far: 42 });
-  sun.shadow.normalBias = 0.015;
-  sun.shadow.bias = -0.00022;
-  sun.shadow.radius = 2;
-  const rim = new T.DirectionalLight(0x8acaff, 1.25);
-  rim.position.set(-7, 3, -4);
-  scene.add(grid, sun, sun.target, rim, new T.HemisphereLight(0xe6f4ff, 0x899eb6, 1.7));
-  let state: Display = { level: 4, shell: true, focus: null };
+  const surround = enclosure(glass);
+  const skyGeo = new T.CylinderGeometry(26, 26, 35, 112, 1, true);
+  const uv = skyGeo.getAttribute("uv");
+  for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 3);
+  const skyline = new T.Mesh(skyGeo, new T.MeshBasicMaterial({ side: T.BackSide }));
+  scene.add(grid, surround, skyline);
+  const walk = eyeCamera(floor, schedule);
+  renderer.shadowMap.autoUpdate = false;
+  let regenerate = true;
+  const light = createLighting(scene);
+  let state: Display = {
+    level: 4,
+    shell: true,
+    focus: null,
+    dusk: false,
+    furnished: true,
+    walk: false,
+  };
   let frame = 0;
   function schedule() {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -417,6 +458,7 @@ export function createOfficeScene(
     };
     reset();
     const pick = (e: PointerEvent) => {
+      if (state.walk) return;
       const rect = host.getBoundingClientRect();
       const tag = Array.from(host.querySelectorAll<HTMLElement>("[data-plate]")).find((t) => {
         const r = t.getBoundingClientRect();
@@ -513,9 +555,22 @@ export function createOfficeScene(
       if (!w || !h) return;
       const base = full ? 0 : (state.level - 1) * rise;
       grid.position.set(width / 2, base - 0.47, depth / 2);
-      sun.target.position.set(width / 2, base + 1.55, depth / 2);
-      sun.position.copy(sun.target.position).add(new T.Vector3(7, 14, 6));
-      sun.castShadow = !full && state.shell;
+      grid.visible = !state.walk;
+      surround.visible = state.walk;
+      surround.position.y = base;
+      if (!full && regenerate && state.shell) {
+        renderer.shadowMap.needsUpdate = true;
+        regenerate = false;
+      }
+      const occupied = state.shell && state.furnished;
+      interior.visible = occupied;
+      if (occupied) monitor.show(state.level);
+      interior.position.y = (state.level - 1) * rise;
+      glass.map = light.position(base, state.dusk, !full && state.shell);
+      glass.opacity = full ? 0.27 : state.walk ? 0.085 : 1;
+      skyline.visible = state.walk;
+      skyline.position.set(6, base + 5.5, 4);
+      skyline.material.map = glass.map;
       for (const [i, { structure, routes, edge }] of plates.entries()) {
         const selected = i + 1 === state.level;
         structure.visible = state.shell && (full || selected);
@@ -524,12 +579,11 @@ export function createOfficeScene(
         if (!routes.visible) continue;
         for (const obj of structure.children) {
           if (obj instanceof T.InstancedMesh) {
-            obj.visible = obj.name !== "slab" || !full;
+            obj.visible = obj.name !== "slab" || !full || selected;
             obj.material = full && !selected ? muted : metal;
           } else if (obj instanceof T.Mesh) {
-            if (obj.material instanceof T.MeshBasicMaterial)
-              obj.material.opacity = full ? 0.33 : 0.72;
-            else obj.material = !full ? finish : selected ? tint : veil;
+            if (obj.material !== glass)
+              obj.material = full && !selected ? veil : occupied ? finish : plain;
           }
         }
         for (const run of routes.children)
@@ -555,6 +609,14 @@ export function createOfficeScene(
         y = canvas.clientHeight - host.offsetTop - h;
       renderer.setViewport(x, y, w, h);
       renderer.setScissor(x, y, w, h);
+      if (state.walk) {
+        const eye = walk.pose(w, h, base);
+        renderer.render(scene, eye);
+        host.dataset.camera = [...eye.position.toArray(), eye.rotation.x, eye.rotation.y]
+          .map((n) => n.toFixed(3))
+          .join(",");
+        return;
+      }
       renderer.render(scene, camera);
       host.dataset.camera = [...camera.position.toArray(), camera.zoom]
         .map((v) => v.toFixed(3))
@@ -618,6 +680,9 @@ export function createOfficeScene(
     overview.paint();
     detail.paint();
     canvas.dataset.level = String(state.level);
+    canvas.dataset.walk = String(state.walk);
+    canvas.dataset.light = state.dusk ? "dusk" : "day";
+    canvas.dataset.interior = interior.visible ? "furnished" : "off";
   }
   const resize = new ResizeObserver(schedule);
   for (const el of [tower, floor, canvas]) resize.observe(el);
@@ -626,19 +691,35 @@ export function createOfficeScene(
       const dy = (next.level - state.level) * rise;
       detail.camera.position.y += dy;
       detail.controls.target.y += dy;
+      if (
+        next.level !== state.level ||
+        next.furnished !== state.furnished ||
+        next.focus !== state.focus ||
+        next.shell !== state.shell ||
+        next.walk !== state.walk
+      )
+        regenerate = true;
+      detail.controls.enabled = !next.walk;
+      walk.enable(next.walk, !next.furnished);
       state = next;
       schedule();
     },
+    go: walk.go,
     reset() {
+      if (state.walk) {
+        walk.go("Studio");
+        return;
+      }
       overview.reset();
       detail.reset();
     },
     dispose() {
       resize.disconnect();
+      walk.dispose();
       overview.dispose();
       detail.dispose();
       cancelAnimationFrame(frame);
-      const materials = new Set<T.Material>([muted, veil, tint, highlight, metal, finish]);
+      const materials = new Set<T.Material>([muted, veil, plain, highlight, metal, finish]);
       const geometries = new Set<T.BufferGeometry>();
       scene.traverse((obj) => {
         if (!(obj instanceof T.Mesh)) return;
@@ -648,10 +729,11 @@ export function createOfficeScene(
       });
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => {
-        if ("map" in m && m.map instanceof T.Texture) m.map.dispose();
+        if (m !== glass && m !== skyline.material && "map" in m && m.map instanceof T.Texture)
+          m.map.dispose();
         m.dispose();
       });
-      sun.shadow.dispose();
+      light.dispose();
       renderer.dispose();
     },
   };

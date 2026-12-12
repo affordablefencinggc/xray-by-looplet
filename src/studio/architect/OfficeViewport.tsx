@@ -1,7 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { locations, type Location } from "./officeWalk.ts";
 import {
   Building2,
+  Moon,
+  Sun,
+  Armchair,
+  Footprints,
   Columns2,
   Focus,
   Layers3,
@@ -42,6 +47,9 @@ export function OfficeViewport({ level, select, children }: Props) {
   const [failed, setFailed] = useState(false);
   const [mode, setMode] = useState<View>("auto");
   const [wide, setWide] = useState(false);
+  const [walk, setWalk] = useState(false);
+  const [dusk, setDusk] = useState(false);
+  const [furnished, setFurnished] = useState(true);
   const [shell, setShell] = useState(true);
   const [focus, setFocus] = useState<Trade | null>(null);
   const [large, setLarge] = useState(false);
@@ -116,8 +124,8 @@ export function OfficeViewport({ level, select, children }: Props) {
     };
   }, [select, failed]);
   useEffect(() => {
-    scene.current?.update({ level, shell, focus });
-  }, [level, shell, focus, select, mode, large, wide]);
+    scene.current?.update({ level, shell, focus, dusk, furnished, walk });
+  }, [level, shell, focus, select, mode, large, wide, dusk, furnished, walk]);
   if (!surface || failed)
     return (
       <div className="ov-fallback">
@@ -127,7 +135,27 @@ export function OfficeViewport({ level, select, children }: Props) {
     );
 
   const active = levelRuns(level).find((r) => r.trade === focus);
-  const view = mode === "auto" && !wide ? "tower" : mode;
+  const view = walk ? "floor" : mode === "auto" && !wide ? "tower" : mode;
+  const walkButton = (
+    <button
+      type="button"
+      className="ov-walk"
+      aria-label={walk ? "Exit walk" : "Step inside"}
+      title={walk ? "Return to cutaway" : "Step inside this level"}
+      aria-pressed={walk}
+      onClick={() => {
+        if (!walk) {
+          setShell(true);
+          setFocus(null);
+          scene.current?.go("Studio");
+        }
+        setWalk(!walk);
+      }}
+    >
+      <Footprints />
+      <span>{walk ? "Exit walk" : "Step inside"}</span>
+    </button>
+  );
   const obstacle = obstacleAt(level);
   const issue = !obstacle ? "" : obstacle.id.endsWith("Beam") ? "Beam" : "Blocked";
   return (
@@ -144,7 +172,14 @@ export function OfficeViewport({ level, select, children }: Props) {
         onKeyDown={(e) => e.stopPropagation()}
       />
       {createPortal(
-        <div className="ov-layout" data-view={view} data-shell={shell} data-trade={focus ?? "all"}>
+        <div
+          className="ov-layout"
+          data-view={view}
+          data-walk={walk}
+          data-dusk={dusk}
+          data-shell={shell}
+          data-trade={focus ?? "all"}
+        >
           <div className="ov-header">
             <div className="ov-tools" role="group" aria-label="3D view">
               {(
@@ -162,22 +197,52 @@ export function OfficeViewport({ level, select, children }: Props) {
                     type="button"
                     title={name + " view"}
                     aria-label={name + " view"}
-                    aria-pressed={view === id}
-                    onClick={() => setMode(id)}
+                    aria-pressed={!walk && view === id}
+                    onClick={() => {
+                      setWalk(false);
+                      setMode(id);
+                    }}
                   >
                     <Icon />
                     <span>{name}</span>
                   </button>
                 ))}
+              {wide && walkButton}
             </div>
-            <span className="ov-hint">Drag to orbit · Scroll to zoom</span>
+            <span className="ov-hint">
+              {walk ? "Drag to look · WASD to move" : "Drag to orbit · Scroll to zoom"}
+            </span>
             <div className="ov-tools">
+              <button
+                type="button"
+                title={dusk ? "Switch to daylight" : "Switch to dusk"}
+                aria-pressed={dusk}
+                aria-label="Dusk lighting"
+                onClick={() => setDusk(!dusk)}
+              >
+                {dusk ? <Moon /> : <Sun />}
+              </button>
+              <button
+                type="button"
+                title={shell && furnished ? "Hide furniture" : "Show furnished cutaway"}
+                aria-label="Office furniture"
+                aria-pressed={shell && furnished}
+                onClick={() => {
+                  setFurnished(!shell || !furnished);
+                  setShell(true);
+                }}
+              >
+                <Armchair />
+              </button>
               <button
                 type="button"
                 title="Illustrative architectural shell"
                 aria-label="Illustrative architectural shell"
                 aria-pressed={shell}
-                onClick={() => setShell(!shell)}
+                onClick={() => {
+                  setWalk(false);
+                  setShell(!shell);
+                }}
               >
                 {shell ? <PanelsTopLeft /> : <ScanLine />}
               </button>
@@ -220,11 +285,13 @@ export function OfficeViewport({ level, select, children }: Props) {
               tabIndex={0}
               className="ov-level"
               aria-label={
-                levelName(level) + " 3D services. Tap a route to isolate it. " + orbitHelp
+                walk
+                  ? "Interior. Drag to look, WASD or scroll to move, arrows to turn. Select a viewpoint below."
+                  : levelName(level) + " 3D services. Tap a route to isolate it. " + orbitHelp
               }
               role="group"
             >
-              {active && active.lengthMm !== null ? (
+              {walk ? null : active && active.lengthMm !== null ? (
                 <span data-route="" style={{ borderColor: trades[active.trade as Trade] }}>
                   {active.id} · {toMm(active.lengthMm)}
                 </span>
@@ -232,6 +299,7 @@ export function OfficeViewport({ level, select, children }: Props) {
                 issue && <span data-obstacle={issue}>{issue}</span>
               )}
             </div>
+            {!wide && <div className="ov-tools ov-walk-compact">{walkButton}</div>}
             <div className="ov-stepper" role="group" aria-label="Inspect floor">
               <button
                 type="button"
@@ -255,30 +323,55 @@ export function OfficeViewport({ level, select, children }: Props) {
             </div>
           </div>
           <div className="ov-footer">
-            <div className="ov-trades" role="group" aria-label="Isolate service">
-              {(Object.keys(trades) as Trade[]).map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-label={"Isolate " + serviceTrades[id]}
-                  aria-pressed={focus === id}
-                  title={focus === id ? "Show all services" : "Isolate " + serviceTrades[id]}
-                  onClick={() => setFocus(focus === id ? null : id)}
-                >
-                  <i style={{ backgroundColor: trades[id] }} />
-                  {serviceTrades[id]}
-                </button>
-              ))}
-            </div>
+            {walk ? (
+              <div className="ov-trades ov-places" role="group" aria-label="Interior viewpoints">
+                {(Object.keys(locations) as Location[]).map((place) => (
+                  <button
+                    type="button"
+                    key={place}
+                    onClick={() => {
+                      scene.current?.go(place);
+                      floor.current?.focus({ preventScroll: true });
+                    }}
+                  >
+                    {place}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="ov-trades" role="group" aria-label="Isolate service">
+                {(Object.keys(trades) as Trade[]).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-label={"Isolate " + serviceTrades[id]}
+                    aria-pressed={focus === id}
+                    title={focus === id ? "Show all services" : "Isolate " + serviceTrades[id]}
+                    onClick={() => setFocus(focus === id ? null : id)}
+                  >
+                    <i style={{ backgroundColor: trades[id] }} />
+                    {serviceTrades[id]}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="ov-readout">
               <span aria-live="polite">
-                {active
-                  ? active.label +
-                    " · " +
-                    (active.lengthMm === null ? "Blocked" : toMm(active.lengthMm))
-                  : "Riser reservation · " + toMm(riser.lengthMm!)}
+                {walk
+                  ? levelName(level) + " · Drag to look"
+                  : active
+                    ? active.label +
+                      " · " +
+                      (active.lengthMm === null ? "Blocked" : toMm(active.lengthMm))
+                    : "Riser reservation · " + toMm(riser.lengthMm!)}
               </span>
-              <span>{shell ? "Illustrative shell" : "Routes & obstacles"}</span>
+              <span>
+                {shell
+                  ? furnished
+                    ? "Illustrative fit-out"
+                    : "Illustrative shell"
+                  : "Routes & obstacles"}
+              </span>
             </div>
           </div>
         </div>,

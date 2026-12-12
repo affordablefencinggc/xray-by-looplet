@@ -23,7 +23,7 @@
 @container office3d (min-width:1030px) {
   .ov-hint {
     display: block;
-    padding-right: 120px;
+    padding-right: 137px;
   }
 }
 .ov-panel .ov-dialog {
@@ -68,10 +68,13 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   padding: 12px 0;
-  background: radial-gradient(ellipse at 58% 45%, #364d62, #1a2b3c 52%, #0d1926 100%);
+  background: radial-gradient(ellipse at 60% 46%, #48525d, #26303b 49%, #141d27 90%);
   font-size: 12px;
   line-height: 1.25;
   user-select: none;
+}
+.ov-layout[data-dusk="true"] {
+  background: radial-gradient(ellipse at 71% 47%, #413c4b, #172133 48%, #0a101c 90%);
 }
 .ov-layout .ov-header,
 .ov-layout .ov-footer {
@@ -312,7 +315,7 @@
     z-index: 1;
   }
   .ov-layout .ov-stepper {
-    right: 168px;
+    right: 257px;
     top: -44px;
   }
   .ov-footer {
@@ -344,6 +347,14 @@
     padding-inline: 7px !important;
   }
 }
+@container office3d (max-width:435px) {
+  .ov-layout .ov-header {
+    padding-inline: 7px;
+  }
+  .ov-tools span {
+    display: none;
+  }
+}
 @container office3d (max-width:339px) {
   .ov-tools span {
     display: none;
@@ -361,6 +372,18 @@
   }
   .ov-readout span + span::before {
     display: none;
+  }
+}
+@container office3d (max-width:329px) {
+  .ov-layout .ov-header {
+    flex-direction: column;
+  }
+  .ov-tools:last-child {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ov-layout .ov-header .ov-tools:first-child span {
+    display: block;
   }
 }
 @container office3d (max-width:239px) {
@@ -382,5 +405,48 @@
   .ov-panel {
     min-height: 540px;
     order: 2;
+  }
+}
+.ov-walk-compact {
+  position: absolute;
+  left: 10px;
+  bottom: 3px;
+}
+.ov-tools.ov-walk-compact .ov-walk span {
+  display: inline;
+}
+.ov-layout .ov-walk::before {
+  background: #ddb78021;
+  box-shadow: inset 0 0 0 1px #edc79147;
+}
+.ov-layout .ov-walk :is(span, svg) {
+  color: #ffda9d;
+}
+.ov-layout[data-walk="true"] .ov-level {
+  cursor: move;
+}
+.ov-layout[data-walk="true"] .ov-places button {
+  min-width: 0;
+}
+.ov-layout[data-walk="true"] .ov-places button + button {
+  border-left: 1px solid #efffff17;
+}
+@container office3d (max-width:1120px) {
+  .ov-layout .ov-hint {
+    display: none;
+  }
+}
+@container office3d (min-width:670px) and (max-width:734px) {
+  .ov-layout .ov-header :is(.ov-auto-button, .ov-tower-button, .ov-floor-button) span {
+    display: none;
+  }
+}
+@container office3d (max-width:239px) {
+  .ov-layout .ov-walk-compact {
+    left: 5px;
+    bottom: 0;
+  }
+  .ov-layout .ov-tools.ov-walk-compact .ov-walk span {
+    display: none;
   }
 }
