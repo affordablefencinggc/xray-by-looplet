@@ -360,6 +360,7 @@ test("every IndexedDB database in the source is under this suite or classified w
   const covered = new Set([MATERIALS_DB, PLAN_CONTENT_DB, PHOTO_CONTENT_DB, SITE_LIBRARY_DB, BACKUP_DATABASE, WORK_PACKET_DATABASE]);
   // Not covered here, each with the reason and a test file that must exist.
   const classified: Record<string, { reason: string; test?: string }> = {
+    "xray-site-backdrops-v1": { reason: "device-local panorama and measured objects with project ownership, integrity, failed-write and deletion tests", test: "studio/siteBackdropStore.test.ts" },
     "xray-photo-content-v1": { reason: "the old global photo database is only READ, to copy a photo into the project database when exactly one saved project owns it, and then the row is deleted; it is never written", test: "studio/evidenceStore.test.ts" },
     "xray-workspace-restore-v1": { reason: "the restore journal: a restore is planned, applied and verified or rolled back from it, with its own integrity hash", test: "studio/workspaceRestore.test.ts" },
     "xray-assistant-files-v1": { reason: "files the person attached to an assistant conversation", test: "studio/assistant/attachmentFiles.test.ts" },

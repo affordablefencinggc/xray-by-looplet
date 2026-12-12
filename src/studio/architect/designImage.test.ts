@@ -24,7 +24,7 @@ test("the footer names the design, revision, level and counts, and carries the n
 test("the Design 3D view has a PNG button that exports what the canvas shows with that footer", () => {
   const source = readFileSync(new URL("./Architect3D.tsx", import.meta.url), "utf8");
   assert.match(source, /aria-label="Download design PNG"/);
-  assert.match(source, /renderer\.render\(scene, camera\);\s+if \(canvasIsBlank\(renderer\.domElement\)\) return BLANK_VIEW_MESSAGE;\s+const p = latest\.current/);
+  assert.match(source, /site\.draw\(\(\) => renderer\.render\(scene, camera\)\);\s+if \(canvasIsBlank\(renderer\.domElement\)\) return BLANK_VIEW_MESSAGE;\s+const p = latest\.current/);
   assert.match(source, /composeDesignPng\(renderer\.domElement, designImageFooter\(/);
   assert.match(source, /anchor\.download = designImageName\(p\.name\)/);
   assert.match(source, /shownLevel = l; shownRoof = roofs;/);

@@ -337,7 +337,7 @@ test("the delete review counts the photos the project record names, without read
 
 test("the browser delete covers the assistant context log as well as the other IndexedDB families", async () => {
   const { browserProjectRecordStores } = await import("./projectDataBrowser.ts");
-  assert.deepEqual(browserProjectRecordStores().map(store => store.id).sort(), ["assistant-files", "chat", "context-log", "materials", "sites", "work-packets"]);
+  assert.deepEqual(browserProjectRecordStores().map(store => store.id).sort(), ["assistant-files", "chat", "context-log", "materials", "site-backdrop", "sites", "work-packets"]);
 });
 
 // Synthetic high-pressure local store. The real browser data is never opened here.

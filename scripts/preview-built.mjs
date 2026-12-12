@@ -161,6 +161,10 @@ async function runWorker() {
         const { serveServiceRouting } = await import("../src/lib/serviceRoutingHttp.server.ts");
         return await serveServiceRouting(request, response);
       }
+      if (request.url === "/api/site-context") {
+        const { serveSiteContext } = await import("../src/lib/siteContextHttp.server.ts");
+        return await serveSiteContext(request, response);
+      }
       if (request.url === "/api/chatgpt-ai") {
         const { serveChatGpt } = await import("../src/lib/chatGptHttp.server.ts");
         return await serveChatGpt(request, response);

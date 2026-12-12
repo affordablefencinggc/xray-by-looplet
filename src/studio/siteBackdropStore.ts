@@ -1,0 +1,207 @@
+import { z } from "zod";
+import { storageWriteFailure } from "../lib/storageFailure.ts";
+import { readFeatures } from "./siteMeasurements.ts";
+
+export const SITE_BACKDROP_DB = "xray-site-backdrops-v1";
+const store = "backdrops";
+const maxPhotoBytes = 24 * 1024 * 1024;
+const extent = z.number().finite().min(-10_000_001).max(10_000_001);
+const size = z.number().finite().positive();
+const box = z.object({
+  kind: z.enum(["post", "rail", "panel", "paving", "wall", "cap"]),
+  x: extent, y: extent, z: size.max(1_000_000),
+  length: size.max(30_000_000), width: size.max(20_000_000), height: size.max(1_000_000),
+  angle: z.number().finite().min(-Math.PI).max(Math.PI),
+}).strict().refine(b => b.z >= b.height / 2 && b.z + b.height / 2 <= 1_000_000.000001);
+const boxes = z.array(box).max(8192);
+export function validSiteBoxes(value: unknown): value is SiteBox[] {
+  return Array.isArray(value) && value.length <= 8192 && boxes.safeParse(value).success;
+}
+const backdrop = z.object({
+  photo: z.instanceof(Blob).refine(v => v.size > 0 && v.size <= maxPhotoBytes).nullable(), name: z.string().max(512),
+  yaw: z.number().min(0).max(360), horizon: z.number().min(-20).max(20),
+  light: z.enum(["day", "dusk", "night"]), enabled: z.boolean(),
+  boxes,
+  measurements: z.string().max(65536).refine(text => {
+    if (!text) return true;
+    if (text.length > 65536) return false;
+    try { readFeatures(text); return true; } catch { return false; }
+  }),
+}).strict();
+export type SiteBox = z.infer<typeof box>;
+export type SiteBackdrop = z.infer<typeof backdrop>;
+const record = z.object({
+  projectId: z.string(), value: backdrop, sha256: z.string().regex(/^[0-9a-f]{64}$/),
+}).strict();
+const prepared = new WeakSet<Blob>();
+const invalid = "Choose a valid JPEG, PNG or WebP panorama.";
+const ratio = "Use a 2:1 equirectangular panorama up to 8192 × 4096 pixels.";
+
+/** Preflight before allocating decoded pixels. The decoder is authoritative and must
+ * agree with the header after allowing for a portrait EXIF orientation. */
+function imageDimensions(view: DataView, mime: string): [number, number] {
+  const n = view.byteLength;
+  const tag = (i: number, text: string) => i + text.length <= n &&
+    [...text].every((c, j) => view.getUint8(i + j) === c.charCodeAt(0));
+  if ((!mime || mime === "image/png") && n >= 33 && tag(0, "\x89PNG\r\n\x1a\n") &&
+      view.getUint32(8) === 13 && tag(12, "IHDR")) {
+    return [view.getUint32(16), view.getUint32(20)];
+  }
+  if ((!mime || mime === "image/jpeg") && n >= 12 && view.getUint16(0) === 0xffd8) {
+    let p = 2;
+    while (p + 4 <= n && view.getUint8(p) === 0xff) {
+      while (p < n && view.getUint8(p) === 0xff) p++;
+      if (p + 3 > n) break;
+      const marker = view.getUint8(p++), length = view.getUint16(p);
+      if (length < 2 || p + length > n || marker === 0xda) break;
+      if (marker >= 0xc0 && marker <= 0xc3 && length >= 8)
+        return [view.getUint16(p + 5), view.getUint16(p + 3)];
+      p += length;
+    }
+  }
+  if ((!mime || mime === "image/webp") && n >= 25 && tag(0, "RIFF") && tag(8, "WEBP") && view.getUint32(4, true) === n - 8) {
+    let canvas: number[] | undefined;
+    for (let p = 12; p + 8 <= n;) {
+      const length = view.getUint32(p + 4, true), data = p + 8;
+      if (data + length > n) break;
+      let frame: [number, number] | undefined;
+      if (tag(p, "VP8X") && length === 10) {
+        if (view.getUint8(data) & 2) throw Error("Choose a still panorama rather than an animation.");
+        const dim = (i: number) => 1 + view.getUint16(i, true) + 65536 * view.getUint8(i + 2);
+        canvas = [dim(data + 4), dim(data + 7)];
+      } else if (tag(p, "VP8L") && length >= 5) {
+        const bits = view.getUint32(data + 1, true);
+        frame = [(bits & 16383) + 1, ((bits >>> 14) & 16383) + 1];
+      } else if (tag(p, "VP8 ") && length >= 10) {
+        frame = [view.getUint16(data + 6, true) & 16383, view.getUint16(data + 8, true) & 16383];
+      }
+      if (frame) {
+        if (canvas && (canvas[0] !== frame[0] || canvas[1] !== frame[1])) throw Error(invalid);
+        return frame;
+      }
+      p = data + length + (length % 2);
+    }
+  }
+  throw Error(invalid);
+}
+
+async function decode(photo: Blob, limit: number): Promise<ImageBitmap> {
+  if (!(photo instanceof Blob) || photo.size === 0 || photo.size > maxPhotoBytes)
+    throw Error("Choose a panorama up to 24 MiB.");
+  const [w, h] = imageDimensions(new DataView(await photo.arrayBuffer()), photo.type);
+  const width = Math.max(w, h);
+  if (!width || width > limit || width !== 2 * Math.min(w, h)) throw Error(ratio);
+  if (typeof createImageBitmap !== "function") throw Error("Image decoding is unavailable on this device.");
+  const bitmap = await createImageBitmap(photo).catch(() => { throw Error(invalid); });
+  if (bitmap.width !== width || bitmap.height * 2 !== width) {
+    bitmap.close();
+    throw Error(ratio);
+  }
+  return bitmap;
+}
+
+/** Re-encode locally to strip camera metadata, limit GPU allocation and freeze a single frame. */
+async function normalise(photo: Blob): Promise<Blob> {
+  const image = await decode(photo, 8192);
+  let canvas: HTMLCanvasElement | undefined;
+  try {
+    canvas = document.createElement("canvas");
+    canvas.width = Math.min(4096, image.width);
+    canvas.height = canvas.width / 2;
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) throw Error("Photo processing is unavailable on this device.");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const encoded = await new Promise<Blob | null>(resolve => canvas!.toBlob(resolve, "image/jpeg", .94));
+    if (!encoded?.size || encoded.size > maxPhotoBytes || encoded.type !== "image/jpeg")
+      throw Error("Could not prepare this panorama. Try a smaller photo.");
+    prepared.add(encoded);
+    return encoded;
+  } finally {
+    image.close();
+    if (canvas) canvas.width = canvas.height = 0;
+  }
+}
+
+export async function prepareSitePhoto(file: File): Promise<Blob> {
+  return normalise(file);
+}
+
+function database(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (!globalThis.indexedDB) return reject(Error("Device backdrop storage is unavailable."));
+    const open = indexedDB.open(SITE_BACKDROP_DB, 1);
+    let blocked = false;
+    open.onupgradeneeded = () => open.result.createObjectStore(store);
+    open.onblocked = () => { blocked = true; reject(Error("Close other X-Ray windows and try backdrop storage again.")); };
+    open.onerror = () => reject(open.error ?? Error("Could not open device backdrop storage."));
+    open.onsuccess = () => {
+      if (blocked) return open.result.close();
+      open.result.onversionchange = () => open.result.close();
+      resolve(open.result);
+    };
+  });
+}
+
+/** Complete the transaction, including any late quota failure, before confirming Apply. */
+async function access(projectId: string, row?: z.infer<typeof record> | null): Promise<unknown> {
+  const db = await database();
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(store, row === undefined ? "readonly" : "readwrite");
+      const target = tx.objectStore(store);
+      const request = row === undefined ? target.get(projectId) : row === null ? target.delete(projectId) : target.put(row, projectId);
+      tx.oncomplete = () => resolve(request.result);
+      tx.onabort = () => reject(tx.error ?? Error("Backdrop storage was interrupted."));
+    });
+  } finally { db.close(); }
+}
+
+function scope(id: string) {
+  if (typeof id !== "string" || !id.trim() || id.length > 200) throw Error("Choose a project before working with a backdrop.");
+}
+
+async function checksum(projectId: string, value: SiteBackdrop) {
+  const { photo, ...details } = value;
+  const bytes = new Blob([JSON.stringify([projectId, details, photo?.type ?? null]), photo ?? ""]);
+  const hash = await crypto.subtle.digest("SHA-256", await bytes.arrayBuffer());
+  return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Serialize operations per project so an earlier slow photo conversion cannot undo a later removal.
+const pending = new Map<string, Promise<unknown>>();
+function ordered<T>(id: string, action: () => Promise<T>): Promise<T> {
+  const work = (pending.get(id) ?? Promise.resolve()).then(action, action);
+  pending.set(id, work);
+  return work.finally(() => { if (pending.get(id) === work) pending.delete(id); });
+}
+
+export async function readSiteBackdrop(jobId: string): Promise<SiteBackdrop | null> {
+  scope(jobId);
+  return ordered(jobId, async () => {
+    const raw = await access(jobId);
+    if (raw === undefined) return null;
+    const row = record.safeParse(raw);
+    if (!row.success || row.data.projectId !== jobId || await checksum(jobId, row.data.value) !== row.data.sha256)
+      throw Error("The saved backdrop is damaged or belongs to another project. Its stored copy was preserved.");
+    const { photo } = row.data.value;
+    if (photo) {
+      (await decode(photo, 4096)).close();
+      prepared.add(photo);
+    }
+    return row.data.value;
+  });
+}
+
+export async function saveSiteBackdrop(jobId: string, value: SiteBackdrop | null): Promise<void> {
+  scope(jobId);
+  const input = backdrop.nullable().safeParse(value);
+  if (!input.success) throw Error("Check the backdrop settings, measurement data and box dimensions before applying.");
+  const snapshot = input.data;
+  return ordered(jobId, async () => {
+    if (snapshot?.photo && !prepared.has(snapshot.photo)) snapshot.photo = await normalise(snapshot.photo);
+    const row = snapshot && { projectId: jobId, value: snapshot, sha256: await checksum(jobId, snapshot) };
+    try { await access(jobId, row); }
+    catch (error) { throw Error(storageWriteFailure("The site backdrop", error)); }
+  });
+}

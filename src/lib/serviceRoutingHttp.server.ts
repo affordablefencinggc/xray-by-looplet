@@ -3,28 +3,41 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
 
 const addresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
-const maxInput = 8 * 1024 * 1024, maxOutput = 24 * 1024 * 1024;
 const requiredFiles = ['schedule.csv', 'sheet.svg', 'report.json'];
 const allowedFiles = new Set([...requiredFiles, 'coordination.dxf', 'coordination.glb']);
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const parse = (bytes: Buffer): unknown => JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
-let active = false;
+const modules = { 'service-routing': 'xray.service_protocol', 'site-context': 'xray.site_context' } as const;
+type PythonJob = {
+  client: keyof typeof modules;
+  maxInput: number;
+  maxOutput: number;
+  validRequest: (data: unknown) => boolean;
+  result: (value: Record<string, unknown>, request: unknown) => unknown;
+  invalid: string;
+  tooLarge: string;
+  detailLimit?: string;
+  busy: string;
+  timeout: string;
+  unavailable: string;
+};
+type Run = (input: Buffer, signal: AbortSignal) => Promise<Buffer>;
 
-function local(req: IncomingMessage) {
+function local(req: IncomingMessage, client: PythonJob['client']) {
   const { headers, socket } = req;
   const host = headers.host ?? '';
   return addresses.has(socket.remoteAddress ?? '') && addresses.has(socket.localAddress ?? '') &&
     /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/.test(host) &&
-    headers.origin === 'http://' + host && headers['x-xray-client'] === 'service-routing' &&
+    headers.origin === 'http://' + host && headers['x-xray-client'] === client &&
     (headers['sec-fetch-site'] === undefined || headers['sec-fetch-site'] === 'same-origin') &&
     !Object.keys(headers).some(k => k === 'forwarded' || k.startsWith('x-forwarded-') || k === 'x-real-ip');
 }
 
 // The request only supplies JSON on stdin. It cannot choose the module, working directory or environment.
-function runPython(input: Buffer, signal: AbortSignal): Promise<Buffer> {
+function runPython(input: Buffer, signal: AbortSignal, {client, maxOutput}: PythonJob): Promise<Buffer> {
   return new Promise((fulfil, reject) => {
     signal.throwIfAborted();
-    const child = spawn(process.platform === 'win32' ? 'python' : 'python3', ['-B', '-m', 'xray.service_protocol'], {
+    const child = spawn(process.platform === 'win32' ? 'python' : 'python3', ['-B', '-m', modules[client]], {
       cwd: resolve('engine/python'), windowsHide: true, shell: false,
       env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, PYTHONNOUSERSITE: '1', PYTHONUTF8: '1' },
       stdio: ['pipe', 'pipe', 'ignore'],
@@ -59,58 +72,78 @@ function validFiles(files: unknown) {
       v.length > 0 && Buffer.from(v, 'base64').toString('base64') === v);
 }
 
-export async function serveServiceRouting(req: IncomingMessage, res: ServerResponse, run = runPython) {
-  const reply = (status: number, data: unknown) => {
-    if (res.destroyed || res.writableEnded) return;
-    res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
-    res.end(JSON.stringify(data));
-  };
-  const refuse = (status: number, error: string) => reply(status, {error});
-  if (!local(req)) return refuse(403, 'Use the local X-Ray server directly.');
-  if (req.method !== 'POST') return refuse(405, 'Use POST.');
-  if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json')
-    return refuse(415, 'Expected JSON.');
-  const invalid = () => refuse(400, 'Check the service routing request and design.');
-  const badOutput = () => refuse(502, 'The local engine returned an invalid result.');
-  const chunks: Buffer[] = [];
-  let size = 0, input: Buffer;
-  try {
-    for await (const chunk of req.iterator({destroyOnReturn: false})) {
-      size += chunk.length;
-      if (size > maxInput) {
-        req.resume();
-        return refuse(413, 'The service routing request exceeds 8 MiB.');
+// Both local CAD jobs have identical origin, timeout and child-process boundaries.
+// Each fixed endpoint has one slot so a preview cannot starve service routing.
+export function localPythonPost(job: PythonJob) {
+  let active = false;
+  const start: Run = (input, signal) => runPython(input, signal, job);
+  return async function serve(req: IncomingMessage, res: ServerResponse, run = start) {
+    const reply = (status: number, data: unknown) => {
+      if (res.destroyed || res.writableEnded) return;
+      res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+      res.end(JSON.stringify(data));
+    };
+    const refuse = (status: number, error: string) => reply(status, {error});
+    if (!local(req, job.client)) return refuse(403, 'Use the local X-Ray server directly.');
+    if (req.method !== 'POST') return refuse(405, 'Use POST.');
+    if (req.headers['content-type']?.split(';')[0].trim().toLowerCase() !== 'application/json')
+      return refuse(415, 'Expected JSON.');
+    const invalid = () => refuse(400, job.invalid);
+    const badOutput = () => refuse(502, 'The local engine returned an invalid result.');
+    const chunks: Buffer[] = [];
+    let size = 0, input: Buffer, data: unknown;
+    try {
+      for await (const chunk of req.iterator({destroyOnReturn: false})) {
+        size += chunk.length;
+        if (size > job.maxInput) {
+          req.resume();
+          return refuse(413, job.tooLarge);
+        }
+        chunks.push(chunk);
       }
-      chunks.push(chunk);
+      input = Buffer.concat(chunks);
+      data = parse(input);
+      if (!job.validRequest(data)) return invalid();
+    } catch { return invalid(); }
+    if (active) return refuse(409, job.busy);
+    if (res.destroyed || req.aborted) return;
+    active = true;
+    const abort = new AbortController();
+    const stop = () => abort.abort();
+    const timer = setTimeout(stop, 15_000);
+    res.once('close', stop);
+    try {
+      const output = await run(input, abort.signal);
+      if (abort.signal.aborted) return refuse(504, job.timeout);
+      if (output.length > job.maxOutput) return badOutput();
+      let value: unknown;
+      try { value = parse(output); } catch { return badOutput(); }
+      if (!record(value)) return badOutput();
+      if (value.error === 'detail-limit' && job.detailLimit) return refuse(400, job.detailLimit);
+      if (typeof value.error === 'string') return invalid();
+      const result = job.result(value, data);
+      return result ? reply(200, result) : badOutput();
+    } catch {
+      if (abort.signal.aborted) return refuse(504, job.timeout);
+      return refuse(503, job.unavailable);
+    } finally {
+      clearTimeout(timer);
+      res.off('close', stop);
+      active = false;
     }
-    input = Buffer.concat(chunks);
-    const data = parse(input);
-    if (!record(data) || !record(data.request) || ('design' in data && !record(data.design)) ||
-        Object.keys(data).some(k => k !== 'request' && k !== 'design')) return invalid();
-  } catch { return invalid(); }
-  if (active) return refuse(409, 'A service routing job is already running.');
-  if (res.destroyed || req.aborted) return;
-  active = true;
-  const abort = new AbortController();
-  const stop = () => abort.abort();
-  const timer = setTimeout(stop, 15_000);
-  res.once('close', stop);
-  try {
-    const output = await run(input, abort.signal);
-    if (abort.signal.aborted) return refuse(504, 'Service routing timed out.');
-    if (output.length > maxOutput) return badOutput();
-    let value: unknown;
-    try { value = parse(output); } catch { return badOutput(); }
-    if (!record(value)) return badOutput();
-    if (typeof value.error === 'string') return invalid();
-    if (!record(value.report) || !validFiles(value.files)) return badOutput();
-    return reply(200, {report: value.report, files: value.files});
-  } catch {
-    if (abort.signal.aborted) return refuse(504, 'Service routing timed out.');
-    return refuse(503, 'The local Python routing engine is unavailable.');
-  } finally {
-    clearTimeout(timer);
-    res.off('close', stop);
-    active = false;
-  }
+  };
 }
+
+export const serveServiceRouting = localPythonPost({
+  client: 'service-routing',
+  maxInput: 8 * 1024 * 1024,
+  maxOutput: 24 * 1024 * 1024,
+  validRequest: data => record(data) && record(data.request) && (!('design' in data) || record(data.design)) &&
+    Object.keys(data).every(k => k === 'request' || k === 'design'),
+  result: value => record(value.report) && validFiles(value.files) ? {report: value.report, files: value.files} : null,
+  invalid: 'Check the service routing request and design.',
+  tooLarge: 'The service routing request exceeds 8 MiB.',
+  busy: 'A service routing job is already running.',
+  timeout: 'Service routing timed out.',
+  unavailable: 'The local Python routing engine is unavailable.',
+});

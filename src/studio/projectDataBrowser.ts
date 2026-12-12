@@ -1,5 +1,6 @@
 import type { MaterialsRecordPort } from "./projectDuplicateModules.ts";
 import type { ProjectRecordStore } from "./projectData.ts";
+import { SITE_BACKDROP_DB } from "./siteBackdropStore.ts";
 
 /**
  * B-08 / B-03: the browser (IndexedDB) side of a project's stored records.
@@ -119,8 +120,21 @@ const sites: ProjectRecordStore = {
   }),
 };
 
+// A single row holds the local panorama and measured boxes. Count by key without decoding the image.
+const backdrop: ProjectRecordStore = {
+  id: "site-backdrop", label: "Site backdrop and measured objects",
+  count: projectId => withExisting(SITE_BACKDROP_DB, 0, db => done(db.transaction("backdrops").objectStore("backdrops").count(projectId))),
+  remove: projectId => withExisting(SITE_BACKDROP_DB, 0, async db => {
+    const tx = db.transaction("backdrops", "readwrite"), store = tx.objectStore("backdrops");
+    const count = await done(store.count(projectId));
+    if (count) store.delete(projectId);
+    await finished(tx);
+    return count;
+  }),
+};
+
 /** Every IndexedDB record family a project owns that a permanent delete removes. Saved backups are deliberately not in it. */
-export const browserProjectRecordStores = (): ProjectRecordStore[] => [materials, chat, contextLog, files, work, sites];
+export const browserProjectRecordStores = (): ProjectRecordStore[] => [materials, chat, contextLog, files, work, sites, backdrop];
 
 /** The project materials database, for copying a project's materials into its duplicate. */
 export function browserMaterialsPort(): MaterialsRecordPort {

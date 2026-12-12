@@ -21,6 +21,8 @@ import { DocumentPreview } from './DocumentPreview';
 import { useLiveAssistant } from './liveAssistantState';
 import { createModelScope, type ModelScopeOptions } from "./ModelScope";
 import { BuildingVisualSettings } from "./BuildingVisualSettings";
+import { useSiteBackdrop } from "./SiteBackdrop";
+import { createSiteScene, type SiteScene } from "./siteScene.ts";
 import { createBuildingEnvironment } from "./BuildingEnvironment";
 import { createFirstPersonNavigation, walkHoldHandlers } from "./FirstPersonNavigation";
 import { bindWalkViewer } from "./walkFromHere";
@@ -93,6 +95,7 @@ type ViewOptions = {
   sectionScope?: string;
 };
 type SceneApi = {
+  site: SiteScene;
   navigate: (mode: "fly" | "walk", start?: WalkStart) => Promise<void>;
   canvas: HTMLCanvasElement;
   walkHit: (x: number, y: number) => WalkSurfaceHit | null;
@@ -236,7 +239,7 @@ function createBuildingScene(
         camera.updateProjectionMatrix();
       }
     }
-    renderer.render(scene, camera);
+    site.draw(() => renderer.render(scene, camera));
     scope?.render();
     renderer.domElement.dataset.renderCalls = String(renderer.info.render.calls);
     renderer.domElement.dataset.frameCount = String(
@@ -310,6 +313,16 @@ function createBuildingScene(
     parts = new Map(model.objects.map((p) => [p.id, p])),
     edges: THREE.LineSegments[] = [],
     materials = new Map<string, THREE.MeshStandardMaterial>();
+  // Authored scene bounds add a 500 mm framing margin. Use the same grade
+  // as Design so the surroundings stay put when moving between viewers.
+  const base = bounds.min.y + 0.5;
+  const site = createSiteScene({
+    scene, renderer, ground, sun, hemi: ambient, materials, invalidate,
+    bounds: () => ({
+      x: center.x, y: center.z, width: size.x, depth: size.z,
+      grade: base < -0.5 ? -0.01 : Math.min(0, base - 0.01),
+    }),
+  });
   let upperMin = Infinity;
   for (const part of model.objects)
     if (part.level === "upper") {
@@ -359,6 +372,7 @@ function createBuildingScene(
         polygonOffsetUnits: isSlab ? 2 : 0,
       });
       materials.set(key, material);
+      material.userData.siteGlass = part.material === "glass";
       material.userData.sourceAppearance = { color: material.color.clone(), metalness: material.metalness, roughness: material.roughness };
     }
     const geometry = new THREE.BufferGeometry();
@@ -650,6 +664,7 @@ function createBuildingScene(
   const detachKeyboard = attachOrbitKeyboard({ canvas: renderer.domElement, camera: () => camera, controls: () => controls, fit: () => { navigation?.stop(); fit(); }, invalidate, onMove: () => { viewMoved = true; }, active: () => controls.enabled });
   syncKeyHint = detachKeyboard.sync;
   return {
+    site,
     interactDoor: () => doors?.interact(),
     canvas: renderer.domElement,
     walkHit(x, y) {
@@ -772,7 +787,7 @@ function createBuildingScene(
       invalidate();
     },
     png() {
-      renderer.render(scene, camera);
+      site.draw(() => renderer.render(scene, camera));
       publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level }, visibility: options.visibility, section: options.section ?? createModelSection(model.bounds), selection: selected, appearance: currentAppearance,
         camera: { projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
           position: camera.position.toArray() as [number, number, number], target: controls.target.toArray() as [number, number, number],
@@ -815,7 +830,7 @@ function createBuildingScene(
           meshMap,
           domElement: renderer.domElement,
           invalidate,
-          renderBeforeCapture: () => renderer.render(scene, camera),
+          renderBeforeCapture: () => site.draw(() => renderer.render(scene, camera)),
           camera,
           controls,
           onStatusChange: (status) => {
@@ -894,6 +909,7 @@ function createBuildingScene(
     },
     dispose() {
       measureLayer?.dispose();
+      site.dispose();
       environment.dispose();
       disposed = true;
       if (draftsman) {
@@ -1130,7 +1146,7 @@ function CatalogBuildingViewer({
   const binary = activePlanForCurrentProject({ job, activePlanProjectId, activePlanBinary });
   const controlDock = useRef<HTMLDivElement>(null);
   const [navigationMode, setNavigationMode] = useState<NavigationMode>("orbit");
-  const [toolsFolded, setToolsFolded] = useState(false);
+  const [manuallyFolded, setToolsFolded] = useState(false);
   const [navigationCapture, setNavigationCapture] = useState<"locked" | "drag" | null>(null);
   const [walkPicker, setWalkPicker] = useState<{ floor?: string; reason?: string } | null>(null);
   const walkReturn = useRef<(() => void) | null>(null);
@@ -1198,6 +1214,8 @@ function CatalogBuildingViewer({
   const savedDesignedBuilding = useStudio((s) => s.designedBuilding);
   const designedBuilding = useDesigned ? savedDesignedBuilding : null;
   const designed = designedBuilding !== null;
+  const site = useSiteBackdrop(designed ? job.id : null);
+  const toolsFolded = manuallyFolded || !!site.focused;
   const urlParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   const requestedBuildingId =
     initialBuildingId ?? urlParams?.get("building") ?? undefined;
@@ -1467,6 +1485,9 @@ function CatalogBuildingViewer({
   }, [model, matched, previewMode, job.id, binary?.documentId, sceneDigest, config.id, designed]);
   // [SC-21 designed model] begin: a designed scene mounts without a match, so re-apply view state per model.
   useEffect(() => api.current?.options(options), [options, matched, previewMode, model]);
+  useEffect(() => {
+    api.current?.site.set(designed ? site.value : null, site.report);
+  }, [site.value, site.report, model, matched, previewMode, job.id, binary?.documentId, sceneDigest, config.id, designed]);
   useEffect(() => api.current?.appearance(appearance), [appearance, matched, previewMode, model]);
   useEffect(() => api.current?.scope(scopeOptions), [scopeOptions, matched, previewMode, model]);
   useEffect(() => {
@@ -1963,9 +1984,10 @@ function CatalogBuildingViewer({
             <>
               <div className="building-canvas" ref={host} />
               <div className="building-toolbar" role="toolbar" aria-label="3D view controls" data-folded={toolsFolded && navigationMode === "orbit"}>
+                {designed && site.button}
                 {navigationMode === "orbit" && <button type="button" className="building-fold-tools" aria-expanded={!toolsFolded}
                   title={toolsFolded ? "Show 3D controls" : "Hide 3D controls to pick a walking start"}
-                  onClick={() => setToolsFolded(v => !v)}>
+                  onClick={() => { site.unfold(); setToolsFolded(!toolsFolded); }}>
                   {toolsFolded ? <PanelTopOpen size={16} /> : <PanelTopClose size={16} />}
                   {toolsFolded ? "Show tools" : "Hide tools"}
                 </button>}

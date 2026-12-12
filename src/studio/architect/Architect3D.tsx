@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { createSiteScene, type SiteScene } from "../siteScene.ts";
+import { useSiteBackdrop } from "../SiteBackdrop";
 import type { SavedStudy } from "./serviceStudy.ts";
 import { serviceLegs } from "./serviceRouteGeometry.ts";
 import * as T from "three";
@@ -322,6 +324,7 @@ export function Architect3D({
   onUserZoomStep?: (factor: number) => void;
   onSnapshotCaptured?: (dataUrl: string, label: string) => void;
 }) {
+  const siteView = useSiteBackdrop(project.id);
   const [hiddenToolsFor, setHiddenToolsFor] = useState<string | null>(null);
   const [sceneScope, setSceneScope] = useState<Architect3DScope | null>(null);
   const [modeState, setModeState] = useState<ProjectScoped<NavigationMode> | null>(null);
@@ -377,6 +380,7 @@ export function Architect3D({
       interactDoor: (scope: Architect3DScope) => boolean;
       png: (scope: Architect3DScope) => string | null;
       snapshotDataUrl: (scope: Architect3DScope) => { ok: true; dataUrl: string; label: string } | { ok: false; error: string };
+      site: SiteScene;
       applySun: (input: SunSkyInput) => void;
       render4k: (scope: Architect3DScope, input: SunSkyInput) => { ok: boolean; width: number; height: number; summary: string; error?: string };
     } | null>(null),
@@ -467,6 +471,7 @@ export function Architect3D({
           polygonOffsetFactor: polygonOffset ? 2 : 0,
           polygonOffsetUnits: polygonOffset ? 2 : 0,
         });
+        mat.userData.siteGlass = opacity === 0.42;
         sharedMaterials.set(key, mat);
       }
       return mat;
@@ -529,7 +534,7 @@ export function Architect3D({
             camera.updateProjectionMatrix();
           }
         }
-        renderer.render(scene, camera);
+        site.draw(() => renderer.render(scene, camera));
         renderer.domElement.dataset.cameraPosition = camera.position.toArray().join(",");
         renderer.domElement.dataset.frameCount = String(
           Number(renderer.domElement.dataset.frameCount ?? 0) + 1,
@@ -545,6 +550,13 @@ export function Architect3D({
         )
           frame = requestAnimationFrame(render);
       };
+    const site = createSiteScene({
+      scene, renderer, ground, sun, hemi, materials: sharedMaterials, invalidate,
+      bounds: () => {
+        const c = lastSceneBounds.getCenter(new T.Vector3()), s = lastSceneBounds.getSize(new T.Vector3());
+        return { x: c.x, y: c.z, width: s.x, depth: s.z, grade: ground.position.y };
+      },
+    });
     controls.addEventListener("change", invalidate);
     arm = createFirstPersonArm({ scene, camera, canvas: renderer.domElement, invalidate });
     navigation = createFirstPersonNavigation({
@@ -1355,6 +1367,7 @@ export function Architect3D({
     renderer.domElement.addEventListener("pointerdown", pointerDown);
     renderer.domElement.addEventListener("pointerup", pointerUp);
     api.current = {
+      site,
       update,
       fit,
       zoomBy,
@@ -1394,7 +1407,7 @@ export function Architect3D({
       // R-14: the 3D view as an image, with a footer that names the design, level and revision and says it is not for construction.
       png: (scope) => {
         if (!sceneIsCurrent(scope)) return "The 3D view changed while the image was being made. Try again.";
-        renderer.render(scene, camera);
+        site.draw(() => renderer.render(scene, camera));
         if (canvasIsBlank(renderer.domElement)) return BLANK_VIEW_MESSAGE;
         const p = latest.current, level = p.levels.find((candidate) => candidate.id === shownLevel);
         const output = composeDesignPng(renderer.domElement, designImageFooter({ name: p.name, revision: p.designRevision, levelLabel: shownLevel === "all" ? "All levels" : level ? `${level.name} (FFL ${(level.elevation / 1000).toFixed(3)} m)` : "Level", walls: p.walls.length, openings: p.openings.length, roofVisible: shownRoof }), renderer.getPixelRatio());
@@ -1407,7 +1420,7 @@ export function Architect3D({
       },
       snapshotDataUrl: (scope) => {
         if (!sceneIsCurrent(scope)) return { ok: false, error: "The 3D view changed while capturing the snapshot. Try again." };
-        renderer.render(scene, camera);
+        site.draw(() => renderer.render(scene, camera));
         if (canvasIsBlank(renderer.domElement)) return { ok: false, error: BLANK_VIEW_MESSAGE };
         const p = latest.current, level = p.levels.find((candidate) => candidate.id === shownLevel);
         const levelLabel = shownLevel === "all" ? "All levels" : level ? level.name : "Level";
@@ -1444,7 +1457,7 @@ export function Architect3D({
           renderer.setSize(targetW, targetH, false);
           camera.aspect = targetW / targetH;
           camera.updateProjectionMatrix();
-          renderer.render(scene, camera);
+          site.draw(() => renderer.render(scene, camera));
           if (canvasIsBlank(renderer.domElement)) {
             return { ok: false, width: targetW, height: targetH, summary: s.summary, error: BLANK_VIEW_MESSAGE };
           }
@@ -1491,6 +1504,7 @@ export function Architect3D({
       gradeGrid.geometry.dispose();
       const gradeMats = Array.isArray(gradeGrid.material) ? gradeGrid.material : [gradeGrid.material];
       for (const m of gradeMats) m.dispose();
+      site.dispose();
       renderer.dispose();
       renderer.domElement.remove();
       currentSceneScope = null;
@@ -1565,6 +1579,9 @@ export function Architect3D({
   }, [zoomCommand]);
   const activeSceneScope = architect3DScopedStateForProject(sceneScope, project.id);
   const sceneReady = Boolean(activeSceneScope && scopeIsCurrentRef.current(activeSceneScope));
+  useEffect(() => {
+    api.current?.site.set(sceneReady ? siteView.value : null, siteView.report);
+  }, [sceneReady, siteView.value, siteView.report, project.id]);
   const mode = architect3DScopedStateForProject(modeState, project.id)?.value ?? "orbit";
   const capture = architect3DScopedStateForProject(captureState, project.id)?.value ?? null;
   const walkFloor = architect3DScopedStateForProject(walkFloorState, project.id)?.value ?? null;
@@ -1607,6 +1624,7 @@ export function Architect3D({
     );
   }
   const lifecycleCounts = lifecycleElementCounts(project, levelId, roofVisible);
+  const toolsFolded = hiddenToolsFor === project.id || !!siteView.focused;
   const triggerZoom3d = (factor: number) => {
     onActivate?.();
     api.current?.zoomBy(factor);
@@ -1615,7 +1633,7 @@ export function Architect3D({
   return <div
     className={`architect-3d ${active ? "arch-viewport-active" : ""}`}
     data-viewport="3d"
-    data-tools-hidden={hiddenToolsFor === project.id || mode !== "orbit" ? "true" : "false"}
+    data-tools-hidden={toolsFolded || mode !== "orbit" ? "true" : "false"}
     data-navigating={mode !== "orbit" ? "true" : "false"}
     data-viewport-active={active ? "true" : "false"}
     onPointerDown={() => onActivate?.()}
@@ -1746,10 +1764,11 @@ export function Architect3D({
           }
         }}
       >Rich 3D viewer</button>
+      {sceneReady && siteView.button}
       {mode === "orbit" && <button type="button" className="arch-fold-tools"
-        aria-expanded={hiddenToolsFor !== project.id}
-        onClick={() => setHiddenToolsFor(hiddenToolsFor === project.id ? null : project.id)}>
-        {hiddenToolsFor === project.id ? "Show tools" : "Hide tools"}
+        aria-expanded={!toolsFolded}
+        onClick={() => { siteView.unfold(); setHiddenToolsFor(toolsFolded ? null : project.id); }}>
+        {toolsFolded ? "Show tools" : "Hide tools"}
       </button>}
       {mode !== "orbit" && capture === "drag" && <button className="arch-capture" onClick={() => {
         const scope = currentInteractionScope();
