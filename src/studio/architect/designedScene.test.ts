@@ -17,7 +17,7 @@ test('explicit landscape materials render distinctly without changing geometry o
 import { createHash } from "node:crypto";
 import { demonstration, emptyProject, newWall, pointInPolygon, removeEntity, validateProject, type ArchitectProject, type Point } from "./model.ts";
 import { BUILDING_CATALOG, parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
-import { DESIGNED_MATERIALS, DESIGNED_SCENE_ID, buildDesignedScene, sha256Hex } from "./designedScene.ts";
+import { DESIGNED_MATERIALS, DESIGNED_SCENE_ID, MAX_DESIGNED_PART_INDICES, MAX_DESIGNED_PART_POSITIONS, buildDesignedScene, chunkMesh, sha256Hex } from "./designedScene.ts";
 import { roofCoveringLiftMm } from "./roofClearance.ts";
 import { polygonArea, slabPolygonsWithVoids, stairOpeningsByLevel } from "./geometry.ts";
 import { primitives, projectBounds } from "./drawing.ts";
@@ -247,4 +247,82 @@ test("a wall drawn after a deletion gets a name no other wall has, so the 3D par
   const fresh = emptyProject("fresh"), freshLevel = fresh.levels[0]!.id;
   for (let i = 0; i < 3; i++) fresh.walls.push(newWall(fresh, freshLevel, [i * 1000, 0], [i * 1000 + 900, 0]));
   assert.deepEqual(fresh.walls.map(w => w.name), ["Wall 1", "Wall 2", "Wall 3"]);
+});
+
+test("chunkMesh splits oversized >600k meshes into valid self-contained chunks under schema limits", () => {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  // Build 220,000 disjoint triangles = 660,000 indices (> 600,000 Zod cap) and 1,980,000 position floats
+  const triCount = 220_000;
+  for (let t = 0; t < triCount; t++) {
+    const base = positions.length / 3;
+    const x = t * 0.01;
+    positions.push(x, 0, 0, x + 0.005, 0, 0, x, 0.005, 0);
+    indices.push(base, base + 1, base + 2);
+  }
+  const chunks = chunkMesh({ positions, indices });
+  assert.ok(chunks.length >= 5, `expected >= 5 chunks, got ${chunks.length}`);
+  let totalIndices = 0;
+  for (const ch of chunks) {
+    assert.ok(ch.positions.length >= 9 && ch.positions.length <= MAX_DESIGNED_PART_POSITIONS);
+    assert.ok(ch.indices.length >= 3 && ch.indices.length <= MAX_DESIGNED_PART_INDICES);
+    assert.equal(ch.positions.length % 3, 0);
+    assert.equal(ch.indices.length % 3, 0);
+    const vCount = ch.positions.length / 3;
+    assert.ok(ch.indices.every((idx) => idx >= 0 && idx < vCount));
+    totalIndices += ch.indices.length;
+  }
+  assert.equal(totalIndices, triCount * 3);
+});
+
+test("large 1,350+ element commercial building with multiple opening heights converts cleanly for Rich 3D viewer", () => {
+  const p = emptyProject("commercial-1350");
+  p.levels[0]!.name = "Ground Floor";
+  p.levels[0]!.height = 4570;
+  for (let lv = 1; lv < 4; lv++) {
+    p.levels.push({ id: `lvl-${lv}`, name: `Level ${lv}`, elevation: lv * 4570, height: 4570 });
+  }
+  // 420 multi-layer walls across 4 levels + 960 openings spanning 8 distinct sill/head heights = 1,380 elements
+  for (let i = 0; i < 420; i++) {
+    const lvl = p.levels[i % p.levels.length]!;
+    const idxOnLevel = Math.floor(i / p.levels.length);
+    const col = idxOnLevel % 15;
+    const row = Math.floor(idxOnLevel / 15);
+    const x = col * 4000;
+    const y = row * 4000;
+    const w = newWall(p, lvl.id, [x, y], [x + 3200, y]);
+    w.height = 4570;
+    p.walls.push(w);
+  }
+  for (let i = 0; i < 960; i++) {
+    const w = p.walls[i % p.walls.length]!;
+    const slot = Math.floor(i / p.walls.length);
+    const offset = 650 + slot * 900;
+    if (offset + 400 >= 3200) continue;
+    const sill = i % 2 === 0 ? 0 : 750 + (i % 4) * 150;
+    const height = i % 2 === 0 ? 2100 + (i % 3) * 150 : 1200 + (i % 4) * 150;
+    p.openings.push({
+      id: `op-${i}`,
+      revision: 1,
+      wallId: w.id,
+      tag: i % 2 === 0 ? `D${i + 1}` : `W${i + 1}`,
+      kind: i % 2 === 0 ? "door" : "window",
+      offset,
+      width: 750,
+      height,
+      sill,
+      hinge: "left",
+      swing: "in",
+    });
+  }
+  const scene = buildDesignedScene(p);
+  assert.ok(scene.objects.length > 0 && scene.objects.length <= 5000);
+  for (const obj of scene.objects) {
+    assert.ok(obj.positions.length <= 600_000, `${obj.id} positions=${obj.positions.length} exceeded 600k`);
+    assert.ok(obj.indices.length <= 600_000, `${obj.id} indices=${obj.indices.length} exceeded 600k`);
+  }
+  const totalCoords = scene.objects.reduce((sum, obj) => sum + obj.positions.length, 0);
+  assert.ok(totalCoords < 1_000_000, `coalesced scene should stay compact, got ${totalCoords} floats`);
+  // Round-trip strict schema validation passes with zero errors
+  assert.doesNotThrow(() => parseSourceBuilding(scene));
 });

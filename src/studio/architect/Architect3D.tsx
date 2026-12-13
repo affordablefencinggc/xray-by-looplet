@@ -1757,9 +1757,16 @@ export function Architect3D({
             studio.setPane("model");
             setNavigationErrorState(null);
           } catch (err) {
+            const raw = err instanceof Error ? err.message : "";
+            const isRawSchema =
+              (err instanceof Error && err.name === "ZodError") ||
+              /^\s*[\[{]/.test(raw) ||
+              /"code"\s*:\s*"too_big"/.test(raw);
             setNavigationErrorState({
               projectId: project.id,
-              value: err instanceof Error ? err.message : "Could not open design in the Rich 3D viewer.",
+              value: isRawSchema
+                ? "This design exceeded the Rich 3D viewer geometry limit. Try hiding extra levels or simplifying the model."
+                : raw || "Could not open design in the Rich 3D viewer.",
             });
           }
         }}

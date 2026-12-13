@@ -85,7 +85,116 @@ function insetOuterSlabRing(ring: Point[], insetMm: number): Point[] {
 
 type Mesh = { positions: number[]; indices: number[] };
 const MM = 1 / 1000;
+/** Per-object safety chunk caps kept well under sourceBuilding.ts's 600,000 array limit. */
+export const MAX_DESIGNED_PART_POSITIONS = 450_000;
+export const MAX_DESIGNED_PART_INDICES = 450_000;
 const round = (value: number) => Math.round(value * 1e4) / 1e4;
+
+/**
+ * Splits an oversized triangle mesh into compact, self-contained chunks that each stay
+ * well under the Rich 3D viewer's 600,000-item per-object array limit. Small meshes are
+ * returned untouched in O(1).
+ */
+export function chunkMesh(
+  m: Mesh,
+  maxPositions = MAX_DESIGNED_PART_POSITIONS,
+  maxIndices = MAX_DESIGNED_PART_INDICES,
+): Mesh[] {
+  const safeMaxPos = Math.max(9, Math.floor(maxPositions / 3) * 3);
+  const safeMaxIdx = Math.max(3, Math.floor(maxIndices / 3) * 3);
+  if (m.positions.length <= safeMaxPos && m.indices.length <= safeMaxIdx) return [m];
+  const chunks: Mesh[] = [];
+  let cur: Mesh = { positions: [], indices: [] };
+  let remap = new Map<number, number>();
+  const flush = () => {
+    if (cur.indices.length >= 3 && cur.positions.length >= 9) chunks.push(cur);
+    cur = { positions: [], indices: [] };
+    remap = new Map<number, number>();
+  };
+  const vCount = Math.floor(m.positions.length / 3);
+  for (let i = 0; i + 2 < m.indices.length; i += 3) {
+    const a = m.indices[i]!;
+    const b = m.indices[i + 1]!;
+    const c = m.indices[i + 2]!;
+    if (a < 0 || b < 0 || c < 0 || a >= vCount || b >= vCount || c >= vCount) continue;
+    let addedVerts = 0;
+    if (!remap.has(a)) addedVerts++;
+    if (b !== a && !remap.has(b)) addedVerts++;
+    if (c !== a && c !== b && !remap.has(c)) addedVerts++;
+    if (
+      cur.indices.length + 3 > safeMaxIdx ||
+      cur.positions.length + addedVerts * 3 > safeMaxPos
+    ) {
+      flush();
+    }
+    const mapVert = (orig: number) => {
+      let next = remap.get(orig);
+      if (next === undefined) {
+        next = cur.positions.length / 3;
+        remap.set(orig, next);
+        const base = orig * 3;
+        cur.positions.push(m.positions[base]!, m.positions[base + 1]!, m.positions[base + 2]!);
+      }
+      return next;
+    };
+    cur.indices.push(mapVert(a), mapVert(b), mapVert(c));
+  }
+  flush();
+  return chunks;
+}
+
+function polygonSignature(polygons: Point[][][]): string {
+  return polygons
+    .map((poly) =>
+      poly
+        .map((ring) => ring.map(([x, y]) => `${Math.round(x * 10)},${Math.round(y * 10)}`).join(";"))
+        .join("|"),
+    )
+    .join("#");
+}
+
+/**
+ * Merges vertically adjacent wall slices of the same wall/layer when their plan polygons are
+ * identical. On large commercial plans with many distinct door/window heights, this collapses
+ * 10-30 redundant horizontal bands per wall into a single crisp prism with identical geometry.
+ */
+function coalesceWallSolids(solids: ReturnType<typeof wallSolids>) {
+  const out: ReturnType<typeof wallSolids> = [];
+  const groups = new Map<string, ReturnType<typeof wallSolids>>();
+  for (const s of solids) {
+    if (s.kind === "void" || s.topAt) {
+      out.push(s);
+      continue;
+    }
+    const key = `${s.wallId}\0${s.layerId}\0${s.hatch}\0${s.kind}\0${s.levelId}`;
+    let list = groups.get(key);
+    if (!list) groups.set(key, (list = []));
+    list.push(s);
+  }
+  for (const list of groups.values()) {
+    if (list.length <= 1) {
+      out.push(list[0]!);
+      continue;
+    }
+    list.sort((a, b) => a.bottom - b.bottom || a.top - b.top);
+    let prev = { ...list[0]! };
+    let prevSig = polygonSignature(prev.polygons);
+    for (let i = 1; i < list.length; i++) {
+      const curr = list[i]!;
+      const currSig = polygonSignature(curr.polygons);
+      if (Math.abs(prev.top - curr.bottom) < 0.05 && currSig === prevSig) {
+        prev.top = curr.top;
+        prev.volumeM3 += curr.volumeM3;
+      } else {
+        out.push(prev);
+        prev = { ...curr };
+        prevSig = currSig;
+      }
+    }
+    out.push(prev);
+  }
+  return out;
+}
 /** Plan (x, y) millimetres at height h millimetres → viewer metres (x, h, y), Y up, exactly like Architect3D. */
 const vertex = (m: Mesh, x: number, h: number, y: number) => {
   m.positions.push(round(x * MM), round(h * MM), round(y * MM));
@@ -224,12 +333,18 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
   let owner: DesignedPartOwner | null = null;
   const part = (id: string, category: Category, label: string, material: string, levelId: string, level: Level, m: Mesh, note: string) => {
     if (m.indices.length < 3) return;
-    if (owner) owners.set(id, owner);
-    objects.push({
-      id, category, label: label.slice(0, 300), positions: m.positions, indices: m.indices, material, level,
-      ...(storeys ? { storey: storeyIds.get(levelId) } : {}),
-      sourceRefs: [{ ...sourceRef }], evidenceState: "inferred", note,
-    });
+    const chunks = chunkMesh(m);
+    for (let idx = 0; idx < chunks.length; idx++) {
+      const chunk = chunks[idx]!;
+      const partId = idx === 0 ? id : `${id}-part-${idx + 1}`;
+      if (owner) owners.set(partId, owner);
+      objects.push({
+        id: partId, category, label: (chunks.length > 1 ? `${label} (${idx + 1}/${chunks.length})` : label).slice(0, 300),
+        positions: chunk.positions, indices: chunk.indices, material, level,
+        ...(storeys ? { storey: storeyIds.get(levelId) } : {}),
+        sourceRefs: [{ ...sourceRef }], evidenceState: "inferred", note,
+      });
+    }
   };
   const totalElements =
     p.walls.length +
@@ -252,7 +367,7 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
   const wallMeshes = new Map<string, { mesh: Mesh; wallId: string; material: string; hatch: string; levelId: string; layers: Set<string>; count: number }>();
   const mullionMeshes = new Map<string, { mesh: Mesh; wallId: string; levelId: string }>();
   const mullionDrawn = new Set<string>();
-  for (const solid of wallSolids(p)) {
+  for (const solid of coalesceWallSolids(wallSolids(p))) {
     if (solid.kind === "void") continue;
     const wall = wallsById.get(solid.wallId);
     const wallHasGlass = Boolean(wall?.layers.some((l) => l.hatch === "glass" || /curtain\s*wall|glazing/i.test(l.name)));
@@ -327,16 +442,35 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
           : surfaceMaterialKey(slab.material);
     part(`slab-${slab.id}`, "slab", slab.name, slabMat, slab.levelId, levelOf(slab.levelId), m, `Authored slab ${slab.thickness} mm thick${slab.material ? `, ${slab.material}` : ""}.`);
   }
+  const batchOpenings = p.openings.length > 900;
+  const openingBatches = new Map<string, { mesh: Mesh; category: "door" | "window"; material: string; levelId: string; kind: "Door" | "Window"; count: number; sampleId: string }>();
   for (const o of p.openings) {
     if (o.kind === "void") continue; // Apertures are already cut from wall geometry; never invent a fixture.
-    const w = p.walls.find((wall) => wall.id === o.wallId);
+    const w = wallsById.get(o.wallId);
     if (!w) continue;
     owner = { id: o.id, kind: "opening" };
     const y = (levelById.get(w.levelId)?.elevation ?? lowest) + o.sill, d = unit(w.a, w.b), t = wallThickness(w),
       a = add(w.a, mul(d, o.offset - o.width / 2)), b = add(a, mul(d, o.width)),
-      frame: Mesh = { positions: [], indices: [] }, leaf: Mesh = { positions: [], indices: [] },
       jamb = Math.min(40, o.width / 2), head = Math.min(40, o.height), kind = o.kind === "door" ? "Door" : "Window",
       oType = effectiveOpeningType(o), glazed = isOpeningGlazed(o), panels = effectivePanelCount(o);
+    let frame: Mesh;
+    let leaf: Mesh;
+    if (batchOpenings) {
+      const fKey = `${w.levelId}/${o.kind}/frame`;
+      let fBatch = openingBatches.get(fKey);
+      if (!fBatch) openingBatches.set(fKey, (fBatch = { mesh: { positions: [], indices: [] }, category: o.kind, material: "frame", levelId: w.levelId, kind, count: 0, sampleId: o.id }));
+      fBatch.count += 1;
+      frame = fBatch.mesh;
+      const leafMat = glazed ? "glass" : "leaf";
+      const lKey = `${w.levelId}/${o.kind}/${leafMat}`;
+      let lBatch = openingBatches.get(lKey);
+      if (!lBatch) openingBatches.set(lKey, (lBatch = { mesh: { positions: [], indices: [] }, category: o.kind, material: leafMat, levelId: w.levelId, kind, count: 0, sampleId: o.id }));
+      lBatch.count += 1;
+      leaf = lBatch.mesh;
+    } else {
+      frame = { positions: [], indices: [] };
+      leaf = { positions: [], indices: [] };
+    }
     beam(frame, a, add(a, mul(d, jamb)), y, o.height, t);
     beam(frame, add(b, mul(d, -jamb)), b, y, o.height, t);
     beam(frame, a, b, y + o.height - head, head, t);
@@ -353,12 +487,29 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     } else {
       beam(leaf, add(a, mul(d, jamb)), add(b, mul(d, -jamb)), y + 5, o.height - 45, 40);
     }
-    const level = levelOf(w.levelId);
-    part(`${o.id}-frame`, o.kind, `${kind} ${o.tag} frame`, "frame", w.levelId, level, frame, `Authored ${o.kind} ${o.width} × ${o.height} mm in ${w.name}; nominal 40 mm frame.`);
-    if (leaf.indices.length >= 3) {
-      part(o.id, o.kind, `${kind} ${o.tag}`, glazed ? "glass" : "leaf", w.levelId, level, leaf,
-        glazed ? `Glazed ${oType} (${panels}-panel) nominal glazing panel.` : `Nominal 40 mm leaf (${oType}).`);
+    if (!batchOpenings) {
+      const level = levelOf(w.levelId);
+      part(`${o.id}-frame`, o.kind, `${kind} ${o.tag} frame`, "frame", w.levelId, level, frame, `Authored ${o.kind} ${o.width} × ${o.height} mm in ${w.name}; nominal 40 mm frame.`);
+      if (leaf.indices.length >= 3) {
+        part(o.id, o.kind, `${kind} ${o.tag}`, glazed ? "glass" : "leaf", w.levelId, level, leaf,
+          glazed ? `Glazed ${oType} (${panels}-panel) nominal glazing panel.` : `Nominal 40 mm leaf (${oType}).`);
+      }
     }
+  }
+  for (const [oKey, batch] of openingBatches) {
+    owner = { id: batch.sampleId, kind: "opening" };
+    const levelName = levelById.get(batch.levelId)?.name ?? "Level";
+    const partKind = batch.material === "frame" ? "frames" : batch.material === "glass" ? "glazing" : "leaves";
+    part(
+      `openings-${oKey.replace(/[^a-zA-Z0-9_-]/g, "-")}`,
+      batch.category,
+      `${levelName} ${batch.kind.toLowerCase()} ${partKind} (${batch.count})`,
+      batch.material,
+      batch.levelId,
+      levelOf(batch.levelId),
+      batch.mesh,
+      `${batch.count} authored ${batch.kind.toLowerCase()} ${partKind} batched for large-building performance.`,
+    );
   }
   // CR-07: Skylights / Roof Windows / Louvred Sunroofs in Designed Model
   for (const sk of p.skylights ?? []) {

@@ -315,7 +315,8 @@ export function parseSourceBuilding(input: unknown): SourceBuilding {
     ids.add(part.id);
     coordinates += part.positions.length;
     if (
-      coordinates > 3000000 ||
+      // Bounded at 9M floats (3M vertices) so large multi-storey commercial imports render in Rich 3D while staying safe against DoS.
+      coordinates > 9000000 ||
       part.positions.length % 3 ||
       part.indices.length % 3 ||
       part.indices.some((i) => i >= part.positions.length / 3)
