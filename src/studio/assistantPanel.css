@@ -921,6 +921,22 @@ html[data-skin="navy"] .live-assistant-launcher {
     overflow: hidden;
   }
 }
+@media (max-width: 440px) {
+  .live-assistant:not(.is-open) {
+    left: auto !important;
+    right: 0 !important;
+    width: 162px !important;
+    border-left: 1px solid var(--color-line, #d4cbb8);
+  }
+  .live-assistant:not(.is-open) .live-assistant-launcher {
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .live-assistant:not(.is-open) .assistant-status-light {
+    flex-shrink: 0;
+  }
+}
 /* [SC-19 launcher bounds] begin: the portaled launcher is bounded by the measured right-column
    seam on desktop. It never becomes a full-height overlay. A missing measurement keeps the safe
    edge-to-edge fallback until WorkspaceRails publishes a real seam. */

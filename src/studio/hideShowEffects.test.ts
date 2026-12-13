@@ -464,6 +464,7 @@ function scanEffects() {
 const CLEANUP_ONLY: Record<string, { count: number; reason: string }> = {
   "src/studio/BackupRestoreReview.tsx": { count: 1, reason: "bumps a ticket so a review still being made is dropped; the [backup] effect's setup resets the panel when the tree is shown (tested)" },
   "src/studio/RenderStudio.tsx": { count: 1, reason: "aborts an in-flight render request if the Render pane unmounts while rendering" },
+  "src/studio/SourceBuildingViewer.tsx": { count: 1, reason: "cancels any in-flight Present Mode walkthrough video recording or camera glide animation frame on unmount" },
   "src/studio/TakeoffTransferPanel.tsx": { count: 1, reason: "ends a file read still under way exactly as Cancel import does, and tells the parent it is no longer busy (tested)" },
   "src/studio/WorkspaceRails.tsx": { count: 2, reason: "cancels a pending resize frame and clears portaled root assistant-rail CSS/attributes on shell unmount" },
   "src/studio/architect/ServiceRoutingPanel.tsx": { count: 1, reason: "aborts the old routing preview on cleanup. Its finally handler releases the controller and busy flag even when a hidden tree retains state. Each new run creates a fresh controller." },

@@ -2091,7 +2091,8 @@ export function ArchitectWorkspace() {
               </button>
             ))}
             <span className="arch-active-tool" role="status" aria-live="polite">
-              Active tool: {toolNames[aiDrafting?.activeTool && aiDrafting.activeTool in toolNames ? (aiDrafting.activeTool as Tool) : tool]}
+              Active tool: {toolNames[tool]}
+              {aiDrafting?.activeTool && aiDrafting.activeTool in toolNames ? ` · AI: ${toolNames[aiDrafting.activeTool as Tool]}` : ""}
             </span>
             <span className="arch-active-wall-preset" data-testid="active-wall-preset">
               Wall: {wallPresetLabel(wallPresetId)}

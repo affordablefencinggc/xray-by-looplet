@@ -313,6 +313,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:assistant-context-floor", "xray:workspace-lock", "xray:site-ack", "xray:quote-from", "xray:ncc-reference-library",
     "xray:architect-controller-ready", "xray:draftsman-controller-ready", "xray:inspect-component", "xray:sheet-lifecycle-changed", "xray:rail-widths-changed",
     "xray:project-library-changed", "xray:price-books-changed", "xray:open-canvas", "xray:close-settings", "xray:qs-highlight-entity", "xray:project-initialization",
+    "xray:collab-pins-updated", "xray:collab-pin-jump", "xray:quote-trace-to-3d", "xray:quote-trace-to-estimate", "xray:open-present-mode",
     // A Web Locks name that serialises project switches, not stored data.
     "xray:project-lifecycle", "xray:export-logged", "xray:export-not-logged",
     // Whether the Getting started card was hidden on this browser: losing it costs one click.

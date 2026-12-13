@@ -17,12 +17,11 @@
   .workspace-rails .studio-main > .workspace-diagnostics { position: sticky; bottom: 0; z-index: 12; }
 }
 
-/* Narrow-width follow-up (F11 of the U-05 fixes). At 440 px and under the closed strip's two buttons need 201 px and the bar leaves them half the width minus 8 px (152 px at 320 wide, 172 at 360, 187 at 390, 199 at 414), so the Diagnostics
-   toggle lay under the closed Live assistant launcher (10 of 25 points visible at 320, 15 at 360, 20 at 375 and 390). Both buttons take less padding, the toggle a tighter gap between its label and its chevron, and the Report label may shrink to
-   an ellipsis when the room is short (its accessible name stays whole); a button stays 44 px tall and at least 80 px wide. Closed strip only: the opened strip has the whole width. */
+/* Narrow-width follow-up (F11 + Market Leadership Plan p.2 item 05). At phone widths (<= 440 px) the closed Live assistant launcher uses a compact 152 px dock on the right so "Report a problem" and "Diagnostics" both render completely unclipped at 390 px with >= 44 px touch height. */
 @media (max-width: 440px) {
-  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-report-problem { padding-inline: 6px; flex: 0 1 auto; min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: calc(var(--workspace-bottom-bar-height) - 1px); }
-  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-diagnostics-toggle { padding-inline: 6px; gap: 4px; }
+  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar { padding-right: 164px; gap: 2px; }
+  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-report-problem { padding-inline: 6px; font-size: 12px; flex: 0 1 auto; min-width: 0; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: calc(var(--workspace-bottom-bar-height) - 1px); }
+  .workspace-rails .workspace-diagnostics[data-expanded="false"] .workspace-diagnostics-bar .workspace-diagnostics-toggle { padding-inline: 6px; font-size: 12px; gap: 4px; flex: 0 0 auto; }
 }
 
 /* Narrow-width follow-up (F10 on Settings at tablet width). The Settings panel is position: absolute, z-index 30, width var(--right-menu-width) (320 px at 834 wide, workspacePanels.css) and lay over the right part of an opened strip, whose toggle spans x 451 to 822
