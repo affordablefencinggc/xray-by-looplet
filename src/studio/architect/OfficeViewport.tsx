@@ -86,6 +86,11 @@ export function OfficeViewport({ level, select, children }: Props) {
     const scroller = panel?.closest(".workspace-central-content");
     if (!slot || !panel || !scroller || failed) return;
     const position = () => {
+      if (panel.clientHeight <= scroller.clientHeight) {
+        slot.style.height = "100%";
+        slot.style.top = "0px";
+        return;
+      }
       const height = Math.min(panel.clientHeight, Math.max(432, scroller.clientHeight - 36));
       const top = scroller.getBoundingClientRect().top - panel.getBoundingClientRect().top;
       slot.style.height = height + "px";

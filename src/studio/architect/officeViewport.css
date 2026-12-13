@@ -7,13 +7,13 @@
   height: 100%;
 }
 .ov-panel {
-  min-height: 536px;
-  height: auto;
+  min-height: 500px;
+  height: clamp(500px, 66dvh, 720px);
   background: #101e2c;
 }
 .ov-panel .ov-inline {
   position: absolute;
-  inset: 0 0 auto;
+  inset: 0;
 }
 .ov-hint {
   display: none;
@@ -404,7 +404,7 @@
 @media (max-width: 720px) {
   .ov-panel {
     min-height: 540px;
-    order: 2;
+    height: 540px;
   }
 }
 .ov-walk-compact {
