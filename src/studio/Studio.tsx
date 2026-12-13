@@ -32,6 +32,7 @@ import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
 import { detectHost, importIfcModelFile, importPlanFiles, pickAndImportPlans, PlanImportCancelledError, splitIfcPlanFiles } from "./engine";
 import { inspectPlanBytes, isRevitFileName, RVT_MIGRATION_NOTE } from "./documents";
 import { useStudio, type Pane } from "./store";
+import { hasPendingQuoteTraceTo3d, subscribeQuoteTraceTo3d } from "./pricing/revisionQuoteDiff.ts";
 import { GettingStarted } from "./GettingStarted";
 import { NextSteps } from "./NextStepsCard";
 import { currentUnitSystem, formatLength, useUnitSystem } from "./units";
@@ -2310,6 +2311,12 @@ function ModelPane({
   useEffect(() => {
     if (buildingLaunch) setMode("building");
   }, [buildingLaunch]);
+  useEffect(() => {
+    if (hasPendingQuoteTraceTo3d(s.job.id)) setMode("building");
+    return subscribeQuoteTraceTo3d((payload) => {
+      if (payload.projectId === s.job.id) setMode("building");
+    });
+  }, [s.job.id]);
   const effectiveDemoFolder = inDemoFolder || isEngineerDemoMode();
   const rawMode = defaultModelPaneMode(binary?.kind, chosenMode);
   const mode = !effectiveDemoFolder && rawMode === "engineering" ? "building" : rawMode;

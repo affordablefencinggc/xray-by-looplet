@@ -11,7 +11,9 @@ import { PreliminariesSection } from "./PreliminariesSection.tsx";
 import { ScenariosSection } from "./ScenariosSection.tsx";
 import { ESTIMATE_SECTIONS, SectionJump } from "../SectionJump.tsx";
 import { describeSaveState, nextSaveState, type PriceBookSaveState } from "./priceBookSaveState.ts";
-import { Archive, Download, FileUp, Plus, RefreshCw } from "lucide-react";
+import { Archive, Download, FileUp, Plus, RefreshCw, ShieldCheck } from "lucide-react";
+import { SourceEvidenceDrawer } from "./SourceEvidenceDrawer.tsx";
+import { consumePendingQuoteTraceToEstimate, subscribeQuoteTraceToEstimate } from "./revisionQuoteDiff.ts";
 import { addPricedLine, appendPriceBookRevision, editPriceBook, isRateStale, parsePriceCsv, previewPriceRows, priceBookError,
   priceCsvTemplate, priceImportSchema, priceLineAmount, priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTable, pricedWorksheetTotals, rateAgeDays, readBrowserPriceBooks, removePricedLine,
   resolvePricedLine, resolveProjectTaxSetting, savePriceBooks, setProjectTaxSetting, STALE_RATE_DAYS, suggestPriceMapping, priceBookKey, priceConditionsText, PRICE_CSV_LIMIT,
@@ -83,6 +85,8 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
   const [name, setName] = useState(""), [targetId, setTargetId] = useState(""), [supplier, setSupplier] = useState(""), [currency, setCurrency] = useState("AUD"), [decimals, setDecimals] = useState(2);
   const [tax, setTax] = useState<"inclusive" | "exclusive" | "unspecified">("unspecified"), [taxPercent, setTaxPercent] = useState(""), [effectiveDate, setEffectiveDate] = useState(""), [sourceReference, setSourceReference] = useState("");
   const [review, setReview] = useState<PriceImport | null>(null), [selection, setSelection] = useState<RateSelection | null>(null), [quantity, setQuantity] = useState(""), [takeoffItem, setTakeoffItem] = useState("");
+  const [evidenceLineId, setEvidenceLineId] = useState<string | null>(null);
+  const [highlightedLineId, setHighlightedLineId] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null), generation = useRef(0), currentJob = useRef(jobId); currentJob.current = jobId;
   const workbookRead = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -102,6 +106,21 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     };
     window.addEventListener("storage", changed);
     return () => window.removeEventListener("storage", changed);
+  }, [jobId]);
+  useEffect(() => {
+    const focusLine = (lineId: string) => {
+      setTab("worksheet");
+      setHighlightedLineId(lineId);
+      setEvidenceLineId(lineId);
+      setTimeout(() => {
+        document.querySelector<HTMLElement>(`[data-worksheet-line-id="${CSS.escape(lineId)}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 60);
+    };
+    const pending = consumePendingQuoteTraceToEstimate(jobId);
+    if (pending) focusLine(pending.lineId);
+    return subscribeQuoteTraceToEstimate((payload) => {
+      if (payload.projectId === jobId) focusLine(payload.lineId);
+    });
   }, [jobId]);
   const value = session?.value.jobId === jobId ? session.value : null;
   const stock = useMemo((): { plan: FencingStockPlan | null; error: string } => {
@@ -308,7 +327,8 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
         catch { basis = "Saved conversion basis no longer matches the source units; review this mapping."; }
         const rateAge = rateAgeDays(resolved.revision.metadata.effectiveDate);
         const rateStale = isRateStale(resolved.revision.metadata.effectiveDate);
-        return <article className="price-book-card" key={line.id}><h3>{resolved.row.description}{line.assembly && <> <span className={`qt-badge ${line.assembly.basis === "override" ? "is-override" : "is-derived"}`}>{line.assembly.basis === "override" ? "Override" : "Assembly-derived"}</span></>}{line.assembly?.templateRef && <> <span className="qt-badge">Template &ldquo;{line.assembly.templateRef.templateName}&rdquo; v{line.assembly.templateRef.version}</span></>}{rateStale && <> <span className="qt-badge is-stale" data-testid="stale-rate-badge">Stale rate ({rateAge}d &gt;{STALE_RATE_DAYS}d)</span></>}</h3><p>{shownQuantityRate(line.quantity, resolved.row.unit, resolved.row.rate, units)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p>{line.assembly && <p className="price-help" data-assembly-line={line.assembly.assemblyId}>Formula: <code className="qt-formula-code">{line.assembly.formula}</code> ({line.assembly.inputSummary}){line.assembly.basis === "override" ? ` · Computed ${line.assembly.computedQuantity}, overridden: ${line.assembly.overrideReason ?? "estimator override"}` : ""}</p>}<p className="price-help">{displayBookName(resolved.book.name)} · revision {line.bookRevision}{isTypedRateSupplier(resolved.revision.metadata.supplier) ? "" : ` · source line ${line.sourceLine}`} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{!isTypedRateSupplier(resolved.revision.metadata.supplier) && <p className="price-help" data-price-conditions={priceConditionsText(resolved.row.conditions)}>{priceConditionsText(resolved.row.conditions)}</p>}{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}{line.assembly && !disabled && <AssemblyOverrideControl line={line} onOverride={(qty, reason) => { try { void save(overrideAssemblyLineQuantity(value, line.id, qty, reason), `Recorded quantity override on ${resolved.row.description}.`); } catch (error) { setNotice(priceBookError(error)); } }} />}<TakeoffLineNote line={line} offers={takeoffOffers} disabled={!!disabled}
+        const isHighlighted = highlightedLineId === line.id;
+        return <article className="price-book-card" key={line.id} data-worksheet-line-id={line.id} style={isHighlighted ? { borderColor: "#14532d", boxShadow: "0 0 0 2px rgba(20, 83, 45, 0.25)" } : undefined}><h3>{resolved.row.description}{line.assembly && <> <span className={`qt-badge ${line.assembly.basis === "override" ? "is-override" : "is-derived"}`}>{line.assembly.basis === "override" ? "Override" : "Assembly-derived"}</span></>}{line.assembly?.templateRef && <> <span className="qt-badge">Template &ldquo;{line.assembly.templateRef.templateName}&rdquo; v{line.assembly.templateRef.version}</span></>}{rateStale && <> <span className="qt-badge is-stale" data-testid="stale-rate-badge">Stale rate ({rateAge}d &gt;{STALE_RATE_DAYS}d)</span></>}</h3><p>{shownQuantityRate(line.quantity, resolved.row.unit, resolved.row.rate, units)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p><div className="price-actions" style={{ marginTop: 6, marginBottom: 6 }}><button type="button" className="pill" data-testid="line-source-evidence-btn" onClick={() => { setEvidenceLineId(line.id); setHighlightedLineId(line.id); }}><ShieldCheck size={14} />Source evidence</button></div>{line.assembly && <p className="price-help" data-assembly-line={line.assembly.assemblyId}>Formula: <code className="qt-formula-code">{line.assembly.formula}</code> ({line.assembly.inputSummary}){line.assembly.basis === "override" ? ` · Computed ${line.assembly.computedQuantity}, overridden: ${line.assembly.overrideReason ?? "estimator override"}` : ""}</p>}<p className="price-help">{displayBookName(resolved.book.name)} · revision {line.bookRevision}{isTypedRateSupplier(resolved.revision.metadata.supplier) ? "" : ` · source line ${line.sourceLine}`} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{!isTypedRateSupplier(resolved.revision.metadata.supplier) && <p className="price-help" data-price-conditions={priceConditionsText(resolved.row.conditions)}>{priceConditionsText(resolved.row.conditions)}</p>}{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}{line.assembly && !disabled && <AssemblyOverrideControl line={line} onOverride={(qty, reason) => { try { void save(overrideAssemblyLineQuantity(value, line.id, qty, reason), `Recorded quantity override on ${resolved.row.description}.`); } catch (error) { setNotice(priceBookError(error)); } }} />}<TakeoffLineNote line={line} offers={takeoffOffers} disabled={!!disabled}
           onUpdate={() => { try { void save(updateLineFromTakeoff(value, line.id, takeoffOffers ?? []), `${resolved.row.description} updated to the takeoff quantity.`); } catch (error) { setNotice(priceBookError(error)); } }}
           onUnlink={() => { try { void save(unlinkTakeoffLine(value, line.id), `${resolved.row.description} keeps its quantity and no longer follows the takeoff.`); } catch (error) { setNotice(priceBookError(error)); } }} />{line.bom ? <p className="price-help" data-bom-linked={line.bom.key}>{line.bom.normalization ? <>Material register {line.bom.commitRevision}: {line.bom.key}. Dimensional basis: {basis}</> : <>Material register {line.bom.commitRevision}: {line.bom.key} {line.bom.bomQuantity} {line.bom.unit} × {line.bom.factor ?? "?"}{line.bom.rounding === "up" ? ", rounded up" : ""}. Legacy factor has no saved dimensional basis; review and re-save the mapping.</>} Change or clear its mapping above to change this line.</p> : <details><summary>Remove this priced line</summary><p>This removes the worksheet line. The source price book remains.</p><button className="pill" disabled={disabled} onClick={() => { try { void save(removePricedLine(value, line.id), "Priced line removed; source rates preserved."); } catch (error) { setNotice(priceBookError(error)); } }}>Confirm remove priced line</button></details>}</article>;
       })}
@@ -337,6 +357,16 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       {value && <ApplyRevisionSection library={value} disabled={!!disabled || busy} onSave={save} />}
     </>}
     <PricingResearchPanel projectId={jobId} />
+    {value && evidenceLineId && (
+      <SourceEvidenceDrawer
+        projectId={jobId}
+        library={value}
+        lineId={evidenceLineId}
+        onShowIn3d={() => useStudio.getState().setPane("model")}
+        onShowInTakeoff={() => useStudio.getState().setPane("measure")}
+        onClose={() => setEvidenceLineId(null)}
+      />
+    )}
   </section>;
 }
 

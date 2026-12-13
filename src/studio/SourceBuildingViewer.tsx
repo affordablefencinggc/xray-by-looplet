@@ -51,6 +51,15 @@ import {
   type CollaborationPin,
 } from "./collaborationPins";
 import { CollaborationPinsDrawer, PinDropComposerModal } from "./CollaborationPinsDrawer";
+import { readBrowserPriceBooks } from "./pricing/priceBooks.ts";
+import {
+  consumePendingQuoteTraceTo3d,
+  emitQuoteTraceToEstimate,
+  findMatching3dPartId,
+  findQuotedLinesFor3dPart,
+  hasPendingQuoteTraceTo3d,
+  subscribeQuoteTraceTo3d,
+} from "./pricing/revisionQuoteDiff.ts";
 import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard";
 import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank";
 import { WalkStartDialog, type WalkStart } from "./WalkStartDialog";
@@ -1376,6 +1385,23 @@ export function SourceBuildingViewer({
       if (!saved.blocked && saved.value.walls.length) useStudio.getState().setDesignedBuilding(buildDesignedScene(saved.value));
     } catch { /* the notice below says the design could not be shown */ }
   }, [authoredExport, hydrated, boundDesign, binary, job.id]);
+  useEffect(() => {
+    if (!hydrated || boundDesign) return;
+    const ensureDesignShown = () => {
+      try {
+        const saved = loadArchitectSyncPreferred(job.id);
+        if (!saved.blocked && saved.value.walls.length) {
+          useStudio.getState().setDesignedBuilding(buildDesignedScene(saved.value));
+        }
+      } catch {
+        /* ignore */
+      }
+    };
+    if (hasPendingQuoteTraceTo3d(job.id)) ensureDesignShown();
+    return subscribeQuoteTraceTo3d((payload) => {
+      if (payload.projectId === job.id) ensureDesignShown();
+    });
+  }, [hydrated, boundDesign, job.id]);
   const canBuildFromActiveDrawing = !authoredExport && supportsLiveTraceSource(binary, import.meta.env.DEV);
   // R-07/R-08/R-11: the person's design can be shown here with one button (ShowDesignButton.tsx), not only by asking the assistant.
   const boundDesignDigest = boundDesign ? designed!.source.sha256 : null;
@@ -2265,6 +2291,18 @@ function CatalogBuildingViewer({
     api.current?.select(selected);
     setSourceIndex(0);
   }, [selected, matched]);
+  useEffect(() => {
+    if (!model) return;
+    const applyTrace = (payload: { projectId: string; lineId: string; description: string; materialKey?: string; partId?: string }) => {
+      if (payload.projectId !== job.id) return;
+      if (!designed) setPreviewMode(true);
+      const hitId = findMatching3dPartId(model.objects, payload) ?? model.objects[0]?.id ?? null;
+      if (hitId) setSelected(hitId);
+    };
+    const pending = consumePendingQuoteTraceTo3d(job.id);
+    if (pending) applyTrace(pending);
+    return subscribeQuoteTraceTo3d(applyTrace);
+  }, [job.id, model, designed]);
   useEffect(() => { api.current?.isolate(integrityIsolationIds); }, [integrityIsolationIds, matched]);
   const isolateIntegrityFinding = (finding: ModelIntegrityFinding) => {
     const ids = finding.objectIds.filter(id => model?.objects.some(part => part.id === id));
@@ -2370,6 +2408,15 @@ function CatalogBuildingViewer({
       model.source.sha256 === binary?.sha256 &&
       model.source.sha256 === config.sha256,
     isDisplayable = (ready || previewMode || designed) && !!model; // [SC-21 designed model]
+  const selectedPartQuoteTrace = useMemo(() => {
+    if (!part) return null;
+    try {
+      const lib = readBrowserPriceBooks(job.id).value;
+      return findQuotedLinesFor3dPart(lib, part);
+    } catch {
+      return null;
+    }
+  }, [job.id, part]);
   useEffect(() => {
     if (!isDisplayable) return;
     api.current?.setPresentMode(presentMode, presentTime);
@@ -3170,6 +3217,49 @@ function CatalogBuildingViewer({
                 {part.note && <p>{part.note}</p>}
               </section>
             )
+          )}
+          {part && selectedPartQuoteTrace && (
+            <section className="building-part-evidence" aria-label="Linked takeoff and quoted value" data-testid="model-linked-quote-card">
+              <b>Linked Takeoff &amp; Quoted Value</b>
+              {selectedPartQuoteTrace.lines.length > 0 ? (
+                <>
+                  <p style={{ margin: "4px 0", fontSize: 13 }}>
+                    <strong>{selectedPartQuoteTrace.currency} {selectedPartQuoteTrace.totalExGst.toFixed(2)}</strong> ex GST across {selectedPartQuoteTrace.lines.length} quoted line{selectedPartQuoteTrace.lines.length === 1 ? "" : "s"}
+                  </p>
+                  <ul style={{ margin: "4px 0 8px", paddingLeft: 16, fontSize: 12 }}>
+                    {selectedPartQuoteTrace.lines.slice(0, 5).map((ql) => (
+                      <li key={ql.id} style={{ marginBottom: 4 }}>
+                        <span>{ql.description} ({ql.quantity} {ql.unit} = {ql.currency} {ql.amount})</span>{" "}
+                        <button
+                          type="button"
+                          className="pill"
+                          data-testid="model-open-in-estimate-btn"
+                          style={{ padding: "2px 8px", fontSize: 11, marginLeft: 4 }}
+                          onClick={() => {
+                            emitQuoteTraceToEstimate({ projectId: job.id, lineId: ql.id });
+                            useStudio.getState().setPane("cost");
+                          }}
+                        >
+                          Open in Estimate
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p style={{ margin: "4px 0", fontSize: 12 }}>
+                  No priced worksheet line linked to this element yet.{" "}
+                  <button
+                    type="button"
+                    className="pill"
+                    style={{ padding: "2px 8px", fontSize: 11 }}
+                    onClick={() => useStudio.getState().setPane("cost")}
+                  >
+                    Price in Estimate
+                  </button>
+                </p>
+              )}
+            </section>
           )}
           {!designed && model && (() => {
             const scopeNote = untracedScopeNote(model);
