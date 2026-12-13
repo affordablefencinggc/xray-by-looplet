@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { browserSingleton } from "../browserSingleton.ts";
 import { plainToolNames } from "./toolReceipt.ts";
+import type { ArchitectProject, Point } from "../architect/model.ts";
 
 export type PointerPhase = "idle" | "thinking" | "tool" | "done";
 
@@ -25,6 +26,75 @@ export type PointerActionPlan = {
   waypoints: PointerPoint[];
 };
 
+export type DraftingToolName =
+  | "wall"
+  | "door"
+  | "window"
+  | "skylight"
+  | "slab"
+  | "roof"
+  | "stair"
+  | "column"
+  | "beam"
+  | "balustrade"
+  | "room"
+  | "line"
+  | "circle"
+  | "polyline";
+
+export type DraftingStep =
+  | {
+      entityId: string;
+      tool: DraftingToolName;
+      label: string;
+      kind: "stroke";
+      from: Point;
+      to: Point;
+      lengthMm: number;
+    }
+  | {
+      entityId: string;
+      tool: DraftingToolName;
+      label: string;
+      kind: "polygon";
+      points: Point[];
+    }
+  | {
+      entityId: string;
+      tool: DraftingToolName;
+      label: string;
+      kind: "point";
+      at: Point;
+    };
+
+export type DraftingScript = {
+  levelId: string;
+  steps: DraftingStep[];
+  /** Extra entity IDs beyond the animated step cap, revealed cleanly when playback ends. */
+  tailIds: string[];
+};
+
+export type ActiveDraftingState = {
+  levelId: string;
+  activeTool: DraftingToolName | null;
+  /** Non-null during the brief sub-phase when the cursor moves up to click a real toolbar button. */
+  toolbarClickTool: DraftingToolName | null;
+  /** Exact SVG world-space mm position the cursor tracks during live drafting. */
+  worldCursor: Point | null;
+  /** True while smoothly dragging along a stroke/polygon edge (60 fps, no CSS lag). */
+  tracking: boolean;
+  /** Live rubber-band line rendered in the SVG plan as the AI draws a wall/beam/line. */
+  activeStroke: { from: Point; tip: Point; currentLengthMm: number; targetLengthMm: number } | null;
+  /** Live dashed polygon trace rendered in the SVG plan as the AI draws a slab/roof/polyline. */
+  activePolygon: { points: Point[]; tip: Point } | null;
+  /** Live placement reticle rendered in the SVG plan as the AI places a door/window/column/room. */
+  activePoint: { at: Point; label: string } | null;
+  /** Entity IDs not yet visually revealed; purely visual (never mutates committed design). */
+  hiddenIds: ReadonlySet<string>;
+  stepIndex: number;
+  totalSteps: number;
+};
+
 export type AssistantPointerState = {
   /** User preference: true by default so the live assistant mouse is always visible while working unless hidden. */
   visible: boolean;
@@ -39,16 +109,25 @@ export type AssistantPointerState = {
   waypoints: PointerPoint[];
   clickNonce: number;
   actionNonce: number;
+  /** Live stroke-by-stroke CAD drafting playback, null when idle or cancelled. */
+  drafting: ActiveDraftingState | null;
+  /** Set when the LLM finishes its turn while live drafting animation is still concluding. */
+  finishPending: boolean;
   setVisible: (visible: boolean) => void;
   toggleVisible: () => void;
   startTurn: (providerLabel?: string) => void;
   notifyToolStart: (toolName: string, args?: Record<string, unknown>) => void;
   notifyToolEnd: (toolName: string, failed?: boolean) => void;
+  startDraftingPlayback: (script: DraftingScript) => boolean;
+  cancelDraftingPlayback: () => void;
   finishTurn: (stopped?: boolean) => void;
   reset: () => void;
 };
 
 export const ASSISTANT_POINTER_STORAGE_KEY = "xray:assistant-pointer-visible:v1";
+
+const MAX_ANIMATED_DRAFTING_STEPS = 32;
+const MAX_DRAFTING_TOTAL_MS = 5400;
 
 const PANE_LABELS: Readonly<Record<string, string>> = {
   overview: "Project overview",
@@ -158,6 +237,293 @@ function pushPoint(bucket: PointerPoint[], x: unknown, y: unknown) {
   if (nx !== null && ny !== null) bucket.push({ x: nx, y: ny });
 }
 
+function ptDist(a: Point, b: Point): number {
+  return Math.hypot(b[0] - a[0], b[1] - a[1]);
+}
+
+function formatMm(mm: number): string {
+  const rounded = Math.round(Math.max(0, mm));
+  return `${rounded.toLocaleString("en-AU")} mm`;
+}
+
+/**
+ * Orders wall segments into connected chains so the AI cursor drafts walls
+ * continuously corner-to-corner like an architect instead of hopping across the plan.
+ */
+function orderWallChain(
+  walls: Array<{ id: string; a: Point; b: Point }>,
+): Array<{ id: string; from: Point; to: Point; lengthMm: number }> {
+  if (walls.length <= 1) {
+    return walls.map((w) => ({ id: w.id, from: w.a, to: w.b, lengthMm: ptDist(w.a, w.b) }));
+  }
+  const remaining = walls.slice();
+  const ordered: Array<{ id: string; from: Point; to: Point; lengthMm: number }> = [];
+  const first = remaining.shift()!;
+  ordered.push({ id: first.id, from: first.a, to: first.b, lengthMm: ptDist(first.a, first.b) });
+  let curEnd: Point = first.b;
+
+  while (remaining.length > 0) {
+    let bestIdx = 0;
+    let bestReverse = false;
+    let bestDist = Infinity;
+    for (let i = 0; i < remaining.length; i += 1) {
+      const w = remaining[i]!;
+      const da = ptDist(curEnd, w.a);
+      const db = ptDist(curEnd, w.b);
+      if (da < bestDist) {
+        bestDist = da;
+        bestIdx = i;
+        bestReverse = false;
+      }
+      if (db < bestDist) {
+        bestDist = db;
+        bestIdx = i;
+        bestReverse = true;
+      }
+    }
+    const [picked] = remaining.splice(bestIdx, 1);
+    const from = bestReverse ? picked!.b : picked!.a;
+    const to = bestReverse ? picked!.a : picked!.b;
+    ordered.push({ id: picked!.id, from, to, lengthMm: ptDist(from, to) });
+    curEnd = to;
+  }
+  return ordered;
+}
+
+/**
+ * Builds an ordered, exact-world-coordinate drafting script from the real committed
+ * ArchitectProject entities on the active level so the Live Assistant mouse can
+ * click each CAD tool button and draw walls, openings, slabs, roofs, and rooms in-place.
+ */
+export function buildDraftingScript(
+  project: ArchitectProject,
+  entityIds: readonly string[],
+  preferredLevelId?: string | null,
+): DraftingScript {
+  const wanted = new Set(entityIds.filter((id) => typeof id === "string" && id.length > 0));
+  const fallbackLevel = preferredLevelId || project.levels[0]?.id || "";
+  if (wanted.size === 0 || !fallbackLevel) {
+    return { levelId: fallbackLevel, steps: [], tailIds: [] };
+  }
+
+  const wallById = new Map(project.walls.map((w) => [w.id, w]));
+
+  // Count wanted entities per level so if the assistant built on a specific level we match it.
+  const levelCounts = new Map<string, number>();
+  const bump = (lvl: string | undefined) => {
+    if (!lvl) return;
+    levelCounts.set(lvl, (levelCounts.get(lvl) ?? 0) + 1);
+  };
+  for (const w of project.walls) if (wanted.has(w.id)) bump(w.levelId);
+  for (const op of project.openings) {
+    if (!wanted.has(op.id)) continue;
+    const host = wallById.get(op.wallId);
+    if (host) bump(host.levelId);
+  }
+  for (const s of project.slabs) if (wanted.has(s.id)) bump(s.levelId);
+  for (const r of project.roofs) if (wanted.has(r.id)) bump(r.levelId);
+  for (const c of project.columns ?? []) if (wanted.has(c.id)) bump(c.levelId);
+  for (const b of project.beams ?? []) if (wanted.has(b.id)) bump(b.levelId);
+  for (const st of project.stairs ?? []) if (wanted.has(st.id)) bump(st.levelId);
+  for (const bal of project.balustrades ?? []) if (wanted.has(bal.id)) bump(bal.levelId);
+  for (const sk of project.skylights ?? []) if (wanted.has(sk.id)) bump(sk.levelId);
+  for (const rt of project.roomTags) if (wanted.has(rt.id)) bump(rt.levelId);
+  for (const ln of project.lines) if (wanted.has(ln.id)) bump(ln.levelId);
+  for (const ci of project.circles) if (wanted.has(ci.id)) bump(ci.levelId);
+  for (const pl of project.polylines ?? []) if (wanted.has(pl.id)) bump(pl.levelId);
+
+  let targetLevel = fallbackLevel;
+  if ((levelCounts.get(fallbackLevel) ?? 0) === 0 && levelCounts.size > 0) {
+    let topCount = -1;
+    for (const [lvl, count] of levelCounts) {
+      if (count > topCount) {
+        topCount = count;
+        targetLevel = lvl;
+      }
+    }
+  }
+
+  const allSteps: DraftingStep[] = [];
+
+  // 1. Walls (chained corner-to-corner)
+  const levelWalls = project.walls.filter((w) => w.levelId === targetLevel && wanted.has(w.id));
+  for (const w of orderWallChain(levelWalls)) {
+    allSteps.push({
+      entityId: w.id,
+      tool: "wall",
+      label: `Wall · ${formatMm(w.lengthMm)}`,
+      kind: "stroke",
+      from: [w.from[0], w.from[1]],
+      to: [w.to[0], w.to[1]],
+      lengthMm: w.lengthMm,
+    });
+  }
+
+  // 2. Slabs / decks
+  for (const s of project.slabs) {
+    if (s.levelId !== targetLevel || !wanted.has(s.id) || s.points.length < 3) continue;
+    allSteps.push({
+      entityId: s.id,
+      tool: "slab",
+      label: `Slab · ${s.name}`,
+      kind: "polygon",
+      points: s.points.map((pt) => [pt[0], pt[1]] as Point),
+    });
+  }
+
+  // 3. Columns & Beams
+  for (const c of project.columns ?? []) {
+    if (c.levelId !== targetLevel || !wanted.has(c.id)) continue;
+    allSteps.push({
+      entityId: c.id,
+      tool: "column",
+      label: `Column · ${c.name}`,
+      kind: "point",
+      at: [c.center[0], c.center[1]],
+    });
+  }
+  for (const b of project.beams ?? []) {
+    if (b.levelId !== targetLevel || !wanted.has(b.id)) continue;
+    const len = ptDist(b.a, b.b);
+    allSteps.push({
+      entityId: b.id,
+      tool: "beam",
+      label: `Beam · ${formatMm(len)}`,
+      kind: "stroke",
+      from: [b.a[0], b.a[1]],
+      to: [b.b[0], b.b[1]],
+      lengthMm: len,
+    });
+  }
+
+  // 4. Doors then Windows (exact midpoint along host wall!)
+  const openingsOnLevel = project.openings
+    .filter((op) => {
+      if (!wanted.has(op.id)) return false;
+      const host = wallById.get(op.wallId);
+      return Boolean(host && host.levelId === targetLevel);
+    })
+    .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "door" ? -1 : 1));
+
+  for (const op of openingsOnLevel) {
+    const host = wallById.get(op.wallId);
+    if (!host) continue;
+    const dx = host.b[0] - host.a[0];
+    const dy = host.b[1] - host.a[1];
+    const len = Math.hypot(dx, dy);
+    if (len < 1) continue;
+    const t = Math.max(0.02, Math.min(0.98, (op.offset + op.width / 2) / len));
+    const at: Point = [host.a[0] + dx * t, host.a[1] + dy * t];
+    const isWindow = op.kind === "window";
+    allSteps.push({
+      entityId: op.id,
+      tool: isWindow ? "window" : "door",
+      label: `${isWindow ? "Window" : "Door"} ${op.tag} · ${formatMm(op.width)}`,
+      kind: "point",
+      at,
+    });
+  }
+
+  // 5. Stairs & Balustrades
+  for (const st of project.stairs ?? []) {
+    if (st.levelId !== targetLevel || !wanted.has(st.id)) continue;
+    allSteps.push({
+      entityId: st.id,
+      tool: "stair",
+      label: `Stair · ${st.name}`,
+      kind: "point",
+      at: [st.origin[0], st.origin[1]],
+    });
+  }
+  for (const bal of project.balustrades ?? []) {
+    if (bal.levelId !== targetLevel || !wanted.has(bal.id)) continue;
+    const len = ptDist(bal.a, bal.b);
+    allSteps.push({
+      entityId: bal.id,
+      tool: "balustrade",
+      label: `Balustrade · ${formatMm(len)}`,
+      kind: "stroke",
+      from: [bal.a[0], bal.a[1]],
+      to: [bal.b[0], bal.b[1]],
+      lengthMm: len,
+    });
+  }
+
+  // 6. Roofs & Skylights
+  for (const r of project.roofs) {
+    if (r.levelId !== targetLevel || !wanted.has(r.id) || r.points.length < 3) continue;
+    allSteps.push({
+      entityId: r.id,
+      tool: "roof",
+      label: `Roof · ${r.name}`,
+      kind: "polygon",
+      points: r.points.map((pt) => [pt[0], pt[1]] as Point),
+    });
+  }
+  for (const sk of project.skylights ?? []) {
+    if (sk.levelId !== targetLevel || !wanted.has(sk.id)) continue;
+    allSteps.push({
+      entityId: sk.id,
+      tool: "skylight",
+      label: `Skylight ${sk.tag}`,
+      kind: "point",
+      at: [sk.center[0], sk.center[1]],
+    });
+  }
+
+  // 7. Room tags
+  for (const rt of project.roomTags) {
+    if (rt.levelId !== targetLevel || !wanted.has(rt.id)) continue;
+    allSteps.push({
+      entityId: rt.id,
+      tool: "room",
+      label: `Room · ${rt.name}`,
+      kind: "point",
+      at: [rt.point[0], rt.point[1]],
+    });
+  }
+
+  // 8. Reference lines, circles & polylines
+  for (const ln of project.lines) {
+    if (ln.levelId !== targetLevel || !wanted.has(ln.id)) continue;
+    const len = ptDist(ln.a, ln.b);
+    allSteps.push({
+      entityId: ln.id,
+      tool: "line",
+      label: `Line · ${formatMm(len)}`,
+      kind: "stroke",
+      from: [ln.a[0], ln.a[1]],
+      to: [ln.b[0], ln.b[1]],
+      lengthMm: len,
+    });
+  }
+  for (const ci of project.circles) {
+    if (ci.levelId !== targetLevel || !wanted.has(ci.id)) continue;
+    allSteps.push({
+      entityId: ci.id,
+      tool: "circle",
+      label: `Circle · R${Math.round(ci.radius)} mm`,
+      kind: "point",
+      at: [ci.center[0], ci.center[1]],
+    });
+  }
+  for (const pl of project.polylines ?? []) {
+    if (pl.levelId !== targetLevel || !wanted.has(pl.id) || pl.points.length < 2) continue;
+    allSteps.push({
+      entityId: pl.id,
+      tool: "polyline",
+      label: "Polyline",
+      kind: "polygon",
+      points: pl.points.map((pt) => [pt[0], pt[1]] as Point),
+    });
+  }
+
+  const steps = allSteps.slice(0, MAX_ANIMATED_DRAFTING_STEPS);
+  const tailIds = allSteps.slice(MAX_ANIMATED_DRAFTING_STEPS).map((s) => s.entityId);
+
+  return { levelId: targetLevel, steps, tailIds };
+}
+
 /**
  * Extracts normalized [0.16..0.84] canvas waypoints from real tool arguments
  * (architectural operations, takeoff points, or PDF regions) so the cursor
@@ -259,31 +625,15 @@ function defaultWaypointsForTarget(target: PointerTargetKind): PointerPoint[] {
     case "header":
       return [{ x: 0.5, y: 0.52 }];
     case "design-2d":
-      return [
-        { x: 0.3, y: 0.38 },
-        { x: 0.68, y: 0.36 },
-        { x: 0.64, y: 0.66 },
-        { x: 0.34, y: 0.64 },
-      ];
+      return [{ x: 0.5, y: 0.48 }];
     case "viewer-3d":
     case "render":
-      return [
-        { x: 0.46, y: 0.44 },
-        { x: 0.58, y: 0.5 },
-        { x: 0.42, y: 0.54 },
-      ];
+      return [{ x: 0.5, y: 0.48 }];
     case "takeoff":
     case "drawings":
-      return [
-        { x: 0.32, y: 0.42 },
-        { x: 0.66, y: 0.46 },
-        { x: 0.48, y: 0.62 },
-      ];
+      return [{ x: 0.48, y: 0.46 }];
     default:
-      return [
-        { x: 0.44, y: 0.42 },
-        { x: 0.56, y: 0.48 },
-      ];
+      return [{ x: 0.48, y: 0.44 }];
   }
 }
 
@@ -348,6 +698,8 @@ export function clampPointerPosition(
 }
 
 let settleTimer: ReturnType<typeof setTimeout> | null = null;
+let draftingRaf: number | null = null;
+let draftingSessionNonce = 0;
 
 function clearSettleTimer() {
   if (settleTimer !== null) {
@@ -356,8 +708,98 @@ function clearSettleTimer() {
   }
 }
 
+function stopDraftingRaf() {
+  draftingSessionNonce += 1;
+  if (draftingRaf !== null && typeof cancelAnimationFrame === "function") {
+    cancelAnimationFrame(draftingRaf);
+  }
+  draftingRaf = null;
+}
+
+type TimelineSegment =
+  | { kind: "select-tool"; startMs: number; endMs: number; stepIndex: number; step: DraftingStep }
+  | { kind: "move-start"; startMs: number; endMs: number; stepIndex: number; step: DraftingStep; at: Point }
+  | { kind: "draw-stroke"; startMs: number; endMs: number; stepIndex: number; step: Extract<DraftingStep, { kind: "stroke" }> }
+  | { kind: "draw-polygon"; startMs: number; endMs: number; stepIndex: number; step: Extract<DraftingStep, { kind: "polygon" }> }
+  | { kind: "place-point"; startMs: number; endMs: number; stepIndex: number; step: Extract<DraftingStep, { kind: "point" }> };
+
+function buildTimeline(steps: DraftingStep[]): { segments: TimelineSegment[]; totalMs: number } {
+  const raw: TimelineSegment[] = [];
+  let t = 0;
+  let prevTool: DraftingToolName | null = null;
+
+  for (let i = 0; i < steps.length; i += 1) {
+    const step = steps[i]!;
+    if (step.tool !== prevTool) {
+      const dur = 260;
+      raw.push({ kind: "select-tool", startMs: t, endMs: t + dur, stepIndex: i, step });
+      t += dur;
+      prevTool = step.tool;
+    }
+
+    if (step.kind === "stroke") {
+      const moveDur = 115;
+      const drawDur = 320;
+      raw.push({ kind: "move-start", startMs: t, endMs: t + moveDur, stepIndex: i, step, at: step.from });
+      t += moveDur;
+      raw.push({ kind: "draw-stroke", startMs: t, endMs: t + drawDur, stepIndex: i, step });
+      t += drawDur;
+    } else if (step.kind === "polygon") {
+      const moveDur = 115;
+      const drawDur = Math.min(720, Math.max(360, step.points.length * 120));
+      raw.push({ kind: "move-start", startMs: t, endMs: t + moveDur, stepIndex: i, step, at: step.points[0]! });
+      t += moveDur;
+      raw.push({ kind: "draw-polygon", startMs: t, endMs: t + drawDur, stepIndex: i, step });
+      t += drawDur;
+    } else {
+      const moveDur = 120;
+      const placeDur = 175;
+      raw.push({ kind: "move-start", startMs: t, endMs: t + moveDur, stepIndex: i, step, at: step.at });
+      t += moveDur;
+      raw.push({ kind: "place-point", startMs: t, endMs: t + placeDur, stepIndex: i, step });
+      t += placeDur;
+    }
+  }
+
+  if (t <= MAX_DRAFTING_TOTAL_MS || t <= 0) {
+    return { segments: raw, totalMs: t };
+  }
+  const scale = MAX_DRAFTING_TOTAL_MS / t;
+  const scaled = raw.map((seg) => ({
+    ...seg,
+    startMs: seg.startMs * scale,
+    endMs: seg.endMs * scale,
+  }));
+  return { segments: scaled, totalMs: MAX_DRAFTING_TOTAL_MS };
+}
+
+function easeInOutQuad(u: number): number {
+  const c = Math.max(0, Math.min(1, u));
+  return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
+}
+
+function scheduleDoneSettle() {
+  clearSettleTimer();
+  useAssistantPointer.setState({
+    active: true,
+    phase: "done",
+    toolName: null,
+    label: "Done",
+    drafting: null,
+    finishPending: false,
+  });
+  settleTimer = setTimeout(() => {
+    settleTimer = null;
+    useAssistantPointer.setState((state) =>
+      state.phase === "done"
+        ? { active: false, phase: "idle", toolName: null, label: "", targetPane: null, drafting: null, finishPending: false }
+        : state,
+    );
+  }, 1200);
+}
+
 const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
-  create<AssistantPointerState>((set) => ({
+  create<AssistantPointerState>((set, get) => ({
     visible: readPointerVisibility(),
     active: false,
     phase: "idle",
@@ -369,21 +811,29 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
     waypoints: defaultWaypointsForTarget("workspace"),
     clickNonce: 0,
     actionNonce: 0,
+    drafting: null,
+    finishPending: false,
 
     setVisible: (visible) => {
       writePointerVisibility(visible);
-      set({ visible });
+      if (!visible) {
+        stopDraftingRaf();
+        const hadFinishPending = get().finishPending;
+        set({ visible: false, drafting: null, finishPending: false });
+        if (hadFinishPending) scheduleDoneSettle();
+        return;
+      }
+      set({ visible: true });
     },
 
-    toggleVisible: () =>
-      set((state) => {
-        const next = !state.visible;
-        writePointerVisibility(next);
-        return { visible: next };
-      }),
+    toggleVisible: () => {
+      const next = !get().visible;
+      get().setVisible(next);
+    },
 
     startTurn: (providerLabel = "Assistant") => {
       clearSettleTimer();
+      stopDraftingRaf();
       set((state) => ({
         active: true,
         phase: "thinking",
@@ -393,12 +843,15 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         target: "workspace",
         targetPane: null,
         waypoints: defaultWaypointsForTarget("workspace"),
+        drafting: null,
+        finishPending: false,
         actionNonce: state.actionNonce + 1,
       }));
     },
 
     notifyToolStart: (toolName, args) => {
       clearSettleTimer();
+      stopDraftingRaf();
       const plan = resolvePointerAction(toolName, args);
       set((state) => ({
         active: true,
@@ -408,6 +861,8 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         target: plan.target,
         targetPane: plan.targetPane,
         waypoints: plan.waypoints,
+        drafting: null,
+        finishPending: false,
         clickNonce: state.clickNonce + 1,
         actionNonce: state.actionNonce + 1,
       }));
@@ -416,6 +871,9 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
     notifyToolEnd: (toolName, failed = false) => {
       set((state) => {
         if (!state.active || state.toolName !== toolName) return state;
+        // If live stroke-by-stroke drafting playback is running, keep the tool visual alive
+        // so the user watches the actual walls/doors/rooms being drawn instead of flashing back to "Thinking…".
+        if (!failed && state.drafting) return state;
         return {
           phase: "thinking",
           toolName: null,
@@ -425,36 +883,237 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
       });
     },
 
+    startDraftingPlayback: (script) => {
+      const state = get();
+      if (!state.visible || script.steps.length === 0) return false;
+      if (typeof window === "undefined" || typeof requestAnimationFrame !== "function") return false;
+      // Respect reduced motion preference: skip animation and reveal immediately.
+      if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return false;
+      }
+
+      clearSettleTimer();
+      stopDraftingRaf();
+      const mySession = draftingSessionNonce;
+      const { segments, totalMs } = buildTimeline(script.steps);
+      if (segments.length === 0 || totalMs <= 0) return false;
+
+      const hidden = new Set<string>();
+      for (const st of script.steps) hidden.add(st.entityId);
+      for (const id of script.tailIds) hidden.add(id);
+
+      const firstStep = script.steps[0]!;
+      let lastRevealedStep = -1;
+      let lastClickedSegment = -1;
+
+      set((prev) => ({
+        active: true,
+        phase: "tool",
+        target: "design-2d",
+        label: firstStep.label,
+        drafting: {
+          levelId: script.levelId,
+          activeTool: firstStep.tool,
+          toolbarClickTool: firstStep.tool,
+          worldCursor: null,
+          tracking: false,
+          activeStroke: null,
+          activePolygon: null,
+          activePoint: null,
+          hiddenIds: new Set(hidden),
+          stepIndex: 0,
+          totalSteps: script.steps.length,
+        },
+        clickNonce: prev.clickNonce + 1,
+        actionNonce: prev.actionNonce + 1,
+      }));
+
+      const startedAt = performance.now();
+
+      const tick = (now: number) => {
+        if (mySession !== draftingSessionNonce) return;
+        const cur = get();
+        if (!cur.visible) {
+          stopDraftingRaf();
+          set({ drafting: null, finishPending: false });
+          return;
+        }
+
+        const elapsed = now - startedAt;
+        if (elapsed >= totalMs) {
+          draftingRaf = null;
+          const shouldFinish = get().finishPending;
+          set((prev) => ({
+            drafting: null,
+            clickNonce: prev.clickNonce + 1,
+          }));
+          if (shouldFinish) {
+            scheduleDoneSettle();
+          } else {
+            set((prev) =>
+              prev.active && prev.phase === "tool" && prev.target === "design-2d"
+                ? { phase: "thinking", toolName: null, label: "Thinking…" }
+                : prev,
+            );
+          }
+          return;
+        }
+
+        // Find active segment
+        let segIdx = segments.length - 1;
+        for (let i = 0; i < segments.length; i += 1) {
+          if (elapsed < segments[i]!.endMs) {
+            segIdx = i;
+            break;
+          }
+        }
+        const seg = segments[segIdx]!;
+
+        // Reveal any earlier steps that have now completed.
+        let revealedNow = false;
+        while (lastRevealedStep < seg.stepIndex - 1) {
+          lastRevealedStep += 1;
+          const doneStep = script.steps[lastRevealedStep];
+          if (doneStep) hidden.delete(doneStep.entityId);
+          revealedNow = true;
+        }
+
+        const span = Math.max(1, seg.endMs - seg.startMs);
+        const u = Math.max(0, Math.min(1, (elapsed - seg.startMs) / span));
+        const eu = easeInOutQuad(u);
+
+        let toolbarClickTool: DraftingToolName | null = null;
+        let worldCursor: Point | null = null;
+        let tracking = false;
+        let activeStroke: ActiveDraftingState["activeStroke"] = null;
+        let activePolygon: ActiveDraftingState["activePolygon"] = null;
+        let activePoint: ActiveDraftingState["activePoint"] = null;
+        let label = seg.step.label;
+        let shouldClick = false;
+
+        if (seg.kind === "select-tool") {
+          toolbarClickTool = seg.step.tool;
+          label = `Select ${seg.step.tool} tool`;
+          if (lastClickedSegment !== segIdx) {
+            lastClickedSegment = segIdx;
+            shouldClick = true;
+          }
+        } else if (seg.kind === "move-start") {
+          worldCursor = seg.at;
+          tracking = false;
+          if (u >= 0.85 && lastClickedSegment !== segIdx) {
+            lastClickedSegment = segIdx;
+            shouldClick = true;
+          }
+        } else if (seg.kind === "draw-stroke") {
+          const { from, to, lengthMm } = seg.step;
+          const tip: Point = [from[0] + (to[0] - from[0]) * eu, from[1] + (to[1] - from[1]) * eu];
+          worldCursor = tip;
+          tracking = true;
+          activeStroke = {
+            from,
+            tip,
+            currentLengthMm: Math.round(lengthMm * eu),
+            targetLengthMm: Math.round(lengthMm),
+          };
+          label = `${seg.step.tool === "wall" ? "Drawing wall" : "Drawing"} · ${formatMm(lengthMm * eu)}`;
+          if (u >= 0.96 && lastClickedSegment !== segIdx) {
+            lastClickedSegment = segIdx;
+            shouldClick = true;
+          }
+        } else if (seg.kind === "draw-polygon") {
+          const pts = seg.step.points;
+          const closed = [...pts, pts[0]!];
+          const edgeCount = closed.length - 1;
+          const pos = eu * edgeCount;
+          const edgeIdx = Math.min(edgeCount - 1, Math.floor(pos));
+          const edgeU = pos - edgeIdx;
+          const a = closed[edgeIdx]!;
+          const b = closed[edgeIdx + 1]!;
+          const tip: Point = [a[0] + (b[0] - a[0]) * edgeU, a[1] + (b[1] - a[1]) * edgeU];
+          const tracePoints: Point[] = closed.slice(0, edgeIdx + 1);
+          worldCursor = tip;
+          tracking = true;
+          activePolygon = { points: tracePoints, tip };
+          if (u >= 0.96 && lastClickedSegment !== segIdx) {
+            lastClickedSegment = segIdx;
+            shouldClick = true;
+          }
+        } else {
+          worldCursor = seg.step.at;
+          tracking = false;
+          activePoint = { at: seg.step.at, label: seg.step.label };
+          if (u >= 0.35 && lastClickedSegment !== segIdx) {
+            lastClickedSegment = segIdx;
+            shouldClick = true;
+          }
+          if (u >= 0.55 && lastRevealedStep < seg.stepIndex) {
+            lastRevealedStep = seg.stepIndex;
+            hidden.delete(seg.step.entityId);
+            revealedNow = true;
+          }
+        }
+
+        set((prev) => ({
+          label,
+          clickNonce: shouldClick ? prev.clickNonce + 1 : prev.clickNonce,
+          drafting: {
+            levelId: script.levelId,
+            activeTool: seg.step.tool,
+            toolbarClickTool,
+            worldCursor,
+            tracking,
+            activeStroke,
+            activePolygon,
+            activePoint,
+            hiddenIds: revealedNow || !prev.drafting ? new Set(hidden) : prev.drafting.hiddenIds,
+            stepIndex: seg.stepIndex,
+            totalSteps: script.steps.length,
+          },
+        }));
+
+        draftingRaf = requestAnimationFrame(tick);
+      };
+
+      draftingRaf = requestAnimationFrame(tick);
+      return true;
+    },
+
+    cancelDraftingPlayback: () => {
+      stopDraftingRaf();
+      const state = get();
+      if (!state.drafting && !state.finishPending) return;
+      const shouldFinish = state.finishPending;
+      set({ drafting: null, finishPending: false });
+      if (shouldFinish) scheduleDoneSettle();
+    },
+
     finishTurn: (stopped = false) => {
       clearSettleTimer();
       if (stopped) {
+        stopDraftingRaf();
         set({
           active: false,
           phase: "idle",
           toolName: null,
           label: "",
           targetPane: null,
+          drafting: null,
+          finishPending: false,
         });
         return;
       }
-      set({
-        active: true,
-        phase: "done",
-        toolName: null,
-        label: "Done",
-      });
-      settleTimer = setTimeout(() => {
-        settleTimer = null;
-        useAssistantPointer.setState((state) =>
-          state.phase === "done"
-            ? { active: false, phase: "idle", toolName: null, label: "", targetPane: null }
-            : state,
-        );
-      }, 1200);
+      if (get().drafting) {
+        // Let the active stroke-by-stroke drafting choreography finish cleanly, then settle to "Done".
+        set({ finishPending: true });
+        return;
+      }
+      scheduleDoneSettle();
     },
 
     reset: () => {
       clearSettleTimer();
+      stopDraftingRaf();
       set({
         active: false,
         phase: "idle",
@@ -463,6 +1122,8 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         target: "workspace",
         targetPane: null,
         waypoints: defaultWaypointsForTarget("workspace"),
+        drafting: null,
+        finishPending: false,
       });
     },
   })),

@@ -1,7 +1,9 @@
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { emptyProject, newWall } from "../architect/model.ts";
 import {
   ASSISTANT_POINTER_STORAGE_KEY,
+  buildDraftingScript,
   clampPointerPosition,
   extractToolWaypoints,
   readPointerVisibility,
@@ -70,6 +72,119 @@ describe("Live Assistant on-screen mouse pointer", () => {
     assert.ok(!search.label.includes("web_search"));
   });
 
+  it("builds an ordered, exact-world-coordinate drafting script for walls, slab, door, window, and room", () => {
+    const proj = emptyProject("job-draft-script");
+    const lvl = proj.levels[0]!.id;
+    const w1 = { ...newWall(proj, lvl, [0, 0], [6000, 0]), id: "w-north" };
+    const w2 = { ...newWall(proj, lvl, [6000, 0], [6000, 4000]), id: "w-east" };
+    const w3 = { ...newWall(proj, lvl, [0, 4000], [0, 0]), id: "w-west" };
+    const w4 = { ...newWall(proj, lvl, [6000, 4000], [0, 4000]), id: "w-south" };
+    // Intentionally push out of perimeter order to verify chaining.
+    proj.walls.push(w1, w3, w4, w2);
+    proj.slabs.push({
+      id: "slab-1",
+      revision: 1,
+      levelId: lvl,
+      name: "Ground slab",
+      points: [[0, 0], [6000, 0], [6000, 4000], [0, 4000]],
+      thickness: 150,
+      offset: 0,
+      material: "Concrete",
+    });
+    proj.openings.push(
+      {
+        id: "win-1",
+        revision: 1,
+        wallId: "w-north",
+        tag: "W01",
+        kind: "window",
+        offset: 2000,
+        width: 1800,
+        height: 1200,
+        sill: 900,
+        hinge: "left",
+        swing: "in",
+      },
+      {
+        id: "door-1",
+        revision: 1,
+        wallId: "w-south",
+        tag: "D01",
+        kind: "door",
+        offset: 1000,
+        width: 900,
+        height: 2100,
+        sill: 0,
+        hinge: "left",
+        swing: "in",
+      },
+    );
+    proj.roomTags.push({
+      id: "room-1",
+      revision: 1,
+      levelId: lvl,
+      name: "Studio",
+      point: [3000, 2000],
+    });
+
+    const script = buildDraftingScript(
+      proj,
+      ["w-north", "w-east", "w-south", "w-west", "slab-1", "win-1", "door-1", "room-1"],
+      lvl,
+    );
+    assert.equal(script.levelId, lvl);
+    assert.equal(script.steps.length, 8);
+    assert.equal(script.tailIds.length, 0);
+
+    // Order: 4 chained walls -> slab -> door -> window -> room
+    assert.deepEqual(
+      script.steps.map((s) => s.tool),
+      ["wall", "wall", "wall", "wall", "slab", "door", "window", "room"],
+    );
+
+    // Wall chaining starts at w-north (0,0)->(6000,0), then w-east (6000,0)->(6000,4000), then w-south (6000,4000)->(0,4000), then w-west (0,4000)->(0,0)
+    assert.equal(script.steps[0]!.entityId, "w-north");
+    assert.equal(script.steps[1]!.entityId, "w-east");
+    assert.equal(script.steps[2]!.entityId, "w-south");
+    assert.equal(script.steps[3]!.entityId, "w-west");
+
+    // Door exact midpoint along w-south (from [6000,4000] to [0,4000], offset 1000 + width/2 450 = 1450 mm from a => x = 6000 - 1450 = 4550, y = 4000)
+    const doorStep = script.steps[5]!;
+    assert.equal(doorStep.kind, "point");
+    if (doorStep.kind === "point") {
+      assert.equal(Math.round(doorStep.at[0]), 4550);
+      assert.equal(Math.round(doorStep.at[1]), 4000);
+    }
+
+    // Window exact midpoint along w-north (from [0,0] to [6000,0], offset 2000 + width/2 900 = 2900 mm => x = 2900, y = 0)
+    const winStep = script.steps[6]!;
+    assert.equal(winStep.kind, "point");
+    if (winStep.kind === "point") {
+      assert.equal(Math.round(winStep.at[0]), 2900);
+      assert.equal(Math.round(winStep.at[1]), 0);
+    }
+
+    const roomStep = script.steps[7]!;
+    assert.equal(roomStep.kind, "point");
+    if (roomStep.kind === "point") {
+      assert.deepEqual(roomStep.at, [3000, 2000]);
+    }
+  });
+
+  it("caps animated steps for huge builds and puts overflow IDs into tailIds so playback never stalls", () => {
+    const proj = emptyProject("job-large-script");
+    const lvl = proj.levels[0]!.id;
+    const ids: string[] = [];
+    for (let i = 0; i < 45; i += 1) {
+      const id = `w-${i}`;
+      proj.walls.push({ ...newWall(proj, lvl, [i * 500, 0], [i * 500, 3000]), id });
+      ids.push(id);
+    }
+    const script = buildDraftingScript(proj, ids, lvl);
+    assert.equal(script.steps.length, 32);
+    assert.equal(script.tailIds.length, 13);
+  });
+
   it("extracts normalized waypoints from PDF regions and ignores malformed args safely", () => {
     const pts = extractToolWaypoints({ region: [0.1, 0.2, 0.8, 0.7] });
     assert.equal(pts.length, 4);
@@ -131,5 +246,6 @@ describe("Live Assistant on-screen mouse pointer", () => {
     s = useAssistantPointer.getState();
     assert.equal(s.active, false);
     assert.equal(s.phase, "idle");
+    assert.equal(s.drafting, null);
   });
 });

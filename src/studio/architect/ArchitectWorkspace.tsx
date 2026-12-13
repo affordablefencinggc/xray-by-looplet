@@ -3,6 +3,7 @@ import { useDesignConfirmation } from "./useDesignConfirmation";
 import { historyKeyAllowed } from "./historyKeys.ts";
 import { SyncDesignMaterials } from "./SyncDesignMaterials";
 import { prepareArchitectEdits, prepareArchitectElements, registerArchitectController } from "../assistant/architectBridge.ts";
+import { buildDraftingScript, useAssistantPointer } from "../assistant/assistantPointer.ts";
 import { ArchitectPreparationRejected } from "../assistant/actionOutcome.ts";
 import { ArchitectAi } from "./ArchitectAi";
 import { AlterationStagePreview } from "./AlterationStagePreview";
@@ -411,6 +412,7 @@ export function ArchitectWorkspace() {
   // The fallback keeps pre-render hooks safe; the render boundary below keeps
   // every visible Design surface hidden until the matching session is ready.
   const p = activeSession?.value ?? emptyProject(jobId);
+  const aiDrafting = useAssistantPointer((s) => s.drafting);
   const serviceBook = useStudio(s => s.job.serviceBook);
   const [hiddenServices, setHiddenServices] = useState<string | null>(null);
   const savedServices = serviceBook?.current;
@@ -437,6 +439,7 @@ export function ArchitectWorkspace() {
   useEffect(() => {
     let cancelled = false;
     flushArchitectHistory();
+    useAssistantPointer.getState().cancelDraftingPlayback();
     // A nested Project Library switch preserves this component instance. Clear
     // every in-progress drawing and visible status before the replacement
     // project becomes interactive.
@@ -830,6 +833,13 @@ export function ArchitectWorkspace() {
     return () => el.removeEventListener("wheel", onWheel);
   });
   const drawing = useMemo(() => (levelId ? primitives(p, levelId, view) : []), [p, levelId, view]),
+    visibleDrawing = useMemo(
+      () =>
+        aiDrafting && aiDrafting.levelId === levelId && aiDrafting.hiddenIds.size > 0
+          ? drawing.filter((item) => !item.id || !aiDrafting.hiddenIds.has(item.id))
+          : drawing,
+      [drawing, aiDrafting, levelId],
+    ),
     roomList = useMemo(() => (levelId ? rooms(p, levelId) : []), [p, levelId]),
     // #159: Defer full-project material takeoff and assembly breakdown until the Materials & cost tab is active so draw edits on 1,000-element designs stay < 150 ms.
     quantities = useMemo(() => (panel === "materials" ? designQuantities(p) : null), [panel, p]),
@@ -1479,8 +1489,20 @@ export function ArchitectWorkspace() {
       const bounds = projectBounds(prepared.draft);
       setViewBox([bounds.min[0] - 1200, bounds.min[1] - 1200, Math.max(bounds.max[0] - bounds.min[0], 3000) + 2400, Math.max(bounds.max[1] - bounds.min[1], 3000) + 2400]);
       setFitToken(value => value + 1);
-      return { projectId: sessionRef.current.value.id, designRevision: sessionRef.current.value.revision, saved: true, readbackVerified: true,
-        created: prepared.created, notices: prepared.notices, counts: { walls: sessionRef.current.value.walls.length, openings: sessionRef.current.value.openings.length, lines: sessionRef.current.value.lines.length, roomTags: sessionRef.current.value.roomTags.length } };
+      const savedDraw = sessionRef.current.value;
+      const drawScript = buildDraftingScript(savedDraw, prepared.created.map((item) => item.id), levelId);
+      if (drawScript.steps.length > 0 && useAssistantPointer.getState().visible) {
+        if (drawScript.levelId && drawScript.levelId !== levelId) setLevelId(drawScript.levelId);
+        // Bring both the CAD toolbar and 2D plan canvas cleanly into view so the user watches the AI draft live.
+        const toolbarEl = document.querySelector<HTMLElement>(".arch-toolbar");
+        const canvasFrame = svg.current?.closest<HTMLElement>(".arch-canvases");
+        if (canvasFrame && canvasFrame.getBoundingClientRect().top > window.innerHeight * 0.58) {
+          (toolbarEl ?? canvasFrame).scrollIntoView({ behavior: "instant", block: "start" });
+        }
+        useAssistantPointer.getState().startDraftingPlayback(drawScript);
+      }
+      return { projectId: savedDraw.id, designRevision: savedDraw.revision, saved: true, readbackVerified: true,
+        created: prepared.created, notices: prepared.notices, counts: { walls: savedDraw.walls.length, openings: savedDraw.openings.length, lines: savedDraw.lines.length, roomTags: savedDraw.roomTags.length } };
     },
     edit(args) {
       const current = sessionRef.current;
@@ -1514,6 +1536,16 @@ export function ArchitectWorkspace() {
       const bounds = projectBounds(prepared.draft);
       setViewBox([bounds.min[0] - 1200, bounds.min[1] - 1200, Math.max(bounds.max[0] - bounds.min[0], 3000) + 2400, Math.max(bounds.max[1] - bounds.min[1], 3000) + 2400]);
       setFitToken(value => value + 1);
+      const editScript = buildDraftingScript(saved, prepared.changed.map((item) => item.id), levelId);
+      if (editScript.steps.length > 0 && useAssistantPointer.getState().visible) {
+        if (editScript.levelId && editScript.levelId !== levelId) setLevelId(editScript.levelId);
+        const toolbarEl = document.querySelector<HTMLElement>(".arch-toolbar");
+        const canvasFrame = svg.current?.closest<HTMLElement>(".arch-canvases");
+        if (canvasFrame && canvasFrame.getBoundingClientRect().top > window.innerHeight * 0.58) {
+          (toolbarEl ?? canvasFrame).scrollIntoView({ behavior: "instant", block: "start" });
+        }
+        useAssistantPointer.getState().startDraftingPlayback(editScript);
+      }
       return { projectId: saved.id, designRevision: saved.revision, saved: true, readbackVerified: true,
         changed: prepared.changed.map(item => ({ ...item, revision: revisionOf(item.id) })), removed: prepared.removed, notices: prepared.notices,
         counts: { walls: saved.walls.length, openings: saved.openings.length, lines: saved.lines.length, roomTags: saved.roomTags.length, slabs: saved.slabs.length, roofs: saved.roofs.length, levels: saved.levels.length } };
@@ -1990,8 +2022,10 @@ export function ArchitectWorkspace() {
               <button
                 key={t}
                 data-tool={t}
-                aria-pressed={tool === t}
+                data-ai-active={aiDrafting?.activeTool === t ? "true" : undefined}
+                aria-pressed={tool === t || aiDrafting?.activeTool === t}
                 onClick={() => {
+                  useAssistantPointer.getState().cancelDraftingPlayback();
                   setTool(t);
                   setView("plan");
                   resetDrawing();
@@ -2017,7 +2051,7 @@ export function ArchitectWorkspace() {
               </button>
             ))}
             <span className="arch-active-tool" role="status" aria-live="polite">
-              Active tool: {toolNames[tool]}
+              Active tool: {toolNames[aiDrafting?.activeTool && aiDrafting.activeTool in toolNames ? (aiDrafting.activeTool as Tool) : tool]}
             </span>
             <span className="arch-active-wall-preset" data-testid="active-wall-preset">
               Wall: {wallPresetLabel(wallPresetId)}
@@ -2537,6 +2571,7 @@ export function ArchitectWorkspace() {
                   data-keyboard-cursor={kbPoint ? kbPoint.map((n) => Math.round(n * 10) / 10).join(",") : undefined}
                   viewBox={viewBox.join(" ")}
                   onPointerDown={(e) => {
+                    useAssistantPointer.getState().cancelDraftingPlayback();
                     setActiveViewport("2d");
                     pointerDown(e);
                   }}
@@ -2587,10 +2622,136 @@ export function ArchitectWorkspace() {
                     />
                   ))}
                   <DrawingPrimitives
-                    items={drawing}
+                    items={visibleDrawing}
                     selected={selectionSet}
                     onPick={view === "plan" ? undefined : setSelected}
                   />
+                  {view === "plan" && aiDrafting && aiDrafting.levelId === levelId && (() => {
+                    const unitScale = Math.max(12, viewBox[2] / 240);
+                    const strokeW = unitScale * 0.9;
+                    const haloW = unitScale * 2.2;
+                    const dotR = unitScale * 1.45;
+                    const fontSize = unitScale * 3.1;
+                    return (
+                      <g className="arch-ai-drafting-overlay" pointerEvents="none" data-testid="ai-drafting-overlay">
+                        {aiDrafting.activeStroke && (() => {
+                          const { from, tip, currentLengthMm } = aiDrafting.activeStroke;
+                          const midX = (from[0] + tip[0]) / 2;
+                          const midY = (from[1] + tip[1]) / 2;
+                          const label = `${currentLengthMm.toLocaleString("en-AU")} mm`;
+                          const pillW = Math.max(fontSize * 5.2, label.length * fontSize * 0.66 + fontSize * 1.1);
+                          const pillH = fontSize * 1.65;
+                          return (
+                            <g data-testid="ai-drafting-stroke">
+                              <line
+                                x1={from[0]}
+                                y1={from[1]}
+                                x2={tip[0]}
+                                y2={tip[1]}
+                                stroke="#f59e0b"
+                                strokeOpacity={0.28}
+                                strokeWidth={haloW}
+                                strokeLinecap="round"
+                              />
+                              <line
+                                x1={from[0]}
+                                y1={from[1]}
+                                x2={tip[0]}
+                                y2={tip[1]}
+                                stroke="#d97706"
+                                strokeWidth={strokeW}
+                                strokeDasharray={`${unitScale * 2.4} ${unitScale * 1.1}`}
+                                strokeLinecap="round"
+                              />
+                              <circle cx={from[0]} cy={from[1]} r={dotR} fill="#fffefa" stroke="#d97706" strokeWidth={strokeW * 0.6} />
+                              <circle cx={tip[0]} cy={tip[1]} r={dotR * 1.15} fill="#f59e0b" stroke="#1a1815" strokeWidth={strokeW * 0.5} />
+                              {currentLengthMm >= 100 && (
+                                <g transform={`translate(${midX}, ${midY - fontSize * 1.35})`}>
+                                  <rect
+                                    x={-pillW / 2}
+                                    y={-pillH / 2}
+                                    width={pillW}
+                                    height={pillH}
+                                    rx={pillH * 0.45}
+                                    fill="#1a1815"
+                                    fillOpacity={0.92}
+                                    stroke="#f59e0b"
+                                    strokeWidth={strokeW * 0.45}
+                                  />
+                                  <text
+                                    x={0}
+                                    y={fontSize * 0.34}
+                                    textAnchor="middle"
+                                    fontSize={fontSize}
+                                    fontWeight={700}
+                                    fill="#fef3c7"
+                                    fontFamily="system-ui, sans-serif"
+                                  >
+                                    {label}
+                                  </text>
+                                </g>
+                              )}
+                            </g>
+                          );
+                        })()}
+                        {aiDrafting.activePolygon && (
+                          <g data-testid="ai-drafting-polygon">
+                            <polygon
+                              points={[...aiDrafting.activePolygon.points, aiDrafting.activePolygon.tip]
+                                .map((pt) => pt.join(","))
+                                .join(" ")}
+                              fill="#f59e0b"
+                              fillOpacity={0.14}
+                              stroke="none"
+                            />
+                            <polyline
+                              points={[...aiDrafting.activePolygon.points, aiDrafting.activePolygon.tip]
+                                .map((pt) => pt.join(","))
+                                .join(" ")}
+                              fill="none"
+                              stroke="#d97706"
+                              strokeWidth={strokeW}
+                              strokeDasharray={`${unitScale * 2.5} ${unitScale * 1.2}`}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                            {aiDrafting.activePolygon.points.map((pt, idx) => (
+                              <circle key={idx} cx={pt[0]} cy={pt[1]} r={dotR * 0.9} fill="#fffefa" stroke="#d97706" strokeWidth={strokeW * 0.55} />
+                            ))}
+                            <circle
+                              cx={aiDrafting.activePolygon.tip[0]}
+                              cy={aiDrafting.activePolygon.tip[1]}
+                              r={dotR * 1.15}
+                              fill="#f59e0b"
+                              stroke="#1a1815"
+                              strokeWidth={strokeW * 0.5}
+                            />
+                          </g>
+                        )}
+                        {aiDrafting.activePoint && (
+                          <g data-testid="ai-drafting-point">
+                            <circle
+                              cx={aiDrafting.activePoint.at[0]}
+                              cy={aiDrafting.activePoint.at[1]}
+                              r={dotR * 3.1}
+                              fill="#f59e0b"
+                              fillOpacity={0.18}
+                              stroke="#d97706"
+                              strokeWidth={strokeW * 0.7}
+                            />
+                            <circle
+                              cx={aiDrafting.activePoint.at[0]}
+                              cy={aiDrafting.activePoint.at[1]}
+                              r={dotR * 1.15}
+                              fill="#f59e0b"
+                              stroke="#1a1815"
+                              strokeWidth={strokeW * 0.5}
+                            />
+                          </g>
+                        )}
+                      </g>
+                    );
+                  })()}
                   {marquee && (
                     <rect
                       className="arch-marquee"

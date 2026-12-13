@@ -28,6 +28,18 @@
   will-change: transform, width, height, opacity;
 }
 
+.assistant-pointer-spotlight.is-tool-button {
+  border-radius: 7px;
+  border: 2px solid #d97706;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+  background: rgba(245, 158, 11, 0.12);
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 140ms ease;
+}
+
 .assistant-pointer-cursor {
   position: fixed;
   top: 0;
@@ -36,6 +48,16 @@
   transition:
     transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 220ms ease;
+}
+
+.assistant-pointer-cursor.is-drafting-glide {
+  transition:
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
+}
+
+.assistant-pointer-cursor.is-tracking {
+  transition: none;
 }
 
 .assistant-pointer-cursor.is-done {

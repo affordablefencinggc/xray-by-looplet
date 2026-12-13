@@ -5,6 +5,7 @@ import {
   clampPointerPosition,
   useAssistantPointer,
   workflowTabForPane,
+  type DraftingToolName,
   type PointerPoint,
   type PointerTargetKind,
 } from "./assistantPointer";
@@ -12,7 +13,7 @@ import "./assistantPointer.css";
 
 type Box = { left: number; top: number; width: number; height: number };
 
-function usableBox(el: Element | null | undefined, minSize = 24): Box | null {
+function usableBox(el: Element | null | undefined, minSize = 20): Box | null {
   if (!el) return null;
   const r = el.getBoundingClientRect();
   if (r.width < minSize || r.height < minSize) return null;
@@ -42,6 +43,26 @@ function findNavTabBox(pane: string | null): Box | null {
   return firstUsable([".workflow-nav .workflow-main-tabs", ".workflow-nav"], 24);
 }
 
+function findArchitectToolBox(tool: DraftingToolName): Box | null {
+  const btn = document.querySelector<HTMLButtonElement>(`.arch-toolbar button[data-tool="${tool}"]`);
+  return usableBox(btn, 18);
+}
+
+function projectPlanPointToScreen(worldPt: readonly [number, number]): { x: number; y: number } | null {
+  const svgEl = document.querySelector<SVGSVGElement>("svg.architect-plan");
+  if (!svgEl) return null;
+  const rect = svgEl.getBoundingClientRect();
+  if (rect.width < 24 || rect.height < 24) return null;
+  const ctm = svgEl.getScreenCTM();
+  if (!ctm) return null;
+  const mapped = new DOMPoint(worldPt[0], worldPt[1]).matrixTransform(ctm);
+  if (!Number.isFinite(mapped.x) || !Number.isFinite(mapped.y)) return null;
+  // Clamp gently inside the visible SVG frame so the cursor arrow stays over the plan canvas.
+  const x = Math.max(rect.left + 8, Math.min(rect.right - 8, mapped.x));
+  const y = Math.max(rect.top + 8, Math.min(rect.bottom - 8, mapped.y));
+  return { x, y };
+}
+
 /**
  * Avoid parking the cursor underneath an open floating Live Assistant panel
  * when targeting the general workspace area.
@@ -66,6 +87,7 @@ function resolveTargetBox(target: PointerTargetKind, targetPane: string | null):
       break;
     case "design-2d":
       found = firstUsable([
+        "svg.architect-plan",
         ".architect-2d canvas",
         ".architect-stage svg",
         ".architect-stage canvas",
@@ -116,7 +138,7 @@ function resolveTargetBox(target: PointerTargetKind, targetPane: string | null):
       found = firstUsable([".studio-header", "header"]);
       break;
     default:
-      found = firstUsable([".studio-main canvas", ".studio-main svg", ".studio-main"]);
+      found = firstUsable([".studio-main svg", ".studio-main canvas", ".studio-main"]);
       showHalo = false;
       break;
   }
@@ -144,8 +166,8 @@ function pointInBox(box: Box, pt: PointerPoint) {
 
 /**
  * Renders the Live Assistant's visible on-screen cursor whenever it is actively
- * working, plus a compact floating Hide/Show toggle pill when working with the
- * chat panel collapsed or on wide screens.
+ * working: clicks real workspace tabs & Architect CAD toolbar buttons and tracks
+ * exact SVG world-mm drafting strokes at 60 fps, with a Hide/Show toggle pill.
  */
 export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
   const visible = useAssistantPointer((s) => s.visible);
@@ -158,6 +180,7 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
   const waypoints = useAssistantPointer((s) => s.waypoints);
   const clickNonce = useAssistantPointer((s) => s.clickNonce);
   const actionNonce = useAssistantPointer((s) => s.actionNonce);
+  const drafting = useAssistantPointer((s) => s.drafting);
   const toggleVisible = useAssistantPointer((s) => s.toggleVisible);
 
   const [stepIndex, setStepIndex] = useState(0);
@@ -175,22 +198,45 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
     setStepIndex(0);
   }, [actionNonce]);
 
-  // Smoothly walk through the active action's real waypoints while working.
+  // Only step through explicit tool waypoints (never wander aimlessly while thinking).
   useEffect(() => {
-    if (!active || !visible || phase === "done" || waypoints.length <= 1) return;
-    const intervalMs = phase === "tool" ? 560 : 1250;
+    if (!active || !visible || phase !== "tool" || drafting || waypoints.length <= 1) return;
     const timer = window.setInterval(() => {
       setStepIndex((i) => (i + 1) % waypoints.length);
-    }, intervalMs);
+    }, 520);
     return () => window.clearInterval(timer);
-  }, [active, visible, phase, waypoints.length, actionNonce]);
+  }, [active, visible, phase, drafting, waypoints.length, actionNonce]);
 
-  // Recompute screen coordinates whenever the target, waypoint, or viewport changes.
+  // Recompute exact screen coordinates whenever live drafting state, target, waypoint, or viewport changes.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const update = () => {
       setViewportWidth(window.innerWidth);
       if (!active || !visible) return;
+
+      // Priority 1: Live stroke-by-stroke CAD drafting choreography (exact toolbar button or exact SVG CTM coordinate).
+      if (drafting) {
+        if (drafting.toolbarClickTool) {
+          const toolBox = findArchitectToolBox(drafting.toolbarClickTool);
+          if (toolBox) {
+            const cx = toolBox.left + toolBox.width * 0.5;
+            const cy = toolBox.top + toolBox.height * 0.55;
+            setCoords(clampPointerPosition(cx, cy, window.innerWidth, window.innerHeight));
+            setHalo(null);
+            return;
+          }
+        }
+        if (drafting.worldCursor) {
+          const mapped = projectPlanPointToScreen(drafting.worldCursor);
+          if (mapped) {
+            setCoords(clampPointerPosition(mapped.x, mapped.y, window.innerWidth, window.innerHeight));
+            setHalo(null);
+            return;
+          }
+        }
+      }
+
+      // Priority 2: Standard tool target (nav tab, viewer canvas, drawings sheet, takeoff, etc.)
       const { box, showHalo } = resolveTargetBox(target, targetPane);
       const pt = waypoints[stepIndex % Math.max(1, waypoints.length)] ?? { x: 0.5, y: 0.5 };
       const raw = pointInBox(box, pt);
@@ -204,12 +250,17 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };
-  }, [active, visible, phase, target, targetPane, waypoints, stepIndex, actionNonce]);
+  }, [active, visible, phase, target, targetPane, waypoints, stepIndex, actionNonce, drafting]);
 
   if (typeof document === "undefined" || !active) return null;
 
   // Show the floating quick-hide pill when working with the panel collapsed, or on wide desktop screens.
   const showQuickPill = !panelOpen || viewportWidth >= 960;
+  const cursorModeClass = drafting
+    ? drafting.tracking
+      ? " is-tracking"
+      : " is-drafting-glide"
+    : "";
 
   return createPortal(
     <>
@@ -217,7 +268,7 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
         <div className="assistant-pointer-layer" aria-hidden="true" data-testid="assistant-pointer-layer">
           {halo && (
             <div
-              className="assistant-pointer-spotlight"
+              className={`assistant-pointer-spotlight${drafting?.toolbarClickTool ? " is-tool-button" : ""}`}
               style={{
                 transform: `translate3d(${Math.round(halo.left)}px, ${Math.round(halo.top)}px, 0)`,
                 width: `${Math.round(halo.width)}px`,
@@ -226,10 +277,12 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
             />
           )}
           <div
-            className={`assistant-pointer-cursor is-${phase}${coords.flipX ? " is-flip-x" : ""}${coords.flipY ? " is-flip-y" : ""}`}
+            className={`assistant-pointer-cursor is-${phase}${cursorModeClass}${coords.flipX ? " is-flip-x" : ""}${coords.flipY ? " is-flip-y" : ""}`}
             data-testid="assistant-pointer-cursor"
             data-phase={phase}
             data-target={target}
+            data-drafting-tool={drafting?.activeTool ?? ""}
+            data-drafting-tracking={drafting?.tracking ? "true" : "false"}
             style={{ transform: `translate3d(${coords.x}px, ${coords.y}px, 0)` }}
           >
             {clickNonce > 0 && <span key={clickNonce} className="assistant-pointer-ripple" />}
