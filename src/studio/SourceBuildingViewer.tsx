@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { PanelTopClose, PanelTopOpen, Box, Camera, Download, Expand, Film, Footprints, Layers, MousePointer2, Pencil, Plus, ScanLine, Share2, Sparkles, Sun, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { PanelTopClose, PanelTopOpen, Box, Camera, Download, Expand, Film, Footprints, Layers, MapPin, MousePointer2, Pencil, Plus, ScanLine, Share2, Sparkles, Sun, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useStudio } from "./store";
 import { inspectPlanBytes } from "./documents";
 import { activePlanForCurrentProject } from "./activePlanScope";
@@ -41,6 +41,16 @@ import {
   type PresentCameraScene,
   type PresentTimePresetId,
 } from "./presentMode";
+import {
+  createCollaborationPin,
+  emitJumpToPin,
+  loadProjectPins,
+  saveProjectPins,
+  subscribeJumpToPin,
+  subscribePinsUpdated,
+  type CollaborationPin,
+} from "./collaborationPins";
+import { CollaborationPinsDrawer, PinDropComposerModal } from "./CollaborationPinsDrawer";
 import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard";
 import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank";
 import { WalkStartDialog, type WalkStart } from "./WalkStartDialog";
@@ -127,6 +137,8 @@ type SceneApi = {
     onProgress: (pct: number) => void,
     signal: AbortSignal,
   ) => Promise<Blob | null>;
+  setPinPickMode: (enabled: boolean) => void;
+  setPinOverlayRoot: (el: HTMLDivElement | null) => void;
   options: (value: ViewOptions) => void;
   select: (id: string | null) => void;
   isolate: (ids: readonly string[] | null) => void;
@@ -185,6 +197,7 @@ function createBuildingScene(
   onDoor: (state: WalkDoorState | null) => void,
   onDraftsmanStatus?: (status: DraftsmanStatus | null) => void,
   onMeasure?: (state: DesignMeasureState) => void,
+  onPinPicked?: (hit: { point: [number, number, number]; partId: string | null }) => void,
 ): SceneApi {
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -246,6 +259,9 @@ function createBuildingScene(
   let presentActive = false;
   let presentTimePreset: PresentTimePresetId = "morning";
   let cameraGlide: { from: PresentCameraPose; to: PresentCameraPose; startedAt: number; durationMs: number } | null = null;
+  let pinPickMode = false;
+  let pinOverlayRoot: HTMLDivElement | null = null;
+  const pinProjVec = new THREE.Vector3();
   let disposed = false,
     frame = 0;
   const render = () => {
@@ -282,6 +298,26 @@ function createBuildingScene(
     }
     site.draw(() => renderer.render(scene, camera));
     scope?.render();
+    if (pinOverlayRoot) {
+      const w = renderer.domElement.clientWidth || host.clientWidth || 1;
+      const h = renderer.domElement.clientHeight || host.clientHeight || 1;
+      const markers = pinOverlayRoot.querySelectorAll<HTMLElement>("[data-pin-world]");
+      for (const el of markers) {
+        const raw = el.dataset.pinWorld;
+        if (!raw) continue;
+        const nums = raw.split(",").map(Number);
+        if (nums.length !== 3 || !nums.every(Number.isFinite)) continue;
+        pinProjVec.set(nums[0]!, nums[1]!, nums[2]!).project(camera);
+        if (pinProjVec.z > 1 || pinProjVec.z < -1) {
+          el.style.display = "none";
+          continue;
+        }
+        const sx = (pinProjVec.x * 0.5 + 0.5) * w;
+        const sy = (-pinProjVec.y * 0.5 + 0.5) * h;
+        el.style.display = "inline-flex";
+        el.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, -100%)`;
+      }
+    }
     renderer.domElement.dataset.renderCalls = String(renderer.info.render.calls);
     renderer.domElement.dataset.frameCount = String(
       Number(renderer.domElement.dataset.frameCount ?? 0) + 1,
@@ -649,7 +685,16 @@ function createBuildingScene(
     }
     down = null;
     if (measureLayer?.pick(event.clientX, event.clientY)) return;
-    onSelect(visibleHit(event.clientX, event.clientY)?.object.userData.partId ?? null);
+    const hit = visibleHit(event.clientX, event.clientY);
+    if (pinPickMode && onPinPicked) {
+      pinPickMode = false;
+      const pt: [number, number, number] = hit
+        ? [Math.round(hit.point.x * 1000) / 1000, Math.round(hit.point.y * 1000) / 1000, Math.round(hit.point.z * 1000) / 1000]
+        : [Math.round(controls.target.x * 1000) / 1000, Math.round(controls.target.y * 1000) / 1000, Math.round(controls.target.z * 1000) / 1000];
+      onPinPicked({ point: pt, partId: hit?.object.userData.partId ?? null });
+      return;
+    }
+    onSelect(hit?.object.userData.partId ?? null);
   };
   function visibleHit(x: number, y: number) {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -1010,6 +1055,14 @@ function createBuildingScene(
       if (recorder.state !== "inactive") recorder.stop();
       onProgress(100);
       return donePromise;
+    },
+    setPinPickMode(enabled: boolean) {
+      pinPickMode = enabled;
+      renderer.domElement.style.cursor = enabled ? "crosshair" : "";
+    },
+    setPinOverlayRoot(el: HTMLDivElement | null) {
+      pinOverlayRoot = el;
+      invalidate();
     },
     scope(value) {
       scope?.setOptions(value);
@@ -1657,6 +1710,44 @@ function CatalogBuildingViewer({
   const [presentStatus, setPresentStatus] = useState<string | null>(null);
   const [recordingVideo, setRecordingVideo] = useState<{ progress: number } | null>(null);
   const videoAbortRef = useRef<AbortController | null>(null);
+  const [collabPins, setCollabPins] = useState<CollaborationPin[]>([]);
+  const [dropPinMode3d, setDropPinMode3d] = useState(false);
+  const [pendingPin3d, setPendingPin3d] = useState<{ point: [number, number, number]; partId: string | null } | null>(null);
+  const [pinsDrawerOpen3d, setPinsDrawerOpen3d] = useState(false);
+  const [selectedPinId3d, setSelectedPinId3d] = useState<string | null>(null);
+  const pinOverlayRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    const refresh = () => {
+      void loadProjectPins(job.id).then((res) => {
+        if (alive) setCollabPins(res.pins);
+      });
+    };
+    refresh();
+    const unsub = subscribePinsUpdated(job.id, refresh);
+    return () => {
+      alive = false;
+      unsub();
+    };
+  }, [job.id]);
+
+  useEffect(() => {
+    api.current?.setPinPickMode(dropPinMode3d);
+  }, [dropPinMode3d]);
+
+  useEffect(() => subscribeJumpToPin((pin) => {
+    if (pin.projectId !== job.id || pin.surface !== "3d-model" || pin.position.length !== 3) return;
+    const [x, y, z] = pin.position;
+    api.current?.glideToCamera({
+      position: [x + 5.5, y + 3.2, z + 5.5],
+      target: [x, y, z],
+      fov: 38,
+    }, 900);
+    if (pin.partId) setSelected(pin.partId);
+    setSelectedPinId3d(pin.id);
+    setPinsDrawerOpen3d(true);
+  }), [job.id]);
 
   useEffect(() => {
     let active = true;
@@ -1905,7 +1996,12 @@ function CatalogBuildingViewer({
         setDoorState,
         (status) => setDraftsmanStatus(status),
         setMeasureState,
+        (hit) => {
+          setDropPinMode3d(false);
+          setPendingPin3d(hit);
+        },
       );
+      api.current?.setPinOverlayRoot(pinOverlayRef.current);
       setMeasureState(idleMeasure);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -2278,6 +2374,10 @@ function CatalogBuildingViewer({
     if (!isDisplayable) return;
     api.current?.setPresentMode(presentMode, presentTime);
   }, [presentMode, presentTime, isDisplayable, sceneDigest]);
+  useEffect(() => {
+    if (!isDisplayable) return;
+    api.current?.setPinOverlayRoot(pinOverlayRef.current);
+  }, [collabPins.length, sceneDigest, isDisplayable]);
   const hasMeasurementScale = Boolean(measurementScaleForModel(
     model?.summary.calibration
       ? { ...model.summary.calibration, dimensionCheck: model.summary.dimensionCheck }
@@ -2438,6 +2538,26 @@ function CatalogBuildingViewer({
           {isDisplayable ? (
             <>
               <div className="building-canvas" ref={host} />
+              <div className="collab-3d-pin-layer" ref={pinOverlayRef} data-testid="collab-3d-pin-layer">
+                {collabPins
+                  .filter((pin) => pin.surface === "3d-model" && pin.position.length === 3)
+                  .map((pin) => (
+                    <button
+                      key={pin.id}
+                      type="button"
+                      className={`collab-3d-pin-marker is-${pin.status}`}
+                      data-pin-world={pin.position.join(",")}
+                      data-testid={`collab-3d-pin-${pin.number}`}
+                      title={`#${pin.number} ${pin.title} (${pin.status})`}
+                      onClick={() => {
+                        setSelectedPinId3d(pin.id);
+                        setPinsDrawerOpen3d(true);
+                      }}
+                    >
+                      #{pin.number}
+                    </button>
+                  ))}
+              </div>
               <div className="building-toolbar" role="toolbar" aria-label="3D view controls" data-folded={toolsFolded && navigationMode === "orbit"}>
                 {designed && site.button}
                 {navigationMode === "orbit" && <button type="button" className="building-fold-tools" aria-expanded={!toolsFolded}
@@ -2524,6 +2644,29 @@ function CatalogBuildingViewer({
                   >
                     <Sparkles size={15} />
                     {presentMode ? "Exit Present" : "Present"}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="drop-pin-3d-btn"
+                    aria-pressed={dropPinMode3d}
+                    title="Click any surface on the 3D model to drop a staff/client approval tag"
+                    onClick={() => {
+                      setDropPinMode3d((v) => !v);
+                      setPendingPin3d(null);
+                    }}
+                  >
+                    <MapPin size={14} />
+                    {dropPinMode3d ? "Click 3D model…" : "Drop tag"}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="open-pins-3d-btn"
+                    aria-pressed={pinsDrawerOpen3d}
+                    title="Open project staff & client approval tags"
+                    onClick={() => setPinsDrawerOpen3d((v) => !v)}
+                  >
+                    <MapPin size={14} />
+                    Tags ({collabPins.length})
                   </button>
                   {navigationMode !== "orbit" && navigationCapture === "drag" && <button type="button" onClick={() => { void api.current?.captureNavigation(); }}>Capture mouse</button>}
                   <button
@@ -2721,6 +2864,53 @@ function CatalogBuildingViewer({
                 </section>
               )}
               {walkPicker && <WalkStartDialog model={model} initialFloor={walkPicker.floor ?? options.level} reason={walkPicker.reason} onClose={() => setWalkPicker(null)} onStart={(_floor, point) => navigate("walk", point)} />}
+              {pendingPin3d && (
+                <PinDropComposerModal
+                  surfaceLabel="3D Model"
+                  defaultTitle={pendingPin3d.partId ? `Review ${model?.objects.find((o) => o.id === pendingPin3d.partId)?.label ?? pendingPin3d.partId}` : ""}
+                  onCancel={() => setPendingPin3d(null)}
+                  onSubmit={(data) => {
+                    const created = createCollaborationPin(collabPins, {
+                      projectId: job.id,
+                      surface: "3d-model",
+                      position: pendingPin3d.point,
+                      ...(pendingPin3d.partId ? { partId: pendingPin3d.partId } : {}),
+                      ...data,
+                    });
+                    const next = [...collabPins, created];
+                    setPendingPin3d(null);
+                    setSelectedPinId3d(created.id);
+                    setPinsDrawerOpen3d(true);
+                    void saveProjectPins(job.id, next).then((res) => {
+                      if (res.ok) setCollabPins(next);
+                      else if (res.error) setError(res.error);
+                    });
+                  }}
+                />
+              )}
+              {pinsDrawerOpen3d && (
+                <CollaborationPinsDrawer
+                  projectId={job.id}
+                  projectName={job.name || modelTitle}
+                  pins={collabPins}
+                  selectedPinId={selectedPinId3d}
+                  onSelectPin={setSelectedPinId3d}
+                  onClose={() => setPinsDrawerOpen3d(false)}
+                  onJumpToPin={(pin) => {
+                    if (pin.surface === "2d-plan") {
+                      useStudio.getState().setPane("sketch");
+                      setTimeout(() => emitJumpToPin(pin), 120);
+                      return;
+                    }
+                    emitJumpToPin(pin);
+                  }}
+                  onSavePins={async (next) => {
+                    const res = await saveProjectPins(job.id, next);
+                    if (res.ok) setCollabPins(next);
+                    else if (res.error) setError(res.error);
+                  }}
+                />
+              )}
               {config.id === "caroline" && (
                 <div className="building-svg-export">
                   {svgAvailable ? (

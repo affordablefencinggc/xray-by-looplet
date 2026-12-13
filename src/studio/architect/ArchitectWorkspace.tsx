@@ -51,9 +51,20 @@ import {
   Trash2,
   FolderOpen,
   Link2,
+  MapPin,
 } from "lucide-react";
 import { captureSvgElementToPng, saveProjectSnapshot } from "../snapshots/snapshotStore";
 import { SnapshotsFolderDrawer, useProjectSnapshots } from "../snapshots/SnapshotsFolderPanel";
+import {
+  createCollaborationPin,
+  emitJumpToPin,
+  loadProjectPins,
+  saveProjectPins,
+  subscribeJumpToPin,
+  subscribePinsUpdated,
+  type CollaborationPin,
+} from "../collaborationPins";
+import { CollaborationPinsDrawer, PinDropComposerModal } from "../CollaborationPinsDrawer";
 import { useStudio } from "../store";
 import {
   emptyProject,
@@ -413,6 +424,35 @@ export function ArchitectWorkspace() {
   // every visible Design surface hidden until the matching session is ready.
   const p = activeSession?.value ?? emptyProject(jobId);
   const aiDrafting = useAssistantPointer((s) => s.drafting);
+  const [collabPins, setCollabPins] = useState<CollaborationPin[]>([]);
+  const [dropPinMode, setDropPinMode] = useState(false);
+  const [pendingPinPt, setPendingPinPt] = useState<Point | null>(null);
+  const [pinsDrawerOpen, setPinsDrawerOpen] = useState(false);
+  const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const refresh = () => {
+      void loadProjectPins(jobId).then((res) => {
+        if (alive) setCollabPins(res.pins);
+      });
+    };
+    refresh();
+    const unsub = subscribePinsUpdated(jobId, refresh);
+    return () => {
+      alive = false;
+      unsub();
+    };
+  }, [jobId]);
+  useEffect(() => subscribeJumpToPin((pin) => {
+    if (pin.projectId !== jobId || pin.surface !== "2d-plan") return;
+    if (pin.levelId && p.levels.some((l) => l.id === pin.levelId)) setLevelId(pin.levelId);
+    setPanel("draw");
+    setView("plan");
+    const [px, py] = pin.position;
+    setViewBox((b) => [px - b[2] / 2, py - b[3] / 2, b[2], b[3]]);
+    setSelectedPinId(pin.id);
+    setPinsDrawerOpen(true);
+  }), [jobId, p.levels]);
   const serviceBook = useStudio(s => s.job.serviceBook);
   const [hiddenServices, setHiddenServices] = useState<string | null>(null);
   const savedServices = serviceBook?.current;
@@ -2548,6 +2588,27 @@ export function ArchitectWorkspace() {
                 >
                   <FolderOpen size={14} /> Snapshots ({projectSnapshots.length})
                 </button>
+                <button
+                  type="button"
+                  data-testid="drop-pin-2d-btn"
+                  aria-pressed={dropPinMode}
+                  title="Drop a numbered staff review or client approval tag anywhere on the 2D plan"
+                  onClick={() => {
+                    setDropPinMode((v) => !v);
+                    setPendingPinPt(null);
+                  }}
+                >
+                  <MapPin size={14} /> {dropPinMode ? "Click plan to drop tag…" : "Drop tag"}
+                </button>
+                <button
+                  type="button"
+                  data-testid="open-pins-2d-btn"
+                  aria-pressed={pinsDrawerOpen}
+                  title="Open project staff & client approval tags"
+                  onClick={() => setPinsDrawerOpen((v) => !v)}
+                >
+                  <MapPin size={14} /> Tags ({collabPins.length})
+                </button>
                 {/* U-05: right above the plan at every size, so a keyboard user sees where the cross-hair is and what Enter did. */}
                 <span id={keyboardHelpId} className="canvas-keyboard-hidden">{KEYBOARD_DESIGN_HELP}</span>
                 <span className={kbPoint ? "arch-keyboard-status" : "canvas-keyboard-hidden"} role="status" aria-live="polite" data-keyboard-announcement="">{kbAnnouncement}</span>
@@ -2573,6 +2634,13 @@ export function ArchitectWorkspace() {
                   onPointerDown={(e) => {
                     useAssistantPointer.getState().cancelDraftingPlayback();
                     setActiveViewport("2d");
+                    if (dropPinMode && e.button === 0) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setPendingPinPt(toPoint(e));
+                      setDropPinMode(false);
+                      return;
+                    }
                     pointerDown(e);
                   }}
                   onPointerMove={pointerMove}
@@ -2626,6 +2694,49 @@ export function ArchitectWorkspace() {
                     selected={selectionSet}
                     onPick={view === "plan" ? undefined : setSelected}
                   />
+                  {view === "plan" && collabPins.some((pin) => pin.surface === "2d-plan" && (!pin.levelId || pin.levelId === levelId)) && (() => {
+                    const pinScale = Math.max(18, viewBox[2] / 120);
+                    return (
+                      <g className="arch-collab-pins-layer" data-testid="arch-2d-pins-layer">
+                        {collabPins
+                          .filter((pin) => pin.surface === "2d-plan" && (!pin.levelId || pin.levelId === levelId))
+                          .map((pin) => {
+                            const [px, py] = pin.position;
+                            const fill = pin.status === "approved" ? "#15803d" : pin.status === "denied" ? "#b91c1c" : "#d97706";
+                            const isSel = selectedPinId === pin.id;
+                            return (
+                              <g
+                                key={pin.id}
+                                transform={`translate(${px}, ${py})`}
+                                data-testid={`arch-2d-pin-${pin.number}`}
+                                style={{ cursor: "pointer" }}
+                                onClick={(ev) => {
+                                  ev.stopPropagation();
+                                  setSelectedPinId(pin.id);
+                                  setPinsDrawerOpen(true);
+                                }}
+                              >
+                                {isSel && (
+                                  <circle cx={0} cy={0} r={pinScale * 2.5} fill={fill} fillOpacity={0.22} stroke={fill} strokeWidth={pinScale * 0.25} />
+                                )}
+                                <circle cx={0} cy={0} r={pinScale * 1.65} fill={fill} stroke="#ffffff" strokeWidth={pinScale * 0.35} />
+                                <text
+                                  x={0}
+                                  y={pinScale * 0.55}
+                                  textAnchor="middle"
+                                  fontSize={pinScale * 1.5}
+                                  fontWeight={800}
+                                  fill="#ffffff"
+                                  fontFamily="system-ui, sans-serif"
+                                >
+                                  {pin.number}
+                                </text>
+                              </g>
+                            );
+                          })}
+                      </g>
+                    );
+                  })()}
                   {view === "plan" && aiDrafting && aiDrafting.levelId === levelId && (() => {
                     const unitScale = Math.max(12, viewBox[2] / 240);
                     const strokeW = unitScale * 0.9;
@@ -2913,6 +3024,59 @@ export function ArchitectWorkspace() {
                 open={snapshotsOpen}
                 onClose={() => setSnapshotsOpen(false)}
               />
+              {pendingPinPt && (
+                <PinDropComposerModal
+                  surfaceLabel="2D Plan"
+                  onCancel={() => setPendingPinPt(null)}
+                  onSubmit={(data) => {
+                    const created = createCollaborationPin(collabPins, {
+                      projectId: jobId,
+                      surface: "2d-plan",
+                      position: [Math.round(pendingPinPt[0]), Math.round(pendingPinPt[1])],
+                      levelId,
+                      designRevision: p.revision,
+                      ...data,
+                    });
+                    const next = [...collabPins, created];
+                    setPendingPinPt(null);
+                    setSelectedPinId(created.id);
+                    setPinsDrawerOpen(true);
+                    void saveProjectPins(jobId, next).then((res) => {
+                      if (res.ok) {
+                        setCollabPins(next);
+                        setNotice(`Dropped approval tag #${created.number}: ${created.title}`);
+                      } else if (res.error) setError(res.error);
+                    });
+                  }}
+                />
+              )}
+              {pinsDrawerOpen && (
+                <CollaborationPinsDrawer
+                  projectId={jobId}
+                  projectName={p.name || "X-Ray design"}
+                  pins={collabPins}
+                  selectedPinId={selectedPinId}
+                  onSelectPin={setSelectedPinId}
+                  onClose={() => setPinsDrawerOpen(false)}
+                  onJumpToPin={(pin) => {
+                    if (pin.surface === "3d-model") {
+                      useStudio.getState().setPane("model");
+                      setTimeout(() => emitJumpToPin(pin), 120);
+                      return;
+                    }
+                    emitJumpToPin(pin);
+                  }}
+                  onSavePins={async (next, msg) => {
+                    const res = await saveProjectPins(jobId, next);
+                    if (res.ok) {
+                      setCollabPins(next);
+                      setNotice(msg);
+                    } else if (res.error) {
+                      setError(res.error);
+                    }
+                  }}
+                />
+              )}
               <div className="arch-status">
                 <b>{toolNames[tool]}</b>
                 <CursorReadout project={p} cursor={cursor} localId={readoutOriginId} />
