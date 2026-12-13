@@ -171,9 +171,26 @@ export const takeoffLinkSchema = z.object({ itemId: z.string().min(1).max(120), 
   wastePercent: z.number().finite().min(0).max(1000).optional(),
   measuredQuantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/).optional() }).strict();
 export type TakeoffLink = z.infer<typeof takeoffLinkSchema>;
+/** Provenance for an assembly-derived or template-applied worksheet line (transparent formula + override audit). */
+export const assemblyLinkSchema = z.object({
+  assemblyId: z.string().min(1).max(120),
+  assemblyName: z.string().trim().min(1).max(200),
+  lineKey: z.string().min(1).max(120),
+  formula: z.string().min(1).max(500),
+  basis: z.enum(["assembly-derived", "override"]),
+  computedQuantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/),
+  inputSummary: z.string().max(400),
+  overrideReason: z.string().max(400).optional(),
+  templateRef: z.object({
+    templateId: z.string().min(1).max(120),
+    templateName: z.string().trim().min(1).max(200),
+    version: z.number().int().positive(),
+  }).strict().optional(),
+}).strict();
+export type AssemblyLink = z.infer<typeof assemblyLinkSchema>;
 const worksheetLineSchema = z.object({ id: z.string().uuid(), bookId: z.string().uuid(), bookRevision: z.number().int().positive(),
   sourceLine: z.number().int().positive(), quantity: z.string().regex(/^\d{1,10}(?:\.\d{1,6})?$/).refine(v => Number(v) <= 1e9),
-  addedAt: z.string().datetime(), bom: bomLinkSchema.optional(), takeoff: takeoffLinkSchema.optional() }).strict();
+  addedAt: z.string().datetime(), bom: bomLinkSchema.optional(), takeoff: takeoffLinkSchema.optional(), assembly: assemblyLinkSchema.optional() }).strict();
 /** E-06: a removal of a whole price book from the priced lines: each removed line exactly, and where it stood, so it can be put back;
  * and whether the removal archived the book, so undo can make it active again. */
 export const priceBookRemovalUndoSchema = z.object({ bookId: z.string().uuid(), removedAt: z.string().datetime(),
@@ -461,6 +478,19 @@ export function removePricedLine(library: PriceBookLibrary, id: string): PriceBo
   if (!library.worksheet.some(line => line.id === id)) throw Error("Priced line no longer exists.");
   return priceBookLibrarySchema.parse({ ...library, revision: library.revision + 1, worksheet: library.worksheet.filter(line => line.id !== id) });
 }
+export const STALE_RATE_DAYS = 90;
+/** Whole calendar days since a rate's YYYY-MM-DD effective date (negative if future-dated). */
+export function rateAgeDays(effectiveDate: string, now: Date = new Date()): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) return null;
+  const parsed = Date.parse(`${effectiveDate}T00:00:00Z`);
+  if (!Number.isFinite(parsed)) return null;
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return Math.floor((todayUtc - parsed) / 86_400_000);
+}
+export function isRateStale(effectiveDate: string, now: Date = new Date(), thresholdDays = STALE_RATE_DAYS): boolean {
+  const age = rateAgeDays(effectiveDate, now);
+  return age !== null && age > thresholdDays;
+}
 export function resolvePricedLine(library: PriceBookLibrary, line: PriceBookLibrary["worksheet"][number]) {
   const book = library.books.find(b => b.id === line.bookId), revision = book?.revisions.find(r => r.revision === line.bookRevision), row = revision?.rows.find(r => r.sourceLine === line.sourceLine);
   if (!book || !revision || !row) throw Error("The priced line's source rate could not be found.");
@@ -524,7 +554,12 @@ function pricedLineCells(library: PriceBookLibrary, line: PriceBookLibrary["work
           const basis = normalizeMaterialQuantity({ quantity: line.bom!.bomQuantity, materialUnit: line.bom!.unit, supplierUnit: r.row.unit,
             normalization: line.bom!.normalization!, rounding: line.bom!.rounding });
           return `material register ${line.bom!.commitRevision}: ${line.bom!.key}; ${basis.basis}`;
-        })() : `material register ${line.bom.commitRevision}: ${line.bom.key} ${line.bom.bomQuantity} ${line.bom.unit} x ${line.bom.factor ?? "?"}${line.bom.rounding === "up" ? " rounded up" : ""} (legacy factor; dimensional basis not recorded)` : "entered"];
+        })() : `material register ${line.bom.commitRevision}: ${line.bom.key} ${line.bom.bomQuantity} ${line.bom.unit} x ${line.bom.factor ?? "?"}${line.bom.rounding === "up" ? " rounded up" : ""} (legacy factor; dimensional basis not recorded)`
+          : line.assembly
+            ? line.assembly.basis === "override"
+              ? `assembly override (${line.assembly.assemblyName}: ${line.assembly.formula} = ${line.assembly.computedQuantity}; ${line.assembly.overrideReason || "estimator override"})`
+              : `assembly-derived (${line.assembly.assemblyName}: ${line.assembly.formula}; ${line.assembly.inputSummary})`
+            : "entered"];
 }
 export function priceRevisionCsv(book: PriceBook, revisionNumber: number) {
   const r = book.revisions.find(v => v.revision === revisionNumber);

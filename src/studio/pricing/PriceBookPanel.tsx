@@ -12,10 +12,12 @@ import { ScenariosSection } from "./ScenariosSection.tsx";
 import { ESTIMATE_SECTIONS, SectionJump } from "../SectionJump.tsx";
 import { describeSaveState, nextSaveState, type PriceBookSaveState } from "./priceBookSaveState.ts";
 import { Archive, Download, FileUp, Plus, RefreshCw } from "lucide-react";
-import { addPricedLine, appendPriceBookRevision, editPriceBook, parsePriceCsv, previewPriceRows, priceBookError,
-  priceCsvTemplate, priceImportSchema, priceLineAmount, priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTable, pricedWorksheetTotals, readBrowserPriceBooks, removePricedLine,
-  resolvePricedLine, resolveProjectTaxSetting, savePriceBooks, setProjectTaxSetting, suggestPriceMapping, priceBookKey, priceConditionsText, PRICE_CSV_LIMIT,
+import { addPricedLine, appendPriceBookRevision, editPriceBook, isRateStale, parsePriceCsv, previewPriceRows, priceBookError,
+  priceCsvTemplate, priceImportSchema, priceLineAmount, priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTable, pricedWorksheetTotals, rateAgeDays, readBrowserPriceBooks, removePricedLine,
+  resolvePricedLine, resolveProjectTaxSetting, savePriceBooks, setProjectTaxSetting, STALE_RATE_DAYS, suggestPriceMapping, priceBookKey, priceConditionsText, PRICE_CSV_LIMIT,
   type CsvTable, type PriceBook, type PriceBookLibrary, type PriceBookSession, type PriceImport, type PriceMapping, type ProjectTaxMode } from "./priceBooks.ts";
+import { QuoteTemplatesSection } from "./QuoteTemplatesSection.tsx";
+import { overrideAssemblyLineQuantity } from "./quoteTemplates.ts";
 import "./priceBooks.css";
 import { workbookPriceTable, type PriceWorkbook } from "./priceWorkbookTable.ts";
 import { readPriceWorkbookInWorker } from "./priceWorkbookClient.ts";
@@ -304,7 +306,9 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
         if (line.bom?.normalization) try { basis = normalizeMaterialQuantity({ quantity: line.bom.bomQuantity, materialUnit: line.bom.unit, supplierUnit: resolved.row.unit,
           normalization: line.bom.normalization, rounding: line.bom.rounding }).basis; }
         catch { basis = "Saved conversion basis no longer matches the source units; review this mapping."; }
-        return <article className="price-book-card" key={line.id}><h3>{resolved.row.description}</h3><p>{shownQuantityRate(line.quantity, resolved.row.unit, resolved.row.rate, units)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p><p className="price-help">{displayBookName(resolved.book.name)} · revision {line.bookRevision}{isTypedRateSupplier(resolved.revision.metadata.supplier) ? "" : ` · source line ${line.sourceLine}`} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{!isTypedRateSupplier(resolved.revision.metadata.supplier) && <p className="price-help" data-price-conditions={priceConditionsText(resolved.row.conditions)}>{priceConditionsText(resolved.row.conditions)}</p>}{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}<TakeoffLineNote line={line} offers={takeoffOffers} disabled={!!disabled}
+        const rateAge = rateAgeDays(resolved.revision.metadata.effectiveDate);
+        const rateStale = isRateStale(resolved.revision.metadata.effectiveDate);
+        return <article className="price-book-card" key={line.id}><h3>{resolved.row.description}{line.assembly && <> <span className={`qt-badge ${line.assembly.basis === "override" ? "is-override" : "is-derived"}`}>{line.assembly.basis === "override" ? "Override" : "Assembly-derived"}</span></>}{line.assembly?.templateRef && <> <span className="qt-badge">Template &ldquo;{line.assembly.templateRef.templateName}&rdquo; v{line.assembly.templateRef.version}</span></>}{rateStale && <> <span className="qt-badge is-stale" data-testid="stale-rate-badge">Stale rate ({rateAge}d &gt;{STALE_RATE_DAYS}d)</span></>}</h3><p>{shownQuantityRate(line.quantity, resolved.row.unit, resolved.row.rate, units)} = <strong>{resolved.revision.metadata.currency} {resolved.amount}</strong> · {taxLabel(resolved.revision.metadata.taxBasis)}</p>{line.assembly && <p className="price-help" data-assembly-line={line.assembly.assemblyId}>Formula: <code className="qt-formula-code">{line.assembly.formula}</code> ({line.assembly.inputSummary}){line.assembly.basis === "override" ? ` · Computed ${line.assembly.computedQuantity}, overridden: ${line.assembly.overrideReason ?? "estimator override"}` : ""}</p>}<p className="price-help">{displayBookName(resolved.book.name)} · revision {line.bookRevision}{isTypedRateSupplier(resolved.revision.metadata.supplier) ? "" : ` · source line ${line.sourceLine}`} · {resolved.revision.metadata.supplier} · effective {resolved.revision.metadata.effectiveDate}</p><p className="price-help">{resolved.revision.metadata.sourceReference}</p>{!isTypedRateSupplier(resolved.revision.metadata.supplier) && <p className="price-help" data-price-conditions={priceConditionsText(resolved.row.conditions)}>{priceConditionsText(resolved.row.conditions)}</p>}{resolved.outdated && <p>Newer pricing is available. This applied line retains its original rate.</p>}{line.assembly && !disabled && <AssemblyOverrideControl line={line} onOverride={(qty, reason) => { try { void save(overrideAssemblyLineQuantity(value, line.id, qty, reason), `Recorded quantity override on ${resolved.row.description}.`); } catch (error) { setNotice(priceBookError(error)); } }} />}<TakeoffLineNote line={line} offers={takeoffOffers} disabled={!!disabled}
           onUpdate={() => { try { void save(updateLineFromTakeoff(value, line.id, takeoffOffers ?? []), `${resolved.row.description} updated to the takeoff quantity.`); } catch (error) { setNotice(priceBookError(error)); } }}
           onUnlink={() => { try { void save(unlinkTakeoffLine(value, line.id), `${resolved.row.description} keeps its quantity and no longer follows the takeoff.`); } catch (error) { setNotice(priceBookError(error)); } }} />{line.bom ? <p className="price-help" data-bom-linked={line.bom.key}>{line.bom.normalization ? <>Material register {line.bom.commitRevision}: {line.bom.key}. Dimensional basis: {basis}</> : <>Material register {line.bom.commitRevision}: {line.bom.key} {line.bom.bomQuantity} {line.bom.unit} × {line.bom.factor ?? "?"}{line.bom.rounding === "up" ? ", rounded up" : ""}. Legacy factor has no saved dimensional basis; review and re-save the mapping.</>} Change or clear its mapping above to change this line.</p> : <details><summary>Remove this priced line</summary><p>This removes the worksheet line. The source price book remains.</p><button className="pill" disabled={disabled} onClick={() => { try { void save(removePricedLine(value, line.id), "Priced line removed; source rates preserved."); } catch (error) { setNotice(priceBookError(error)); } }}>Confirm remove priced line</button></details>}</article>;
       })}
@@ -320,6 +324,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
       {!bom && value && <p className="price-help" data-conditional-hint="material-register">Material register pricing appears when this project has a material register, made from a design in Design &gt; Architectural workspace &gt; Materials &amp; cost (desktop app).</p>}
       {bom && value && <BomPricingSection bom={bom} library={value} disabled={!!disabled} onSave={saveMapping} />}
       <p className="price-help">Apply a saved rate by entering its quantity in the stated unit. Each line is its quantity times the supplier rate, rounded half-up to the book's decimal precision; a line itself adds no tax, freight, waste or markup. Currency conversion, escalation, discount, contingency, margin and tax are added in the sections below, and the approved quote combines them in one stated order.</p>
+      {value && <QuoteTemplatesSection key={`qt-${jobId}`} library={value} takeoffOffers={takeoffOffers} disabled={!!disabled || busy} onSave={save} />}
       {value && <QuoteDraftForm key={jobId} library={value} register={bom} disabled={!!disabled} takeoffOffers={takeoffOffers} onSave={save} onNotice={setNotice} />}
       {value && <PreliminariesSection library={value} disabled={!!disabled || busy} onSave={save} />}
       {value && <ScenariosSection library={value} disabled={!!disabled || busy} onSave={save} />}
@@ -818,6 +823,21 @@ function SealSummary({ quote }: { quote: IssuedQuote }) {
 }
 
 /** What a priced line says about the takeoff item its quantity came from: still the same, changed (one click to update, or keep the typed figure) or gone. */
+function AssemblyOverrideControl({ line, onOverride }: { line: PriceBookLibrary["worksheet"][number]; onOverride: (quantity: string, reason: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [qty, setQty] = useState(line.quantity);
+  const [reason, setReason] = useState(line.assembly?.overrideReason ?? "");
+  if (!open) {
+    return <p className="price-help"><button type="button" className="pill" data-testid="qt-override-line-btn" onClick={() => setOpen(true)}>Override formula quantity</button></p>;
+  }
+  return <div className="qt-inline-override">
+    <label>Override quantity<input inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} /></label>
+    <label>Reason<input maxLength={400} value={reason} placeholder="Site condition or supplier pack" onChange={(e) => setReason(e.target.value)} /></label>
+    <button type="button" className="pill primary" disabled={!qty.trim() || !reason.trim()} onClick={() => { onOverride(qty, reason); setOpen(false); }}>Save override</button>
+    <button type="button" className="pill" onClick={() => setOpen(false)}>Cancel</button>
+  </div>;
+}
+
 function TakeoffLineNote({ line, offers, disabled, onUpdate, onUnlink }: { line: PriceBookLibrary["worksheet"][number]; offers: TakeoffQuantityOffer[] | null; disabled: boolean; onUpdate: () => void; onUnlink: () => void }) {
   const fromModel = !!line.takeoff && isModelLink(line.takeoff.itemId), source = fromModel ? "the 3D model" : "the takeoff item";
   if (!line.takeoff || !offers) return line.takeoff ? <p className="price-help" data-takeoff-link>Quantity from {source} {line.takeoff.label}.</p> : null;

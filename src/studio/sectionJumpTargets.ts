@@ -2,6 +2,7 @@ export type JumpTarget = { label: string; selector: string };
 
 /** The sections of the priced worksheet, by the labels the screen already carries. Kept here so a test can check them against the real components. */
 export const ESTIMATE_SECTIONS: readonly JumpTarget[] = [
+  { label: "Templates & assemblies", selector: '[aria-label="Quote templates and assemblies"]' },
   { label: "Draft quote", selector: '[aria-label="Draft quote"]' },
   { label: "Preliminaries", selector: '[aria-label="Preliminaries and site allowances"]' },
   { label: "Scenarios", selector: '[aria-label="Tender alternates and scenarios"]' },
