@@ -431,6 +431,54 @@
 .ov-layout[data-walk="true"] .ov-places button + button {
   border-left: 1px solid #efffff17;
 }
+.ov-layout[data-walk="true"] .ov-places svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.workbench .architect-workspace .sr-panel .ov-surface .ov-layout button.ov-door-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  height: auto;
+  min-height: 44px !important;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #071825e6 !important;
+  border: 1px solid #6df5de8a !important;
+  color: #ecfffd !important;
+  box-shadow:
+    0 8px 24px #020b1899,
+    0 0 18px #0bfaf226;
+  backdrop-filter: blur(10px);
+  z-index: 3;
+}
+.ov-layout button.ov-door-prompt svg {
+  width: 17px;
+  height: 17px;
+  color: #7df6e5;
+}
+.ov-layout button.ov-door-prompt kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  padding: 1px 6px;
+  margin-right: 4px;
+  border-radius: 5px;
+  background: #133c48;
+  border: 1px solid #7debe966;
+  color: #a9fff5;
+  font: 600 11px/1.4 ui-monospace, Consolas, monospace;
+}
+@container office3d (max-width: 669.98px) {
+  .workbench .architect-workspace .sr-panel .ov-surface .ov-layout button.ov-door-prompt {
+    bottom: 56px;
+    padding: 6px 12px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
 @container office3d (max-width:1120px) {
   .ov-layout .ov-hint {
     display: none;

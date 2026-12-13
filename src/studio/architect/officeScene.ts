@@ -1,7 +1,7 @@
 import * as T from "three";
 import { createTowerLevel } from "./officeTower.ts";
 import { createPlaza } from "./officePlaza.ts";
-import { enclosure, eyeCamera } from "./officeWalk.ts";
+import { createMeetingDoor, enclosure, eyeCamera, type WalkHudState } from "./officeWalk.ts";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import study from "../../../engine/fixtures/cad/office-review.json";
 
@@ -400,6 +400,7 @@ export function createOfficeScene(
   floor: HTMLElement,
   select: (n: number) => void,
   isolate: (id: Trade | null) => void,
+  onWalkHud?: (hud: WalkHudState) => void,
 ) {
   const context = canvas.getContext("webgl2", { antialias: true, alpha: true });
   if (!context) throw new Error("WebGL 2 unavailable");
@@ -414,7 +415,8 @@ export function createOfficeScene(
   const { shell, finish, interior, glass } = cutaway(box, metal);
   const plain = new T.MeshPhongMaterial({ color: 0xacb8bf, shininess: 8 });
   const monitor = meetingDisplay();
-  interior.add(monitor.screen);
+  const meetingDoor = createMeetingDoor();
+  interior.add(monitor.screen, meetingDoor);
   scene.add(interior);
   const muted = new T.MeshPhongMaterial({
     color: 0x9db7d5,
@@ -481,7 +483,7 @@ export function createOfficeScene(
     uv.setXY(i, 1.634 - uv.getX(i) * 2, 0.53 + (uv.getY(i) - 0.5) * 1.63);
   const skyline = new T.Mesh(skyGeo, new T.MeshBasicMaterial({ side: T.BackSide }));
   scene.add(grid, surround, skyline);
-  const walk = eyeCamera(floor, schedule);
+  const walk = eyeCamera(floor, schedule, onWalkHud);
   renderer.shadowMap.autoUpdate = false;
   let regenerate = true;
   const light = createLighting(scene, schedule);
@@ -630,7 +632,10 @@ export function createOfficeScene(
       }
       const occupied = state.shell && state.furnished;
       interior.visible = occupied;
-      if (occupied) monitor.show(state.level);
+      if (occupied) {
+        monitor.show(state.level);
+        meetingDoor.rotation.y = walk.doorAngle();
+      }
       interior.position.y = (state.level - 1) * rise;
       glass.map = light.position(
         full ? (state.level - 1) * rise : base,
@@ -756,6 +761,7 @@ export function createOfficeScene(
     canvas.dataset.light = state.dusk ? "dusk" : "day";
     canvas.dataset.environment = state.dusk ? (light.photo() ? "manhattan" : "loading") : "day";
     canvas.dataset.interior = interior.visible ? "furnished" : "off";
+    canvas.dataset.door = walk.doorOpen() ? "open" : "closed";
   }
   const resize = new ResizeObserver(schedule);
   for (const el of [tower, floor, canvas]) resize.observe(el);
@@ -778,6 +784,8 @@ export function createOfficeScene(
       schedule();
     },
     go: walk.go,
+    toggleDoor: walk.toggleDoor,
+    requestFreeLook: walk.requestFreeLook,
     reset() {
       if (state.walk) {
         walk.go("Studio");

@@ -1,9 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { locations, type Location } from "./officeWalk.ts";
+import { locations, type Location, type WalkHudState } from "./officeWalk.ts";
 import {
   Building2,
+  DoorClosed,
+  DoorOpen,
   Moon,
+  MousePointerClick,
   Tags,
   Sun,
   Armchair,
@@ -57,6 +60,11 @@ export function OfficeViewport({ level, select, children }: Props) {
   const [shell, setShell] = useState(true);
   const [focus, setFocus] = useState<Trade | null>(null);
   const [large, setLarge] = useState(false);
+  const [walkHud, setWalkHud] = useState<WalkHudState>({
+    doorOpen: false,
+    nearDoor: false,
+    pointerLocked: false,
+  });
   // Keep the same WebGL context, both cameras and the active selection through fullscreen.
   const [surface] = useState(() =>
     typeof document === "undefined" ? null : document.createElement("div"),
@@ -120,7 +128,14 @@ export function OfficeViewport({ level, select, children }: Props) {
     if (!el || !floor.current || !tower.current || failed) return;
     const lost = () => setFailed(true);
     try {
-      scene.current = createOfficeScene(el, tower.current, floor.current, select, setFocus);
+      scene.current = createOfficeScene(
+        el,
+        tower.current,
+        floor.current,
+        select,
+        setFocus,
+        setWalkHud,
+      );
     } catch {
       lost();
       return;
@@ -317,7 +332,22 @@ export function OfficeViewport({ level, select, children }: Props) {
               }
               role="group"
             >
-              {walk ? null : labels ? (
+              {walk ? (
+                walkHud.nearDoor && (
+                  <button
+                    type="button"
+                    className="ov-door-prompt"
+                    data-testid="office-door-prompt"
+                    aria-pressed={walkHud.doorOpen}
+                    onClick={() => scene.current?.toggleDoor()}
+                  >
+                    {walkHud.doorOpen ? <DoorOpen /> : <DoorClosed />}
+                    <span>
+                      <kbd>E</kbd> {walkHud.doorOpen ? "Close" : "Open"} meeting room door
+                    </span>
+                  </button>
+                )
+              ) : labels ? (
                 <Leaders level={level} focus={focus} toggle={toggle} />
               ) : active && active.lengthMm !== null ? (
                 <span data-route="" style={{ borderColor: trades[active.trade as Trade] }}>
@@ -370,6 +400,29 @@ export function OfficeViewport({ level, select, children }: Props) {
                     {place}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  data-testid="office-door-toggle"
+                  aria-pressed={walkHud.doorOpen}
+                  title="Open or close the meeting room glass door (E)"
+                  onClick={() => {
+                    scene.current?.toggleDoor();
+                    floor.current?.focus({ preventScroll: true });
+                  }}
+                >
+                  {walkHud.doorOpen ? <DoorOpen /> : <DoorClosed />}
+                  <span>{walkHud.doorOpen ? "Close door (E)" : "Open door (E)"}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="office-freelook-toggle"
+                  aria-pressed={walkHud.pointerLocked}
+                  title="Capture mouse for free look (Esc to release)"
+                  onClick={() => scene.current?.requestFreeLook()}
+                >
+                  <MousePointerClick />
+                  <span>{walkHud.pointerLocked ? "Release mouse (Esc)" : "Free look"}</span>
+                </button>
               </div>
             ) : (
               <div className="ov-trades" role="group" aria-label="Isolate service">
@@ -397,7 +450,10 @@ export function OfficeViewport({ level, select, children }: Props) {
             <div className="ov-readout">
               <span aria-live="polite">
                 {walk
-                  ? levelName(level) + " · Drag to look · WASD to move"
+                  ? levelName(level) +
+                    (walkHud.pointerLocked
+                      ? " · Mouse look · WASD move · Shift faster · E door · Esc releases mouse"
+                      : " · WASD move · Shift faster · Drag to look · E opens doors")
                   : active
                     ? active.label +
                       " · " +
