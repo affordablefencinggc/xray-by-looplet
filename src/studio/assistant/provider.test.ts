@@ -27,7 +27,7 @@ test("the type guard accepts the shipped providers", () => {
   assert.equal(providerLabel("chatgpt"), "ChatGPT");
   assert.equal(providerEndpoint("chatgpt"), "/api/chatgpt-ai");
   assert.equal(providerSupportsTool("chatgpt", "read_attachments"), true);
-  assert.equal(providerSupportsTool("chatgpt", "web_search"), false);
+  assert.equal(providerSupportsTool("chatgpt", "web_search"), true);
   assert.equal(providerSupportsTool("chatgpt", "generate_render_visualisation"), false);
   for (const value of ["openai", "", null, undefined, 1, {}]) assert.equal(isAssistantProvider(value), false);
 });

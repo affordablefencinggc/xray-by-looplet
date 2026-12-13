@@ -29,7 +29,7 @@ export const AI_DATA_FLOW_STATEMENT = {
     },
     {
       name: "ChatGPT",
-      uses: "Live Assistant when selected. X-Ray passes the conversation, project context, requested tool results and attached images to OpenAI through the local Codex CLI. Browser sign-in is separate from project files.",
+      uses: "Live Assistant when selected. X-Ray passes the conversation, project context, requested tool results, attached images, and explicit web search queries to OpenAI through the local Codex CLI. Browser sign-in is separate from project files.",
     },
   ],
   localOnlyNote:

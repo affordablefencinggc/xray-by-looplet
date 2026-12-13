@@ -51,12 +51,21 @@ pub struct Turn {
     prompt: String,
     images: Vec<Image>,
     timeout_ms: u64,
+    #[serde(default)]
+    web_search: bool,
 }
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Image {
     mime_type: String,
     data: String,
+}
+
+#[derive(Serialize, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct Source {
+    title: String,
+    url: String,
 }
 
 #[derive(Serialize, Debug)]
@@ -67,6 +76,8 @@ pub struct Reply {
     input_tokens: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     output_tokens: Option<u64>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    sources: Vec<Source>,
 }
 
 #[derive(Serialize)]
@@ -545,6 +556,7 @@ fn validate(turn: &Turn) -> Checked<()> {
         || !(10_000..=300_000).contains(&turn.timeout_ms)
         || turn.prompt.len() > 14 * MIB
         || turn.prompt.trim().is_empty()
+        || (turn.web_search && !turn.images.is_empty())
         || turn.images.len() > 32
         || turn.images.iter().map(|i| i.data.len()).sum::<usize>() > 12 * MIB
         || turn.images.iter().any(|i| i.mime_type.len() > 16)
@@ -605,7 +617,12 @@ impl Drop for TurnFiles {
     }
 }
 
-fn exec_command(cli: &Cli, files: &mut TurnFiles, images: &[Image]) -> Checked<Command> {
+fn exec_command(
+    cli: &Cli,
+    files: &mut TurnFiles,
+    images: &[Image],
+    web_search: bool,
+) -> Checked<Command> {
     let mut cmd = cli.command(files)?;
     cmd.args([
         "exec",
@@ -621,11 +638,16 @@ fn exec_command(cli: &Cli, files: &mut TurnFiles, images: &[Image]) -> Checked<C
         "-C",
     ])
     .arg(&files.dir);
+    let web_search_cfg = if web_search {
+        "web_search=\"live\""
+    } else {
+        "web_search=\"disabled\""
+    };
     for setting in [
         "model_provider=\"openai\"",
         "forced_login_method=\"chatgpt\"",
         "model_reasoning_effort=\"low\"",
-        "web_search=\"disabled\"",
+        web_search_cfg,
         "project_doc_max_bytes=0",
         "skills.include_instructions=false",
         "suppress_unstable_features_warning=true",
@@ -650,9 +672,63 @@ fn exec_command(cli: &Cli, files: &mut TurnFiles, images: &[Image]) -> Checked<C
     Ok(cmd)
 }
 
-fn parse_reply(stdout: &str) -> Checked<Reply> {
+fn valid_http_url(url: &str) -> bool {
+    let rest = if let Some(r) = url.strip_prefix("https://") {
+        r
+    } else if let Some(r) = url.strip_prefix("http://") {
+        r
+    } else {
+        return false;
+    };
+    if url.len() > 4000 || url.bytes().any(|b| b <= b' ' || b == 0x7f) {
+        return false;
+    }
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    !authority.is_empty() && !authority.contains('@')
+}
+
+fn collect_search_sources(item: &Value, into: &mut Vec<Source>) {
+    let Some(results) = item["results"].as_array() else {
+        return;
+    };
+    for entry in results {
+        if into.len() >= 50 {
+            return;
+        }
+        let Some(url) = entry["url"].as_str() else {
+            continue;
+        };
+        if !valid_http_url(url) || into.iter().any(|s| s.url == url) {
+            continue;
+        }
+        let collapsed: String = entry["title"]
+            .as_str()
+            .unwrap_or("")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        let title: String = if collapsed.is_empty() {
+            url.split("://")
+                .nth(1)
+                .and_then(|r| r.split('/').next())
+                .unwrap_or("Web source")
+                .chars()
+                .take(500)
+                .collect()
+        } else {
+            collapsed.chars().take(500).collect()
+        };
+        into.push(Source {
+            title,
+            url: url.to_string(),
+        });
+    }
+}
+
+fn parse_reply(stdout: &str, allow_web_search: bool) -> Checked<Reply> {
     let mut text = None;
     let mut result = None;
+    let mut sources = Vec::new();
     for line in stdout.lines().filter(|s| !s.trim().is_empty()) {
         let event: Value = serde_json::from_str(line).map_err(|_| FAILED)?;
         if result.is_some() {
@@ -664,6 +740,11 @@ fn parse_reply(stdout: &str) -> Checked<Reply> {
             Some("item.started" | "item.completed") => match item["type"].as_str() {
                 Some("agent_message") if event["type"] == "item.completed" => {
                     text = item["text"].as_str().map(str::to_string);
+                }
+                Some("web_search") if allow_web_search => {
+                    if event["type"] == "item.completed" {
+                        collect_search_sources(item, &mut sources);
+                    }
                 }
                 Some("agent_message" | "reasoning" | "todo_list") => (),
                 _ => return Err(FAILED),
@@ -687,6 +768,11 @@ fn parse_reply(stdout: &str) -> Checked<Reply> {
                     text,
                     input_tokens: valid(&event["usage"]["input_tokens"]),
                     output_tokens: valid(&event["usage"]["output_tokens"]),
+                    sources: if allow_web_search {
+                        std::mem::take(&mut sources)
+                    } else {
+                        Vec::new()
+                    },
                 });
             }
             _ => (),
@@ -703,7 +789,7 @@ fn execute(turn: Turn, lease: Lease) -> Checked<Reply> {
     if !cli.status(&lease.job, &files)? {
         return Err(SIGN_IN);
     }
-    let cmd = exec_command(&cli, &mut files, &turn.images)?;
+    let cmd = exec_command(&cli, &mut files, &turn.images, turn.web_search)?;
     let remaining = Duration::from_millis(turn.timeout_ms)
         .checked_sub(start.elapsed())
         .ok_or(TIMEOUT)?;
@@ -711,7 +797,7 @@ fn execute(turn: Turn, lease: Lease) -> Checked<Reply> {
     if !ok {
         return Err(FAILED);
     }
-    parse_reply(&stdout)
+    parse_reply(&stdout, turn.web_search)
 }
 
 #[tauri::command]
@@ -767,14 +853,15 @@ mod tests {
         let progress =
             r#"{"type":"item.completed","item":{"type":"agent_message","text":"progress"}}"#;
         let lines = format!("{progress}\n{message}\n{done}");
-        let reply = parse_reply(&lines).unwrap();
+        let reply = parse_reply(&lines, false).unwrap();
         assert_eq!(reply.text, text);
         assert_eq!(
             (reply.input_tokens, reply.output_tokens),
             (Some(45), Some(19))
         );
-        assert!(parse_reply(&message.to_string()).is_err());
-        assert!(parse_reply(&format!("{progress}\n{done}")).is_err());
+        assert!(reply.sources.is_empty());
+        assert!(parse_reply(&message.to_string(), false).is_err());
+        assert!(parse_reply(&format!("{progress}\n{done}"), false).is_err());
         for item in [
             "command_execution",
             "file_change",
@@ -782,10 +869,25 @@ mod tests {
             "web_search",
         ] {
             let tool = serde_json::json!({"type":"item.started","item":{"type":item}});
-            assert!(parse_reply(&format!("{tool}\n{lines}")).is_err());
+            assert!(parse_reply(&format!("{tool}\n{lines}"), false).is_err());
         }
-        assert!(parse_reply(&format!("{lines}\n{{\"type\":\"turn.failed\"}}")).is_err());
+        assert!(parse_reply(&format!("{lines}\n{{\"type\":\"turn.failed\"}}"), false).is_err());
         assert!(bounded_output(&b"toolong"[..], 4).is_err());
+
+        // Dedicated web_search turn: accepts web_search items, harvests grounded http(s) sources, still rejects shell/file/mcp tools.
+        let search_start = serde_json::json!({"type":"item.started","item":{"type":"web_search","query":""}});
+        let search_done = serde_json::json!({"type":"item.completed","item":{"type":"web_search","query":"NCC 2025","results":[
+            {"title":"NCC Online\nOfficial","url":"https://ncc.abcb.gov.au/"},
+            {"title":"Bad scheme","url":"javascript:alert(1)"},
+            {"title":"Creds","url":"https://user:pass@example.com/"},
+            {"title":"Duplicate","url":"https://ncc.abcb.gov.au/"}
+        ]}});
+        let search_reply = parse_reply(&format!("{search_start}\n{search_done}\n{lines}"), true).unwrap();
+        assert_eq!(search_reply.sources, vec![Source { title: "NCC Online Official".into(), url: "https://ncc.abcb.gov.au/".into() }]);
+        for forbidden in ["command_execution", "file_change", "mcp_tool_call"] {
+            let tool = serde_json::json!({"type":"item.started","item":{"type":forbidden}});
+            assert!(parse_reply(&format!("{tool}\n{lines}"), true).is_err());
+        }
     }
 
     #[test]
@@ -795,8 +897,19 @@ mod tests {
             prompt: "hi".into(),
             images: vec![],
             timeout_ms: 10_000,
+            web_search: false,
         };
         assert!(validate(&turn).is_ok());
+        // Web search turns cannot carry attached project images.
+        turn.web_search = true;
+        assert!(validate(&turn).is_ok());
+        turn.images = vec![Image {
+            mime_type: "image/png".into(),
+            data: STANDARD.encode(b"\x89PNG\r\n\x1a\n"),
+        }];
+        assert_eq!(validate(&turn), Err(INVALID));
+        turn.web_search = false;
+        turn.images.clear();
         turn.timeout_ms = 300_001;
         assert_eq!(validate(&turn), Err(INVALID));
         turn.timeout_ms = 300_000;
@@ -835,8 +948,15 @@ mod tests {
             mime_type: "image/png".into(),
             data: STANDARD.encode(b"\x89PNG\r\n\x1a\n"),
         };
-        let cmd = exec_command(&cli, &mut files, &[png]).unwrap();
+        let cmd = exec_command(&cli, &mut files, &[png], false).unwrap();
         let args: Vec<_> = cmd.get_args().map(|a| a.to_str().unwrap()).collect();
+        assert!(args.contains(&"web_search=\"disabled\""));
+        let mut search_files = TurnFiles::new(&cli.home).unwrap();
+        let search_cmd = exec_command(&cli, &mut search_files, &[], true).unwrap();
+        let search_args: Vec<_> = search_cmd.get_args().map(|a| a.to_str().unwrap()).collect();
+        assert!(search_args.contains(&"web_search=\"live\""));
+        assert!(search_args.contains(&"mcp_servers={}"));
+        drop(search_files);
         for feature in DISABLED {
             assert!(args.windows(2).any(|pair| pair == ["--disable", *feature]));
         }

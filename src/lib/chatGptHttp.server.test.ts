@@ -76,3 +76,31 @@ test('ChatGPT transport returns an MCP result to the same X-Ray conversation via
   assert.match(prompts[1],/S-101 Rev B/);
   assert.deepEqual(answers,['The current drawing is S-101 Rev B.']);
 });
+
+test('ChatGPT local HTTP server handles isolated web_search turns and returns grounded sources', async t => {
+  const seenWebSearch: boolean[] = [];
+  const { origin, close } = await listen({
+    async connect() { return { state: 'connected', message: 'Connected' }; },
+    async turn(turn) {
+      seenWebSearch.push(Boolean(turn.webSearch));
+      return {
+        text: JSON.stringify({ kind: 'answer', tool: '', arguments: '{}', text: 'NCC 2025 is published at https://ncc.abcb.gov.au/.' }),
+        inputTokens: 100, outputTokens: 20,
+        sources: [{ title: 'NCC Online', url: 'https://ncc.abcb.gov.au/' }],
+      };
+    },
+  });
+  t.after(close);
+  const real = globalThis.fetch;
+  t.mock.method(globalThis, 'fetch', async (path: string, options: RequestInit) => {
+    assert.equal(path, '/api/chatgpt-ai');
+    return real(origin + path, { ...options, headers: { ...options.headers, origin } });
+  });
+  const response = await assistantTurn({
+    schema: 'xray.assistant-request/v1', requestId: crypto.randomUUID(), webSearch: true, declarations: [],
+    contents: [{ role: 'user', parts: [{ text: 'What is the latest Australian NCC edition?' }] }],
+  }, new AbortController().signal, 'chatgpt');
+  assert.deepEqual(seenWebSearch, [true]);
+  assert.equal(response.sources.length, 1);
+  assert.equal(response.sources[0].url, 'https://ncc.abcb.gov.au/');
+});

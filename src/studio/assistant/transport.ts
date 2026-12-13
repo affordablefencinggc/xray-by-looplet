@@ -104,7 +104,7 @@ export async function assistantTurn(
       throw new AssistantTransportError('ChatGPT cannot enforce the configured token cap. Choose another provider. Nothing was sent.', { retryable: false });
     if (native()) return nativeChatGptTurn(request, signal);
   }
-  if (provider !== 'gemini' && request.webSearch) throw Error(providerToolError(provider, 'web_search'));
+  if (provider !== 'gemini' && provider !== 'chatgpt' && request.webSearch) throw Error(providerToolError(provider, 'web_search'));
   const body = JSON.stringify(assistantRequestSchema.parse(request));
   let result: unknown;
   if (native()) {

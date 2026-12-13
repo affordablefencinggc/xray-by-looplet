@@ -58,7 +58,7 @@ test('desktop and web offer ChatGPT with browser sign-in and the supported image
     assert.ok(entry);
     assert.equal(entry.props['aria-checked'], true);
     assert.match(markup, /Sign in through your browser/);
-    assert.match(markup, /No web search or image generation/);
+    assert.match(markup, /live web search\. No image generation/);
     entry.props.onClick();
     assert.deepEqual(chosen, ['chatgpt']);
   }

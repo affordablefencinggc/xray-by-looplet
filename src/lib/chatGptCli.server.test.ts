@@ -218,3 +218,47 @@ test("non-zero exit, invalid JSON, tool events and failed or truncated turns nev
     await assert.rejects(sent, throwsCode("failed"));
   }
 });
+
+test("isolated web_search turn enables live web_search, extracts grounded sources, and rejects images or shell tools", async t => {
+  const cli = fixture(t);
+  // Images are forbidden on web search turns.
+  await assert.rejects(
+    cli.turn({ ...base, webSearch: true, images: [{ mimeType: "image/png", data: "iVBORw0KGgo=" }] }, schema, new AbortController().signal),
+    throwsCode("invalid"),
+  );
+  // Normal turn (webSearch=false) still rejects web_search events.
+  const normal = cli.turn(base, schema, new AbortController().signal);
+  cli.calls[0].child.finish(0, signedIn);
+  await flush();
+  cli.calls[1].child.finish(0, ['{"type":"item.started","item":{"type":"web_search"}}', message(valid), complete].join("\n"));
+  await assert.rejects(normal, throwsCode("failed"));
+
+  // Dedicated webSearch=true turn passes web_search="live" and harvests real http(s) sources.
+  const search = cli.turn({ ...base, webSearch: true }, schema, new AbortController().signal);
+  cli.calls[2].child.finish(0, signedIn);
+  await flush();
+  const { args, child } = cli.calls[3];
+  assert.ok(args.includes('web_search="live"'));
+  assert.ok(!args.includes('web_search="disabled"'));
+  assert.ok(args.includes("mcp_servers={}"));
+  const wsStarted = JSON.stringify({ type: "item.started", item: { type: "web_search", query: "" } });
+  const wsCompleted = JSON.stringify({
+    type: "item.completed",
+    item: {
+      type: "web_search",
+      query: "Gold Coast apartments",
+      results: [
+        { title: "NCC\nOnline", url: "https://ncc.abcb.gov.au/" },
+        { title: "Unsafe", url: "file:///etc/passwd" },
+        { title: "Dup", url: "https://ncc.abcb.gov.au/" },
+      ],
+    },
+  });
+  child.finish(0, [wsStarted, wsCompleted, message(valid), complete].join("\n"));
+  assert.deepEqual(await search, {
+    text: valid,
+    inputTokens: 14,
+    outputTokens: 8,
+    sources: [{ title: "NCC Online", url: "https://ncc.abcb.gov.au/" }],
+  });
+});

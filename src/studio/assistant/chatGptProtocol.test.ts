@@ -39,7 +39,27 @@ test('ChatGPT rejects unexpected tool names, malformed calls, unsafe keys and am
   for (const illegal of [{tool:'change_rates'},{arguments:'[]'},{arguments:'{"__proto__":1}'},{text:'Done'},
     {arguments:'NaN'},{kind:'answer',text:'Done'},{extra:1}]) assert.throws(()=>parse(illegal), /invalid answer/);
   assert.throws(()=>prepareChatGptTurn({...request,usageCap:{remainingTokens:4000}}),/token cap/);
-  assert.throws(()=>prepareChatGptTurn({...request,declarations:[],webSearch:true}),/web search/);
+  // Web search runs in a dedicated query-only turn (no declarations, no images) and returns grounded sources.
+  const searchReq = assistantRequestSchema.parse({
+    schema: 'xray.assistant-request/v1', requestId: crypto.randomUUID(), webSearch: true,
+    contents: [{ role: 'user', parts: [{ text: 'NCC 2025 official site' }] }], declarations: [],
+  });
+  const searchTurn = prepareChatGptTurn(searchReq);
+  assert.equal(searchTurn.webSearch, true);
+  assert.deepEqual(searchTurn.images, []);
+  const searchReply = parseChatGptReply(searchReq, {
+    text: JSON.stringify({ kind: 'answer', text: 'NCC 2025 is at https://ncc.abcb.gov.au/.', tool: '', arguments: '{}' }),
+    sources: [
+      { title: 'Other', url: 'https://example.org/other' },
+      { title: 'NCC Online', url: 'https://ncc.abcb.gov.au/' },
+      { title: 'Bad', url: 'javascript:alert(1)' },
+    ],
+  });
+  assert.equal(searchReply.sources[0]?.url, 'https://ncc.abcb.gov.au/');
+  assert.equal(searchReply.sources.length, 2);
+  // Web search turns cannot carry images or return tool calls.
+  assert.throws(() => prepareChatGptTurn({ ...searchReq, contents: [{ role: 'user', parts: [{ inlineData: { mimeType: 'image/png', data: 'iVBORw0KGgo=' } }] }] }), /query-only/);
+  assert.throws(() => parseChatGptReply(searchReq, { text: JSON.stringify({ kind: 'tool', text: '', tool: 'web_search', arguments: '{}' }) }), /invalid answer/);
   for(const selected of ['chatgpt','gemini'] as const) assert.equal(resolveAvailableDefaultProvider({
     explicit:false, selected, fallbackProvider:selected==='chatgpt'?'gemini':'chatgpt',fallbackAvailable:true,selectedAvailable:false,
   }),selected);

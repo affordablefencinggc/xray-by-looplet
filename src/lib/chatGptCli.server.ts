@@ -5,8 +5,9 @@ import { dirname, join, posix, resolve, win32 } from "node:path";
 
 type Action = "status" | "login" | "cancel" | "logout";
 type Connection = { state: "unavailable" | "signedOut" | "pending" | "connected" | "failed"; message: string };
-type Turn = { requestId: string; prompt: string; images: { mimeType: string; data: string }[]; timeoutMs: number };
-type Reply = { text: string; inputTokens?: number; outputTokens?: number };
+type Turn = { requestId: string; prompt: string; images: { mimeType: string; data: string }[]; timeoutMs: number; webSearch?: boolean };
+type Source = { title: string; url: string };
+type Reply = { text: string; inputTokens?: number; outputTokens?: number; sources?: Source[] };
 const messages = {
   unavailable: "Install the official Codex CLI on this computer to connect ChatGPT.",
   signedOut: "Sign in to ChatGPT for X-Ray. An API key cannot be used here.",
@@ -81,10 +82,11 @@ function environment(profile: string): NodeJS.ProcessEnv {
 
 const disabled = ["shell_tool", "unified_exec", "apps", "plugins", "hooks", "browser_use", "computer_use",
   "multi_agent", "image_generation", "view_image", "skill_search", "shell_snapshot"];
-function execArgs(cwd: string, images: string[]) {
+function execArgs(cwd: string, images: string[], webSearch: boolean) {
   return ["exec", "--ignore-user-config", "--ignore-rules", "--ephemeral", "--skip-git-repo-check",
     "--sandbox", "read-only", "--json", "--color", "never", "-C", cwd,
-    ...['model_provider="openai"', 'forced_login_method="chatgpt"', 'model_reasoning_effort="low"', 'web_search="disabled"',
+    ...['model_provider="openai"', 'forced_login_method="chatgpt"', 'model_reasoning_effort="low"',
+      webSearch ? 'web_search="live"' : 'web_search="disabled"',
       "project_doc_max_bytes=0", "skills.include_instructions=false", "mcp_servers={}", "suppress_unstable_features_warning=true"].flatMap(c => ["-c", c]),
     ...disabled.flatMap(name => ["--disable", name]),
     ...images.flatMap(name => ["--image", name]), "--output-schema", "response.json", "--enable", "skip_host_skill_discovery", "-"];
@@ -95,6 +97,8 @@ function attachments(turn: Turn) {
   const fail = () => { throw new ChatGptCliError("invalid"); };
   if (!turn || typeof turn.requestId !== "string" || !/^[\w.:-]{1,128}$/.test(turn.requestId)
     || typeof turn.prompt !== "string" || !turn.prompt.trim() || !Array.isArray(turn.images) || turn.images.length > 32
+    || (turn.webSearch !== undefined && typeof turn.webSearch !== "boolean")
+    || (turn.webSearch && turn.images.length > 0)
     || !Number.isInteger(turn.timeoutMs) || turn.timeoutMs < 10_000 || turn.timeoutMs > 300_000) fail();
   const promptBytes = Buffer.byteLength(turn.prompt);
   if (promptBytes > 14 * MiB) fail();
@@ -114,18 +118,45 @@ function attachments(turn: Turn) {
   return images;
 }
 
+function collectSearchSources(item: unknown, into: Source[], seen: Set<string>) {
+  const results = (item as { results?: unknown })?.results;
+  if (!Array.isArray(results)) return;
+  for (const r of results) {
+    if (into.length >= 50) return;
+    const rawUrl = typeof (r as { url?: unknown })?.url === "string" ? (r as { url: string }).url : "";
+    if (!rawUrl || rawUrl.length > 4000) continue;
+    let parsed: URL;
+    try { parsed = new URL(rawUrl); } catch { continue; }
+    if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) continue;
+    const url = parsed.toString();
+    if (seen.has(url)) continue;
+    seen.add(url);
+    const rawTitle = typeof (r as { title?: unknown })?.title === "string" ? (r as { title: string }).title : "";
+    const title = rawTitle.replace(/\s+/g, " ").trim().slice(0, 500) || parsed.hostname;
+    into.push({ title, url });
+  }
+}
+
 /** Exit success and turn.completed are both required. Never return a progress message or diagnostic. */
-function parseReply(jsonl: string): Reply {
+function parseReply(jsonl: string, allowWebSearch: boolean): Reply {
   let text = "";
   let usage: { input_tokens?: number; output_tokens?: number } | undefined;
   let completed = false;
+  const sources: Source[] = [];
+  const seenUrls = new Set<string>();
+  const allowedItems = allowWebSearch
+    ? ["agent_message", "reasoning", "todo_list", "web_search"]
+    : ["agent_message", "reasoning", "todo_list"];
   for (const line of jsonl.split("\n")) {
     if (!line.trim()) continue;
     const event = JSON.parse(line);
     if (completed || event.type === "error" || event.type === "turn.failed" ||
       (["item.started", "item.completed"].includes(event.type) &&
-        !["agent_message", "reasoning", "todo_list"].includes(event.item?.type))) throw new ChatGptCliError("failed");
+        !allowedItems.includes(event.item?.type))) throw new ChatGptCliError("failed");
     if (event.type === "item.completed" && event.item?.type === "agent_message") text = event.item.text;
+    if (allowWebSearch && event.type === "item.completed" && event.item?.type === "web_search") {
+      collectSearchSources(event.item, sources, seenUrls);
+    }
     if (event.type === "turn.completed") { completed = true; usage = event.usage; }
   }
   if (!completed || typeof text !== "string" || Buffer.byteLength(text) > 2 * MiB) throw new ChatGptCliError("failed");
@@ -133,7 +164,8 @@ function parseReply(jsonl: string): Reply {
   if (!envelope || typeof envelope !== "object" || Array.isArray(envelope)) throw new ChatGptCliError("failed");
   const tokens = (n: unknown): n is number => typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
   return { text, ...(tokens(usage?.input_tokens) ? { inputTokens: usage.input_tokens } : {}),
-    ...(tokens(usage?.output_tokens) ? { outputTokens: usage.output_tokens } : {}) };
+    ...(tokens(usage?.output_tokens) ? { outputTokens: usage.output_tokens } : {}),
+    ...(allowWebSearch && sources.length ? { sources } : {}) };
 }
 
 type Runtime = {
@@ -269,9 +301,10 @@ export function createChatGptCliBridge(runtime: Runtime) {
         });
         const remaining = request.timeoutMs - (Date.now() - started);
         if (remaining <= 0) throw new ChatGptCliError("timeout");
-        const outcome = await run(runtime, exe, execArgs(cwd, names), cwd, profile, remaining, abort, request.prompt);
+        const allowWebSearch = request.webSearch === true;
+        const outcome = await run(runtime, exe, execArgs(cwd, names, allowWebSearch), cwd, profile, remaining, abort, request.prompt);
         if (outcome.code !== 0) throw new ChatGptCliError("failed");
-        return parseReply(outcome.output);
+        return parseReply(outcome.output, allowWebSearch);
       });
     } catch (error) {
       throw error instanceof ChatGptCliError ? error : new ChatGptCliError("failed");

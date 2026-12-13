@@ -20,7 +20,7 @@ export const PROVIDER_KEY = "xray:assistant-provider:v3";
 export const PROVIDERS: ReadonlyArray<{ provider: AssistantProvider; label: string; endpoint: string; hint: string }> = [
   { provider: "gemini", label: "Gemini", endpoint: "/api/assistant-ai", hint: "Google Gemini. Supports images, reliable plan tracing, and grounded web search." },
   { provider: "minimax", label: "MiniMax", endpoint: "/api/minimax-ai", hint: "MiniMax. M3 supports source images and screenshots; older M2 models are text only. No grounded web search." },
-  { provider: "chatgpt", label: "ChatGPT", endpoint: "/api/chatgpt-ai", hint: "Sign in through Codex on this computer. Supports images and X-Ray tools. No web search or image generation." },
+  { provider: "chatgpt", label: "ChatGPT", endpoint: "/api/chatgpt-ai", hint: "Sign in through Codex on this computer. Supports images, X-Ray tools, and live web search. No image generation." },
 ];
 
 export function isAssistantProvider(value: unknown): value is AssistantProvider {
@@ -38,12 +38,15 @@ export function providerEndpoint(provider: AssistantProvider): string {
 
 /** Never spend another provider's quota to fill a capability gap. */
 export function providerSupportsTool(provider: AssistantProvider, name: string): boolean {
-  return provider === 'gemini' || !['web_search', 'generate_render_visualisation'].includes(name);
+  if (provider === 'gemini') return true;
+  if (provider === 'chatgpt') return name !== 'generate_render_visualisation';
+  return !['web_search', 'generate_render_visualisation'].includes(name);
 }
 
 export function providerToolError(provider: AssistantProvider, name: string): string {
   const capability = name === 'web_search' ? 'Web search' : 'Image generation';
-  return `${capability} requires Gemini and is unavailable with ${providerLabel(provider)} selected. No Gemini request was sent.`;
+  const supported = name === 'web_search' ? 'Gemini or ChatGPT' : 'Gemini';
+  return `${capability} requires ${supported} and is unavailable with ${providerLabel(provider)} selected. No Gemini request was sent.`;
 }
 
 export function providerLabel(provider: AssistantProvider): string {
