@@ -5,8 +5,12 @@ export function movementVector(
   pitch: number,
   mode: NavigationMode,
 ): [number, number, number] {
-  const forward = (keys.has("KeyW") ? 1 : 0) - (keys.has("KeyS") ? 1 : 0),
-    right = (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0),
+  const forward =
+      (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) -
+      (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0),
+    right =
+      (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
+      (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0),
     p = mode === "walk" ? 0 : pitch;
   const up =
     mode === "fly"

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { PanelTopClose, PanelTopOpen, Box, Download, Expand, Layers, MousePointer2, Pencil, ScanLine, X, ZoomIn, ZoomOut } from "lucide-react";
+import { PanelTopClose, PanelTopOpen, Box, Camera, Download, Expand, Film, Footprints, Layers, MousePointer2, Pencil, Plus, ScanLine, Share2, Sparkles, Sun, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useStudio } from "./store";
 import { inspectPlanBytes } from "./documents";
 import { activePlanForCurrentProject } from "./activePlanScope";
@@ -26,7 +26,21 @@ import { createSiteScene, type SiteScene } from "./siteScene.ts";
 import { createBuildingEnvironment } from "./BuildingEnvironment";
 import { createFirstPersonNavigation, walkHoldHandlers } from "./FirstPersonNavigation";
 import { bindWalkViewer } from "./walkFromHere";
-import { walkStartAtHit, walkSurfaceFromIntersection, type WalkSurfaceHit } from "./walkStartPlacement";
+import { listWalkFloors, recommendWalkStarts, walkStartAtHit, walkSurfaceFromIntersection, type WalkSurfaceHit } from "./walkStartPlacement";
+import { classifyPbrSurface, createPresentPbrLibrary, ensureWorldBoxUVs } from "./pbrTextures";
+import {
+  PRESENT_TIME_PRESETS,
+  buildPresentShareHash,
+  createPresentScene,
+  getPresentTimePreset,
+  interpolateCameraPose,
+  loadProjectPresentScenes,
+  saveProjectPresentScenes,
+  sunOffsetFromPreset,
+  type PresentCameraPose,
+  type PresentCameraScene,
+  type PresentTimePresetId,
+} from "./presentMode";
 import { attachOrbitKeyboard, revealCanvas } from "./orbitKeyboard";
 import { BLANK_VIEW_MESSAGE, canvasIsBlank } from "./canvasBlank";
 import { WalkStartDialog, type WalkStart } from "./WalkStartDialog";
@@ -100,10 +114,19 @@ type SceneApi = {
   canvas: HTMLCanvasElement;
   walkHit: (x: number, y: number) => WalkSurfaceHit | null;
   rememberOrbit: () => () => void;
-  holdWalk: (direction: "KeyW" | "KeyS", down: boolean) => void;
+  holdWalk: (direction: "KeyW" | "KeyS" | "KeyA" | "KeyD", down: boolean) => void;
   captureNavigation: () => Promise<boolean>;
   stopNavigation: () => void;
   interactDoor: () => void;
+  setPresentMode: (enabled: boolean, presetId: PresentTimePresetId) => void;
+  getCameraPose: () => PresentCameraPose;
+  glideToCamera: (pose: PresentCameraPose, durationMs?: number) => void;
+  captureStill4K: (sceneTitle?: string) => boolean;
+  recordWalkthroughVideo: (
+    scenes: readonly PresentCameraScene[],
+    onProgress: (pct: number) => void,
+    signal: AbortSignal,
+  ) => Promise<Blob | null>;
   options: (value: ViewOptions) => void;
   select: (id: string | null) => void;
   isolate: (ids: readonly string[] | null) => void;
@@ -219,11 +242,29 @@ function createBuildingScene(
   let arm: ReturnType<typeof createFirstPersonArm> | null = null;
   let currentDoorState: WalkDoorState | null = null;
   let draftsman: ReturnType<typeof createMagicPencilDraftsman> | null = null;
+  const pbrLibrary = createPresentPbrLibrary();
+  let presentActive = false;
+  let presentTimePreset: PresentTimePresetId = "morning";
+  let cameraGlide: { from: PresentCameraPose; to: PresentCameraPose; startedAt: number; durationMs: number } | null = null;
   let disposed = false,
     frame = 0;
   const render = () => {
     frame = 0;
     if (disposed) return;
+    let glideActive = false;
+    if (cameraGlide) {
+      const elapsed = performance.now() - cameraGlide.startedAt;
+      const t = Math.min(1, elapsed / Math.max(1, cameraGlide.durationMs));
+      const pose = interpolateCameraPose(cameraGlide.from, cameraGlide.to, t);
+      perspective.position.fromArray(pose.position);
+      perspective.fov = pose.fov;
+      perspective.updateProjectionMatrix();
+      controls.target.fromArray(pose.target);
+      camera.lookAt(controls.target);
+      controls.update();
+      if (t >= 1) cameraGlide = null;
+      else glideActive = true;
+    }
     const changing = navigation && navigation.mode !== "orbit" ? navigation.tick() : controls.update();
     const doorChanging = doors?.tick(navigation?.mode === "walk" && renderer.domElement.dataset.navigationTransition === "idle");
     const draftsmanChanging = draftsman ? draftsman.tick(performance.now()) : false;
@@ -267,7 +308,7 @@ function createBuildingScene(
         projectionMatrix: camera.projectionMatrix.toArray(),
       },
     });
-    if (environment.tick() || changing || doorChanging || draftsmanChanging) invalidate();
+    if (environment.tick() || changing || doorChanging || draftsmanChanging || glideActive) invalidate();
   };
   const invalidate = () => {
     if (!disposed && !frame) frame = requestAnimationFrame(render);
@@ -373,12 +414,14 @@ function createBuildingScene(
       });
       materials.set(key, material);
       material.userData.siteGlass = part.material === "glass";
-      material.userData.sourceAppearance = { color: material.color.clone(), metalness: material.metalness, roughness: material.roughness };
+      material.userData.pbrKind = classifyPbrSurface(part.material, part.category);
+      material.userData.sourceAppearance = { color: material.color.clone(), metalness: material.metalness, roughness: material.roughness, opacity: material.opacity };
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(part.positions, 3));
     geometry.setIndex(part.indices);
     geometry.computeVertexNormals();
+    ensureWorldBoxUVs(geometry);
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = (spec.opacity ?? 1) > 0.9;
@@ -693,6 +736,281 @@ function createBuildingScene(
     navigate: (mode, start) => navigation!.start(mode, start),
     captureNavigation: () => navigation!.capture(),
     stopNavigation: () => navigation?.stop(),
+    setPresentMode(enabled: boolean, presetId: PresentTimePresetId) {
+      presentActive = enabled;
+      presentTimePreset = presetId;
+      const preset = getPresentTimePreset(presetId);
+      if (enabled) {
+        const sunOffset = sunOffsetFromPreset(preset, Math.max(span * 1.4, 24));
+        sun.position.set(center.x + sunOffset[0], center.y + sunOffset[1], center.z + sunOffset[2]);
+        sun.color.set(preset.sunColor);
+        sun.intensity = preset.sunIntensity;
+        sun.castShadow = true;
+        ambient.color.set(preset.skyColor);
+        ambient.groundColor.set(preset.groundBounceColor);
+        ambient.intensity = preset.ambientIntensity;
+        renderer.toneMappingExposure = preset.exposure;
+        renderer.shadowMap.enabled = true;
+        environment.set({ ...(currentAppearance ?? DEFAULT_APPEARANCE), environment: preset.environment, shadows: true });
+        edgeMaterial.opacity = 0.05;
+        const groundPbr = pbrLibrary.get("ground");
+        if (groundPbr) {
+          groundMaterial.map = groundPbr.map;
+          groundMaterial.bumpMap = groundPbr.bumpMap;
+          groundMaterial.bumpScale = groundPbr.bumpScale;
+          groundMaterial.color.set(presetId === "dusk" ? "#6d7378" : "#cfd1c5");
+          groundMaterial.needsUpdate = true;
+        }
+        for (const material of materials.values()) {
+          const pbrKind = material.userData.pbrKind ?? "render";
+          const source = material.userData.sourceAppearance;
+          if (pbrKind === "glass") {
+            material.map = null;
+            material.bumpMap = null;
+            material.roughness = 0.07;
+            material.metalness = 0.45;
+            material.opacity = presetId === "dusk" ? 0.68 : 0.46;
+            material.emissive.set(preset.glassEmissiveHex);
+            material.emissiveIntensity = preset.glassEmissiveIntensity;
+          } else if (pbrKind === "dark-frame") {
+            material.map = null;
+            material.bumpMap = null;
+            material.roughness = 0.34;
+            material.metalness = 0.62;
+            material.emissive.set("#000000");
+            material.emissiveIntensity = 0;
+          } else {
+            const pair = pbrLibrary.get(pbrKind);
+            if (pair) {
+              material.map = pair.map;
+              material.bumpMap = pair.bumpMap;
+              material.bumpScale = pair.bumpScale;
+              material.roughness = pair.roughness;
+              material.metalness = pair.metalness;
+            }
+            if (source) material.color.copy(source.color).lerp(new THREE.Color("#ffffff"), 0.25);
+            material.emissive.set("#000000");
+            material.emissiveIntensity = 0;
+          }
+          material.needsUpdate = true;
+        }
+      } else {
+        sun.position.copy(center).add(new THREE.Vector3(-span * 0.5, span * 0.9, span * 0.55));
+        sun.color.set("#fff6df");
+        sun.intensity = 3.2 * (currentAppearance?.lighting ?? 1);
+        ambient.color.set("#ffffff");
+        ambient.groundColor.set("#8f9083");
+        ambient.intensity = 2.25 * (currentAppearance?.lighting ?? 1);
+        renderer.toneMappingExposure = 1.15;
+        edgeMaterial.opacity = model.presentation?.edgeOpacity ?? 0.26;
+        groundMaterial.map = null;
+        groundMaterial.bumpMap = null;
+        groundMaterial.color.set(currentAppearance?.background ?? "#d9dbd3");
+        groundMaterial.needsUpdate = true;
+        for (const material of materials.values()) {
+          const source = material.userData.sourceAppearance;
+          material.map = null;
+          material.bumpMap = null;
+          material.emissive.set("#000000");
+          material.emissiveIntensity = 0;
+          if (source) {
+            material.color.copy(source.color);
+            material.metalness = source.metalness;
+            material.roughness = source.roughness;
+            if (typeof source.opacity === "number") material.opacity = source.opacity;
+          }
+          material.needsUpdate = true;
+        }
+        if (currentAppearance) environment.set(currentAppearance);
+      }
+      renderer.domElement.dataset.presentMode = enabled ? presetId : "off";
+      invalidate();
+    },
+    getCameraPose(): PresentCameraPose {
+      return {
+        position: [perspective.position.x, perspective.position.y, perspective.position.z],
+        target: [controls.target.x, controls.target.y, controls.target.z],
+        fov: perspective.fov,
+      };
+    },
+    glideToCamera(pose: PresentCameraPose, durationMs = 950) {
+      navigation?.stop();
+      viewMoved = true;
+      if (camera !== perspective) {
+        controls.dispose();
+        camera = perspective;
+        controls = new OrbitControls(camera, renderer.domElement);
+        configureControls();
+      }
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || durationMs <= 0) {
+        cameraGlide = null;
+        perspective.position.fromArray(pose.position);
+        perspective.fov = pose.fov;
+        perspective.updateProjectionMatrix();
+        controls.target.fromArray(pose.target);
+        camera.lookAt(controls.target);
+        controls.update();
+        invalidate();
+        return;
+      }
+      cameraGlide = {
+        from: {
+          position: [perspective.position.x, perspective.position.y, perspective.position.z],
+          target: [controls.target.x, controls.target.y, controls.target.z],
+          fov: perspective.fov,
+        },
+        to: pose,
+        startedAt: performance.now(),
+        durationMs,
+      };
+      invalidate();
+    },
+    captureStill4K(sceneTitle?: string) {
+      const prevW = renderer.domElement.clientWidth || host.clientWidth || 1280;
+      const prevH = renderer.domElement.clientHeight || host.clientHeight || 720;
+      const prevRatio = renderer.getPixelRatio();
+      const prevAspect = perspective.aspect;
+      try {
+        renderer.setPixelRatio(1);
+        renderer.setSize(3840, 2160, false);
+        perspective.aspect = 3840 / 2160;
+        perspective.updateProjectionMatrix();
+        site.draw(() => renderer.render(scene, camera));
+        if (canvasIsBlank(renderer.domElement)) {
+          onError(BLANK_VIEW_MESSAGE);
+          return false;
+        }
+        const out = document.createElement("canvas");
+        out.width = 3840;
+        out.height = 2160;
+        const ctx = out.getContext("2d");
+        if (!ctx) return false;
+        ctx.drawImage(renderer.domElement, 0, 0, 3840, 2160);
+        if (sceneTitle) {
+          ctx.fillStyle = "rgba(18, 20, 22, 0.72)";
+          ctx.fillRect(64, 2020, Math.min(1800, sceneTitle.length * 24 + 120), 76);
+          ctx.fillStyle = "#faf7f2";
+          ctx.font = "600 32px system-ui, sans-serif";
+          ctx.fillText(sceneTitle, 100, 2070);
+        }
+        const anchor = document.createElement("a");
+        const safeBase = (sceneTitle || model.source.name || "xray-present").replace(/[^a-zA-Z0-9_-]+/g, "-").toLowerCase();
+        anchor.download = `${safeBase}-4k.png`;
+        anchor.href = out.toDataURL("image/png");
+        anchor.click();
+        return true;
+      } finally {
+        renderer.setPixelRatio(prevRatio);
+        renderer.setSize(prevW, prevH, false);
+        perspective.aspect = prevAspect;
+        perspective.updateProjectionMatrix();
+        site.draw(() => renderer.render(scene, camera));
+        invalidate();
+      }
+    },
+    async recordWalkthroughVideo(
+      scenes: readonly PresentCameraScene[],
+      onProgress: (pct: number) => void,
+      signal: AbortSignal,
+    ): Promise<Blob | null> {
+      if (typeof MediaRecorder === "undefined" || typeof renderer.domElement.captureStream !== "function") {
+        onError("Video recording is not supported in this browser.");
+        return null;
+      }
+      navigation?.stop();
+      if (camera !== perspective) {
+        controls.dispose();
+        camera = perspective;
+        controls = new OrbitControls(camera, renderer.domElement);
+        configureControls();
+      }
+      const stream = renderer.domElement.captureStream(30);
+      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+        ? "video/webm;codecs=vp9"
+        : MediaRecorder.isTypeSupported("video/webm")
+          ? "video/webm"
+          : "";
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6_000_000 }) : new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunks.push(ev.data);
+      };
+      const donePromise = new Promise<Blob | null>((resolve) => {
+        recorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          resolve(signal.aborted ? null : new Blob(chunks, { type: mimeType || "video/webm" }));
+        };
+      });
+
+      const poses: PresentCameraPose[] =
+        scenes.length >= 2
+          ? scenes.map((s) => s.camera)
+          : (() => {
+              const cur = {
+                position: [perspective.position.x, perspective.position.y, perspective.position.z] as [number, number, number],
+                target: [controls.target.x, controls.target.y, controls.target.z] as [number, number, number],
+                fov: perspective.fov,
+              };
+              const radius = Math.max(8, Math.hypot(cur.position[0] - cur.target[0], cur.position[2] - cur.target[2]));
+              const baseAngle = Math.atan2(cur.position[0] - cur.target[0], cur.position[2] - cur.target[2]);
+              const h = Math.max(2.2, cur.position[1]);
+              return [0, 1, 2, 3].map((step) => {
+                const a = baseAngle + step * (Math.PI / 2.2);
+                return {
+                  position: [cur.target[0] + Math.sin(a) * radius, h, cur.target[2] + Math.cos(a) * radius] as [number, number, number],
+                  target: cur.target,
+                  fov: cur.fov,
+                };
+              });
+            })();
+
+      const segmentMs = 1800;
+      const totalMs = Math.max(1800, (poses.length - 1) * segmentMs);
+      recorder.start(250);
+      const started = performance.now();
+
+      await new Promise<void>((resolve) => {
+        const stepFrame = (now: number) => {
+          if (disposed || signal.aborted) {
+            resolve();
+            return;
+          }
+          const elapsed = now - started;
+          const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+          onProgress(pct);
+          if (elapsed >= totalMs) {
+            const finalPose = poses[poses.length - 1]!;
+            perspective.position.fromArray(finalPose.position);
+            controls.target.fromArray(finalPose.target);
+            perspective.fov = finalPose.fov;
+            perspective.updateProjectionMatrix();
+            camera.lookAt(controls.target);
+            controls.update();
+            site.draw(() => renderer.render(scene, camera));
+            resolve();
+            return;
+          }
+          const segFloat = elapsed / segmentMs;
+          const segIdx = Math.min(poses.length - 2, Math.floor(segFloat));
+          const segT = segFloat - segIdx;
+          const pose = interpolateCameraPose(poses[segIdx]!, poses[segIdx + 1]!, segT);
+          perspective.position.fromArray(pose.position);
+          controls.target.fromArray(pose.target);
+          perspective.fov = pose.fov;
+          perspective.updateProjectionMatrix();
+          camera.lookAt(controls.target);
+          controls.update();
+          site.draw(() => renderer.render(scene, camera));
+          requestAnimationFrame(stepFrame);
+        };
+        requestAnimationFrame(stepFrame);
+      });
+
+      if (recorder.state !== "inactive") recorder.stop();
+      onProgress(100);
+      return donePromise;
+    },
     scope(value) {
       scope?.setOptions(value);
       invalidate();
@@ -911,6 +1229,7 @@ function createBuildingScene(
       measureLayer?.dispose();
       site.dispose();
       environment.dispose();
+      pbrLibrary.dispose();
       disposed = true;
       if (draftsman) {
         draftsman.dispose();
@@ -1327,6 +1646,137 @@ function CatalogBuildingViewer({
   const autoPreviewRequested = Boolean(requestedCatalogEntry);
   const [previewMode, setPreviewMode] = useState(autoPreviewRequested);
   const [exportingBook, setExportingBook] = useState(false);
+  const [presentMode, setPresentMode] = useState(() => urlParams?.get("present") === "1");
+  const [presentTime, setPresentTime] = useState<PresentTimePresetId>(() => {
+    const raw = urlParams?.get("time");
+    return raw === "midday" || raw === "golden" || raw === "dusk" ? raw : "morning";
+  });
+  const [presentScenes, setPresentScenes] = useState<PresentCameraScene[]>([]);
+  const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
+  const [sceneNameDraft, setSceneNameDraft] = useState("");
+  const [presentStatus, setPresentStatus] = useState<string | null>(null);
+  const [recordingVideo, setRecordingVideo] = useState<{ progress: number } | null>(null);
+  const videoAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void loadProjectPresentScenes(job.id).then((res) => {
+      if (!active) return;
+      setPresentScenes(res.scenes);
+      if (res.error) setPresentStatus(res.error);
+    });
+    return () => { active = false; };
+  }, [job.id]);
+
+  useEffect(() => {
+    const onOpenPresent = () => setPresentMode(true);
+    window.addEventListener("xray:open-present-mode", onOpenPresent);
+    return () => window.removeEventListener("xray:open-present-mode", onOpenPresent);
+  }, []);
+
+  useEffect(() => () => { videoAbortRef.current?.abort(); }, []);
+
+  function stepInsideNow() {
+    if (!model) return;
+    api.current?.stopNavigation();
+    const floors = listWalkFloors(model);
+    const chosenFloor = floors.find((f) => f.id === options.level) ?? floors[0];
+    if (chosenFloor) {
+      const starts = recommendWalkStarts(model, chosenFloor.id);
+      if (starts[0]) {
+        navigate("walk", starts[0]);
+        return;
+      }
+    }
+    setWalkPicker({});
+  }
+
+  async function handleSavePresentScene() {
+    const sceneApi = api.current;
+    if (!sceneApi) return;
+    const pose = sceneApi.getCameraPose();
+    const label = sceneNameDraft.trim() || `View ${presentScenes.length + 1}`;
+    const created = createPresentScene(label, presentTime, pose);
+    const next = [...presentScenes, created];
+    const res = await saveProjectPresentScenes(job.id, next);
+    if (res.ok) {
+      setPresentScenes(next);
+      setActiveSceneId(created.id);
+      setSceneNameDraft("");
+      setPresentStatus(`Saved scene "${created.name}" (${getPresentTimePreset(presentTime).label}).`);
+    } else if (res.error) {
+      setPresentStatus(res.error);
+    }
+  }
+
+  async function handleDeletePresentScene(sceneId: string) {
+    const next = presentScenes.filter((s) => s.id !== sceneId);
+    const res = await saveProjectPresentScenes(job.id, next);
+    if (res.ok) {
+      setPresentScenes(next);
+      if (activeSceneId === sceneId) setActiveSceneId(null);
+      setPresentStatus("Removed saved scene.");
+    }
+  }
+
+  function handleSelectPresentScene(sceneItem: PresentCameraScene) {
+    setActiveSceneId(sceneItem.id);
+    setPresentTime(sceneItem.timePreset);
+    api.current?.setPresentMode(true, sceneItem.timePreset);
+    api.current?.glideToCamera(sceneItem.camera, 950);
+    setPresentStatus(`Viewing "${sceneItem.name}" · ${getPresentTimePreset(sceneItem.timePreset).label}`);
+  }
+
+  function handleExportStill4K() {
+    const activeScene = presentScenes.find((s) => s.id === activeSceneId);
+    const title = activeScene ? `${modelTitle} — ${activeScene.name}` : `${modelTitle} — ${getPresentTimePreset(presentTime).label}`;
+    const ok = api.current?.captureStill4K(title);
+    if (ok) setPresentStatus(`Downloaded 4K still (3840×2160 PNG): ${title}.`);
+  }
+
+  async function handleRecordVideo() {
+    const sceneApi = api.current;
+    if (!sceneApi || recordingVideo) return;
+    const abort = new AbortController();
+    videoAbortRef.current = abort;
+    setRecordingVideo({ progress: 0 });
+    setPresentStatus("Recording client walkthrough video…");
+    try {
+      const blob = await sceneApi.recordWalkthroughVideo(
+        presentScenes,
+        (pct) => setRecordingVideo({ progress: pct }),
+        abort.signal,
+      );
+      if (blob && !abort.signal.aborted) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${modelTitle.replace(/[^a-zA-Z0-9_-]+/g, "-").toLowerCase()}-walkthrough.webm`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        setPresentStatus("Walkthrough video downloaded (.webm).");
+      } else if (abort.signal.aborted) {
+        setPresentStatus("Walkthrough recording cancelled.");
+      }
+    } finally {
+      videoAbortRef.current = null;
+      setRecordingVideo(null);
+    }
+  }
+
+  async function handleCopyShareLink() {
+    const sceneApi = api.current;
+    if (!sceneApi) return;
+    const activeScene = presentScenes.find((s) => s.id === activeSceneId);
+    const hash = buildPresentShareHash(activeScene?.name ?? modelTitle, presentTime, sceneApi.getCameraPose());
+    const shareUrl = `${window.location.origin}${window.location.pathname}?${hash}`;
+    try {
+      await navigator.clipboard?.writeText(shareUrl);
+      setPresentStatus("Copied read-only Present Mode share link.");
+    } catch {
+      setPresentStatus(`Share link ready: ?${hash}`);
+    }
+  }
   const previousChosenRef = useRef(chosen);
   useEffect(() => {
     if (previousChosenRef.current !== chosen) {
@@ -1824,6 +2274,10 @@ function CatalogBuildingViewer({
       model.source.sha256 === binary?.sha256 &&
       model.source.sha256 === config.sha256,
     isDisplayable = (ready || previewMode || designed) && !!model; // [SC-21 designed model]
+  useEffect(() => {
+    if (!isDisplayable) return;
+    api.current?.setPresentMode(presentMode, presentTime);
+  }, [presentMode, presentTime, isDisplayable, sceneDigest]);
   const hasMeasurementScale = Boolean(measurementScaleForModel(
     model?.summary.calibration
       ? { ...model.summary.calibration, dimensionCheck: model.summary.dimensionCheck }
@@ -1856,7 +2310,8 @@ function CatalogBuildingViewer({
   }, [isDisplayable]);
   return (
     <div
-      className="source-building"
+      className={`source-building${presentMode ? " is-present-mode" : ""}`}
+      data-present-mode={presentMode ? "true" : "false"}
       data-model-status={ready ? "ready" : designed ? "designed" : previewMode ? "preview" : checking ? "checking" : model ? "unmatched" : "loading"} /* [SC-21 designed model] */
     >
       <div className="building-workspace">
@@ -2047,7 +2502,29 @@ function CatalogBuildingViewer({
                     Orbit
                   </button>
                   <button type="button" aria-pressed={navigationMode === "fly"} onClick={() => navigate("fly")}>Fly</button>
-                  <button type="button" aria-pressed={navigationMode === "walk"} onClick={() => { api.current?.stopNavigation(); setWalkPicker({}); }}>Walk-through</button>
+                  <button
+                    type="button"
+                    data-testid="step-inside-btn"
+                    className="building-step-inside-btn"
+                    aria-pressed={navigationMode === "walk"}
+                    title="Step inside the building with WASD / Arrow keys, Shift sprint, Free Look, and E to open doors"
+                    onClick={stepInsideNow}
+                  >
+                    <Footprints size={15} />
+                    Step inside
+                  </button>
+                  <button type="button" onClick={() => { api.current?.stopNavigation(); setWalkPicker({}); }}>Pick walk spot</button>
+                  <button
+                    type="button"
+                    data-testid="present-mode-toggle"
+                    className="building-present-btn"
+                    aria-pressed={presentMode}
+                    title="Present Mode: PBR materials, sun/sky presets, saved camera scenes, 4K stills & walkthrough video"
+                    onClick={() => setPresentMode((v) => !v)}
+                  >
+                    <Sparkles size={15} />
+                    {presentMode ? "Exit Present" : "Present"}
+                  </button>
                   {navigationMode !== "orbit" && navigationCapture === "drag" && <button type="button" onClick={() => { void api.current?.captureNavigation(); }}>Capture mouse</button>}
                   <button
                     type="button"
@@ -2131,18 +2608,118 @@ function CatalogBuildingViewer({
                 {navigationMode === "walk" && <WalkDoorPrompt state={doorState} onInteract={() => api.current?.interactDoor()} />}
                 {navigationMode === "walk" && navigationCapture === "drag" && (
                   <div className="walk-touch" role="group" aria-label="Walking controls">
-                    {(["KeyW", "KeyS"] as const).map(direction => (
+                    {(["KeyW", "KeyS", "KeyA", "KeyD"] as const).map(direction => (
                       <button type="button" key={direction}
                         {...walkHoldHandlers(down => api.current?.holdWalk(direction, down))}
-                      >{direction === "KeyW" ? "Forward" : "Back"}</button>
+                      >{direction === "KeyW" ? "Forward" : direction === "KeyS" ? "Back" : direction === "KeyA" ? "Left" : "Right"}</button>
                     ))}
                     <button type="button" onClick={() => api.current?.stopNavigation()}>Exit walk</button>
                   </div>
                 )}
                 <p className="building-navigation-hint">
-                  {navigationMode === "fly" ? "Fly · Space/Ctrl altitude" : "Walk · E opens doors"} · WASD to move · {navigationCapture === "locked" ? "Mouse to look" : "Drag to look"} · Esc to exit
+                  {navigationMode === "fly" ? "Fly · Space/Ctrl altitude" : "Walk · E opens/slides doors · Shift sprint"} · WASD / Arrows to move · {navigationCapture === "locked" ? "Mouse to look" : "Drag to look"} · Esc to exit
                 </p>
               </div>}
+              {presentMode && navigationMode === "orbit" && (
+                <section className="present-mode-dock" data-testid="present-mode-dock" aria-label="Present Mode studio controls">
+                  <div className="present-dock-row">
+                    <span className="present-dock-badge"><Sparkles size={13} /> Present Mode · PBR</span>
+                    <div className="present-dock-group" role="group" aria-label="Time of day lighting">
+                      {PRESENT_TIME_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          data-testid={`present-time-${preset.id}`}
+                          aria-pressed={presentTime === preset.id}
+                          onClick={() => setPresentTime(preset.id)}
+                        >
+                          <Sun size={13} /> {preset.label} ({preset.timeLabel})
+                        </button>
+                      ))}
+                    </div>
+                    <div className="present-dock-actions">
+                      <button type="button" data-testid="present-step-inside" onClick={stepInsideNow}>
+                        <Footprints size={14} /> Step inside
+                      </button>
+                      <button type="button" data-testid="present-export-4k" onClick={handleExportStill4K}>
+                        <Camera size={14} /> 4K Still
+                      </button>
+                      {recordingVideo ? (
+                        <button
+                          type="button"
+                          data-testid="present-cancel-video"
+                          onClick={() => videoAbortRef.current?.abort()}
+                        >
+                          Cancel video ({recordingVideo.progress}%)
+                        </button>
+                      ) : (
+                        <button type="button" data-testid="present-record-video" onClick={() => void handleRecordVideo()}>
+                          <Film size={14} /> Record video
+                        </button>
+                      )}
+                      <button type="button" data-testid="present-share-link" onClick={() => void handleCopyShareLink()}>
+                        <Share2 size={14} /> Share view
+                      </button>
+                      <button type="button" data-testid="present-exit-btn" onClick={() => setPresentMode(false)}>
+                        Exit
+                      </button>
+                    </div>
+                  </div>
+                  <div className="present-dock-row present-scenes-row">
+                    <form
+                      className="present-save-form"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        void handleSavePresentScene();
+                      }}
+                    >
+                      <input
+                        type="text"
+                        data-testid="present-scene-name-input"
+                        value={sceneNameDraft}
+                        onChange={(e) => setSceneNameDraft(e.target.value)}
+                        placeholder="Camera scene name (e.g. Front Hero)"
+                        aria-label="New camera scene name"
+                        maxLength={80}
+                      />
+                      <button type="submit" data-testid="present-save-scene-btn">
+                        <Plus size={14} /> Save scene
+                      </button>
+                    </form>
+                    <div className="present-scene-pills" data-testid="present-scene-list">
+                      {presentScenes.length === 0 ? (
+                        <span className="present-scene-empty">Save 2+ camera angles to glide smoothly or record a client walkthrough video.</span>
+                      ) : (
+                        presentScenes.map((sc) => (
+                          <span key={sc.id} className="present-scene-chip">
+                            <button
+                              type="button"
+                              data-testid={`present-scene-btn-${sc.id}`}
+                              aria-pressed={activeSceneId === sc.id}
+                              onClick={() => handleSelectPresentScene(sc)}
+                            >
+                              {sc.name}
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Delete scene ${sc.name}`}
+                              className="present-scene-del"
+                              onClick={() => void handleDeletePresentScene(sc.id)}
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </span>
+                        ))
+                      )}
+                    </div>
+                    {presentStatus && (
+                      <span className="present-dock-status" role="status" data-testid="present-status">
+                        {presentStatus}
+                      </span>
+                    )}
+                  </div>
+                </section>
+              )}
               {walkPicker && <WalkStartDialog model={model} initialFloor={walkPicker.floor ?? options.level} reason={walkPicker.reason} onClose={() => setWalkPicker(null)} onStart={(_floor, point) => navigate("walk", point)} />}
               {config.id === "caroline" && (
                 <div className="building-svg-export">

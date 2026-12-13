@@ -93,6 +93,10 @@ export function createFirstPersonNavigation({
     "KeyA",
     "KeyS",
     "KeyD",
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
     "Space",
     "ControlLeft",
     "ControlRight",
@@ -384,7 +388,7 @@ export function createFirstPersonNavigation({
       }
       await capture();
     },
-    holdWalk(direction: "KeyW" | "KeyS", down: boolean) {
+    holdWalk(direction: "KeyW" | "KeyS" | "KeyA" | "KeyD", down: boolean) {
       if (mode !== "walk" || disposed) return;
       if (down) heldWalk.add(direction);
       else heldWalk.delete(direction);

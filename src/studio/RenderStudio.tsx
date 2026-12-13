@@ -6,7 +6,7 @@ import { latestModelView, loadRecordedModelView, recordedModelView, recordedView
 import { McpChatDialog } from "./McpChatDialog";
 import { activePlanForCurrentProject } from "./activePlanScope";
 import { renderDesignSha256, renderViewTarget } from "./renderViewTarget";
-import { clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, requestRender, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
+import { ARCHITECTURAL_RENDER_PRESETS, clearLatestRender, currentRenderDisplayScope, latestRenderMatchesScope, requestRender, storedArchitectDesignRevision, useLatestRender } from "./assistant/renderTool";
 import { captureCanvasImage } from "./assistant/appTools";
 import { useLiveAssistant } from "./liveAssistantState";
 import { loadArchitectSyncPreferred } from "./architect/architectIdb";
@@ -581,6 +581,33 @@ export function RenderStudio() {
         </section>
       </div>
 
+      <section className="rounded-2xl border border-line bg-card p-3.5" data-testid="editorial-render-presets">
+        <div className="kicker">Editorial architectural photo presets</div>
+        <p className="mt-1 text-xs text-muted">
+          Apply a magazine-grade architectural photography direction (28mm tilt-shift verticals, tactile render/brick/timber/glazing detail, natural sunlight and dappled tree shadows) while strictly preserving your 3D geometry.
+        </p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {ARCHITECTURAL_RENDER_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              data-testid={`render-preset-${preset.id}`}
+              className="pill min-h-11 inline-flex flex-col items-start gap-0.5 px-3 py-2 text-left transition hover:border-blue hover:bg-cyan/10"
+              title={preset.summary}
+              onClick={() => {
+                (Object.entries(preset.materials) as Array<[keyof typeof preset.materials, string]>).forEach(([k, v]) => {
+                  s.setRenderMaterial(k, v);
+                });
+                setStatusMsg(`Applied "${preset.label}" architectural photography direction.`);
+              }}
+            >
+              <span className="text-xs font-semibold text-ink">{preset.label}</span>
+              <span className="max-w-[260px] truncate text-[11px] text-muted">{preset.summary}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className="rounded-2xl border border-line bg-card p-3.5">
         <div className="kicker">Appearance direction</div>
         <p className="mt-1 text-xs text-muted">These notes are saved only in the local brief. They do not change or verify geometry.</p>
@@ -598,6 +625,18 @@ export function RenderStudio() {
       </section>
 
       <div className="flex flex-wrap gap-2" aria-label="Render actions and assistant tools">
+        <button
+          type="button"
+          className="pill inline-flex items-center gap-1.5 border-blue/50 text-blue hover:border-blue hover:bg-cyan/10 transition"
+          data-testid="open-present-mode-from-render"
+          onClick={() => {
+            s.setPane("model");
+            window.dispatchEvent(new CustomEvent("xray:open-present-mode"));
+          }}
+          title="Open 3D Present Mode with PBR materials, sun/sky time presets, saved camera scenes, 4K stills and walkthrough video"
+        >
+          <Camera className="size-3.5 text-blue" /> Open 3D Present Mode (4K & Video)
+        </button>
         <button
           type="button"
           className="pill inline-flex items-center gap-1.5 border-blue/50 text-blue hover:border-blue hover:bg-cyan/10 transition"

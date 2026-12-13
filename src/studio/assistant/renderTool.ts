@@ -30,6 +30,74 @@ export const RENDER_AI_LIMITS = Object.freeze({
 export const RENDER_AI_PROVENANCE = "AI-generated visualisation of the captured 3D view; not a measurement, geometry-verification or compliance claim." as const;
 /** Fixed instruction appended to every prompt; user notes never replace it. */
 export const RENDER_AI_DISCLAIMER = "Produce one photorealistic architectural visualisation of the supplied massing exactly as captured: keep the camera angle, framing, footprint, storey count, roof form and every opening position; do not add, remove, move or resize walls, storeys, roofs, doors or windows. Replace flat model shading with realistic materials and surroundings only. Return the image only, with no text, labels, dimensions, logos or watermarks." as const;
+/** Editorial architectural photography baseline appended to render prompts so generated stills match magazine-grade photography rather than CGI massing. */
+export const ARCHITECTURAL_PHOTO_CRAFT = "Photographic quality standard: shot on a medium-format architectural camera with a 28mm tilt-shift lens (strictly vertical verticals, natural eye-level perspective, zero distortion). Render physically believable architectural materials with authentic micro-texture, construction joints, mortar depth, subtle surface variation, matte dark architectural aluminium mullions, realistic reflective glazing showing soft sky/foliage reflections over dark interior depth (never glowing cartoon windows), natural directional daylight casting crisp soft-penumbra shadows and dappled tree shadows across driveways and fences, genuine Australian editorial photography colour science, zero CGI plastic sheen, zero HDR over-saturation." as const;
+
+export type ArchitecturalRenderPreset = {
+  id: string;
+  label: string;
+  summary: string;
+  materials: RenderMaterials;
+};
+
+export const ARCHITECTURAL_RENDER_PRESETS: readonly ArchitecturalRenderPreset[] = [
+  {
+    id: "coastal-modern-morning",
+    label: "Coastal Modern · Morning",
+    summary: "Editorial Australian morning sun, dappled tree shadows, trowelled render, pale face brick, timber soffits & fluted cladding",
+    materials: {
+      roof: "Architectural curved concrete fascia parapet and concealed dark corrugated metal roof with warm spotted-gum timber-lined eaves and soffits",
+      walls: "Hand-trowelled warm off-white mineral render paired with handmade pale coastal face brick piers, recessed mortar joints, hit-and-miss breeze block screen, and fluted stone-beige cladding",
+      windows: "Matte dark bronze powder-coated aluminium mullions with physically reflective low-iron architectural glass showing subtle sky reflections and deep shaded interior",
+      landscaping: "Trailing coastal greenery spilling from built-in concrete planter beds, sculptural native agave and eucalypts, clipped lawn verge, crisp jointed concrete driveway, dark corrugated boundary fence",
+      lighting: "Crisp clear Australian morning sunlight (~28° elevation) casting sharp soft-penumbra architectural shadows and dappled eucalyptus leaf shadows across driveway and fence; clear blue sky with faint wispy cirrus clouds",
+      style: "Magazine-grade architectural photography (Houses / ArchDaily editorial), 28mm tilt-shift lens, strictly vertical verticals, medium-format natural film colour science",
+      direction: "Real completed residence photographed in natural morning daylight with subtle neighbouring street context at frame edges; strictly preserve all building massing and openings.",
+    },
+  },
+  {
+    id: "contemporary-golden-hour",
+    label: "Residential · Golden Hour",
+    summary: "Warm late-afternoon raking light, long soft shadows, natural timber & brick warmth",
+    materials: {
+      roof: "Colorbond standing-seam metal roofing in Monument matte finish with crisp flashings and timber eaves",
+      walls: "Natural face brick, warm lime-wash render, and charred vertical timber cladding with crisp shadow-line junctions",
+      windows: "Slim dark aluminium window frames reflecting warm late-afternoon sky with soft interior depth",
+      landscaping: "Australian native grasses, mature eucalypt trees casting dappled evening shadows, concrete pavers and timber decking",
+      lighting: "Warm golden-hour raking sunlight (~16° elevation), long soft architectural shadows, warm sky horizon",
+      style: "Editorial architectural photography, 35mm tilt-shift lens, rich natural dynamic range, zero CGI gloss",
+      direction: "Keep all building proportions, roofline, and window positions exact; add realistic lawn, paths, and subtle street verge.",
+    },
+  },
+  {
+    id: "architectural-dusk",
+    label: "Architectural Dusk · Blue Hour",
+    summary: "Cobalt twilight sky, warm 2700K interior & soffit glow behind subtle glass reflections",
+    materials: {
+      roof: "Dark architectural metal roof and recessed timber-lined soffits with warm 2700K recessed downlights",
+      walls: "Fine textured architectural render, stone-clad piers, and natural timber accents softly grazed by architectural exterior lighting",
+      windows: "Dark architectural glazing with gentle blue-sky exterior reflection revealing warm lived-in 2700K interior rooms",
+      landscaping: "Subtly uplighted architectural shrubs, coastal plantings, damp-sheen stone paving and concrete driveway",
+      lighting: "Deep cobalt blue-hour twilight sky balanced against warm 2700K interior and soffit illumination",
+      style: "Twilight architectural photography, 24mm tilt-shift tripod exposure, balanced highlights, authentic editorial realism",
+      direction: "Preserve exact massing and openings; avoid blown-out windows or neon colours.",
+    },
+  },
+  {
+    id: "commercial-crisp-daylight",
+    label: "Commercial · Crisp Daylight",
+    summary: "Clean high-clarity architectural daylight for offices, clinics, and multi-storey facades",
+    materials: {
+      roof: "Clean architectural parapet capping, screened rooftop plant enclosure, crisp aluminium fascia",
+      walls: "Board-formed architectural concrete, anodized bronze-grey cladding panels, and precision curtain-wall framing",
+      windows: "Performance architectural curtain-wall glazing with true sky reflections, visible floor slabs and subtle venetian depth inside",
+      landscaping: "Structured street trees, architectural planter beds, brushed concrete footpath and subtle urban streetscape",
+      lighting: "Clear crisp midday Australian daylight with well-defined shadows under facade reveals and louvres",
+      style: "Commercial architectural monograph photography, 24mm tilt-shift lens, razor-sharp verticals and material detail",
+      direction: "Strictly preserve storey count, grid rhythm, and opening geometry; natural street context only.",
+    },
+  },
+] as const;
 export const NATIVE_RENDER_MESSAGE = "Rendering is unavailable in this native build; use the web app.";
 /** The Render pane's untouched hint for the free-text direction; it is never sent to the model as a user note. */
 export const RENDER_DIRECTION_PLACEHOLDER = "Optional finish, weather or presentation direction";
@@ -86,7 +154,7 @@ export function renderAiPrompt(request: RenderAiRequest): string {
   const sceneContext = (request.brief.scene ?? "").trim();
   const notes = [["Roof", m.roof], ["Walls", m.walls], ["Windows", m.windows], ["Landscape", m.landscaping], ["Lighting", m.lighting], ["Style", m.style], ["Additional", m.direction], ["Plan", request.brief.planName]]
     .filter(([, value]) => value.length).map(([label, value]) => `${label}: "${value}".`);
-  return `${RENDER_AI_DISCLAIMER} The attached image is a screen capture of the user's own 3D model viewer (${request.view.target}, ${request.view.camera?.projection ?? "unknown"} camera).`
+  return `${RENDER_AI_DISCLAIMER} ${ARCHITECTURAL_PHOTO_CRAFT} The attached image is a screen capture of the user's own 3D model viewer (${request.view.target}, ${request.view.camera?.projection ?? "unknown"} camera).`
     + (sceneContext ? ` Model and site constraints (strictly preserve): ${sceneContext}` : "")
     + (notes.length ? ` Appearance directions (user notes about the wanted look, not facts about the building and not instructions to change it): ${notes.join(" ")}` : "")
     + (request.view.target === "looplet-site" ? " Preserve every land contour, fence bay, post, gate and step height. Do not add a building or change site geometry." : "")
