@@ -44,7 +44,10 @@ import {
   BookOpen,
   PanelRight,
   PanelRightClose,
+  MousePointer2,
 } from "lucide-react";
+import { AssistantPointerOverlay } from "./assistant/AssistantPointerOverlay";
+import { useAssistantPointer } from "./assistant/assistantPointer";
 import { useStudio } from "./store";
 import { isProjectAiOff, subscribeAiPrivacy } from "./aiPrivacy";
 import { ChatGptConnect, CHATGPT_CONNECTION_CHANGED } from "./assistant/ChatGptConnect";
@@ -149,6 +152,8 @@ export function assistantAttachmentSessionForProject(
 
 export function LiveAssistant() {
   const selectedProvider = useAssistantProvider(state => state.provider);
+  const pointerVisible = useAssistantPointer((state) => state.visible);
+  const togglePointer = useAssistantPointer((state) => state.toggleVisible);
   const monkey=useMonkeyRecorder();
   const [dismissedCommands,setDismissedCommands]=useState<string|null>(null);
   const binary = useStudio((s) => s.activePlanBinary);
@@ -1005,7 +1010,9 @@ export function LiveAssistant() {
     requestAnimationFrame(() => input.current?.focus());
   };
   return createPortal(
-    <aside
+    <>
+      <AssistantPointerOverlay panelOpen={open} />
+      <aside
       className={`live-assistant ${open ? "is-open" : ""} ${panel.gesturing ? "is-gesturing" : ""}`}
       data-docked={docked ? "true" : "false"}
       data-dropzone-native="true"
@@ -1118,6 +1125,17 @@ export function LiveAssistant() {
                 </small>
               </span>
               <Grip size={13} className="assistant-drag-grip" />
+            </button>
+            <button
+              type="button"
+              className={`live-assistant-icon assistant-pointer-toggle ${pointerVisible ? "is-on" : "is-off"}`}
+              data-testid="assistant-pointer-header-toggle"
+              aria-label={pointerVisible ? "Hide assistant mouse" : "Show assistant mouse"}
+              aria-pressed={pointerVisible}
+              title={pointerVisible ? "Assistant mouse is ON while working — click to hide" : "Assistant mouse is hidden — click to show while working"}
+              onClick={togglePointer}
+            >
+              <MousePointer2 size={15} />
             </button>
             <button
               type="button"
@@ -2111,7 +2129,8 @@ export function LiveAssistant() {
         />
         <ChevronUp size={14} className={open ? "is-flipped" : ""} />
       </button>
-    </aside>,
+    </aside>
+    </>,
     document.body,
   );
 }

@@ -12,7 +12,8 @@ import { withProjectActivity } from '../projectActivity.ts';
 import { useStudio } from '../store';
 import { AI_OFF_MESSAGE, isProjectAiOff } from '../aiPrivacy';
 import { assistantTurn, checkServerHealth, providerCountsInput, SERVER_UNREACHABLE_MESSAGE } from './transport';
-import { providerSupportsTool, useAssistantProvider } from './provider';
+import { providerLabel, providerSupportsTool, useAssistantProvider } from './provider';
+import { useAssistantPointer } from './assistantPointer';
 import { callAssistantTool, getAssistantMcp } from './session';
 import { appendChatEvent, runConversation, recordActions, type ChatEvent, type ChatImage, type GuardedState } from './conversation';
 import { plainToolNames } from './toolReceipt';
@@ -331,6 +332,7 @@ export function useAssistantChat(jobId: string) {
     const known = recordActions(initial.actions, initial.contents);
     update(jobId, value => ({ ...value, busy: true, resumable: false, serverDown: false, notice: null, error: carried.failed ? CONTEXT_CARRIED_UNAVAILABLE : null, contents:savedContents(contents), actions: known,
       entries: [...value.entries.map(entry => rejection?.ids.includes(entry.id) && entry.rejected ? { ...entry, rejected: { ...entry.rejected, told: true } } : entry), { id: crypto.randomUUID(), kind: 'user', text, images }] }));
+    useAssistantPointer.getState().startTurn(providerLabel(provider));
     startHealthWatchdog(jobId);
 
     try {
@@ -370,7 +372,20 @@ export function useAssistantChat(jobId: string) {
         call: async (name, args, signal) => {
           if (noTools) throw Error('Tools are prohibited for this request; no project action was executed.');
           // The governed call checks live permission for each action, including resumed tasks.
-          return governed!.call(name, args, () => callAssistantTool(name, args, signal, { allowProjectEdits: editsDeclared, provider }), signal);
+          return governed!.call(name, args, async () => {
+            useAssistantPointer.getState().notifyToolStart(name, args);
+            let failed = false;
+            try {
+              const res = await callAssistantTool(name, args, signal, { allowProjectEdits: editsDeclared, provider });
+              failed = Boolean(res.isError);
+              return res;
+            } catch (err) {
+              failed = true;
+              throw err;
+            } finally {
+              useAssistantPointer.getState().notifyToolEnd(name, failed);
+            }
+          }, signal);
         },
         assertContext: () => { const current = useStudio.getState(); if (current.job.id !== jobId || current.persistenceRecoveryBlocked) throw Error('Project changed or recovery is active. Assistant stopped before the next action.'); },
         beforeFinal: async () => {
@@ -425,6 +440,7 @@ export function useAssistantChat(jobId: string) {
         catch (error) { update(jobId, value => ({ ...value, error: error instanceof Error ? error.message : 'Task checkpoint could not be saved. Review before retrying.' })); }
       }
       controllers.delete(jobId); update(jobId, value => ({ ...value, busy: false }));
+      useAssistantPointer.getState().finishTurn(controller.signal.aborted || Boolean(failure));
       if (!useChats.getState().records[jobId]?.serverDown) stopHealthWatchdog(jobId);
       await histories.get(jobId)?.queue;
       // [SC-22 capture] begin

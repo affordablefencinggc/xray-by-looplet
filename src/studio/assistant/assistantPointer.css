@@ -1,0 +1,254 @@
+/* Live Assistant on-screen mouse cursor & quick hide/show control.
+ * Pointer layer is strictly pointer-events: none and overflow: hidden so it never
+ * intercepts clicks, scrolls, drags, or causes horizontal overflow on any viewport. */
+
+.assistant-pointer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 78;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.assistant-pointer-spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 12px;
+  border: 1.5px solid rgba(217, 119, 6, 0.48);
+  box-shadow:
+    0 0 0 3px rgba(245, 158, 11, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  background: rgba(245, 158, 11, 0.035);
+  transition:
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+  will-change: transform, width, height, opacity;
+}
+
+.assistant-pointer-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.assistant-pointer-cursor.is-done {
+  opacity: 0.72;
+}
+
+.assistant-pointer-arrow {
+  display: block;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 2px 6px rgba(15, 12, 8, 0.42));
+  transform-origin: 2px 2px;
+  transition: transform 180ms ease;
+}
+
+.assistant-pointer-cursor.is-tool .assistant-pointer-arrow {
+  transform: scale(1.04);
+}
+
+.assistant-pointer-ripple {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 2px solid #f59e0b;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  transform: scale(0.35);
+  animation: assistant-pointer-ripple-pop 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes assistant-pointer-ripple-pop {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.35);
+  }
+  70% {
+    opacity: 0.45;
+    transform: scale(1.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.assistant-pointer-tag {
+  position: absolute;
+  top: 20px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 224px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.6);
+  background: rgba(24, 21, 17, 0.92);
+  color: #faf7f2;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow:
+    0 6px 18px rgba(15, 12, 8, 0.28),
+    0 1px 2px rgba(15, 12, 8, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.assistant-pointer-cursor.is-flip-x .assistant-pointer-tag {
+  left: auto;
+  right: 12px;
+}
+
+.assistant-pointer-cursor.is-flip-y .assistant-pointer-tag {
+  top: auto;
+  bottom: 24px;
+}
+
+.assistant-pointer-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
+  animation: assistant-pointer-pulse 1.3s ease-in-out infinite;
+}
+
+.assistant-pointer-cursor.is-done .assistant-pointer-dot {
+  background: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.28);
+  animation: none;
+}
+
+@keyframes assistant-pointer-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.assistant-pointer-provider {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+.assistant-pointer-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Floating quick toggle while the Live Assistant is actively working */
+.assistant-pointer-quick-pill {
+  position: fixed;
+  left: 12px;
+  bottom: 46px;
+  z-index: 82;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 119, 6, 0.45);
+  background: rgba(24, 21, 17, 0.9);
+  color: #faf7f2;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 6px 18px rgba(15, 12, 8, 0.24);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.assistant-pointer-quick-pill:hover {
+  background: rgba(34, 30, 24, 0.96);
+  border-color: rgba(245, 158, 11, 0.78);
+}
+
+.assistant-pointer-quick-pill.is-hidden {
+  border-color: rgba(148, 140, 128, 0.5);
+  background: rgba(24, 21, 17, 0.78);
+  color: #e7e1d7;
+}
+
+.assistant-pointer-quick-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #f59e0b;
+  flex-shrink: 0;
+}
+
+.assistant-pointer-quick-pill.is-hidden .assistant-pointer-quick-pill-dot {
+  background: #9c9284;
+}
+
+/* Inline toggle inside the Live Assistant working bar */
+.assistant-working-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.assistant-working-pointer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--assistant-line, rgba(28, 24, 18, 0.16));
+  background: var(--assistant-paper, #fbf8f3);
+  color: var(--assistant-ink, #1c1812);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.assistant-working-pointer-btn:hover {
+  border-color: rgba(217, 119, 6, 0.6);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.assistant-working-pointer-btn[aria-pressed="true"] {
+  border-color: rgba(217, 119, 6, 0.55);
+  color: #92400e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-pointer-cursor,
+  .assistant-pointer-spotlight,
+  .assistant-pointer-arrow {
+    transition: none;
+  }
+  .assistant-pointer-ripple,
+  .assistant-pointer-dot {
+    animation: none;
+  }
+}

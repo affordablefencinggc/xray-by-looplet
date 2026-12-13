@@ -328,6 +328,8 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:information-requirements",
     // In-memory window event only. Both assistant panels refresh the CLI status without storing any account data.
     "xray:chatgpt-connection-changed",
+    // Display preference for the live assistant on-screen cursor toggle. Hostile/missing bytes safely default to true (assistantPointer.test.ts).
+    "xray:assistant-pointer-visible",
     // M1-M7 DOM CustomEvent names, ephemeral pre-reload chat handoff, and UI preference keys (losing one resets a UI filter or optional field, not saved project work).
     "xray:assistant-chat-pending", "xray:demo-tour-action", "xray:open-takeoff-pack", "xray:open-engineering-3d", "xray:open-source-building",
     "xray:ncc-jurisdiction", "xray:selected-trade", "xray:selected-trade-changed", "xray:play-walkthrough-video", "xray:project-tabs-changed",

@@ -3,7 +3,8 @@ import { NccResultCards } from './NccResultCards';
 import type { NccMatch } from './nccReferences';
 import { readNccMatches } from './nccResultReferences';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2, LoaderCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Eye, EyeOff, LoaderCircle, MousePointer2 } from 'lucide-react';
+import { useAssistantPointer } from './assistantPointer';
 import type { ChatEntry } from './useAssistantChat';
 import type { ChatImage } from './conversation';
 import { SELECT_SHAPE_SUGGESTION, USE_IMAGE_SUGGESTION, latestReplyImage, parseReplyOptions, hasCurrentReplyChoices, type ReplyOption } from './richReply';
@@ -99,6 +100,8 @@ function ToolRow({ entry, canReject = false, onRejectChange }: { entry: ChatEntr
 
 function ActivityStatus({ last }: { last?: ChatEntry }) {
   const approvalPending = usePermissions(state => !!state.pending);
+  const pointerVisible = useAssistantPointer(state => state.visible);
+  const togglePointer = useAssistantPointer(state => state.toggleVisible);
   const [seconds, setSeconds] = useState(0);
   useEffect(() => {
     const start = Date.now();
@@ -110,11 +113,26 @@ function ActivityStatus({ last }: { last?: ChatEntry }) {
     : receipt?.status === 'running' ? receipt.title
     : last?.failed ? 'Last step failed or was skipped. Waiting for the assistant'
     : 'Waiting for the assistant';
-  return <p role="status" className="assistant-working">
-    <LoaderCircle size={14} className="is-spinning" aria-hidden="true" />
-    <span>{message} <span role="timer" aria-live="off">· {elapsedLabel(seconds)}</span>
-      {!approvalPending && seconds >= 45 && ' since the last update. You can stop and review completed actions.'}</span>
-  </p>;
+  return <div className="assistant-working-row">
+    <p role="status" className="assistant-working">
+      <LoaderCircle size={14} className="is-spinning" aria-hidden="true" />
+      <span>{message} <span role="timer" aria-live="off">· {elapsedLabel(seconds)}</span>
+        {!approvalPending && seconds >= 45 && ' since the last update. You can stop and review completed actions.'}</span>
+    </p>
+    <button
+      type="button"
+      className="assistant-working-pointer-btn"
+      data-testid="assistant-pointer-inline-toggle"
+      aria-pressed={pointerVisible}
+      aria-label={pointerVisible ? 'Hide assistant mouse' : 'Show assistant mouse'}
+      title={pointerVisible ? 'Hide the live assistant mouse cursor' : 'Show the live assistant mouse cursor'}
+      onClick={togglePointer}
+    >
+      <MousePointer2 size={12} aria-hidden="true" />
+      <span>{pointerVisible ? 'Hide mouse' : 'Show mouse'}</span>
+      {pointerVisible ? <EyeOff size={12} aria-hidden="true" /> : <Eye size={12} aria-hidden="true" />}
+    </button>
+  </div>;
 }
 
 export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, entries, busy, error, notice = null, rejectableChangeId = null, onRejectChange, loadingHistory = false, onAction, onAttachImage, suggestions, disabled = false }: ConversationViewProps) {

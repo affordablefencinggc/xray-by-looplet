@@ -224,6 +224,35 @@ html[data-skin="navy"] .live-assistant-launcher {
 .live-assistant-icon:hover {
   background: rgb(28 24 18 / 8%);
 }
+.live-assistant-icon.assistant-pointer-toggle {
+  position: relative;
+}
+.live-assistant-icon.assistant-pointer-toggle.is-on {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+}
+.live-assistant-icon.assistant-pointer-toggle.is-on::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+}
+.live-assistant-icon.assistant-pointer-toggle.is-off {
+  opacity: 0.55;
+}
+.live-assistant-icon.assistant-pointer-toggle.is-off::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 1.8px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(-42deg);
+}
 /* SC-18 corner pinch: four 44 px hit boxes (panelCorners.ts) positioned inline by LiveAssistant.
    They sit above the header/body/footer chrome but below the composer form (z-index 6), so the
    send and "+" buttons keep their full targets and the bottom corners are grabbed on the note strip
