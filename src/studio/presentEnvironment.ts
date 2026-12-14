@@ -739,13 +739,59 @@ export function createPresentEnvironment(
   landscapeGroup.add(driveMesh);
   disposables.push(driveGeo, driveMat);
 
-  const paverGeo = new THREE.BoxGeometry(1.35, 0.06, 0.72);
+  // Architectural saw-cut expansion joints across the concrete driveway (subtle dark recess grooves)
+  const jointMat = new THREE.MeshStandardMaterial({ color: "#767168", roughness: 0.96, metalness: 0.0 });
+  const jointCrossGeo = new THREE.BoxGeometry(layout.driveway.w + 0.01, 0.008, 0.022);
+  const jointStep = 2.4;
+  const driveStartZ = layout.driveway.z - layout.driveway.d * 0.5 + jointStep;
+  const driveEndZ = layout.driveway.z + layout.driveway.d * 0.5 - 0.6;
+  for (let jz = driveStartZ; jz < driveEndZ; jz += jointStep) {
+    const jMesh = new THREE.Mesh(jointCrossGeo, jointMat);
+    jMesh.position.set(layout.driveway.x, layout.groundY + 0.056, jz);
+    jMesh.receiveShadow = true;
+    landscapeGroup.add(jMesh);
+  }
+  const jointCenterGeo = new THREE.BoxGeometry(0.022, 0.008, layout.driveway.d - 0.1);
+  const jointCenter = new THREE.Mesh(jointCenterGeo, jointMat);
+  jointCenter.position.set(layout.driveway.x, layout.groundY + 0.056, layout.driveway.z);
+  jointCenter.receiveShadow = true;
+  landscapeGroup.add(jointCenter);
+  disposables.push(jointMat, jointCrossGeo, jointCenterGeo);
+
+  // Dark organic eucalyptus bark-mulch foundation garden beds with matte charcoal steel edging
+  const mulchTex = makeMulchTexture();
+  if (mulchTex) disposables.push(mulchTex);
+  const mulchMat = new THREE.MeshStandardMaterial({
+    color: "#ffffff",
+    map: mulchTex,
+    roughness: 0.98,
+    metalness: 0.0,
+  });
+  const bedEdgeMat = new THREE.MeshStandardMaterial({
+    color: "#2b2f33",
+    roughness: 0.58,
+    metalness: 0.35,
+  });
+  const rightBedGeo = new THREE.BoxGeometry(1.18, 0.045, layout.depthZ + 0.9);
+  const rightBedMesh = new THREE.Mesh(rightBedGeo, mulchMat);
+  rightBedMesh.position.set(bounds.max.x + 0.62, layout.groundY + 0.006, layout.cz + 0.15);
+  rightBedMesh.receiveShadow = true;
+  landscapeGroup.add(rightBedMesh);
+  const rightBedEdgeGeo = new THREE.BoxGeometry(0.03, 0.07, layout.depthZ + 0.94);
+  const rightBedEdge = new THREE.Mesh(rightBedEdgeGeo, bedEdgeMat);
+  rightBedEdge.position.set(bounds.max.x + 1.22, layout.groundY + 0.018, layout.cz + 0.15);
+  rightBedEdge.castShadow = true;
+  rightBedEdge.receiveShadow = true;
+  landscapeGroup.add(rightBedEdge);
+  disposables.push(mulchMat, bedEdgeMat, rightBedGeo, rightBedEdgeGeo);
+
+  const paverGeo = new THREE.BoxGeometry(1.48, 0.055, 0.78);
   for (let i = 0; i < 4; i++) {
     const paver = new THREE.Mesh(paverGeo, driveMat);
     paver.position.set(
-      layout.driveway.x - layout.driveway.w * 0.5 - 1.25,
-      layout.groundY + 0.02,
-      bounds.max.z + 1.2 + i * 1.15,
+      layout.driveway.x - layout.driveway.w * 0.5 - 1.28,
+      layout.groundY + 0.016,
+      bounds.max.z + 1.25 + i * 1.15,
     );
     paver.receiveShadow = true;
     paver.castShadow = true;
@@ -753,9 +799,9 @@ export function createPresentEnvironment(
   }
   disposables.push(paverGeo);
 
-  // Low architectural coastal planter wall along the left frontage (matches Picture 2's concrete garden beds)
+  // Low architectural coastal planter wall along the left frontage with dark mulch fill
   const planterW = Math.max(2.2, layout.widthX * 0.44);
-  const planterGeo = new THREE.BoxGeometry(planterW, 0.24, 1.05);
+  const planterGeo = new THREE.BoxGeometry(planterW, 0.34, 1.08);
   const planterMat = new THREE.MeshStandardMaterial({
     color: "#eae4da",
     map: sitePbr.get("render")?.map ?? null,
@@ -765,11 +811,55 @@ export function createPresentEnvironment(
     metalness: 0.01,
   });
   const planterMesh = new THREE.Mesh(planterGeo, planterMat);
-  planterMesh.position.set(bounds.min.x + planterW * 0.52, layout.groundY + 0.1, bounds.max.z + 1.05);
+  planterMesh.position.set(bounds.min.x + planterW * 0.52, layout.groundY + 0.14, bounds.max.z + 1.05);
   planterMesh.castShadow = true;
   planterMesh.receiveShadow = true;
   landscapeGroup.add(planterMesh);
-  disposables.push(planterGeo, planterMat);
+  const planterSoilGeo = new THREE.BoxGeometry(planterW - 0.18, 0.04, 0.88);
+  const planterSoil = new THREE.Mesh(planterSoilGeo, mulchMat);
+  planterSoil.position.set(bounds.min.x + planterW * 0.52, layout.groundY + 0.3, bounds.max.z + 1.05);
+  planterSoil.receiveShadow = true;
+  landscapeGroup.add(planterSoil);
+  disposables.push(planterGeo, planterMat, planterSoilGeo);
+
+  // Matching architectural slatted dark-charcoal right boundary fence (crisp thin profile, never blocky hedge slabs)
+  const rightBoundaryX = bounds.max.x + Math.max(3.6, layout.widthX * 0.28);
+  const rightFenceLen = Math.max(8, layout.fence.zEnd - layout.fence.zStart);
+  const rightFenceZ = (layout.fence.zStart + layout.fence.zEnd) * 0.5;
+  const rightFenceGeo = new THREE.BoxGeometry(0.075, layout.fence.height, rightFenceLen);
+  const rightFenceMat = new THREE.MeshStandardMaterial({
+    color: "#3f413f",
+    map: sitePbr.get("fluted")?.map ?? null,
+    normalMap: sitePbr.get("fluted")?.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughnessMap: sitePbr.get("fluted")?.roughnessMap ?? null,
+    roughness: 0.68,
+    metalness: 0.18,
+  });
+  const rightFence = new THREE.Mesh(rightFenceGeo, rightFenceMat);
+  rightFence.position.set(rightBoundaryX, layout.groundY + layout.fence.height * 0.5, rightFenceZ);
+  rightFence.castShadow = true;
+  rightFence.receiveShadow = true;
+  landscapeGroup.add(rightFence);
+
+  const rightRailGeo = new THREE.BoxGeometry(0.11, 0.055, rightFenceLen);
+  const rightRail = new THREE.Mesh(rightRailGeo, rightFenceMat);
+  rightRail.position.set(rightBoundaryX, layout.groundY + layout.fence.height + 0.01, rightFenceZ);
+  rightRail.castShadow = true;
+  landscapeGroup.add(rightRail);
+
+  const rearFenceW = Math.max(layout.widthX + 8, rightBoundaryX - layout.fence.x);
+  const rearFenceGeo = new THREE.BoxGeometry(rearFenceW, layout.fence.height, 0.075);
+  const rearFence = new THREE.Mesh(rearFenceGeo, rightFenceMat);
+  rearFence.position.set(
+    (layout.fence.x + rightBoundaryX) * 0.5,
+    layout.groundY + layout.fence.height * 0.5,
+    layout.fence.zStart,
+  );
+  rearFence.castShadow = true;
+  rearFence.receiveShadow = true;
+  landscapeGroup.add(rearFence);
+  disposables.push(rightFenceMat, rightFenceGeo, rightRailGeo, rearFenceGeo);
 
   // 3. Architectural Slatted Dark-Charcoal Side Privacy Fence with Posts & Top Capping Rail
   const fenceLen = Math.max(6, layout.fence.zEnd - layout.fence.zStart);
@@ -1250,56 +1340,225 @@ export function createPresentEnvironment(
   landscapeGroup.add(roadMesh);
   disposables.push(kerbGeo, gutterLipGeo, kerbMat, roadGeo, roadMat);
 
-  // 9. Optional Minimal Architectural Entourage (scale vehicle + figures)
+  // 9. Refined Architectural Entourage (sculpted modern fastback SUV, warm 2700K bronze bollard lights,
+  // curved rendered street letterbox, and spotted-gum courtyard bench — zero boxy toys or grey capsule figures!)
   const entourageGroup = new THREE.Group();
   entourageGroup.name = "present-entourage-context";
   entourageGroup.userData.visualContextOnly = true;
   root.add(entourageGroup);
 
+  // 9A. Sculpted aerodynamic modern architectural SUV silhouette (bevelled ExtrudeGeometry profile)
   const carGroup = new THREE.Group();
   carGroup.position.set(layout.car.x, layout.groundY + 0.06, layout.car.z);
   carGroup.rotation.y = layout.car.yaw;
-  const carBodyMat = new THREE.MeshStandardMaterial({ color: "#dfdcd4", roughness: 0.22, metalness: 0.48 });
-  const carGlassMat = new THREE.MeshStandardMaterial({ color: "#1d2a36", roughness: 0.04, metalness: 0.76 });
-  const wheelMat = new THREE.MeshStandardMaterial({ color: "#222428", roughness: 0.82, metalness: 0.1 });
-  const chassisGeo = new THREE.BoxGeometry(1.88, 0.54, 4.45);
-  const cabinGeo = new THREE.BoxGeometry(1.54, 0.46, 2.25);
-  const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.22, 16);
-  disposables.push(carBodyMat, carGlassMat, wheelMat, chassisGeo, cabinGeo, wheelGeo);
 
-  const chassis = new THREE.Mesh(chassisGeo, carBodyMat);
-  chassis.position.set(0, 0.52, 0);
-  chassis.castShadow = true;
-  chassis.receiveShadow = true;
-  const cabin = new THREE.Mesh(cabinGeo, carGlassMat);
-  cabin.position.set(0, 0.99, -0.18);
-  cabin.castShadow = true;
-  carGroup.add(chassis, cabin);
-  for (const [wx, wz] of [[-0.9, 1.38], [0.9, 1.38], [-0.9, -1.38], [0.9, -1.38]]) {
-    const w = new THREE.Mesh(wheelGeo, wheelMat);
-    w.rotation.z = Math.PI / 2;
-    w.position.set(wx, 0.32, wz);
-    w.castShadow = true;
-    carGroup.add(w);
+  const carBodyMat = new THREE.MeshPhysicalMaterial({
+    color: "#2b3138", // Satin graphite metallic — blends cleanly into editorial architecture photography
+    roughness: 0.24,
+    metalness: 0.58,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 1.85,
+  });
+  const carSillMat = new THREE.MeshStandardMaterial({ color: "#191c20", roughness: 0.72, metalness: 0.2 });
+  const carGlassMat = new THREE.MeshPhysicalMaterial({
+    color: "#0b131a",
+    roughness: 0.02,
+    metalness: 0.18,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.01,
+    envMapIntensity: 2.8,
+  });
+  const tireMat = new THREE.MeshStandardMaterial({ color: "#1c1e22", roughness: 0.86, metalness: 0.06 });
+  const alloyMat = new THREE.MeshStandardMaterial({ color: "#aeb5bd", roughness: 0.28, metalness: 0.82 });
+  const headLightMat = new THREE.MeshStandardMaterial({
+    color: "#fff7e6",
+    emissive: "#ffe6b8",
+    emissiveIntensity: 0.35,
+    roughness: 0.15,
+  });
+  const tailLightMat = new THREE.MeshStandardMaterial({
+    color: "#991b1b",
+    emissive: "#dc2626",
+    emissiveIntensity: 0.45,
+    roughness: 0.2,
+  });
+
+  // Lower sculpted body profile extruded along X width (centered at X = 0)
+  const bodyShape = new THREE.Shape();
+  bodyShape.moveTo(-2.18, 0.24);
+  bodyShape.lineTo(2.14, 0.24);
+  bodyShape.quadraticCurveTo(2.26, 0.28, 2.24, 0.56);
+  bodyShape.quadraticCurveTo(2.22, 0.82, 1.98, 0.88);
+  bodyShape.lineTo(1.12, 0.95);
+  bodyShape.lineTo(-1.82, 0.98);
+  bodyShape.quadraticCurveTo(-2.18, 0.94, -2.24, 0.62);
+  bodyShape.quadraticCurveTo(-2.25, 0.30, -2.18, 0.24);
+  const bodyExtrude = new THREE.ExtrudeGeometry(bodyShape, {
+    depth: 1.72,
+    bevelEnabled: true,
+    bevelThickness: 0.09,
+    bevelSize: 0.07,
+    bevelSegments: 3,
+  });
+  bodyExtrude.translate(0, 0, -0.86);
+  bodyExtrude.rotateY(Math.PI / 2);
+
+  // Tapered raked greenhouse cabin profile
+  const cabinShape = new THREE.Shape();
+  cabinShape.moveTo(-1.55, 0.92);
+  cabinShape.lineTo(1.06, 0.91);
+  cabinShape.quadraticCurveTo(0.62, 1.38, 0.18, 1.44);
+  cabinShape.lineTo(-1.02, 1.42);
+  cabinShape.quadraticCurveTo(-1.42, 1.36, -1.55, 0.92);
+  const cabinExtrude = new THREE.ExtrudeGeometry(cabinShape, {
+    depth: 1.42,
+    bevelEnabled: true,
+    bevelThickness: 0.06,
+    bevelSize: 0.05,
+    bevelSegments: 3,
+  });
+  cabinExtrude.translate(0, 0, -0.71);
+  cabinExtrude.rotateY(Math.PI / 2);
+
+  const sillGeo = new THREE.BoxGeometry(1.76, 0.12, 4.18);
+  const wheelGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.24, 24);
+  const rimGeo = new THREE.CylinderGeometry(0.23, 0.23, 0.255, 16);
+  const headBarGeo = new THREE.BoxGeometry(1.56, 0.055, 0.06);
+  const tailBarGeo = new THREE.BoxGeometry(1.62, 0.05, 0.06);
+  disposables.push(
+    carBodyMat,
+    carSillMat,
+    carGlassMat,
+    tireMat,
+    alloyMat,
+    headLightMat,
+    tailLightMat,
+    bodyExtrude,
+    cabinExtrude,
+    sillGeo,
+    wheelGeo,
+    rimGeo,
+    headBarGeo,
+    tailBarGeo,
+  );
+
+  const bodyMesh = new THREE.Mesh(bodyExtrude, carBodyMat);
+  bodyMesh.castShadow = true;
+  bodyMesh.receiveShadow = true;
+  const cabinMesh = new THREE.Mesh(cabinExtrude, carGlassMat);
+  cabinMesh.castShadow = true;
+  const sillMesh = new THREE.Mesh(sillGeo, carSillMat);
+  sillMesh.position.set(0, 0.25, -0.02);
+  const headBar = new THREE.Mesh(headBarGeo, headLightMat);
+  headBar.position.set(0, 0.72, 2.22);
+  const tailBar = new THREE.Mesh(tailBarGeo, tailLightMat);
+  tailBar.position.set(0, 0.78, -2.23);
+  carGroup.add(bodyMesh, cabinMesh, sillMesh, headBar, tailBar);
+
+  for (const [wx, wz] of [[-0.86, 1.38], [0.86, 1.38], [-0.86, -1.36], [0.86, -1.36]]) {
+    const tire = new THREE.Mesh(wheelGeo, tireMat);
+    tire.rotation.z = Math.PI / 2;
+    tire.position.set(wx, 0.35, wz);
+    tire.castShadow = true;
+    const rim = new THREE.Mesh(rimGeo, alloyMat);
+    rim.rotation.z = Math.PI / 2;
+    rim.position.set(wx, 0.35, wz);
+    carGroup.add(tire, rim);
+  }
+  if (contactTex) {
+    const carShadowGeo = new THREE.PlaneGeometry(2.55, 5.15);
+    carShadowGeo.rotateX(-Math.PI / 2);
+    const carShadowMat = new THREE.MeshBasicMaterial({
+      map: contactTex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.68,
+    });
+    const carShadow = new THREE.Mesh(carShadowGeo, carShadowMat);
+    carShadow.position.set(0, 0.012, 0);
+    carGroup.add(carShadow);
+    disposables.push(carShadowGeo, carShadowMat);
   }
   entourageGroup.add(carGroup);
 
-  const figMat = new THREE.MeshStandardMaterial({ color: "#3c434a", roughness: 0.72, metalness: 0.05 });
-  const torsoGeo = new THREE.CapsuleGeometry(0.15, 0.82, 6, 12);
-  const headGeo = new THREE.SphereGeometry(0.12, 12, 10);
-  disposables.push(figMat, torsoGeo, headGeo);
-  for (const fig of layout.figures) {
-    const fg = new THREE.Group();
-    fg.position.set(fig.x, layout.groundY, fig.z);
-    const torso = new THREE.Mesh(torsoGeo, figMat);
-    torso.position.y = fig.height * 0.52;
-    torso.castShadow = true;
-    const head = new THREE.Mesh(headGeo, figMat);
-    head.position.y = fig.height - 0.14;
-    head.castShadow = true;
-    fg.add(torso, head);
-    entourageGroup.add(fg);
+  // 9B. Curved Rendered Street Letterbox (echoing Hillside's crisp architectural street frontage)
+  const letterX = layout.driveway.x - layout.driveway.w * 0.5 - 0.85;
+  const letterZ = streetZ - 3.65;
+  const letterBaseGeo = new THREE.BoxGeometry(0.42, 0.96, 0.34);
+  const letterArchGeo = new THREE.CylinderGeometry(0.21, 0.21, 0.34, 18, 1, false, 0, Math.PI);
+  letterArchGeo.rotateX(Math.PI / 2);
+  letterArchGeo.rotateZ(Math.PI / 2);
+  const letterSlotGeo = new THREE.BoxGeometry(0.26, 0.045, 0.03);
+  const letterPost = new THREE.Mesh(letterBaseGeo, planterMat);
+  letterPost.position.set(letterX, layout.groundY + 0.48, letterZ);
+  letterPost.castShadow = true;
+  letterPost.receiveShadow = true;
+  const letterTop = new THREE.Mesh(letterArchGeo, planterMat);
+  letterTop.position.set(letterX, layout.groundY + 0.96, letterZ);
+  letterTop.castShadow = true;
+  const letterSlot = new THREE.Mesh(letterSlotGeo, bedEdgeMat);
+  letterSlot.position.set(letterX, layout.groundY + 0.78, letterZ + 0.17);
+  entourageGroup.add(letterPost, letterTop, letterSlot);
+  disposables.push(letterBaseGeo, letterArchGeo, letterSlotGeo);
+
+  // 9C. Warm 2700K Matte-Bronze Architectural Garden Bollard Lights along the Entry Pavers
+  const bollardMat = new THREE.MeshStandardMaterial({ color: "#2b2824", roughness: 0.48, metalness: 0.55 });
+  const bollardLensMat = new THREE.MeshStandardMaterial({
+    color: "#fff3d6",
+    emissive: "#ffba66",
+    emissiveIntensity: 0.4,
+    roughness: 0.2,
+  });
+  const bollardBodyGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.62, 12);
+  const bollardLensGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.1, 12);
+  const bollardCapGeo = new THREE.CylinderGeometry(0.048, 0.048, 0.05, 12);
+  disposables.push(bollardMat, bollardLensMat, bollardBodyGeo, bollardLensGeo, bollardCapGeo);
+
+  for (let i = 0; i < 3; i++) {
+    const bx = layout.driveway.x - layout.driveway.w * 0.5 - 2.22;
+    const bz = bounds.max.z + 1.45 + i * 1.55;
+    const bg = new THREE.Group();
+    bg.position.set(bx, layout.groundY, bz);
+    const stem = new THREE.Mesh(bollardBodyGeo, bollardMat);
+    stem.position.y = 0.31;
+    stem.castShadow = true;
+    const lens = new THREE.Mesh(bollardLensGeo, bollardLensMat);
+    lens.position.y = 0.64;
+    const cap = new THREE.Mesh(bollardCapGeo, bollardMat);
+    cap.position.y = 0.715;
+    cap.castShadow = true;
+    bg.add(stem, lens, cap);
+    entourageGroup.add(bg);
   }
+
+  // 9D. Minimalist Spotted-Gum Timber & Steel Architectural Bench (replaces cartoon capsule figures)
+  const benchTimberMat = new THREE.MeshStandardMaterial({
+    color: "#9b6b42",
+    map: sitePbr.get("timber")?.map ?? null,
+    normalMap: sitePbr.get("timber")?.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.4, 0.4),
+    roughness: 0.64,
+    metalness: 0.04,
+  });
+  const benchSeatGeo = new THREE.BoxGeometry(1.65, 0.065, 0.46);
+  const benchLegGeo = new THREE.BoxGeometry(0.055, 0.42, 0.42);
+  const benchGroup = new THREE.Group();
+  const benchAnchor = layout.figures[0] ?? { x: layout.cx, z: bounds.max.z + 2.6, height: 1.7 };
+  benchGroup.position.set(benchAnchor.x, layout.groundY, benchAnchor.z);
+  const benchSeat = new THREE.Mesh(benchSeatGeo, benchTimberMat);
+  benchSeat.position.y = 0.44;
+  benchSeat.castShadow = true;
+  benchSeat.receiveShadow = true;
+  const benchLegL = new THREE.Mesh(benchLegGeo, bollardMat);
+  benchLegL.position.set(-0.68, 0.21, 0);
+  benchLegL.castShadow = true;
+  const benchLegR = new THREE.Mesh(benchLegGeo, bollardMat);
+  benchLegR.position.set(0.68, 0.21, 0);
+  benchLegR.castShadow = true;
+  benchGroup.add(benchSeat, benchLegL, benchLegR);
+  entourageGroup.add(benchGroup);
+  disposables.push(benchTimberMat, benchSeatGeo, benchLegGeo);
 
   scene.add(root);
 
@@ -1379,6 +1638,9 @@ export function createPresentEnvironment(
       turfMat.color.set(presetId === "dusk" ? "#6d7b79" : presetId === "golden" ? "#f4e6c8" : "#ffffff");
       waterMat.color.set(presetId === "dusk" ? "#1d4f63" : presetId === "golden" ? "#348ca0" : "#2ea4ba");
       roadMat.color.set(presetId === "dusk" ? "#505660" : presetId === "golden" ? "#8b857e" : "#7e8289");
+      bollardLensMat.emissiveIntensity = presetId === "dusk" ? 2.8 : presetId === "golden" ? 1.35 : 0.25;
+      headLightMat.emissiveIntensity = presetId === "dusk" ? 1.8 : presetId === "golden" ? 0.75 : 0.2;
+      tailLightMat.emissiveIntensity = presetId === "dusk" ? 1.6 : presetId === "golden" ? 0.7 : 0.2;
     },
     tick() {
       if (!active || !landscapeVisible || !waterRipple) return false;

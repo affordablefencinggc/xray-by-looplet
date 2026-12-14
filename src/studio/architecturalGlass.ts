@@ -6,19 +6,19 @@ export const GLASS_STYLES = [
     label: "Coastal Smoked Low-E",
     shortLabel: "Smoked Low-E",
     summary: "Deep charcoal solar-control glazing with coastal sky reflections",
-    color: "#0e141a",
-    roughness: 0.016,
-    metalness: 0.16,
+    color: "#090f15",
+    roughness: 0.012,
+    metalness: 0.2,
     ior: 1.54,
     reflectivity: 1.0,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.008,
-    envMapIntensity: 3.65,
-    opacity: 0.64,
+    clearcoatRoughness: 0.006,
+    envMapIntensity: 4.1,
+    opacity: 0.74,
     sheenMode: "day" as const,
-    sheenOpacity: 0.44,
-    emissiveHex: "#0a0e13",
-    emissiveIntensity: 0.04,
+    sheenOpacity: 0.48,
+    emissiveHex: "#080d12",
+    emissiveIntensity: 0.03,
   },
   {
     id: "crystal-low-iron",
@@ -201,52 +201,78 @@ export function getArchitecturalGlassSheenTexture(
     grad.addColorStop(0.62, "#2f2720");
     grad.addColorStop(1.0, "#1a1510");
   } else {
-    // Architectural daylight interior depth: deep sheltered ceiling shadow transitioning to subtle neutral-slate room depth
-    grad.addColorStop(0.0, "#11171d");
-    grad.addColorStop(0.26, "#1f2a33");
-    grad.addColorStop(0.55, "#2b3944");
-    grad.addColorStop(0.82, "#1c252c");
-    grad.addColorStop(1.0, "#12181e");
+    // Deep realistic architectural room cavity with subtle upper soffit shadow & faint warm timber/plaster interior parallax
+    grad.addColorStop(0.0, "#0a1016");
+    grad.addColorStop(0.22, "#15212b");
+    grad.addColorStop(0.52, "#1d2d37");
+    grad.addColorStop(0.78, "#142028");
+    grad.addColorStop(1.0, "#0b1117");
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle architectural interior warm ceiling bounce / pendant depth cue
+  // Subtle architectural interior depth cues (recessed sheer drapery verticals, ceiling soffit shadow, warm room glow)
   if (mode === "dusk") {
-    const glow = ctx.createRadialGradient(256, 290, 14, 256, 290, 190);
-    glow.addColorStop(0, "rgba(255, 206, 138, 0.26)");
-    glow.addColorStop(0.55, "rgba(255, 180, 108, 0.10)");
+    const glow = ctx.createRadialGradient(256, 260, 16, 256, 260, 220);
+    glow.addColorStop(0, "rgba(255, 212, 146, 0.44)");
+    glow.addColorStop(0.45, "rgba(255, 182, 108, 0.20)");
     glow.addColorStop(1, "rgba(255, 180, 100, 0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, 512, 512);
+    // Warm architectural pendant lamp silhouette inside upper room
+    ctx.fillStyle = "rgba(255, 240, 206, 0.65)";
+    ctx.beginPath();
+    ctx.ellipse(256, 178, 34, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
   } else {
-    // Subtle dark architectural soffit shadow at window head
-    const headShadow = ctx.createLinearGradient(0, 0, 0, 120);
-    headShadow.addColorStop(0, "rgba(6, 9, 12, 0.62)");
-    headShadow.addColorStop(1, "rgba(6, 9, 12, 0)");
+    // Deep architectural window-head soffit shadow
+    const headShadow = ctx.createLinearGradient(0, 0, 0, 140);
+    headShadow.addColorStop(0, "rgba(4, 7, 10, 0.72)");
+    headShadow.addColorStop(1, "rgba(4, 7, 10, 0)");
     ctx.fillStyle = headShadow;
-    ctx.fillRect(0, 0, 512, 120);
+    ctx.fillRect(0, 0, 512, 140);
+
+    // Subtle interior sheer linen vertical pleats & faint warm room floor bounce (zero cartoon opacity)
+    for (let x = 24; x < 512; x += 48) {
+      const pleat = ctx.createLinearGradient(x, 0, x + 28, 0);
+      pleat.addColorStop(0, "rgba(225, 218, 205, 0)");
+      pleat.addColorStop(0.5, mode === "warm" ? "rgba(210, 186, 152, 0.08)" : "rgba(195, 208, 216, 0.06)");
+      pleat.addColorStop(1, "rgba(225, 218, 205, 0)");
+      ctx.fillStyle = pleat;
+      ctx.fillRect(x, 90, 28, 422);
+    }
+
+    // Exterior coastal eucalyptus treetop silhouettes reflected across lower-mid pane
+    ctx.fillStyle = mode === "mirror" ? "rgba(38, 62, 46, 0.28)" : "rgba(28, 46, 32, 0.22)";
+    for (let i = 0; i < 9; i++) {
+      const rx = 25 + i * 62;
+      const ry = 350 + ((i * 37) % 55);
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, 46, 34 + (i % 3) * 12, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
-  // Delicate diagonal coastal-sky & foliage Fresnel specular ribbons
+  // Crisp oblique coastal-sky & wispy cirrus Fresnel specular ribbons
   ctx.save();
   ctx.rotate(-0.36);
   for (let i = 0; i < 4; i++) {
-    const y = 76 + i * 124;
-    const band = ctx.createLinearGradient(0, y - 32, 0, y + 32);
-    const peak = mode === "mirror" ? 0.32 : mode === "dusk" ? 0.10 : 0.16;
+    const y = 72 + i * 124;
+    const band = ctx.createLinearGradient(0, y - 34, 0, y + 34);
+    const peak = mode === "mirror" ? 0.38 : mode === "dusk" ? 0.12 : 0.22;
     band.addColorStop(0, "rgba(255,255,255,0)");
-    band.addColorStop(0.5, `rgba(235,246,255,${peak})`);
+    band.addColorStop(0.45, `rgba(214,235,255,${peak})`);
+    band.addColorStop(0.55, `rgba(242,249,255,${peak * 0.85})`);
     band.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = band;
-    ctx.fillRect(-160, y - 32, 860, 64);
+    ctx.fillRect(-160, y - 34, 860, 68);
   }
   ctx.restore();
 
   const tex = new T.CanvasTexture(canvas);
   tex.wrapS = T.RepeatWrapping;
   tex.wrapT = T.RepeatWrapping;
-  tex.repeat.set(0.28, 0.28);
+  tex.repeat.set(0.42, 0.42);
   tex.colorSpace = T.SRGBColorSpace;
   tex.needsUpdate = true;
   sheenTextureCache.set(mode, tex);

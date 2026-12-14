@@ -551,7 +551,9 @@ function Panel({
       ref={dialog}
       className="sv-dialog"
       aria-label="Site view"
-      onKeyDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape") e.stopPropagation();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         if (!pending) onDiscard();

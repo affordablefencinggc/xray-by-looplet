@@ -206,25 +206,141 @@ class MeshAccumulator {
     return this;
   }
 
-  octahedron(cx: number, cy: number, cz: number, rx: number, ry: number, rz: number): this {
+  /** Gracefully arching 4-segment tapered ornamental fountain-grass blade ribbon. */
+  archedBlade(
+    ox: number,
+    oy: number,
+    oz: number,
+    yaw: number,
+    reach: number,
+    height: number,
+    baseWidth = 0.028,
+    droop = 0.24,
+  ): this {
+    const segs = 4;
+    const ca = Math.cos(yaw);
+    const sa = Math.sin(yaw);
+    const tx = -sa;
+    const tz = ca;
+    const base = this.points.length;
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const w = baseWidth * (1 - t * 0.9);
+      const r = reach * Math.pow(t, 1.18);
+      const y = oy + Math.sin(t * Math.PI * 0.72) * height - droop * height * t * t;
+      const cx = ox + ca * r;
+      const cz = oz + sa * r;
+      this.points.push(
+        [cx - tx * w * 0.5, y, cz - tz * w * 0.5],
+        [cx + tx * w * 0.5, y, cz + tz * w * 0.5],
+      );
+    }
+    for (let i = 0; i < segs; i++) {
+      const a = base + i * 2;
+      const b = a + 1;
+      const c = a + 2;
+      const d = a + 3;
+      this.faces.push(a, b, d, a, d, c, a, d, b, a, c, d);
+    }
+    return this;
+  }
+
+  /** Tapered 6-sided organic trunk or forked eucalyptus limb segment. */
+  branch(
+    x0: number,
+    y0: number,
+    z0: number,
+    x1: number,
+    y1: number,
+    z1: number,
+    r0: number,
+    r1: number,
+  ): this {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const dz = z1 - z0;
+    const len = Math.hypot(dx, dy, dz);
+    if (len < 1e-4) return this;
+    const nx = dx / len;
+    const ny = dy / len;
+    const nz = dz / len;
+    const refX = Math.abs(ny) < 0.9 ? 0 : 1;
+    const refY = Math.abs(ny) < 0.9 ? 1 : 0;
+    let ux = ny * 0 - nz * refY;
+    let uy = nz * refX - nx * 0;
+    let uz = nx * refY - ny * refX;
+    const uLen = Math.hypot(ux, uy, uz) || 1;
+    ux /= uLen;
+    uy /= uLen;
+    uz /= uLen;
+    const vx = ny * uz - nz * uy;
+    const vy = nz * ux - nx * uz;
+    const vz = nx * uy - ny * ux;
+
+    const sides = 6;
+    const base = this.points.length;
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      this.points.push([
+        x0 + (ux * c + vx * s) * r0,
+        y0 + (uy * c + vy * s) * r0,
+        z0 + (uz * c + vz * s) * r0,
+      ]);
+    }
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      this.points.push([
+        x1 + (ux * c + vx * s) * r1,
+        y1 + (uy * c + vy * s) * r1,
+        z1 + (uz * c + vz * s) * r1,
+      ]);
+    }
+    for (let i = 0; i < sides; i++) {
+      const ni = (i + 1) % sides;
+      const a = base + i;
+      const b = base + ni;
+      const c = base + sides + i;
+      const d = base + sides + ni;
+      this.faces.push(a, b, d, a, d, c);
+    }
+    return this;
+  }
+
+  /** Airy crossed slender eucalyptus leaf-sprig blades (eliminates blocky diamond octahedrons). */
+  leafSprig(
+    cx: number,
+    cy: number,
+    cz: number,
+    yaw: number,
+    pitch: number,
+    length: number,
+    width: number,
+  ): this {
+    const cyaw = Math.cos(yaw);
+    const syaw = Math.sin(yaw);
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+    const fx = cyaw * cp;
+    const fy = sp;
+    const fz = syaw * cp;
+    const rx = -syaw;
+    const rz = cyaw;
     const base = this.points.length;
     this.points.push(
-      [cx, cy + ry, cz],
-      [cx + rx, cy, cz],
-      [cx, cy, cz + rz],
-      [cx - rx, cy, cz],
-      [cx, cy, cz - rz],
-      [cx, cy - ry, cz],
+      [cx - fx * length * 0.45, cy - fy * length * 0.45, cz - fz * length * 0.45],
+      [cx + rx * width * 0.5, cy + 0.015, cz + rz * width * 0.5],
+      [cx + fx * length * 0.55, cy + fy * length * 0.55, cz + fz * length * 0.55],
+      [cx - rx * width * 0.5, cy + 0.015, cz - rz * width * 0.5],
     );
     this.faces.push(
+      base + 0, base + 1, base + 2,
+      base + 0, base + 2, base + 3,
       base + 0, base + 2, base + 1,
       base + 0, base + 3, base + 2,
-      base + 0, base + 4, base + 3,
-      base + 0, base + 1, base + 4,
-      base + 5, base + 1, base + 2,
-      base + 5, base + 2, base + 3,
-      base + 5, base + 3, base + 4,
-      base + 5, base + 4, base + 1,
     );
     return this;
   }
@@ -661,40 +777,107 @@ export function buildParametricStudyModel(rawParams: StudyParameters): SourceBui
       const foliage = new MeshAccumulator();
       const accents = new MeshAccumulator();
 
-      const treeSpots: Array<[number, number, number]> = [
-        [-13.5, 3.6, 2.3],
-        [12.2, 4.1, 2.1],
-        [-14.2, -3.5, 2.6],
-        [13.4, -2.2, 2.4],
+      // Multi-stemmed Australian eucalyptus trees with forked limbs and airy lance-leaf sprigs (zero diamond pyramids)
+      const treeSpots: Array<[number, number, number, number]> = [
+        [-13.4, 3.4, 2.35, 0.24],
+        [12.3, 3.8, 2.1, -0.18],
+        [-14.1, -3.2, 2.55, 0.16],
+        [13.2, -2.0, 2.35, -0.14],
       ];
       const activeTreeCount = Math.max(1, Math.round(treeSpots.length * Math.min(1.5, Math.max(0.25, spec.seed_density))));
       for (let t = 0; t < Math.min(treeSpots.length, activeTreeCount); t++) {
-        const [tx, tz, rad] = treeSpots[t]!;
+        const [tx, tz, rad, lean] = treeSpots[t]!;
         const baseY = siteSurface(tx, tz, spec.slope);
-        const topY = baseY + 4.4 + rand() * 1.4;
-        trunks.box(tx - 0.14, tx + 0.14, baseY - 0.1, topY, tz - 0.14, tz + 0.14);
+        const forkY = baseY + 2.6 + rand() * 0.7;
+        const forkX = tx + lean * 0.55;
+        const forkZ = tz + (rand() - 0.5) * 0.35;
+        trunks.branch(tx, baseY - 0.12, tz, forkX, forkY, forkZ, 0.14, 0.095);
+
         const spread = rad * spec.clump_spread * spec.overhang;
-        canopy.octahedron(tx, topY + 0.9, tz, spread, spread * 0.65, spread);
-        canopy.octahedron(tx + spread * 0.45, topY + 0.4, tz - spread * 0.3, spread * 0.7, spread * 0.5, spread * 0.7);
+        for (let b = 0; b < 4; b++) {
+          const ang = (b / 4) * Math.PI * 2 + rand() * 0.55;
+          const bLen = spread * (0.95 + rand() * 0.32);
+          const bx = forkX + Math.cos(ang) * bLen * 0.72 + lean * 0.45;
+          const by = forkY + 1.45 + rand() * 1.15;
+          const bz = forkZ + Math.sin(ang) * bLen * 0.65;
+          trunks.branch(forkX, forkY - 0.05, forkZ, bx, by, bz, 0.068, 0.026);
+
+          // 14 airy eucalyptus leaf sprigs radiating organically along each forked branch tip
+          for (let l = 0; l < 14; l++) {
+            const la = rand() * Math.PI * 2;
+            const lr = (0.18 + rand() * 0.85) * spread * 0.48;
+            const lx = bx + Math.cos(la) * lr;
+            const ly = by + (rand() - 0.38) * 0.95;
+            const lz = bz + Math.sin(la) * lr * 0.85;
+            const targetMesh = l % 4 === 0 ? accents : canopy;
+            targetMesh.leafSprig(
+              lx,
+              ly,
+              lz,
+              rand() * Math.PI * 2,
+              (rand() - 0.45) * 0.8,
+              0.38 + rand() * 0.34,
+              0.11 + rand() * 0.09,
+            );
+          }
+        }
       }
 
-      const planterCount = Math.max(2, Math.round(8 * spec.seed_density));
-      for (let i = 0; i < planterCount; i++) {
-        const sx = -10.2 + ((i + 0.5) / planterCount) * 3.0;
-        const sz = 0.3 + rand() * 1.1;
-        const rLeaf = (0.28 + rand() * 0.22) * spec.clump_spread;
-        (i % 2 === 0 ? foliage : accents).octahedron(sx, 0.55 + rand() * 0.35, sz, rLeaf, rLeaf * 0.8, rLeaf);
+      // Twin soft fountain-grass domes draping naturally over the curved planter rim (matching Hillside Python study)
+      const domeCenters: Array<[number, number, number]> = [
+        [-9.72, 0.82, 0.92 * spec.clump_spread],
+        [-7.78, 0.88, 0.96 * spec.clump_spread],
+      ];
+      const bladesPerDome = Math.max(18, Math.round(42 * Math.max(0.45, spec.seed_density)));
+      for (let dIdx = 0; dIdx < domeCenters.length; dIdx++) {
+        const [dx, dz, dr] = domeCenters[dIdx]!;
+        for (let i = 0; i < bladesPerDome; i++) {
+          const ang = (i / bladesPerDome) * Math.PI * 2 + (rand() - 0.5) * 0.35;
+          const rStart = Math.sqrt(rand()) * dr * 0.62;
+          const ox = dx + Math.cos(ang) * rStart;
+          const oz = Math.min(1.62, dz + Math.sin(ang) * rStart * 0.72);
+          const reach = (0.34 + rand() * 0.42) * spec.clump_spread;
+          const h = 0.44 + rand() * 0.36;
+          const targetMesh = i % 3 === 0 ? accents : foliage;
+          targetMesh.archedBlade(ox, 0.42, oz, ang, reach, h, 0.028 + rand() * 0.012, 0.28 + rand() * 0.16);
+        }
       }
 
-      // Verge & side-garden shrubs
-      const shrubCount = Math.max(2, Math.round(10 * spec.seed_density));
+      // Organic coastal native grass tufts & multi-sprig verge shrubs along the sloping garden border
+      const shrubCount = Math.max(6, Math.round(14 * Math.max(0.45, spec.seed_density)));
       for (let i = 0; i < shrubCount; i++) {
-        const side = i % 2 === 0 ? -1 : 1;
-        const sx = side < 0 ? -6.4 + rand() * 2.5 : 4.4 + rand() * 5.2;
-        const sz = 0.4 + rand() * 1.4;
+        const t = (i + 0.5) / shrubCount;
+        const sx = -6.2 + t * 15.8 + (rand() - 0.5) * 0.45;
+        if (sx > -3.5 && sx < -1.2) continue; // Keep entry stairs & landing completely clear
+        const sz = 0.35 + rand() * 1.05;
         const by = siteSurface(sx, sz, spec.slope);
-        const rShrub = (0.34 + rand() * 0.26) * spec.clump_spread;
-        (i % 3 === 0 ? accents : foliage).octahedron(sx, by + rShrub * 0.65, sz, rShrub, rShrub * 0.72, rShrub);
+        const tuftBlades = 9 + Math.floor(rand() * 5);
+        for (let b = 0; b < tuftBlades; b++) {
+          const ba = (b / tuftBlades) * Math.PI * 2 + rand() * 0.4;
+          const targetMesh = (i + b) % 3 === 0 ? accents : foliage;
+          if (i % 2 === 0) {
+            targetMesh.archedBlade(
+              sx + Math.cos(ba) * 0.08,
+              by - 0.02,
+              sz + Math.sin(ba) * 0.08,
+              ba,
+              (0.24 + rand() * 0.24) * spec.clump_spread,
+              0.32 + rand() * 0.28,
+              0.024,
+              0.22,
+            );
+          } else {
+            targetMesh.leafSprig(
+              sx + Math.cos(ba) * (0.14 + rand() * 0.22),
+              by + 0.18 + rand() * 0.34,
+              sz + Math.sin(ba) * (0.14 + rand() * 0.22),
+              ba + rand() * 0.8,
+              0.25 + (rand() - 0.5) * 0.6,
+              0.26 + rand() * 0.2,
+              0.1 + rand() * 0.07,
+            );
+          }
+        }
       }
 
       pushPart("site-trunks", "fixture", "Garden tree trunks", trunks, "garden-bark", "ground");

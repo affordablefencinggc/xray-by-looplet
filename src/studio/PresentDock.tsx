@@ -34,10 +34,23 @@ export type PresentPathTraceProps = {
   onCancelBatchExport4K: () => void;
 };
 
+export type PresentMagazinePhotoProps = {
+  available: boolean;
+  availabilityMessage: string;
+  rendering: boolean;
+  busy: boolean;
+  hasResult: boolean;
+  overlayOpen: boolean;
+  onRender: () => void;
+  onCancel: () => void;
+  onToggleOverlay: () => void;
+};
+
 type PresentDockProps = {
   panels: Record<Panel["key"], ReactNode>;
   streetEffects?: PresentStreetEffectsProps;
   pathTrace?: PresentPathTraceProps;
+  magazinePhoto?: PresentMagazinePhotoProps;
   status: string | null;
   fullscreen: boolean;
   onToggleFullscreen: () => void;
@@ -52,7 +65,7 @@ const STREET_SLIDERS: ReadonlyArray<{ key: keyof StreetSettings; label: string }
 ];
 
 /** The presentation owns its own shortcuts only while the orbit controls are mounted. */
-export function PresentDock({ panels: content, streetEffects, pathTrace, status, fullscreen, onToggleFullscreen, onExit }: PresentDockProps) {
+export function PresentDock({ panels: content, streetEffects, pathTrace, magazinePhoto, status, fullscreen, onToggleFullscreen, onExit }: PresentDockProps) {
   const [drawer, setDrawer] = useState<Panel | null>(null);
   const [hidden, setHidden] = useState(false);
   const panelId = useId();
@@ -150,6 +163,73 @@ export function PresentDock({ panels: content, streetEffects, pathTrace, status,
                 <button type="button" ref={close} aria-label="Close panel" onClick={closeDrawer}><X size={17} /></button>
               </div>
               {content[drawer.key]}
+              {drawer.key === "export" && magazinePhoto && (
+                <div
+                  data-testid="present-magazine-photo-section"
+                  style={{
+                    borderTop: "1px solid rgba(255, 255, 255, 0.16)",
+                    paddingTop: "10px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                    fontSize: "13px",
+                  }}
+                >
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: "12px",
+                      lineHeight: 1.4,
+                      color: "#e2f7f2",
+                    }}
+                  >
+                    {magazinePhoto.available
+                      ? "1-click Magazine Photo Render (Geometry-Lock AI editorial photography locked to exact 3D walls, roof & openings)"
+                      : magazinePhoto.availabilityMessage}
+                  </p>
+                  {magazinePhoto.rendering ? (
+                    <button
+                      type="button"
+                      data-testid="present-cancel-magazine-photo"
+                      style={{ minHeight: "44px", fontSize: "13px", background: "rgba(239, 68, 68, 0.22)", borderColor: "rgba(248, 113, 113, 0.45)" }}
+                      onClick={magazinePhoto.onCancel}
+                    >
+                      <X size={15} />
+                      Cancel Magazine Photo Render
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      data-testid="present-magazine-photo-btn"
+                      disabled={!magazinePhoto.available || magazinePhoto.busy}
+                      title={magazinePhoto.available ? "Capture 4 Geometry-Lock passes and generate an editorial architectural photograph locked to this 3D view" : magazinePhoto.availabilityMessage}
+                      style={{
+                        minHeight: "44px",
+                        fontSize: "13px",
+                        fontWeight: 600,
+                        background: magazinePhoto.available ? "rgba(16, 185, 129, 0.26)" : undefined,
+                        borderColor: magazinePhoto.available ? "rgba(110, 231, 183, 0.5)" : undefined,
+                      }}
+                      onClick={magazinePhoto.onRender}
+                    >
+                      <Sparkles size={15} />
+                      Magazine Photo Render (AI)
+                    </button>
+                  )}
+                  {magazinePhoto.hasResult && !magazinePhoto.rendering && (
+                    <button
+                      type="button"
+                      data-testid="present-magazine-photo-toggle"
+                      aria-pressed={magazinePhoto.overlayOpen}
+                      style={{ minHeight: "44px", fontSize: "13px" }}
+                      onClick={magazinePhoto.onToggleOverlay}
+                    >
+                      <Columns2 size={15} />
+                      {magazinePhoto.overlayOpen ? "Hide Before / After Photo" : "Compare Before / After Photo"}
+                    </button>
+                  )}
+                </div>
+              )}
               {drawer.key === "export" && pathTrace && (
                 <div
                   data-testid="present-pathtrace-section"

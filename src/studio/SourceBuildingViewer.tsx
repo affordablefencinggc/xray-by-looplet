@@ -24,6 +24,9 @@ import "./sourceBuilding.css";
 import { PresentDock } from "./PresentDock";
 import { DocumentPreview } from './DocumentPreview';
 import { useLiveAssistant } from './liveAssistantState';
+import { AI_OFF_MESSAGE, isProjectAiOff } from "./aiPrivacy";
+import { ARCHITECTURAL_RENDER_PRESETS, requestRender, useLatestRender } from "./assistant/renderTool";
+import { captureCanvasImage } from "./assistant/appTools";
 import { createModelScope, type ModelScopeOptions } from "./ModelScope";
 import { BuildingVisualSettings } from "./BuildingVisualSettings";
 import { useSiteBackdrop } from "./SiteBackdrop";
@@ -1077,9 +1080,9 @@ export function createBuildingScene(
         sun.shadow.camera.near = 0.5;
         sun.shadow.camera.far = Math.max(span * 5, 95);
         sun.shadow.camera.updateProjectionMatrix();
-        sun.shadow.normalBias = studyScene ? .009 : .022;
-        sun.shadow.bias = -0.00012;
-        sun.shadow.radius = 2.6;
+        sun.shadow.normalBias = studyScene ? .009 : .015;
+        sun.shadow.bias = -0.0001;
+        sun.shadow.radius = 2.4;
         sun.shadow.needsUpdate = true;
 
         // Warm upward bounce light & cool sky rim fill for realistic architectural soffits & shadow depth
@@ -2317,6 +2320,22 @@ function CatalogBuildingViewer({
   }>({ active: false, overlayUrl: null, metrics: null });
   const [batchExport4k, setBatchExport4k] = useState<{ completed: number; total: number } | null>(null);
   const batchExportAbortRef = useRef<AbortController | null>(null);
+  const [magazineAiStatus, setMagazineAiStatus] = useState<{ available: boolean; message: string }>({
+    available: false,
+    message: "Checking AI photo renderer availability…",
+  });
+  const [magazinePhotoBusy, setMagazinePhotoBusy] = useState(false);
+  const magazinePhotoAbortRef = useRef<AbortController | null>(null);
+  const [magazinePhotoResult, setMagazinePhotoResult] = useState<{
+    photoUrl: string;
+    beautyUrl: string;
+    mimeType: string;
+    model: string;
+    presetLabel: string;
+  } | null>(null);
+  const [magazinePhotoOverlayOpen, setMagazinePhotoOverlayOpen] = useState(false);
+  const [magazinePhotoSplit, setMagazinePhotoSplit] = useState(50);
+  const latestAiRender = useLatestRender((state) => state.latest);
   const sharedPoseAppliedRef = useRef(false);
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
   const [sceneNameDraft, setSceneNameDraft] = useState("");
@@ -2556,6 +2575,114 @@ function CatalogBuildingViewer({
     }
   }
 
+  useEffect(() => {
+    if (!presentMode) return;
+    let live = true;
+    if (isProjectAiOff(job.id)) {
+      setMagazineAiStatus({ available: false, message: AI_OFF_MESSAGE });
+      return () => { live = false; };
+    }
+    fetch("/api/render-ai")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!live) return;
+        if (data && typeof data.available === "boolean") {
+          setMagazineAiStatus({
+            available: data.available,
+            message: typeof data.message === "string" && data.message.trim()
+              ? data.message
+              : "AI photo renderer is not configured on this server.",
+          });
+        } else {
+          setMagazineAiStatus({
+            available: false,
+            message: "AI photo renderer status unavailable. Download Geometry-Lock passes ZIP to render externally.",
+          });
+        }
+      })
+      .catch(() => {
+        if (live) {
+          setMagazineAiStatus({
+            available: false,
+            message: "AI photo renderer unavailable offline. Studio Render, Path-Trace & Geometry-Lock passes work 100% locally.",
+          });
+        }
+      });
+    return () => { live = false; };
+  }, [presentMode, job.id]);
+
+  async function handleMagazinePhotoRender() {
+    const sceneApi = api.current;
+    if (!sceneApi || magazinePhotoBusy || studioRender || pathTraceRender || batchExport4k) return;
+    if (isProjectAiOff(job.id)) {
+      setPresentStatus(AI_OFF_MESSAGE);
+      return;
+    }
+    if (!magazineAiStatus.available) {
+      setPresentStatus(magazineAiStatus.message);
+      return;
+    }
+    magazinePhotoAbortRef.current?.abort();
+    const abort = new AbortController();
+    magazinePhotoAbortRef.current = abort;
+    setMagazinePhotoBusy(true);
+    setPresentStatus("Capturing 4 Geometry-Lock passes and generating Magazine Photo Render…");
+    try {
+      const bundle = sceneApi.captureGeometryLockPasses(job.id, modelTitle, 1280, 720);
+      if (bundle) setLatestGeometryLockBundle(bundle);
+      const presetIdMap: Record<PresentTimePresetId, string> = {
+        morning: "coastal-modern-morning",
+        midday: "commercial-crisp-daylight",
+        golden: "contemporary-golden-hour",
+        dusk: "architectural-dusk",
+      };
+      const craftPreset =
+        ARCHITECTURAL_RENDER_PRESETS.find((p) => p.id === presetIdMap[presentTime]) ??
+        ARCHITECTURAL_RENDER_PRESETS[0]!;
+      const direction = `${craftPreset.label}: ${craftPreset.materials.lighting}. ${craftPreset.materials.style}. ${craftPreset.materials.direction}`.slice(0, 480);
+
+      await requestRender(
+        {
+          getState: () => useStudio.getState(),
+          capture: (view) => captureCanvasImage(view),
+          ensureViewer: async () => {},
+        },
+        {
+          expectedJobId: job.id,
+          view: "source-building",
+          direction,
+        },
+        { signal: abort.signal },
+      );
+
+      if (abort.signal.aborted) return;
+      const produced = useLatestRender.getState().latest;
+      if (!produced || produced.projectId !== job.id) {
+        setPresentStatus("Magazine Photo Render completed without an active image payload.");
+        return;
+      }
+      setMagazinePhotoResult({
+        photoUrl: produced.imageDataUrl,
+        beautyUrl: bundle?.beautyDataUrl ?? produced.imageDataUrl,
+        mimeType: produced.mimeType,
+        model: produced.model,
+        presetLabel: craftPreset.label,
+      });
+      setMagazinePhotoSplit(50);
+      setMagazinePhotoOverlayOpen(true);
+      setPresentStatus(`Magazine Photo Render ready (${craftPreset.label} · ${produced.model} · AI illustration only).`);
+    } catch (err) {
+      if (!abort.signal.aborted) {
+        setPresentStatus(err instanceof Error ? err.message : "Magazine Photo Render failed.");
+      } else {
+        setPresentStatus("Magazine Photo Render cancelled.");
+      }
+    } finally {
+      magazinePhotoAbortRef.current = null;
+      setMagazinePhotoBusy(false);
+    }
+  }
+
   async function handleToggleGeometryLockDiff() {
     if (geometryLockDiff.active) {
       setGeometryLockDiff((prev) => ({ ...prev, active: false }));
@@ -2572,7 +2699,10 @@ function CatalogBuildingViewer({
         return;
       }
       setLatestGeometryLockBundle(bundle);
-      const targetRender = latestPathTraceStill?.dataUrl ?? bundle.beautyDataUrl;
+      const targetRender =
+        (magazinePhotoOverlayOpen && magazinePhotoResult?.photoUrl) ||
+        latestPathTraceStill?.dataUrl ||
+        bundle.beautyDataUrl;
       const diff = await createGeometryLockDiffOverlayDataUrl(
         targetRender,
         bundle.edgesDataUrl,
@@ -4069,15 +4199,168 @@ function CatalogBuildingViewer({
                   </div>
                 </div>
               )}
+              {presentMode && magazinePhotoOverlayOpen && magazinePhotoResult && (
+                <div
+                  data-testid="present-magazine-photo-overlay"
+                  role="region"
+                  aria-label="Magazine Photo Render before and after comparison"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: 15,
+                    background: "#0b1116",
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                >
+                  <div style={{ position: "relative", flex: 1, overflow: "hidden" }}>
+                    <img
+                      src={magazinePhotoResult.beautyUrl}
+                      alt="Original live 3D capture"
+                      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain" }}
+                    />
+                    <img
+                      src={magazinePhotoResult.photoUrl}
+                      alt="AI Magazine Photo Render illustration"
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "contain",
+                        clipPath: `inset(0 0 0 ${magazinePhotoSplit}%)`,
+                      }}
+                    />
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        bottom: 0,
+                        left: `${magazinePhotoSplit}%`,
+                        width: "2px",
+                        background: "rgba(255, 255, 255, 0.92)",
+                        boxShadow: "0 0 12px rgba(0, 0, 0, 0.65)",
+                        pointerEvents: "none",
+                      }}
+                    />
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "14px",
+                        left: "14px",
+                        right: "14px",
+                        display: "flex",
+                        flexWrap: "wrap",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "8px",
+                        pointerEvents: "none",
+                      }}
+                    >
+                      <span style={{ background: "rgba(15, 23, 42, 0.88)", color: "#fff", border: "1px solid rgba(255,255,255,0.22)", borderRadius: "999px", padding: "5px 12px", fontSize: "12px", fontWeight: 600 }}>
+                        Live 3D Geometry
+                      </span>
+                      <span style={{ background: "rgba(15, 23, 42, 0.92)", color: "#a7f3d0", border: "1px solid rgba(110,231,183,0.38)", borderRadius: "999px", padding: "5px 12px", fontSize: "12px", fontWeight: 600 }}>
+                        AI Magazine Photo ({magazinePhotoResult.presetLabel}) · Illustration only, not a measurement
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: "10px",
+                      padding: "10px 14px",
+                      background: "rgba(15, 23, 42, 0.95)",
+                      borderTop: "1px solid rgba(255, 255, 255, 0.16)",
+                      color: "#f8fafc",
+                      fontSize: "13px",
+                    }}
+                  >
+                    <label style={{ display: "flex", alignItems: "center", gap: "8px", flex: "1 1 220px" }}>
+                      <span>Split</span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={magazinePhotoSplit}
+                        aria-label="Before and after split slider"
+                        data-testid="present-magazine-photo-slider"
+                        style={{ flex: 1, minHeight: "44px", accentColor: "#6ee7b7" }}
+                        onChange={(e) => setMagazinePhotoSplit(e.currentTarget.valueAsNumber)}
+                      />
+                      <output style={{ minWidth: "38px", textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
+                        {magazinePhotoSplit}%
+                      </output>
+                    </label>
+                    <button
+                      type="button"
+                      data-testid="present-magazine-photo-diff"
+                      style={{ minHeight: "44px", padding: "6px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.12)", color: "#fff", fontSize: "13px", cursor: "pointer" }}
+                      onClick={() => void handleToggleGeometryLockDiff()}
+                    >
+                      Check Geometry-Lock Diff
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="present-magazine-photo-download"
+                      style={{ minHeight: "44px", padding: "6px 12px", borderRadius: "8px", background: "rgba(16,185,129,0.28)", border: "1px solid rgba(110,231,183,0.45)", color: "#fff", fontSize: "13px", cursor: "pointer" }}
+                      onClick={() => {
+                        const a = document.createElement("a");
+                        const ext = magazinePhotoResult.mimeType === "image/jpeg" ? "jpg" : magazinePhotoResult.mimeType === "image/webp" ? "webp" : "png";
+                        const safeBase = modelTitle.replace(/[^a-zA-Z0-9_-]+/g, "-").toLowerCase();
+                        a.download = `${safeBase}-magazine-photo.${ext}`;
+                        a.href = magazinePhotoResult.photoUrl;
+                        a.click();
+                        setPresentStatus("Downloaded Magazine Photo Render (AI illustration, not a measurement).");
+                      }}
+                    >
+                      Download photo
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="present-magazine-photo-close"
+                      style={{ minHeight: "44px", padding: "6px 12px", borderRadius: "8px", background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: "13px", cursor: "pointer" }}
+                      onClick={() => setMagazinePhotoOverlayOpen(false)}
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              )}
               {presentMode && navigationMode === "orbit" && (
                 <PresentDock
                   fullscreen={studioFullscreen}
                   onToggleFullscreen={() => setStudioFullscreen(value => !value)}
-                  onExit={() => { setStudioFullscreen(false); setTiltShift(false); setStreetCompare(false); setGeometryLockDiff((prev) => ({ ...prev, active: false })); setPresentMode(false); }}
+                  onExit={() => { magazinePhotoAbortRef.current?.abort(); setMagazinePhotoOverlayOpen(false); setStudioFullscreen(false); setTiltShift(false); setStreetCompare(false); setGeometryLockDiff((prev) => ({ ...prev, active: false })); setPresentMode(false); }}
                   status={presentStatus}
+                  magazinePhoto={{
+                    available: magazineAiStatus.available,
+                    availabilityMessage: magazineAiStatus.message,
+                    rendering: magazinePhotoBusy,
+                    busy: Boolean(studioRender || pathTraceRender || recordingVideo || batchExport4k || magazinePhotoBusy),
+                    hasResult: Boolean(magazinePhotoResult || (latestAiRender && latestAiRender.projectId === job.id)),
+                    overlayOpen: magazinePhotoOverlayOpen,
+                    onRender: () => void handleMagazinePhotoRender(),
+                    onCancel: () => magazinePhotoAbortRef.current?.abort(),
+                    onToggleOverlay: () => {
+                      if (!magazinePhotoResult && latestAiRender && latestAiRender.projectId === job.id) {
+                        setMagazinePhotoResult({
+                          photoUrl: latestAiRender.imageDataUrl,
+                          beautyUrl: latestAiRender.imageDataUrl,
+                          mimeType: latestAiRender.mimeType,
+                          model: latestAiRender.model,
+                          presetLabel: getPresentTimePreset(presentTime).label,
+                        });
+                      }
+                      setMagazinePhotoOverlayOpen((v) => !v);
+                    },
+                  }}
                   pathTrace={{
                     rendering: pathTraceRender ? { completed: pathTraceRender.completed, total: pathTraceRender.total } : null,
-                    busy: Boolean(studioRender || pathTraceRender || recordingVideo || batchExport4k),
+                    busy: Boolean(studioRender || pathTraceRender || recordingVideo || batchExport4k || magazinePhotoBusy),
                     onRender32: () => void handlePathTraceRenderStill(32),
                     onRender64: () => void handlePathTraceRenderStill(64),
                     onCancel: () => pathTraceAbortRef.current?.abort(),
