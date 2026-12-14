@@ -1121,17 +1121,32 @@
     right: 6px;
     bottom: 6px;
     padding: 8px;
-    max-height: 46vh;
+    gap: 6px;
+    max-height: 30vh;
     overflow-y: auto;
   }
+  .present-dock-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+  .present-dock-group,
+  .present-dock-actions,
+  .present-scene-pills {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
   .present-mode-dock button {
+    white-space: nowrap;
+    flex-shrink: 0;
     min-height: 44px;
   }
   .present-save-form {
-    width: 100%;
+    flex-shrink: 0;
   }
   .present-save-form input {
-    flex: 1;
+    min-width: 140px;
     min-height: 44px;
   }
 }

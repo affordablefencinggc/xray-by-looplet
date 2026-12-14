@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { PanelTopClose, PanelTopOpen, Box, Camera, Download, Expand, Film, Footprints, Layers, MapPin, MousePointer2, Pencil, Plus, ScanLine, Share2, Sparkles, Sun, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Aperture, PanelTopClose, PanelTopOpen, Box, Camera, Download, Expand, Film, Footprints, Layers, MapPin, MousePointer2, Pencil, Plus, ScanLine, Share2, Sparkles, Sun, Trash2, Trees, Users, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useStudio } from "./store";
 import { inspectPlanBytes } from "./documents";
 import { activePlanForCurrentProject } from "./activePlanScope";
@@ -28,6 +28,8 @@ import { createFirstPersonNavigation, walkHoldHandlers } from "./FirstPersonNavi
 import { bindWalkViewer } from "./walkFromHere";
 import { listWalkFloors, recommendWalkStarts, walkStartAtHit, walkSurfaceFromIntersection, type WalkSurfaceHit } from "./walkStartPlacement";
 import { classifyPbrSurface, createPresentPbrLibrary, ensureWorldBoxUVs } from "./pbrTextures";
+import { createPresentEnvironment } from "./presentEnvironment";
+import { renderProgressiveStudioStill } from "./presentStudioRender";
 import {
   PRESENT_TIME_PRESETS,
   buildPresentShareHash,
@@ -137,7 +139,15 @@ type SceneApi = {
   captureNavigation: () => Promise<boolean>;
   stopNavigation: () => void;
   interactDoor: () => void;
-  setPresentMode: (enabled: boolean, presetId: PresentTimePresetId) => void;
+  setPresentMode: (enabled: boolean, presetId: PresentTimePresetId, showLandscape?: boolean, showEntourage?: boolean) => void;
+  renderStudioStill: (opts: {
+    width: number;
+    height: number;
+    samples: number;
+    metadataStamp: string;
+    onProgress: (completed: number, total: number) => void;
+    signal?: AbortSignal;
+  }) => Promise<{ dataUrl: string; width: number; height: number; samples: number; elapsedMs: number } | null>;
   getCameraPose: () => PresentCameraPose;
   glideToCamera: (pose: PresentCameraPose, durationMs?: number) => void;
   captureStill4K: (sceneTitle?: string) => boolean;
@@ -353,7 +363,7 @@ function createBuildingScene(
         projectionMatrix: camera.projectionMatrix.toArray(),
       },
     });
-    if (environment.tick() || changing || doorChanging || draftsmanChanging || glideActive) invalidate();
+    if (environment.tick() || presentEnv.tick() || changing || doorChanging || draftsmanChanging || glideActive) invalidate();
   };
   const invalidate = () => {
     if (!disposed && !frame) frame = requestAnimationFrame(render);
@@ -393,6 +403,7 @@ function createBuildingScene(
     ground = new THREE.Mesh(groundGeometry, groundMaterial);
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(center.x, bounds.min.y, center.z);
+  const presentEnv = createPresentEnvironment(renderer, scene, bounds, center, span);
   ground.receiveShadow = true;
   scene.add(ground);
   const meshMap = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>(),
@@ -790,7 +801,7 @@ function createBuildingScene(
     navigate: (mode, start) => navigation!.start(mode, start),
     captureNavigation: () => navigation!.capture(),
     stopNavigation: () => navigation?.stop(),
-    setPresentMode(enabled: boolean, presetId: PresentTimePresetId) {
+    setPresentMode(enabled: boolean, presetId: PresentTimePresetId, showLandscape = true, showEntourage = true) {
       presentActive = enabled;
       presentTimePreset = presetId;
       const preset = getPresentTimePreset(presetId);
@@ -805,8 +816,10 @@ function createBuildingScene(
         ambient.intensity = preset.ambientIntensity;
         renderer.toneMappingExposure = preset.exposure;
         renderer.shadowMap.enabled = true;
+        ground.visible = !showLandscape;
         environment.set({ ...(currentAppearance ?? DEFAULT_APPEARANCE), environment: preset.environment, shadows: true });
-        edgeMaterial.opacity = 0.05;
+        presentEnv.update(enabled, presetId, showLandscape, showEntourage);
+        edgeMaterial.opacity = 0.04;
         const groundPbr = pbrLibrary.get("ground");
         if (groundPbr) {
           groundMaterial.map = groundPbr.map;
@@ -821,16 +834,18 @@ function createBuildingScene(
           if (pbrKind === "glass") {
             material.map = null;
             material.bumpMap = null;
-            material.roughness = 0.07;
-            material.metalness = 0.45;
-            material.opacity = presetId === "dusk" ? 0.68 : 0.46;
+            material.roughness = 0.05;
+            material.metalness = 0.55;
+            material.envMapIntensity = 2.1;
+            material.opacity = presetId === "dusk" ? 0.68 : 0.44;
             material.emissive.set(preset.glassEmissiveHex);
             material.emissiveIntensity = preset.glassEmissiveIntensity;
           } else if (pbrKind === "dark-frame") {
             material.map = null;
             material.bumpMap = null;
-            material.roughness = 0.34;
-            material.metalness = 0.62;
+            material.roughness = 0.28;
+            material.metalness = 0.72;
+            material.envMapIntensity = 1.35;
             material.emissive.set("#000000");
             material.emissiveIntensity = 0;
           } else {
@@ -842,13 +857,16 @@ function createBuildingScene(
               material.roughness = pair.roughness;
               material.metalness = pair.metalness;
             }
-            if (source) material.color.copy(source.color).lerp(new THREE.Color("#ffffff"), 0.25);
+            material.envMapIntensity = 0.85;
+            if (source) material.color.copy(source.color).lerp(new THREE.Color("#ffffff"), 0.22);
             material.emissive.set("#000000");
             material.emissiveIntensity = 0;
           }
           material.needsUpdate = true;
         }
       } else {
+        presentEnv.update(false, presetId, showLandscape, showEntourage);
+        ground.visible = true;
         sun.position.copy(center).add(new THREE.Vector3(-span * 0.5, span * 0.9, span * 0.55));
         sun.color.set("#fff6df");
         sun.intensity = 3.2 * (currentAppearance?.lighting ?? 1);
@@ -865,6 +883,7 @@ function createBuildingScene(
           const source = material.userData.sourceAppearance;
           material.map = null;
           material.bumpMap = null;
+          material.envMapIntensity = 1;
           material.emissive.set("#000000");
           material.emissiveIntensity = 0;
           if (source) {
@@ -878,7 +897,39 @@ function createBuildingScene(
         if (currentAppearance) environment.set(currentAppearance);
       }
       renderer.domElement.dataset.presentMode = enabled ? presetId : "off";
+      renderer.domElement.dataset.presentLandscape = enabled && showLandscape ? "on" : "off";
       invalidate();
+    },
+    async renderStudioStill(opts: {
+      width: number;
+      height: number;
+      samples: number;
+      metadataStamp: string;
+      onProgress: (completed: number, total: number) => void;
+      signal?: AbortSignal;
+    }) {
+      navigation?.stop();
+      if (camera !== perspective) {
+        controls.dispose();
+        camera = perspective;
+        controls = new OrbitControls(camera, renderer.domElement);
+        configureControls();
+      }
+      const res = await renderProgressiveStudioStill({
+        renderer,
+        scene,
+        camera: perspective,
+        sun,
+        center,
+        width: opts.width,
+        height: opts.height,
+        samples: opts.samples,
+        metadataStamp: opts.metadataStamp,
+        onProgress: opts.onProgress,
+        signal: opts.signal,
+      });
+      invalidate();
+      return res;
     },
     getCameraPose(): PresentCameraPose {
       return {
@@ -1290,6 +1341,7 @@ function createBuildingScene(
     dispose() {
       measureLayer?.dispose();
       site.dispose();
+      presentEnv.dispose();
       environment.dispose();
       pbrLibrary.dispose();
       disposed = true;
@@ -1731,6 +1783,10 @@ function CatalogBuildingViewer({
     return raw === "midday" || raw === "golden" || raw === "dusk" ? raw : "morning";
   });
   const [presentScenes, setPresentScenes] = useState<PresentCameraScene[]>([]);
+  const [presentLandscape, setPresentLandscape] = useState(true);
+  const [presentEntourage, setPresentEntourage] = useState(true);
+  const [studioRender, setStudioRender] = useState<{ completed: number; total: number } | null>(null);
+  const studioRenderAbortRef = useRef<AbortController | null>(null);
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
   const [sceneNameDraft, setSceneNameDraft] = useState("");
   const [presentStatus, setPresentStatus] = useState<string | null>(null);
@@ -1791,7 +1847,10 @@ function CatalogBuildingViewer({
     return () => window.removeEventListener("xray:open-present-mode", onOpenPresent);
   }, []);
 
-  useEffect(() => () => { videoAbortRef.current?.abort(); }, []);
+  useEffect(() => () => {
+    videoAbortRef.current?.abort();
+    studioRenderAbortRef.current?.abort();
+  }, []);
 
   function stepInsideNow() {
     if (!model) return;
@@ -1839,9 +1898,46 @@ function CatalogBuildingViewer({
   function handleSelectPresentScene(sceneItem: PresentCameraScene) {
     setActiveSceneId(sceneItem.id);
     setPresentTime(sceneItem.timePreset);
-    api.current?.setPresentMode(true, sceneItem.timePreset);
+    api.current?.setPresentMode(true, sceneItem.timePreset, presentLandscape, presentEntourage);
     api.current?.glideToCamera(sceneItem.camera, 950);
     setPresentStatus(`Viewing "${sceneItem.name}" · ${getPresentTimePreset(sceneItem.timePreset).label}`);
+  }
+
+  async function handleStudioRenderStill() {
+    const sceneApi = api.current;
+    if (!sceneApi || studioRender) return;
+    const abort = new AbortController();
+    studioRenderAbortRef.current = abort;
+    const totalSamples = 16;
+    setStudioRender({ completed: 0, total: totalSamples });
+    setPresentStatus(`Rendering 16-sample PBR studio still (1920×1080)…`);
+    try {
+      const preset = getPresentTimePreset(presentTime);
+      const stamp = `X-Ray Studio PBR · 16× AA · ${preset.label} · ${modelTitle} · Geometry faithful (no AI)`;
+      const res = await sceneApi.renderStudioStill({
+        width: 1920,
+        height: 1080,
+        samples: totalSamples,
+        metadataStamp: stamp,
+        onProgress: (completed, total) => setStudioRender({ completed, total }),
+        signal: abort.signal,
+      });
+      if (res && !abort.signal.aborted) {
+        const a = document.createElement("a");
+        const safeBase = modelTitle.replace(/[^a-zA-Z0-9_-]+/g, "-").toLowerCase();
+        a.download = `${safeBase}-studio-pbr-16x.png`;
+        a.href = res.dataUrl;
+        a.click();
+        setPresentStatus(`Studio render saved (${res.width}×${res.height}, ${res.samples}× AA in ${(res.elapsedMs / 1000).toFixed(1)} s · geometry faithful).`);
+      } else if (abort.signal.aborted) {
+        setPresentStatus("Studio render cancelled; viewer responsive.");
+      }
+    } catch (err) {
+      setPresentStatus(err instanceof Error ? err.message : "Studio render failed.");
+    } finally {
+      studioRenderAbortRef.current = null;
+      setStudioRender(null);
+    }
   }
 
   function handleExportStill4K() {
@@ -2419,8 +2515,8 @@ function CatalogBuildingViewer({
   }, [job.id, part]);
   useEffect(() => {
     if (!isDisplayable) return;
-    api.current?.setPresentMode(presentMode, presentTime);
-  }, [presentMode, presentTime, isDisplayable, sceneDigest]);
+    api.current?.setPresentMode(presentMode, presentTime, presentLandscape, presentEntourage);
+  }, [presentMode, presentTime, presentLandscape, presentEntourage, isDisplayable, sceneDigest]);
   useEffect(() => {
     if (!isDisplayable) return;
     api.current?.setPinOverlayRoot(pinOverlayRef.current);
@@ -2828,9 +2924,46 @@ function CatalogBuildingViewer({
                       ))}
                     </div>
                     <div className="present-dock-actions">
+                      <button
+                        type="button"
+                        data-testid="present-toggle-landscape"
+                        aria-pressed={presentLandscape}
+                        title="Toggle coastal lawn, concrete driveway, eucalyptus canopy trees, and pool (visual context only — excluded from takeoff)"
+                        onClick={() => setPresentLandscape((v) => !v)}
+                      >
+                        <Trees size={14} /> Landscape
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="present-toggle-entourage"
+                        aria-pressed={presentEntourage}
+                        disabled={!presentLandscape}
+                        title="Toggle scale figures & driveway vehicle (visual context only — excluded from takeoff)"
+                        onClick={() => setPresentEntourage((v) => !v)}
+                      >
+                        <Users size={14} /> Entourage
+                      </button>
                       <button type="button" data-testid="present-step-inside" onClick={stepInsideNow}>
                         <Footprints size={14} /> Step inside
                       </button>
+                      {studioRender ? (
+                        <button
+                          type="button"
+                          data-testid="present-cancel-studio-render"
+                          onClick={() => studioRenderAbortRef.current?.abort()}
+                        >
+                          Cancel render ({studioRender.completed}/{studioRender.total})
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          data-testid="present-studio-render"
+                          title="Render progressive 16-sample anti-aliased soft-shadow studio still (100% geometry faithful, zero AI)"
+                          onClick={() => void handleStudioRenderStill()}
+                        >
+                          <Aperture size={14} /> Studio Render (16×)
+                        </button>
+                      )}
                       <button type="button" data-testid="present-export-4k" onClick={handleExportStill4K}>
                         <Camera size={14} /> 4K Still
                       </button>
