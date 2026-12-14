@@ -6,10 +6,13 @@ import {
   VISUAL_PRESETS,
   MODEL_PALETTES,
   ENVIRONMENTS,
+  effectiveFrameFinish,
+  effectiveGlassStyle,
   nextPreset,
   presetAppearance,
   type BuildingAppearance,
 } from "./buildingAppearance";
+import { FRAME_FINISHES, GLASS_STYLES, type FrameFinishId, type GlassStyleId } from "./architecturalGlass";
 function AppearanceColor({
   label,
   value,
@@ -255,6 +258,39 @@ export function BuildingVisualSettings({
               value={value.modelColor}
               onChange={(modelColor) => onChange({ ...value, modelPalette: "custom", modelColor })}
             />
+          </fieldset>
+          <fieldset className="visual-scope-controls">
+            <legend>Windows &amp; glazing</legend>
+            <label>
+              Glass style
+              <select
+                aria-label="Window glass style"
+                data-testid="visual-glass-style"
+                value={effectiveGlassStyle(value)}
+                onChange={(e) => onChange({ ...value, glassStyle: e.target.value as GlassStyleId })}
+              >
+                {GLASS_STYLES.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Frame finish
+              <select
+                aria-label="Window frame finish"
+                data-testid="visual-frame-finish"
+                value={effectiveFrameFinish(value)}
+                onChange={(e) => onChange({ ...value, frameFinish: e.target.value as FrameFinishId })}
+              >
+                {FRAME_FINISHES.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </fieldset>
           <fieldset className="visual-scope-controls">
             <legend>Atmosphere</legend>

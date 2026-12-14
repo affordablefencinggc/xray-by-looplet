@@ -101,7 +101,15 @@ function activeDraftsmanScope(state: AppState): DraftsmanScopeExpectation {
 const point = { type: "array", items: num, minItems: 2, maxItems: 2 };
 const bound = { expectedJobId: id, expectedRevision: { type: "integer", minimum: 1 } };
 const ref = { type: "string", minLength: 1, maxLength: 80 };
-const opening = { ref, wallRef: id, offsetMm: num, widthMm: positive, heightMm: positive, tag: { type: "string", minLength: 1, maxLength: 30 }, hinge: { enum: ["left", "right"] }, swing: { enum: ["in", "out"] } };
+const glassStyleSchema = { enum: ["coastal-smoked", "crystal-low-iron", "sky-mirror", "warm-bronze", "twilight-glow"] };
+const frameFinishSchema = { enum: ["monument-black", "brushed-bronze", "gunmetal", "spotted-gum", "surfmist-white"] };
+const privacyScreenSchema = { enum: ["none", "vertical-black-battens", "vertical-timber-battens"] };
+const opening = {
+  ref, wallRef: id, offsetMm: num, widthMm: positive, heightMm: positive,
+  tag: { type: "string", minLength: 1, maxLength: 30 },
+  hinge: { enum: ["left", "right"] }, swing: { enum: ["in", "out"] },
+  glassStyle: glassStyleSchema, frameFinish: frameFinishSchema, privacyScreen: privacyScreenSchema,
+};
 const name = { type: "string", minLength: 1, maxLength: 120 };
 const polygon = { type: "array", items: point, minItems: 3, maxItems: 200 };
 const sheetIndex = { type: "integer", minimum: 0, maximum: 9999 };
@@ -110,7 +118,7 @@ const pitchDeg = { type: "number", minimum: 0, maximum: 89.9 }, eavesMm = { type
 const gableEdges = { type: "array", items: { type: "integer", minimum: 0, maximum: 199 }, maxItems: 200 };
 const operations = {
   type: "array", minItems: 1, maxItems: ARCHITECT_BATCH_LIMIT, items: { oneOf: [
-    objectSchema({ kind: { const: "wall" }, ref, levelId: id, a: point, b: point, heightMm: positive, thicknessMm: positive, name, templateWallId: id }, ["kind", "levelId", "a", "b"]),
+    objectSchema({ kind: { const: "wall" }, ref, levelId: id, a: point, b: point, heightMm: positive, thicknessMm: positive, bulgeMm: { type: "number", minimum: -50000, maximum: 50000 }, name, templateWallId: id }, ["kind", "levelId", "a", "b"]),
     objectSchema({ kind: { const: "door" }, ...opening }, ["kind", "wallRef", "offsetMm", "widthMm", "heightMm", "tag", "hinge", "swing"]),
     objectSchema({ kind: { const: "window" }, ...opening, sillMm: { type: "number", minimum: 0, maximum: 1e6 } }, ["kind", "wallRef", "offsetMm", "widthMm", "heightMm", "sillMm", "tag", "hinge", "swing"]),
     objectSchema({ kind: { const: "line" }, ref, levelId: id, a: point, b: point }, ["kind", "levelId", "a", "b"]),
@@ -140,11 +148,21 @@ const editOperations = {
     ] } }),
     objectSchema({ kind: { const: "remove" }, id }, ["kind", "id"]),
     objectSchema({ kind: { const: "move-wall" }, id, a: point, b: point }, ["kind", "id"]),
-    objectSchema({ kind: { const: "set-wall" }, id, name, heightMm: positive, templateWallId: id }, ["kind", "id"]),
+    objectSchema({ kind: { const: "set-wall" }, id, name, heightMm: positive, bulgeMm: { anyOf: [{ type: "number", minimum: -50000, maximum: 50000 }, { type: "null" }] }, templateWallId: id }, ["kind", "id"]),
     objectSchema({ kind: { const: "set-level" }, id, name: { type: "string", minLength: 1, maxLength: 100 }, elevationMm: num, heightMm: positive }, ["kind", "id"]),
     objectSchema({ kind: { const: "set-slab" }, id, name, thicknessMm: positive, offsetMm: num, material: { type: "string", maxLength: 100 }, points: polygon }, ["kind", "id"]),
     objectSchema({ kind: { const: "set-roof" }, id, name, offsetMm: num, eavesMm, pitchDeg, gableEdges, points: polygon }, ["kind", "id"]),
-    objectSchema({ kind: { const: "set-opening" }, id, offsetMm: num, widthMm: positive, heightMm: positive, sillMm: { type: "number", minimum: 0, maximum: 1e6 }, tag: { type: "string", minLength: 1, maxLength: 30 }, hinge: { enum: ["left", "right"] }, swing: { enum: ["in", "out"] } }, ["kind", "id"]),
+    objectSchema({
+      kind: { const: "set-opening" }, id, offsetMm: num, widthMm: positive, heightMm: positive,
+      sillMm: { type: "number", minimum: 0, maximum: 1e6 },
+      tag: { type: "string", minLength: 1, maxLength: 30 },
+      hinge: { enum: ["left", "right"] }, swing: { enum: ["in", "out"] },
+      panelCount: { type: "integer", minimum: 0, maximum: 12 },
+      glazed: { type: "boolean" },
+      glassStyle: { anyOf: [glassStyleSchema, { type: "null" }] },
+      frameFinish: { anyOf: [frameFinishSchema, { type: "null" }] },
+      privacyScreen: { anyOf: [privacyScreenSchema, { type: "null" }] },
+    }, ["kind", "id"]),
     objectSchema({ kind: { const: "rename-design" }, name: { type: "string", minLength: 1, maxLength: 200 }, address: { type: "string", maxLength: 500 }, designRevision: { type: "string", maxLength: 40 }, notes: { type: "string", maxLength: 5000 } }, ["kind"]),
   ] },
 };

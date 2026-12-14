@@ -172,6 +172,10 @@ const openingSchema = z
     openingType: openingTypeEnum.optional(),
     panelCount: z.number().int().min(0).max(12).optional(),
     glazed: z.boolean().optional(),
+    /** Slice 9: Optional per-opening architectural glazing style, frame finish, and exterior privacy batten screen. */
+    glassStyle: z.enum(["coastal-smoked", "crystal-low-iron", "sky-mirror", "warm-bronze", "twilight-glow"]).optional(),
+    frameFinish: z.enum(["monument-black", "brushed-bronze", "gunmetal", "spotted-gum", "surfmist-white"]).optional(),
+    privacyScreen: z.enum(["none", "vertical-black-battens", "vertical-timber-battens"]).optional(),
     /** CR-08: Repeatable type mark (e.g. D04) + unique instance mark (e.g. D04-1). */
     typeMark: z.string().min(1).max(30).optional(),
     instanceMark: z.string().min(1).max(40).optional(),

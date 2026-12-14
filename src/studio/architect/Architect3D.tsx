@@ -36,6 +36,18 @@ import { createModelSection, modelSectionPlanes, readStoredModelSection, section
 import { ModelSectionControls } from "../ModelSectionControls.tsx";
 import { computeSunPosition, SITE_LATITUDE_PRESETS, type SunSkyInput } from "./sunSky.ts";
 import { buildDesignedScene } from "./designedScene.ts";
+import {
+  DEFAULT_FRAME_FINISH,
+  DEFAULT_GLASS_STYLE,
+  FRAME_FINISHES,
+  GLASS_STYLES,
+  applyArchitecturalFrameFinish,
+  applyArchitecturalGlassStyle,
+  createCoastalSkyEnvironment,
+  type FrameFinishId,
+  type GlassStyleId,
+} from "../architecturalGlass.ts";
+import { effectiveFrameFinish, effectiveGlassStyle, loadAppearance, saveAppearance } from "../buildingAppearance.ts";
 
 /** #227: Inset a closed outer slab ring inward by `insetMm` for rendering only so slab edges never Z-fight stacked exterior walls. */
 function insetOuterSlabRing(ring: Point[], insetMm: number): Point[] {
@@ -346,6 +358,18 @@ export function Architect3D({
     latitudeDeg: -42.8,
     northAngleDeg: 0,
   });
+  const [glassStyle, setGlassStyle] = useState<GlassStyleId>(() =>
+    typeof window !== "undefined" ? effectiveGlassStyle(loadAppearance(window.localStorage, project.id)) : DEFAULT_GLASS_STYLE,
+  );
+  const [frameFinish, setFrameFinish] = useState<FrameFinishId>(() =>
+    typeof window !== "undefined" ? effectiveFrameFinish(loadAppearance(window.localStorage, project.id)) : DEFAULT_FRAME_FINISH,
+  );
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const saved = loadAppearance(window.localStorage, project.id);
+    setGlassStyle(effectiveGlassStyle(saved));
+    setFrameFinish(effectiveFrameFinish(saved));
+  }, [project.id]);
   const [render4kNotice, setRender4kNotice] = useState<string | null>(null);
   const sunState = useMemo(() => computeSunPosition(sunConfig), [sunConfig]);
   const visibilityScopeMatches = visibilityState?.projectId === project.id && visibilityState.revision === project.revision;
@@ -382,6 +406,7 @@ export function Architect3D({
       snapshotDataUrl: (scope: Architect3DScope) => { ok: true; dataUrl: string; label: string } | { ok: false; error: string };
       site: SiteScene;
       applySun: (input: SunSkyInput) => void;
+      applyGlazing: (glass: GlassStyleId, frame: FrameFinishId) => void;
       render4k: (scope: Architect3DScope, input: SunSkyInput) => { ok: boolean; width: number; height: number; summary: string; error?: string };
     } | null>(null),
     pick = useRef({ projectId: project.id, onSelect }),
@@ -409,6 +434,8 @@ export function Architect3D({
     el.appendChild(renderer.domElement);
     const scene = new T.Scene();
     scene.background = new T.Color("#e4e6e9");
+    const coastalSkyEnv = createCoastalSkyEnvironment(T, renderer);
+    if (coastalSkyEnv) scene.environment = coastalSkyEnv.envMap;
     const camera = new T.PerspectiveCamera(38, 1, 0.05, 2000),
       controls = new OrbitControls(camera, renderer.domElement),
       group = new T.Group();
@@ -454,6 +481,34 @@ export function Architect3D({
     // #159: Shared material pool + per-level Three.js Group cache so edits on 1,000+ element / 40+ level
     // models only rebuild the single modified level instead of tearing down and re-extruding the entire building.
     const sharedMaterials = new Map<string, T.MeshStandardMaterial>();
+    const defaultGlassMaterial = new T.MeshPhysicalMaterial({ side: T.DoubleSide });
+    defaultGlassMaterial.userData.siteGlass = true;
+    applyArchitecturalGlassStyle(T, defaultGlassMaterial, DEFAULT_GLASS_STYLE);
+    const defaultFrameMaterial = new T.MeshStandardMaterial({ side: T.DoubleSide });
+    applyArchitecturalFrameFinish(defaultFrameMaterial, DEFAULT_FRAME_FINISH);
+    const overrideGlassMaterials = new Map<GlassStyleId, T.MeshPhysicalMaterial>();
+    const overrideFrameMaterials = new Map<FrameFinishId, T.MeshStandardMaterial>();
+    const getArchitecturalGlassMat = (override?: GlassStyleId | null) => {
+      if (!override) return defaultGlassMaterial;
+      let mat = overrideGlassMaterials.get(override);
+      if (!mat) {
+        mat = new T.MeshPhysicalMaterial({ side: T.DoubleSide });
+        mat.userData.siteGlass = true;
+        applyArchitecturalGlassStyle(T, mat, override);
+        overrideGlassMaterials.set(override, mat);
+      }
+      return mat;
+    };
+    const getArchitecturalFrameMat = (override?: FrameFinishId | null) => {
+      if (!override) return defaultFrameMaterial;
+      let mat = overrideFrameMaterials.get(override);
+      if (!mat) {
+        mat = new T.MeshStandardMaterial({ side: T.DoubleSide });
+        applyArchitecturalFrameFinish(mat, override);
+        overrideFrameMaterials.set(override, mat);
+      }
+      return mat;
+    };
     const sharedCreaseMaterial = new T.LineBasicMaterial({ color: "#b4bdbb", transparent: true, opacity: 0.55 });
     const getSharedMaterial = (color: string, opacity: number, roughness: number, metalness: number, polygonOffset = false) => {
       const key = `${color}|${opacity}|${roughness}|${metalness}|${polygonOffset ? 1 : 0}`;
@@ -852,6 +907,35 @@ export function Architect3D({
             solids.push(m);
             return m;
           };
+          const beamWithMaterial = (
+            a: Point,
+            b: Point,
+            bottom: number,
+            height: number,
+            thickness: number,
+            id: string,
+            material: T.Material,
+            castShadow = true,
+          ) => {
+            const g = new T.BoxGeometry(
+              Math.hypot(b[0] - a[0], b[1] - a[1]) / 1000,
+              height / 1000,
+              thickness / 1000,
+            );
+            g.rotateY(-Math.atan2(b[1] - a[1], b[0] - a[0]));
+            g.translate((a[0] + b[0]) / 2000, (bottom + height / 2) / 1000, (a[1] + b[1]) / 2000);
+            const m = new T.Mesh(g, material);
+            m.userData.entityId = id;
+            m.userData.levelId = lv.id;
+            m.visible = visibleEntityIds.has(id);
+            m.castShadow = castShadow;
+            m.receiveShadow = true;
+            lvGroup.add(m);
+            lvMeshCount += 1;
+            if (m.visible) lvRendered.add(id);
+            solids.push(m);
+            return m;
+          };
           const beam = (
             a: Point,
             b: Point,
@@ -974,33 +1058,37 @@ export function Architect3D({
             const oType = effectiveOpeningType(o);
             const panels = effectivePanelCount(o);
             const glazed = isOpeningGlazed(o);
-            beam(a, add(a, mul(d, 40)), y, o.height, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
-            beam(add(b, mul(d, -40)), b, y, o.height, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
-            beam(a, b, y + o.height - 40, 40, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
+            const isSelected = o.id === s;
+            const frameMat = isSelected
+              ? getSharedMaterial("#bd7053", 1, 0.5, 0.2)
+              : getArchitecturalFrameMat(o.frameFinish ?? null);
+            const glassMat = getArchitecturalGlassMat(o.glassStyle ?? null);
+            const revealDepth = Math.max(wallThickness(w), 120);
+            beamWithMaterial(a, add(a, mul(d, 44)), y, o.height, revealDepth, o.id, frameMat, true);
+            beamWithMaterial(add(b, mul(d, -44)), b, y, o.height, revealDepth, o.id, frameMat, true);
+            beamWithMaterial(a, b, y + o.height - 44, 44, revealDepth, o.id, frameMat, true);
             if (oType === "cased-opening") {
               // Open walk-through cased opening — no leaf or glazing
             } else if (o.kind === "window" || glazed) {
               if (o.kind === "window") {
-                beam(a, b, y, 40, wallThickness(w), o.id, "#58666b", 1, o.lifecycle?.status);
+                beamWithMaterial(a, b, y, 44, revealDepth + 24, o.id, frameMat, true);
               } else {
-                beam(a, b, y, 25, wallThickness(w), o.id, "#4c585d", 1, o.lifecycle?.status);
+                beamWithMaterial(a, b, y, 25, revealDepth, o.id, frameMat, true);
               }
               const count = Math.max(1, panels);
+              const innerY = y + (o.kind === "window" ? 44 : 25);
+              const innerH = Math.max(80, o.height - (o.kind === "window" ? 88 : 69));
               for (let k = 1; k < count; k++) {
                 const mPt = add(a, mul(d, (o.width * k) / count));
-                beam(add(mPt, mul(d, -18)), add(mPt, mul(d, 18)), y + 30, o.height - 70, Math.min(48, wallThickness(w)), o.id, "#58666b", 1, o.lifecycle?.status);
+                beamWithMaterial(add(mPt, mul(d, -22)), add(mPt, mul(d, 22)), innerY, innerH, Math.min(58, revealDepth * 0.6), o.id, frameMat, true);
               }
-              beam(
-                add(a, mul(d, 40)),
-                add(b, mul(d, -40)),
-                y + (o.kind === "window" ? 40 : 25),
-                o.height - (o.kind === "window" ? 80 : 65),
-                14,
-                o.id,
-                "#8cc0cf",
-                0.42,
-                null,
-              );
+              const innerA = add(a, mul(d, 44));
+              const innerB = add(b, mul(d, -44));
+              if (innerH > 260) {
+                beamWithMaterial(innerA, innerB, innerY, 24, 44, o.id, frameMat, true);
+                beamWithMaterial(innerA, innerB, innerY + innerH - 24, 24, 44, o.id, frameMat, true);
+              }
+              beamWithMaterial(innerA, innerB, innerY, innerH, 14, o.id, glassMat, false);
             } else if (oType === "garage-sectional") {
               beam(add(a, mul(d, 40)), add(b, mul(d, -40)), y + 5, o.height - 45, 45, o.id, "#b7b3a9", 1, o.lifecycle?.status);
             } else {
@@ -1015,6 +1103,34 @@ export function Architect3D({
                   hinge: new T.Vector3(hinge[0] / 1000, y / 1000, hinge[1] / 1000),
                   swingAngle: (o.hinge === "left" ? -1 : 1) * (o.swing === "in" ? 1 : -1) * Math.PI / 2,
                 });
+              }
+            }
+            // Slice 9: Exterior vertical privacy batten screen slats when requested
+            if (o.privacyScreen && o.privacyScreen !== "none") {
+              const normal: Point = [-d[1], d[0]];
+              const offsetOut = revealDepth / 2 + 45;
+              const spacing = 90;
+              const battenW = 28;
+              const battenCount = Math.max(2, Math.floor((o.width - 80) / spacing));
+              const startOffset = (o.width - (battenCount - 1) * spacing) / 2;
+              const battenMat = getSharedMaterial(
+                o.privacyScreen === "vertical-timber-battens" ? "#8a6342" : "#202428",
+                1,
+                o.privacyScreen === "vertical-timber-battens" ? 0.62 : 0.46,
+                o.privacyScreen === "vertical-timber-battens" ? 0.04 : 0.56,
+              );
+              for (let bi = 0; bi < battenCount; bi++) {
+                const cPt = add(add(a, mul(d, startOffset + bi * spacing)), mul(normal, offsetOut));
+                beamWithMaterial(
+                  add(cPt, mul(d, -battenW / 2)),
+                  add(cPt, mul(d, battenW / 2)),
+                  y + 20,
+                  Math.max(100, o.height - 40),
+                  55,
+                  o.id,
+                  battenMat,
+                  true,
+                );
               }
             }
           }
@@ -1428,6 +1544,11 @@ export function Architect3D({
         if (!output) return { ok: false, error: "The snapshot canvas is unavailable." };
         return { ok: true, dataUrl: output.toDataURL("image/png"), label: `3D Model · ${levelLabel}` };
       },
+      applyGlazing: (nextGlass: GlassStyleId, nextFrame: FrameFinishId) => {
+        applyArchitecturalGlassStyle(T, defaultGlassMaterial, nextGlass);
+        applyArchitecturalFrameFinish(defaultFrameMaterial, nextFrame);
+        invalidate();
+      },
       // CR-16: Apply real astronomical sun direction, shadows, and sky tone
       applySun: (input: SunSkyInput) => {
         const s = computeSunPosition(input);
@@ -1498,6 +1619,13 @@ export function Architect3D({
       clear();
       for (const m of sharedMaterials.values()) m.dispose();
       sharedMaterials.clear();
+      defaultGlassMaterial.dispose();
+      defaultFrameMaterial.dispose();
+      for (const m of overrideGlassMaterials.values()) m.dispose();
+      overrideGlassMaterials.clear();
+      for (const m of overrideFrameMaterials.values()) m.dispose();
+      overrideFrameMaterials.clear();
+      coastalSkyEnv?.dispose();
       sharedCreaseMaterial.dispose();
       ground.geometry.dispose();
       groundMat.dispose();
@@ -1570,6 +1698,9 @@ export function Architect3D({
   useEffect(() => {
     api.current?.applySun(sunConfig);
   }, [sunConfig, sceneScope]);
+  useEffect(() => {
+    api.current?.applyGlazing(glassStyle, frameFinish);
+  }, [glassStyle, frameFinish, sceneScope]);
   useEffect(() => {
     api.current?.setWheelZoomEnabled(active ?? true);
   }, [active]);
@@ -1829,6 +1960,46 @@ export function Architect3D({
             value={sunConfig.northAngleDeg}
             onChange={(e) => setSunConfig((prev) => ({ ...prev, northAngleDeg: Number(e.target.value) || 0 }))}
           />
+        </label>
+        <label className="inline-flex items-center gap-1">
+          Glass
+          <select
+            aria-label="Design 3D glass style"
+            data-testid="design-3d-glass-style"
+            value={glassStyle}
+            onChange={(e) => {
+              const next = e.target.value as GlassStyleId;
+              setGlassStyle(next);
+              try {
+                const cur = loadAppearance(window.localStorage, project.id);
+                saveAppearance(window.localStorage, project.id, { ...cur, glassStyle: next });
+              } catch { /* ignore storage errors */ }
+            }}
+          >
+            {GLASS_STYLES.map((g) => (
+              <option key={g.id} value={g.id}>{g.shortLabel}</option>
+            ))}
+          </select>
+        </label>
+        <label className="inline-flex items-center gap-1">
+          Frame
+          <select
+            aria-label="Design 3D frame finish"
+            data-testid="design-3d-frame-finish"
+            value={frameFinish}
+            onChange={(e) => {
+              const next = e.target.value as FrameFinishId;
+              setFrameFinish(next);
+              try {
+                const cur = loadAppearance(window.localStorage, project.id);
+                saveAppearance(window.localStorage, project.id, { ...cur, frameFinish: next });
+              } catch { /* ignore storage errors */ }
+            }}
+          >
+            {FRAME_FINISHES.map((f) => (
+              <option key={f.id} value={f.id}>{f.label}</option>
+            ))}
+          </select>
         </label>
       </div>
       {render4kNotice && <p className="mt-1 text-emerald-800" role="status" data-testid="render-4k-status">{render4kNotice}</p>}

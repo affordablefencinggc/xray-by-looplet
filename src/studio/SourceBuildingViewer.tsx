@@ -78,11 +78,24 @@ import {
   MODEL_PALETTES,
   appearanceForCurrentProject,
   appearanceSessionIsCurrent,
+  effectiveFrameFinish,
+  effectiveGlassStyle,
   loadAppearance,
   saveAppearance,
   type BuildingAppearance,
   type ProjectAppearanceSession,
 } from "./buildingAppearance";
+import {
+  FRAME_FINISHES,
+  GLASS_STYLES,
+  applyArchitecturalFrameFinish,
+  applyArchitecturalGlassStyle,
+  createCoastalSkyEnvironment,
+  frameFinishFromMaterialKey,
+  glassStyleFromMaterialKey,
+  type FrameFinishId,
+  type GlassStyleId,
+} from "./architecturalGlass";
 import { createMagicPencilDraftsman, type DraftsmanStatus } from "./MagicPencilDraftsman";
 import { DraftsmanControlDock } from "./DraftsmanControlDock";
 import { registerDraftsmanController, type DraftsmanScope } from "./assistant/draftsmanBridge";
@@ -450,26 +463,59 @@ function createBuildingScene(
   const clippedWireMaterial = wireMaterial.clone(),
     selectedWireMaterial = new THREE.LineBasicMaterial({ color: "#b25b21", depthTest: false }),
     selectedClippedWireMaterial = selectedWireMaterial.clone();
+  const defaultSkyEnv = createCoastalSkyEnvironment(THREE, renderer);
+  if (defaultSkyEnv) scene.environment = defaultSkyEnv.envMap;
+  let presentModeActive = false;
+  let activePresentPresetId: PresentTimePresetId = "morning";
+  const applyViewerGlazingAndFrames = () => {
+    const projectGlass = effectiveGlassStyle(currentAppearance);
+    const projectFrame = effectiveFrameFinish(currentAppearance);
+    const duskOverride = presentModeActive && activePresentPresetId === "dusk";
+    for (const material of materials.values()) {
+      const mKey = String(material.userData.materialKey ?? "");
+      if (material.userData.siteGlass || mKey === "glass" || mKey.startsWith("glass-")) {
+        const override = material.userData.glassStyleOverride as GlassStyleId | null;
+        applyArchitecturalGlassStyle(THREE, material, override ?? projectGlass, { duskOverride });
+      } else if (mKey === "frame" || mKey.startsWith("frame-") || mKey === "mullion") {
+        const override = material.userData.frameFinishOverride as FrameFinishId | null;
+        applyArchitecturalFrameFinish(material, override ?? projectFrame);
+      }
+    }
+  };
   for (const part of model.objects) {
     const spec = model.materials[part.material],
       isSlab = part.category === "slab",
+      isGlassPart = part.material === "glass" || part.material.startsWith("glass-") || classifyPbrSurface(part.material, part.category) === "glass",
       key = part.material + ":" + (WALL_CATEGORIES.has(part.category) ? "wall" : isSlab ? "slab" : "solid");
     let material = materials.get(key);
     if (!material) {
-      material = new THREE.MeshStandardMaterial({
-        color: spec.color,
-        roughness: spec.roughness ?? 0.8,
-        metalness: spec.metalness ?? 0,
-        opacity: spec.opacity ?? 1,
-        transparent: (spec.opacity ?? 1) < 1,
-        depthWrite: (spec.opacity ?? 1) >= 1,
-        side: THREE.DoubleSide,
-        polygonOffset: isSlab,
-        polygonOffsetFactor: isSlab ? 2 : 0,
-        polygonOffsetUnits: isSlab ? 2 : 0,
-      });
+      material = isGlassPart
+        ? new THREE.MeshPhysicalMaterial({
+            color: spec.color,
+            roughness: spec.roughness ?? 0.03,
+            metalness: spec.metalness ?? 0.14,
+            opacity: spec.opacity ?? 0.72,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          })
+        : new THREE.MeshStandardMaterial({
+            color: spec.color,
+            roughness: spec.roughness ?? 0.8,
+            metalness: spec.metalness ?? 0,
+            opacity: spec.opacity ?? 1,
+            transparent: (spec.opacity ?? 1) < 1,
+            depthWrite: (spec.opacity ?? 1) >= 1,
+            side: THREE.DoubleSide,
+            polygonOffset: isSlab,
+            polygonOffsetFactor: isSlab ? 2 : 0,
+            polygonOffsetUnits: isSlab ? 2 : 0,
+          });
       materials.set(key, material);
-      material.userData.siteGlass = part.material === "glass";
+      material.userData.materialKey = part.material;
+      material.userData.siteGlass = isGlassPart;
+      material.userData.glassStyleOverride = glassStyleFromMaterialKey(part.material);
+      material.userData.frameFinishOverride = frameFinishFromMaterialKey(part.material);
       material.userData.pbrKind = classifyPbrSurface(part.material, part.category);
       material.userData.sourceAppearance = { color: material.color.clone(), metalness: material.metalness, roughness: material.roughness, opacity: material.opacity };
     }
@@ -493,6 +539,7 @@ function createBuildingScene(
       edges.push(line);
     }
   }
+  applyViewerGlazingAndFrames();
   let selected: string | null = null;
   let integrityIsolate: Set<string> | null = null;
   const modelVisibilityObjects = sourceBuildingVisibilityObjects(model);
@@ -817,6 +864,8 @@ function createBuildingScene(
         renderer.toneMappingExposure = preset.exposure;
         renderer.shadowMap.enabled = true;
         ground.visible = !showLandscape;
+        presentModeActive = true;
+        activePresentPresetId = presetId;
         environment.set({ ...(currentAppearance ?? DEFAULT_APPEARANCE), environment: preset.environment, shadows: true });
         presentEnv.update(enabled, presetId, showLandscape, showEntourage);
         edgeMaterial.opacity = 0.04;
@@ -831,15 +880,13 @@ function createBuildingScene(
         for (const material of materials.values()) {
           const pbrKind = material.userData.pbrKind ?? "render";
           const source = material.userData.sourceAppearance;
-          if (pbrKind === "glass") {
-            material.map = null;
-            material.bumpMap = null;
-            material.roughness = 0.05;
-            material.metalness = 0.55;
-            material.envMapIntensity = 2.1;
-            material.opacity = presetId === "dusk" ? 0.68 : 0.44;
-            material.emissive.set(preset.glassEmissiveHex);
-            material.emissiveIntensity = preset.glassEmissiveIntensity;
+          const mKey = String(material.userData.materialKey ?? "");
+          if (pbrKind === "glass" || material.userData.siteGlass || mKey === "glass" || mKey.startsWith("glass-")) {
+            const override = material.userData.glassStyleOverride as GlassStyleId | null;
+            applyArchitecturalGlassStyle(THREE, material, override ?? effectiveGlassStyle(currentAppearance), { duskOverride: presetId === "dusk" });
+          } else if (mKey === "frame" || mKey.startsWith("frame-") || mKey === "mullion") {
+            const override = material.userData.frameFinishOverride as FrameFinishId | null;
+            applyArchitecturalFrameFinish(material, override ?? effectiveFrameFinish(currentAppearance));
           } else if (pbrKind === "dark-frame") {
             material.map = null;
             material.bumpMap = null;
@@ -865,7 +912,9 @@ function createBuildingScene(
           material.needsUpdate = true;
         }
       } else {
+        presentModeActive = false;
         presentEnv.update(false, presetId, showLandscape, showEntourage);
+        if (defaultSkyEnv) scene.environment = defaultSkyEnv.envMap;
         ground.visible = true;
         sun.position.copy(center).add(new THREE.Vector3(-span * 0.5, span * 0.9, span * 0.55));
         sun.color.set("#fff6df");
@@ -894,6 +943,7 @@ function createBuildingScene(
           }
           material.needsUpdate = true;
         }
+        applyViewerGlazingAndFrames();
         if (currentAppearance) environment.set(currentAppearance);
       }
       renderer.domElement.dataset.presentMode = enabled ? presetId : "off";
@@ -1145,6 +1195,7 @@ function createBuildingScene(
           material.roughness = 0.65;
         }
       }
+      if (value.modelPalette === "source") applyViewerGlazingAndFrames();
       groundMaterial.color.set(value.background);
       for (const material of [wireMaterial, clippedWireMaterial]) {
         material.color.set(value.wire);
@@ -1342,6 +1393,7 @@ function createBuildingScene(
       measureLayer?.dispose();
       site.dispose();
       presentEnv.dispose();
+      defaultSkyEnv?.dispose();
       environment.dispose();
       pbrLibrary.dispose();
       disposed = true;
@@ -2924,6 +2976,32 @@ function CatalogBuildingViewer({
                       ))}
                     </div>
                     <div className="present-dock-actions">
+                      <label className="present-dock-select" title="Architectural window glass shader">
+                        <span>Glass</span>
+                        <select
+                          aria-label="Present Mode glass style"
+                          data-testid="present-glass-style"
+                          value={effectiveGlassStyle(appearance)}
+                          onChange={(e) => setAppearance({ ...appearance, glassStyle: e.target.value as GlassStyleId })}
+                        >
+                          {GLASS_STYLES.map((g) => (
+                            <option key={g.id} value={g.id}>{g.shortLabel}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="present-dock-select" title="Window & door frame finish">
+                        <span>Frame</span>
+                        <select
+                          aria-label="Present Mode frame finish"
+                          data-testid="present-frame-finish"
+                          value={effectiveFrameFinish(appearance)}
+                          onChange={(e) => setAppearance({ ...appearance, frameFinish: e.target.value as FrameFinishId })}
+                        >
+                          {FRAME_FINISHES.map((f) => (
+                            <option key={f.id} value={f.id}>{f.label}</option>
+                          ))}
+                        </select>
+                      </label>
                       <button
                         type="button"
                         data-testid="present-toggle-landscape"

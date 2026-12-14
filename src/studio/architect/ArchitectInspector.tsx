@@ -34,6 +34,7 @@ import {
   isOpeningGlazed,
   openingHasSwing,
 } from "./openingLibrary.ts";
+import { FRAME_FINISHES, GLASS_STYLES, PRIVACY_SCREENS } from "../architecturalGlass";
 import { AlterationPanel } from "./AlterationPanel";
 import { MultiSelectionPanel, SelectAllOfKind } from "./MultiSelectionPanel";
 import { TransformPanel } from "./TransformPanel";
@@ -616,6 +617,59 @@ export function ArchitectInspector({
                 Glazed (3D glass)
               </label>
             </div>
+          )}
+          {o.kind !== "void" && (
+            <>
+              <div className="arch-field-pair">
+                <label className="arch-field">
+                  Glass finish
+                  <select
+                    aria-label="Opening glass finish"
+                    data-testid="inspector-opening-glass-style"
+                    value={o.glassStyle ?? ""}
+                    onChange={(e) => change("openings", o.id, { glassStyle: e.target.value || undefined })}
+                  >
+                    <option value="">Project default</option>
+                    {GLASS_STYLES.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="arch-field">
+                  Frame finish
+                  <select
+                    aria-label="Opening frame finish"
+                    data-testid="inspector-opening-frame-finish"
+                    value={o.frameFinish ?? ""}
+                    onChange={(e) => change("openings", o.id, { frameFinish: e.target.value || undefined })}
+                  >
+                    <option value="">Project default</option>
+                    {FRAME_FINISHES.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <label className="arch-field">
+                Exterior privacy screen
+                <select
+                  aria-label="Opening exterior privacy screen"
+                  data-testid="inspector-opening-privacy-screen"
+                  value={o.privacyScreen ?? "none"}
+                  onChange={(e) => change("openings", o.id, { privacyScreen: e.target.value === "none" ? undefined : e.target.value })}
+                >
+                  {PRIVACY_SCREENS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
           )}
           <label className="arch-field">
             Host wall

@@ -1,4 +1,12 @@
 import { rememberStoredBytes, throwIfChangedInAnotherWindow } from "./lastSeenStoredBytes.ts";
+import {
+  DEFAULT_FRAME_FINISH,
+  DEFAULT_GLASS_STYLE,
+  isFrameFinishId,
+  isGlassStyleId,
+  type FrameFinishId,
+  type GlassStyleId,
+} from "./architecturalGlass.ts";
 
 /**
  * v1 was a device-wide record. It is deliberately retained as an inert legacy
@@ -56,7 +64,15 @@ export type BuildingAppearance = {
   environment: EnvironmentId;
   animateWeather: boolean;
   weatherIntensity: number;
+  /** Optional project-wide architectural glazing style (defaults to Coastal Smoked Low-E). */
+  glassStyle?: GlassStyleId;
+  /** Optional project-wide window/door frame finish (defaults to Monument Black). */
+  frameFinish?: FrameFinishId;
 };
+export const effectiveGlassStyle = (value?: Pick<BuildingAppearance, "glassStyle"> | null): GlassStyleId =>
+  value?.glassStyle ?? DEFAULT_GLASS_STYLE;
+export const effectiveFrameFinish = (value?: Pick<BuildingAppearance, "frameFinish"> | null): FrameFinishId =>
+  value?.frameFinish ?? DEFAULT_FRAME_FINISH;
 export const DEFAULT_APPEARANCE: BuildingAppearance = {
   background: VISUAL_PRESETS[0].background,
   wire: VISUAL_PRESETS[0].wire,
@@ -150,6 +166,10 @@ export function parseBuildingAppearance(value: unknown): BuildingAppearance {
     typeof v.shadows !== "boolean"
   )
     throw Error("Invalid visual preferences.");
+  const glassStyle = v.glassStyle;
+  const frameFinish = v.frameFinish;
+  if (glassStyle !== undefined && !isGlassStyleId(glassStyle)) throw Error("Invalid glass style.");
+  if (frameFinish !== undefined && !isFrameFinishId(frameFinish)) throw Error("Invalid frame finish.");
   return {
     preset: v.preset,
     background: v.background.toUpperCase(),
@@ -162,6 +182,8 @@ export function parseBuildingAppearance(value: unknown): BuildingAppearance {
     environment: environment as EnvironmentId,
     animateWeather,
     weatherIntensity,
+    ...(glassStyle !== undefined ? { glassStyle } : {}),
+    ...(frameFinish !== undefined ? { frameFinish } : {}),
   };
 }
 export function nextPreset(current: string): BuildingAppearance {

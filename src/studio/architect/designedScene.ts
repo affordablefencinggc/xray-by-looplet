@@ -5,6 +5,12 @@ import { roofElevationAt, roofFaces, roofSurface, roofTrims, slabHasSlope, slabP
 import { wallTrueLength } from "./curvedWall.ts";
 import { resolveServicePoint } from "./servicePoints.ts";
 import { roofCoveringLiftMm, trussChordTopMm, TRUSS_CHORD_DEPTH_MM } from "./roofClearance.ts";
+import {
+  FRAME_FINISHES,
+  GLASS_STYLES,
+  frameMaterialKeyForFinish,
+  glassMaterialKeyForStyle,
+} from "../architecturalGlass.ts";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { add, cross, distance, mul, unit, wallThickness, type ArchitectProject, type Point } from "./model.ts";
 import { designedPartFacets, registerDesignedFacets, type DesignedPartOwner } from "../designedFacets.ts";
@@ -31,12 +37,26 @@ export const DESIGNED_MATERIALS: SourceBuilding["materials"] = {
   insulation: { color: "#dedbd1", roughness: 0.74 },
   plaster: { color: "#e6e2d8", roughness: 0.72 },
   ...SURFACE_APPEARANCES,
-  frame: { color: "#58666b", roughness: 0.5 },
-  mullion: { color: "#2e3840", roughness: 0.35, metalness: 0.62 },
+  frame: { color: "#1f2429", roughness: 0.44, metalness: 0.58 },
+  mullion: { color: "#1f2429", roughness: 0.36, metalness: 0.62 },
   steel: { color: "#586875", roughness: 0.42, metalness: 0.55 },
   deck: { color: "#9c7248", roughness: 0.78 },
   pool: { color: "#4da3c4", opacity: 0.72, roughness: 0.14, metalness: 0.15 },
-  glass: { color: "#7cc2de", opacity: 0.5, roughness: 0.08, metalness: 0.35 },
+  glass: { color: "#141e27", opacity: 0.5, roughness: 0.03, metalness: 0.14 },
+  ...Object.fromEntries(
+    GLASS_STYLES.map((g) => [
+      `glass-${g.id}`,
+      { color: g.color, opacity: g.opacity, roughness: g.roughness, metalness: g.metalness },
+    ]),
+  ),
+  ...Object.fromEntries(
+    FRAME_FINISHES.map((f) => [
+      `frame-${f.id}`,
+      { color: f.color, roughness: f.roughness, metalness: f.metalness },
+    ]),
+  ),
+  "batten-black": { color: "#202428", roughness: 0.46, metalness: 0.56 },
+  "batten-timber": { color: "#8a6342", roughness: 0.62, metalness: 0.04 },
   leaf: { color: "#c6c1b6", roughness: 0.6 },
   roof: { color: "#677175", roughness: 0.68 },
   fascia: { color: "#b4b8af", roughness: 0.6 },
@@ -454,15 +474,16 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
       a = add(w.a, mul(d, o.offset - o.width / 2)), b = add(a, mul(d, o.width)),
       jamb = Math.min(40, o.width / 2), head = Math.min(40, o.height), kind = o.kind === "door" ? "Door" : "Window",
       oType = effectiveOpeningType(o), glazed = isOpeningGlazed(o), panels = effectivePanelCount(o);
+    const frameMat = frameMaterialKeyForFinish(o.frameFinish ?? null);
+    const leafMat = glazed ? glassMaterialKeyForStyle(o.glassStyle ?? null) : "leaf";
     let frame: Mesh;
     let leaf: Mesh;
     if (batchOpenings) {
-      const fKey = `${w.levelId}/${o.kind}/frame`;
+      const fKey = `${w.levelId}/${o.kind}/${frameMat}`;
       let fBatch = openingBatches.get(fKey);
-      if (!fBatch) openingBatches.set(fKey, (fBatch = { mesh: { positions: [], indices: [] }, category: o.kind, material: "frame", levelId: w.levelId, kind, count: 0, sampleId: o.id }));
+      if (!fBatch) openingBatches.set(fKey, (fBatch = { mesh: { positions: [], indices: [] }, category: o.kind, material: frameMat, levelId: w.levelId, kind, count: 0, sampleId: o.id }));
       fBatch.count += 1;
       frame = fBatch.mesh;
-      const leafMat = glazed ? "glass" : "leaf";
       const lKey = `${w.levelId}/${o.kind}/${leafMat}`;
       let lBatch = openingBatches.get(lKey);
       if (!lBatch) openingBatches.set(lKey, (lBatch = { mesh: { positions: [], indices: [] }, category: o.kind, material: leafMat, levelId: w.levelId, kind, count: 0, sampleId: o.id }));
@@ -472,28 +493,71 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
       frame = { positions: [], indices: [] };
       leaf = { positions: [], indices: [] };
     }
-    beam(frame, a, add(a, mul(d, jamb)), y, o.height, t);
-    beam(frame, add(b, mul(d, -jamb)), b, y, o.height, t);
-    beam(frame, a, b, y + o.height - head, head, t);
+    const revealDepth = Math.max(t, 120);
+    beam(frame, a, add(a, mul(d, jamb)), y, o.height, revealDepth);
+    beam(frame, add(b, mul(d, -jamb)), b, y, o.height, revealDepth);
+    beam(frame, a, b, y + o.height - head, head, revealDepth);
     if (oType === "cased-opening") {
       // Cased opening has jambs and head only — open walk-through void
     } else if (o.kind === "window" || glazed) {
-      if (o.kind === "window") beam(frame, a, b, y, head, t);
+      if (o.kind === "window") beam(frame, a, b, y, head, revealDepth + 24);
       const count = Math.max(1, panels);
+      const innerH = o.height - (o.kind === "window" ? head * 2 : head + 10);
+      const innerY = y + (o.kind === "window" ? head : 10);
       for (let k = 1; k < count; k++) {
         const mull = add(a, mul(d, (o.width * k) / count));
-        beam(frame, add(mull, mul(d, -18)), add(mull, mul(d, 18)), y + (o.kind === "window" ? head : 0), o.height - (o.kind === "window" ? head * 2 : head), Math.min(50, t));
+        beam(frame, add(mull, mul(d, -22)), add(mull, mul(d, 22)), innerY, innerH, Math.min(58, revealDepth * 0.6));
       }
-      beam(leaf, add(a, mul(d, jamb)), add(b, mul(d, -jamb)), y + (o.kind === "window" ? head : 10), o.height - (o.kind === "window" ? head * 2 : head + 10), 14);
+      // Subtle recessed inner horizontal sash rails (top + bottom) for realistic architectural double-track window profile
+      const innerA = add(a, mul(d, jamb));
+      const innerB = add(b, mul(d, -jamb));
+      if (innerH > 260) {
+        beam(frame, innerA, innerB, innerY, 24, 44);
+        beam(frame, innerA, innerB, innerY + innerH - 24, 24, 44);
+      }
+      beam(leaf, innerA, innerB, innerY, innerH, 14);
     } else {
       beam(leaf, add(a, mul(d, jamb)), add(b, mul(d, -jamb)), y + 5, o.height - 45, 40);
     }
     if (!batchOpenings) {
       const level = levelOf(w.levelId);
-      part(`${o.id}-frame`, o.kind, `${kind} ${o.tag} frame`, "frame", w.levelId, level, frame, `Authored ${o.kind} ${o.width} × ${o.height} mm in ${w.name}; nominal 40 mm frame.`);
+      part(`${o.id}-frame`, o.kind, `${kind} ${o.tag} frame`, frameMat, w.levelId, level, frame, `Authored ${o.kind} ${o.width} × ${o.height} mm in ${w.name}; nominal 40 mm recessed frame${o.frameFinish ? ` (${o.frameFinish})` : ""}.`);
       if (leaf.indices.length >= 3) {
-        part(o.id, o.kind, `${kind} ${o.tag}`, glazed ? "glass" : "leaf", w.levelId, level, leaf,
-          glazed ? `Glazed ${oType} (${panels}-panel) nominal glazing panel.` : `Nominal 40 mm leaf (${oType}).`);
+        part(o.id, o.kind, `${kind} ${o.tag}`, leafMat, w.levelId, level, leaf,
+          glazed ? `Glazed ${oType} (${panels}-panel)${o.glassStyle ? ` · ${o.glassStyle}` : ""} nominal glazing panel.` : `Nominal 40 mm leaf (${oType}).`);
+      }
+      // Slice 9: Exterior vertical architectural privacy batten screen slats when requested on an opening
+      if (o.privacyScreen && o.privacyScreen !== "none") {
+        const screenMesh: Mesh = { positions: [], indices: [] };
+        const normal: Point = [-d[1], d[0]];
+        const offsetOut = revealDepth / 2 + 45;
+        const battenSpacing = 90;
+        const battenWidth = 28;
+        const battenCount = Math.max(2, Math.floor((o.width - 80) / battenSpacing));
+        const startOffset = (o.width - (battenCount - 1) * battenSpacing) / 2;
+        for (let bi = 0; bi < battenCount; bi++) {
+          const centerAlong = startOffset + bi * battenSpacing;
+          const pCenter = add(add(a, mul(d, centerAlong)), mul(normal, offsetOut));
+          beam(
+            screenMesh,
+            add(pCenter, mul(d, -battenWidth / 2)),
+            add(pCenter, mul(d, battenWidth / 2)),
+            y + 20,
+            Math.max(100, o.height - 40),
+            55,
+          );
+        }
+        const battenMat = o.privacyScreen === "vertical-timber-battens" ? "batten-timber" : "batten-black";
+        part(
+          `${o.id}-screen`,
+          o.kind,
+          `${kind} ${o.tag} privacy battens`,
+          battenMat,
+          w.levelId,
+          level,
+          screenMesh,
+          `Exterior architectural vertical privacy batten screen (${battenCount} slats @ ${battenSpacing} mm cts).`,
+        );
       }
     }
   }

@@ -17,16 +17,28 @@ const doorOpeningType = z.enum([
 const windowOpeningType = z.enum([
   "sliding-window", "awning", "casement", "fixed", "louvre", "bifold-window",
 ]);
+const openingGlassStyle = z.enum([
+  "coastal-smoked", "crystal-low-iron", "sky-mirror", "warm-bronze", "twilight-glow",
+]);
+const openingFrameFinish = z.enum([
+  "monument-black", "brushed-bronze", "gunmetal", "spotted-gum", "surfmist-white",
+]);
+const openingPrivacyScreen = z.enum([
+  "none", "vertical-black-battens", "vertical-timber-battens",
+]);
 const opening = {
   ...reference, wallRef: id, offsetMm: coordinate, widthMm: positive, heightMm: positive,
   tag: z.string().trim().min(1).max(30), typeMark: z.string().trim().min(1).max(30).optional(),
   hinge: z.enum(["left", "right"]), swing: z.enum(["in", "out"]),
+  glassStyle: openingGlassStyle.optional(),
+  frameFinish: openingFrameFinish.optional(),
+  privacyScreen: openingPrivacyScreen.optional(),
 };
 const pitch = z.number().min(0).max(89.9);
 const eaves = z.number().min(0).max(3000);
 const gableEdges = z.array(z.number().int().nonnegative().max(199)).max(200);
 export const architectOperationSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("wall"), ...reference, levelId: id, a: point, b: point, heightMm: positive.optional(), thicknessMm: positive.optional(), name: name.optional(), templateWallId: id.optional(), attachTopToRoof: z.boolean().optional() }).strict(),
+  z.object({ kind: z.literal("wall"), ...reference, levelId: id, a: point, b: point, heightMm: positive.optional(), thicknessMm: positive.optional(), bulgeMm: z.number().finite().min(-50000).max(50000).optional(), name: name.optional(), templateWallId: id.optional(), attachTopToRoof: z.boolean().optional() }).strict(),
   z.object({ kind: z.literal("door"), ...opening, openingType: doorOpeningType.optional() }).strict(),
   z.object({ kind: z.literal("window"), ...opening, openingType: windowOpeningType.optional(), sillMm: z.number().finite().nonnegative().max(1e6) }).strict(),
   z.object({ kind: z.literal("line"), ...reference, levelId: id, a: point, b: point }).strict(),
@@ -141,7 +153,7 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
     if (templateWallId && !template) throw Error("Wall assembly template was not found.");
     return { template, layers: (template ? structuredClone(template.layers) : defaultLayers()).map(layer => ({ ...layer, id: makeId() })) };
   };
-  const addWall = (levelId: string, a: Point, b: Point, options: { heightMm?: number; thicknessMm?: number; name?: string; templateWallId?: string; attachTopToRoof?: boolean }) => {
+  const addWall = (levelId: string, a: Point, b: Point, options: { heightMm?: number; thicknessMm?: number; bulgeMm?: number; name?: string; templateWallId?: string; attachTopToRoof?: boolean }) => {
     if (options.thicknessMm !== undefined && options.templateWallId) throw Error('Choose an explicit wall thickness or an assembly template, not both.');
     const { template, layers } = wallLayers(options.templateWallId);
     if (options.thicknessMm !== undefined) layers.splice(0, layers.length, { ...layers[0], name: 'Unspecified wall material', thickness: options.thicknessMm, densityKgM3: null, rateM2: null, supplierReference: '', rateRevision: '', hatch: 'none' });
@@ -149,6 +161,7 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
     wall.id = makeId();
     if (options.name) wall.name = options.name;
     if (options.heightMm !== undefined) wall.height = options.heightMm;
+    if (options.bulgeMm !== undefined && Math.abs(options.bulgeMm) >= 1) wall.bulgeMm = options.bulgeMm;
     if (options.attachTopToRoof !== undefined) wall.attachTopToRoof = options.attachTopToRoof;
     draft.walls.push(wall);
     if (!template) notices.push(options.thicknessMm !== undefined ? `Wall ${wall.id} uses an explicit thickness with unspecified, unpriced material. Thickness is not verified source measurement.` : `Wall ${wall.id} uses the existing unpriced default assembly. Review its layers and dimensions.`);
@@ -187,6 +200,9 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
       draft.openings.push({ id: entityId, revision: 1, kind: operation.kind, wallId, tag: operation.tag,
         ...(operation.typeMark ? { typeMark: operation.typeMark } : {}),
         ...(operation.openingType ? { openingType: operation.openingType } : {}),
+        ...(operation.glassStyle ? { glassStyle: operation.glassStyle } : {}),
+        ...(operation.frameFinish ? { frameFinish: operation.frameFinish } : {}),
+        ...(operation.privacyScreen && operation.privacyScreen !== "none" ? { privacyScreen: operation.privacyScreen } : {}),
         offset: operation.offsetMm, width: operation.widthMm, height: operation.heightMm,
         sill: operation.kind === "window" ? operation.sillMm : 0, hinge: operation.hinge, swing: operation.swing });
     } else if (operation.kind === "line") {
@@ -276,12 +292,18 @@ export const architectEditOperationSchema = z.discriminatedUnion("kind", [
   /** Removes one entity by ID. Removing a wall also removes its hosted openings and dimensions; a level must be empty first. */
   z.object({ kind: z.literal("remove"), id }).strict(),
   z.object({ kind: z.literal("move-wall"), id, a: point.optional(), b: point.optional() }).strict(),
-  z.object({ kind: z.literal("set-wall"), id, name: name.optional(), heightMm: positive.optional(), templateWallId: id.optional() }).strict(),
+  z.object({ kind: z.literal("set-wall"), id, name: name.optional(), heightMm: positive.optional(), bulgeMm: z.number().finite().min(-50000).max(50000).nullable().optional(), templateWallId: id.optional() }).strict(),
   z.object({ kind: z.literal("set-level"), id, name: levelName.optional(), elevationMm: coordinate.optional(), heightMm: positive.optional() }).strict(),
   z.object({ kind: z.literal("set-slab"), id, name: name.optional(), thicknessMm: positive.optional(), offsetMm: coordinate.optional(), material: z.string().trim().max(100).optional(), points: polygon.optional() }).strict(),
   z.object({ kind: z.literal("set-roof"), id, name: name.optional(), offsetMm: coordinate.optional(), eavesMm: eaves.optional(), pitchDeg: pitch.optional(), gableEdges: gableEdges.optional(), points: polygon.optional() }).strict(),
   z.object({ kind: z.literal("set-opening"), id, offsetMm: coordinate.optional(), widthMm: positive.optional(), heightMm: positive.optional(), sillMm: nonnegative.optional(),
-    tag: z.string().trim().min(1).max(30).optional(), hinge: z.enum(["left", "right"]).optional(), swing: z.enum(["in", "out"]).optional() }).strict(),
+    tag: z.string().trim().min(1).max(30).optional(), hinge: z.enum(["left", "right"]).optional(), swing: z.enum(["in", "out"]).optional(),
+    openingType: z.union([doorOpeningType, windowOpeningType]).optional(),
+    panelCount: z.number().int().min(0).max(12).optional(),
+    glazed: z.boolean().optional(),
+    glassStyle: openingGlassStyle.nullable().optional(),
+    frameFinish: openingFrameFinish.nullable().optional(),
+    privacyScreen: openingPrivacyScreen.nullable().optional() }).strict(),
   z.object({ kind: z.literal("rename-design"), name: z.string().trim().min(1).max(200).optional(), address: z.string().trim().max(500).optional(),
     designRevision: z.string().trim().max(40).optional(), notes: z.string().max(5000).optional() }).strict(),
 ]);
@@ -361,7 +383,8 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
       change("wall", wall.id);
     } else if (operation.kind === "set-wall") {
       const patch = defined({ name: operation.name, height: operation.heightMm });
-      requireChange({ ...patch, ...(operation.templateWallId ? { templateWallId: operation.templateWallId } : {}) }, "Changing a wall");
+      const hasBulge = operation.bulgeMm !== undefined;
+      requireChange({ ...patch, ...(operation.templateWallId ? { templateWallId: operation.templateWallId } : {}), ...(hasBulge ? { bulgeMm: operation.bulgeMm } : {}) }, "Changing a wall");
       const wall = find("walls", operation.id, "wall");
       if (operation.templateWallId) {
         if (operation.templateWallId === wall.id) throw Error("A wall cannot use itself as its assembly template.");
@@ -369,6 +392,10 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
         if (!template) throw Error("Wall assembly template was not found.");
         wall.layers = structuredClone(template.layers).map(layer => ({ ...layer, id: makeId() }));
         notices.push(`Wall ${wall.id} now uses the assembly of wall ${template.id}; its thickness follows that assembly.`);
+      }
+      if (operation.bulgeMm !== undefined) {
+        if (operation.bulgeMm === null || Math.abs(operation.bulgeMm) < 1) delete wall.bulgeMm;
+        else wall.bulgeMm = operation.bulgeMm;
       }
       Object.assign(wall, patch);
       change("wall", wall.id);
@@ -429,10 +456,34 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
       change("wall", wall.id);
       notices.push(`Wall ${wall.id}: ${operation.basis ? "authored before-repair height recorded; proposed height unchanged" : "before-repair basis cleared"}. No survey verification or quantity approval is inferred.`);
     } else if (operation.kind === "set-opening") {
-      const patch = defined({ offset: operation.offsetMm, width: operation.widthMm, height: operation.heightMm, sill: operation.sillMm, tag: operation.tag, hinge: operation.hinge, swing: operation.swing });
-      requireChange(patch, "Changing an opening");
+      const patch = defined({
+        offset: operation.offsetMm,
+        width: operation.widthMm,
+        height: operation.heightMm,
+        sill: operation.sillMm,
+        tag: operation.tag,
+        hinge: operation.hinge,
+        swing: operation.swing,
+        openingType: operation.openingType,
+        panelCount: operation.panelCount,
+        glazed: operation.glazed,
+      });
+      const hasFinishChange = operation.glassStyle !== undefined || operation.frameFinish !== undefined || operation.privacyScreen !== undefined;
+      requireChange(hasFinishChange ? { ...patch, _finish: true } : patch, "Changing an opening");
       const opening = find("openings", operation.id, "opening");
       Object.assign(opening, patch);
+      if (operation.glassStyle !== undefined) {
+        if (operation.glassStyle === null) delete opening.glassStyle;
+        else opening.glassStyle = operation.glassStyle;
+      }
+      if (operation.frameFinish !== undefined) {
+        if (operation.frameFinish === null) delete opening.frameFinish;
+        else opening.frameFinish = operation.frameFinish;
+      }
+      if (operation.privacyScreen !== undefined) {
+        if (operation.privacyScreen === null || operation.privacyScreen === "none") delete opening.privacyScreen;
+        else opening.privacyScreen = operation.privacyScreen;
+      }
       change("opening", opening.id);
     } else {
       const patch = defined({ name: operation.name, address: operation.address, designRevision: operation.designRevision, notes: operation.notes });
