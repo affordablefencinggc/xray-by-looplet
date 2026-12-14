@@ -725,43 +725,87 @@ function buildAsphaltTextures(): PbrTexturePair {
   });
 }
 
-/** Natural coastal Australian lawn turf — rich olive/emerald patchiness & organic micro-blade texture. */
+/** Natural Australian coastal Kikuyu / Buffalo lawn turf — authentic olive-earth blades, thatch flecks & deep root shadow. */
 function buildGroundTextures(): PbrTexturePair {
   const size = 512;
   const albedo = new Uint8ClampedArray(size * size * 4);
   const height = new Float32Array(size * size);
   const rough = new Float32Array(size * size);
 
+  // Start with rich dark earthy root-soil bed + broad organic tonal mottling
   for (let y = 0; y < size; y++) {
     const v = y / size;
     for (let x = 0; x < size; x++) {
       const u = x / size;
-      const patch = periodicFbm(u, v, 4, 3, 811);
-      const tuft = periodicFbm(u, v, 16, 2, 829);
-      const blade = hash2i(x, y, 853);
+      const patch = periodicFbm(u, v, 3, 3, 811);
+      const tuft = periodicFbm(u, v, 12, 3, 829);
+      const micro = hash2i(x, y, 853);
+      const dryPatch = Math.max(0, periodicFbm(u, v, 5, 2, 877) - 0.54) * 2.1;
 
       const idx = y * size + x;
       const o = idx * 4;
-      // Warm sunlit coastal Kikuyu / Buffalo turf palette
-      const r = 116 + (patch - 0.5) * 32 + (tuft - 0.5) * 24 + (blade - 0.5) * 18;
-      const g = 142 + (patch - 0.5) * 30 + (tuft - 0.5) * 28 + (blade - 0.5) * 20;
-      const b = 78 + (patch - 0.5) * 18 + (tuft - 0.5) * 14 + (blade - 0.5) * 12;
+      // Earthy olive-sage coastal turf (no cartoon lime green!) with warm dry-thatch undertone
+      const r = 74 + (patch - 0.5) * 24 + (tuft - 0.5) * 22 + dryPatch * 34 + (micro - 0.5) * 16;
+      const g = 92 + (patch - 0.5) * 22 + (tuft - 0.5) * 24 + dryPatch * 22 + (micro - 0.5) * 18;
+      const b = 46 + (patch - 0.5) * 12 + (tuft - 0.5) * 14 + dryPatch * 10 + (micro - 0.5) * 10;
       albedo[o] = clampByte(r);
       albedo[o + 1] = clampByte(g);
       albedo[o + 2] = clampByte(b);
       albedo[o + 3] = 255;
 
-      height[idx] = Math.max(0.1, Math.min(1, 0.5 + (tuft - 0.5) * 0.4 + (blade - 0.5) * 0.32));
-      rough[idx] = Math.max(0.84, Math.min(0.99, 0.93 + (0.5 - blade) * 0.08));
+      height[idx] = Math.max(0.06, Math.min(0.65, 0.28 + (tuft - 0.5) * 0.3 + (micro - 0.5) * 0.2));
+      rough[idx] = Math.max(0.88, Math.min(0.99, 0.94 + (0.5 - micro) * 0.08));
+    }
+  }
+
+  // Stamp 7,500 crisp individual organic overlapping grass & thatch blades with directional weave (seamless wrap)
+  let seed = 8893;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const bladeTones: ReadonlyArray<[number, number, number]> = [
+    [98, 118, 56],   // sunlit olive blade
+    [82, 102, 48],   // mid coastal turf
+    [66, 84, 40],    // shaded deep green blade
+    [114, 126, 66],  // warm yellow-olive tip
+    [126, 118, 76],  // natural dry kikuyu thatch strand
+    [52, 68, 34],    // dense under-canopy blade
+  ];
+
+  for (let i = 0; i < 7500; i++) {
+    const x0 = rand() * size;
+    const y0 = rand() * size;
+    const len = 5 + rand() * 11;
+    const ang = rand() * Math.PI * 2;
+    const dx = Math.cos(ang);
+    const dy = Math.sin(ang);
+    const col = bladeTones[Math.floor(rand() * bladeTones.length)]!;
+    const bladeH = 0.55 + rand() * 0.42;
+    const steps = Math.ceil(len);
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const px = ((Math.round(x0 + dx * s) % size) + size) % size;
+      const py = ((Math.round(y0 + dy * s) % size) + size) % size;
+      const idx = py * size + px;
+      const o = idx * 4;
+      // Blend blade smoothly from shaded root (t=0) to brighter tip (t=1)
+      const tipLift = 0.78 + t * 0.34;
+      const alpha = 0.65;
+      albedo[o] = clampByte(albedo[o]! * (1 - alpha) + col[0] * tipLift * alpha);
+      albedo[o + 1] = clampByte(albedo[o + 1]! * (1 - alpha) + col[1] * tipLift * alpha);
+      albedo[o + 2] = clampByte(albedo[o + 2]! * (1 - alpha) + col[2] * tipLift * alpha);
+      height[idx] = Math.max(height[idx]!, Math.min(1, bladeH * (0.65 + 0.35 * t)));
+      rough[idx] = Math.min(0.98, 0.86 + (1 - t) * 0.1);
     }
   }
 
   return finalizePbrFromBuffers(size, albedo, height, rough, {
-    repeatX: 0.35,
-    repeatY: 0.35,
-    normalStrength: 2.0,
-    normalScale: 0.52,
-    bumpScale: 0.022,
+    repeatX: 0.62,
+    repeatY: 0.62,
+    normalStrength: 3.2,
+    normalScale: 0.92,
+    bumpScale: 0.032,
     roughness: 0.96,
     metalness: 0.0,
   });

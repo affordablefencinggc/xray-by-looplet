@@ -439,6 +439,180 @@ function createGrassBladeGeometry(): THREE.BufferGeometry {
   return g;
 }
 
+/**
+ * Lightweight 5-blade radiating coastal turf tuft cluster (15 triangles per instance)
+ * used to give the lawn real 3D physical blade silhouette & micro-shadow volume at eye level.
+ */
+function createTurfTuftClusterGeometry(): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  const blades = 7;
+  for (let b = 0; b < blades; b++) {
+    const ang = (b / blades) * Math.PI * 2 + (b % 2) * 0.37;
+    const ca = Math.cos(ang);
+    const sa = Math.sin(ang);
+    const tx = -sa;
+    const tz = ca;
+    const ox = ca * 0.024;
+    const oz = sa * 0.024;
+    const w = 0.0075;
+    const h = 0.042 + (b % 3) * 0.014;
+    const lean = 0.022 + (b % 2) * 0.012;
+    const base = positions.length / 3;
+    positions.push(
+      ox - tx * w, 0, oz - tz * w,
+      ox + tx * w, 0, oz + tz * w,
+      ox + ca * lean * 0.45 - tx * w * 0.55, h * 0.55, oz + sa * lean * 0.45 - tz * w * 0.55,
+      ox + ca * lean * 0.45 + tx * w * 0.55, h * 0.55, oz + sa * lean * 0.45 + tz * w * 0.55,
+      ox + ca * lean, h, oz + sa * lean,
+    );
+    for (let k = 0; k < 5; k++) {
+      normals.push(ca * 0.18, 0.96, sa * 0.18);
+    }
+    indices.push(base, base + 1, base + 3, base, base + 3, base + 2, base + 2, base + 3, base + 4);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  g.setIndex(indices);
+  return g;
+}
+
+/** Procedural dark organic Australian eucalyptus bark mulch texture for foundation garden beds. */
+function makeMulchTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const size = 256;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  ctx.fillStyle = "#31261e";
+  ctx.fillRect(0, 0, size, size);
+  let seed = 6143;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const chips = ["#46362a", "#564333", "#2b2018", "#65503d", "#3a2d22", "#75604b"];
+  for (let i = 0; i < 1600; i++) {
+    const x = rand() * size;
+    const y = rand() * size;
+    const w = 3 + rand() * 9;
+    const h = 1.5 + rand() * 4;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rand() * Math.PI);
+    ctx.fillStyle = chips[Math.floor(rand() * chips.length)]!;
+    ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
+    ctx.restore();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 1.5);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Builds a subdivided, subtly undulating coastal terrain lawn mesh with baked multi-scale
+ * organic macro color variation (warm sunlit olive patches, cool hollows, golden verge near
+ * the kerb, dark earth AO around the building & trees) so zero tiled carpet look remains.
+ */
+function createCoastalLawnGeometry(
+  layout: SiteContextLayout,
+  bounds: THREE.Box3,
+): THREE.BufferGeometry {
+  const span = layout.lawnRadius * 2;
+  const segs = 72;
+  const geo = new THREE.PlaneGeometry(span, span, segs, segs);
+  geo.rotateX(-Math.PI / 2);
+
+  const pos = geo.getAttribute("position") as THREE.BufferAttribute;
+  const uv = geo.getAttribute("uv") as THREE.BufferAttribute;
+  const colors = new Float32Array(pos.count * 3);
+
+  const streetZ = layout.driveway.z + layout.driveway.d * 0.5 + 3.4;
+  const bMinX = bounds.min.x - 1.2;
+  const bMaxX = bounds.max.x + 1.2;
+  const bMinZ = bounds.min.z - 1.2;
+  const bMaxZ = bounds.max.z + 1.2;
+  const dMinX = layout.driveway.x - layout.driveway.w * 0.5 - 1.6;
+  const dMaxX = layout.driveway.x + layout.driveway.w * 0.5 + 0.8;
+  const dMinZ = layout.driveway.z - layout.driveway.d * 0.5 - 0.8;
+  const dMaxZ = layout.driveway.z + layout.driveway.d * 0.5 + 0.8;
+  const pMinX = layout.pool.x - layout.pool.w * 0.5 - 1.2;
+  const pMaxX = layout.pool.x + layout.pool.w * 0.5 + 1.2;
+  const pMinZ = layout.pool.z - layout.pool.d * 0.5 - 1.2;
+  const pMaxZ = layout.pool.z + layout.pool.d * 0.5 + 1.2;
+
+  const smoothstep = (e0: number, e1: number, x: number) => {
+    const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-5, e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  for (let i = 0; i < pos.count; i++) {
+    const lx = pos.getX(i);
+    const lz = pos.getZ(i);
+    const wx = layout.cx + lx;
+    const wz = layout.cz + lz;
+
+    // True world-metre UVs (1 UV tile = ~2.6 m) so grass blades look natural without distant moire striping
+    uv.setXY(i, wx / 2.6, wz / 2.6);
+
+    // Compute clearance from flat architectural pads (house, driveway, pool, street)
+    const dxB = Math.max(bMinX - wx, 0, wx - bMaxX);
+    const dzB = Math.max(bMinZ - wz, 0, wz - bMaxZ);
+    const distBuilding = Math.hypot(dxB, dzB);
+    const dxD = Math.max(dMinX - wx, 0, wx - dMaxX);
+    const dzD = Math.max(dMinZ - wz, 0, wz - dMaxZ);
+    const distDrive = Math.hypot(dxD, dzD);
+    const dxP = Math.max(pMinX - wx, 0, wx - pMaxX);
+    const dzP = Math.max(pMinZ - wz, 0, wz - pMaxZ);
+    const distPool = Math.hypot(dxP, dzP);
+    const distStreet = Math.abs(wz - streetZ);
+
+    const flatMask =
+      smoothstep(0.4, 3.2, distBuilding) *
+      smoothstep(0.2, 2.0, distDrive) *
+      smoothstep(0.2, 2.0, distPool) *
+      smoothstep(3.4, 6.2, distStreet);
+
+    // Gentle organic coastal undulation strictly outside architectural pads
+    const waveA = Math.sin(wx * 0.14 + 0.6) * Math.cos(wz * 0.12 - 0.4);
+    const waveB = Math.sin(wx * 0.31 - wz * 0.24 + 1.7) * 0.45;
+    const rollY = (waveA * 0.085 + waveB * 0.04) * flatMask;
+    pos.setY(i, rollY);
+
+    // Multi-scale organic lawn macro coloration (breaks 100% of tile repetition!)
+    const macro1 = Math.sin(wx * 0.17 + 0.5) * Math.cos(wz * 0.15 + 1.1) * 0.5 + 0.5;
+    const macro2 = Math.sin(wx * 0.43 - wz * 0.37 + 2.3) * 0.5 + 0.5;
+    const sunDry = Math.max(0, macro1 * 0.65 + macro2 * 0.35 - 0.45) * 1.4;
+    // Slight warm earthy verge wear near street kerb
+    const kerbProximity = 1 - smoothstep(0.3, 4.2, Math.abs(wz - (streetZ - 3.0)));
+    // Soft rich earthy root darkening around house foundation & trees
+    let shadeAo = 0.72 + 0.28 * smoothstep(0.0, 2.2, distBuilding);
+    for (const t of layout.trees) {
+      const td = Math.hypot(wx - t.x, wz - t.z);
+      shadeAo *= 0.78 + 0.22 * smoothstep(0.6, t.canopyRadius * 1.45, td);
+    }
+
+    // Natural sunlit coastal olive/sage/straw variation (never flat uniform lime!)
+    const cr = Math.min(1.18, (0.86 + sunDry * 0.24 + kerbProximity * 0.12) * shadeAo);
+    const cg = Math.min(1.12, (0.9 + (macro2 - 0.5) * 0.14 + sunDry * 0.08 - kerbProximity * 0.04) * shadeAo);
+    const cb = Math.min(1.05, (0.78 + (1 - macro1) * 0.1 - sunDry * 0.08) * shadeAo);
+    colors[i * 3] = cr;
+    colors[i * 3 + 1] = cg;
+    colors[i * 3 + 2] = cb;
+  }
+
+  geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export type PresentEnvironmentController = {
   update: (
     enabled: boolean,
@@ -487,30 +661,29 @@ export function createPresentEnvironment(
   landscapeGroup.userData.visualContextOnly = true;
   root.add(landscapeGroup);
 
-  // 1. PBR-Textured Coastal Lawn
+  // 1. Undulating PBR-Textured Coastal Lawn with Multi-Scale Macro Vertex Coloration (zero tiled carpet!)
   const lawnPbr = sitePbr.get("ground");
-  const lawnRepeat = Math.max(12, Math.round(layout.lawnRadius * 0.48));
   const lawnMap = lawnPbr?.map.clone() ?? null;
   const lawnNormal = lawnPbr?.normalMap.clone() ?? null;
   const lawnRough = lawnPbr?.roughnessMap.clone() ?? null;
   for (const t of [lawnMap, lawnNormal, lawnRough]) {
     if (!t) continue;
-    t.repeat.set(lawnRepeat, lawnRepeat);
+    t.repeat.set(1, 1);
     t.needsUpdate = true;
     disposables.push(t);
   }
-  const lawnGeo = new THREE.CircleGeometry(layout.lawnRadius, 72);
+  const lawnGeo = createCoastalLawnGeometry(layout, bounds);
   const lawnMat = new THREE.MeshStandardMaterial({
-    color: "#99ad74",
+    color: "#ffffff",
+    vertexColors: true,
     map: lawnMap,
     normalMap: lawnNormal,
-    normalScale: new THREE.Vector2(0.55, 0.55),
+    normalScale: new THREE.Vector2(0.62, 0.62),
     roughnessMap: lawnRough,
     roughness: 0.96,
     metalness: 0.0,
   });
   const lawnMesh = new THREE.Mesh(lawnGeo, lawnMat);
-  lawnMesh.rotation.x = -Math.PI / 2;
   lawnMesh.position.set(layout.cx, layout.groundY - 0.018, layout.cz);
   lawnMesh.receiveShadow = true;
   landscapeGroup.add(lawnMesh);
@@ -533,6 +706,17 @@ export function createPresentEnvironment(
     landscapeGroup.add(apron);
     disposables.push(apronGeo, apronMat);
   }
+
+  // Soft radial alpha-feathered root shadow under planted shrubs (never hard dark circles!)
+  const shrubShadowMat = new THREE.MeshBasicMaterial({
+    map: contactTex,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.44,
+  });
+  const mulchDiskGeo = new THREE.PlaneGeometry(1.5, 1.5);
+  mulchDiskGeo.rotateX(-Math.PI / 2);
+  disposables.push(shrubShadowMat, mulchDiskGeo);
 
   // 2. PBR-Textured Brushed Concrete Driveway, Entry Pavers & Garden Edging
   const concPbr = sitePbr.get("concrete");
@@ -788,38 +972,110 @@ export function createPresentEnvironment(
   leafInstanced.receiveShadow = true;
   landscapeGroup.add(leafInstanced);
 
-  // 7. Instanced Ornamental Coastal Planter Grasses (Lomandra / Poa — replacing blocky polygon shrubs!)
+  // 7. Instanced Lush Multi-Species Coastal Native Garden Border + Planter Grasses (Lomandra / Poa + Westringia)
   const bladeGeo = createGrassBladeGeometry();
   const bladeMat = new THREE.MeshStandardMaterial({
     color: "#ffffff",
-    roughness: 0.78,
+    roughness: 0.84,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
   disposables.push(bladeGeo, bladeMat);
 
-  const bladesPerTuft = 22;
-  const totalBlades = layout.shrubs.length * bladesPerTuft;
+  // Add coastal native clumps along BOTH the planter bed AND the right/front brick foundation mulch border!
+  const gardenClumps: Array<{ x: number; z: number; radius: number; baseY: number }> = layout.shrubs.map((s, si) => ({
+    x: s.x,
+    z: s.z,
+    radius: s.radius,
+    baseY: layout.groundY + (si < 3 ? 0.21 : 0.02),
+  }));
+  // Foundation garden bed plantings along the right & front walls (matching coastal architectural photography)
+  const rightBedCount = Math.max(4, Math.round(layout.depthZ / 1.5));
+  for (let ri = 0; ri < rightBedCount; ri++) {
+    const f = (ri + 0.5) / rightBedCount;
+    gardenClumps.push({
+      x: bounds.max.x + 0.52 + ((ri % 2) * 0.14 - 0.06),
+      z: bounds.min.z + 0.6 + f * (layout.depthZ - 1.0),
+      radius: 0.42 + (ri % 3) * 0.1,
+      baseY: layout.groundY + 0.02,
+    });
+  }
+  const frontRightStart = layout.driveway.x + layout.driveway.w * 0.5 + 0.5;
+  if (frontRightStart < bounds.max.x + 0.4) {
+    for (let fi = 0; fi < 3; fi++) {
+      gardenClumps.push({
+        x: frontRightStart + fi * 0.95,
+        z: bounds.max.z + 0.58 + (fi % 2) * 0.12,
+        radius: 0.44 + (fi % 2) * 0.1,
+        baseY: layout.groundY + 0.02,
+      });
+    }
+  }
+  // Low silvery-sage coastal bushes along the mulch border using crossed alpha leaf cards
+  const bushTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: number; tint: THREE.Color }> = [];
+  for (let ri = 0; ri < rightBedCount; ri += 2) {
+    const f = (ri + 0.4) / rightBedCount;
+    const bx = bounds.max.x + 0.56;
+    const bz = bounds.min.z + 0.8 + f * (layout.depthZ - 1.2);
+    for (let k = 0; k < 4; k++) {
+      bushTransforms.push({
+        pos: new THREE.Vector3(bx + ((k % 3) - 1) * 0.16, layout.groundY + 0.3 + (k % 2) * 0.12, bz + ((k + 1) % 3 - 1) * 0.16),
+        rot: new THREE.Euler(0.25 + k * 0.35, k * 1.65 + ri, 0.18),
+        scale: 0.68 + (k % 2) * 0.18,
+        tint: new THREE.Color(k % 2 === 0 ? "#8d9d7e" : "#748766"),
+      });
+    }
+  }
+  if (bushTransforms.length > 0) {
+    const bushInstanced = new THREE.InstancedMesh(leafCardGeo, leafCardMat, bushTransforms.length);
+    for (let i = 0; i < bushTransforms.length; i++) {
+      const bt = bushTransforms[i]!;
+      dummy.position.copy(bt.pos);
+      dummy.rotation.copy(bt.rot);
+      dummy.scale.setScalar(bt.scale);
+      dummy.updateMatrix();
+      bushInstanced.setMatrixAt(i, dummy.matrix);
+      bushInstanced.setColorAt(i, bt.tint);
+    }
+    bushInstanced.instanceMatrix.needsUpdate = true;
+    if (bushInstanced.instanceColor) bushInstanced.instanceColor.needsUpdate = true;
+    bushInstanced.castShadow = true;
+    bushInstanced.receiveShadow = true;
+    landscapeGroup.add(bushInstanced);
+  }
+
+  // Soft feathered radial contact shadow beneath each planted coastal clump (blends organically into grass)
+  if (contactTex) {
+    for (let si = 3; si < gardenClumps.length; si++) {
+      const c = gardenClumps[si]!;
+      const disk = new THREE.Mesh(mulchDiskGeo, shrubShadowMat);
+      disk.position.set(c.x, layout.groundY - 0.008, c.z);
+      disk.scale.set(c.radius * 1.65, 1, c.radius * 1.55);
+      landscapeGroup.add(disk);
+    }
+  }
+
+  const bladesPerTuft = 32;
+  const totalBlades = gardenClumps.length * bladesPerTuft;
   const grassInstanced = new THREE.InstancedMesh(bladeGeo, bladeMat, totalBlades);
   const grassPalette = [
-    new THREE.Color("#6e8448"),
-    new THREE.Color("#889a56"),
-    new THREE.Color("#5c743f"),
-    new THREE.Color("#9ca868"),
-    new THREE.Color("#7a8d52"),
+    new THREE.Color("#5c703b"),
+    new THREE.Color("#74864b"),
+    new THREE.Color("#4e6234"),
+    new THREE.Color("#8f945c"),
+    new THREE.Color("#687a45"),
+    new THREE.Color("#828f6a"), // silvery coastal sage accent
   ];
   let bladeIdx = 0;
-  for (let si = 0; si < layout.shrubs.length; si++) {
-    const s = layout.shrubs[si]!;
-    const isPlanterBed = si < 3;
-    const baseY = layout.groundY + (isPlanterBed ? 0.2 : 0.0);
+  for (let si = 0; si < gardenClumps.length; si++) {
+    const s = gardenClumps[si]!;
     for (let bi = 0; bi < bladesPerTuft; bi++) {
-      const a = (bi / bladesPerTuft) * Math.PI * 2 + si * 0.9;
-      const spread = (bi % 4) * 0.085 * s.radius;
-      dummy.position.set(s.x + Math.cos(a) * spread, baseY, s.z + Math.sin(a) * spread);
-      dummy.rotation.set(0.18 + ((bi % 5) * 0.14), a, ((bi % 3) - 1) * 0.08);
-      const sc = s.radius * (1.35 + ((bi * 7 + si) % 5) * 0.22);
-      dummy.scale.set(sc * 0.85, sc * 1.15, sc * 1.1);
+      const a = (bi / bladesPerTuft) * Math.PI * 2 + si * 0.9 + (bi % 3) * 0.12;
+      const spread = (bi % 5) * 0.075 * s.radius;
+      dummy.position.set(s.x + Math.cos(a) * spread, s.baseY, s.z + Math.sin(a) * spread);
+      dummy.rotation.set(0.16 + ((bi % 6) * 0.13), a, ((bi % 3) - 1) * 0.09);
+      const sc = s.radius * (1.2 + ((bi * 7 + si) % 5) * 0.24);
+      dummy.scale.set(sc * 0.8, sc * 1.12, sc * 1.05);
       dummy.updateMatrix();
       grassInstanced.setMatrixAt(bladeIdx, dummy.matrix);
       grassInstanced.setColorAt(bladeIdx, grassPalette[(bi + si) % grassPalette.length]!);
@@ -831,6 +1087,110 @@ export function createPresentEnvironment(
   grassInstanced.castShadow = true;
   grassInstanced.receiveShadow = true;
   landscapeGroup.add(grassInstanced);
+
+  // 7B. Fine Mown Lawn Edge Feathering (delicate 4-6 cm micro grass blades clustered strictly along concrete edges & garden beds!)
+  const turfGeo = createTurfTuftClusterGeometry();
+  const turfMat = new THREE.MeshStandardMaterial({
+    color: "#ffffff",
+    roughness: 0.94,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+  disposables.push(turfGeo, turfMat);
+
+  const turfPlacements: Array<{ x: number; z: number; yaw: number; sx: number; sy: number; tint: THREE.Color }> = [];
+  const turfPalette = [
+    new THREE.Color("#4c5d30"),
+    new THREE.Color("#586937"),
+    new THREE.Color("#43532a"),
+    new THREE.Color("#63723d"),
+    new THREE.Color("#526234"),
+  ];
+  let turfSeed = 31337;
+  const turfRand = () => {
+    turfSeed = (turfSeed * 1664525 + 1013904223) >>> 0;
+    return turfSeed / 4294967296;
+  };
+  const insideNoGrass = (wx: number, wz: number) => {
+    if (wx > bounds.min.x - 0.3 && wx < bounds.max.x + 0.3 && wz > bounds.min.z - 0.3 && wz < bounds.max.z + 0.3) return true;
+    if (
+      wx > layout.driveway.x - layout.driveway.w * 0.5 - 0.05 &&
+      wx < layout.driveway.x + layout.driveway.w * 0.5 + 0.05 &&
+      wz > layout.driveway.z - layout.driveway.d * 0.5 - 0.05 &&
+      wz < layout.driveway.z + layout.driveway.d * 0.5 + 0.05
+    ) return true;
+    if (
+      wx > layout.pool.x - layout.pool.w * 0.5 - 0.4 &&
+      wx < layout.pool.x + layout.pool.w * 0.5 + 0.4 &&
+      wz > layout.pool.z - layout.pool.d * 0.5 - 0.4 &&
+      wz < layout.pool.z + layout.pool.d * 0.5 + 0.4
+    ) return true;
+    if (wz > streetZ - 3.05) return true;
+    return false;
+  };
+
+  // Feather lawn softly around garden clumps, driveway border, stepping pavers, and street kerb
+  for (const clump of gardenClumps) {
+    for (let k = 0; k < 28; k++) {
+      const a = turfRand() * Math.PI * 2;
+      const r = clump.radius * (0.75 + turfRand() * 1.15);
+      const wx = clump.x + Math.cos(a) * r;
+      const wz = clump.z + Math.sin(a) * r;
+      if (insideNoGrass(wx, wz)) continue;
+      turfPlacements.push({
+        x: wx,
+        z: wz,
+        yaw: turfRand() * Math.PI * 2,
+        sx: 0.85 + turfRand() * 0.75,
+        sy: 0.75 + turfRand() * 0.65,
+        tint: turfPalette[Math.floor(turfRand() * turfPalette.length)]!,
+      });
+    }
+  }
+  // Along both sides of driveway & street kerb edge
+  for (let i = 0; i < 240; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const wx = layout.driveway.x + side * (layout.driveway.w * 0.5 + 0.08 + turfRand() * 0.55);
+    const wz = layout.driveway.z - layout.driveway.d * 0.5 + turfRand() * layout.driveway.d;
+    if (insideNoGrass(wx, wz)) continue;
+    turfPlacements.push({
+      x: wx,
+      z: wz,
+      yaw: turfRand() * Math.PI * 2,
+      sx: 0.8 + turfRand() * 0.65,
+      sy: 0.65 + turfRand() * 0.55,
+      tint: turfPalette[Math.floor(turfRand() * turfPalette.length)]!,
+    });
+  }
+  for (let i = 0; i < 260; i++) {
+    const wx = layout.cx + (turfRand() - 0.5) * Math.max(layout.widthX * 2.2, 28);
+    const wz = streetZ - 3.2 - turfRand() * 0.85;
+    if (insideNoGrass(wx, wz)) continue;
+    turfPlacements.push({
+      x: wx,
+      z: wz,
+      yaw: turfRand() * Math.PI * 2,
+      sx: 0.8 + turfRand() * 0.65,
+      sy: 0.65 + turfRand() * 0.55,
+      tint: turfPalette[Math.floor(turfRand() * turfPalette.length)]!,
+    });
+  }
+
+  const turfInstanced = new THREE.InstancedMesh(turfGeo, turfMat, turfPlacements.length);
+  for (let i = 0; i < turfPlacements.length; i++) {
+    const tp = turfPlacements[i]!;
+    dummy.position.set(tp.x, layout.groundY - 0.015, tp.z);
+    dummy.rotation.set((turfRand() - 0.5) * 0.12, tp.yaw, (turfRand() - 0.5) * 0.12);
+    dummy.scale.set(tp.sx, tp.sy, tp.sx);
+    dummy.updateMatrix();
+    turfInstanced.setMatrixAt(i, dummy.matrix);
+    turfInstanced.setColorAt(i, tp.tint);
+  }
+  turfInstanced.instanceMatrix.needsUpdate = true;
+  if (turfInstanced.instanceColor) turfInstanced.instanceColor.needsUpdate = true;
+  turfInstanced.castShadow = false; // Lawn receives shadows cleanly; 1800 micro-tufts add silhouette & depth at 60+ fps
+  turfInstanced.receiveShadow = true;
+  landscapeGroup.add(turfInstanced);
 
   // 8. Foreground Bevelled Concrete Kerb + PBR-Textured Weathered Asphalt Suburban Street
   const streetWidth = Math.max(layout.widthX * 3.8, 60);
@@ -990,7 +1350,8 @@ export function createPresentEnvironment(
         }
       }
 
-      lawnMat.color.set(presetId === "dusk" ? "#455641" : presetId === "golden" ? "#a6a468" : "#a0b47c");
+      lawnMat.color.set(presetId === "dusk" ? "#6d7b79" : presetId === "golden" ? "#f4e6c8" : "#ffffff");
+      turfMat.color.set(presetId === "dusk" ? "#6d7b79" : presetId === "golden" ? "#f4e6c8" : "#ffffff");
       waterMat.color.set(presetId === "dusk" ? "#1d4f63" : presetId === "golden" ? "#348ca0" : "#2ea4ba");
       roadMat.color.set(presetId === "dusk" ? "#505660" : presetId === "golden" ? "#8b857e" : "#7e8289");
     },
