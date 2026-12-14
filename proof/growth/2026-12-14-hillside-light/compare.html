@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hillside House · X-Ray</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f2ed;color:#1b3230;font:16px/1.5 "Segoe UI",sans-serif}
+main{width:min(100% - 48px,calc((100svh - 185px)*1.7778),1920px);margin:0 auto;padding:20px 0}
+header,footer,.views{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:16px}
+h1{font:normal clamp(26px,3vw,42px)/1 Georgia,serif;margin:5px 0}
+small,.tag{letter-spacing:.15em;font-size:12px;font-weight:600;text-transform:uppercase}
+.views{gap:4px;background:#e5e4dd;border-radius:27px;padding:4px}
+button{background:transparent;color:inherit;border:none;min-height:44px;padding:0 18px;font:600 14px "Segoe UI",sans-serif;cursor:pointer;border-radius:22px}
+button[aria-pressed=true]{background:#214a43;color:white}
+figure{--split:34%;position:relative;aspect-ratio:16/9;isolation:isolate;overflow:hidden;background:#d9ded9;margin:0;border-radius:8px;box-shadow:0 7px 20px #233f3420}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+img{pointer-events:none}
+#first{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within,button:focus-visible{outline:3px solid #aa501c;outline-offset:3px}
+figure>i{position:absolute;inset:0 auto 0 var(--split);border-left:2px solid white;pointer-events:none;box-shadow:0 0 4px #16241c99}
+figure>i:after{content:"‹  ›";color:#143532;background:white;position:absolute;top:50%;left:-1px;width:44px;text-align:center;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 2px 12px #1428214d;font:600 24px/44px sans-serif;white-space:pre}
+.tag{position:absolute;bottom:15px;background:#10251fdd;color:white;padding:6px 11px;border-radius:5px;letter-spacing:.08em}
+#left{left:15px}#right{right:15px}
+footer{font-size:14px;padding-top:14px}
+footer span{color:#526661}
+@media(max-width:850px),(max-height:600px){main{width:calc(100% - 24px)}header{margin-bottom:12px}footer{gap:4px}.tag{font-size:12px;bottom:9px}#left{left:9px}#right{right:9px}button{padding:0 14px}}
+</style></head>
+<body><main>
+<header><div><small>X-Ray &nbsp; / &nbsp; Exterior study</small><h1>Hillside House</h1></div>
+<div class="views" role="group" aria-label="Updated lighting"><button aria-pressed="true">Morning</button><button aria-pressed="false">Golden</button><button aria-pressed="false">Dusk</button></div></header>
+<figure>
+<img id="current" alt="Updated Python study of the hillside house" src="after-study-facade.png">
+<img id="first" alt="First Python study in morning light" src="../2026-12-14-studio-ui/after-study-facade.png">
+<span class="tag" id="left">First</span><span class="tag" id="right">Revised</span>
+<i></i><input id="split" aria-label="First version visible percentage" type="range" min="0" max="100" value="34">
+</figure>
+<footer><strong>Drag the divider or use the arrow keys.</strong><span>Inferred dimensions · Live viewer captures</span></footer>
+</main>
+<script>
+const sources=[document.querySelector("#current").src,"after-study-golden.png","after-study-dusk.png"];
+const bar=document.querySelector("#split"),frame=document.querySelector("figure"),image=document.querySelector("#current");
+bar.oninput=()=>{
+  frame.style.setProperty("--split",bar.value+"%");
+  document.querySelector("#left").hidden=bar.valueAsNumber<20;
+  document.querySelector("#right").hidden=bar.valueAsNumber>73;
+};
+const buttons=Array.from(document.querySelectorAll("button"));
+buttons.forEach((button,index)=>button.onclick=()=>{
+  image.src=sources[index];
+  buttons.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+  if(bar.valueAsNumber>82){bar.value="34";bar.oninput()}
+});
+</script></body></html>
