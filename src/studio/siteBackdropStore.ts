@@ -30,6 +30,36 @@ const photoMatchSchema = z.object({
   maskH: z.number().finite().min(0.05).max(1),
   maskTone: z.enum(["sky", "foliage", "turf"]),
 }).strict();
+const boundarySideSchema = z.object({
+  label: z.string().min(1).max(8),
+  lengthM: z.number().finite().min(0).max(5000),
+  startElevM: z.number().finite().min(-500).max(5000),
+  endElevM: z.number().finite().min(-500).max(5000),
+  fallM: z.number().finite().min(0).max(5000),
+  maxSlopeDeg: z.number().finite().min(0).max(90),
+  gradeClass: z.enum(["flat", "raked", "steep"]),
+  panels235: z.number().int().min(0).max(5000),
+  facesStreet: z.boolean(),
+}).strict();
+const parcelElevationSchema = z.object({
+  lotPlan: z.string().max(64).optional(),
+  registeredAreaM2: z.number().finite().positive().max(10_000_000).optional(),
+  parcelSource: z.string().max(240).optional(),
+  elevationSource: z.string().max(240),
+  boundaryLocalM: z.array(z.tuple([z.number().finite(), z.number().finite()])).min(3).max(64),
+  cornerElevationsM: z.array(z.number().finite().min(-500).max(5000)).min(3).max(64),
+  sides: z.array(boundarySideSchema).max(64),
+  gridSize: z.number().int().min(5).max(17),
+  gridHalfSpanM: z.number().finite().min(10).max(250),
+  gridElevationsM: z.array(z.number().finite().min(-500).max(5000)).min(25).max(289),
+  originElevationM: z.number().finite().min(-500).max(5000),
+  minElevationM: z.number().finite().min(-500).max(5000),
+  maxElevationM: z.number().finite().min(-500).max(5000),
+  verticalExaggeration: z.number().finite().min(0.5).max(4).optional(),
+  showContours: z.boolean().optional(),
+  showElevationColors: z.boolean().optional(),
+  showBoundaryOverlay: z.boolean().optional(),
+}).strict();
 const mapSiteSchema = z.object({
   address: z.string().max(300),
   lat: z.number().finite().min(-85).max(85),
@@ -45,6 +75,7 @@ const mapSiteSchema = z.object({
   engine: z.enum(["google-3d-tiles", "street-3d"]).optional(),
   tileRadiusM: z.number().finite().min(40).max(160).optional(),
   elevationOffsetM: z.number().finite().min(-25).max(25).optional(),
+  parcelElevation: parcelElevationSchema.optional(),
 }).strict();
 const backdrop = z.object({
   photo: z.instanceof(Blob).refine(v => v.size > 0 && v.size <= maxPhotoBytes).nullable(), name: z.string().max(512),

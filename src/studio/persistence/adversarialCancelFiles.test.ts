@@ -86,6 +86,7 @@ const VIEW_ONLY: Record<string, string> = {
   "studio/architect/exchange.ts": "forwards optional AbortSignal during client-to-server DXF conversion before falling back to local TS writer; writes nothing to project records",
   "studio/RenderStudio.tsx": "captures 3D frames and calls /api/render-ai with AbortController cleanup on unmount or cancel; writes nothing to project records",
   "studio/presentStudioRender.ts": "progressive multi-sample PBR studio still capture on an offscreen WebGL canvas with AbortSignal cancellation between samples; writes nothing to project records",
+  "studio/siteParcelElevation.ts": "read-only public government cadastre and DEM elevation preview fetches with AbortController timeouts; writes nothing to project records until the user explicitly saves the site backdrop",
 };
 // The operations above that store the person's work and have no test of their own that proves a cancelled run leaves it untouched. This list can only shrink.
 // (The price sheet import stores nothing until the explicit save click, so cancelling its reading has nothing to protect and is not on this list.)

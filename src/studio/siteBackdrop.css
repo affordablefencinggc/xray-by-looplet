@@ -35,10 +35,12 @@ dialog.sv-dialog {
 .sv-dialog::backdrop {
   background: #0d243019;
 }
-dialog.sv-dialog[open],
-.sv-dialog fieldset {
+dialog.sv-dialog[open] {
   display: flex;
   flex-direction: column;
+}
+.sv-dialog fieldset {
+  display: contents;
 }
 .sv-dialog * {
   box-sizing: border-box;
@@ -83,17 +85,12 @@ dialog.sv-dialog[open],
   letter-spacing: -0.025em;
   margin: 4px 0 0;
 }
-.sv-dialog fieldset {
-  margin: 0;
-  border: 0;
-  min-height: 0;
-  min-width: 0;
-  padding: 0;
-}
 .sv-dialog .sv-scroll {
   padding: 14px 18px;
+  flex: 1 1 auto;
   min-height: 0;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
@@ -353,7 +350,115 @@ dialog.sv-dialog[open],
 .sv-dialog .sv-sample-chips {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.sv-dialog .sv-sample-chips button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.sv-dialog .sv-parcel-card {
+  border: 1px solid #b7d7cc;
+  border-radius: 10px;
+  padding: 10px;
+  background: #f4fbf8;
+  display: grid;
   gap: 8px;
+}
+.sv-dialog .sv-parcel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sv-dialog .sv-parcel-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #103a35;
+}
+.sv-dialog .sv-external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid #96c7b8;
+  background: #ffffff;
+  min-height: 32px;
+}
+.sv-dialog .sv-external-link:hover {
+  background: #e5f4ef;
+}
+.sv-dialog .sv-parcel-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sv-dialog .sv-parcel-toggles {
+  display: grid;
+  gap: 4px;
+}
+.sv-dialog .sv-mini-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  min-height: 32px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.sv-dialog .sv-side-table {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid #cfe3dc;
+  padding-top: 6px;
+}
+.sv-dialog .sv-side-row {
+  display: grid;
+  grid-template-columns: minmax(64px, 1fr) auto auto auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sv-dialog .sv-grade-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-align: center;
+}
+.sv-dialog .sv-grade-pill.is-flat {
+  background: #d1fae5;
+  color: #065f46;
+}
+.sv-dialog .sv-grade-pill.is-raked {
+  background: #fef3c7;
+  color: #92400e;
+}
+.sv-dialog .sv-grade-pill.is-steep {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.sv-dialog .sv-secondary-btn {
+  width: 100%;
+  min-height: 38px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #ffffff;
+  border: 1px solid #96c7b8;
+  color: #114740;
 }
 .sv-dialog .sv-google-key,
 .sv-dialog .sv-google-3d-box {
@@ -391,6 +496,8 @@ dialog.sv-dialog[open],
   font-size: 12px;
 }
 .sv-dialog footer {
+  position: relative;
+  z-index: 2;
   background: #f5f8f6;
   border-top: 1px solid var(--line);
   padding-block: 12px;

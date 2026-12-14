@@ -1,3 +1,8 @@
+import {
+  buildPresetParcelElevation,
+  type SiteParcelElevationData,
+} from "./siteParcelElevation.ts";
+
 export type MapNeighbourFootprint = {
   /** Local metre [x, z] footprint vertices relative to site origin (lat, lng). */
   points: [number, number][];
@@ -24,6 +29,7 @@ export type MapSiteConfig = {
   engine?: SiteMapEngine;
   tileRadiusM?: number;
   elevationOffsetM?: number;
+  parcelElevation?: SiteParcelElevationData;
 };
 
 export const SAMPLE_AUSTRALIAN_SITES: ReadonlyArray<{
@@ -33,6 +39,7 @@ export const SAMPLE_AUSTRALIAN_SITES: ReadonlyArray<{
   lng: number;
   zoom: number;
   neighbours: MapNeighbourFootprint[];
+  parcelElevation: SiteParcelElevationData;
 }> = [
   {
     label: "Mermaid Beach QLD (Coastal)",
@@ -52,6 +59,48 @@ export const SAMPLE_AUSTRALIAN_SITES: ReadonlyArray<{
       // Across-street neighbour
       { points: [[-14.0, 22.0], [2.5, 22.0], [2.5, 33.5], [-14.0, 33.5]], heightM: 5.5 },
     ],
+    parcelElevation: buildPresetParcelElevation({
+      lotPlan: "52RP841206",
+      registeredAreaM2: 405,
+      parcelSource: "Queensland Government cadastre (DCDB · preset)",
+      elevationSource: "QLD Government DEM (1 m LiDAR · AHD · preset)",
+      boundaryLocalM: [
+        [-9.0, 11.2],
+        [9.0, 11.2],
+        [9.0, -11.3],
+        [-9.0, -11.3],
+      ],
+      heightFn: (x, z) => 4.82 - x * 0.008 - z * 0.012,
+      streetSideIndex: 0,
+    }),
+  },
+  {
+    label: "Currumbin QLD (Sloped 6 m)",
+    address: "10 Panorama Drive, Currumbin QLD 4223",
+    lat: -28.1332,
+    lng: 153.4796,
+    zoom: 19,
+    neighbours: [
+      { points: [[-6.0, -4.2], [6.0, -4.2], [6.0, 4.2], [-6.0, 4.2]], heightM: 4.6 },
+      { points: [[-25.5, -8.0], [-14.0, -8.0], [-14.0, 4.5], [-25.5, 4.5]], heightM: 6.1 },
+      { points: [[15.0, -5.5], [27.0, -5.5], [27.0, 6.5], [15.0, 6.5]], heightM: 5.4 },
+      { points: [[-8.5, -26.5], [9.0, -26.5], [9.0, -16.0], [-8.5, -16.0]], heightM: 5.8 },
+    ],
+    parcelElevation: buildPresetParcelElevation({
+      lotPlan: "11RP85864",
+      registeredAreaM2: 486,
+      parcelSource: "Queensland Government cadastre (DCDB · preset)",
+      elevationSource: "QLD Government DEM (1 m LiDAR · AHD · preset)",
+      boundaryLocalM: [
+        [-14.8, 10.6],
+        [16.2, 13.8],
+        [14.0, -9.8],
+        [11.2, -12.6],
+        [-13.5, -9.2],
+      ],
+      heightFn: (x, z) => 8.85 - x * 0.115 - z * 0.125 + Math.sin(x * 0.08) * 0.18,
+      streetSideIndex: 0,
+    }),
   },
   {
     label: "Claremont TAS (Sloped)",
@@ -65,6 +114,20 @@ export const SAMPLE_AUSTRALIAN_SITES: ReadonlyArray<{
       { points: [[14.0, -5.5], [27.5, -5.5], [27.5, 5.0], [14.0, 5.0]], heightM: 4.8 },
       { points: [[-10.0, -25.0], [8.0, -25.0], [8.0, -15.0], [-10.0, -15.0]], heightM: 4.2 },
     ],
+    parcelElevation: buildPresetParcelElevation({
+      lotPlan: "TAS-EBDEN-15",
+      registeredAreaM2: 612,
+      parcelSource: "Tasmania parcel preset (verify against title survey)",
+      elevationSource: "Open Terrain DEM (Claremont slope · AHD · preset)",
+      boundaryLocalM: [
+        [-10.5, 14.5],
+        [10.5, 14.5],
+        [10.5, -14.5],
+        [-10.5, -14.5],
+      ],
+      heightFn: (x, z) => 30.5 - x * 0.045 - z * 0.115,
+      streetSideIndex: 0,
+    }),
   },
 ];
 

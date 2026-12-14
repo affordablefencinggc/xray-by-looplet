@@ -5,11 +5,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  ExternalLink,
   Eye,
   ImagePlus,
   LandPlot,
   MapPin,
   Moon,
+  Mountain,
   Plus,
   RotateCcw,
   Sun,
@@ -38,6 +40,11 @@ import {
   type SitePadFinish,
 } from "./siteMapContext.ts";
 import { readGoogleMapsSessionKey, writeGoogleMapsSessionKey } from "./google3DTiles.ts";
+import {
+  buildCheckYourBlockUrl,
+  fetchSiteParcelAndElevations,
+  type SiteParcelElevationData,
+} from "./siteParcelElevation.ts";
 import { parseRows, readFeatures, writeFeatures, type Feature } from "./siteMeasurements.ts";
 import { fieldImage } from "./siteScene.ts";
 import "./siteBackdrop.css";
@@ -78,6 +85,7 @@ const defaultMapSite: MapSiteConfig = {
   engine: "street-3d",
   tileRadiusM: 85,
   elevationOffsetM: 0,
+  parcelElevation: SAMPLE_AUSTRALIAN_SITES[0]!.parcelElevation,
 };
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : "Site preview unavailable.";
@@ -302,6 +310,70 @@ function Panel({
     });
   }
 
+  function updateParcelDisplay(patch: Partial<SiteParcelElevationData>) {
+    const cur = activeMapSite.parcelElevation;
+    if (!cur) return;
+    const nextMap: MapSiteConfig = {
+      ...activeMapSite,
+      parcelElevation: { ...cur, ...patch },
+    };
+    change({
+      mode: "address-map",
+      name: nextMap.address || "Address site map",
+      mapSite: nextMap,
+      enabled: true,
+    });
+  }
+
+  async function refreshParcelAndElevations() {
+    const query = addressDraft.trim() || activeMapSite.address;
+    await task("Fetching official boundary & DEM elevations", async () => {
+      const prev = activeMapSite.parcelElevation;
+      const fetched = await fetchSiteParcelAndElevations({
+        address: query,
+        lat: activeMapSite.lat,
+        lng: activeMapSite.lng,
+        padWidthM: activeMapSite.padWidthM,
+        padDepthM: activeMapSite.padDepthM,
+      });
+      const mergedElevation: SiteParcelElevationData = {
+        ...fetched.parcelElevation,
+        showContours: prev?.showContours ?? true,
+        showElevationColors: prev?.showElevationColors ?? false,
+        showBoundaryOverlay: prev?.showBoundaryOverlay ?? true,
+        verticalExaggeration: prev?.verticalExaggeration ?? 1,
+      };
+      const nextMap: MapSiteConfig = {
+        ...activeMapSite,
+        address: fetched.address || query,
+        lat: fetched.lat,
+        lng: fetched.lng,
+        parcelElevation: mergedElevation,
+      };
+      setAddressDraft(nextMap.address);
+      const moved =
+        Math.abs(nextMap.lat - activeMapSite.lat) > 0.0001 ||
+        Math.abs(nextMap.lng - activeMapSite.lng) > 0.0001;
+      let nextPhoto = v.photo;
+      if (nextMap.engine !== "google-3d-tiles" && (moved || !nextPhoto)) {
+        const { blob } = await buildAddressSatelliteBlob(nextMap, googleMapsKey);
+        markPreparedSiteBlob(blob);
+        nextPhoto = blob;
+      }
+      change({
+        mode: "address-map",
+        photo: nextPhoto,
+        name: nextMap.address || "Address site map",
+        mapSite: nextMap,
+        enabled: true,
+      });
+      const fall = (mergedElevation.maxElevationM - mergedElevation.minElevationM).toFixed(1);
+      setMapStatusNote(
+        `${mergedElevation.lotPlan ? `Lot ${mergedElevation.lotPlan}` : "Boundary"} · ${mergedElevation.minElevationM.toFixed(1)}–${mergedElevation.maxElevationM.toFixed(1)} m AHD (${fall} m range) · ${mergedElevation.elevationSource}.`,
+      );
+    });
+  }
+
   async function loadAddressFromSearch(overrideEngine?: SiteMapEngine) {
     const engineToUse = overrideEngine ?? activeEngine;
     writeGoogleMapsSessionKey(googleMapsKey);
@@ -310,63 +382,97 @@ function Panel({
       return;
     }
     const query = addressDraft.trim() || activeMapSite.address;
-    await task(engineToUse === "google-3d-tiles" ? "Locating address for Google 3D" : "Locating address", async () => {
-      let lat = activeMapSite.lat;
-      let lng = activeMapSite.lng;
-      let displayName = query;
-      try {
-        const hit = await geocodeStreetAddress(query);
-        lat = hit.lat;
-        lng = hit.lng;
-        displayName = hit.displayName;
-      } catch (err) {
-        setMapStatusNote(err instanceof Error ? err.message : "Using site coordinates.");
-      }
-      let neighbours = activeMapSite.neighbours;
-      if (engineToUse !== "google-3d-tiles") {
+    await task(
+      engineToUse === "google-3d-tiles"
+        ? "Locating address, boundary & Google 3D"
+        : "Locating address, boundary & terrain",
+      async () => {
+        let lat = activeMapSite.lat;
+        let lng = activeMapSite.lng;
+        let displayName = query;
         try {
-          const fetched = await fetchNearbyOsmBuildings(lat, lng, 75);
-          if (fetched.length > 0) neighbours = fetched;
-        } catch {
-          /* retain existing / sample neighbours if Overpass is offline */
+          const hit = await geocodeStreetAddress(query);
+          lat = hit.lat;
+          lng = hit.lng;
+          displayName = hit.displayName;
+        } catch (err) {
+          setMapStatusNote(err instanceof Error ? err.message : "Using site coordinates.");
         }
-      }
-      const nextMap: MapSiteConfig = {
-        ...activeMapSite,
-        address: displayName,
-        lat,
-        lng,
-        neighbours,
-        engine: engineToUse,
-      };
-      if (engineToUse === "google-3d-tiles") {
+        let parcelElevation = activeMapSite.parcelElevation;
+        try {
+          const prev = activeMapSite.parcelElevation;
+          const fetched = await fetchSiteParcelAndElevations({
+            address: query,
+            lat,
+            lng,
+            padWidthM: activeMapSite.padWidthM,
+            padDepthM: activeMapSite.padDepthM,
+          });
+          lat = fetched.lat;
+          lng = fetched.lng;
+          if (fetched.address) displayName = fetched.address;
+          parcelElevation = {
+            ...fetched.parcelElevation,
+            showContours: prev?.showContours ?? true,
+            showElevationColors: prev?.showElevationColors ?? false,
+            showBoundaryOverlay: prev?.showBoundaryOverlay ?? true,
+            verticalExaggeration: prev?.verticalExaggeration ?? 1,
+          };
+        } catch {
+          /* keep existing elevation data if government DEM & Terrarium are offline */
+        }
+        let neighbours = activeMapSite.neighbours;
+        if (engineToUse !== "google-3d-tiles") {
+          try {
+            const fetched = await fetchNearbyOsmBuildings(lat, lng, 75);
+            if (fetched.length > 0) neighbours = fetched;
+          } catch {
+            /* retain existing / sample neighbours if Overpass is offline */
+          }
+        }
+        const nextMap: MapSiteConfig = {
+          ...activeMapSite,
+          address: displayName,
+          lat,
+          lng,
+          neighbours,
+          engine: engineToUse,
+          parcelElevation,
+        };
+        if (engineToUse === "google-3d-tiles") {
+          change({
+            mode: "address-map",
+            name: displayName,
+            mapSite: nextMap,
+            enabled: true,
+          });
+          setMapStatusNote(
+            `Streaming Google 3D Tiles for ${displayName} (${Math.round(nextMap.tileRadiusM ?? 85)} m radius)${
+              parcelElevation?.lotPlan ? ` · Lot ${parcelElevation.lotPlan}` : ""
+            }.`,
+          );
+          return;
+        }
+        const { blob, liveSatelliteLoaded } = await buildAddressSatelliteBlob(nextMap, googleMapsKey);
+        markPreparedSiteBlob(blob);
         change({
           mode: "address-map",
+          photo: blob,
           name: displayName,
           mapSite: nextMap,
           enabled: true,
         });
+        const stats = partitionSiteNeighbours(nextMap);
+        const elevNote = parcelElevation
+          ? ` · ${parcelElevation.minElevationM.toFixed(1)}–${parcelElevation.maxElevationM.toFixed(1)} m AHD`
+          : "";
         setMapStatusNote(
-          `Streaming Google Photorealistic 3D Tiles for ${displayName} (${Math.round(nextMap.tileRadiusM ?? 85)} m nearby block · max 14 tiles).`,
+          `${liveSatelliteLoaded ? "Aerial, boundary & 3D terrain loaded" : "3D street & terrain ready"}${elevNote} · ${
+            stats.clearedCount > 0 ? `${stats.clearedCount} old house cleared · ` : ""
+          }${stats.kept.length} 3D neighbouring houses.`,
         );
-        return;
-      }
-      const { blob, liveSatelliteLoaded } = await buildAddressSatelliteBlob(nextMap, googleMapsKey);
-      markPreparedSiteBlob(blob);
-      change({
-        mode: "address-map",
-        photo: blob,
-        name: displayName,
-        mapSite: nextMap,
-        enabled: true,
-      });
-      const stats = partitionSiteNeighbours(nextMap);
-      setMapStatusNote(
-        `${liveSatelliteLoaded ? "Sharp aerial + 3D street loaded" : "Scaled 3D street ready"} · ${
-          stats.clearedCount > 0 ? `${stats.clearedCount} old house cleared · ` : ""
-        }${stats.kept.length} 3D neighbouring houses.`,
-      );
-    });
+      },
+    );
   }
   return (
     <dialog
@@ -504,31 +610,163 @@ function Panel({
               </label>
               <div className="sv-actions">
                 <button type="button" className="sv-primary" data-testid="site-map-load-btn" onClick={() => void loadAddressFromSearch()}>
-                  <MapPin /> {activeEngine === "google-3d-tiles" ? "Load Google 3D Tiles" : "Load address & 3D street"}
+                  <MapPin /> {activeEngine === "google-3d-tiles" ? "Load Google 3D & Boundary" : "Load address, boundary & terrain"}
                 </button>
               </div>
               <div className="sv-sample-chips">
-                {SAMPLE_AUSTRALIAN_SITES.map((site) => (
-                  <button
-                    key={site.label}
-                    type="button"
-                    data-testid={`site-sample-${site.lat < -35 ? "tas" : "qld"}`}
-                    onClick={() => {
-                      setAddressDraft(site.address);
-                      void applyMapSite({
-                        ...activeMapSite,
-                        address: site.address,
-                        lat: site.lat,
-                        lng: site.lng,
-                        zoom: site.zoom,
-                        neighbours: site.neighbours,
-                        engine: activeEngine,
-                      });
-                    }}
+                {SAMPLE_AUSTRALIAN_SITES.map((site) => {
+                  const chipId = site.lat < -35
+                    ? "tas"
+                    : /Currumbin/i.test(site.label)
+                      ? "currumbin"
+                      : "qld";
+                  return (
+                    <button
+                      key={site.label}
+                      type="button"
+                      data-testid={`site-sample-${chipId}`}
+                      onClick={() => {
+                        setAddressDraft(site.address);
+                        void applyMapSite({
+                          ...activeMapSite,
+                          address: site.address,
+                          lat: site.lat,
+                          lng: site.lng,
+                          zoom: site.zoom,
+                          neighbours: site.neighbours,
+                          parcelElevation: site.parcelElevation,
+                          engine: activeEngine,
+                        });
+                      }}
+                    >
+                      {site.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="sv-parcel-card" data-testid="site-parcel-elevation-card">
+                <div className="sv-parcel-head">
+                  <strong>
+                    <Mountain size={15} /> Property boundaries &amp; elevations
+                  </strong>
+                  <a
+                    className="sv-external-link"
+                    data-testid="site-check-your-block-link"
+                    href={buildCheckYourBlockUrl(addressDraft || activeMapSite.address)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open Affordable Fencing Gold Coast Check Your Block 3D boundary & slope tool"
                   >
-                    {site.label}
+                    Check Your Block <ExternalLink size={13} />
+                  </a>
+                </div>
+                {activeMapSite.parcelElevation ? (
+                  <>
+                    <div className="sv-parcel-meta" data-testid="site-parcel-meta">
+                      <span>
+                        {activeMapSite.parcelElevation.lotPlan
+                          ? `Lot ${activeMapSite.parcelElevation.lotPlan}`
+                          : "Surveyed lot"}
+                        {activeMapSite.parcelElevation.registeredAreaM2
+                          ? ` · ${activeMapSite.parcelElevation.registeredAreaM2} m²`
+                          : ""}
+                      </span>
+                      {(() => {
+                        const pe = activeMapSite.parcelElevation;
+                        const lotMin = pe.cornerElevationsM.length
+                          ? Math.min(...pe.cornerElevationsM)
+                          : pe.minElevationM;
+                        const lotMax = pe.cornerElevationsM.length
+                          ? Math.max(...pe.cornerElevationsM)
+                          : pe.maxElevationM;
+                        return (
+                          <span>
+                            {lotMin.toFixed(1)}–{lotMax.toFixed(1)} m AHD ({(lotMax - lotMin).toFixed(1)} m fall)
+                          </span>
+                        );
+                      })()}
+                    </div>
+                    <small>{activeMapSite.parcelElevation.elevationSource}</small>
+                    <div className="sv-parcel-toggles">
+                      <label className="sv-mini-check">
+                        <input
+                          type="checkbox"
+                          data-testid="site-toggle-boundary"
+                          checked={activeMapSite.parcelElevation.showBoundaryOverlay !== false}
+                          onChange={(e) => updateParcelDisplay({ showBoundaryOverlay: e.target.checked })}
+                        />
+                        Boundary &amp; AHD heights
+                      </label>
+                      <label className="sv-mini-check">
+                        <input
+                          type="checkbox"
+                          data-testid="site-toggle-contours"
+                          checked={activeMapSite.parcelElevation.showContours !== false}
+                          onChange={(e) => updateParcelDisplay({ showContours: e.target.checked })}
+                        />
+                        1 m contours
+                      </label>
+                      <label className="sv-mini-check">
+                        <input
+                          type="checkbox"
+                          data-testid="site-toggle-elev-colors"
+                          checked={activeMapSite.parcelElevation.showElevationColors === true}
+                          onChange={(e) => updateParcelDisplay({ showElevationColors: e.target.checked })}
+                        />
+                        Elevation colour map
+                      </label>
+                    </div>
+                    <Knob
+                      name="Terrain scale"
+                      value={Math.round((activeMapSite.parcelElevation.verticalExaggeration ?? 1) * 10) / 10}
+                      min={1}
+                      max={3}
+                      step={0.5}
+                      unit="×"
+                      onChange={(verticalExaggeration) => updateParcelDisplay({ verticalExaggeration })}
+                    />
+                    {activeMapSite.parcelElevation.sides.length > 0 && (
+                      <div className="sv-side-table" data-testid="site-boundary-sides">
+                        {activeMapSite.parcelElevation.sides.map((side) => (
+                          <div key={side.label} className="sv-side-row">
+                            <span>
+                              <strong>{side.label}</strong>
+                              {side.facesStreet ? " (Front)" : ""}
+                            </span>
+                            <span>
+                              {side.lengthM.toFixed(1)} m · {side.panels235}p
+                            </span>
+                            <span>↓ {side.fallM.toFixed(1)} m</span>
+                            <span className={`sv-grade-pill is-${side.gradeClass}`}>
+                              {side.gradeClass === "steep"
+                                ? "Steep"
+                                : side.gradeClass === "raked"
+                                  ? "Raked"
+                                  : "Flat"}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      className="sv-secondary-btn"
+                      data-testid="site-fetch-elevation-btn"
+                      onClick={() => void refreshParcelAndElevations()}
+                    >
+                      Refresh live government boundary &amp; DEM
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="sv-secondary-btn"
+                    data-testid="site-fetch-elevation-btn"
+                    onClick={() => void refreshParcelAndElevations()}
+                  >
+                    Load official boundary &amp; DEM elevations
                   </button>
-                ))}
+                )}
               </div>
               <label className="sv-check">
                 <input
@@ -870,6 +1108,7 @@ function Knob({
   value,
   min,
   max,
+  step = 1,
   unit = "°",
   onChange,
 }: {
@@ -877,6 +1116,7 @@ function Knob({
   value: number;
   min: number;
   max: number;
+  step?: number;
   unit?: string;
   onChange: (n: number) => void;
 }) {
@@ -890,7 +1130,7 @@ function Knob({
           type="button"
           aria-label={"Decrease " + name}
           disabled={value <= min}
-          onClick={() => onChange(value - 1)}
+          onClick={() => onChange(Math.max(min, Math.round((value - step) * 100) / 100))}
         >
           <ChevronLeft />
         </button>
@@ -898,6 +1138,7 @@ function Knob({
           type="range"
           min={min}
           max={max}
+          step={step}
           value={value}
           aria-label={name}
           onChange={(e) => onChange(e.target.valueAsNumber)}
@@ -906,7 +1147,7 @@ function Knob({
           type="button"
           aria-label={"Increase " + name}
           disabled={value >= max}
-          onClick={() => onChange(value + 1)}
+          onClick={() => onChange(Math.min(max, Math.round((value + step) * 100) / 100))}
         >
           <ChevronRight />
         </button>
