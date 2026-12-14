@@ -21,15 +21,20 @@ import {
 } from "lucide-react";
 import { useStudio } from "./store";
 import {
+  DEFAULT_PHOTO_MATCH,
+  computePhotoMatchAlignment,
   readSiteBackdrop,
   saveSiteBackdrop,
   prepareSitePhoto,
   prepareSitePhotoMatch,
   validSiteBoxes,
+  type PhotoMatchState,
   type SiteBackdrop,
 } from "./siteBackdropStore.ts";
 import {
   SAMPLE_AUSTRALIAN_SITES,
+  clampMaxTiles,
+  clampTileRadiusM,
   fetchNearbyOsmBuildings,
   geocodeStreetAddress,
   partitionSiteNeighbours,
@@ -59,15 +64,7 @@ const empty: SiteBackdrop = {
 };
 const hasPhoto = (v: SiteBackdrop) => v.photo !== null || v.name === "@garden";
 const hasContent = (v: SiteBackdrop) => hasPhoto(v) || v.boxes.length > 0 || Boolean(v.mapSite);
-const defaultPhotoMatch: NonNullable<SiteBackdrop["photoMatch"]> = {
-  shadowOpacity: 0.42,
-  maskOldHouse: false,
-  maskX: 0.25,
-  maskY: 0.28,
-  maskW: 0.5,
-  maskH: 0.36,
-  maskTone: "sky",
-};
+const defaultPhotoMatch: PhotoMatchState = DEFAULT_PHOTO_MATCH;
 const defaultMapSite: MapSiteConfig = {
   address: SAMPLE_AUSTRALIAN_SITES[0]!.address,
   lat: SAMPLE_AUSTRALIAN_SITES[0]!.lat,
@@ -82,6 +79,7 @@ const defaultMapSite: MapSiteConfig = {
   neighbours: SAMPLE_AUSTRALIAN_SITES[0]!.neighbours,
   engine: "street-3d",
   tileRadiusM: 85,
+  maxTiles: 14,
   elevationOffsetM: 0,
   parcelElevation: SAMPLE_AUSTRALIAN_SITES[0]!.parcelElevation,
 };
@@ -195,6 +193,7 @@ function Panel({
   );
   const [addressDraft, setAddressDraft] = useState(() => v.mapSite?.address ?? "");
   const [googleMapsKey, setGoogleMapsKey] = useState(() => readGoogleMapsSessionKey());
+  const [activeAlignHandle, setActiveAlignHandle] = useState<"horizon" | "left" | "right">("horizon");
   const [mapStatusNote, setMapStatusNote] = useState("");
   const [offlineNotice, setOfflineNotice] = useState("");
   const [pending, busy] = useState("");
@@ -259,8 +258,11 @@ function Panel({
   const bearing = Math.round(v.yaw);
   const ready = hasContent(v);
   const activeMapSite = v.mapSite ?? defaultMapSite;
+  const activeTileRadiusM = clampTileRadiusM(activeMapSite.tileRadiusM);
+  const activeMaxTiles = clampMaxTiles(activeMapSite.maxTiles);
   const activeEngine: SiteMapEngine = activeMapSite.engine ?? "street-3d";
-  const activePhotoMatch = v.photoMatch ?? defaultPhotoMatch;
+  const activePhotoMatch: PhotoMatchState = { ...defaultPhotoMatch, ...v.photoMatch };
+  const photoAlign = computePhotoMatchAlignment(activePhotoMatch);
   const mapPartition = partitionSiteNeighbours(activeMapSite);
   const hasUnsavedDemChanges =
     ready &&
@@ -274,7 +276,12 @@ function Panel({
   }
 
   function updateMapSiteFast(patch: Partial<MapSiteConfig>) {
-    const nextMap: MapSiteConfig = { ...activeMapSite, ...patch };
+    const nextMap: MapSiteConfig = {
+      ...activeMapSite,
+      ...patch,
+      tileRadiusM: clampTileRadiusM(patch.tileRadiusM ?? activeMapSite.tileRadiusM),
+      maxTiles: clampMaxTiles(patch.maxTiles ?? activeMapSite.maxTiles),
+    };
     // Never re-fetch 9 Esri satellite tiles or re-encode the 1536×1536 JPEG while dragging sliders!
     // SiteScene updates rotation, cleared lot pad, neighbours, terrain scale & contours live at 60 fps.
     change({
@@ -292,16 +299,21 @@ function Panel({
         show("Paste a Google Maps API key (with Map Tiles API enabled) to stream real Google 3D Tiles.");
         return;
       }
+      const clampedMap: MapSiteConfig = {
+        ...nextMap,
+        tileRadiusM: clampTileRadiusM(nextMap.tileRadiusM),
+        maxTiles: clampMaxTiles(nextMap.maxTiles),
+      };
       show("");
       change({
         mode: "address-map",
         photo: null,
-        name: nextMap.address || "Google 3D site",
-        mapSite: nextMap,
+        name: clampedMap.address || "Google 3D site",
+        mapSite: clampedMap,
         enabled: true,
       });
       setMapStatusNote(
-        `Streaming nearby Google Photorealistic 3D Tiles (${Math.round(nextMap.tileRadiusM ?? 85)} m lightweight radius · max 14 tiles). Orbit the 3D view live on the left.`,
+        `Streaming nearby Google Photorealistic 3D Tiles (${clampedMap.tileRadiusM} m lightweight radius · max ${clampedMap.maxTiles} tiles). Orbit the 3D view live on the left.`,
       );
       return;
     }
@@ -490,6 +502,8 @@ function Panel({
           lng,
           neighbours,
           engine: engineToUse,
+          tileRadiusM: clampTileRadiusM(activeMapSite.tileRadiusM),
+          maxTiles: clampMaxTiles(activeMapSite.maxTiles),
           parcelElevation,
         };
         if (engineToUse === "google-3d-tiles") {
@@ -500,7 +514,7 @@ function Panel({
             enabled: true,
           });
           setMapStatusNote(
-            `Streaming Google 3D Tiles for ${displayName} (${Math.round(nextMap.tileRadiusM ?? 85)} m radius)${
+            `Streaming Google 3D Tiles for ${displayName} (${clampTileRadiusM(nextMap.tileRadiusM)} m radius · max ${clampMaxTiles(nextMap.maxTiles)} tiles)${
               parcelElevation?.lotPlan ? ` · Lot ${parcelElevation.lotPlan}` : ""
             }.`,
           );
@@ -646,8 +660,23 @@ function Panel({
                       onChange={(e) => updateGoogleKey(e.target.value)}
                     />
                   </label>
+                  {!googleMapsKey.trim() && (
+                    <div
+                      className="sv-offline-notice"
+                      data-testid="site-google-key-guidance"
+                      role="note"
+                      style={{ fontSize: 12 }}
+                    >
+                      <strong>Google Cloud Map Tiles API setup:</strong>
+                      <ol style={{ margin: "4px 0 0 18px", padding: 0, lineHeight: 1.45 }}>
+                        <li>Enable <strong>Map Tiles API</strong> (<code>tile.googleapis.com</code>) in Google Cloud Console.</li>
+                        <li>Create a Browser API key (allow <code>http://localhost:*</code> and <code>http://127.0.0.1:*</code>).</li>
+                        <li>Paste the <code>AIza…</code> key above, or use <strong>3D Terrain Block</strong> for key-free offline LiDAR terrain.</li>
+                      </ol>
+                    </div>
+                  )}
                   <small>
-                    Streams real Google Earth 3D photogrammetry (real pitched roofs, trees, streets &amp; slopes) ONLY for the immediate nearby block so it stays light on your PC. Key stays in session memory only.
+                    Streams real Google Earth 3D photogrammetry (real pitched roofs, trees, streets &amp; slopes) ONLY for the immediate nearby block (40–150 m radius, 4–18 tiles cap). Key stays in session memory only.
                   </small>
                 </div>
               ) : (
@@ -865,11 +894,19 @@ function Panel({
                 <>
                   <Knob
                     name="Nearby tile radius"
-                    value={Math.round(activeMapSite.tileRadiusM ?? 85)}
-                    min={45}
+                    value={activeTileRadiusM}
+                    min={40}
                     max={150}
                     unit=" m"
-                    onChange={(tileRadiusM) => updateMapSiteFast({ tileRadiusM })}
+                    onChange={(tileRadiusM) => updateMapSiteFast({ tileRadiusM: clampTileRadiusM(tileRadiusM) })}
+                  />
+                  <Knob
+                    name="Max 3D tiles"
+                    value={activeMaxTiles}
+                    min={4}
+                    max={18}
+                    unit=" tiles"
+                    onChange={(tiles) => updateMapSiteFast({ maxTiles: clampMaxTiles(tiles) })}
                   />
                   <Knob
                     name="Elevation adjust"
@@ -923,9 +960,79 @@ function Panel({
           )}
           {tab === "photo" && (
             <div className="sv-photo-match" data-testid="site-photo-match-panel">
-              <div className="sv-photo" data-photo={v.mode === "photo-match" && !!source}>
+              <div
+                className="sv-photo"
+                data-photo={v.mode === "photo-match" && !!source}
+                onClick={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  if (rect.width <= 0 || rect.height <= 0) return;
+                  const nx = Math.max(0, Math.min(1, Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 1000));
+                  const ny = Math.max(0, Math.min(1, Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 1000));
+                  const nextPm: PhotoMatchState =
+                    activeAlignHandle === "horizon"
+                      ? { ...activePhotoMatch, horizonY: ny }
+                      : activeAlignHandle === "left"
+                        ? { ...activePhotoMatch, leftCorner: { x: nx, y: ny } }
+                        : { ...activePhotoMatch, rightCorner: { x: nx, y: ny } };
+                  const aligned = computePhotoMatchAlignment(nextPm);
+                  change({
+                    mode: "photo-match",
+                    photoMatch: nextPm,
+                    horizon: aligned.horizonDeg,
+                    yaw: aligned.yawDeg,
+                    enabled: true,
+                  });
+                }}
+                style={{ cursor: "crosshair" }}
+              >
                 {v.mode === "photo-match" && source ? (
-                  <img src={source} alt="Site street photo background" />
+                  <>
+                    <img
+                      src={source}
+                      alt="Site street photo background"
+                      style={{ opacity: activePhotoMatch.opacity ?? 0.85 }}
+                    />
+                    <svg
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}
+                    >
+                      <line
+                        x1="0"
+                        y1={(activePhotoMatch.horizonY ?? 0.48) * 100}
+                        x2="100"
+                        y2={(activePhotoMatch.horizonY ?? 0.48) * 100}
+                        stroke="#38bdf8"
+                        strokeWidth="0.9"
+                        strokeDasharray="3 2"
+                      />
+                      <line
+                        x1={(activePhotoMatch.leftCorner?.x ?? 0.22) * 100}
+                        y1={(activePhotoMatch.leftCorner?.y ?? 0.68) * 100}
+                        x2={(activePhotoMatch.rightCorner?.x ?? 0.78) * 100}
+                        y2={(activePhotoMatch.rightCorner?.y ?? 0.68) * 100}
+                        stroke="#f59e0b"
+                        strokeWidth="0.9"
+                      />
+                      <circle
+                        cx={(activePhotoMatch.leftCorner?.x ?? 0.22) * 100}
+                        cy={(activePhotoMatch.leftCorner?.y ?? 0.68) * 100}
+                        r="2.4"
+                        fill="#f59e0b"
+                        stroke="#0f172a"
+                        strokeWidth="0.7"
+                      />
+                      <circle
+                        cx={(activePhotoMatch.rightCorner?.x ?? 0.78) * 100}
+                        cy={(activePhotoMatch.rightCorner?.y ?? 0.68) * 100}
+                        r="2.4"
+                        fill="#10b981"
+                        stroke="#0f172a"
+                        strokeWidth="0.7"
+                      />
+                    </svg>
+                  </>
                 ) : (
                   <>
                     <ImagePlus />
@@ -939,6 +1046,99 @@ function Panel({
                   <ImagePlus /> {v.mode === "photo-match" && v.photo ? "Replace site photo" : "Upload street / drone photo"}
                 </button>
               </div>
+              <div className="sv-row" style={{ marginTop: 4 }}>
+                <strong style={{ fontSize: 12 }}>
+                  <Compass size={15} /> 3-point horizon &amp; corner alignment
+                </strong>
+                <button
+                  type="button"
+                  aria-label="Reset 3-point alignment"
+                  title="Reset 3-point alignment"
+                  data-testid="site-photo-align-reset"
+                  onClick={() => {
+                    const nextPm: PhotoMatchState = {
+                      ...activePhotoMatch,
+                      horizonY: DEFAULT_PHOTO_MATCH.horizonY,
+                      leftCorner: DEFAULT_PHOTO_MATCH.leftCorner,
+                      rightCorner: DEFAULT_PHOTO_MATCH.rightCorner,
+                    };
+                    const aligned = computePhotoMatchAlignment(nextPm);
+                    change({
+                      mode: "photo-match",
+                      photoMatch: nextPm,
+                      horizon: aligned.horizonDeg,
+                      yaw: aligned.yawDeg,
+                      enabled: true,
+                    });
+                  }}
+                >
+                  <RotateCcw />
+                </button>
+              </div>
+              <div className="sv-light" role="group" aria-label="Active Photo Match alignment point">
+                <button
+                  type="button"
+                  data-testid="site-photo-align-horizon"
+                  aria-pressed={activeAlignHandle === "horizon"}
+                  onClick={() => setActiveAlignHandle("horizon")}
+                >
+                  1. Horizon
+                </button>
+                <button
+                  type="button"
+                  data-testid="site-photo-align-left"
+                  aria-pressed={activeAlignHandle === "left"}
+                  onClick={() => setActiveAlignHandle("left")}
+                >
+                  2. Left corner
+                </button>
+                <button
+                  type="button"
+                  data-testid="site-photo-align-right"
+                  aria-pressed={activeAlignHandle === "right"}
+                  onClick={() => setActiveAlignHandle("right")}
+                >
+                  3. Right corner
+                </button>
+              </div>
+              <small data-testid="site-photo-align-summary">
+                Click the photo preview to place the selected handle · Tilt {photoAlign.horizonDeg}° · Bearing {photoAlign.yawDeg}° · Roll {photoAlign.baselineRollDeg}°
+              </small>
+              <Knob
+                name="Photo opacity"
+                value={Math.round((activePhotoMatch.opacity ?? 0.85) * 100)}
+                min={0}
+                max={100}
+                unit="%"
+                onChange={(pct) =>
+                  change({
+                    mode: "photo-match",
+                    photoMatch: { ...activePhotoMatch, opacity: Math.max(0, Math.min(1, pct / 100)) },
+                    enabled: true,
+                  })
+                }
+              />
+              <Knob
+                name="Horizon height"
+                value={Math.round((activePhotoMatch.horizonY ?? 0.48) * 100)}
+                min={10}
+                max={90}
+                unit="%"
+                onChange={(pct) => {
+                  const nextPm: PhotoMatchState = {
+                    ...activePhotoMatch,
+                    horizonY: Math.max(0, Math.min(1, pct / 100)),
+                  };
+                  const aligned = computePhotoMatchAlignment(nextPm);
+                  change({
+                    mode: "photo-match",
+                    photoMatch: nextPm,
+                    horizon: aligned.horizonDeg,
+                    yaw: aligned.yawDeg,
+                    enabled: true,
+                  });
+                }}
+              />
               <Knob
                 name="Ground shadow strength"
                 value={Math.round(activePhotoMatch.shadowOpacity * 100)}

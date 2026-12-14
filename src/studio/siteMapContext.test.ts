@@ -2,6 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   SAMPLE_AUSTRALIAN_SITES,
+  clampMaxTiles,
+  clampTileRadiusM,
   isBuildingInsideDemolitionPad,
   latLngToTileCoords,
   partitionSiteNeighbours,
@@ -51,5 +53,19 @@ describe("Slice 11: 3-Mode Site Context (Address Map, Clear Old House, Photo Mat
     assert.equal(isBuildingInsideDemolitionPad(longFootprint, 22, 8, 90), true);
     assert.equal(isBuildingInsideDemolitionPad(longFootprint, 22, 8, 0), true);
     assert.equal(isBuildingInsideDemolitionPad([[20, 20], [26, 20], [26, 26], [20, 26]], 22, 8, 0), false);
+  });
+
+  it("clamps Google 3D Tiles radius (40..150 m) and maxTiles (4..18) cleanly", () => {
+    assert.equal(clampTileRadiusM(undefined), 85);
+    assert.equal(clampTileRadiusM(Number.NaN), 85);
+    assert.equal(clampTileRadiusM(10), 40);
+    assert.equal(clampTileRadiusM(120.4), 120);
+    assert.equal(clampTileRadiusM(300), 150);
+
+    assert.equal(clampMaxTiles(undefined), 14);
+    assert.equal(clampMaxTiles(Number.NaN), 14);
+    assert.equal(clampMaxTiles(1), 4);
+    assert.equal(clampMaxTiles(12.6), 13);
+    assert.equal(clampMaxTiles(50), 18);
   });
 });

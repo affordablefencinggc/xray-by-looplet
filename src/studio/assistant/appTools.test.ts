@@ -5,6 +5,12 @@ import type { Pane } from "../store.ts";
 import { emptyProject, demonstration, revise } from "../architect/model.ts";
 import { changeAuthoredSheets } from "../architect/authoredSheetSet.ts";
 import { createAppTools, captureCanvasImage, readCatalogSourceBuilding, type AppToolPort } from "./appTools.ts";
+import {
+  hasPresentController,
+  registerPresentController,
+  requestPresentModeControl,
+  requestStreetEffectsControl,
+} from "../presentControllerBridge.ts";
 import { prepareArchitectElements, registerArchitectController, requestArchitectTool, hasArchitectController } from "./architectBridge.ts";
 import { buildDesignedScene } from "../architect/designedScene.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
@@ -151,6 +157,7 @@ test("SDK-free tools expose strict schemas; project context reports real recover
     'calculate_draft_roof_area', 'calculate_draft_duct_material', 'classify_draft_quantities',
     'calculate_draft_plumbing',
     'calculate_draft_roof_sheet_coverage', 'calculate_draft_duct_wrap',
+    'set_present_mode', 'set_street_effects',
   ]);
   for (const tool of f.tools) { assert.equal(tool.inputSchema.type, "object"); assert.equal(tool.inputSchema.additionalProperties, false); }
   f.state.hydrationStatus = "error"; f.state.persistenceRecoveryBlocked = true;
@@ -561,4 +568,134 @@ test("targeted design reads page the current revision, recover the last roofs an
   }
   assert.deepEqual(project, before);
   assert.equal(f.writes, 0);
+});
+
+test("set_present_mode and set_street_effects validate strictly, require Model pane, and stay view-only (#20)", async () => {
+  const f = fixture();
+  const before = structuredClone(f.state.job);
+  const calls: Array<{ tool: string; args: unknown }> = [];
+  let available = true;
+  f.port.presentModeAvailable = () => available;
+  f.port.setPresentMode = async (_scope, args) => {
+    calls.push({ tool: "set_present_mode", args });
+    return { enabled: true, ...(args as Record<string, unknown>), viewOnly: true };
+  };
+  f.port.setStreetEffects = async (_scope, args) => {
+    calls.push({ tool: "set_street_effects", args });
+    return { presentModeEnabled: true, settings: { shade: 40, gaps: 50, aggregate: 60, wear: 30 }, compare: true, viewOnly: true };
+  };
+
+  // Refused outside Model pane
+  assert.equal((await f.execute("set_present_mode", { expectedJobId: f.state.job.id, timePreset: "golden" })).isError, true);
+  assert.equal((await f.execute("set_street_effects", { expectedJobId: f.state.job.id, shade: 40 })).isError, true);
+  assert.equal(calls.length, 0);
+
+  f.state.pane = "model";
+  // Rejects invalid / empty arguments
+  assert.equal((await f.execute("set_present_mode", { expectedJobId: f.state.job.id })).isError, true);
+  assert.equal((await f.execute("set_present_mode", { expectedJobId: f.state.job.id, timePreset: "midnight" })).isError, true);
+  assert.equal((await f.execute("set_street_effects", { expectedJobId: f.state.job.id })).isError, true);
+  assert.equal((await f.execute("set_street_effects", { expectedJobId: f.state.job.id, shade: 150 })).isError, true);
+  assert.equal((await f.execute("set_street_effects", { expectedJobId: f.state.job.id, unknown: 1 })).isError, true);
+  assert.equal(calls.length, 0);
+
+  // Valid calls route cleanly without writing project data
+  const presentRes = await f.execute("set_present_mode", {
+    expectedJobId: f.state.job.id,
+    enabled: true,
+    timePreset: "golden",
+    glassStyle: "warm-bronze",
+    frameFinish: "brushed-bronze",
+    reframe: true,
+  });
+  assert.equal(presentRes.isError, undefined, message(presentRes));
+  const presentBody = JSON.parse(message(presentRes));
+  assert.equal(presentBody.timePreset, "golden");
+  assert.equal(presentBody.glassStyle, "warm-bronze");
+  assert.equal(presentBody.viewOnly, true);
+
+  const streetRes = await f.execute("set_street_effects", {
+    expectedJobId: f.state.job.id,
+    shade: 40,
+    gaps: 50,
+    aggregate: 60,
+    wear: 30,
+    compare: true,
+  });
+  assert.equal(streetRes.isError, undefined, message(streetRes));
+  const streetBody = JSON.parse(message(streetRes));
+  assert.equal(streetBody.compare, true);
+  assert.equal(streetBody.viewOnly, true);
+
+  // Refuses when recovery blocked or controller unavailable or project changed mid-call
+  f.state.persistenceRecoveryBlocked = true;
+  assert.equal((await f.execute("set_present_mode", { expectedJobId: f.state.job.id, enabled: false })).isError, true);
+  f.state.persistenceRecoveryBlocked = false;
+  available = false;
+  assert.equal((await f.execute("set_street_effects", { expectedJobId: f.state.job.id, reset: true })).isError, true);
+  available = true;
+  assert.deepEqual(f.state.job, before);
+  assert.equal(f.writes, 0);
+
+  // Project switch mid-call is rejected cleanly
+  const origId = f.state.job.id;
+  f.port.setPresentMode = async () => {
+    f.state.job = { ...f.state.job, id: "switched-project" };
+    return { enabled: true };
+  };
+  assert.equal((await f.execute("set_present_mode", { expectedJobId: origId, enabled: true })).isError, true);
+  assert.equal(f.writes, 0);
+});
+
+test("presentControllerBridge enforces scope identity and clean unregistration (#20)", async () => {
+  const scopeA = { projectId: "p-a", documentId: null, sourceSha256: null, sceneId: "designed", sceneSha256: "sha-a" };
+  let active = true;
+  const unregister = registerPresentController(
+    scopeA,
+    {
+      setPresentMode: (input) => ({
+        enabled: input.enabled ?? true,
+        timePreset: input.timePreset ?? "morning",
+        glassStyle: input.glassStyle ?? "coastal-smoked",
+        frameFinish: input.frameFinish ?? "monument-black",
+        landscape: input.landscape ?? true,
+        entourage: input.entourage ?? true,
+        tiltShift: input.tiltShift ?? false,
+        reframed: Boolean(input.reframe),
+        activeSceneId: null,
+        activeSceneName: null,
+        availableScenes: [],
+        viewOnly: true,
+      }),
+      setStreetEffects: (input) => ({
+        presentModeEnabled: true,
+        settings: {
+          shade: input.shade ?? 45,
+          gaps: input.gaps ?? 45,
+          aggregate: input.aggregate ?? 55,
+          wear: input.wear ?? 40,
+        },
+        compare: input.compare ?? false,
+        viewOnly: true,
+      }),
+    },
+    () => active,
+  );
+  try {
+    assert.equal(hasPresentController({ projectId: "p-a", documentId: null, sourceSha256: null }), true);
+    assert.equal(hasPresentController({ projectId: "p-b", documentId: null, sourceSha256: null }), false);
+    const snap = await requestPresentModeControl({ timePreset: "dusk" }, { projectId: "p-a", documentId: null, sourceSha256: null });
+    assert.equal(snap.timePreset, "dusk");
+    const street = await requestStreetEffectsControl({ shade: 70, compare: true }, { projectId: "p-a", documentId: null, sourceSha256: null });
+    assert.equal(street.settings.shade, 70);
+    assert.equal(street.compare, true);
+    active = false;
+    await assert.rejects(
+      requestPresentModeControl({ enabled: false }, { projectId: "p-a", documentId: null, sourceSha256: null }),
+      /project, drawing or model changed|not currently active/i,
+    );
+  } finally {
+    unregister();
+    assert.equal(hasPresentController(), false);
+  }
 });

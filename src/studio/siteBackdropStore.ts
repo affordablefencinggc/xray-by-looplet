@@ -21,8 +21,16 @@ const neighbourFootprint = z.object({
   points: z.array(z.tuple([z.number().finite(), z.number().finite()])).min(3).max(64),
   heightM: z.number().finite().min(2).max(120),
 }).strict();
+const alignmentPointSchema = z.object({
+  x: z.number().finite().min(0).max(1),
+  y: z.number().finite().min(0).max(1),
+}).strict();
 const photoMatchSchema = z.object({
   shadowOpacity: z.number().finite().min(0).max(1),
+  opacity: z.number().finite().min(0).max(1).optional(),
+  horizonY: z.number().finite().min(0).max(1).optional(),
+  leftCorner: alignmentPointSchema.optional(),
+  rightCorner: alignmentPointSchema.optional(),
   maskOldHouse: z.boolean(),
   maskX: z.number().finite().min(0).max(1),
   maskY: z.number().finite().min(0).max(1),
@@ -30,6 +38,40 @@ const photoMatchSchema = z.object({
   maskH: z.number().finite().min(0.05).max(1),
   maskTone: z.enum(["sky", "foliage", "turf"]),
 }).strict();
+export type PhotoMatchAlignmentPoint = z.infer<typeof alignmentPointSchema>;
+export type PhotoMatchState = z.infer<typeof photoMatchSchema>;
+export const DEFAULT_PHOTO_MATCH: PhotoMatchState = {
+  shadowOpacity: 0.42,
+  opacity: 0.85,
+  horizonY: 0.48,
+  leftCorner: { x: 0.22, y: 0.68 },
+  rightCorner: { x: 0.78, y: 0.68 },
+  maskOldHouse: false,
+  maskX: 0.25,
+  maskY: 0.28,
+  maskW: 0.5,
+  maskH: 0.36,
+  maskTone: "sky",
+};
+
+/** Derives camera horizon tilt (-20..20°), bearing offset (0..360°), and baseline roll from 3-point Photo Match handles. */
+export function computePhotoMatchAlignment(
+  pm: Pick<PhotoMatchState, "horizonY" | "leftCorner" | "rightCorner">,
+): { horizonDeg: number; yawDeg: number; baselineRollDeg: number; cornerSpan: number } {
+  const horizonY = pm.horizonY ?? DEFAULT_PHOTO_MATCH.horizonY!;
+  const left = pm.leftCorner ?? DEFAULT_PHOTO_MATCH.leftCorner!;
+  const right = pm.rightCorner ?? DEFAULT_PHOTO_MATCH.rightCorner!;
+  const horizonDeg = Math.max(-20, Math.min(20, Math.round((0.5 - horizonY) * 40 * 10) / 10));
+  const midX = (left.x + right.x) * 0.5;
+  const rawYaw = ((midX - 0.5) * 120) % 360;
+  const yawDeg = Math.round(((rawYaw + 360) % 360) * 10) / 10;
+  const dx = right.x - left.x;
+  const dy = right.y - left.y;
+  const baselineRollDeg =
+    Math.abs(dx) > 1e-4 ? Math.round(((Math.atan2(dy, dx) * 180) / Math.PI) * 10) / 10 : 0;
+  const cornerSpan = Math.round(Math.hypot(dx, dy) * 1000) / 1000;
+  return { horizonDeg, yawDeg, baselineRollDeg, cornerSpan };
+}
 const boundarySideSchema = z.object({
   label: z.string().min(1).max(8),
   lengthM: z.number().finite().min(0).max(5000),
@@ -73,7 +115,8 @@ const mapSiteSchema = z.object({
   showNeighbours: z.boolean(),
   neighbours: z.array(neighbourFootprint).max(120),
   engine: z.enum(["google-3d-tiles", "street-3d"]).optional(),
-  tileRadiusM: z.number().finite().min(40).max(160).optional(),
+  tileRadiusM: z.number().finite().min(40).max(150).optional(),
+  maxTiles: z.number().int().min(4).max(18).optional(),
   elevationOffsetM: z.number().finite().min(-25).max(25).optional(),
   parcelElevation: parcelElevationSchema.optional(),
 }).strict();
@@ -287,4 +330,27 @@ export async function saveSiteBackdrop(jobId: string, value: SiteBackdrop | null
     try { await access(jobId, row); }
     catch (error) { throw Error(storageWriteFailure("The site backdrop", error)); }
   });
+}
+
+export type SerializedSiteBackdropConfig = Omit<SiteBackdrop, "photo"> & { photo: null };
+
+/** Serializes SiteBackdrop settings (including Photo Match 3-point alignment & opacity) for JSON backup round-trip. */
+export function serializeSiteBackdropConfig(value: SiteBackdrop): string {
+  const validated = backdrop.parse({ ...value, photo: null });
+  return JSON.stringify(validated);
+}
+
+/** Parses and validates a JSON-serialized SiteBackdrop configuration (Photo Match alignment, opacity, mapSite, boxes). */
+export function parseSiteBackdropConfig(raw: string): SerializedSiteBackdropConfig {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw Error("The site backdrop configuration is not valid JSON.");
+  }
+  const result = backdrop.safeParse(parsed);
+  if (!result.success || result.data.photo !== null) {
+    throw Error("The site backdrop configuration failed validation.");
+  }
+  return result.data as SerializedSiteBackdropConfig;
 }

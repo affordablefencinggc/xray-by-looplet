@@ -101,7 +101,7 @@ test("effectful non-edits are classified apart from reads and from project edits
     assert.equal(isAssistantEditTool(name), false, name);
     assert.equal(assistantToolAllowed(name, false), true, name);
   }
-  for (const name of ["read_project_context", "capture_workspace_image", "read_source_sheets"]) {
+  for (const name of ["read_project_context", "capture_workspace_image", "read_source_sheets", "set_present_mode", "set_street_effects"]) {
     assert.equal(isAssistantEffectfulTool(name), false, name);
     assert.equal(isAssistantGatedTool(name), false, name);
   }
@@ -139,6 +139,8 @@ test("drawing edits and save require explicit permission; new or destructive too
     "navigate_workspace",
     "web_search",
     "control_draftsman",
+    "set_present_mode",
+    "set_street_effects",
   ]) {
     assert.equal(assistantToolAllowed(name, false), true);
   }

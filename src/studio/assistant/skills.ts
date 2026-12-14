@@ -160,6 +160,8 @@ const VIEW_TOOLS = new Set([
   "generate_render_visualisation",
   "show_design_in_model",
   "hide_designed_model",
+  "set_present_mode",
+  "set_street_effects",
   "web_search",
 ]);
 const EDIT_TOOLS = new Set([

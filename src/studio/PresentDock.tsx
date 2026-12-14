@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Camera, Columns2, Download, Eye, EyeOff, Layers, Maximize2, Minimize2, RotateCcw, Sun, X } from "lucide-react";
+import { Archive, Camera, Columns2, Download, Eye, EyeOff, GitCompare, Layers, Maximize2, Minimize2, RotateCcw, Sparkles, Sun, X } from "lucide-react";
 import { STREET_DEFAULTS, type StreetSettings } from "./studyGround";
 import "./presentDock.css";
 
@@ -19,9 +19,25 @@ export type PresentStreetEffectsProps = {
   onReset: () => void;
 };
 
+export type PresentPathTraceProps = {
+  rendering: { completed: number; total: number } | null;
+  busy: boolean;
+  onRender32: () => void;
+  onRender64: () => void;
+  onCancel: () => void;
+  diffActive: boolean;
+  diffSummary: string | null;
+  onToggleDiff: () => void;
+  batchExport: { completed: number; total: number } | null;
+  sceneCount: number;
+  onBatchExport4K: () => void;
+  onCancelBatchExport4K: () => void;
+};
+
 type PresentDockProps = {
   panels: Record<Panel["key"], ReactNode>;
   streetEffects?: PresentStreetEffectsProps;
+  pathTrace?: PresentPathTraceProps;
   status: string | null;
   fullscreen: boolean;
   onToggleFullscreen: () => void;
@@ -36,7 +52,7 @@ const STREET_SLIDERS: ReadonlyArray<{ key: keyof StreetSettings; label: string }
 ];
 
 /** The presentation owns its own shortcuts only while the orbit controls are mounted. */
-export function PresentDock({ panels: content, streetEffects, status, fullscreen, onToggleFullscreen, onExit }: PresentDockProps) {
+export function PresentDock({ panels: content, streetEffects, pathTrace, status, fullscreen, onToggleFullscreen, onExit }: PresentDockProps) {
   const [drawer, setDrawer] = useState<Panel | null>(null);
   const [hidden, setHidden] = useState(false);
   const panelId = useId();
@@ -134,6 +150,133 @@ export function PresentDock({ panels: content, streetEffects, status, fullscreen
                 <button type="button" ref={close} aria-label="Close panel" onClick={closeDrawer}><X size={17} /></button>
               </div>
               {content[drawer.key]}
+              {drawer.key === "export" && pathTrace && (
+                <div
+                  data-testid="present-pathtrace-section"
+                  style={{
+                    borderTop: "1px solid rgba(255, 255, 255, 0.16)",
+                    paddingTop: "10px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                    fontSize: "13px",
+                  }}
+                >
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: "12px",
+                      lineHeight: 1.4,
+                      color: "#cfe8e3",
+                    }}
+                    title="Built on Three.js progressive accumulation; upstream three-gpu-pathtracer (MIT) awaits offline package approval."
+                  >
+                    Path-Trace Accumulation (Three.js progressive GI + SSAO; upstream three-gpu-pathtracer MIT awaits offline package approval)
+                  </p>
+                  {pathTrace.rendering ? (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                      <div
+                        role="progressbar"
+                        data-testid="present-pathtrace-progress"
+                        aria-label="Path-trace sample accumulation progress"
+                        aria-valuemin={0}
+                        aria-valuemax={pathTrace.rendering.total}
+                        aria-valuenow={pathTrace.rendering.completed}
+                        style={{
+                          height: "8px",
+                          width: "100%",
+                          borderRadius: "999px",
+                          background: "rgba(255, 255, 255, 0.14)",
+                          overflow: "hidden",
+                        }}
+                      >
+                        <div
+                          style={{
+                            height: "100%",
+                            width: `${Math.round((pathTrace.rendering.completed / Math.max(1, pathTrace.rendering.total)) * 100)}%`,
+                            background: "#93e5d2",
+                            transition: "width 120ms linear",
+                          }}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        data-testid="present-cancel-pathtrace"
+                        style={{ minHeight: "44px", fontSize: "13px", background: "rgba(239, 68, 68, 0.22)", borderColor: "rgba(248, 113, 113, 0.45)" }}
+                        onClick={pathTrace.onCancel}
+                      >
+                        <X size={15} />
+                        Cancel path-trace ({pathTrace.rendering.completed}/{pathTrace.rendering.total})
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="present-dock-pair">
+                      <button
+                        type="button"
+                        data-testid="present-pathtrace-32"
+                        disabled={pathTrace.busy}
+                        title="Render 32-sample progressive Halton AA + solar-disk penumbra + hemisphere GI + SSAO still (upstream three-gpu-pathtracer MIT awaits offline package approval)"
+                        style={{ minHeight: "44px", fontSize: "13px" }}
+                        onClick={pathTrace.onRender32}
+                      >
+                        <Sparkles size={15} />
+                        Path-trace 32×
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="present-pathtrace-64"
+                        disabled={pathTrace.busy}
+                        title="Render 64-sample progressive Halton AA + solar-disk penumbra + hemisphere GI + SSAO still (upstream three-gpu-pathtracer MIT awaits offline package approval)"
+                        style={{ minHeight: "44px", fontSize: "13px" }}
+                        onClick={pathTrace.onRender64}
+                      >
+                        <Sparkles size={15} />
+                        Path-trace 64×
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    data-testid="present-geometry-lock-diff"
+                    aria-pressed={pathTrace.diffActive}
+                    disabled={pathTrace.busy}
+                    title="Compare rendered still against Geometry-Lock edge and depth buffers"
+                    style={{ minHeight: "44px", fontSize: "13px", justifyContent: "flex-start" }}
+                    onClick={pathTrace.onToggleDiff}
+                  >
+                    <GitCompare size={15} />
+                    <span>{pathTrace.diffActive ? "Hide Geometry-Lock diff" : "Geometry-Lock diff overlay"}</span>
+                    {pathTrace.diffSummary && (
+                      <span style={{ marginLeft: "auto", fontSize: "12px", opacity: 0.9 }}>
+                        {pathTrace.diffSummary}
+                      </span>
+                    )}
+                  </button>
+                  {pathTrace.batchExport ? (
+                    <button
+                      type="button"
+                      data-testid="present-cancel-batch-4k"
+                      style={{ minHeight: "44px", fontSize: "13px", background: "rgba(239, 68, 68, 0.22)", borderColor: "rgba(248, 113, 113, 0.45)" }}
+                      onClick={pathTrace.onCancelBatchExport4K}
+                    >
+                      <X size={15} />
+                      Cancel 4K ZIP ({pathTrace.batchExport.completed}/{pathTrace.batchExport.total})
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      data-testid="present-batch-export-4k"
+                      disabled={pathTrace.busy || pathTrace.sceneCount === 0}
+                      title={pathTrace.sceneCount === 0 ? "Save at least one camera scene to batch export 4K ZIP" : `Export all ${pathTrace.sceneCount} saved camera scenes as a 4K PNG ZIP`}
+                      style={{ minHeight: "44px", fontSize: "13px", justifyContent: "flex-start" }}
+                      onClick={pathTrace.onBatchExport4K}
+                    >
+                      <Archive size={15} />
+                      <span>Batch 4K ZIP ({pathTrace.sceneCount})</span>
+                    </button>
+                  )}
+                </div>
+              )}
               {drawer.key === "materials" && streetEffects && (
                 <details
                   data-testid="present-street-details"

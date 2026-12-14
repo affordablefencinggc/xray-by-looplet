@@ -467,6 +467,243 @@ export type StudioStillResult = {
   ssaoApplied: boolean;
 };
 
+export const PATH_TRACE_UPSTREAM_NOTICE =
+  "Built on Three.js progressive accumulation; upstream three-gpu-pathtracer (MIT) awaits offline package approval.";
+
+/**
+ * Computes a deterministic cosine-weighted Halton hemisphere direction scaled to `radius`
+ * for progressive GI sky/ground bounce accumulation.
+ */
+export function hemisphereGiBounceOffset(
+  radius: number,
+  sampleIndex: number,
+  hemisphereSign: 1 | -1 = 1,
+): [number, number, number] {
+  if (!Number.isFinite(radius) || radius <= 0) return [0, 0, 0];
+  const u1 = halton(sampleIndex, 11);
+  const u2 = halton(sampleIndex, 13);
+  const phi = u1 * Math.PI * 2;
+  const sinTheta = Math.sqrt(Math.max(0, Math.min(1, u2)));
+  const cosTheta = Math.sqrt(Math.max(0, 1 - sinTheta * sinTheta));
+  return [
+    Math.cos(phi) * sinTheta * radius,
+    cosTheta * radius * hemisphereSign,
+    Math.sin(phi) * sinTheta * radius,
+  ];
+}
+
+export type GeometryLockDiffMetrics = {
+  width: number;
+  height: number;
+  geometryEdgeCount: number;
+  matchedEdgeCount: number;
+  edgeMatchRatio: number;
+  meanEdgeDelta: number;
+  maxDepthEdgeDivergence: number;
+};
+
+export type GeometryLockDiffResult = {
+  metrics: GeometryLockDiffMetrics;
+  overlayRgba: Uint8ClampedArray;
+};
+
+/**
+ * Compares a rendered RGBA still buffer against Geometry-Lock edge & optional linear depth
+ * pass buffers, returning quantitative edge-lock metrics and a visual diff overlay RGBA buffer
+ * (green = locked edge aligned, amber/coral = edge divergence). Pure & deterministic.
+ */
+export function computeGeometryLockDiff(params: {
+  renderedRgba: Uint8ClampedArray | Uint8Array;
+  width: number;
+  height: number;
+  geometryEdgesRgba: Uint8ClampedArray | Uint8Array;
+  edgeWidth?: number;
+  edgeHeight?: number;
+  geometryDepthRgba?: Uint8ClampedArray | Uint8Array | null;
+  edgeThreshold?: number;
+}): GeometryLockDiffResult {
+  const width = Math.max(1, Math.floor(params.width));
+  const height = Math.max(1, Math.floor(params.height));
+  const edgeWidth = Math.max(1, Math.floor(params.edgeWidth ?? width));
+  const edgeHeight = Math.max(1, Math.floor(params.edgeHeight ?? height));
+  const threshold = Math.max(0.05, Math.min(0.95, params.edgeThreshold ?? 0.22));
+  const { renderedRgba, geometryEdgesRgba, geometryDepthRgba } = params;
+
+  const count = width * height;
+  const luma = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const o = i * 4;
+    if (o + 2 >= renderedRgba.length) break;
+    luma[i] = (0.299 * renderedRgba[o]! + 0.587 * renderedRgba[o + 1]! + 0.114 * renderedRgba[o + 2]!) / 255;
+  }
+
+  const lumaAt = (x: number, y: number) => {
+    const cx = x < 0 ? 0 : x >= width ? width - 1 : x;
+    const cy = y < 0 ? 0 : y >= height ? height - 1 : y;
+    return luma[cy * width + cx]!;
+  };
+
+  const renderEdge = new Float32Array(count);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const gx =
+        -lumaAt(x - 1, y - 1) - 2 * lumaAt(x - 1, y) - lumaAt(x - 1, y + 1) +
+        lumaAt(x + 1, y - 1) + 2 * lumaAt(x + 1, y) + lumaAt(x + 1, y + 1);
+      const gy =
+        -lumaAt(x - 1, y - 1) - 2 * lumaAt(x, y - 1) - lumaAt(x + 1, y - 1) +
+        lumaAt(x - 1, y + 1) + 2 * lumaAt(x, y + 1) + lumaAt(x + 1, y + 1);
+      renderEdge[y * width + x] = Math.min(1, Math.hypot(gx, gy) * 1.4);
+    }
+  }
+
+  const geoSample = (buf: Uint8ClampedArray | Uint8Array, x: number, y: number): number => {
+    const sx = Math.min(edgeWidth - 1, Math.max(0, Math.floor(((x + 0.5) / width) * edgeWidth)));
+    const sy = Math.min(edgeHeight - 1, Math.max(0, Math.floor(((y + 0.5) / height) * edgeHeight)));
+    const o = (sy * edgeWidth + sx) * 4;
+    if (o >= buf.length) return 0;
+    return buf[o]! / 255;
+  };
+
+  const overlayRgba = new Uint8ClampedArray(count * 4);
+  let geometryEdgeCount = 0;
+  let matchedEdgeCount = 0;
+  let deltaSum = 0;
+  let maxDepthEdgeDivergence = 0;
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const idx = y * width + x;
+      const o = idx * 4;
+      const baseR = o + 2 < renderedRgba.length ? renderedRgba[o]! : 0;
+      const baseG = o + 2 < renderedRgba.length ? renderedRgba[o + 1]! : 0;
+      const baseB = o + 2 < renderedRgba.length ? renderedRgba[o + 2]! : 0;
+
+      // Subtle dimmed underlay so edge alignment pops clearly
+      let outR = Math.round(baseR * 0.42);
+      let outG = Math.round(baseG * 0.45);
+      let outB = Math.round(baseB * 0.48);
+
+      const gEdge = geoSample(geometryEdgesRgba, x, y);
+      let localRenderEdge = renderEdge[idx]!;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = Math.min(width - 1, Math.max(0, x + dx));
+          const ny = Math.min(height - 1, Math.max(0, y + dy));
+          const val = renderEdge[ny * width + nx]!;
+          if (val > localRenderEdge) localRenderEdge = val;
+        }
+      }
+
+      if (gEdge >= threshold) {
+        geometryEdgeCount++;
+        const delta = Math.abs(gEdge - localRenderEdge);
+        deltaSum += delta;
+        const matched = localRenderEdge >= threshold * 0.45;
+        if (matched) {
+          matchedEdgeCount++;
+          // Emerald green = geometry edge locked & verified in rendered image
+          outR = Math.round(outR * 0.2 + 34 * 0.8);
+          outG = Math.round(outG * 0.2 + 197 * 0.8);
+          outB = Math.round(outB * 0.2 + 94 * 0.8);
+        } else {
+          if (geometryDepthRgba) {
+            const dC = geoSample(geometryDepthRgba, x, y);
+            const dR = geoSample(geometryDepthRgba, Math.min(width - 1, x + 1), y);
+            const dD = geoSample(geometryDepthRgba, x, Math.min(height - 1, y + 1));
+            const depthStep = Math.max(Math.abs(dC - dR), Math.abs(dC - dD));
+            if (depthStep > maxDepthEdgeDivergence) maxDepthEdgeDivergence = depthStep;
+          }
+          // Amber-coral = edge divergence / low contrast against sky or shadow
+          outR = Math.round(outR * 0.15 + 245 * 0.85);
+          outG = Math.round(outG * 0.15 + 158 * 0.85);
+          outB = Math.round(outB * 0.15 + 11 * 0.85);
+        }
+      } else if (localRenderEdge >= 0.45 && gEdge < threshold * 0.35) {
+        // Rendered texture/shadow detail (subtle cyan tint)
+        outR = Math.round(outR * 0.72 + 56 * 0.28);
+        outG = Math.round(outG * 0.72 + 189 * 0.28);
+        outB = Math.round(outB * 0.72 + 248 * 0.28);
+      }
+
+      overlayRgba[o] = outR;
+      overlayRgba[o + 1] = outG;
+      overlayRgba[o + 2] = outB;
+      overlayRgba[o + 3] = 255;
+    }
+  }
+
+  return {
+    metrics: {
+      width,
+      height,
+      geometryEdgeCount,
+      matchedEdgeCount,
+      edgeMatchRatio: geometryEdgeCount > 0 ? matchedEdgeCount / geometryEdgeCount : 1,
+      meanEdgeDelta: geometryEdgeCount > 0 ? deltaSum / geometryEdgeCount : 0,
+      maxDepthEdgeDivergence,
+    },
+    overlayRgba,
+  };
+}
+
+function loadCanvasImageData(dataUrl: string): Promise<ImageData | null> {
+  if (typeof document === "undefined" || typeof Image === "undefined") return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth || img.width || 1;
+      c.height = img.naturalHeight || img.height || 1;
+      const ctx = c.getContext("2d");
+      if (!ctx) {
+        resolve(null);
+        return;
+      }
+      ctx.drawImage(img, 0, 0);
+      resolve(ctx.getImageData(0, 0, c.width, c.height));
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+}
+
+/**
+ * Browser helper: decodes rendered beauty PNG and Geometry-Lock edge/depth PNGs,
+ * runs `computeGeometryLockDiff`, and returns a PNG data URL overlay + metrics.
+ */
+export async function createGeometryLockDiffOverlayDataUrl(
+  renderedDataUrl: string,
+  edgesDataUrl: string,
+  depthDataUrl?: string | null,
+): Promise<{ dataUrl: string; metrics: GeometryLockDiffMetrics } | null> {
+  if (typeof document === "undefined") return null;
+  const [renderedImg, edgesImg, depthImg] = await Promise.all([
+    loadCanvasImageData(renderedDataUrl),
+    loadCanvasImageData(edgesDataUrl),
+    depthDataUrl ? loadCanvasImageData(depthDataUrl) : Promise.resolve(null),
+  ]);
+  if (!renderedImg || !edgesImg) return null;
+  const diff = computeGeometryLockDiff({
+    renderedRgba: renderedImg.data,
+    width: renderedImg.width,
+    height: renderedImg.height,
+    geometryEdgesRgba: edgesImg.data,
+    edgeWidth: edgesImg.width,
+    edgeHeight: edgesImg.height,
+    geometryDepthRgba:
+      depthImg && depthImg.width === edgesImg.width && depthImg.height === edgesImg.height ? depthImg.data : null,
+  });
+  const out = document.createElement("canvas");
+  out.width = diff.metrics.width;
+  out.height = diff.metrics.height;
+  const ctx = out.getContext("2d");
+  if (!ctx) return null;
+  const outImg = ctx.createImageData(diff.metrics.width, diff.metrics.height);
+  outImg.data.set(diff.overlayRgba);
+  ctx.putImageData(outImg, 0, 0);
+  return { dataUrl: out.toDataURL("image/png"), metrics: diff.metrics };
+}
+
 /**
  * Renders a progressive multi-sample anti-aliased + soft-penumbra + WebGL2 SSAO contact-shadow
  * studio still directly from the live Three.js Present Mode scene (100% geometry-faithful,
@@ -601,6 +838,200 @@ export async function renderProgressiveStudioStill(
       ssaoApplied: aoBuffer !== null,
     };
   } finally {
+    camera.position.copy(prevCamPos);
+    camera.quaternion.copy(prevCamQuat);
+    camera.clearViewOffset();
+    camera.aspect = prevAspect;
+    camera.updateProjectionMatrix();
+    if (tiltShift) camera.projectionMatrix.elements[9] = -0.14;
+    sun.position.copy(prevSunPos);
+    renderer.setPixelRatio(prevPixelRatio);
+    renderer.setSize(prevSize.x, prevSize.y, false);
+    renderer.render(scene, camera);
+  }
+}
+
+export type ProgressivePathTraceOptions = Omit<StudioStillOptions, "samples"> & {
+  /** Sample count (typically 32 or 64; clamped to [1, 64]). Defaults to 32. */
+  samples?: number;
+  /** Hemisphere GI bounce fill intensity factor (0..1.5, default 0.65). */
+  giBounceStrength?: number;
+  /** Optional progressive preview callback invoked during accumulation. */
+  onPreview?: (dataUrl: string, completed: number, total: number) => void;
+};
+
+export type ProgressivePathTraceResult = StudioStillResult & {
+  engine: "Path-Trace Accumulation";
+  upstreamNotice: string;
+  giSamples: number;
+};
+
+/**
+ * Progressive path-trace-style accumulation renderer built on existing Three.js
+ * (offline-package fallback while upstream `three-gpu-pathtracer` MIT awaits approval).
+ * Accumulates 32/64 samples with Halton sub-pixel AA jitter, solar-disk soft penumbra,
+ * cosine-weighted hemisphere GI bounce lights, and half-res WebGL2 bilateral SSAO.
+ */
+export async function renderProgressivePathTraceStill(
+  opts: ProgressivePathTraceOptions,
+): Promise<ProgressivePathTraceResult | null> {
+  const {
+    renderer,
+    scene,
+    camera,
+    sun,
+    center,
+    width,
+    height,
+    samples = 32,
+    metadataStamp,
+    tiltShift = false,
+    enableSsao = true,
+    aoStrength = 0.76,
+    giBounceStrength = 0.65,
+    onProgress,
+    onPreview,
+    signal,
+  } = opts;
+  if (signal?.aborted) return null;
+
+  const startedAt = performance.now();
+  const totalSamples = Math.max(1, Math.min(64, Math.round(samples)));
+  const bounceFactor = Math.max(0, Math.min(1.5, giBounceStrength));
+
+  const prevSize = new THREE.Vector2();
+  renderer.getSize(prevSize);
+  const prevPixelRatio = renderer.getPixelRatio();
+  const prevAspect = camera.aspect;
+  const prevCamPos = camera.position.clone();
+  const prevCamQuat = camera.quaternion.clone();
+  const prevSunPos = sun.position.clone();
+  const baseSunOffset: [number, number, number] = [
+    prevSunPos.x - center.x,
+    prevSunPos.y - center.y,
+    prevSunPos.z - center.z,
+  ];
+  const bounceRadius = Math.max(12, Math.hypot(...baseSunOffset) * 0.7);
+
+  const sampleCanvas = document.createElement("canvas");
+  sampleCanvas.width = width;
+  sampleCanvas.height = height;
+  const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+  if (!sampleCtx) return null;
+
+  const accum = new Float32Array(width * height * 4);
+  const previewImg = onPreview ? sampleCtx.createImageData(width, height) : null;
+
+  // Temporary hemisphere GI bounce fill light jittered per sample across sky/ground hemispheres
+  const giBounceLight = new THREE.DirectionalLight("#dbeafe", 0);
+  giBounceLight.castShadow = false;
+  giBounceLight.target.position.copy(center);
+  scene.add(giBounceLight, giBounceLight.target);
+
+  try {
+    renderer.setPixelRatio(1);
+    renderer.setSize(width, height, false);
+    camera.position.copy(prevCamPos);
+    camera.quaternion.copy(prevCamQuat);
+    camera.aspect = width / height;
+    camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+    if (tiltShift) camera.projectionMatrix.elements[9] = -0.14;
+
+    const aoW = Math.max(160, Math.round(width * 0.5));
+    const aoH = Math.max(90, Math.round(height * 0.5));
+    const aoBuffer = enableSsao ? renderSceneSsaoBuffer(renderer, scene, camera, aoW, aoH) : null;
+
+    for (let s = 1; s <= totalSamples; s++) {
+      if (signal?.aborted) return null;
+
+      camera.position.copy(prevCamPos);
+      camera.quaternion.copy(prevCamQuat);
+      const [jx, jy] = s === 1 ? [0, 0] : haltonSubpixelJitter(s);
+      camera.setViewOffset(width, height, jx, jy, width, height);
+      camera.updateProjectionMatrix();
+      if (tiltShift) camera.projectionMatrix.elements[9] += -0.14;
+
+      // Soft solar-disk penumbra jitter
+      const [sx, sy, sz] = sunDiskJitterOffset(baseSunOffset, s, 1.65);
+      sun.position.set(center.x + sx, center.y + sy, center.z + sz);
+      sun.shadow.needsUpdate = true;
+
+      // Cosine-weighted hemisphere GI bounce light (alternates cool sky & warm ground bounce)
+      const isSkyBounce = s % 2 === 1;
+      const [bx, by, bz] = hemisphereGiBounceOffset(bounceRadius, s, isSkyBounce ? 1 : -1);
+      giBounceLight.position.set(center.x + bx, center.y + by, center.z + bz);
+      giBounceLight.color.set(isSkyBounce ? "#cde3ff" : "#ffe0bd");
+      giBounceLight.intensity = (isSkyBounce ? 0.34 : 0.24) * bounceFactor;
+
+      renderer.render(scene, camera);
+      sampleCtx.drawImage(renderer.domElement, 0, 0, width, height);
+      const frame = sampleCtx.getImageData(0, 0, width, height).data;
+      for (let i = 0; i < accum.length; i++) {
+        accum[i] += frame[i]!;
+      }
+
+      onProgress(s, totalSamples);
+      if (onPreview && previewImg && (s === 1 || s % 4 === 0 || s === totalSamples)) {
+        const inv = 1 / s;
+        for (let i = 0; i < accum.length; i += 4) {
+          previewImg.data[i] = Math.min(255, Math.round(accum[i]! * inv));
+          previewImg.data[i + 1] = Math.min(255, Math.round(accum[i + 1]! * inv));
+          previewImg.data[i + 2] = Math.min(255, Math.round(accum[i + 2]! * inv));
+          previewImg.data[i + 3] = 255;
+        }
+        sampleCtx.putImageData(previewImg, 0, 0);
+        onPreview(sampleCanvas.toDataURL("image/png"), s, totalSamples);
+      }
+
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    }
+
+    if (signal?.aborted) return null;
+
+    const outImg = sampleCtx.createImageData(width, height);
+    const inv = 1 / totalSamples;
+    for (let i = 0; i < accum.length; i += 4) {
+      outImg.data[i] = Math.min(255, Math.round(accum[i]! * inv));
+      outImg.data[i + 1] = Math.min(255, Math.round(accum[i + 1]! * inv));
+      outImg.data[i + 2] = Math.min(255, Math.round(accum[i + 2]! * inv));
+      outImg.data[i + 3] = 255;
+    }
+    compositeStudioSsaoBuffer(outImg.data, width, height, aoBuffer, aoW, aoH, aoStrength);
+    sampleCtx.putImageData(outImg, 0, 0);
+
+    if (metadataStamp) {
+      const padX = Math.round(width * 0.016);
+      const padY = Math.round(height * 0.018);
+      const fontSize = Math.max(13, Math.round(height * 0.015));
+      sampleCtx.font = `600 ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
+      const fullStamp = `${metadataStamp} · Path-Trace Accumulation (${totalSamples}× GI${aoBuffer ? "+SSAO" : ""})`;
+      const textW = sampleCtx.measureText(fullStamp).width;
+      const boxW = Math.min(width - padX * 2, textW + 24);
+      const boxH = fontSize + 14;
+      const bx = width - boxW - padX;
+      const by = height - boxH - padY;
+      sampleCtx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      sampleCtx.fillRect(bx, by, boxW, boxH);
+      sampleCtx.fillStyle = "rgba(248, 250, 252, 0.96)";
+      sampleCtx.textBaseline = "middle";
+      sampleCtx.fillText(fullStamp, bx + 12, by + boxH * 0.5, boxW - 24);
+    }
+
+    return {
+      dataUrl: sampleCanvas.toDataURL("image/png"),
+      width,
+      height,
+      samples: totalSamples,
+      elapsedMs: Math.round(performance.now() - startedAt),
+      ssaoApplied: aoBuffer !== null,
+      engine: "Path-Trace Accumulation",
+      upstreamNotice: PATH_TRACE_UPSTREAM_NOTICE,
+      giSamples: totalSamples,
+    };
+  } finally {
+    scene.remove(giBounceLight, giBounceLight.target);
+    giBounceLight.dispose();
     camera.position.copy(prevCamPos);
     camera.quaternion.copy(prevCamQuat);
     camera.clearViewOffset();

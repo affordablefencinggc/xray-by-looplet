@@ -28,9 +28,20 @@ export type MapSiteConfig = {
   neighbours: MapNeighbourFootprint[];
   engine?: SiteMapEngine;
   tileRadiusM?: number;
+  maxTiles?: number;
   elevationOffsetM?: number;
   parcelElevation?: SiteParcelElevationData;
 };
+
+/** Clamps Google 3D Tiles nearby block radius to 40..150 m (default 85 m). */
+export function clampTileRadiusM(value?: number): number {
+  return Math.max(40, Math.min(150, typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 85));
+}
+
+/** Clamps Google 3D Tiles concurrent tile budget to 4..18 tiles (default 14). */
+export function clampMaxTiles(value?: number): number {
+  return Math.max(4, Math.min(18, typeof value === "number" && Number.isFinite(value) ? Math.round(value) : 14));
+}
 
 export const SAMPLE_AUSTRALIAN_SITES: ReadonlyArray<{
   label: string;

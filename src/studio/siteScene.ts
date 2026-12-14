@@ -1,7 +1,14 @@
 import * as T from "three";
 import type { SiteBackdrop, SiteBox } from "./siteBackdropStore.ts";
 import { bearingRotation, sitePose } from "./siteMeasurements.ts";
-import { partitionSiteNeighbours, tileSpanMetres, type MapSiteConfig, type SitePadFinish } from "./siteMapContext.ts";
+import {
+  clampMaxTiles,
+  clampTileRadiusM,
+  partitionSiteNeighbours,
+  tileSpanMetres,
+  type MapSiteConfig,
+  type SitePadFinish,
+} from "./siteMapContext.ts";
 import {
   loadGooglePhotoreal3DTiles,
   readGoogleMapsSessionKey,
@@ -940,9 +947,11 @@ export function createSiteScene({
     const mapSite = nextMode === "address-map" ? next?.mapSite ?? null : null;
     const useGoogle3D = Boolean(mapSite && mapSite.engine === "google-3d-tiles");
     const sessionGoogleKey = useGoogle3D ? readGoogleMapsSessionKey() : "";
+    const clampedRadiusM = mapSite ? clampTileRadiusM(mapSite.tileRadiusM) : 85;
+    const clampedMaxTiles = mapSite ? clampMaxTiles(mapSite.maxTiles) : 14;
     const desiredTilesKey =
       useGoogle3D && mapSite && sessionGoogleKey
-        ? `${mapSite.lat.toFixed(5)}|${mapSite.lng.toFixed(5)}|${Math.round(mapSite.tileRadiusM ?? 85)}|${sessionGoogleKey.slice(-6)}`
+        ? `${mapSite.lat.toFixed(5)}|${mapSite.lng.toFixed(5)}|${clampedRadiusM}|${clampedMaxTiles}|${sessionGoogleKey.slice(-6)}`
         : "";
 
     if (desiredTilesKey !== photorealTilesKey) {
@@ -958,8 +967,8 @@ export function createSiteScene({
           lng: mapSite.lng,
           padWidthM: mapSite.padWidthM,
           padDepthM: mapSite.padDepthM,
-          radiusM: mapSite.tileRadiusM ?? 85,
-          maxTiles: 14,
+          radiusM: clampedRadiusM,
+          maxTiles: clampedMaxTiles,
           cancelToken: token,
         }).then(
           (handle) => {
@@ -1168,7 +1177,7 @@ export function createSiteScene({
             enabled: active.mapSite.clearOldHouse,
             padWidthM: active.mapSite.padWidthM,
             padDepthM: active.mapSite.padDepthM,
-            outerRadiusM: active.mapSite.tileRadiusM ?? 85,
+            outerRadiusM: clampTileRadiusM(active.mapSite.tileRadiusM),
             rotationDeg: active.mapSite.rotationDeg,
             originX: b.x,
             originY: b.grade,

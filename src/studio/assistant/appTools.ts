@@ -11,6 +11,14 @@ import type { FencingJob } from "../domain.ts";
 import type { Pane } from "../store.ts";
 import { ARCHITECT_BATCH_LIMIT, architectDrawSchema, architectReadSchema, architectRevisionSchema, hasArchitectController, requestArchitectTool } from "./architectBridge.ts";
 import { draftsmanControlSchema, draftsmanMcpActions, draftsmanMcpSchema, hasDraftsmanController, requestDraftsmanTool, type DraftsmanAction, type DraftsmanScopeExpectation } from "./draftsmanBridge.ts";
+import {
+  hasPresentController,
+  presentModeControlSchema,
+  requestPresentModeControl,
+  requestStreetEffectsControl,
+  streetEffectsControlSchema,
+  type PresentScopeExpectation,
+} from "../presentControllerBridge.ts";
 import { DESIGNED_SCENE_ENTRY, WORKBENCH_STRUCTURE, loadCatalogScene, sourceBuildingQuerySchema, summariseSourceBuilding, type SourceBuildingQuery } from "./workbenchStructure.ts";
 import { isFeatureless } from "../canvasBlank.ts";
 import type { SourceBuilding } from "../sourceBuilding.ts";
@@ -66,6 +74,9 @@ export type AppToolPort = {
   openArchitectWorkspace?(expectedJobId: string): Promise<void>;
   draftsman?(scope: DraftsmanScopeExpectation, action: DraftsmanAction, args?: unknown): Promise<unknown>;
   draftsmanAvailable?(scope: DraftsmanScopeExpectation): boolean;
+  presentModeAvailable?(scope: PresentScopeExpectation): boolean;
+  setPresentMode?(scope: PresentScopeExpectation, args: unknown): Promise<unknown>;
+  setStreetEffects?(scope: PresentScopeExpectation, args: unknown): Promise<unknown>;
   sourceBuilding?(query: SourceBuildingQuery): Promise<unknown>;
   /** Saved sidecar storage shared with the Sheets pane (browser localStorage). */
   storage?: Pick<Storage, "getItem" | "setItem">;
@@ -1055,6 +1066,70 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         checkProject(await port.getState(), args.expectedJobId);
         return text({ projectId: state.job.id, projectRevision: state.job.revision, ...result });
       })),
+    tool(
+      "set_present_mode",
+      "View-only control for the mounted 3D Model viewer's Present Mode: toggle Present Mode, set time of day (morning, midday, golden, dusk), architectural glassStyle, frameFinish, landscape, entourage, 24mm tiltShift, reframe camera, or glide to a saved scene (sceneId / sceneName). Does not edit project geometry or write to project files.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          enabled: { type: "boolean" },
+          timePreset: { enum: ["morning", "midday", "golden", "dusk"] },
+          glassStyle: glassStyleSchema,
+          frameFinish: frameFinishSchema,
+          landscape: { type: "boolean" },
+          entourage: { type: "boolean" },
+          tiltShift: { type: "boolean" },
+          reframe: { type: "boolean" },
+          sceneId: { type: "string", minLength: 1, maxLength: 100 },
+          sceneName: { type: "string", minLength: 1, maxLength: 80 },
+        },
+        ["expectedJobId"],
+      ),
+      async input => {
+        const raw = z.object({ expectedJobId: idSchema }).passthrough().parse(input);
+        const { expectedJobId, ...payload } = raw;
+        const parsed = presentModeControlSchema.parse(payload);
+        const state = await port.getState();
+        checkProject(state, expectedJobId);
+        const scope = activeDraftsmanScope(state);
+        if (state.pane !== "model" || !port.presentModeAvailable?.(scope) || !port.setPresentMode) {
+          throw Error("Open the Model viewer and wait for it to load before controlling Present Mode.");
+        }
+        const result = await port.setPresentMode(scope, parsed);
+        checkProject(await port.getState(), expectedJobId);
+        return text(result);
+      },
+    ),
+    tool(
+      "set_street_effects",
+      "View-only control for the mounted 3D Model viewer's Present Mode street & lawn shader effects: shade (0-100), gaps (0-100), aggregate (0-100), wear (0-100), Before/After compare divider, or reset to defaults. Does not edit project geometry or write to project files.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          shade: { type: "number", minimum: 0, maximum: 100 },
+          gaps: { type: "number", minimum: 0, maximum: 100 },
+          aggregate: { type: "number", minimum: 0, maximum: 100 },
+          wear: { type: "number", minimum: 0, maximum: 100 },
+          compare: { type: "boolean" },
+          reset: { type: "boolean" },
+        },
+        ["expectedJobId"],
+      ),
+      async input => {
+        const raw = z.object({ expectedJobId: idSchema }).passthrough().parse(input);
+        const { expectedJobId, ...payload } = raw;
+        const parsed = streetEffectsControlSchema.parse(payload);
+        const state = await port.getState();
+        checkProject(state, expectedJobId);
+        const scope = activeDraftsmanScope(state);
+        if (state.pane !== "model" || !port.presentModeAvailable?.(scope) || !port.setStreetEffects) {
+          throw Error("Open the Model viewer and wait for it to load before adjusting Street Effects.");
+        }
+        const result = await port.setStreetEffects(scope, parsed);
+        checkProject(await port.getState(), expectedJobId);
+        return text(result);
+      },
+    ),
   ];
 }
 
@@ -1141,6 +1216,9 @@ export const appTools: AppTool[] = createAppTools({
   openArchitectWorkspace,
   draftsman: (scope, action, args) => requestDraftsmanTool(action, args, scope),
   draftsmanAvailable: scope => hasDraftsmanController(scope),
+  presentModeAvailable: scope => hasPresentController(scope),
+  setPresentMode: (scope, args) => requestPresentModeControl(args, scope),
+  setStreetEffects: (scope, args) => requestStreetEffectsControl(args, scope),
   sourceBuilding: query => readCatalogSourceBuilding(query),
   setModelDisplay: async (expectedJobId, _designRevision, mode, sceneSha256) => {
     studioModule ??= await import("../store.ts");

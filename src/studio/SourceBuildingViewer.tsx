@@ -34,8 +34,16 @@ import { bindWalkViewer } from "./walkFromHere";
 import { listWalkFloors, recommendWalkStarts, walkStartAtHit, walkSurfaceFromIntersection, type WalkSurfaceHit } from "./walkStartPlacement";
 import { classifyPbrSurface, createPresentPbrLibrary, ensureWorldBoxUVs } from "./pbrTextures";
 import { computeCreaseNormals } from "./meshNormals";
+import { strToU8, zipSync } from "fflate";
 import { computeSiteContextLayout, createPresentEnvironment } from "./presentEnvironment";
-import { renderProgressiveStudioStill } from "./presentStudioRender";
+import {
+  PATH_TRACE_UPSTREAM_NOTICE,
+  createGeometryLockDiffOverlayDataUrl,
+  renderProgressivePathTraceStill,
+  renderProgressiveStudioStill,
+  type GeometryLockDiffMetrics,
+} from "./presentStudioRender";
+import { registerPresentController } from "./presentControllerBridge";
 import {
   buildGeometryLockPackZip,
   captureGeometryLockPasses,
@@ -175,10 +183,44 @@ type SceneApi = {
     onProgress: (completed: number, total: number) => void;
     signal?: AbortSignal;
   }) => Promise<{ dataUrl: string; width: number; height: number; samples: number; elapsedMs: number; ssaoApplied?: boolean } | null>;
+  renderPathTraceStill: (opts: {
+    width: number;
+    height: number;
+    samples: number;
+    metadataStamp: string;
+    onProgress: (completed: number, total: number) => void;
+    onPreview?: (dataUrl: string, completed: number, total: number) => void;
+    signal?: AbortSignal;
+  }) => Promise<{
+    dataUrl: string;
+    width: number;
+    height: number;
+    samples: number;
+    elapsedMs: number;
+    ssaoApplied?: boolean;
+    engine: "Path-Trace Accumulation";
+    upstreamNotice: string;
+  } | null>;
   captureGeometryLockPasses: (projectId: string, projectName: string, width?: number, height?: number) => GeometryLockPassBundle | null;
   getCameraPose: () => PresentCameraPose;
   glideToCamera: (pose: PresentCameraPose, durationMs?: number) => void;
-  captureStill4K: (sceneTitle?: string) => boolean;
+  captureStill4KFrame: (opts?: {
+    sceneTitle?: string;
+    revision?: number;
+    presetLabel?: string;
+    engine?: "Three.js Studio" | "Path-Trace Accumulation";
+  }) => { dataUrl: string; fileName: string; stamp: string } | null;
+  captureStill4K: (
+    opts?:
+      | string
+      | {
+          sceneTitle?: string;
+          revision?: number;
+          presetLabel?: string;
+          engine?: "Three.js Studio" | "Path-Trace Accumulation";
+        },
+  ) => boolean;
+  getMemoryStats: () => { geometries: number; textures: number };
   recordWalkthroughVideo: (
     scenes: readonly PresentCameraScene[],
     onProgress: (pct: number) => void,
@@ -219,6 +261,48 @@ type SceneApi = {
 };
 const sessionViewOptions = new Map<string, ViewOptions>();
 const sessionSectionOptions = new Map<string, ModelSection>();
+
+export type XrayViewerMemoryStats = {
+  geometries: number;
+  textures: number;
+  activeRenderers: number;
+  disposedGeometries: number;
+  disposedTextures: number;
+  lastUpdatedAt: number;
+};
+
+const activeRendererMemories = new Set<() => { geometries: number; textures: number }>();
+let lastDisposedRendererMemory = { geometries: 0, textures: 0 };
+
+function collectViewerMemoryStats(): XrayViewerMemoryStats {
+  let geometries = 0;
+  let textures = 0;
+  for (const read of activeRendererMemories) {
+    const snap = read();
+    geometries += snap.geometries;
+    textures += snap.textures;
+  }
+  return {
+    geometries: activeRendererMemories.size > 0 ? geometries : lastDisposedRendererMemory.geometries,
+    textures: activeRendererMemories.size > 0 ? textures : lastDisposedRendererMemory.textures,
+    activeRenderers: activeRendererMemories.size,
+    disposedGeometries: lastDisposedRendererMemory.geometries,
+    disposedTextures: lastDisposedRendererMemory.textures,
+    lastUpdatedAt: Date.now(),
+  };
+}
+
+function publishViewerStatsHook(): void {
+  if (typeof window === "undefined") return;
+  const win = window as Window & {
+    __xrayViewerStats?: { getMemoryStats: () => XrayViewerMemoryStats } & XrayViewerMemoryStats;
+  };
+  const snap = collectViewerMemoryStats();
+  win.__xrayViewerStats = {
+    ...snap,
+    getMemoryStats: collectViewerMemoryStats,
+  };
+}
 
 const categoryLabel = (category: string) => category.replace(/[-_]+/g, " ").replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 function sourceBuildingVisibilityObjects(model: SourceBuilding | null): VisibilityObject[] {
@@ -269,6 +353,12 @@ export function createBuildingScene(
   renderer.domElement.dataset.sceneSha256 = binding.sceneSha256;
   renderer.domElement.dataset.displayMode = "solid";
   renderer.domElement.dataset.meshCount = String(model.objects.length);
+  const readRendererMemory = () => ({
+    geometries: renderer.info.memory.geometries,
+    textures: renderer.info.memory.textures,
+  });
+  activeRendererMemories.add(readRendererMemory);
+  publishViewerStatsHook();
   host.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const environment = createBuildingEnvironment(scene);
@@ -403,6 +493,7 @@ export function createBuildingScene(
     renderer.domElement.dataset.cameraPosition = camera.position.toArray().join(",");
     renderer.domElement.dataset.cameraTarget = controls.target.toArray().join(",");
     renderer.domElement.dataset.cameraZoom = String(camera.zoom);
+    publishViewerStatsHook();
     if (!studyScene) publishModelView({
       ...binding,
       sourceSha256: model.source.sha256,
@@ -1219,6 +1310,44 @@ export function createBuildingScene(
         invalidate();
       }
     },
+    async renderPathTraceStill(opts: {
+      width: number;
+      height: number;
+      samples: number;
+      metadataStamp: string;
+      onProgress: (completed: number, total: number) => void;
+      onPreview?: (dataUrl: string, completed: number, total: number) => void;
+      signal?: AbortSignal;
+    }) {
+      navigation?.stop();
+      if (camera !== perspective) {
+        controls.dispose();
+        camera = perspective;
+        controls = new OrbitControls(camera, renderer.domElement);
+        configureControls();
+      }
+      studioCaptureBusy = true;
+      try {
+        return await renderProgressivePathTraceStill({
+          renderer,
+          scene,
+          camera: perspective,
+          sun,
+          center,
+          width: opts.width,
+          height: opts.height,
+          samples: opts.samples,
+          metadataStamp: opts.metadataStamp,
+          tiltShift: tiltShiftEnabled,
+          onProgress: opts.onProgress,
+          onPreview: opts.onPreview,
+          signal: opts.signal,
+        });
+      } finally {
+        studioCaptureBusy = false;
+        invalidate();
+      }
+    },
     captureGeometryLockPasses(projectId: string, projectName: string, width = 1280, height = 720) {
       navigation?.stop();
       if (camera !== perspective) {
@@ -1289,7 +1418,12 @@ export function createBuildingScene(
       };
       invalidate();
     },
-    captureStill4K(sceneTitle?: string) {
+    captureStill4KFrame(opts?: {
+      sceneTitle?: string;
+      revision?: number;
+      presetLabel?: string;
+      engine?: "Three.js Studio" | "Path-Trace Accumulation";
+    }): { dataUrl: string; fileName: string; stamp: string } | null {
       const prevW = renderer.domElement.clientWidth || host.clientWidth || 1280;
       const prevH = renderer.domElement.clientHeight || host.clientHeight || 720;
       const prevRatio = renderer.getPixelRatio();
@@ -1302,27 +1436,38 @@ export function createBuildingScene(
         site.draw(() => renderer.render(scene, camera));
         if (canvasIsBlank(renderer.domElement)) {
           onError(BLANK_VIEW_MESSAGE);
-          return false;
+          return null;
         }
         const out = document.createElement("canvas");
         out.width = 3840;
         out.height = 2160;
         const ctx = out.getContext("2d");
-        if (!ctx) return false;
+        if (!ctx) return null;
         ctx.drawImage(renderer.domElement, 0, 0, 3840, 2160);
-        if (sceneTitle) {
-          ctx.fillStyle = "rgba(18, 20, 22, 0.72)";
-          ctx.fillRect(64, 2020, Math.min(1800, sceneTitle.length * 24 + 120), 76);
-          ctx.fillStyle = "#faf7f2";
-          ctx.font = "600 32px system-ui, sans-serif";
-          ctx.fillText(sceneTitle, 100, 2070);
-        }
-        const anchor = document.createElement("a");
-        const safeBase = (sceneTitle || model.source.name || "xray-present").replace(/[^a-zA-Z0-9_-]+/g, "-").toLowerCase();
-        anchor.download = `${safeBase}-4k.png`;
-        anchor.href = out.toDataURL("image/png");
-        anchor.click();
-        return true;
+
+        const sceneTitle = opts?.sceneTitle?.trim() || model.source.name || "Present View";
+        const revisionLabel = `Rev ${opts?.revision ?? 1}`;
+        const presetLabel = opts?.presetLabel || getPresentTimePreset(activePresentPresetId).label;
+        const engineLabel = opts?.engine ?? "Three.js Studio";
+        const pos = [perspective.position.x, perspective.position.y, perspective.position.z].map((v) => v.toFixed(2)).join(",");
+        const tgt = [controls.target.x, controls.target.y, controls.target.z].map((v) => v.toFixed(2)).join(",");
+        const stamp = `${sceneTitle} · ${revisionLabel} · ${presetLabel} · ${engineLabel} · Cam [${pos}] → [${tgt}]`;
+
+        ctx.font = "600 28px system-ui, sans-serif";
+        const measuredW = Math.ceil(ctx.measureText(stamp).width);
+        const boxW = Math.min(3712, measuredW + 72);
+        ctx.fillStyle = "rgba(18, 20, 22, 0.78)";
+        ctx.fillRect(64, 2020, boxW, 76);
+        ctx.fillStyle = "#faf7f2";
+        ctx.textBaseline = "middle";
+        ctx.fillText(stamp, 100, 2058, boxW - 72);
+
+        const safeBase = sceneTitle.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "xray-present";
+        return {
+          dataUrl: out.toDataURL("image/png"),
+          fileName: `${safeBase}-4k.png`,
+          stamp,
+        };
       } finally {
         renderer.setPixelRatio(prevRatio);
         renderer.setSize(prevW, prevH, false);
@@ -1331,6 +1476,31 @@ export function createBuildingScene(
         site.draw(() => renderer.render(scene, camera));
         invalidate();
       }
+    },
+    captureStill4K(
+      opts?:
+        | string
+        | {
+            sceneTitle?: string;
+            revision?: number;
+            presetLabel?: string;
+            engine?: "Three.js Studio" | "Path-Trace Accumulation";
+          },
+    ) {
+      const normalized = typeof opts === "string" ? { sceneTitle: opts } : opts;
+      const frame = this.captureStill4KFrame(normalized);
+      if (!frame) return false;
+      const anchor = document.createElement("a");
+      anchor.download = frame.fileName;
+      anchor.href = frame.dataUrl;
+      anchor.click();
+      return true;
+    },
+    getMemoryStats() {
+      return {
+        geometries: renderer.info.memory.geometries,
+        textures: renderer.info.memory.textures,
+      };
     },
     async recordWalkthroughVideo(
       scenes: readonly PresentCameraScene[],
@@ -1699,6 +1869,12 @@ export function createBuildingScene(
       groundGeometry.dispose();
       groundMaterial.dispose();
       sun.shadow.map?.dispose();
+      activeRendererMemories.delete(readRendererMemory);
+      lastDisposedRendererMemory = {
+        geometries: renderer.info.memory.geometries,
+        textures: renderer.info.memory.textures,
+      };
+      publishViewerStatsHook();
       renderer.dispose();
       renderer.domElement.remove();
     },
@@ -2124,6 +2300,24 @@ function CatalogBuildingViewer({
   const [tiltShift, setTiltShift] = useState(false);
   const [studioRender, setStudioRender] = useState<{ completed: number; total: number } | null>(null);
   const studioRenderAbortRef = useRef<AbortController | null>(null);
+  const [pathTraceRender, setPathTraceRender] = useState<{
+    completed: number;
+    total: number;
+    previewDataUrl: string | null;
+  } | null>(null);
+  const pathTraceAbortRef = useRef<AbortController | null>(null);
+  const [latestPathTraceStill, setLatestPathTraceStill] = useState<{
+    dataUrl: string;
+    samples: number;
+  } | null>(null);
+  const [geometryLockDiff, setGeometryLockDiff] = useState<{
+    active: boolean;
+    overlayUrl: string | null;
+    metrics: GeometryLockDiffMetrics | null;
+  }>({ active: false, overlayUrl: null, metrics: null });
+  const [batchExport4k, setBatchExport4k] = useState<{ completed: number; total: number } | null>(null);
+  const batchExportAbortRef = useRef<AbortController | null>(null);
+  const sharedPoseAppliedRef = useRef(false);
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
   const [sceneNameDraft, setSceneNameDraft] = useState("");
   const [presentStatus, setPresentStatus] = useState<string | null>(null);
@@ -2187,6 +2381,8 @@ function CatalogBuildingViewer({
   useEffect(() => () => {
     videoAbortRef.current?.abort();
     studioRenderAbortRef.current?.abort();
+    pathTraceAbortRef.current?.abort();
+    batchExportAbortRef.current?.abort();
   }, []);
 
   function stepInsideNow() {
@@ -2305,8 +2501,199 @@ function CatalogBuildingViewer({
   function handleExportStill4K() {
     const activeScene = presentScenes.find((s) => s.id === activeSceneId);
     const title = activeScene ? `${modelTitle} — ${activeScene.name}` : `${modelTitle} — ${getPresentTimePreset(presentTime).label}`;
-    const ok = api.current?.captureStill4K(title);
-    if (ok) setPresentStatus(`Downloaded 4K still (3840×2160 PNG): ${title}.`);
+    const ok = api.current?.captureStill4K({
+      sceneTitle: title,
+      revision: job.revision,
+      presetLabel: getPresentTimePreset(presentTime).label,
+      engine: "Three.js Studio",
+    });
+    if (ok) setPresentStatus(`Downloaded 4K still (3840×2160 PNG): ${title} · Rev ${job.revision}.`);
+  }
+
+  async function handlePathTraceRenderStill(samples: 32 | 64) {
+    const sceneApi = api.current;
+    if (!sceneApi || studioRender || pathTraceRender || batchExport4k) return;
+    const abort = new AbortController();
+    pathTraceAbortRef.current = abort;
+    setPathTraceRender({ completed: 0, total: samples, previewDataUrl: null });
+    setPresentStatus(`Path-trace accumulation (${samples}× GI + SSAO, 1920×1080)… ${PATH_TRACE_UPSTREAM_NOTICE}`);
+    try {
+      const preset = getPresentTimePreset(presentTime);
+      const stamp = `Rev ${job.revision} · ${preset.label} · ${modelTitle}`;
+      const res = await sceneApi.renderPathTraceStill({
+        width: 1920,
+        height: 1080,
+        samples,
+        metadataStamp: stamp,
+        onProgress: (completed, total) =>
+          setPathTraceRender((prev) => ({
+            completed,
+            total,
+            previewDataUrl: prev?.previewDataUrl ?? null,
+          })),
+        onPreview: (previewDataUrl, completed, total) =>
+          setPathTraceRender({ completed, total, previewDataUrl }),
+        signal: abort.signal,
+      });
+      if (res && !abort.signal.aborted) {
+        setLatestPathTraceStill({ dataUrl: res.dataUrl, samples: res.samples });
+        const a = document.createElement("a");
+        const safeBase = modelTitle.replace(/[^a-zA-Z0-9_-]+/g, "-").toLowerCase();
+        a.download = `${safeBase}-pathtrace-${res.samples}x.png`;
+        a.href = res.dataUrl;
+        a.click();
+        setPresentStatus(
+          `Path-trace still saved (${res.width}×${res.height}, ${res.samples}× GI${res.ssaoApplied ? "+SSAO" : ""} in ${(res.elapsedMs / 1000).toFixed(1)} s · ${res.engine}).`,
+        );
+      } else if (abort.signal.aborted) {
+        setPresentStatus("Path-trace render cancelled; viewer responsive.");
+      }
+    } catch (err) {
+      setPresentStatus(err instanceof Error ? err.message : "Path-trace render failed.");
+    } finally {
+      pathTraceAbortRef.current = null;
+      setPathTraceRender(null);
+    }
+  }
+
+  async function handleToggleGeometryLockDiff() {
+    if (geometryLockDiff.active) {
+      setGeometryLockDiff((prev) => ({ ...prev, active: false }));
+      setPresentStatus("Closed Geometry-Lock diff overlay.");
+      return;
+    }
+    const sceneApi = api.current;
+    if (!sceneApi) return;
+    setPresentStatus("Computing Geometry-Lock edge & depth diff overlay…");
+    try {
+      const bundle = sceneApi.captureGeometryLockPasses(job.id, modelTitle, 1280, 720);
+      if (!bundle) {
+        setPresentStatus("Could not capture Geometry-Lock passes for diff comparison.");
+        return;
+      }
+      setLatestGeometryLockBundle(bundle);
+      const targetRender = latestPathTraceStill?.dataUrl ?? bundle.beautyDataUrl;
+      const diff = await createGeometryLockDiffOverlayDataUrl(
+        targetRender,
+        bundle.edgesDataUrl,
+        bundle.depthDataUrl,
+      );
+      if (!diff) {
+        setPresentStatus("Could not build Geometry-Lock diff overlay.");
+        return;
+      }
+      setGeometryLockDiff({ active: true, overlayUrl: diff.dataUrl, metrics: diff.metrics });
+      const pct = Math.round(diff.metrics.edgeMatchRatio * 100);
+      setPresentStatus(
+        `Geometry-Lock diff ready: ${pct}% edge alignment (${diff.metrics.matchedEdgeCount}/${diff.metrics.geometryEdgeCount} edges).`,
+      );
+    } catch (err) {
+      setPresentStatus(err instanceof Error ? err.message : "Geometry-Lock diff failed.");
+    }
+  }
+
+  async function handleBatchExportScenes4K() {
+    const sceneApi = api.current;
+    if (!sceneApi || batchExport4k || studioRender || pathTraceRender) return;
+    if (presentScenes.length === 0) {
+      setPresentStatus("Save at least one camera scene before batch exporting 4K ZIP.");
+      return;
+    }
+    const abort = new AbortController();
+    batchExportAbortRef.current = abort;
+    const total = presentScenes.length;
+    setBatchExport4k({ completed: 0, total });
+    setPresentStatus(`Batch exporting ${total} saved scene${total === 1 ? "" : "s"} at 4K (3840×2160)…`);
+
+    const prevPose = sceneApi.getCameraPose();
+    const prevTime = presentTime;
+    const zipEntries: Record<string, Uint8Array> = {};
+    const manifestScenes: Array<{
+      index: number;
+      id: string;
+      name: string;
+      timePreset: PresentTimePresetId;
+      cameraPose: PresentCameraPose;
+      fileName: string;
+      stamp: string;
+    }> = [];
+
+    try {
+      for (let i = 0; i < presentScenes.length; i++) {
+        if (abort.signal.aborted) break;
+        const sc = presentScenes[i]!;
+        sceneApi.setPresentMode(true, sc.timePreset, presentLandscape, presentEntourage);
+        sceneApi.glideToCamera(sc.camera, 0);
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        if (abort.signal.aborted) break;
+
+        const preset = getPresentTimePreset(sc.timePreset);
+        const frame = sceneApi.captureStill4KFrame({
+          sceneTitle: sc.name,
+          revision: job.revision,
+          presetLabel: preset.label,
+          engine: "Three.js Studio",
+        });
+        if (frame) {
+          const [, b64 = ""] = frame.dataUrl.split(",", 2);
+          const bin = atob(b64);
+          const pngBytes = new Uint8Array(bin.length);
+          for (let j = 0; j < bin.length; j++) pngBytes[j] = bin.charCodeAt(j);
+          const safeSlug = sc.name.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || `scene-${i + 1}`;
+          const fileName = `${String(i + 1).padStart(2, "0")}-${safeSlug}-4k.png`;
+          zipEntries[fileName] = pngBytes;
+          manifestScenes.push({
+            index: i + 1,
+            id: sc.id,
+            name: sc.name,
+            timePreset: sc.timePreset,
+            cameraPose: sc.camera,
+            fileName,
+            stamp: frame.stamp,
+          });
+        }
+        setBatchExport4k({ completed: i + 1, total });
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      }
+
+      if (abort.signal.aborted) {
+        setPresentStatus("4K batch ZIP export cancelled.");
+        return;
+      }
+
+      const safeBase = modelTitle.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase() || "xray-present";
+      zipEntries["manifest.json"] = strToU8(
+        JSON.stringify(
+          {
+            schema: "xray.present-batch-4k/v1",
+            projectId: job.id,
+            projectName: modelTitle,
+            revision: job.revision,
+            engine: "Three.js Studio",
+            exportedAt: new Date().toISOString(),
+            scenes: manifestScenes,
+          },
+          null,
+          2,
+        ) + "\n",
+      );
+      const zipBytes = zipSync(zipEntries, { level: 1 });
+      const blob = new Blob([zipBytes.buffer as ArrayBuffer], { type: "application/zip" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.download = `${safeBase}-scenes-4k.zip`;
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setPresentStatus(`Exported ${manifestScenes.length} saved 4K scenes in ${safeBase}-scenes-4k.zip.`);
+    } catch (err) {
+      setPresentStatus(err instanceof Error ? err.message : "4K batch export failed.");
+    } finally {
+      sceneApi.setPresentMode(presentMode, prevTime, presentLandscape, presentEntourage);
+      sceneApi.glideToCamera(prevPose, 0);
+      batchExportAbortRef.current = null;
+      setBatchExport4k(null);
+    }
   }
 
   async function handleRecordVideo() {
@@ -2401,6 +2788,19 @@ function CatalogBuildingViewer({
   // Update during render so a previous viewer is unavailable through the bridge
   // before React gets to the cleanup/re-registration effect.
   draftsmanScopeRef.current = draftsmanScope;
+  const presentBridgeRef = useRef({
+    presentMode,
+    presentTime,
+    presentLandscape,
+    presentEntourage,
+    tiltShift,
+    appearance,
+    streetSettings,
+    streetCompare,
+    presentScenes,
+    activeSceneId,
+    isDisplayable: false,
+  });
   useEffect(() => {
     const abort = new AbortController();
     setModel(null);
@@ -2659,6 +3059,139 @@ function CatalogBuildingViewer({
     return unregister;
   }, [previewMode, matched, draftsmanActive, config.id, modelTitle, designed, model?.objects.length, draftsmanScope]); // [SC-21 designed model]
 
+  useEffect(() => {
+    if (!draftsmanScope) return;
+    const registeredScope = draftsmanScope;
+    const isScopeCurrent = () => {
+      const currentScope = draftsmanScopeRef.current;
+      if (
+        !currentScope ||
+        currentScope.projectId !== registeredScope.projectId ||
+        currentScope.documentId !== registeredScope.documentId ||
+        currentScope.sourceSha256 !== registeredScope.sourceSha256 ||
+        currentScope.sceneId !== registeredScope.sceneId ||
+        currentScope.sceneSha256 !== registeredScope.sceneSha256
+      ) {
+        return false;
+      }
+      const current = useStudio.getState();
+      if (current.job.id !== registeredScope.projectId || current.job.activeDocumentId !== registeredScope.documentId) return false;
+      if (current.activePlanBinary && current.activePlanProjectId !== registeredScope.projectId) return false;
+      const sourceSha256 = current.activePlanProjectId === registeredScope.projectId ? current.activePlanBinary?.sha256 ?? null : null;
+      if (sourceSha256 !== registeredScope.sourceSha256) return false;
+      return (
+        registeredScope.sceneId !== "designed" ||
+        Boolean(
+          current.designedBuilding &&
+            current.designedBuilding.source.sha256 === registeredScope.sceneSha256 &&
+            isDesignedBuildingCurrent(current.designedBuildingScope, current.job.id, current.job.activeDocumentId, sourceSha256),
+        )
+      );
+    };
+    const unregister = registerPresentController(
+      registeredScope,
+      {
+        setPresentMode(input) {
+          const snap = presentBridgeRef.current;
+          if (!snap.isDisplayable || !api.current) {
+            throw Error("Open the 3D model preview or matching source before controlling Present Mode.");
+          }
+          const nextEnabled = input.enabled ?? true;
+          let nextTime = input.timePreset ?? snap.presentTime;
+          const nextLandscape = input.landscape ?? snap.presentLandscape;
+          const nextEntourage = input.entourage ?? snap.presentEntourage;
+          const nextTiltShift = input.tiltShift ?? snap.tiltShift;
+          const nextGlass = input.glassStyle ?? effectiveGlassStyle(snap.appearance);
+          const nextFrame = input.frameFinish ?? effectiveFrameFinish(snap.appearance);
+          let nextActiveSceneId = snap.activeSceneId;
+          let nextActiveSceneName = snap.presentScenes.find((s) => s.id === snap.activeSceneId)?.name ?? null;
+
+          if (input.sceneId || input.sceneName) {
+            const match = input.sceneId
+              ? snap.presentScenes.find((s) => s.id === input.sceneId)
+              : snap.presentScenes.find((s) => s.name.toLowerCase() === input.sceneName!.trim().toLowerCase());
+            if (!match) {
+              throw Error(`Saved Present Mode scene "${input.sceneId ?? input.sceneName}" was not found.`);
+            }
+            nextActiveSceneId = match.id;
+            nextActiveSceneName = match.name;
+            nextTime = input.timePreset ?? match.timePreset;
+            api.current.glideToCamera(match.camera, 950);
+            setActiveSceneId(match.id);
+          }
+
+          setPresentMode(nextEnabled);
+          setPresentTime(nextTime);
+          setPresentLandscape(nextLandscape);
+          setPresentEntourage(nextEntourage);
+          setTiltShift(nextTiltShift);
+          if (input.glassStyle !== undefined || input.frameFinish !== undefined) {
+            setAppearance({
+              ...snap.appearance,
+              glassStyle: nextGlass,
+              frameFinish: nextFrame,
+            });
+          }
+          api.current.setPresentMode(nextEnabled, nextTime, nextLandscape, nextEntourage);
+          api.current.setTiltShift(nextEnabled && nextTiltShift);
+          if (input.reframe) {
+            api.current.fit();
+          }
+
+          return {
+            enabled: nextEnabled,
+            timePreset: nextTime,
+            glassStyle: nextGlass,
+            frameFinish: nextFrame,
+            landscape: nextLandscape,
+            entourage: nextEntourage,
+            tiltShift: nextTiltShift,
+            reframed: Boolean(input.reframe),
+            activeSceneId: nextActiveSceneId,
+            activeSceneName: nextActiveSceneName,
+            availableScenes: snap.presentScenes.map((s) => ({
+              id: s.id,
+              name: s.name,
+              timePreset: s.timePreset,
+            })),
+            viewOnly: true as const,
+          };
+        },
+        setStreetEffects(input) {
+          const snap = presentBridgeRef.current;
+          if (!snap.isDisplayable || !api.current) {
+            throw Error("Open the 3D model preview or matching source before adjusting Street Effects.");
+          }
+          const nextSettings: StreetSettings = input.reset
+            ? { ...STREET_DEFAULTS }
+            : {
+                shade: input.shade ?? snap.streetSettings.shade,
+                gaps: input.gaps ?? snap.streetSettings.gaps,
+                aggregate: input.aggregate ?? snap.streetSettings.aggregate,
+                wear: input.wear ?? snap.streetSettings.wear,
+              };
+          const nextCompare = input.compare ?? (input.reset ? false : snap.streetCompare);
+          const nextPresent = snap.presentMode || true;
+          if (!snap.presentMode) {
+            setPresentMode(true);
+            api.current.setPresentMode(true, snap.presentTime, snap.presentLandscape, snap.presentEntourage);
+          }
+          setStreetSettings(nextSettings);
+          setStreetCompare(nextCompare);
+          api.current.setStudyStreet(nextSettings, nextCompare ? 0.5 : -1);
+          return {
+            presentModeEnabled: nextPresent,
+            settings: nextSettings,
+            compare: nextCompare,
+            viewOnly: true as const,
+          };
+        },
+      },
+      isScopeCurrent,
+    );
+    return unregister;
+  }, [draftsmanScope]);
+
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -2875,6 +3408,19 @@ function CatalogBuildingViewer({
       return null;
     }
   }, [job.id, part]);
+  presentBridgeRef.current = {
+    presentMode,
+    presentTime,
+    presentLandscape,
+    presentEntourage,
+    tiltShift,
+    appearance,
+    streetSettings,
+    streetCompare,
+    presentScenes,
+    activeSceneId,
+    isDisplayable,
+  };
   useEffect(() => {
     if (!isDisplayable) return;
     api.current?.setPresentMode(presentMode, presentTime, presentLandscape, presentEntourage);
@@ -2887,6 +3433,25 @@ function CatalogBuildingViewer({
     if (!isDisplayable) return;
     api.current?.setTiltShift(presentMode && tiltShift);
   }, [presentMode, tiltShift, isDisplayable, sceneDigest]);
+  useEffect(() => {
+    if (!isDisplayable || !api.current || sharedPoseAppliedRef.current || !urlParams) return;
+    if (urlParams.get("present") !== "1") return;
+    sharedPoseAppliedRef.current = true;
+    const parseVec = (raw: string | null): [number, number, number] | null => {
+      if (!raw) return null;
+      const nums = raw.split(",").map(Number);
+      return nums.length === 3 && nums.every(Number.isFinite) ? [nums[0]!, nums[1]!, nums[2]!] : null;
+    };
+    const pos = parseVec(urlParams.get("cam"));
+    const tgt = parseVec(urlParams.get("tgt"));
+    const rawFov = Number(urlParams.get("fov") ?? 36);
+    const fov = Number.isFinite(rawFov) ? Math.max(15, Math.min(110, rawFov)) : 36;
+    if (pos && tgt) {
+      api.current.glideToCamera({ position: pos, target: tgt, fov }, 0);
+      const sharedScene = urlParams.get("scene");
+      if (sharedScene) setPresentStatus(`Shared view: ${sharedScene}`);
+    }
+  }, [isDisplayable, sceneDigest]);
   useEffect(() => {
     if (!studioFullscreen) return;
     const onKey = (ev: KeyboardEvent) => {
@@ -3397,12 +3962,135 @@ function CatalogBuildingViewer({
                   <span style={{ background: "rgba(18, 35, 38, 0.88)", color: "#fff", border: "1px solid rgba(255, 255, 255, 0.24)", borderRadius: "24px", padding: "5px 12px", fontSize: "13px", fontWeight: 600 }}>After</span>
                 </div>
               )}
+              {presentMode && pathTraceRender?.previewDataUrl && (
+                <div
+                  data-testid="present-pathtrace-preview-overlay"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: 13,
+                    pointerEvents: "none",
+                    display: "flex",
+                    alignItems: "flex-start",
+                    justifyContent: "flex-end",
+                    padding: "14px",
+                  }}
+                >
+                  <div
+                    style={{
+                      background: "rgba(15, 23, 42, 0.86)",
+                      border: "1px solid rgba(255, 255, 255, 0.24)",
+                      borderRadius: "12px",
+                      padding: "8px",
+                      maxWidth: "240px",
+                      color: "#f8fafc",
+                      fontSize: "12px",
+                    }}
+                  >
+                    <img
+                      src={pathTraceRender.previewDataUrl}
+                      alt="Live progressive path-trace sample preview"
+                      style={{ width: "100%", borderRadius: "8px", display: "block", marginBottom: "6px" }}
+                    />
+                    <span>Accumulating {pathTraceRender.completed}/{pathTraceRender.total} GI samples…</span>
+                  </div>
+                </div>
+              )}
+              {presentMode && geometryLockDiff.active && geometryLockDiff.overlayUrl && (
+                <div
+                  data-testid="present-geometry-lock-diff-overlay"
+                  role="region"
+                  aria-label="Geometry-Lock diff overlay"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: 14,
+                    pointerEvents: "none",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    padding: "14px",
+                  }}
+                >
+                  <img
+                    src={geometryLockDiff.overlayUrl}
+                    alt="Geometry-Lock edge alignment diff overlay"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "contain",
+                      opacity: 0.82,
+                      pointerEvents: "none",
+                    }}
+                  />
+                  <div
+                    style={{
+                      position: "relative",
+                      alignSelf: "flex-end",
+                      display: "flex",
+                      flexWrap: "wrap",
+                      alignItems: "center",
+                      gap: "10px",
+                      background: "rgba(15, 23, 42, 0.9)",
+                      border: "1px solid rgba(255, 255, 255, 0.28)",
+                      borderRadius: "12px",
+                      padding: "8px 12px",
+                      color: "#f8fafc",
+                      fontSize: "12px",
+                      pointerEvents: "auto",
+                    }}
+                  >
+                    <strong>
+                      Geometry-Lock Diff:{" "}
+                      {geometryLockDiff.metrics
+                        ? `${Math.round(geometryLockDiff.metrics.edgeMatchRatio * 100)}% aligned (${geometryLockDiff.metrics.matchedEdgeCount}/${geometryLockDiff.metrics.geometryEdgeCount})`
+                        : "Ready"}
+                    </strong>
+                    <span style={{ color: "#86efac" }}>● Locked edge</span>
+                    <span style={{ color: "#fcd34d" }}>● Divergence</span>
+                    <button
+                      type="button"
+                      data-testid="present-close-geometry-lock-diff"
+                      style={{
+                        minHeight: "44px",
+                        padding: "6px 12px",
+                        borderRadius: "8px",
+                        background: "rgba(255, 255, 255, 0.14)",
+                        color: "#f8fafc",
+                        fontSize: "12px",
+                        cursor: "pointer",
+                      }}
+                      onClick={() => setGeometryLockDiff((prev) => ({ ...prev, active: false }))}
+                    >
+                      Close diff
+                    </button>
+                  </div>
+                </div>
+              )}
               {presentMode && navigationMode === "orbit" && (
                 <PresentDock
                   fullscreen={studioFullscreen}
                   onToggleFullscreen={() => setStudioFullscreen(value => !value)}
-                  onExit={() => { setStudioFullscreen(false); setTiltShift(false); setStreetCompare(false); setPresentMode(false); }}
+                  onExit={() => { setStudioFullscreen(false); setTiltShift(false); setStreetCompare(false); setGeometryLockDiff((prev) => ({ ...prev, active: false })); setPresentMode(false); }}
                   status={presentStatus}
+                  pathTrace={{
+                    rendering: pathTraceRender ? { completed: pathTraceRender.completed, total: pathTraceRender.total } : null,
+                    busy: Boolean(studioRender || pathTraceRender || recordingVideo || batchExport4k),
+                    onRender32: () => void handlePathTraceRenderStill(32),
+                    onRender64: () => void handlePathTraceRenderStill(64),
+                    onCancel: () => pathTraceAbortRef.current?.abort(),
+                    diffActive: geometryLockDiff.active,
+                    diffSummary: geometryLockDiff.metrics
+                      ? `${Math.round(geometryLockDiff.metrics.edgeMatchRatio * 100)}%`
+                      : null,
+                    onToggleDiff: () => void handleToggleGeometryLockDiff(),
+                    batchExport: batchExport4k,
+                    sceneCount: presentScenes.length,
+                    onBatchExport4K: () => void handleBatchExportScenes4K(),
+                    onCancelBatchExport4K: () => batchExportAbortRef.current?.abort(),
+                  }}
                   streetEffects={{
                     settings: streetSettings,
                     compare: streetCompare,

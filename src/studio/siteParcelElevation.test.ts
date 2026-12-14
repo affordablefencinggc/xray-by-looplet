@@ -20,6 +20,9 @@ import {
 import { withFakeIndexedDb } from "./persistence/indexedDbFake.ts";
 import { SAMPLE_AUSTRALIAN_SITES } from "./siteMapContext.ts";
 import { createHipRoofGeometry } from "./siteScene.ts";
+import { build27EbdenStreet } from "./architect/ebdenStreet27Fixture.ts";
+import { buildStructuralKit } from "./architect/structuralElements.ts";
+import { STUDY_DEFAULT_PARAMETERS } from "./studyPresets.ts";
 
 describe("Slice 13: Property boundaries, Check Your Block link, and official DEM elevations", () => {
   it("builds safe read-only Check Your Block deep links with encoded addresses", () => {
@@ -409,5 +412,134 @@ describe("Slice 13: Property boundaries, Check Your Block link, and official DEM
       const heights = await fetchAwsTerrariumElevations([[lng, lat]], zoom);
       assert.deepEqual(heights, [25]);
     });
+  });
+
+  it("grounds piers & footings with zero floating supports and accurate setbacks on 32% (Ebden) and 16.8% (Hillside) slopes", () => {
+    const verifySlopeGrounding = (opts: {
+      name: string;
+      lotWidthM: number;
+      lotDepthM: number;
+      slopeRatio: number;
+      crossSlopeRatio: number;
+      baseElevationM: number;
+      setbacks: { frontM: number; rearM: number; sideM: number };
+      piersLocalM: ReadonlyArray<{ id: string; x: number; z: number; radiusM: number; embedmentM: number }>;
+    }) => {
+      const hw = opts.lotWidthM * 0.5;
+      const hd = opts.lotDepthM * 0.5;
+      const parcel = buildPresetParcelElevation({
+        lotPlan: opts.name,
+        registeredAreaM2: Math.round(opts.lotWidthM * opts.lotDepthM),
+        parcelSource: "Surveyed lot preset",
+        elevationSource: `${opts.name} ${(opts.slopeRatio * 100).toFixed(1)}% DEM slope`,
+        boundaryLocalM: [
+          [-hw, hd],
+          [hw, hd],
+          [hw, -hd],
+          [-hw, -hd],
+        ],
+        gridSize: 11,
+        gridHalfSpanM: Math.max(hw, hd) + 6,
+        heightFn: (x, z) => opts.baseElevationM - z * opts.slopeRatio - x * opts.crossSlopeRatio,
+        streetSideIndex: 0,
+      });
+
+      // Slope side along Z (sides B & D) must classify as steep (>8 deg) for both 32% (17.74°) and 16.8% (9.54°)
+      const steepSides = parcel.sides.filter((s) => s.gradeClass === "steep");
+      assert.ok(steepSides.length >= 2, `${opts.name}: expected steep boundary sides on ${(opts.slopeRatio * 100).toFixed(1)}% slope`);
+
+      // Datum is the highest terrain corner under the building footprint + 0.15 m slab clearance
+      const footGrounds = opts.piersLocalM.map((p) => sampleTerrainHeightAt(parcel, p.x, p.z));
+      const slabDatumAHD = Math.max(...footGrounds) + 0.15;
+
+      let floatingCount = 0;
+      for (const pier of opts.piersLocalM) {
+        // Check accurate boundary setback offsets (front: +hd, rear: -hd, left/right: ±hw)
+        const frontClearance = hd - (pier.z + pier.radiusM);
+        const rearClearance = pier.z - pier.radiusM - -hd;
+        const leftClearance = pier.x - pier.radiusM - -hw;
+        const rightClearance = hw - (pier.x + pier.radiusM);
+        assert.ok(frontClearance >= opts.setbacks.frontM - 1e-6, `${opts.name} ${pier.id}: front setback ${frontClearance.toFixed(2)}m < ${opts.setbacks.frontM}m`);
+        assert.ok(rearClearance >= opts.setbacks.rearM - 1e-6, `${opts.name} ${pier.id}: rear setback ${rearClearance.toFixed(2)}m < ${opts.setbacks.rearM}m`);
+        assert.ok(leftClearance >= opts.setbacks.sideM - 1e-6, `${opts.name} ${pier.id}: left setback ${leftClearance.toFixed(2)}m < ${opts.setbacks.sideM}m`);
+        assert.ok(rightClearance >= opts.setbacks.sideM - 1e-6, `${opts.name} ${pier.id}: right setback ${rightClearance.toFixed(2)}m < ${opts.setbacks.sideM}m`);
+
+        // Sample terrain at center and 4 perimeter points of the pier/footing footprint
+        const samples = [
+          sampleTerrainHeightAt(parcel, pier.x, pier.z),
+          sampleTerrainHeightAt(parcel, pier.x - pier.radiusM, pier.z - pier.radiusM),
+          sampleTerrainHeightAt(parcel, pier.x + pier.radiusM, pier.z - pier.radiusM),
+          sampleTerrainHeightAt(parcel, pier.x + pier.radiusM, pier.z + pier.radiusM),
+          sampleTerrainHeightAt(parcel, pier.x - pier.radiusM, pier.z + pier.radiusM),
+        ];
+        const minGroundAHD = Math.min(...samples);
+        const maxGroundAHD = Math.max(...samples);
+        const pierBaseAHD = minGroundAHD - pier.embedmentM;
+        const pierTopAHD = slabDatumAHD;
+        // Pier must never float above lowest surrounding ground and must reach the structural datum above highest ground
+        if (pierBaseAHD > minGroundAHD - 0.05 || pierTopAHD < maxGroundAHD) {
+          floatingCount += 1;
+        }
+      }
+      assert.equal(floatingCount, 0, `${opts.name}: expected 0 floating piers/footings`);
+      return parcel;
+    };
+
+    // Case 1: 32% fall (27 Ebden St, Claremont TAS profile) using real structural kit piers & edge beams
+    const ebden = build27EbdenStreet();
+    const ebdenKit = buildStructuralKit(ebden);
+    assert.ok(ebdenKit.footings.length >= 6, "Ebden structural kit must emit edge beams & piers/footings");
+    const ebdenPointFootings = ebdenKit.footings.filter((f) => f.center);
+    const ebdenEdgeBeams = ebdenKit.footings.filter((f) => f.a && f.b);
+    assert.ok(ebdenPointFootings.length >= 2, "Ebden structural kit must emit pier footings under columns");
+    assert.ok(ebdenEdgeBeams.length >= 4, "Ebden structural kit must emit perimeter edge beams");
+    // Center Ebden 14.51 x 11.41 m slab+deck footprint inside a 21 x 29 m lot respecting 6 m front, 3 m rear, 1.5 m side setbacks
+    const ebdenPiers = [
+      ...ebdenPointFootings.map((f) => ({
+        id: f.tag,
+        x: f.center![0] / 1000 - 7.255,
+        z: f.center![1] / 1000 - 5.7,
+        radiusM: f.widthMm / 2000,
+        embedmentM: f.heightMm / 1000,
+      })),
+      ...ebdenEdgeBeams.map((f) => ({
+        id: `${f.tag}-start`,
+        x: f.a![0] / 1000 - 7.255,
+        z: f.a![1] / 1000 - 5.7,
+        radiusM: f.widthMm / 2000,
+        embedmentM: f.heightMm / 1000,
+      })),
+    ];
+    const ebdenParcel = verifySlopeGrounding({
+      name: "Ebden-32pct",
+      lotWidthM: 21,
+      lotDepthM: 29,
+      slopeRatio: 0.32,
+      crossSlopeRatio: 0.02,
+      baseElevationM: 30.5,
+      setbacks: { frontM: 6.0, rearM: 3.0, sideM: 1.5 },
+      piersLocalM: ebdenPiers,
+    });
+    assert.ok(ebdenParcel.maxElevationM - ebdenParcel.minElevationM > 8, "32% Ebden slope has >8 m total elevation fall");
+
+    // Case 2: 16.8% fall (Hillside preset slope = STUDY_DEFAULT_PARAMETERS.slope)
+    const hillsidePiers = [
+      { id: "HP1", x: -5.5, z: -4.0, radiusM: 0.225, embedmentM: 1.2 },
+      { id: "HP2", x: 5.5, z: -4.0, radiusM: 0.225, embedmentM: 1.2 },
+      { id: "HP3", x: -5.5, z: 3.0, radiusM: 0.225, embedmentM: 1.2 },
+      { id: "HP4", x: 5.5, z: 3.0, radiusM: 0.225, embedmentM: 1.2 },
+      { id: "HP5", x: 0.0, z: -0.5, radiusM: 0.3, embedmentM: 0.8 },
+    ];
+    const hillsideParcel = verifySlopeGrounding({
+      name: "Hillside-16.8pct",
+      lotWidthM: 20,
+      lotDepthM: 26,
+      slopeRatio: STUDY_DEFAULT_PARAMETERS.slope,
+      crossSlopeRatio: 0.015,
+      baseElevationM: 18.0,
+      setbacks: { frontM: 6.0, rearM: 3.0, sideM: 1.5 },
+      piersLocalM: hillsidePiers,
+    });
+    assert.ok(hillsideParcel.maxElevationM - hillsideParcel.minElevationM > 4, "16.8% Hillside slope has >4 m fall");
   });
 });

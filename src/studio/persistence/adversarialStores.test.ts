@@ -340,6 +340,8 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:scope-checklist", "xray:scope-checklist-changed", "xray:universal-model-changed",
     // Sprint B #35-#36 DOM CustomEvent names (empty-state hub & CommandPalette view routing).
     "xray:trigger-open-plan", "xray:open-starter-templates", "xray:open-prepared-sample", "xray:open-model-view",
+    // Sprint C #20 DOM CustomEvent name dispatched when the Present Mode controller bridge mounts.
+    "xray:present-controller-ready",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
   // scale-recovery and project-shelf left this list when adversarialScaleShelf.test.ts covered them; the list is empty and a store that cannot yet be covered goes here by name.
