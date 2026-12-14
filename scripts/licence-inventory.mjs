@@ -86,6 +86,7 @@ const NOT_RECORDED = "where it came from and any permission to redistribute it a
 export const PUBLIC_RULES = [
   { id: "pdfjs", prefix: "public/pdfjs/", kind: "third-party", component: "pdf.js decoders, colour profiles and standard fonts (copied from pdfjs-dist)", licence: "Apache-2.0 (pdf.js); see each licence file for the bundled decoders and fonts" },
   { id: "ocr", prefix: "public/ocr/", kind: "third-party", component: "Tesseract OCR engine, tesseract.js worker and English model eng.traineddata", licence: "Apache-2.0" },
+  { id: "draco", prefix: "public/draco/", kind: "third-party", component: "Google Draco glTF mesh decoder (copied from three/examples/jsm/libs/draco/gltf)", licence: "Apache-2.0" },
   { id: "walkthrough", prefix: "public/assets/walkthrough/", kind: "third-party", component: "PSX First Person Arms by Drillimpact (arms.glb, distributed unchanged)", licence: "CC0-1.0 (the creator's public declaration, recorded in LICENSE.txt)" },
   { prefix: "public/models/caroline/", kind: "review", component: "the Caroline drawing set (source.pdf and page images) and the review model made from it", reason: NOT_RECORDED },
   { prefix: "public/models/crown-wharf/", kind: "review", component: "the Crown Wharf Block A4 structural drawings (source.pdf and page images) and the review model made from them", reason: "its README says the documents remain their authors' and no redistribution licence is asserted" },
@@ -96,7 +97,7 @@ export const PUBLIC_RULES = [
   { prefix: "public/__grok/", kind: "review", component: "install-page images and styles from the Grok hosting environment, including the Grok logo", reason: "no licence is recorded, and the logo is another company's mark" },
   { prefix: "public/X-Ray-by-Looplet-Setup.exe", kind: "review", component: "the X-Ray desktop installer", reason: "the components it bundles (Rust crates in src-tauri/Cargo.lock; the CAD engine, whose notices are in engine/cad/THIRD-PARTY-NOTICES.txt) are not in this web inventory" },
   ...["public/favicon.svg", "public/icon-192.png", "public/icon-512.png", "public/looplet-mark", "public/og.jpg", "public/mindmap-topdown.html", "public/xray-model-pipeline.html",
-    "public/xray-promo-a4.", "public/xray-sw.js", "public/industry-coverage/", "public/examples/", "public/models/designed/"].map((prefix) => ({ prefix, kind: "own" })),
+    "public/xray-promo-a4.", "public/xray-sw.js", "public/industry-coverage/", "public/examples/", "public/models/designed/", "public/videos/"].map((prefix) => ({ prefix, kind: "own" })),
 ];
 /** The two files this script writes describe the rest and are not counted in it. */
 const GENERATED = new Set(["public/third-party-notices.txt", "public/third-party-inventory.json"]);

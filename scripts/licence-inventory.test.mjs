@@ -137,7 +137,7 @@ test("Z-05 the notices shipped in public/ are current for this repository's lock
   const script = fileURLToPath(new URL("./licence-inventory.mjs", import.meta.url));
   const result = spawnSync(process.execPath, [script, "--check"], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /Third-party notices current: \d+ packages, 3 asset groups, \d+ needing review\./);
+  assert.match(result.stdout, /Third-party notices current: \d+ packages, 4 asset groups, \d+ needing review\./);
   const inventory = JSON.parse(readFileSync(fileURLToPath(new URL("../public/third-party-inventory.json", import.meta.url)), "utf8"));
   assert.deepEqual(inventory.problems.filter((p) => /not accounted for/.test(p)), []);
   assert.deepEqual(inventory.problems.filter((p) => !p.startsWith("public/")), [], "every package is accounted for");

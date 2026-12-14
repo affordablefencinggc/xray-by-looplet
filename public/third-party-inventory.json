@@ -1,6 +1,6 @@
 {
   "schema": "xray.third-party-inventory/v1",
-  "lockfileSha256": "899a59d57330f019676be866b1319634900af8c44b299af3d6137ddd2ea36597",
+  "lockfileSha256": "965a7d7ef3d6b7607589d5d5792e96552b93b8f57544268f65ec0402acccfadf",
   "packages": [
     {
       "name": "@babel/code-frame",
@@ -3077,6 +3077,14 @@
       ]
     },
     {
+      "name": "laz-perf",
+      "version": "0.0.7",
+      "licence": "Apache-2.0",
+      "installed": true,
+      "platform": false,
+      "notices": []
+    },
+    {
       "name": "lightningcss",
       "version": "1.33.0",
       "licence": "MPL-2.0",
@@ -3363,6 +3371,16 @@
       "platform": false,
       "notices": [
         "LICENSE"
+      ]
+    },
+    {
+      "name": "occt-import-js",
+      "version": "0.0.23",
+      "licence": "LGPL-2.1",
+      "installed": true,
+      "platform": false,
+      "notices": [
+        "LICENSE.md"
       ]
     },
     {
@@ -3861,6 +3879,15 @@
       "notices": [
         "LICENSE"
       ]
+    },
+    {
+      "name": "rhino3dm",
+      "version": "8.35.0",
+      "licence": "MIT",
+      "installed": true,
+      "platform": false,
+      "notices": [],
+      "noticeFrom": "the standard MIT text"
     },
     {
       "name": "robust-predicates",
@@ -4591,6 +4618,15 @@
       ]
     },
     {
+      "dir": "public/draco",
+      "component": "Google Draco glTF mesh decoder (copied from three/examples/jsm/libs/draco/gltf)",
+      "licence": "Apache-2.0",
+      "files": 4,
+      "notices": [
+        "public/draco/DRACO-LICENSE"
+      ]
+    },
+    {
       "dir": "public/assets/walkthrough",
       "component": "PSX First Person Arms by Drillimpact (arms.glb, distributed unchanged)",
       "licence": "CC0-1.0 (the creator's public declaration, recorded in LICENSE.txt)",
@@ -4613,6 +4649,12 @@
         "kind": "third-party",
         "component": "Tesseract OCR engine, tesseract.js worker and English model eng.traineddata",
         "files": 10
+      },
+      {
+        "prefix": "public/draco/",
+        "kind": "third-party",
+        "component": "Google Draco glTF mesh decoder (copied from three/examples/jsm/libs/draco/gltf)",
+        "files": 4
       },
       {
         "prefix": "public/assets/walkthrough/",
@@ -4694,7 +4736,7 @@
       {
         "prefix": "public/looplet-mark",
         "kind": "own",
-        "files": 4
+        "files": 7
       },
       {
         "prefix": "public/og.jpg",
@@ -4735,11 +4777,18 @@
         "prefix": "public/models/designed/",
         "kind": "own",
         "files": 1
+      },
+      {
+        "prefix": "public/videos/",
+        "kind": "own",
+        "files": 7
       }
     ],
     "unaccounted": []
   },
   "problems": [
+    "laz-perf@0.0.7: Apache-2.0 asks for its notice to be carried; the package has no licence file",
+    "occt-import-js@0.0.23: licence \"LGPL-2.1\" is not in the reviewed list",
     "public/models/caroline/: the Caroline drawing set (source.pdf and page images) and the review model made from it (19 files): where it came from and any permission to redistribute it are not recorded in the repository",
     "public/models/crown-wharf/: the Crown Wharf Block A4 structural drawings (source.pdf and page images) and the review model made from them (13 files): its README says the documents remain their authors' and no redistribution licence is asserted",
     "public/models/ruffles/: the Ruffles drawing set (source.pdf and page images) and the review model made from it (9 files): where it came from and any permission to redistribute it are not recorded in the repository",
