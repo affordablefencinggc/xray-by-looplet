@@ -321,8 +321,10 @@ class Elevation:
         self.box("entry-lintel", "trim", "shadow", -3.39, -2.10, 2.036, 2.105, -.104, .02)
         self.box("entry-stop", "trim", "bronze", -3.39, -3.345, 0, 2.04, -.104, .02)
         self.box("entry-hinge", "trim", "bronze", -2.145, -2.1, 0, 2.04, -.104, .02)
-        self.box("threshold", "trim", "concrete", -3.66, -1.84, -.055, .01, 0, 1.54)
-        self.box("landing", "slab", "brick", -3.64, -1.86, -2, -.055, 0, 1.52)
+        self.box("threshold", "trim", "concrete", -3.66, -2.08, -.055, .01, 0, 1.54)
+        self.box("landing", "slab", "brick", -3.64, -2.08, -2, -.055, 0, 1.52)
+        # Full-height brick cheek pier closes the right side of the entry porch under the canopy.
+        self.box("entry-pier", "wall", "brick", -2.08, -1.84, -2, 2.09, 0, 1.52)
         start, end = -6.5, -3.64
         run = end-start
         rise = -grade(start, 1.52, self.spec.slope)
@@ -334,13 +336,14 @@ class Elevation:
                      -rise+(i+1)*riser, .09, 1.52)
         self.part("stair-rail", "trim", "steel",
                   Solid().rail((start, .99-rise+riser, 1.49), (end-step, .99, 1.49), .032)
-                  .rail((end-step, .99, 1.49), (-3.27, .99, 1.49), .032))
+                  .rail((end-step, .99, 1.49), (-2.08, .99, 1.49), .032))
         for i in range(2*count):
             x = start+i*step/2
             y = -rise+(i//2+1)*riser
             self.box(f"stair-picket-{i+1:02}", "trim", "steel", x-.011, x+.011, y,
                      min(.99, y+.99+(i%2)*riser/2), 1.48, 1.50)
-        self.box("landing-post", "trim", "steel", -3.29, -3.27, 0, .99, 1.48, 1.5)
+        # Continue matching steel balusters across the full entry landing into the right brick pier.
+        self.fins("landing-pickets", "steel", end-.011, -2.08, .01, .99, 1.48, .02, .022, .12, "ground")
         sill = grade(-8.75, 1.65, self.spec.slope)
         # Concentric returns keep the perforations open around the bend.
         cx, cz = -7.83, .87

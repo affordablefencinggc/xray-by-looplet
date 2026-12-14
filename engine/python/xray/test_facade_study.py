@@ -137,6 +137,23 @@ class FacadeStudyTests(unittest.TestCase):
             self.assertAlmostEqual(rise(6.2), .66*slope)
             self.assertAlmostEqual(rise(3.925), .83*slope)
 
+    def test_entry_landing_is_guarded_across_full_width_into_brick_pier(self):
+        pier = self.parts["entry-pier"]
+        rail = self.parts["stair-rail"]
+        pickets = self.parts["landing-pickets"]
+        door = self.parts["entrance"]
+        # Brick cheek pier sits cleanly beside the door and rises to the canopy lining.
+        self.assertGreater(extent(pier, 0)[0], extent(door, 0)[1])
+        self.assertEqual(extent(pier, 1)[1], extent(self.parts["canopy-lining"], 1)[0])
+        # Handrail and landing balusters span all the way to the pier with <= 125 mm clear gaps.
+        self.assertGreaterEqual(extent(rail, 0)[1], extent(pier, 0)[0])
+        self.assertGreaterEqual(extent(pickets, 0)[1], extent(pier, 0)[0] - .001)
+        xs = sorted({round(x, 4) for x, y, _ in points(pickets) if y > .5})
+        # Pair left/right faces of each picket and verify every clear gap <= 0.125 m.
+        gaps = [xs[i + 1] - xs[i] for i in range(1, len(xs) - 1, 2)]
+        self.assertGreaterEqual(len(gaps), 10)
+        self.assertTrue(all(0.05 < g <= 0.125 for g in gaps), gaps)
+
     def test_limits_and_effects(self):
         for invalid in (dict(corner_radius=0), dict(depth=math.inf), dict(slope=math.nan),
                         dict(seed=False), dict(fin_pitch=0), dict(backdrop="unknown"),
