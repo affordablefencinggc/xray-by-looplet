@@ -50,6 +50,7 @@ export function rectangle(a: Point, b: Point, lo: number, hi: number): MultiPoly
     [close([add(a, mul(n, lo)), add(b, mul(n, lo)), add(b, mul(n, hi)), add(a, mul(n, hi))])],
   ];
 }
+import { curvedWallRibbonPolygon, isCurvedWall } from "./curvedWall.ts";
 export function wallOutline(
   w: Wall,
   p: ArchitectProject,
@@ -57,6 +58,10 @@ export function wallOutline(
   hi = wallThickness(w) / 2,
   levelWalls?: readonly Wall[],
 ): MultiPolygon {
+  if (isCurvedWall(w)) {
+    const curved = curvedWallRibbonPolygon(w.a, w.b, w.bulgeMm!, lo, hi);
+    if (curved) return curved;
+  }
   const candidates = levelWalls ?? p.walls;
   const d = unit(w.a, w.b),
     n: Point = [-d[1], d[0]],
@@ -480,7 +485,7 @@ function levelWallSolidsCacheKey(
   const parts: string[] = [level.id, String(level.elevation)];
   for (const w of walls) {
     parts.push(
-      `W:${w.id}:${w.a[0]},${w.a[1]},${w.b[0]},${w.b[1]}:${w.height}:${w.attachTopToRoof ? 1 : 0}:${w.layers
+      `W:${w.id}:${w.a[0]},${w.a[1]},${w.b[0]},${w.b[1]}:${w.height}:${w.bulgeMm ?? 0}:${w.attachTopToRoof ? 1 : 0}:${w.layers
         .map((l) => `${l.id},${l.name},${l.kind},${l.hatch},${l.thickness}`)
         .join("|")}`,
     );

@@ -2,6 +2,7 @@ import { Earcut } from "three/src/extras/Earcut.js";
 import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance.ts';
 import { parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
 import { roofElevationAt, roofFaces, roofSurface, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairMetrics, stairOpeningsByLevel, stairSteps, wallSolids } from "./geometry.ts";
+import { wallTrueLength } from "./curvedWall.ts";
 import { resolveServicePoint } from "./servicePoints.ts";
 import { roofCoveringLiftMm, trussChordTopMm, TRUSS_CHORD_DEPTH_MM } from "./roofClearance.ts";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
@@ -411,7 +412,7 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
       ? `${levelById.get(entry.levelId)?.name ?? "Level"} walls — ${[...entry.layers].join(", ")}`
       : `${wall?.name ?? "Wall"} — ${[...entry.layers].join(", ")}`;
     part(`wall-${key.replace("/", "-")}`, entry.material === "glass" ? "window" : "wall", label, entry.material, entry.levelId, levelOf(entry.levelId), entry.mesh,
-      `Authored wall assembly layer(s) hatched ${entry.hatch}; ${wall && !batchByLevel ? `${Math.round(distance(wall.a, wall.b))} mm long, ${Math.round(wall.height)} mm high` : `${entry.count} wall segments`}.`);
+      `Authored wall assembly layer(s) hatched ${entry.hatch}; ${wall && !batchByLevel ? `${Math.round(wallTrueLength(wall))} mm long${wall.bulgeMm ? ` (curved, bulge ${Math.round(wall.bulgeMm)} mm)` : ""}, ${Math.round(wall.height)} mm high` : `${entry.count} wall segments`}.`);
   }
   for (const [mKey, mEntry] of mullionMeshes) {
     owner = { id: mEntry.wallId, kind: "wall" };

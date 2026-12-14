@@ -8,6 +8,7 @@ import {
   type ArchitectProject,
 } from "./model.ts";
 import { wallOutline, rectangle, roofFaces, roofTrims, type Polygon } from "./geometry.ts";
+import { wallTrueLength } from "./curvedWall.ts";
 import { resolveServicePoint } from "./servicePoints.ts";
 
 /** The stable 22-character GlobalId string already used for this X-Ray entity in IFC export. */
@@ -142,8 +143,8 @@ export function exportIfc(project: ArchitectProject) {
         `IFCMATERIALLAYERSETUSAGE(${set},.AXIS2.,.POSITIVE.,${num(-wallThickness(w) / 2)},$)`,
       );
     put(`IFCRELASSOCIATESMATERIAL(${guid(w.id + "layers")},$,$,$,(${ref}),${usage})`);
-    // Pset_WallCommon + Qto_WallBaseQuantities (Finding #76)
-    const wallLenMm = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+    // Pset_WallCommon + Qto_WallBaseQuantities (Finding #76; uses exact arc length for curved walls)
+    const wallLenMm = wallTrueLength(w);
     const wallThickMm = wallThickness(w);
     const isExternal = /ext|brick|cladding|cavity|veneer/i.test(w.name) || wallThickMm >= 140;
     const isLoadBearing = isExternal || /load|struct|stud|masonry|concrete/i.test(w.name);

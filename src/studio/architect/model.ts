@@ -121,6 +121,8 @@ const wallSchema = z
     a: point,
     b: point,
     height: positive,
+    /** Architect Track Phase 1: optional signed perpendicular arc sagitta (mm) for curved walls; 0/omitted = straight. */
+    bulgeMm: z.number().finite().min(-50000).max(50000).optional(),
     /** CR-06: When true, top of wall trims/extends cleanly to any roof plane overhead (trapezoid / gable). */
     attachTopToRoof: z.boolean().optional(),
     layers: z.array(layerSchema).min(1).max(12),

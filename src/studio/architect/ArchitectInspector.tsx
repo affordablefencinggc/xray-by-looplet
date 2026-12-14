@@ -23,6 +23,7 @@ import {
   resolveColumnMaterialOnEdit,
 } from "./model";
 import { rooms, designQuantities, roofSupportWarnings, stairMetrics, timberDeckTakeoff } from "./geometry";
+import { isCurvedWall, wallTrueLength } from "./curvedWall";
 import { slabWallGaps } from "./slabWallGaps";
 import {
   DOOR_TYPE_PRESETS,
@@ -520,6 +521,25 @@ export function ArchitectInspector({
             value={w.height}
             onCommit={(v) => change("walls", w.id, { height: v })}
           />
+          <NumberField
+            label="Curve bulge mm (0 = straight)"
+            value={roundCoordMm(w.bulgeMm ?? 0)}
+            step={50}
+            onCommit={(v) => {
+              const chord = distance(w.a, w.b);
+              const limit = Math.round(chord * 0.49);
+              if (!Number.isFinite(v) || Math.abs(v) > limit) {
+                onProblem?.(`Curve bulge must be between -${limit} and +${limit} mm for this wall span.`);
+                return false;
+              }
+              return change("walls", w.id, { bulgeMm: Math.abs(v) < 1 ? undefined : roundCoordMm(v) });
+            }}
+          />
+          {isCurvedWall(w) && (
+            <p className="arch-help" data-testid="curved-wall-arc-readout">
+              Curved arc length: <strong>{Math.round(wallTrueLength(w))} mm</strong> (chord {Math.round(distance(w.a, w.b))} mm)
+            </p>
+          )}
           <label className="arch-field" style={{ flexDirection: "row", alignItems: "center", gap: "8px" }}>
             <input
               type="checkbox"
