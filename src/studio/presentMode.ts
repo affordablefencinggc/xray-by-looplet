@@ -282,6 +282,54 @@ export async function saveProjectPresentScenes(
 }
 
 /**
+ * Validates a backed-up Present Mode scenes JSON record against its owning project.
+ * Returns `null` when absent; throws on malformed JSON, invalid schema, or cross-project mismatch.
+ */
+export function validateBackedUpPresentScenes(
+  raw: string | null | undefined,
+  projectId: string,
+): ProjectPresentScenesRecord | null {
+  if (raw == null) return null;
+  let decoded: unknown;
+  try {
+    decoded = JSON.parse(raw);
+  } catch {
+    throw Error("Present Mode scenes are not valid JSON.");
+  }
+  const parsed = projectPresentScenesRecordSchema.safeParse(decoded);
+  if (!parsed.success) {
+    throw Error("Present Mode scenes failed backup format verification.");
+  }
+  if (parsed.data.projectId !== projectId) {
+    throw Error("Present Mode scenes belong to a different project.");
+  }
+  return parsed.data;
+}
+
+/**
+ * Reads the exact stored raw JSON string for a project's Present Mode scenes from IndexedDB.
+ * Returns `null` when absent or when IndexedDB is unavailable; throws if stored bytes are unreadable.
+ */
+export async function readRawPresentScenes(projectId: string): Promise<string | null> {
+  if (!projectId || typeof indexedDB === "undefined") return null;
+  let db: IDBDatabase | null = null;
+  try {
+    db = await openPresentScenesDb();
+    const raw = await new Promise<unknown>((resolve, reject) => {
+      const tx = db!.transaction(PRESENT_SCENES_STORE, "readonly");
+      const req = tx.objectStore(PRESENT_SCENES_STORE).get(projectId);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error ?? new Error("Could not read saved presentation scenes."));
+    });
+    if (raw === undefined || raw === null) return null;
+    if (typeof raw !== "string") throw new Error("Present Mode scenes storage is unreadable.");
+    return raw;
+  } finally {
+    db?.close();
+  }
+}
+
+/**
  * Encodes a shareable URL query hash representing a read-only Present Mode camera view
  * so architects can share clean client views without exposing edit controls.
  */

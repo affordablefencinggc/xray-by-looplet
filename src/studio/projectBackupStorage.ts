@@ -15,6 +15,8 @@ import { backupContents, backupDigest, parseProjectBackup, type BackupRecords, t
 import { captureStoredModelViewRecords } from "./modelViewSnapshot.ts";
 import { storedModelIssuesForBackup } from "./modelIssues.ts";
 import { storedFederationForBackup } from "./modelFederation.ts";
+import { readRawPresentScenes, validateBackedUpPresentScenes } from "./presentMode.ts";
+import { readRawProjectPins, validateBackedUpCollaborationPins } from "./collaborationPins.ts";
 
 export const BACKUP_DATABASE = "xray-workspace-backups-v1";
 const summarySchema = z.object({
@@ -61,6 +63,10 @@ export async function readBackupRecords(jobId: string, job: FencingJob): Promise
   // Explicit allowlist. Never enumerate storage or include credentials, queues or other projects.
   const materials = await restoreMaterialDatabase(jobId);
   if (materials.blocked || materials.error) throw Error(materials.error ?? "Material inventory is not readable.");
+  const presentScenes = await readRawPresentScenes(jobId);
+  validateBackedUpPresentScenes(presentScenes, jobId);
+  const collaborationPins = await readRawProjectPins(jobId);
+  validateBackedUpCollaborationPins(collaborationPins, jobId);
   return {
     architecture: await readArchitectRawForBackup(jobId),
     bom: localStorage.getItem(bomStorageKey(jobId)),
@@ -75,6 +81,8 @@ export async function readBackupRecords(jobId: string, job: FencingJob): Promise
     modelViews: captureStoredModelViewRecords(jobId, job.documents.map(({ id, sha256, name }) => ({ id, sha256, name })), localStorage),
     modelIssues: storedModelIssuesForBackup(jobId, localStorage),
     modelFederation: storedFederationForBackup(jobId, localStorage),
+    presentScenes,
+    collaborationPins,
   };
 }
 function openDatabase(): Promise<IDBDatabase> {

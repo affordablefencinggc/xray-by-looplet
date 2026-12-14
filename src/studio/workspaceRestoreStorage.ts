@@ -7,6 +7,9 @@ import { loadFencingJob } from "./persistence.ts";
 import { createBrowserPlanStore } from "./documents.ts";
 import { createBrowserPhotoStore } from "./evidence.ts";
 import { MATERIALS_DB, restoreMaterialDatabase } from "./projectMaterialsPersistence.ts";
+import { PRESENT_SCENES_DB, PRESENT_SCENES_STORE, readRawPresentScenes } from "./presentMode.ts";
+import { COLLAB_PINS_DB, COLLAB_PINS_STORE, readRawProjectPins } from "./collaborationPins.ts";
+import { syncRestoredArchitectToIdb } from "./architect/architectIdb.ts";
 
 export const RESTORE_DATABASE = "xray-workspace-restore-v1";
 const JOURNAL_STORE = "journal";
@@ -109,14 +112,22 @@ function browserReadPorts() {
       const result = await restoreMaterialDatabase(id);
       if (result.blocked || result.error) throw Error(result.error ?? "Materials cannot be read.");
       return result.raw;
-    }, plan: (projectId: string, revision: ProjectBackup["job"]["documents"][number]) => plans.get(projectId, revision),
+    },
+    readPresentScenes: readRawPresentScenes,
+    readCollaborationPins: readRawProjectPins,
+    plan: (projectId: string, revision: ProjectBackup["job"]["documents"][number]) => plans.get(projectId, revision),
     photo: (projectId: string, id: string, expected: ProjectBackup["job"]["photos"][number]) => photos.get(projectId, id, expected) };
 }
 async function readRecord(storage: RestoreMutation["storage"], key: string): Promise<string | null> {
   if (storage === "local") return localStorage.getItem(key);
-  return transaction(MATERIALS_DB, "inventories", undefined, "readonly", (store, done, fail) => {
+  const [database, storeName, label] = storage === "presentScenes"
+    ? [PRESENT_SCENES_DB, PRESENT_SCENES_STORE, "Present Mode scenes"]
+    : storage === "collaborationPins"
+      ? [COLLAB_PINS_DB, COLLAB_PINS_STORE, "Approval tags"]
+      : [MATERIALS_DB, "inventories", "Materials"];
+  return transaction(database, storeName, undefined, "readonly", (store, done, fail) => {
     const req = store.get(key); req.onsuccess = () => {
-      if (req.result !== undefined && typeof req.result !== "string") { fail(Error("Materials storage is unreadable.")); return; }
+      if (req.result !== undefined && typeof req.result !== "string") { fail(Error(`${label} storage is unreadable.`)); return; }
       done(req.result ?? null);
     };
   });
@@ -131,12 +142,21 @@ export async function compareWriteLocalRestore(item: RestoreMutation, expected: 
     if (!navigator.locks) throw Error("This browser cannot protect industry draft restoration.");
     await navigator.locks.request(item.key, { mode: "exclusive" }, write);
   } else write();
+  if (item.key.startsWith("xray:architect:v1:")) {
+    const projectId = decodeURIComponent(item.key.slice("xray:architect:v1:".length));
+    await syncRestoredArchitectToIdb(projectId, value);
+  }
 }
 async function compareWrite(item: RestoreMutation, expected: string | null, value: string | null) {
   if (item.storage === "local") return compareWriteLocalRestore(item, expected, value);
-  await transaction<void>(MATERIALS_DB, "inventories", undefined, "readwrite", (store, done, fail) => {
+  const [database, storeName, label] = item.storage === "presentScenes"
+    ? [PRESENT_SCENES_DB, PRESENT_SCENES_STORE, "Present Mode scenes"]
+    : item.storage === "collaborationPins"
+      ? [COLLAB_PINS_DB, COLLAB_PINS_STORE, "Approval tags"]
+      : [MATERIALS_DB, "inventories", "Materials"];
+  await transaction<void>(database, storeName, undefined, "readwrite", (store, done, fail) => {
     const req = store.get(item.key); req.onsuccess = () => {
-      if ((req.result ?? null) !== expected) { fail(Error("Materials changed before restoration.")); return; }
+      if ((req.result ?? null) !== expected) { fail(Error(`${label} changed before restoration.`)); return; }
       if (value === null) store.delete(item.key); else store.put(value, item.key); done();
     };
   });

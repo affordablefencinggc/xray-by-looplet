@@ -15,6 +15,8 @@ import { backedUpModelViewRecords, isRestorableBackupFormat, type ProjectBackup 
 import { modelViewRecordKey } from "./modelViewSnapshot.ts";
 import { modelIssueStorageKey, validateBackedUpModelIssues } from "./modelIssues.ts";
 import { federationStorageKey, validateBackedUpFederation } from "./modelFederation.ts";
+import { validateBackedUpPresentScenes } from "./presentMode.ts";
+import { validateBackedUpCollaborationPins } from "./collaborationPins.ts";
 import type { RestoreMutation, RestoreOperation } from "./workspaceRestore.ts";
 
 type RestoreRead = (storage: RestoreMutation["storage"], key: string) => Promise<string | null>;
@@ -77,6 +79,14 @@ async function deriveRestoreMutations(backup: ProjectBackup, includeRates: boole
     await add("local", industryDraftKey(target.id), "Industry drafts", after);
   }
   await add("materials", target.id, "Project materials", backup.records.materials);
+  if (backup.records.presentScenes !== undefined) {
+    validateBackedUpPresentScenes(backup.records.presentScenes, target.id);
+    await add("presentScenes", target.id, "Present Mode camera scenes", backup.records.presentScenes);
+  }
+  if (backup.records.collaborationPins !== undefined) {
+    validateBackedUpCollaborationPins(backup.records.collaborationPins, target.id);
+    await add("collaborationPins", target.id, "2D/3D approval tags", backup.records.collaborationPins);
+  }
   if (backup.records.sheetMetadata !== undefined) {
     const sheets = new Map(validateJobSheetMetadata(backup.records.sheetMetadata, target).map(v => [sheetLifecycleStorageKey(v.identity), JSON.stringify(v)]));
     const sheetKeys = new Set(sheets.keys());

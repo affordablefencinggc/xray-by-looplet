@@ -513,6 +513,26 @@ export async function readArchitectRawForBackup(projectId: string): Promise<stri
   }
 }
 
+/** Synchronize a workspace-restored architectural design (including rollback to older revisions or absence) into IndexedDB. */
+export async function syncRestoredArchitectToIdb(projectId: string, raw: string | null): Promise<void> {
+  clearCachedArchitectSession(projectId);
+  if (!hasIndexedDb()) return;
+  if (raw === null) {
+    await idbDelete(STORE_DESIGNS, projectId);
+    await idbDelete(STORE_HISTORY, projectId);
+    return;
+  }
+  const value = validateProject(JSON.parse(raw));
+  if (value.id !== projectId) throw Error("Restored architectural design belongs to a different project.");
+  await idbPut<DesignRecord>(STORE_DESIGNS, {
+    projectId,
+    raw,
+    revision: value.revision,
+    updatedAt: new Date().toISOString(),
+  });
+  await idbDelete(STORE_HISTORY, projectId);
+}
+
 /** Remove a project's design and history from IndexedDB (e.g. recycle bin purge). */
 export async function deleteArchitectFromIdb(projectId: string): Promise<void> {
   clearCachedArchitectSession(projectId);

@@ -24,7 +24,9 @@ const labels: Record<keyof BackupRecords, string> = { architecture: "Architectur
   components: "Component inventory", recipes: "Fencing recipes", modelFederation: "Saved model alignment (models' hashes, names, versions, disciplines, origins and rotations)", sourceTakeoff: "Source takeoff and material rates",
   connectionReview: "Connection review", materials: "Project materials and evidence", referenceRates: "Project reference price sheet (unapplied)",
   sheetMetadata: "Source sheet names, order and archive state", priceBooks: "Supplier price books and priced worksheet",
-  industryDrafts: "Industry drafts", modelViews: "Recorded model views (camera, selection and note)", modelIssues: "3D model issues and comment threads" };
+  industryDrafts: "Industry drafts", modelViews: "Recorded model views (camera, selection and note)", modelIssues: "3D model issues and comment threads",
+  presentScenes: "Present Mode saved camera scenes and sun presets",
+  collaborationPins: "Mid-drawing 2D/3D approval tags and staff/client review threads" };
 const size = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 type BackupPreview = { projectId: string; value: ProjectBackup; imported: boolean; label: string };
 function problem(error: unknown) {

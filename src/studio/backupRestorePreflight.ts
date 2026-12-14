@@ -17,11 +17,15 @@ import { backedUpModelViewRecords, backupDigest, backupPhotos, emptyBackupRecord
 import { modelViewRecordKey, parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { modelIssueStorageKey } from "./modelIssues.ts";
 import { federationStorageKey } from "./modelFederation.ts";
+import { PRESENT_SCENES_DB, PRESENT_SCENES_STORE } from "./presentMode.ts";
+import { COLLAB_PINS_DB, COLLAB_PINS_STORE } from "./collaborationPins.ts";
 
 export type BackupRestoreReadPorts = {
   currentJob(): FencingJob;
   readLocal(key: string): string | null | Promise<string | null>;
   readMaterials(jobId: string): Promise<string | null>;
+  readPresentScenes?(jobId: string): Promise<string | null>;
+  readCollaborationPins?(jobId: string): Promise<string | null>;
   plan(projectId: string, expectedDocumentRevision: DocumentRevision): Promise<ProjectStoredPlanContent | null>;
   photo(projectId: string, id: string, expected: FencingJob["photos"][number]): Promise<StoredPhotoContent | null>;
 };
@@ -81,6 +85,10 @@ export async function assessBackupRestore(
       policy: !incoming ? "preserve" : target.records[record] === undefined ? "unsupported" : "compare", next: incoming ? target.records[record] : undefined });
     put({ id: `materials:${job.id}`, label: "Project materials", storage: "IndexedDB", database: MATERIALS_DB, store: "inventories", key: job.id,
       scope, record: "materials", owner: job, policy: incoming ? "compare" : "preserve", next: incoming ? target.records.materials : undefined });
+    put({ id: `presentScenes:${job.id}`, label: "Present Mode camera scenes", storage: "IndexedDB", database: PRESENT_SCENES_DB, store: PRESENT_SCENES_STORE, key: job.id,
+      scope, record: "presentScenes", owner: job, policy: !incoming ? "preserve" : target.records.presentScenes === undefined ? "unsupported" : "compare", next: incoming ? target.records.presentScenes : undefined });
+    put({ id: `collaborationPins:${job.id}`, label: "2D/3D approval tags", storage: "IndexedDB", database: COLLAB_PINS_DB, store: COLLAB_PINS_STORE, key: job.id,
+      scope, record: "collaborationPins", owner: job, policy: !incoming ? "preserve" : target.records.collaborationPins === undefined ? "unsupported" : "compare", next: incoming ? target.records.collaborationPins : undefined });
     for (const doc of job.documents) {
       const identity = sheetSourceIdentity(job.id, doc);
       if (!identity) continue;
@@ -146,7 +154,13 @@ export async function assessBackupRestore(
     const raw = new Map<string, RawRead>(), assets = new Map<string, AssetRead>();
     for (const entry of targets.values()) {
       try {
-        const value = entry.storage === "localStorage" ? await ports.readLocal(entry.key) : await ports.readMaterials(entry.key);
+        const value = entry.storage === "localStorage"
+          ? await ports.readLocal(entry.key)
+          : entry.record === "presentScenes"
+            ? await (ports.readPresentScenes?.(entry.key) ?? Promise.resolve(null))
+            : entry.record === "collaborationPins"
+              ? await (ports.readCollaborationPins?.(entry.key) ?? Promise.resolve(null))
+              : await ports.readMaterials(entry.key);
         if (value !== null && (typeof value !== "string" || new Blob([value]).size > MAX_RECORD_BYTES)) throw Error("Unreadable record");
         raw.set(entry.id, { raw: value, digest: value === null ? null : await backupDigest(value), error: false });
       } catch { raw.set(entry.id, { raw: null, digest: null, error: true }); }

@@ -359,6 +359,56 @@ export async function saveProjectPins(
   }
 }
 
+export type ProjectPinsRecord = z.infer<typeof projectPinsRecordSchema>;
+
+/**
+ * Validates a backed-up 2D/3D approval tags JSON record against its owning project.
+ * Returns `null` when absent; throws on malformed JSON, schema violations, or foreign project IDs.
+ */
+export function validateBackedUpCollaborationPins(
+  raw: string | null | undefined,
+  projectId: string,
+): ProjectPinsRecord | null {
+  if (raw == null) return null;
+  let decoded: unknown;
+  try {
+    decoded = JSON.parse(raw);
+  } catch {
+    throw Error("Approval tags are not valid JSON.");
+  }
+  const parsed = projectPinsRecordSchema.safeParse(decoded);
+  if (!parsed.success) {
+    throw Error("Approval tags failed backup format verification.");
+  }
+  if (parsed.data.projectId !== projectId || parsed.data.pins.some((pin) => pin.projectId !== projectId)) {
+    throw Error("Approval tags belong to a different project.");
+  }
+  return parsed.data;
+}
+
+/**
+ * Reads the exact stored raw JSON string for a project's 2D/3D approval tags from IndexedDB.
+ * Returns `null` when absent or when IndexedDB is unavailable; throws if stored bytes are unreadable.
+ */
+export async function readRawProjectPins(projectId: string): Promise<string | null> {
+  if (!projectId || typeof indexedDB === "undefined") return null;
+  let db: IDBDatabase | null = null;
+  try {
+    db = await openPinsDb();
+    const raw = await new Promise<unknown>((resolve, reject) => {
+      const tx = db!.transaction(COLLAB_PINS_STORE, "readonly");
+      const req = tx.objectStore(COLLAB_PINS_STORE).get(projectId);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error ?? new Error("Could not read project approval tags."));
+    });
+    if (raw === undefined || raw === null) return null;
+    if (typeof raw !== "string") throw new Error("Approval tags storage is unreadable.");
+    return raw;
+  } finally {
+    db?.close();
+  }
+}
+
 const PINS_UPDATED_EVENT = "xray:collab-pins-updated";
 const JUMP_TO_PIN_EVENT = "xray:collab-pin-jump";
 

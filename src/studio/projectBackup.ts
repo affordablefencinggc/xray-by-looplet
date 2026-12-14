@@ -17,6 +17,8 @@ import { parseReferencePriceSheet } from "./pricing/referencePriceSheet.ts";
 import { MODEL_VIEW_RECORD_MAX_CHARS, modelViewRecordKey, parseStoredModelViewRecord, type ModelViewSnapshot } from "./modelViewSnapshot.ts";
 import { validateBackedUpModelIssues } from "./modelIssues.ts";
 import { validateBackedUpFederation } from "./modelFederation.ts";
+import { validateBackedUpPresentScenes } from "./presentMode.ts";
+import { validateBackedUpCollaborationPins } from "./collaborationPins.ts";
 
 export const BACKUP_FORMAT = "xray.workspace-backup/v4";
 export const BACKUP_PREVIOUS_FORMAT = "xray.workspace-backup/v3";
@@ -47,6 +49,10 @@ export const backupRecordsSchema = z.object({
   sheetMetadata: raw.optional(), priceBooks: raw.optional(), industryDrafts: raw.optional(), modelViews: raw.optional(), modelIssues: raw.optional(),
   /** The saved model alignment (hashes and names, no model bytes). Optional in v4: a v4 package written before it was backed up stays valid. */
   modelFederation: raw.optional(),
+  /** Saved Present Mode camera scenes and time-of-day presets. Optional in v4 so earlier v4 packages stay valid. */
+  presentScenes: raw.optional(),
+  /** Mid-drawing 2D & 3D collaboration approval tags and review threads. Optional in v4 so earlier v4 packages stay valid. */
+  collaborationPins: raw.optional(),
 }).strict();
 export type BackupRecords = z.infer<typeof backupRecordsSchema>;
 const assetSchema = z.object({
@@ -154,6 +160,8 @@ export async function validateBackupRecords(records: BackupRecords, jobId: strin
   if (records.referenceRates !== null) parseReferencePriceSheet(records.referenceRates);
   if (records.modelIssues !== null && records.modelIssues !== undefined) validateBackedUpModelIssues(records.modelIssues, jobId);
   validateBackedUpFederation(records.modelFederation, jobId);
+  validateBackedUpPresentScenes(records.presentScenes, jobId);
+  validateBackedUpCollaborationPins(records.collaborationPins, jobId);
 }
 export async function validateProjectBackup(input: unknown): Promise<ProjectBackup> {
   const value = payloadSchema.parse(input);
@@ -173,6 +181,10 @@ export async function validateProjectBackup(input: unknown): Promise<ProjectBack
     throw Error("Model issues require backup format v4.");
   if (value.format !== BACKUP_FORMAT && value.records.modelFederation !== undefined)
     throw Error("The saved model alignment requires backup format v4.");
+  if (value.format !== BACKUP_FORMAT && value.records.presentScenes !== undefined)
+    throw Error("Saved Present Mode scenes require backup format v4.");
+  if (value.format !== BACKUP_FORMAT && value.records.collaborationPins !== undefined)
+    throw Error("Approval tags require backup format v4.");
   await validateBackupRecords(value.records, value.job.id);
   if (value.records.modelViews !== null && value.records.modelViews !== undefined)
     backedUpModelViewRecords(value.records.modelViews, value.job);
