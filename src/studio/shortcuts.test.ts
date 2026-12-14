@@ -248,6 +248,46 @@ describe("Keyboard Shortcuts Engine", () => {
         } as any),
         false,
       );
+      assert.equal(
+        isPlanCanvasFocused({
+          tagName: "SVG",
+          matches: (sel: string) => sel.includes('[data-canvas-shortcut-scope="true"]'),
+          closest: () => null,
+        } as any),
+        true,
+      );
+      assert.equal(
+        isPlanCanvasFocused({
+          tagName: "G",
+          matches: () => false,
+          closest: (sel: string) => (sel.includes('[data-canvas-shortcut-scope="true"]') ? ({} as Element) : null),
+        } as any),
+        true,
+      );
+      assert.equal(
+        isPlanCanvasFocused({
+          tagName: "BUTTON",
+          matches: () => false,
+          closest: () => null,
+        } as any),
+        false,
+      );
+      assert.equal(
+        isPlanCanvasFocused({
+          tagName: "DIV",
+          matches: () => true,
+          closest: (sel: string) => (sel.includes(".live-assistant") ? ({} as Element) : null),
+        } as any),
+        false,
+      );
+      assert.equal(
+        isPlanCanvasFocused({
+          tagName: "DIV",
+          matches: () => true,
+          closest: (sel: string) => (sel.includes('[role="dialog"]') ? ({} as Element) : null),
+        } as any),
+        false,
+      );
     });
   });
 });

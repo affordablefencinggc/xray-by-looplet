@@ -69,7 +69,7 @@ test("project content becomes commands: drawings (not the bundled sample), named
 test("content shows only once something is typed, after the screens it matches, so the empty list is unchanged", () => {
   assert.deepEqual(searchCommands("", content).map((c) => c.id), PALETTE_COMMANDS.map((c) => c.id));
   assert.deepEqual(searchCommands("ground floor", content).map((c) => c.label), ["Sheet: Ground floor plan (Synthetic-Plan-A.pdf, page 1)"]);
-  assert.deepEqual(searchCommands("colorbond", content).map((c) => c.label), ["Takeoff item: Colorbond panels (length)"]);
+  assert.ok(searchCommands("colorbond", content).some((c) => c.label === "Takeoff item: Colorbond panels (length)"));
   const measure = searchCommands("measure", content).map((c) => c.label);
   assert.equal(measure[0], "Takeoff: Measure", "a screen still ranks before content");
   assert.ok(measure.includes("Measured run: Boundary fence north (12.35 m, sheet 2)"));
@@ -253,4 +253,35 @@ test("#218: searching 'export' in the command palette finds DXF, IFC, Takeoff CS
   const paletteSrc = read("./CommandPalette.tsx");
   assert.match(paletteSrc, /data-testid="command-palette-empty"/);
   assert.match(paletteSrc, /No matches for/);
+});
+
+test("#36: command palette indexes Present Mode commands, starter templates, all exports, and all views", () => {
+  const allIds = new Set(PALETTE_COMMANDS.map((c) => c.id));
+  for (const id of [
+    "present-mode",
+    "present-time-morning",
+    "present-time-midday",
+    "present-time-golden",
+    "present-time-dusk",
+    "present-studio-render",
+    "present-export-4k",
+    "present-record-video",
+    "template-picker",
+    "template-house-single-3bed",
+    "template-fence-colorbond",
+    "export-evidence-manifest",
+    "view-architect-workspace",
+    "view-building-viewer",
+    "view-source-model",
+    "view-import-bim",
+    "view-local-study",
+    "view-demo-folder",
+  ]) {
+    assert.ok(allIds.has(id), `expected command ${id} to be indexed`);
+  }
+  assert.ok(filterCommands("golden").some((c) => c.id === "present-time-golden"));
+  assert.ok(filterCommands("4k").some((c) => c.id === "present-export-4k"));
+  assert.ok(filterCommands("studio render").some((c) => c.id === "present-studio-render"));
+  assert.ok(filterCommands("record video").some((c) => c.id === "present-record-video"));
+  assert.ok(filterCommands("template").some((c) => c.id === "template-picker"));
 });

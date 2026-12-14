@@ -31,3 +31,28 @@
 /* U-08: the import status line, above the open card or the plan. */
 .import-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(100%, 1240px); margin: 12px auto 0; padding: 10px 14px; border: 1px solid var(--color-line, #d8cfbf); border-radius: 8px; background: var(--color-card, #fbf8f2); font-size: 13px; color: var(--color-ink, #1d1b16); box-sizing: border-box; }
 .import-status .pill { flex: none; }
+
+/* #35: 4-card First-Run & Empty-State action hub */
+.empty-state-hub { width: 100%; max-width: 100%; margin: 10px 0 14px; box-sizing: border-box; }
+.empty-state-hub.is-compact { width: min(100%, 760px); margin: 12px auto; padding: 14px 16px; border: 1px solid var(--color-line, #d8cfbf); border-radius: 12px; background: var(--color-card, #fbf8f2); }
+.empty-state-hub-heading { margin: 0 0 10px; font-size: 15px; font-weight: 700; color: var(--color-ink, #1d1b16); }
+.empty-state-hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.empty-state-hub-card { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; min-width: 0; padding: 11px 12px; border: 1px solid var(--color-line, #d8cfbf); border-radius: 10px; background: var(--color-paper, #fffefa); color: var(--color-ink, #1d1b16); text-align: left; font-size: 12px; line-height: 1.4; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, transform 120ms ease; }
+.empty-state-hub-card:hover:not(:disabled) { border-color: var(--color-accent, #0b6b8a); background: var(--color-selected, #eef3ef); }
+.empty-state-hub-card:focus-visible { outline: 2px solid var(--color-accent, #0b6b8a); outline-offset: 2px; }
+.empty-state-hub-card:disabled { opacity: 0.55; cursor: not-allowed; }
+.empty-state-hub-icon { display: inline-grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 8px; background: var(--color-card, #fbf8f2); border: 1px solid var(--color-line, #d8cfbf); color: var(--color-accent, #0b6b8a); }
+.empty-state-hub-copy { display: grid; gap: 2px; min-width: 0; }
+.empty-state-hub-copy strong { font-size: 13px; font-weight: 700; color: var(--color-ink, #1d1b16); }
+.empty-state-hub-copy span { font-size: 12px; color: var(--color-muted, #5a5448); overflow-wrap: anywhere; }
+.empty-state-hub-copy em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--color-accent, #0b6b8a); margin-top: 2px; }
+@media (max-width: 600px) {
+  .empty-state-hub-grid { grid-template-columns: minmax(0, 1fr); }
+  .getting-started { padding: 14px; }
+  .getting-started li .pill,
+  .getting-started-link { min-height: 44px; }
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .empty-state-hub-card,
+  .getting-started li .pill { min-height: 44px; }
+}

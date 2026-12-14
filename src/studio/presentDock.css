@@ -31,11 +31,15 @@
   border-radius: 24px;
   font-weight: 550;
   font-size: 12px;
+  overflow-wrap: anywhere;
   pointer-events: none;
 }
 .present-mode-dock {
   display: flex;
   align-items: center;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   border-radius: 999px;
   padding: 5px;
   gap: 2px;
@@ -173,6 +177,11 @@
 }
 @container present-view (max-width: 340px) {
   .present-mode-dock { gap: 0; padding: 2px; max-width: 100%; overflow-x: auto; }
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .present-overlay { inset: 48px 6px max(12px, env(safe-area-inset-bottom)); }
+  .present-drawer { width: min(360px, calc(100vw - 16px)); max-height: 58dvh; }
+  .present-overlay button { min-width: 44px; min-height: 44px; }
 }
 .is-present-mode .building-stage:has(.present-overlay[data-hud-hidden="true"]) :is(.building-svg-export, .collab-3d-pin-layer, [data-testid="canvas-key-hint"]) {
   display: none;

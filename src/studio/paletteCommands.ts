@@ -1,9 +1,33 @@
 import type { Pane } from "./store";
 import { INDUSTRY_WORKSHEETS } from "./industries/industryChoice.ts";
 import type { IndustryDraftId } from "./industries/draftStorage.ts";
+import { STARTER_TEMPLATES } from "./templates/starterTemplates.ts";
 
-export type ExportPaletteTarget = "dxf" | "ifc" | "takeoff-csv" | "takeoff-xlsx" | "quote-pdf" | "drawing-pdf" | "bcf";
-export type CommandAction = { type: "pane"; pane: Pane } | { type: "worksheet"; industry: IndustryDraftId } | { type: "export"; target: ExportPaletteTarget } | { type: "openPlan" } | { type: "settings" } | { type: "shortcuts" };
+export type ExportPaletteTarget = "dxf" | "ifc" | "takeoff-csv" | "takeoff-xlsx" | "quote-pdf" | "drawing-pdf" | "bcf" | "evidence-manifest";
+export type PresentPaletteCommand =
+  | { command: "enter" }
+  | { command: "time"; preset: "morning" | "midday" | "golden" | "dusk" }
+  | { command: "studio-render" }
+  | { command: "export-4k" }
+  | { command: "record-video" };
+export type ViewPaletteTarget =
+  | "source-model"
+  | "building-viewer"
+  | "import-bim"
+  | "local-study"
+  | "demo-folder"
+  | "architect-workspace"
+  | "source-annotations";
+export type CommandAction =
+  | { type: "pane"; pane: Pane }
+  | { type: "worksheet"; industry: IndustryDraftId }
+  | { type: "export"; target: ExportPaletteTarget }
+  | { type: "present"; present: PresentPaletteCommand }
+  | { type: "template"; templateId: string | null }
+  | { type: "view"; target: ViewPaletteTarget }
+  | { type: "openPlan" }
+  | { type: "settings" }
+  | { type: "shortcuts" };
 /** Actions that go to something in the open project; CommandPalette carries them out itself. */
 export type ContentAction = { type: "document"; documentId: string } | { type: "sheet"; documentId: string; sheet: number } | { type: "run"; runId: string; sheet: number }
   | { type: "takeoffItem"; itemId: string; name: string };
@@ -25,6 +49,33 @@ export const PALETTE_COMMANDS: readonly PaletteCommand[] = [
   ...INDUSTRY_WORKSHEETS.map((worksheet): PaletteCommand => ({ id: `worksheet-${worksheet.id}`, label: `Estimate: ${worksheet.label} worksheet`, group: "Go to", keywords: `industry worksheet ${worksheet.keywords}`, action: { type: "worksheet", industry: worksheet.id } })),
   { id: "pane-review", label: "Checks: Review issues", group: "Go to", keywords: "checks issues review readiness", action: { type: "pane", pane: "review" } },
   { id: "pane-proof", label: "Checks: Evidence & exports", group: "Go to", keywords: "evidence export proof csv pdf", action: { type: "pane", pane: "proof" } },
+  // Views
+  { id: "view-architect-workspace", label: "View: Architectural design workspace", group: "Views", keywords: "view design cad walls plan 3d elevation", action: { type: "view", target: "architect-workspace" } },
+  { id: "view-source-annotations", label: "View: Source plan annotations", group: "Views", keywords: "view source sketch manual layer overlay", action: { type: "view", target: "source-annotations" } },
+  { id: "view-building-viewer", label: "View: 3D Building & Present viewer", group: "Views", keywords: "view 3d building orbit walk fly visualise", action: { type: "view", target: "building-viewer" } },
+  { id: "view-source-model", label: "View: Source-linked 3D components", group: "Views", keywords: "view source linked components 3d model", action: { type: "view", target: "source-model" } },
+  { id: "view-import-bim", label: "View: Import 3D / BIM model", group: "Views", keywords: "view import ifc glb obj step bim 3d", action: { type: "view", target: "import-bim" } },
+  { id: "view-local-study", label: "View: Local Python facade study", group: "Views", keywords: "view local study facade python preset", action: { type: "view", target: "local-study" } },
+  { id: "view-demo-folder", label: "View: Demo folder (Engineering & Reference 3D)", group: "Views", keywords: "view demo sample reference engineering 3d", action: { type: "view", target: "demo-folder" } },
+  // Present Mode commands
+  { id: "present-mode", label: "Present Mode: Enter 3D presentation", group: "Present Mode", keywords: "present mode showcase lighting materials scenes 3d", action: { type: "present", present: { command: "enter" } } },
+  { id: "present-time-morning", label: "Present Mode: Coastal Morning lighting (08:30)", group: "Present Mode", keywords: "present mode time lighting morning sun coastal", action: { type: "present", present: { command: "time", preset: "morning" } } },
+  { id: "present-time-midday", label: "Present Mode: Crisp Daylight lighting (12:30)", group: "Present Mode", keywords: "present mode time lighting midday daylight noon", action: { type: "present", present: { command: "time", preset: "midday" } } },
+  { id: "present-time-golden", label: "Present Mode: Golden Hour lighting (16:45)", group: "Present Mode", keywords: "present mode time lighting golden hour sunset warm", action: { type: "present", present: { command: "time", preset: "golden" } } },
+  { id: "present-time-dusk", label: "Present Mode: Architectural Dusk lighting (18:15)", group: "Present Mode", keywords: "present mode time lighting dusk blue hour twilight night", action: { type: "present", present: { command: "time", preset: "dusk" } } },
+  { id: "present-studio-render", label: "Present Mode: Studio Render (16× PBR still)", group: "Present Mode", keywords: "present mode studio render 16x pbr still ssao export", action: { type: "present", present: { command: "studio-render" } } },
+  { id: "present-export-4k", label: "Present Mode: Export 4K Still (3840×2160)", group: "Present Mode", keywords: "present mode export 4k still png highres", action: { type: "present", present: { command: "export-4k" } } },
+  { id: "present-record-video", label: "Present Mode: Record Walkthrough Video", group: "Present Mode", keywords: "present mode record walkthrough video webm movie", action: { type: "present", present: { command: "record-video" } } },
+  // Templates
+  { id: "template-picker", label: "Templates: Browse all starter templates", group: "Templates", keywords: "template starter preset design blank start", action: { type: "template", templateId: null } },
+  ...STARTER_TEMPLATES.map((t): PaletteCommand => ({
+    id: `template-${t.id}`,
+    label: `Template: ${t.title}`,
+    group: "Templates",
+    keywords: `template starter ${t.category} ${t.examples.join(" ")}`,
+    action: { type: "template", templateId: t.id },
+  })),
+  // Exports
   { id: "export-dxf", label: "Export DXF (Design)", group: "Export", keywords: "export dxf cad drawing design download", action: { type: "export", target: "dxf" } },
   { id: "export-ifc", label: "Export IFC (Design)", group: "Export", keywords: "export ifc bim 3d model design download", action: { type: "export", target: "ifc" } },
   { id: "export-takeoff-csv", label: "Export Takeoff CSV", group: "Export", keywords: "export csv takeoff quantities measure summary spreadsheet download", action: { type: "export", target: "takeoff-csv" } },
@@ -32,6 +83,7 @@ export const PALETTE_COMMANDS: readonly PaletteCommand[] = [
   { id: "export-quote-pdf", label: "Export Draft Quote PDF", group: "Export", keywords: "export quote pdf estimate draft download", action: { type: "export", target: "quote-pdf" } },
   { id: "export-drawing-pdf", label: "Export Drawing Sheet PDF", group: "Export", keywords: "export drawing sheet pdf vector design download", action: { type: "export", target: "drawing-pdf" } },
   { id: "export-bcf", label: "Export BCF issues", group: "Export", keywords: "export bcf issues coordination design download", action: { type: "export", target: "bcf" } },
+  { id: "export-evidence-manifest", label: "Export Proof Evidence Manifest JSON", group: "Export", keywords: "export proof evidence manifest json download", action: { type: "export", target: "evidence-manifest" } },
   { id: "open-plan", label: "Open a drawing", group: "Do", keywords: "import upload plan pdf dxf svg", action: { type: "openPlan" } },
   { id: "settings", label: "Open Settings", group: "Do", keywords: "preferences account assistant theme skin appearance cream charcoal colour colours", action: { type: "settings" } },
   { id: "shortcuts", label: "Show keyboard shortcuts", group: "Help", keywords: "keys help hotkeys keyboard", action: { type: "shortcuts" } },
@@ -99,6 +151,7 @@ export function filterCommands(query: string, commands: readonly PaletteCommand[
     const inLabel = (w: string) => labelWords.some((l) => l.startsWith(w));
     if (!words.every((w) => inLabel(w) || keywordWords.some((k) => k.startsWith(w)))) return null;
     if (label.startsWith(words[0])) return 0;
+    if (c.group === "Templates") return words.every(inLabel) ? 3 : 4;
     return words.every(inLabel) ? 1 : 2;
   };
   return commands.map((c, i) => ({ c, i, r: rank(c) })).filter((x) => x.r !== null).sort((a, b) => a.r! - b.r! || a.i - b.i).map((x) => x.c);

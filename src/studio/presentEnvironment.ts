@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { getPresentTimePreset, sunOffsetFromPreset, type PresentTimePresetId } from "./presentMode.ts";
 import { createPresentPbrLibrary } from "./pbrTextures.ts";
+import type { studySurfaces } from "./studySurfaces.ts";
 
 export type SkyAtmosphereParams = {
   turbidity: number;
@@ -621,6 +622,7 @@ export type PresentEnvironmentController = {
     showEntourage: boolean,
   ) => void;
   tick: () => boolean;
+  getPlanterCasters?: () => { casters: THREE.Object3D[]; casterBox: THREE.Box3 };
   dispose: () => void;
 };
 
@@ -637,6 +639,7 @@ export function createPresentEnvironment(
   bounds: THREE.Box3,
   center: THREE.Vector3,
   _span: number,
+  surfaces?: ReturnType<typeof studySurfaces> | null,
 ): PresentEnvironmentController {
   const disposables: Array<{ dispose: () => void }> = [];
   const sitePbr = createPresentPbrLibrary();
@@ -1026,6 +1029,7 @@ export function createPresentEnvironment(
       });
     }
   }
+  let bushInstancedRef: THREE.InstancedMesh | null = null;
   if (bushTransforms.length > 0) {
     const bushInstanced = new THREE.InstancedMesh(leafCardGeo, leafCardMat, bushTransforms.length);
     for (let i = 0; i < bushTransforms.length; i++) {
@@ -1041,6 +1045,8 @@ export function createPresentEnvironment(
     if (bushInstanced.instanceColor) bushInstanced.instanceColor.needsUpdate = true;
     bushInstanced.castShadow = true;
     bushInstanced.receiveShadow = true;
+    bushInstanced.userData.planterCaster = true;
+    bushInstancedRef = bushInstanced;
     landscapeGroup.add(bushInstanced);
   }
 
@@ -1086,6 +1092,7 @@ export function createPresentEnvironment(
   if (grassInstanced.instanceColor) grassInstanced.instanceColor.needsUpdate = true;
   grassInstanced.castShadow = true;
   grassInstanced.receiveShadow = true;
+  grassInstanced.userData.planterCaster = true;
   landscapeGroup.add(grassInstanced);
 
   // 7B. Fine Mown Lawn Edge Feathering (delicate 4-6 cm micro grass blades clustered strictly along concrete edges & garden beds!)
@@ -1296,6 +1303,21 @@ export function createPresentEnvironment(
 
   scene.add(root);
 
+  if (surfaces) {
+    surfaces.attach(lawnMat, "lawn", { preserveBaseInCompare: true });
+    surfaces.attach(driveMat, "concrete-path", { preserveBaseInCompare: true });
+    surfaces.attach(planterMat, "lime", { preserveBaseInCompare: true });
+    surfaces.attach(kerbMat, "concrete-kerb", { preserveBaseInCompare: true });
+    surfaces.attach(roadMat, "asphalt", { preserveBaseInCompare: true });
+  }
+
+  const planterCasters: THREE.Object3D[] = [grassInstanced];
+  if (bushInstancedRef) planterCasters.push(bushInstancedRef);
+  const planterCasterBox = new THREE.Box3(
+    new THREE.Vector3(bounds.min.x - 0.6, layout.groundY - 0.15, bounds.max.z - 0.4),
+    new THREE.Vector3(bounds.min.x + planterW + 1.2, layout.groundY + 1.1, bounds.max.z + 2.4),
+  );
+
   let active = false;
   let landscapeVisible = true;
   let lastTick = performance.now();
@@ -1303,6 +1325,9 @@ export function createPresentEnvironment(
   void center;
 
   return {
+    getPlanterCasters() {
+      return { casters: planterCasters, casterBox: planterCasterBox.clone() };
+    },
     update(
       enabled: boolean,
       presetId: PresentTimePresetId,

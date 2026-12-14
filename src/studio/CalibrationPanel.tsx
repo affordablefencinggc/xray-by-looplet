@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Calibration, CalibrationCandidate, CalibrationInputUnit } from "./calibration";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
 import { parseFeetAndInches, useUnitSystem } from "./units";
@@ -112,6 +112,8 @@ export function CalibrationPanel({
   const units = useUnitSystem();
   const validDistance = distanceCheck.ok;
   const lastValidDistance = useRef(validDistance ? distanceValue : "");
+  const distanceInputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   if (validDistance || distanceValue.trim() === "") {
     lastValidDistance.current = distanceValue;
   }
@@ -125,8 +127,47 @@ export function CalibrationPanel({
   const hasTwoPointReference = candidates.some((candidate) => candidate.points !== null);
   const axes = calibration?.locked ? calibration.axisScales : undefined;
 
+  // #37: Escape cancels active two-point calibration capture cleanly and restores focus.
+  useEffect(() => {
+    if (!captureActive) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (document.querySelector("dialog[open], [role='dialog'][aria-modal='true']")) return;
+      event.preventDefault();
+      onCancelCapture();
+      queueMicrotask(() => distanceInputRef.current?.focus({ preventScroll: true }));
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [captureActive, onCancelCapture]);
+
+  const pickDisabledReason = disabled
+    ? (compatibilityBlocked ? "Legacy sheet coordinates are read-only; export the manifest in Proof first." : "Open a verified drawing on this sheet before calibrating.")
+    : !validDistance
+      ? (distanceProblem ?? "Enter a positive known distance above before picking two points.")
+      : null;
+
+  const lockDisabledReason = calibration?.locked
+    ? null
+    : disabled
+      ? (compatibilityBlocked ? "Legacy sheet coordinates are read-only; export in Proof first." : "Open a verified drawing on this sheet before locking scale.")
+      : (lineage?.issue || lineage?.state === "conflict")
+        ? (lineage.measurementIssue || "Resolve the drawing lineage conflict in the Project menu before locking scale.")
+        : captureActive
+          ? "Finish picking two points on the plan or cancel capture first."
+          : !candidates.length
+            ? "Enter a known distance and mark two points on the plan before locking scale."
+            : !selectedCandidateId
+              ? "Choose one scale evidence source above before locking."
+              : null;
+
+  const focusDistanceInput = () => {
+    distanceInputRef.current?.scrollIntoView({ block: "nearest" });
+    distanceInputRef.current?.focus({ preventScroll: true });
+  };
+
   return (
-    <section className={`calibration-panel is-${panelState}`} aria-labelledby="calibration-heading" aria-busy={disabled || undefined}>
+    <section ref={panelRef} className={`calibration-panel is-${panelState}`} aria-labelledby="calibration-heading" aria-busy={disabled || undefined}>
       <header className="calibration-heading-row">
         <div>
           <span className="eyebrow">Scale · Sheet {sheetNumber}</span>
@@ -187,6 +228,7 @@ export function CalibrationPanel({
             <label className="field calibration-distance-field">
               Known distance
               <input
+                ref={distanceInputRef}
                 type="text"
                 inputMode="decimal"
                 value={distanceValue}
@@ -232,9 +274,28 @@ export function CalibrationPanel({
               <button type="button" className="button button-secondary calibration-action" onClick={onCancelCapture} disabled={disabled}>Cancel</button>
             </div>
           ) : (
-            <button type="button" className="button button-secondary calibration-action" onClick={() => onStartCapture()} disabled={disabled || !validDistance}>
-              Pick two points
-            </button>
+            <>
+              <button
+                type="button"
+                className="button button-secondary calibration-action"
+                onClick={() => onStartCapture()}
+                disabled={disabled || !validDistance}
+                title={pickDisabledReason ?? undefined}
+                aria-describedby={pickDisabledReason ? "calibration-pick-reason" : undefined}
+              >
+                Pick two points
+              </button>
+              {pickDisabledReason && !distanceProblem ? (
+                <p id="calibration-pick-reason" className="calibration-lock-hint" data-testid="calibration-pick-reason">
+                  <span>{pickDisabledReason}</span>{" "}
+                  {!disabled && (
+                    <button type="button" className="pill" data-testid="calibration-fix-distance-btn" onClick={focusDistanceInput}>
+                      Fix: Enter known distance
+                    </button>
+                  )}
+                </p>
+              ) : null}
+            </>
           )}
           {!captureActive && hasTwoPointReference ? <div className="calibration-second">
             <p className="calibration-second-hint">For a scanned sheet that may be stretched: type a second known distance running the other way (across or down), then pick it as a second reference. It is kept beside the first.</p>
@@ -296,10 +357,46 @@ export function CalibrationPanel({
           </>
         ) : (
           <>
-            <span className="calibration-lock-hint">
-              {selectedCandidateId ? "Selection made. Lock it to trust measurements." : "Choose one evidence source to continue."}
+            <span id="calibration-lock-reason" className="calibration-lock-hint" data-testid="calibration-lock-reason">
+              {lockDisabledReason ?? (selectedCandidateId ? "Selection made. Lock it to trust measurements." : "Choose one evidence source to continue.")}
+              {lockDisabledReason && !disabled && (
+                <>
+                  {" "}
+                  {(lineage?.issue || lineage?.state === "conflict") ? (
+                    <button type="button" className="pill" data-testid="calibration-fix-lineage-btn" onClick={() => window.dispatchEvent(new CustomEvent("xray:open-project-menu"))}>
+                      Fix: Review drawing register
+                    </button>
+                  ) : !candidates.length && !captureActive ? (
+                    <button type="button" className="pill" data-testid="calibration-fix-calibrate-btn" onClick={focusDistanceInput}>
+                      Fix: Enter known distance
+                    </button>
+                  ) : !selectedCandidateId && candidates.length > 0 ? (
+                    <button
+                      type="button"
+                      className="pill"
+                      data-testid="calibration-fix-evidence-btn"
+                      onClick={() => {
+                        const firstRadio = panelRef.current?.querySelector<HTMLInputElement>('fieldset.calibration-candidates input[type="radio"]');
+                        firstRadio?.scrollIntoView({ block: "nearest" });
+                        firstRadio?.focus({ preventScroll: true });
+                      }}
+                    >
+                      Fix: Choose evidence
+                    </button>
+                  ) : null}
+                </>
+              )}
             </span>
-            <button type="button" className="button button-primary calibration-action" onClick={onLock} disabled={!canLock}>Lock scale</button>
+            <button
+              type="button"
+              className="button button-primary calibration-action"
+              onClick={onLock}
+              disabled={!canLock}
+              title={lockDisabledReason ?? undefined}
+              aria-describedby={lockDisabledReason ? "calibration-lock-reason" : undefined}
+            >
+              Lock scale
+            </button>
           </>
         )}
       </footer>

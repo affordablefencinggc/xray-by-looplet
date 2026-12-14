@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   CHECK_YOUR_BLOCK_URL,
+  DEM_CACHE_DB,
   analyseBoundarySides,
   buildCheckYourBlockUrl,
   buildPresetParcelElevation,
@@ -9,12 +10,14 @@ import {
   classifyBoundarySlope,
   decodeTerrariumRgb,
   despikeElevations,
+  fetchAwsTerrariumElevations,
   fetchSiteParcelAndElevations,
   localMetresToLngLat,
   lookupQldParcelBoundary,
   sampleTerrainHeightAt,
   simplifyBoundaryLocalM,
 } from "./siteParcelElevation.ts";
+import { withFakeIndexedDb } from "./persistence/indexedDbFake.ts";
 import { SAMPLE_AUSTRALIAN_SITES } from "./siteMapContext.ts";
 import { createHipRoofGeometry } from "./siteScene.ts";
 
@@ -231,5 +234,180 @@ describe("Slice 13: Property boundaries, Check Your Block link, and official DEM
       }
       geo.dispose();
     }
+  });
+
+  it("caches fetched QLD DEM & parcel data in IndexedDB (xray-dem-cache), serves instant cache hits, and degrades cleanly offline", async () => {
+    const fakeRing: [number, number][] = [
+      [153.4794, -28.1333],
+      [153.4798, -28.1333],
+      [153.4798, -28.1331],
+      [153.4794, -28.1331],
+      [153.4794, -28.1333],
+    ];
+    let demNetworkCalls = 0;
+    const onlineFetch = async (url: string, init?: RequestInit) => {
+      if (url.includes("MapServer/0/query")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            features: [
+              {
+                attributes: { lotplan: "11RP85864", address: "10 Panorama Drive Currumbin QLD" },
+                geometry: { x: 153.4796, y: -28.1332 },
+              },
+            ],
+          }),
+        };
+      }
+      if (url.includes("MapServer/4/query")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            features: [
+              {
+                attributes: { lotplan: "11RP85864", lot_area: 486, parcel_typ: "Lot Type Parcel" },
+                geometry: { rings: [fakeRing] },
+              },
+            ],
+          }),
+        };
+      }
+      if (url.includes("MapServer/10/query")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            features: [{ geometry: { paths: [[[153.4794, -28.13335], [153.4798, -28.13335]]] } }],
+          }),
+        };
+      }
+      if (url.includes("QldDem/ImageServer/getSamples")) {
+        demNetworkCalls += 1;
+        const body = new URLSearchParams(String(init?.body ?? ""));
+        const geom = JSON.parse(body.get("geometry") ?? "{}") as { points: [number, number][] };
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            samples: geom.points.map(([pLng, pLat], idx) => ({
+              locationId: idx,
+              value: 8.5 + (153.4796 - pLng) * 12000 + (pLat + 28.1332) * 18000,
+            })),
+          }),
+        };
+      }
+      return { ok: false, status: 404, json: async () => ({}) };
+    };
+    const offlineFetch = async () => {
+      throw new Error("Network offline");
+    };
+
+    await withFakeIndexedDb(async (fake) => {
+      const progressEvents: string[] = [];
+      const first = await fetchSiteParcelAndElevations(
+        {
+          address: "10 Panorama Drive, Currumbin QLD",
+          lat: -28.1332,
+          lng: 153.4796,
+          padWidthM: 18,
+          padDepthM: 22,
+          gridSize: 7,
+          onProgress: (s) => progressEvents.push(s),
+        },
+        onlineFetch,
+      );
+      assert.equal(first.fromCache, false);
+      assert.equal(first.offlineFallback, false);
+      assert.equal(demNetworkCalls, 1);
+      assert.ok(progressEvents.length >= 2);
+      assert.ok(fake.rows(DEM_CACHE_DB, "parcels").length >= 1, "parcel stored in xray-dem-cache");
+
+      // Second call hits cache with zero network requests even if offline
+      const cachedHit = await fetchSiteParcelAndElevations(
+        {
+          address: "10 Panorama Drive, Currumbin QLD",
+          lat: -28.1332,
+          lng: 153.4796,
+          padWidthM: 18,
+          padDepthM: 22,
+          gridSize: 7,
+        },
+        offlineFetch,
+      );
+      assert.equal(cachedHit.fromCache, true);
+      assert.equal(cachedHit.offlineFallback, false);
+      assert.equal(demNetworkCalls, 1);
+      assert.equal(cachedHit.parcelElevation.lotPlan, "11RP85864");
+
+      // Explicit bypassCache while offline still recovers from cached DEM gracefully
+      const offlineRecovered = await fetchSiteParcelAndElevations(
+        {
+          address: "10 Panorama Drive, Currumbin QLD",
+          lat: -28.1332,
+          lng: 153.4796,
+          padWidthM: 18,
+          padDepthM: 22,
+          gridSize: 7,
+          bypassCache: true,
+        },
+        offlineFetch,
+      );
+      assert.equal(offlineRecovered.fromCache, true);
+      assert.equal(offlineRecovered.offlineFallback, true);
+      assert.match(offlineRecovered.parcelElevation.elevationSource, /cached offline/);
+    });
+
+    // Empty cache + offline degrades cleanly to synthetic flat/graded terrain without throwing
+    await withFakeIndexedDb(async () => {
+      const fallback = await fetchSiteParcelAndElevations(
+        {
+          address: "99 Unknown Ridge Rd, Anywhere",
+          lat: -33.85,
+          lng: 151.21,
+          padWidthM: 16,
+          padDepthM: 20,
+          gridSize: 7,
+        },
+        offlineFetch,
+      );
+      assert.equal(fallback.fromCache, false);
+      assert.equal(fallback.offlineFallback, true);
+      assert.equal(fallback.parcelElevation.lotPlan, "OFFLINE-EST");
+      assert.equal(fallback.parcelElevation.gridElevationsM.length, 49);
+      assert.equal(fallback.parcelElevation.sides.length, 4);
+      assert.match(fallback.parcelElevation.elevationSource, /Offline synthetic fallback/);
+    });
+
+    // Cached Terrarium tile RGB bytes in xray-dem-cache decode without browser DOM Image
+    await withFakeIndexedDb(async (fake) => {
+      // Seed the database first via an open
+      await fetchSiteParcelAndElevations(
+        { address: "seed", lat: -33.85, lng: 151.21, padWidthM: 16, padDepthM: 20, gridSize: 7 },
+        offlineFetch,
+      );
+      const zoom = 15;
+      const lng = 151.21;
+      const lat = -33.85;
+      const n = 2 ** zoom;
+      const latRad = (lat * Math.PI) / 180;
+      const tx = Math.floor(((lng + 180) / 360) * n);
+      const ty = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n);
+      const rgb = new Uint8Array(256 * 256 * 3);
+      for (let i = 0; i < 256 * 256; i++) {
+        rgb[i * 3] = 128;
+        rgb[i * 3 + 1] = 25; // 25 m
+        rgb[i * 3 + 2] = 0;
+      }
+      fake.put(
+        DEM_CACHE_DB,
+        "tiles",
+        { key: `tile:${zoom}/${tx}/${ty}`, rgb, savedAt: Date.now() },
+        `tile:${zoom}/${tx}/${ty}`,
+      );
+      const heights = await fetchAwsTerrariumElevations([[lng, lat]], zoom);
+      assert.deepEqual(heights, [25]);
+    });
   });
 });

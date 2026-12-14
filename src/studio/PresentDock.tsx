@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Camera, Download, Eye, EyeOff, Layers, Maximize2, Minimize2, Sun, X } from "lucide-react";
+import { Camera, Columns2, Download, Eye, EyeOff, Layers, Maximize2, Minimize2, RotateCcw, Sun, X } from "lucide-react";
+import { STREET_DEFAULTS, type StreetSettings } from "./studyGround";
 import "./presentDock.css";
 
 const panels = [
@@ -10,16 +11,32 @@ const panels = [
 ] as const;
 type Panel = typeof panels[number];
 
+export type PresentStreetEffectsProps = {
+  settings: StreetSettings;
+  compare: boolean;
+  onChange: (settings: StreetSettings) => void;
+  onToggleCompare: () => void;
+  onReset: () => void;
+};
+
 type PresentDockProps = {
   panels: Record<Panel["key"], ReactNode>;
+  streetEffects?: PresentStreetEffectsProps;
   status: string | null;
   fullscreen: boolean;
   onToggleFullscreen: () => void;
   onExit: () => void;
 };
 
+const STREET_SLIDERS: ReadonlyArray<{ key: keyof StreetSettings; label: string }> = [
+  { key: "shade", label: "Canopy shade" },
+  { key: "gaps", label: "Sunlight gaps" },
+  { key: "aggregate", label: "Bitumen aggregate" },
+  { key: "wear", label: "Tyre & kerb wear" },
+];
+
 /** The presentation owns its own shortcuts only while the orbit controls are mounted. */
-export function PresentDock({ panels: content, status, fullscreen, onToggleFullscreen, onExit }: PresentDockProps) {
+export function PresentDock({ panels: content, streetEffects, status, fullscreen, onToggleFullscreen, onExit }: PresentDockProps) {
   const [drawer, setDrawer] = useState<Panel | null>(null);
   const [hidden, setHidden] = useState(false);
   const panelId = useId();
@@ -117,6 +134,99 @@ export function PresentDock({ panels: content, status, fullscreen, onToggleFulls
                 <button type="button" ref={close} aria-label="Close panel" onClick={closeDrawer}><X size={17} /></button>
               </div>
               {content[drawer.key]}
+              {drawer.key === "materials" && streetEffects && (
+                <details
+                  data-testid="present-street-details"
+                  style={{
+                    borderTop: "1px solid rgba(255, 255, 255, 0.16)",
+                    paddingTop: "8px",
+                    fontSize: "13px",
+                  }}
+                >
+                  <summary
+                    data-testid="present-street-summary"
+                    style={{
+                      minHeight: "44px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      cursor: "pointer",
+                      fontSize: "13px",
+                      fontWeight: 600,
+                      color: "#e6f5f2",
+                      listStyle: "none",
+                    }}
+                  >
+                    <span>Street effects</span>
+                    <span style={{ fontSize: "12px", color: "#b6dcd5", fontWeight: 500 }}>
+                      {streetEffects.compare ? "Comparing" : "Voronoi · Lawn"}
+                    </span>
+                  </summary>
+                  <div className="present-dock-group" style={{ marginTop: "6px", gap: "8px" }}>
+                    {STREET_SLIDERS.map(({ key, label }) => (
+                      <label
+                        key={key}
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "1fr auto",
+                          alignItems: "center",
+                          gap: "4px 8px",
+                          fontSize: "13px",
+                        }}
+                      >
+                        <span>{label}</span>
+                        <output style={{ fontSize: "12px", fontVariantNumeric: "tabular-nums", color: "#cfe8e3" }}>
+                          {streetEffects.settings[key]}%
+                        </output>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          value={streetEffects.settings[key]}
+                          aria-label={label}
+                          data-testid={`present-street-${key}`}
+                          style={{
+                            gridColumn: "1 / -1",
+                            width: "100%",
+                            minHeight: "44px",
+                            margin: 0,
+                            accentColor: "#a2e5cd",
+                          }}
+                          onChange={(e) =>
+                            streetEffects.onChange({
+                              ...streetEffects.settings,
+                              [key]: e.currentTarget.valueAsNumber,
+                            })
+                          }
+                        />
+                      </label>
+                    ))}
+                    <div className="present-dock-pair">
+                      <button
+                        type="button"
+                        data-testid="present-street-compare"
+                        aria-pressed={streetEffects.compare}
+                        title="Toggle Before/After shader comparison divider"
+                        style={{ minHeight: "44px", fontSize: "13px" }}
+                        onClick={streetEffects.onToggleCompare}
+                      >
+                        <Columns2 size={16} />
+                        {streetEffects.compare ? "End compare" : "Before / After"}
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="present-street-reset"
+                        title={`Reset street effects to defaults (${STREET_DEFAULTS.shade}%/${STREET_DEFAULTS.gaps}%/${STREET_DEFAULTS.aggregate}%/${STREET_DEFAULTS.wear}%)`}
+                        style={{ minHeight: "44px", fontSize: "13px" }}
+                        onClick={streetEffects.onReset}
+                      >
+                        <RotateCcw size={15} />
+                        Reset
+                      </button>
+                    </div>
+                  </div>
+                </details>
+              )}
             </section>
           )}
           {status && (

@@ -34,7 +34,7 @@ import { detectHost, importIfcModelFile, importPlanFiles, pickAndImportPlans, Pl
 import { inspectPlanBytes, isRevitFileName, RVT_MIGRATION_NOTE } from "./documents";
 import { useStudio, type Pane } from "./store";
 import { hasPendingQuoteTraceTo3d, subscribeQuoteTraceTo3d } from "./pricing/revisionQuoteDiff.ts";
-import { GettingStarted } from "./GettingStarted";
+import { EmptyStateActionCards, GettingStarted } from "./GettingStarted";
 import { NextSteps } from "./NextStepsCard";
 import { currentUnitSystem, formatLength, useUnitSystem } from "./units";
 import { installPageKeyScroll } from "./pageKeyScroll";
@@ -499,6 +499,48 @@ function StudioContent() {
     });
   }, [s.hydratePersistence, s.setPane]);
 
+  // #35, #36: Trigger open-plan, starter-templates, and prepared sample hubs/commands cleanly across panes.
+  useEffect(() => {
+    const runWhenReady = (selector: string, onFound: (el: HTMLElement) => void, attemptsLeft = 40) => {
+      const el = document.querySelector<HTMLElement>(selector);
+      if (el) { onFound(el); return; }
+      if (attemptsLeft > 0) window.setTimeout(() => runWhenReady(selector, onFound, attemptsLeft - 1), 50);
+    };
+    const onTriggerOpenPlan = () => { void openPlan(); };
+    const onOpenStarterTemplates = (ev: Event) => {
+      const templateId = (ev as CustomEvent<{ templateId?: string | null }>).detail?.templateId ?? null;
+      useStudio.getState().setPane("sketch");
+      window.dispatchEvent(new CustomEvent("xray:open-architect-workspace"));
+      runWhenReady('[data-testid="open-templates-btn"]', (btn) => {
+        if (!(btn as HTMLButtonElement).disabled) btn.click();
+        if (templateId) {
+          runWhenReady(`[data-template-option="${CSS.escape(templateId)}"]`, (opt) => opt.click(), 20);
+        }
+      });
+    };
+    const onOpenPreparedSample = () => {
+      openDemoFolder({ view: "building" });
+    };
+    const onPopState = () => {
+      setPaletteOpen(false);
+      setProjectMenuOpen(false);
+      setNewProjectOpen(false);
+      setProjectTabError("");
+      setSettingsOpen(false);
+    };
+    window.addEventListener("xray:trigger-open-plan", onTriggerOpenPlan);
+    window.addEventListener("xray:open-starter-templates", onOpenStarterTemplates);
+    window.addEventListener("xray:open-prepared-sample", onOpenPreparedSample);
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      window.removeEventListener("xray:trigger-open-plan", onTriggerOpenPlan);
+      window.removeEventListener("xray:open-starter-templates", onOpenStarterTemplates);
+      window.removeEventListener("xray:open-prepared-sample", onOpenPreparedSample);
+      window.removeEventListener("popstate", onPopState);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Global keyboard shortcuts for tool switching and navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -506,6 +548,19 @@ function StudioContent() {
       const openDialog = Boolean(document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]'));
       // Ctrl+K (Cmd+K) opens the command list from anywhere, including while typing; it is not a drawing shortcut.
       if (isPaletteShortcut(e) && !document.pointerLockElement && !openDialog) { e.preventDefault(); setPaletteOpen(true); return; }
+      if (e.key === "Escape" && !openDialog) {
+        const activeImport = getImportState();
+        if (activeImport?.phase === "working") {
+          e.preventDefault();
+          activeImport.stop();
+          return;
+        }
+        if (s.calibrationCapture) {
+          e.preventDefault();
+          s.cancelCalibrationCapture();
+          return;
+        }
+      }
       if (document.pointerLockElement || openDialog || shouldIgnoreShortcuts(document.activeElement)) {
         return;
       }
@@ -1107,6 +1162,22 @@ function StudioContent() {
       </header>
       </AdjustableTopRow>
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onRun={(action) => {
+        const runPresentSelector = (drawerTestId: string | null, buttonTestId: string | null, attemptsLeft = 40) => {
+          const dock = document.querySelector<HTMLElement>('[data-testid="present-mode-dock"]');
+          if (!dock) {
+            if (attemptsLeft > 0) window.setTimeout(() => runPresentSelector(drawerTestId, buttonTestId, attemptsLeft - 1), 50);
+            return;
+          }
+          if (drawerTestId) {
+            const drawerBtn = document.querySelector<HTMLButtonElement>(`[data-testid="${drawerTestId}"]`);
+            if (drawerBtn && drawerBtn.getAttribute("aria-expanded") !== "true") drawerBtn.click();
+          }
+          if (buttonTestId) {
+            window.setTimeout(() => {
+              document.querySelector<HTMLButtonElement>(`[data-testid="${buttonTestId}"]`)?.click();
+            }, 30);
+          }
+        };
         if (action.type === "pane") s.setPane(action.pane);
         else if (action.type === "worksheet") { requestWorksheet(action.industry, window.localStorage, window); s.setPane("cost"); }
         else if (action.type === "export") {
@@ -1119,6 +1190,42 @@ function StudioContent() {
             s.setPane("measure");
           } else if (action.target === "quote-pdf") {
             s.setPane("cost");
+          } else if (action.target === "evidence-manifest") {
+            s.setPane("proof");
+          }
+        }
+        else if (action.type === "present") {
+          s.setPane("model");
+          window.dispatchEvent(new CustomEvent("xray:open-present-mode"));
+          if (action.present.command === "time") {
+            runPresentSelector("present-drawer-lighting", `present-time-${action.present.preset}`);
+          } else if (action.present.command === "studio-render") {
+            runPresentSelector("present-drawer-export", "present-studio-render");
+          } else if (action.present.command === "export-4k") {
+            runPresentSelector("present-drawer-export", "present-export-4k");
+          } else if (action.present.command === "record-video") {
+            runPresentSelector("present-drawer-export", "present-record-video");
+          }
+        }
+        else if (action.type === "template") {
+          window.dispatchEvent(new CustomEvent("xray:open-starter-templates", { detail: { templateId: action.templateId } }));
+        }
+        else if (action.type === "view") {
+          if (action.target === "architect-workspace") {
+            s.setPane("sketch");
+            window.dispatchEvent(new CustomEvent("xray:open-architect-workspace"));
+          } else if (action.target === "source-annotations") {
+            writeDesignMode(window.localStorage, s.job.id, "source");
+            s.setPane("sketch");
+          } else if (action.target === "demo-folder") {
+            openDemoFolder({ view: "building" });
+          } else if (action.target === "import-bim") {
+            pendingUniversalTabOpen = true;
+            s.setPane("model");
+            window.dispatchEvent(new CustomEvent(OPEN_UNIVERSAL_TAB_EVENT));
+          } else {
+            s.setPane("model");
+            window.dispatchEvent(new CustomEvent("xray:open-model-view", { detail: { target: action.target } }));
           }
         }
         else if (action.type === "openPlan") void openPlan();
@@ -1172,7 +1279,7 @@ function StudioContent() {
         <div className="project-menu-content">
           <p><strong>{s.job.name}</strong> will be saved to the project library before the new workspace opens. You can return to it from Project library.</p>
           {projectActivityBusy && <p role="status">Wait for assistant or file activity to finish before starting a new project.</p>}
-          <div className="flex gap-2"><button type="button" className="pill" disabled={creatingProject} onClick={() => setNewProjectOpen(false)}>Keep current project</button><button type="button" className="pill" disabled={creatingProject || projectActivityBusy || s.persistenceRecoveryBlocked} onClick={() => void startNewProject()}>{creatingProject ? "Saving current project…" : "Save and start new project"}</button></div>
+          <div className="flex gap-2"><button type="button" className="pill" disabled={creatingProject} onClick={() => setNewProjectOpen(false)}>Keep current project</button><button type="button" className="pill" disabled={creatingProject || projectActivityBusy || s.persistenceRecoveryBlocked} title={s.persistenceRecoveryBlocked ? "Resolve project recovery notice first." : projectActivityBusy ? PROJECT_ACTIVITY_BUSY_MESSAGE : undefined} onClick={() => void startNewProject()}>{creatingProject ? "Saving current project…" : "Save and start new project"}</button></div>
         </div>
       </WorkspaceDialog>}
       <WorkflowNavigation
@@ -1413,10 +1520,17 @@ function Overview() {
       </div>
       <nav className="flex flex-wrap gap-2" aria-label="Project next actions">
         <button type="button" className="pill" onClick={() => s.setPane("sheets")}>{source ? "Inspect source sheets" : "Open source sheets"}</button>
-        <button type="button" className="pill" disabled={!source} onClick={() => s.setPane("measure")}>Calibrate and measure</button>
+        <button type="button" className="pill" disabled={!source} title={!source ? "Upload or open a drawing in Drawings first to calibrate and measure." : undefined} aria-describedby={!source ? "overview-measure-disabled-reason" : undefined} onClick={() => s.setPane("measure")}>Calibrate and measure</button>
         <button type="button" className="pill" onClick={() => s.setPane("model")}>Model workspace</button>
         <button type="button" className="pill" onClick={() => s.setPane("proof")}>Review evidence</button>
       </nav>
+      {!source && (
+        <p id="overview-measure-disabled-reason" className="text-xs text-muted">
+          Calibrate and measure is disabled until a drawing is attached.{" "}
+          <button type="button" className="pill" onClick={() => s.setPane("sheets")}>Fix: Open Drawings</button>
+        </p>
+      )}
+      {!source && !isUploadDisabled() && <EmptyStateActionCards onGo={s.setPane} compact />}
       {s.documentError && <IntegrityNotice title="Source needs attention" message={s.documentError} />}
       <DocumentPreview binary={source} pageIndex={s.sheet} pageCount={document?.pageCount} className="sheets-document-preview" />
     </>
@@ -1638,12 +1752,13 @@ function MeasurePane() {
               </label>
             )}
             <span className="measure-tools-spacer" />
-            <button type="button" className="pill" onClick={() => s.commitPending()} disabled={s.pending.length < (isShapeTool(s.tool) ? SHAPE_CLICKS[s.tool] : s.tool === "area" ? 3 : 2)}>Finish trace</button>
+            <button type="button" className="pill" onClick={() => s.commitPending()} disabled={s.pending.length < (isShapeTool(s.tool) ? SHAPE_CLICKS[s.tool] : s.tool === "area" ? 3 : 2)} title={s.tool === "none" ? "Pick a measurement tool (Run, Area, Gate, etc.) first." : `Click at least ${isShapeTool(s.tool) ? SHAPE_CLICKS[s.tool] : s.tool === "area" ? 3 : 2} points on the plan before finishing.`}>Finish trace</button>
             <button type="button" className="pill" onClick={() => { s.clearPending(); s.setTool("none"); }}>Cancel</button>
           </fieldset>
         </AdjustableTopRow>
+        {!source && !isUploadDisabled() && <EmptyStateActionCards onGo={s.setPane} compact />}
         {legacyReadOnly ? <div className="integrity-notice" role="status"><strong>Saved measurements need source-coordinate recovery</strong><span>These older coordinates are preserved read-only. They cannot prove alignment to this source or authorize quantities. Export the current manifest in Proof before a reviewed retrace; automatic conversion is unavailable.</span><button type="button" className="pill" onClick={()=>s.setPane("proof")}>Open Proof for export</button></div> : null}
-        {!legacyReadOnly && notice ? <div className="integrity-notice" role={notice.alert ? "alert" : "status"}><strong>{notice.title}</strong><span>{notice.body}</span>{notice.needsScale && source?.kind === "pdf" ? (() => { const convertedImage = isRasterConvertedDocument(activeDocument, source); return <button type="button" className="pill" data-testid="notice-scale-link" disabled={convertedImage} title={convertedImage ? "Printed scale is unavailable for an image you imported (its paper size is unknown). Use two-point calibration instead." : undefined} onClick={() => showScaleCard()}>{convertedImage ? "Use two-point calibration" : "Apply printed scale"}</button>; })() : null}{notice.review ? <button type="button" className="pill" onClick={() => window.dispatchEvent(new CustomEvent("xray:open-project-menu"))}>Review drawing register</button> : null}</div> : null}
+        {!legacyReadOnly && notice ? <div className="integrity-notice" role={notice.alert ? "alert" : "status"}><strong>{notice.title}</strong><span>{notice.body}</span>{notice.needsScale && source?.kind === "pdf" ? (() => { const convertedImage = isRasterConvertedDocument(activeDocument, source); return <button type="button" className="pill" data-testid="notice-scale-link" disabled={convertedImage} title={convertedImage ? "Printed scale is unavailable for an image you imported (its paper size is unknown). Use two-point calibration instead." : undefined} onClick={() => showScaleCard()}>{convertedImage ? "Use two-point calibration" : "Apply printed scale"}</button>; })() : null}{notice.needsScale && source ? <button type="button" className="pill" data-testid="measure-fix-calibration-btn" onClick={() => { const el = document.querySelector<HTMLInputElement>(".calibration-panel input[type='text']"); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }}>Fix: Enter known distance</button> : null}{notice.review ? <button type="button" className="pill" onClick={() => window.dispatchEvent(new CustomEvent("xray:open-project-menu"))}>Review drawing register</button> : null}</div> : null}
         {s.calibrationError ? <IntegrityNotice title="Calibration needs attention" message={s.calibrationError} /> : null}
         {s.traceError ? <IntegrityNotice title="Trace needs attention" message={s.traceError} /> : null}
         {s.documentError ? <IntegrityNotice title="Plan source needs attention" message={s.documentError} /> : null}
@@ -1829,13 +1944,21 @@ function SourceSketchPane() {
   const calibration = s.currentCalibration;
   const calibrationLineage = calibrationLineageForSheet(s.job, s.sheet);
   const legacyReadOnly = calibration.coordinateSpace !== "source-page-v1" && (calibration.candidates.length > 0 || calibration.locked || s.job.runs.some(run => run.sheet === s.sheet));
+  const sketchBlockedReason = !scopedSourceReady
+    ? "Open a drawing in Drawings first to draw source-linked annotations."
+    : legacyReadOnly
+      ? "Legacy measurements are read-only; export the current manifest in Proof."
+      : !calibration.locked
+        ? "Lock the sheet scale in Takeoff > Measure before drawing annotations."
+        : calibrationLineage.measurementIssue ?? null;
   return (
     <>
+      {!source && !isUploadDisabled() && <EmptyStateActionCards onGo={s.setPane} compact />}
       <div className="flex gap-2">
-        <button type="button" className="pill" disabled={!scopedSourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} aria-pressed={s.tool === "sketch"} onClick={() => s.setTool("sketch")}>
+        <button type="button" className="pill" disabled={!scopedSourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} title={sketchBlockedReason ?? undefined} aria-pressed={s.tool === "sketch"} onClick={() => s.setTool("sketch")}>
           Manual layer
         </button>
-        <button type="button" className="pill" disabled={!scopedSourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} onClick={() => s.commitPending()}>
+        <button type="button" className="pill" disabled={!scopedSourceReady || legacyReadOnly || !calibration.locked || Boolean(calibrationLineage.measurementIssue)} title={sketchBlockedReason ?? undefined} onClick={() => s.commitPending()}>
           Commit trace <kbd className="ml-1 text-xs opacity-70 font-mono bg-white/10 px-1 py-0.5 rounded">Enter</kbd>
         </button>
         <button type="button" className="pill" onClick={() => s.clearPending()}>
@@ -2366,6 +2489,24 @@ function ModelPane({
   useEffect(() => {
     if (buildingLaunch) setMode("building");
   }, [buildingLaunch, setMode]);
+  useEffect(() => {
+    const onPresentMode = () => setMode("building");
+    const onModelView = (ev: Event) => {
+      const target = (ev as CustomEvent<{ target?: string }>).detail?.target;
+      if (target === "source-model") setMode("source");
+      else if (target === "building-viewer") setMode("building");
+      else if (target === "local-study") {
+        setChosenMode("building");
+        setStudyScope(currentScope);
+      }
+    };
+    window.addEventListener("xray:open-present-mode", onPresentMode);
+    window.addEventListener("xray:open-model-view", onModelView);
+    return () => {
+      window.removeEventListener("xray:open-present-mode", onPresentMode);
+      window.removeEventListener("xray:open-model-view", onModelView);
+    };
+  }, [setMode, currentScope]);
   useEffect(() => {
     if (hasPendingQuoteTraceTo3d(s.job.id)) setMode("building");
     return subscribeQuoteTraceTo3d((payload) => {
@@ -3444,15 +3585,23 @@ function ReviewPane() {
       </section>}
       <section className="review-decisions">
         <div><span className="kicker">Entity decisions</span><h2>Takeoff runs and openings</h2></div>
-        <label className="field"><span>Reviewer</span><input value={actor} onChange={(event) => setActor(event.currentTarget.value)} placeholder="Required for approve or reject" /></label>
+        <label className="field"><span>Reviewer</span><input data-testid="review-actor-input" value={actor} onChange={(event) => setActor(event.currentTarget.value)} placeholder="Required for approve or reject" /></label>
         <label className="field"><span>Decision note</span><textarea rows={2} value={note} onChange={(event) => setNote(event.currentTarget.value)} placeholder="Evidence checked, exception or reason" /></label>
+        {!canDecide && (s.job.runs.length + s.job.gates.length > 0) && (
+          <p className="text-xs text-muted" role="status" data-testid="review-actor-disabled-reason">
+            Enter a Reviewer name above to enable Approve and Reject.{" "}
+            <button type="button" className="pill" data-testid="fix-review-actor-btn" onClick={() => document.querySelector<HTMLInputElement>('[data-testid="review-actor-input"]')?.focus({ preventScroll: true })}>
+              Fix: Enter reviewer name
+            </button>
+          </p>
+        )}
         <div className="review-entity-list">
           {[...s.job.runs, ...s.job.gates].map((entity) => {
             const isRun = "specification" in entity;
             const selected = isRun ? selectedRun?.id === entity.id : selectedGate?.id === entity.id;
             return <article key={entity.id} className={selected ? "selected" : ""}>
               <button type="button" className="review-entity-select" onClick={() => isRun ? s.selectRun(entity.id) : s.selectGate(entity.id)}><strong>{entity.label}</strong><span>Rev {entity.revision} · {entity.review.status}</span></button>
-              <div><button type="button" disabled={!canDecide || entity.review.status === "approved"} title={entity.review.status === "approved" ? "Already approved at this revision" : undefined} onClick={() => isRun ? s.approveRun(entity.id, entity.revision ?? 1, actor.trim(), note) : s.approveGate(entity.id, entity.revision ?? 1, actor.trim(), note)}>Approve</button><button type="button" disabled={!canDecide} onClick={() => isRun ? s.rejectRun(entity.id, entity.revision ?? 1, actor.trim(), note) : s.rejectGate(entity.id, entity.revision ?? 1, actor.trim(), note)}>Reject</button></div>
+              <div><button type="button" disabled={!canDecide || entity.review.status === "approved"} title={!canDecide ? "Enter a Reviewer name above to enable Approve." : entity.review.status === "approved" ? "Already approved at this revision" : undefined} onClick={() => isRun ? s.approveRun(entity.id, entity.revision ?? 1, actor.trim(), note) : s.approveGate(entity.id, entity.revision ?? 1, actor.trim(), note)}>Approve</button><button type="button" disabled={!canDecide} title={!canDecide ? "Enter a Reviewer name above to enable Reject." : undefined} onClick={() => isRun ? s.rejectRun(entity.id, entity.revision ?? 1, actor.trim(), note) : s.rejectGate(entity.id, entity.revision ?? 1, actor.trim(), note)}>Reject</button></div>
             </article>;
           })}
           {s.job.runs.length + s.job.gates.length === 0 ? <p>No measured runs or openings are available for review.</p> : null}
@@ -3508,6 +3657,7 @@ function CostPane() {
     return () => {
       current = false;
       buildToken.current += 1;
+      buildAbort.current?.abort();
     };
   }, [s.job.id, hasRecipeRuns]);
 
@@ -3772,7 +3922,7 @@ function CostPane() {
           <span className="kicker">Recipe review</span>
           <label className="field cost-reviewer-field">
             <span>Responsible estimator</span>
-            <input value={reviewer} onChange={(event) => setReviewer(event.currentTarget.value)} placeholder="Name required to accept or reopen assumptions" />
+            <input data-testid="cost-reviewer-input" value={reviewer} onChange={(event) => setReviewer(event.currentTarget.value)} placeholder="Name required to accept or reopen assumptions" />
           </label>
           <span className="cost-control-note">Every accepted input is revisioned and remains visible in the calculation trace.</span>
         </div>
@@ -3784,13 +3934,21 @@ function CostPane() {
           <span>{recipe.profile} · bay division</span>
           <select aria-label={`${recipe.profile} bay division`} value={recipe.bayLayout ?? "equal"}
             disabled={!reviewer.trim() || layoutSaving || transportStatus.phase === "pending"}
+            title={!reviewer.trim() ? "Enter the responsible estimator above to change the bay rule." : layoutSaving ? "Saving bay layout…" : transportStatus.phase === "pending" ? "Wait for the quantity build to finish." : undefined}
             onChange={event => void chooseBayLayout(recipe.id, event.currentTarget.value as "equal" | "full-bays-terminal-cut")}>
             <option value="full-bays-terminal-cut">Full bays + terminal cut</option>
             <option value="equal">Equal bays within maximum spacing</option>
           </select>
           <small>{recipe.bayLayout === undefined ? "Saved legacy rule: equal bays. " : ""}Changing this rule requires the recipe assumptions to be reviewed again.</small>
         </label>)}
-        {!reviewer.trim() && <p>Enter the responsible estimator above to change the bay rule.</p>}
+        {!reviewer.trim() && (
+          <p>
+            Enter the responsible estimator above to change the bay rule.{" "}
+            <button type="button" className="pill" data-testid="fix-cost-reviewer-btn" onClick={() => document.querySelector<HTMLInputElement>('[data-testid="cost-reviewer-input"]')?.focus({ preventScroll: true })}>
+              Fix: Enter estimator
+            </button>
+          </p>
+        )}
       </section>}
       {hasRecipeRuns ? <BomPanel
         state={s.bomState}
@@ -3824,20 +3982,20 @@ function ProofPane() {
   const activeDocument = s.job.documents.find((document) => document.id === s.job.activeDocumentId && document.source !== "sample");
   const [coverageSummary, setCoverageSummary] = useState<ProfessionalCoverageSummary | null>(null);
   useEffect(() => {
-    let current = true;
-    void fetch("/industry-coverage/catalogue.json", { cache: "no-cache" })
+    const controller = new AbortController();
+    void fetch("/industry-coverage/catalogue.json", { cache: "no-cache", signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error("Coverage catalogue is unavailable");
         return response.json() as Promise<unknown>;
       })
       .then((catalogue) => {
-        if (current) setCoverageSummary(summarizeProfessionalCoverage(catalogue));
+        if (!controller.signal.aborted) setCoverageSummary(summarizeProfessionalCoverage(catalogue));
       })
       .catch(() => {
-        if (current) setCoverageSummary(null);
+        if (!controller.signal.aborted) setCoverageSummary(null);
       });
     return () => {
-      current = false;
+      controller.abort();
     };
   }, []);
   function download() {

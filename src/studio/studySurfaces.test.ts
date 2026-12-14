@@ -28,8 +28,12 @@ describe("studySurfaces shader attachment & local planter shadow pass (#23)", ()
     assert.ok("uPlanterShadow" in fakeLimeShader.uniforms);
     assert.ok("uPlanterShadowMatrix" in fakeLimeShader.uniforms);
     assert.ok("uPlanterShadowOn" in fakeLimeShader.uniforms);
+    assert.ok("uPlanterBoundsMin" in fakeLimeShader.uniforms);
+    assert.ok("uPlanterBoundsMax" in fakeLimeShader.uniforms);
     assert.match(fakeLimeShader.fragmentShader, /planterHit\(/);
-    assert.match(fakeLimeShader.fragmentShader, /vStreet\.x > -10\.65 && vStreet\.x < -6\.90/);
+    assert.match(fakeLimeShader.fragmentShader, /uPlanterBoundsMin\.x/);
+    assert.match(fakeLimeShader.fragmentShader, /uPlanterBoundsMax\.x/);
+    assert.doesNotMatch(fakeLimeShader.fragmentShader, /-10\.65/);
 
     // Verify asphalt shader includes roughness & street uniforms
     const fakeAsphaltShader = {
@@ -133,5 +137,75 @@ describe("studySurfaces shader attachment & local planter shadow pass (#23)", ()
     assert.equal(scene.background, bg);
     assert.equal(mockRenderer.shadowMap.enabled, true);
     withGarden.dispose();
+  });
+
+  it("dynamically frames planterCam, planterFocus and shader world bounds around actual caster meshes via Box3 (#22)", () => {
+    let seenCam: THREE.OrthographicCamera | null = null;
+    const mockRenderer = {
+      shadowMap: { enabled: true },
+      autoClear: true,
+      getRenderTarget: () => null,
+      setRenderTarget: () => {},
+      getClearColor: (c: THREE.Color) => c.set(0x000000),
+      getClearAlpha: () => 1,
+      setClearColor: () => {},
+      clear: () => {},
+      render: (_scene: THREE.Scene, cam: THREE.Camera) => {
+        seenCam = cam as THREE.OrthographicCamera;
+      },
+    } as unknown as THREE.WebGLRenderer;
+
+    const surfaces = studySurfaces(true, 0);
+    const scene = new THREE.Scene();
+
+    // Place a planter planting mesh far away from Hillside's (-8.75, 0.34, 1.18)
+    const plantGeo = new THREE.BoxGeometry(4.0, 0.8, 1.6);
+    const plantMesh = new THREE.Mesh(plantGeo);
+    plantMesh.position.set(42, 3.2, -28);
+    scene.add(plantMesh);
+
+    const wallGeo = new THREE.BoxGeometry(6, 3, 0.2);
+    const wallMesh = new THREE.Mesh(wallGeo);
+    wallMesh.position.set(42, 1.5, -30);
+    scene.add(wallMesh);
+
+    const parts = new Map<string, { material: string; category?: string }>([
+      ["front-planting", { material: "planting-foliage", category: "planting" }],
+      ["facade-wall", { material: "lime", category: "wall" }],
+    ]);
+    const meshes = new Map<string, THREE.Mesh>([
+      ["front-planting", plantMesh],
+      ["facade-wall", wallMesh],
+    ]);
+
+    surfaces.renderPlanterShadow(mockRenderer, scene, parts, meshes, [8, 12, 10]);
+
+    const state = surfaces.getPlanterShadowState();
+    assert.equal(state.enabled, true);
+    assert.ok(seenCam !== null && (seenCam as THREE.OrthographicCamera).isOrthographicCamera);
+    // Focus centers on the distant caster mesh, NOT Hillside (-8.75, 0.34, 1.18)
+    assert.ok(Math.abs(state.focus.x - 42) < 0.05, `Expected focus.x near 42, got ${state.focus.x}`);
+    assert.ok(Math.abs(state.focus.y - 3.2) < 0.05, `Expected focus.y near 3.2, got ${state.focus.y}`);
+    assert.ok(Math.abs(state.focus.z - (-28)) < 0.05, `Expected focus.z near -28, got ${state.focus.z}`);
+    // Dynamic shader bounds surround [40..44, 2.8..3.6, -28.8..-27.2]
+    assert.ok(state.boundsMin.x <= 40 && state.boundsMax.x >= 44);
+    assert.ok(state.boundsMin.y <= 2.8 && state.boundsMax.y >= 3.6);
+    assert.ok(state.boundsMin.z <= -28.8 && state.boundsMax.z >= -27.2);
+    assert.ok(state.camera.right > state.camera.left);
+    assert.ok(state.camera.top > state.camera.bottom);
+    assert.ok(state.camera.far > state.camera.near);
+
+    // Explicit casterBox override also updates dynamic bounds & focus
+    const overrideBox = new THREE.Box3(new THREE.Vector3(-2, 0, 10), new THREE.Vector3(6, 2, 14));
+    surfaces.renderPlanterShadow(mockRenderer, scene, parts, meshes, [5, 10, 8], { casterBox: overrideBox });
+    const overrideState = surfaces.getPlanterShadowState();
+    assert.ok(Math.abs(overrideState.focus.x - 2) < 0.01);
+    assert.ok(Math.abs(overrideState.focus.y - 1) < 0.01);
+    assert.ok(Math.abs(overrideState.focus.z - 12) < 0.01);
+    assert.ok(overrideState.boundsMin.x < -2 && overrideState.boundsMax.x > 6);
+
+    plantGeo.dispose();
+    wallGeo.dispose();
+    surfaces.dispose();
   });
 });

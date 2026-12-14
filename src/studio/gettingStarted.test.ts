@@ -95,3 +95,17 @@ test("the guide and the card say where the quote and the takeoff are exported", 
   }
   assert.match(guide, /Takeoff > Measure/, "the takeoff CSVs live under Takeoff items on Measure");
 });
+
+test("#35: GettingStarted and empty workspaces expose the 4-card First-Run & Empty-State action hub", () => {
+  const card = read("./GettingStarted.tsx");
+  assert.match(card, /Upload a plan \(PDF\/DXF\/IFC\)/);
+  assert.match(card, /Draw from blank/);
+  assert.match(card, /Start from a template/);
+  assert.match(card, /Open a prepared sample/);
+  assert.match(card, /<EmptyStateActionCards onGo=\{onGo\} \/>/);
+  const studio = read("./Studio.tsx");
+  assert.match(studio, /xray:trigger-open-plan/);
+  assert.match(studio, /xray:open-starter-templates/);
+  assert.match(studio, /xray:open-prepared-sample/);
+  assert.match(studio, /<EmptyStateActionCards onGo=\{s\.setPane\} compact \/>/);
+});

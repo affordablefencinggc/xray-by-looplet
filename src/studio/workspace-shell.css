@@ -7,6 +7,8 @@
   --workspace-space-4: 16px;
   --workspace-control-height: 44px;
   --workspace-console-height: 220px;
+  max-width: 100%;
+  overflow-x: clip;
 }
 .workbench .studio-header { flex-wrap: wrap; gap: var(--workspace-space-3); }
 .workbench .studio-pane-nav { order: 3; flex: 1 0 100%; justify-content: safe center; gap: var(--workspace-space-2); overflow-x: auto; }
@@ -60,4 +62,19 @@
    Diagnostics bar keeps its controls in the left half. */
 @media (max-width: 940px) {
   .workspace-diagnostics-bar { box-sizing: border-box; padding-right: 50%; }
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .workbench .studio-pane-nav .pane-tab,
+  .workspace-plan-controls select,
+  .workspace-plan-open-btn,
+  .workspace-plan-new-btn,
+  .workspace-diagnostics button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .workspace-plan-switcher { flex: 1 1 100%; max-width: 100%; }
+  .workspace-diagnostic-events li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }

@@ -61,7 +61,7 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
   };
   if (help) return (
     <WorkspaceDialog title="Keyboard shortcuts" onClose={onClose}>
-      <div className="command-palette">
+      <div className="command-palette" onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); } }}>
         <table className="command-palette-keys"><tbody>{KEYBOARD_SHORTCUTS.map(k => <tr key={k.keys}><th scope="row"><kbd>{k.keys}</kbd></th><td>{k.does}</td></tr>)}</tbody></table>
         <button type="button" ref={back} className="pill" onClick={() => setHelp(false)}>Back to commands</button>
       </div>
@@ -69,7 +69,7 @@ export function CommandPalette({ onClose, onRun }: { onClose: () => void; onRun:
   );
   return (
     <WorkspaceDialog title="Commands" onClose={onClose}>
-      <div className="command-palette">
+      <div className="command-palette" onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); } }}>
         <input
           ref={input}
           role="combobox"

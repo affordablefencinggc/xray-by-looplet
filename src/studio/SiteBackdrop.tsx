@@ -196,10 +196,12 @@ function Panel({
   const [addressDraft, setAddressDraft] = useState(() => v.mapSite?.address ?? "");
   const [googleMapsKey, setGoogleMapsKey] = useState(() => readGoogleMapsSessionKey());
   const [mapStatusNote, setMapStatusNote] = useState("");
+  const [offlineNotice, setOfflineNotice] = useState("");
   const [pending, busy] = useState("");
   const [message, show] = useState("");
   const [unsent, setUnsent] = useState(false);
   const [preview, image] = useState("");
+  const demAbortRef = useRef<AbortController | null>(null);
   const stale = useStudio(
     (s) => s.projectWriteStale || s.persistenceRecoveryBlocked || s.job.id !== id,
   );
@@ -209,13 +211,15 @@ function Panel({
     // Open non-modally so the user can orbit, pan, and zoom the 3D scene LIVE while adjusting Site view!
     if (!node.open) node.show();
     const onEsc = (ev: KeyboardEvent) => {
-      if (ev.key === "Escape" && !pending) {
+      if (ev.key === "Escape") {
         ev.preventDefault();
+        demAbortRef.current?.abort();
         onDiscard();
       }
     };
     window.addEventListener("keydown", onEsc);
     return () => {
+      demAbortRef.current?.abort();
       window.removeEventListener("keydown", onEsc);
       if (node.open) node.close();
       if (back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
@@ -258,6 +262,11 @@ function Panel({
   const activeEngine: SiteMapEngine = activeMapSite.engine ?? "street-3d";
   const activePhotoMatch = v.photoMatch ?? defaultPhotoMatch;
   const mapPartition = partitionSiteNeighbours(activeMapSite);
+  const hasUnsavedDemChanges =
+    ready &&
+    (v.mode !== saved?.mode ||
+      v.enabled !== saved?.enabled ||
+      JSON.stringify(v.mapSite) !== JSON.stringify(saved?.mapSite));
 
   function updateGoogleKey(raw: string) {
     setGoogleMapsKey(raw);
@@ -337,6 +346,10 @@ function Panel({
 
   async function refreshParcelAndElevations() {
     const query = addressDraft.trim() || activeMapSite.address;
+    demAbortRef.current?.abort();
+    const controller = new AbortController();
+    demAbortRef.current = controller;
+    setOfflineNotice("");
     await task("Fetching official boundary & DEM elevations", async () => {
       const prev = activeMapSite.parcelElevation;
       const fetched = await fetchSiteParcelAndElevations({
@@ -345,7 +358,11 @@ function Panel({
         lng: activeMapSite.lng,
         padWidthM: activeMapSite.padWidthM,
         padDepthM: activeMapSite.padDepthM,
+        bypassCache: true,
+        signal: controller.signal,
+        onProgress: (status) => setMapStatusNote(status),
       });
+      if (controller.signal.aborted) return;
       const mergedElevation: SiteParcelElevationData = {
         ...fetched.parcelElevation,
         showContours: prev?.showContours ?? true,
@@ -368,6 +385,15 @@ function Panel({
         mapSite: nextMap,
         enabled: true,
       });
+      if (fetched.offlineFallback) {
+        setOfflineNotice(
+          fetched.fromCache
+            ? "Offline: restored cached DEM & boundary from local device storage."
+            : "Offline: government DEM & terrain tiles unreachable — showing synthetic flat/graded fallback.",
+        );
+      } else {
+        setOfflineNotice("");
+      }
       const lotMin = mergedElevation.cornerElevationsM.length
         ? Math.min(...mergedElevation.cornerElevationsM)
         : mergedElevation.minElevationM;
@@ -375,7 +401,7 @@ function Panel({
         ? Math.max(...mergedElevation.cornerElevationsM)
         : mergedElevation.maxElevationM;
       setMapStatusNote(
-        `${mergedElevation.lotPlan ? `Lot ${mergedElevation.lotPlan}` : "Boundary"} · ${lotMin.toFixed(1)}–${lotMax.toFixed(1)} m AHD (${(lotMax - lotMin).toFixed(1)} m fall) · ${mergedElevation.elevationSource}.`,
+        `${fetched.fromCache ? "Cached · " : ""}${mergedElevation.lotPlan ? `Lot ${mergedElevation.lotPlan}` : "Boundary"} · ${lotMin.toFixed(1)}–${lotMax.toFixed(1)} m AHD (${(lotMax - lotMin).toFixed(1)} m fall) · ${mergedElevation.elevationSource}.`,
       );
     });
   }
@@ -388,6 +414,10 @@ function Panel({
       return;
     }
     const query = addressDraft.trim() || activeMapSite.address;
+    demAbortRef.current?.abort();
+    const controller = new AbortController();
+    demAbortRef.current = controller;
+    setOfflineNotice("");
     await task(
       engineToUse === "google-3d-tiles"
         ? "Locating address, boundary & Google 3D"
@@ -396,7 +426,10 @@ function Panel({
         let lat = activeMapSite.lat;
         let lng = activeMapSite.lng;
         let displayName = query;
+        let usedOfflineFallback = false;
+        let usedDemCache = false;
         try {
+          setMapStatusNote("Resolving street address coordinates…");
           const hit = await geocodeStreetAddress(query);
           lat = hit.lat;
           lng = hit.lng;
@@ -413,10 +446,15 @@ function Panel({
             lng,
             padWidthM: activeMapSite.padWidthM,
             padDepthM: activeMapSite.padDepthM,
+            signal: controller.signal,
+            onProgress: (status) => setMapStatusNote(status),
           });
+          if (controller.signal.aborted) return;
           lat = fetched.lat;
           lng = fetched.lng;
           if (fetched.address) displayName = fetched.address;
+          usedOfflineFallback = Boolean(fetched.offlineFallback);
+          usedDemCache = Boolean(fetched.fromCache);
           parcelElevation = {
             ...fetched.parcelElevation,
             showContours: prev?.showContours ?? true,
@@ -425,7 +463,16 @@ function Panel({
             verticalExaggeration: prev?.verticalExaggeration ?? 1,
           };
         } catch {
-          /* keep existing elevation data if government DEM & Terrarium are offline */
+          usedOfflineFallback = true;
+        }
+        if (usedOfflineFallback) {
+          setOfflineNotice(
+            usedDemCache
+              ? "Offline: restored cached DEM & boundary from local device storage."
+              : "Offline: government DEM & terrain tiles unreachable — showing cached or synthetic terrain fallback.",
+          );
+        } else {
+          setOfflineNotice("");
         }
         let neighbours = activeMapSite.neighbours;
         if (engineToUse !== "google-3d-tiles") {
@@ -478,7 +525,7 @@ function Panel({
             ? ` · ${lotMin.toFixed(1)}–${lotMax.toFixed(1)} m AHD (${(lotMax - lotMin).toFixed(1)} m fall)`
             : "";
         setMapStatusNote(
-          `3D terrain & boundary loaded${elevNote} · ${
+          `${usedDemCache ? "Cached DEM · " : ""}3D terrain & boundary loaded${elevNote} · ${
             stats.clearedCount > 0 ? `${stats.clearedCount} old house cleared · ` : ""
           }${stats.kept.length} 3D context buildings.`,
         );
@@ -862,7 +909,16 @@ function Panel({
                   Show 3D neighbouring houses &amp; trees
                 </label>
               )}
-              {mapStatusNote && <p className="sv-note" role="status" data-testid="site-map-status">{mapStatusNote}</p>}
+              {offlineNotice && (
+                <p className="sv-offline-notice" role="status" data-testid="site-offline-notice">
+                  {offlineNotice}
+                </p>
+              )}
+              {mapStatusNote && (
+                <p className="sv-note" role="status" data-testid="site-map-status">
+                  {mapStatusNote}
+                </p>
+              )}
             </div>
           )}
           {tab === "photo" && (
@@ -1080,14 +1136,16 @@ function Panel({
           </p>
         </section>
       </fieldset>
-      {(message || warning || pending || stale || unsent) && (
+      {(message || warning || pending || stale || unsent || hasUnsavedDemChanges) && (
         <div role="status">
           {pending ||
             message ||
             warning ||
             (stale
               ? "Reopen this project before saving."
-              : "Preview your changed measurements first.")}
+              : unsent
+                ? "Preview your changed measurements first."
+                : "Applied to live 3D preview — click Save and apply to store on this device.")}
         </div>
       )}
       <footer>
@@ -1104,11 +1162,12 @@ function Panel({
         </button>
         <button
           type="button"
-          className="sv-primary"
+          className={`sv-primary${hasUnsavedDemChanges && !pending && !unreadable && !stale && !unsent ? " is-pulsing" : ""}`}
+          data-testid="site-save-apply-btn"
           onClick={save}
           disabled={!!pending || unreadable || stale || unsent || (!ready && !saved)}
         >
-          {!ready && saved ? "Clear site" : "Save site"}
+          {!ready && saved ? "Clear site" : "Save and apply"}
         </button>
       </footer>
     </dialog>

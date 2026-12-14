@@ -1,4 +1,4 @@
-import type { StreetSettings } from "./studyGround";
+import { STREET_DEFAULTS, type StreetSettings } from "./studyGround";
 import { studySurfaces } from "./studySurfaces";
 import { studySky } from "./studySky";
 import { StudyViewer } from "./StudyViewer";
@@ -34,7 +34,7 @@ import { bindWalkViewer } from "./walkFromHere";
 import { listWalkFloors, recommendWalkStarts, walkStartAtHit, walkSurfaceFromIntersection, type WalkSurfaceHit } from "./walkStartPlacement";
 import { classifyPbrSurface, createPresentPbrLibrary, ensureWorldBoxUVs } from "./pbrTextures";
 import { computeCreaseNormals } from "./meshNormals";
-import { createPresentEnvironment } from "./presentEnvironment";
+import { computeSiteContextLayout, createPresentEnvironment } from "./presentEnvironment";
 import { renderProgressiveStudioStill } from "./presentStudioRender";
 import {
   buildGeometryLockPackZip,
@@ -306,8 +306,21 @@ export function createBuildingScene(
   let draftsman: ReturnType<typeof createMagicPencilDraftsman> | null = null;
   const pbrLibrary = createPresentPbrLibrary();
   const crossfall = (model.diagnostics?.parameters as { slope?: unknown } | undefined)?.slope;
-  const surfaces = studyScene ? studySurfaces(model.objects.some(p => p.id === "site-canopy"),
-    typeof crossfall === "number" && crossfall >= 0 && crossfall <= .2 ? crossfall : .168) : null;
+  const siteLayout = studyScene ? null : computeSiteContextLayout(bounds);
+  const surfaces = studyScene
+    ? studySurfaces(
+        model.objects.some((p) => p.id === "site-canopy"),
+        typeof crossfall === "number" && crossfall >= 0 && crossfall <= 0.2 ? crossfall : 0.168,
+      )
+    : studySurfaces(true, 0, {
+        streetOrigin: [
+          siteLayout!.cx,
+          siteLayout!.cz,
+          siteLayout!.driveway.z + siteLayout!.driveway.d * 0.5 + 3.4 - 2.9,
+        ],
+        lazyGrove: true,
+      });
+  if (!studyScene) surfaces.setActive(false);
   let streetSky: THREE.Texture | null = null;
   let presentActive = false;
   let presentTimePreset: PresentTimePresetId = "morning";
@@ -475,7 +488,8 @@ export function createBuildingScene(
     ground = new THREE.Mesh(groundGeometry, groundMaterial);
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(center.x, bounds.min.y, center.z);
-  const presentEnv = createPresentEnvironment(renderer, scene, bounds, center, span);
+  const presentEnv = createPresentEnvironment(renderer, scene, bounds, center, span, studyScene ? null : surfaces);
+  if (!studyScene) surfaces.attach(groundMaterial, "lawn", { preserveBaseInCompare: true });
   ground.receiveShadow = true;
   scene.add(ground);
   const meshMap = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>(),
@@ -570,7 +584,22 @@ export function createBuildingScene(
             polygonOffsetFactor: isSlab ? 2 : 0,
             polygonOffsetUnits: isSlab ? 2 : 0,
           });
-      surfaces?.attach(material,part.material);
+      if (studyScene) {
+        surfaces.attach(material, part.material);
+      } else {
+        const partTag = `${part.material} ${part.category}`.toLowerCase();
+        if (/asphalt|bitumen|roadway|street/.test(partTag)) {
+          surfaces.attach(material, "asphalt", { preserveBaseInCompare: true });
+        } else if (/terrain|ground|lawn|landscape/.test(partTag)) {
+          surfaces.attach(material, "lawn", { preserveBaseInCompare: true });
+        } else if (/kerb/.test(partTag)) {
+          surfaces.attach(material, "concrete-kerb", { preserveBaseInCompare: true });
+        } else if (/driveway|footpath|paving/.test(partTag)) {
+          surfaces.attach(material, "concrete-path", { preserveBaseInCompare: true });
+        } else if (/planter/.test(partTag)) {
+          surfaces.attach(material, "lime", { preserveBaseInCompare: true });
+        }
+      }
       materials.set(key, material);
       material.userData.materialKey = part.material;
       material.userData.siteGlass = isGlassPart;
@@ -922,7 +951,6 @@ export function createBuildingScene(
     captureNavigation: () => navigation!.capture(),
     stopNavigation: () => navigation?.stop(),
     setStudyStreet(settings: StreetSettings, divider: number) {
-      if (!surfaces) return;
       surfaces.tune(settings, divider);
       invalidate();
     },
@@ -933,8 +961,8 @@ export function createBuildingScene(
       if (enabled) {
         // Orient the study street to the morning sun, independent of project north.
         const sunOffset = sunOffsetFromPreset(studyScene ? { ...preset, sunAzimuthDeg: preset.sunAzimuthDeg - 158 } : preset, Math.max(span * 1.4, 24));
-        surfaces?.set(presetId,sunOffset);
-        surfaces?.renderPlanterShadow(renderer, scene, parts, meshMap, sunOffset);
+        surfaces.setActive(true);
+        surfaces.set(presetId, sunOffset);
         sun.position.set(center.x + sunOffset[0], center.y + sunOffset[1], center.z + sunOffset[2]);
         sun.color.set(preset.sunColor);
         sun.intensity = preset.sunIntensity;
@@ -998,6 +1026,17 @@ export function createBuildingScene(
         activePresentPresetId = presetId;
         environment.set({ ...(currentAppearance ?? DEFAULT_APPEARANCE), environment: preset.environment, shadows: true });
         presentEnv.update(enabled, presetId, showLandscape, showEntourage);
+        if (studyScene) {
+          surfaces.renderPlanterShadow(renderer, scene, parts, meshMap, sunOffset);
+        } else if (showLandscape) {
+          const planterCtx = presentEnv.getPlanterCasters?.();
+          surfaces.renderPlanterShadow(renderer, scene, parts, meshMap, sunOffset, planterCtx ? {
+            casterBox: planterCtx.casterBox,
+            extraCasters: planterCtx.casters,
+          } : undefined);
+        } else {
+          surfaces.renderPlanterShadow(renderer, scene, parts, meshMap, sunOffset);
+        }
         if (studyScene) {
           streetSky?.dispose();
           streetSky = studySky(presetId, parts.has("site-canopy"));
@@ -1067,6 +1106,7 @@ export function createBuildingScene(
         }
       } else {
         presentModeActive = false;
+        if (!studyScene) surfaces.setActive(false);
         bounceLight.visible = false;
         bounceLight.intensity = 0;
         skyFillLight.visible = false;
@@ -2078,6 +2118,8 @@ function CatalogBuildingViewer({
   const [presentScenes, setPresentScenes] = useState<PresentCameraScene[]>([]);
   const [presentLandscape, setPresentLandscape] = useState(true);
   const [presentEntourage, setPresentEntourage] = useState(true);
+  const [streetSettings, setStreetSettings] = useState<StreetSettings>(() => ({ ...STREET_DEFAULTS }));
+  const [streetCompare, setStreetCompare] = useState(false);
   const [studioFullscreen, setStudioFullscreen] = useState(false);
   const [tiltShift, setTiltShift] = useState(false);
   const [studioRender, setStudioRender] = useState<{ completed: number; total: number } | null>(null);
@@ -2839,6 +2881,10 @@ function CatalogBuildingViewer({
   }, [presentMode, presentTime, presentLandscape, presentEntourage, isDisplayable, sceneDigest]);
   useEffect(() => {
     if (!isDisplayable) return;
+    api.current?.setStudyStreet(streetSettings, presentMode && streetCompare ? 0.5 : -1);
+  }, [streetSettings, streetCompare, presentMode, isDisplayable, sceneDigest]);
+  useEffect(() => {
+    if (!isDisplayable) return;
     api.current?.setTiltShift(presentMode && tiltShift);
   }, [presentMode, tiltShift, isDisplayable, sceneDigest]);
   useEffect(() => {
@@ -3331,12 +3377,39 @@ function CatalogBuildingViewer({
                   {designed ? "Authored · inferred" : config.sample ? config.title : ready ? "PDF matched" : `${config.title} · unverified preview`}
                 </span>
               )}
+              {presentMode && streetCompare && (
+                <div
+                  data-testid="present-street-division"
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    zIndex: 12,
+                    pointerEvents: "none",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "18px",
+                    background: "linear-gradient(to right, transparent calc(50% - 1px), rgba(255, 255, 255, 0.92) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px))",
+                  }}
+                >
+                  <span style={{ background: "rgba(18, 35, 38, 0.88)", color: "#fff", border: "1px solid rgba(255, 255, 255, 0.24)", borderRadius: "24px", padding: "5px 12px", fontSize: "13px", fontWeight: 600 }}>Before</span>
+                  <span style={{ background: "rgba(18, 35, 38, 0.88)", color: "#fff", border: "1px solid rgba(255, 255, 255, 0.24)", borderRadius: "24px", padding: "5px 12px", fontSize: "13px", fontWeight: 600 }}>After</span>
+                </div>
+              )}
               {presentMode && navigationMode === "orbit" && (
                 <PresentDock
                   fullscreen={studioFullscreen}
                   onToggleFullscreen={() => setStudioFullscreen(value => !value)}
-                  onExit={() => { setStudioFullscreen(false); setTiltShift(false); setPresentMode(false); }}
+                  onExit={() => { setStudioFullscreen(false); setTiltShift(false); setStreetCompare(false); setPresentMode(false); }}
                   status={presentStatus}
+                  streetEffects={{
+                    settings: streetSettings,
+                    compare: streetCompare,
+                    onChange: setStreetSettings,
+                    onToggleCompare: () => setStreetCompare((v) => !v),
+                    onReset: () => setStreetSettings({ ...STREET_DEFAULTS }),
+                  }}
                   panels={{
                     lighting: (
                       <>

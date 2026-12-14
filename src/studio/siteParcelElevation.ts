@@ -10,6 +10,10 @@ export const QLD_DEM_SAMPLES_ENDPOINT =
 export const NSW_DEM_SAMPLES_ENDPOINT =
   "https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_5M_Elevation/ImageServer/getSamples";
 export const AWS_TERRARIUM_TILE_BASE = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium";
+export const DEM_CACHE_DB = "xray-dem-cache";
+const DEM_CACHE_STORE_PARCELS = "parcels";
+const DEM_CACHE_STORE_TILES = "tiles";
+const DEM_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export type BoundaryGradeClass = "flat" | "raked" | "steep";
 
@@ -83,6 +87,206 @@ export type FetchLike = (input: string, init?: RequestInit) => Promise<{
   status: number;
   json(): Promise<unknown>;
 }>;
+
+export type CachedParcelElevationRecord = {
+  key: string;
+  lat: number;
+  lng: number;
+  address: string;
+  parcelElevation: SiteParcelElevationData;
+  savedAt: number;
+};
+
+type CachedDemTileRecord = {
+  key: string;
+  rgb?: Uint8Array;
+  elevationsM?: number[];
+  sourceLabel?: string;
+  savedAt: number;
+};
+
+function openDemCacheDb(): Promise<IDBDatabase | null> {
+  return new Promise((resolve) => {
+    const idb = globalThis.indexedDB;
+    if (!idb) {
+      resolve(null);
+      return;
+    }
+    try {
+      const req = idb.open(DEM_CACHE_DB, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(DEM_CACHE_STORE_PARCELS)) {
+          db.createObjectStore(DEM_CACHE_STORE_PARCELS);
+        }
+        if (!db.objectStoreNames.contains(DEM_CACHE_STORE_TILES)) {
+          db.createObjectStore(DEM_CACHE_STORE_TILES);
+        }
+      };
+      req.onblocked = () => resolve(null);
+      req.onerror = () => resolve(null);
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => db.close();
+        resolve(db);
+      };
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function readDemStoreValue<T>(storeName: string, key: string): Promise<T | null> {
+  const db = await openDemCacheDb();
+  if (!db) return null;
+  try {
+    return await new Promise<T | null>((resolve) => {
+      try {
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).get(key);
+        tx.oncomplete = () => resolve((req.result as T | undefined) ?? null);
+        tx.onabort = () => resolve(null);
+        tx.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+  } finally {
+    db.close();
+  }
+}
+
+async function writeDemStoreValue(storeName: string, key: string, value: unknown): Promise<void> {
+  const db = await openDemCacheDb();
+  if (!db) return;
+  try {
+    await new Promise<void>((resolve) => {
+      try {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => resolve();
+        tx.onerror = () => resolve();
+      } catch {
+        resolve();
+      }
+    });
+  } finally {
+    db.close();
+  }
+}
+
+export function makeParcelElevationCacheKey(opts: {
+  address?: string;
+  lat: number;
+  lng: number;
+  padWidthM: number;
+  padDepthM: number;
+  gridSize: number;
+}): string {
+  const addr = (opts.address ?? "").trim().toLowerCase().replace(/\s+/g, " ").slice(0, 120);
+  const latKey = Number.isFinite(opts.lat) ? opts.lat.toFixed(4) : "0";
+  const lngKey = Number.isFinite(opts.lng) ? opts.lng.toFixed(4) : "0";
+  return `parcel:${latKey},${lngKey}:${Math.round(opts.padWidthM)}x${Math.round(opts.padDepthM)}:${opts.gridSize}:${addr}`;
+}
+
+export async function readCachedParcelElevation(
+  key: string,
+  nowMs = Date.now(),
+): Promise<CachedParcelElevationRecord | null> {
+  const row = await readDemStoreValue<CachedParcelElevationRecord>(DEM_CACHE_STORE_PARCELS, key);
+  if (!row || typeof row !== "object") return null;
+  if (
+    typeof row.savedAt !== "number" ||
+    !Number.isFinite(row.savedAt) ||
+    nowMs - row.savedAt > DEM_CACHE_TTL_MS
+  ) {
+    return null;
+  }
+  const pe = row.parcelElevation;
+  if (
+    !pe ||
+    typeof pe !== "object" ||
+    !Array.isArray(pe.gridElevationsM) ||
+    !Array.isArray(pe.boundaryLocalM) ||
+    !Array.isArray(pe.cornerElevationsM) ||
+    typeof pe.gridSize !== "number" ||
+    pe.gridElevationsM.length !== pe.gridSize * pe.gridSize
+  ) {
+    return null;
+  }
+  return row;
+}
+
+export async function writeCachedParcelElevation(
+  record: CachedParcelElevationRecord,
+): Promise<void> {
+  await writeDemStoreValue(DEM_CACHE_STORE_PARCELS, record.key, record);
+}
+
+async function readCachedTerrariumTile(
+  tileKey: string,
+  nowMs = Date.now(),
+): Promise<Uint8Array | null> {
+  const row = await readDemStoreValue<CachedDemTileRecord>(DEM_CACHE_STORE_TILES, `tile:${tileKey}`);
+  if (!row || typeof row.savedAt !== "number" || nowMs - row.savedAt > DEM_CACHE_TTL_MS) {
+    return null;
+  }
+  if (row.rgb instanceof Uint8Array && row.rgb.length === 256 * 256 * 3) {
+    return row.rgb;
+  }
+  return null;
+}
+
+async function writeCachedTerrariumTile(tileKey: string, rgb: Uint8Array): Promise<void> {
+  await writeDemStoreValue(DEM_CACHE_STORE_TILES, `tile:${tileKey}`, {
+    key: `tile:${tileKey}`,
+    rgb,
+    savedAt: Date.now(),
+  } satisfies CachedDemTileRecord);
+}
+
+function makeArcGisSampleCacheKey(
+  sourceTag: string,
+  pointsLngLat: readonly [number, number][],
+): string {
+  const first = pointsLngLat[0] ?? [0, 0];
+  const last = pointsLngLat[pointsLngLat.length - 1] ?? [0, 0];
+  return `arcgis:${sourceTag}:${pointsLngLat.length}:${first[0].toFixed(5)},${first[1].toFixed(5)}:${last[0].toFixed(5)},${last[1].toFixed(5)}`;
+}
+
+async function readCachedArcGisSamples(
+  cacheKey: string,
+  expectedLength: number,
+  nowMs = Date.now(),
+): Promise<{ elevationsM: number[]; sourceLabel: string } | null> {
+  const row = await readDemStoreValue<CachedDemTileRecord>(DEM_CACHE_STORE_TILES, cacheKey);
+  if (
+    !row ||
+    typeof row.savedAt !== "number" ||
+    nowMs - row.savedAt > DEM_CACHE_TTL_MS ||
+    !Array.isArray(row.elevationsM) ||
+    row.elevationsM.length !== expectedLength ||
+    typeof row.sourceLabel !== "string" ||
+    !row.elevationsM.every((v) => typeof v === "number" && Number.isFinite(v))
+  ) {
+    return null;
+  }
+  return { elevationsM: row.elevationsM, sourceLabel: row.sourceLabel };
+}
+
+async function writeCachedArcGisSamples(
+  cacheKey: string,
+  elevationsM: number[],
+  sourceLabel: string,
+): Promise<void> {
+  await writeDemStoreValue(DEM_CACHE_STORE_TILES, cacheKey, {
+    key: cacheKey,
+    elevationsM,
+    sourceLabel,
+    savedAt: Date.now(),
+  } satisfies CachedDemTileRecord);
+}
 
 /** Builds a safe read-only link to AFGC's Check Your Block 3D boundary & slope tool. */
 export function buildCheckYourBlockUrl(address?: string | null): string {
@@ -562,9 +766,6 @@ export async function fetchAwsTerrariumElevations(
   zoom = 15,
 ): Promise<number[]> {
   if (!pointsLngLat.length) return [];
-  if (typeof document === "undefined" || typeof Image === "undefined") {
-    throw Error("Terrarium tile decoding requires a browser canvas.");
-  }
   const n = 2 ** zoom;
   type TileJob = { z: number; x: number; y: number; items: Array<{ index: number; px: number; py: number }> };
   const byTile = new Map<string, TileJob>();
@@ -583,7 +784,18 @@ export async function fetchAwsTerrariumElevations(
   });
 
   const out = new Array<number>(pointsLngLat.length);
-  for (const job of byTile.values()) {
+  for (const [tileKey, job] of byTile.entries()) {
+    const cachedRgb = await readCachedTerrariumTile(tileKey);
+    if (cachedRgb) {
+      for (const item of job.items) {
+        const off = (item.py * 256 + item.px) * 3;
+        out[item.index] = decodeTerrariumRgb(cachedRgb[off]!, cachedRgb[off + 1]!, cachedRgb[off + 2]!);
+      }
+      continue;
+    }
+    if (typeof document === "undefined" || typeof Image === "undefined") {
+      throw Error("Terrarium tile decoding requires a browser canvas.");
+    }
     const url = `${AWS_TERRARIUM_TILE_BASE}/${job.z}/${job.x}/${job.y}.png`;
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
@@ -599,6 +811,13 @@ export async function fetchAwsTerrariumElevations(
     if (!ctx) throw Error("Canvas 2D unavailable.");
     ctx.drawImage(img, 0, 0, 256, 256);
     const pixels = ctx.getImageData(0, 0, 256, 256).data;
+    const rgb = new Uint8Array(256 * 256 * 3);
+    for (let p = 0, q = 0; p < pixels.length; p += 4, q += 3) {
+      rgb[q] = pixels[p]!;
+      rgb[q + 1] = pixels[p + 1]!;
+      rgb[q + 2] = pixels[p + 2]!;
+    }
+    void writeCachedTerrariumTile(tileKey, rgb);
     for (const item of job.items) {
       const off = (item.py * 256 + item.px) * 4;
       out[item.index] = decodeTerrariumRgb(pixels[off]!, pixels[off + 1]!, pixels[off + 2]!);
@@ -609,43 +828,85 @@ export async function fetchAwsTerrariumElevations(
 
 /**
  * Fetches ground elevations for a list of WGS84 [lng, lat] points using the best available
- * zero-key public source: QLD 1 m LiDAR -> NSW 5 m DEM -> AWS Terrarium DEM.
+ * zero-key public source: QLD 1 m LiDAR -> NSW 5 m DEM -> AWS Terrarium DEM, caching tiles
+ * and sample batches in `xray-dem-cache`.
  */
 export async function fetchBestElevations(
   pointsLngLat: readonly [number, number][],
-  opts: { signal?: AbortSignal } = {},
+  opts: { signal?: AbortSignal; bypassCache?: boolean; onProgress?: (status: string) => void } = {},
   fetcher?: FetchLike,
-): Promise<{ elevationsM: number[]; sourceLabel: string }> {
-  if (!pointsLngLat.length) return { elevationsM: [], sourceLabel: "No points" };
+): Promise<{ elevationsM: number[]; sourceLabel: string; fromCache: boolean }> {
+  if (!pointsLngLat.length) return { elevationsM: [], sourceLabel: "No points", fromCache: false };
   const [sampleLng, sampleLat] = pointsLngLat[0]!;
   if (isInsideQldExtent(sampleLat, sampleLng)) {
+    const cacheKey = makeArcGisSampleCacheKey("qld", pointsLngLat);
+    if (!opts.bypassCache) {
+      const cached = await readCachedArcGisSamples(cacheKey, pointsLngLat.length);
+      if (cached) {
+        return { ...cached, fromCache: true };
+      }
+    }
     try {
+      opts.onProgress?.("Sampling QLD Government 1 m LiDAR DEM…");
       const elevationsM = await fetchArcGisElevationSamples(
         QLD_DEM_SAMPLES_ENDPOINT,
         pointsLngLat,
         { method: "POST", batchSize: 80, timeoutMs: 8000, signal: opts.signal },
         fetcher,
       );
-      return { elevationsM, sourceLabel: "QLD Government DEM (1 m LiDAR · AHD)" };
+      const sourceLabel = "QLD Government DEM (1 m LiDAR · AHD)";
+      await writeCachedArcGisSamples(cacheKey, elevationsM, sourceLabel);
+      return { elevationsM, sourceLabel, fromCache: false };
     } catch {
+      const cached = await readCachedArcGisSamples(cacheKey, pointsLngLat.length);
+      if (cached) {
+        return {
+          elevationsM: cached.elevationsM,
+          sourceLabel: `${cached.sourceLabel} (cached)`,
+          fromCache: true,
+        };
+      }
       // Fall through to NSW/Terrarium if QLD DEM temporarily times out.
     }
   }
   if (isInsideNswExtent(sampleLat, sampleLng)) {
+    const cacheKey = makeArcGisSampleCacheKey("nsw", pointsLngLat);
+    if (!opts.bypassCache) {
+      const cached = await readCachedArcGisSamples(cacheKey, pointsLngLat.length);
+      if (cached) {
+        return { ...cached, fromCache: true };
+      }
+    }
     try {
+      opts.onProgress?.("Sampling NSW Spatial Services 5 m DEM…");
       const elevationsM = await fetchArcGisElevationSamples(
         NSW_DEM_SAMPLES_ENDPOINT,
         pointsLngLat,
         { method: "GET", batchSize: 60, timeoutMs: 6500, signal: opts.signal },
         fetcher,
       );
-      return { elevationsM, sourceLabel: "NSW Spatial Services 5 m DEM (AHD)" };
+      const sourceLabel = "NSW Spatial Services 5 m DEM (AHD)";
+      await writeCachedArcGisSamples(cacheKey, elevationsM, sourceLabel);
+      return { elevationsM, sourceLabel, fromCache: false };
     } catch {
+      const cached = await readCachedArcGisSamples(cacheKey, pointsLngLat.length);
+      if (cached) {
+        return {
+          elevationsM: cached.elevationsM,
+          sourceLabel: `${cached.sourceLabel} (cached)`,
+          fromCache: true,
+        };
+      }
       // Fall through to AWS Terrarium.
     }
   }
+  opts.onProgress?.("Sampling Open Terrain DEM (Terrarium)…");
   const elevationsM = await fetchAwsTerrariumElevations(pointsLngLat, 15);
-  return { elevationsM, sourceLabel: "Open Terrain DEM (Terrarium · approximate)" };
+  return {
+    elevationsM,
+    sourceLabel: "Open Terrain DEM (Terrarium · approximate)",
+    fromCache: false,
+  };
 }
 
 /**
@@ -811,6 +1072,9 @@ export async function fetchSiteParcelAndElevations(
     gridSize?: number;
     gridHalfSpanM?: number;
     signal?: AbortSignal;
+    bypassCache?: boolean;
+    onProgress?: (status: string) => void;
+    allowOfflineFallback?: boolean;
   },
   fetcher?: FetchLike,
 ): Promise<{
@@ -818,21 +1082,53 @@ export async function fetchSiteParcelAndElevations(
   lng: number;
   address: string;
   parcelElevation: SiteParcelElevationData;
+  fromCache?: boolean;
+  offlineFallback?: boolean;
 }> {
   const gridSize = Math.max(5, Math.min(13, opts.gridSize ?? 7));
   let lat = opts.lat;
   let lng = opts.lng;
   let address = (opts.address ?? "").trim();
+  const cacheKey = makeParcelElevationCacheKey({
+    address,
+    lat,
+    lng,
+    padWidthM: opts.padWidthM,
+    padDepthM: opts.padDepthM,
+    gridSize,
+  });
+
+  if (!opts.bypassCache) {
+    opts.onProgress?.("Checking local DEM cache…");
+    const cached = await readCachedParcelElevation(cacheKey);
+    if (cached) {
+      opts.onProgress?.("Loaded cached property boundary & DEM elevations.");
+      return {
+        lat: cached.lat,
+        lng: cached.lng,
+        address: cached.address,
+        parcelElevation: cached.parcelElevation,
+        fromCache: true,
+        offlineFallback: false,
+      };
+    }
+  }
+
   let lotPlan: string | undefined;
   let registeredAreaM2: number | undefined;
   let parcelSource: string | undefined;
   let streetSideIndex: number | null = 0;
   let boundaryLocalM: [number, number][] = [];
 
+  opts.onProgress?.("Querying official property boundary…");
   const qldParcel = await lookupQldParcelBoundary(
     { address, lat, lng, signal: opts.signal },
     fetcher,
   ).catch(() => null);
+
+  if (opts.signal?.aborted) {
+    throw new DOMException("Aborted", "AbortError");
+  }
 
   if (qldParcel && qldParcel.ringLngLat.length >= 3) {
     lat = qldParcel.lat;
@@ -880,39 +1176,36 @@ export async function fetchSiteParcelAndElevations(
     queryPts.push(localMetresToLngLat(lat, lng, bx, bz));
   }
 
-  const { elevationsM, sourceLabel } = await fetchBestElevations(
-    queryPts,
-    { signal: opts.signal },
-    fetcher,
-  );
-  const rawGrid = elevationsM.slice(0, cornerStartIndex);
-  // Despike each row to remove single-pixel LiDAR roof/tree artifacts while keeping real slopes.
-  const gridElevationsM: number[] = [];
-  for (let r = 0; r < gridSize; r++) {
-    const row = rawGrid.slice(r * gridSize, (r + 1) * gridSize);
-    gridElevationsM.push(...despikeElevations(row));
-  }
-  const cornerElevationsM = elevationsM.slice(cornerStartIndex);
-  const centerIdx = Math.floor(gridSize / 2) * gridSize + Math.floor(gridSize / 2);
-  const originElevationM = Math.round((gridElevationsM[centerIdx] ?? 0) * 100) / 100;
+  try {
+    const { elevationsM, sourceLabel, fromCache } = await fetchBestElevations(
+      queryPts,
+      { signal: opts.signal, bypassCache: opts.bypassCache, onProgress: opts.onProgress },
+      fetcher,
+    );
+    const rawGrid = elevationsM.slice(0, cornerStartIndex);
+    // Despike each row to remove single-pixel LiDAR roof/tree artifacts while keeping real slopes.
+    const gridElevationsM: number[] = [];
+    for (let r = 0; r < gridSize; r++) {
+      const row = rawGrid.slice(r * gridSize, (r + 1) * gridSize);
+      gridElevationsM.push(...despikeElevations(row));
+    }
+    const cornerElevationsM = elevationsM.slice(cornerStartIndex);
+    const centerIdx = Math.floor(gridSize / 2) * gridSize + Math.floor(gridSize / 2);
+    const originElevationM = Math.round((gridElevationsM[centerIdx] ?? 0) * 100) / 100;
 
-  let minElevationM = Infinity;
-  let maxElevationM = -Infinity;
-  for (const h of [...gridElevationsM, ...cornerElevationsM]) {
-    if (h < minElevationM) minElevationM = h;
-    if (h > maxElevationM) maxElevationM = h;
-  }
-  minElevationM = Math.round(minElevationM * 100) / 100;
-  maxElevationM = Math.round(maxElevationM * 100) / 100;
+    let minElevationM = Infinity;
+    let maxElevationM = -Infinity;
+    for (const h of [...gridElevationsM, ...cornerElevationsM]) {
+      if (h < minElevationM) minElevationM = h;
+      if (h > maxElevationM) maxElevationM = h;
+    }
+    minElevationM = Math.round(minElevationM * 100) / 100;
+    maxElevationM = Math.round(maxElevationM * 100) / 100;
 
-  const baseForProfile = { gridSize, gridHalfSpanM, gridElevationsM, originElevationM };
-  const sides = analyseBoundarySides(boundaryLocalM, cornerElevationsM, baseForProfile, streetSideIndex);
+    const baseForProfile = { gridSize, gridHalfSpanM, gridElevationsM, originElevationM };
+    const sides = analyseBoundarySides(boundaryLocalM, cornerElevationsM, baseForProfile, streetSideIndex);
 
-  return {
-    lat,
-    lng,
-    address,
-    parcelElevation: {
+    const parcelElevation: SiteParcelElevationData = {
       lotPlan,
       registeredAreaM2,
       parcelSource,
@@ -930,8 +1223,81 @@ export async function fetchSiteParcelAndElevations(
       showContours: true,
       showElevationColors: false,
       showBoundaryOverlay: true,
-    },
-  };
+    };
+
+    const resolvedKey = makeParcelElevationCacheKey({
+      address,
+      lat,
+      lng,
+      padWidthM: opts.padWidthM,
+      padDepthM: opts.padDepthM,
+      gridSize,
+    });
+    const record: CachedParcelElevationRecord = {
+      key: cacheKey,
+      lat,
+      lng,
+      address,
+      parcelElevation,
+      savedAt: Date.now(),
+    };
+    await writeCachedParcelElevation(record);
+    if (resolvedKey !== cacheKey) {
+      await writeCachedParcelElevation({ ...record, key: resolvedKey });
+    }
+    opts.onProgress?.(`Loaded ${sourceLabel}.`);
+
+    return {
+      lat,
+      lng,
+      address,
+      parcelElevation,
+      fromCache,
+      offlineFallback: false,
+    };
+  } catch (error) {
+    if (opts.signal?.aborted || (error instanceof DOMException && error.name === "AbortError")) {
+      throw error;
+    }
+    const cached = await readCachedParcelElevation(cacheKey);
+    if (cached) {
+      opts.onProgress?.("Offline — restored cached DEM elevations.");
+      return {
+        lat: cached.lat,
+        lng: cached.lng,
+        address: cached.address,
+        parcelElevation: {
+          ...cached.parcelElevation,
+          elevationSource: `${cached.parcelElevation.elevationSource} (cached offline)`.slice(0, 240),
+        },
+        fromCache: true,
+        offlineFallback: true,
+      };
+    }
+    if (opts.allowOfflineFallback === false) {
+      throw error;
+    }
+    opts.onProgress?.("Offline — using synthetic flat/graded terrain fallback.");
+    const fallback = buildPresetParcelElevation({
+      lotPlan: lotPlan ?? "OFFLINE-EST",
+      registeredAreaM2: registeredAreaM2 ?? Math.round(opts.padWidthM * opts.padDepthM),
+      parcelSource: parcelSource ?? "Estimated lot pad outline (offline fallback)",
+      elevationSource: "Offline synthetic fallback (graded/flat · verify online)",
+      boundaryLocalM,
+      gridSize,
+      gridHalfSpanM,
+      heightFn: (x, z) => Math.round((10 - x * 0.015 - z * 0.025) * 100) / 100,
+      streetSideIndex: streetSideIndex ?? 0,
+    });
+    return {
+      lat,
+      lng,
+      address,
+      parcelElevation: fallback,
+      fromCache: false,
+      offlineFallback: true,
+    };
+  }
 }
 
 /**

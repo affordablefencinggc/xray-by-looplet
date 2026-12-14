@@ -58,7 +58,7 @@ export function isPlanCanvasFocused(activeElement: Element | null): boolean {
   const closest = typeof (activeElement as Element).closest === "function"
     ? (sel: string) => (activeElement as Element).closest(sel)
     : () => null;
-  if (closest('form, fieldset, dialog, [role="dialog"], [aria-modal="true"], aside, .settings-drawer')) {
+  if (closest('form, fieldset, dialog, [role="dialog"], [aria-modal="true"], [role="menu"], [role="listbox"], [role="combobox"], aside, .settings-drawer, .workspace-settings, .live-assistant, .present-drawer, .collab-pins-drawer')) {
     return false;
   }
   const matches = typeof (activeElement as Element).matches === "function"

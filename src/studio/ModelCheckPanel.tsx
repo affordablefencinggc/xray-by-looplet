@@ -265,13 +265,24 @@ export function ModelCheckPanel({
             Drawing-set title block check ({drawingAudit.pageCount} sheet{drawingAudit.pageCount === 1 ? "" : "s"} scanned)
           </strong>
           {drawingAudit.contradictions.length > 0 ? (
-            <ul style={{ margin: "4px 0 0", paddingLeft: "18px", color: "#7f1d1d" }}>
-              {drawingAudit.contradictions.map((c) => (
-                <li key={c.id} data-drawing-contradiction={c.metricKey}>
-                  <strong>{c.summary}</strong> {c.detail}
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul style={{ margin: "4px 0 0", paddingLeft: "18px", color: "#7f1d1d" }}>
+                {drawingAudit.contradictions.map((c) => (
+                  <li key={c.id} data-drawing-contradiction={c.metricKey}>
+                    <strong>{c.summary}</strong> {c.detail}
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className="pill"
+                style={{ marginTop: "8px" }}
+                data-testid="fix-drawing-contradictions-btn"
+                onClick={() => useStudio.getState().setPane("sheets")}
+              >
+                Fix: Review Drawings
+              </button>
+            </>
           ) : (
             <p style={{ margin: 0, color: "var(--color-muted, #4a443a)" }}>
               No title-block area contradictions found across {drawingAudit.areas.length} printed area reading
@@ -280,9 +291,21 @@ export function ModelCheckPanel({
           )}
         </div>
       )}
-      {state.kind === "none" && <p>No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one.</p>}
+      {state.kind === "none" && (
+        <p>
+          No architectural design is saved for this project yet, so there is nothing to check. Open Design, then Architectural workspace, to draw one.{" "}
+          <button type="button" className="pill" data-testid="model-check-open-design-btn" onClick={() => useStudio.getState().setPane("sketch")}>
+            Fix: Open Design
+          </button>
+        </p>
+      )}
       {state.kind === "blocked" && <>
-        <p role="alert">The saved design could not be read, so it was not checked. It is preserved.{state.findings.length ? ` ${state.findings.length} problem${state.findings.length === 1 ? "" : "s"} found in the stored design (the loader itself stops at the first):` : ""}</p>
+        <p role="alert">
+          The saved design could not be read, so it was not checked. It is preserved.{state.findings.length ? ` ${state.findings.length} problem${state.findings.length === 1 ? "" : "s"} found in the stored design (the loader itself stops at the first):` : ""}{" "}
+          <button type="button" className="pill" data-testid="model-check-open-backups-btn" onClick={() => window.dispatchEvent(new CustomEvent("xray:open-project-menu"))}>
+            Fix: Open Project backups
+          </button>
+        </p>
         {state.findings.length > 0 && <ul>{state.findings.map((f, i) => <li key={f.code + i} data-model-refusal={f.code}>{f.message}</li>)}</ul>}
         {state.findings.length === 0 && state.error && <p>{state.error}</p>}
       </>}
@@ -497,7 +520,18 @@ export function ModelCheckPanel({
                             {row.status === "na" ? "N/A / by others" : row.status === "measured" ? "Measured" : row.status === "priced" ? "Priced" : "Unresolved"}
                           </td>
                           <td style={{ padding: "5px 8px", color: "#4a443a" }}>{row.detail}</td>
-                          <td style={{ padding: "5px 8px" }}>
+                          <td style={{ padding: "5px 8px", display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                            {row.status === "unresolved" && (
+                              <button
+                                type="button"
+                                className="pill"
+                                data-testid={`scope-fix-${row.key}`}
+                                title={`Jump to Estimate to price ${row.label}`}
+                                onClick={() => useStudio.getState().setPane("cost")}
+                              >
+                                Fix: Price in Estimate
+                              </button>
+                            )}
                             <button type="button" className="pill" onClick={() => toggleNa(row.key, row.status === "na")}>
                               {row.status === "na" ? "Clear N/A" : "Mark N/A"}
                             </button>

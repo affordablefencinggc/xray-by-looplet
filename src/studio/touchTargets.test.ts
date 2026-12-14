@@ -90,3 +90,39 @@ test("the two-column review layout keeps equal-height panels", () => {
 test("the narrow block does not hide header actions that the workspace sheet shows again", () => {
   assert.doesNotMatch(narrowHeaderBlock(), /studio-header-actions > :not\(:last-child\)/, "all four actions show on a phone, so no rule here hides the first three");
 });
+
+test("#34: owned studio CSS files enforce font-size >= 12px and >= 44px touch targets on tablet/phone/coarse inputs", () => {
+  const ownedCss = [
+    "./gettingStarted.css",
+    "./workspace-shell.css",
+    "./architect/architect.css",
+    "./presentDock.css",
+    "./collaborationPins.css",
+    "./architect/officeCoordination.css",
+    "./architect/officeNight.css",
+    "./architect/officeViewport.css",
+    "./assistant/assistantPointer.css",
+  ];
+  for (const path of ownedCss) {
+    const src = css(path);
+    for (const [index, line] of src.split(/\r?\n/).entries()) {
+      for (const decl of line.matchAll(/(?:font-size\s*:|font\s*:[^;]*\b(?:clamp\([^)]*\)|\d+(?:\.\d+)?px))[^;]*/gi)) {
+        for (const match of decl[0].matchAll(/\b(\d+(?:\.\d+)?)px\b/g)) {
+          const size = Number(match[1]);
+          assert.ok(size >= 12, `${path}:${index + 1} has sub-12px font rule: ${line.trim()}`);
+        }
+      }
+    }
+  }
+  for (const path of [
+    "./gettingStarted.css",
+    "./workspace-shell.css",
+    "./architect/architect.css",
+    "./presentDock.css",
+    "./collaborationPins.css",
+    "./assistant/assistantPointer.css",
+  ]) {
+    const src = css(path);
+    assert.match(src, /@media \(max-width: 900px\), \(pointer: coarse\)[\s\S]*min-height:\s*44px/, `${path} enforces 44px touch targets on tablet/phone/coarse`);
+  }
+});

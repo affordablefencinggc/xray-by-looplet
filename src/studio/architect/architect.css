@@ -1738,3 +1738,36 @@
   color: #f2f0e8;
   border-color: #4f534c;
 }
+
+/* #34: Multi-view ergonomics & zero horizontal overflow across tablet/phone/coarse inputs */
+.architect-workspace {
+  max-width: 100%;
+  overflow-x: clip;
+}
+.architect-workspace .arch-table-scroll,
+.architect-workspace .arch-delta-table-wrapper {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  .architect-workspace button:not(.top-row-expand):not(.top-row-toggle),
+  .architect-workspace .arch-file-button,
+  .architect-workspace .arch-viewbar label,
+  .architect-workspace .arch-viewport-overlay-controls button,
+  .architect-workspace .arch-delta-filter-btn,
+  .architect-workspace select,
+  .architect-workspace input:not([type="checkbox"]):not([type="radio"]) {
+    min-height: 44px;
+  }
+  .architect-workspace button:not(.top-row-expand):not(.top-row-toggle),
+  .architect-workspace .arch-viewport-overlay-controls button {
+    min-width: 44px;
+  }
+  .architect-workspace .arch-precision input[aria-label="Exact drawing length"] {
+    width: min(140px, 100%);
+  }
+  .architect-workspace .arch-delta-selectors select {
+    min-width: 0;
+    width: 100%;
+  }
+}

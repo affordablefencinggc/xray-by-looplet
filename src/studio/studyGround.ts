@@ -48,6 +48,8 @@ export const streetUniforms = `
   uniform vec4 uStreetSettings;
   uniform sampler2D uBitumen;
   uniform float uDivider;
+  uniform vec3 uStreetOrigin;
+  uniform float uStreetActive;
   varying vec2 vClip;
 `;
 
@@ -55,7 +57,8 @@ export const streetUniforms = `
 // every receiver. This keeps the broken shade continuous over the gutter.
 const canopyLight = `
   vec2 world = vStreet.xz;
-  vec2 crown = world + uSun.xz*((7.-vStreet.y)/max(.14,uSun.y));
+  vec2 streetRel = vec2(uStreetOrigin.x, uStreetOrigin.z - 7.04);
+  vec2 crown = world + uSun.xz*((7.-max(0.,vStreet.y))/max(.14,uSun.y)) - streetRel;
   vec2 p = crown + vec2(10.,-18.);
   vec2 q = mat2(.94,-.34,.34,.94)*p;
   float grainFine = grain(world*.072);
@@ -78,13 +81,14 @@ const lawn = `
   float mottling = grain(world*.024)+grain(world*.004);
   float thatch = grain(vec2(world.x*.042,world.y*.014));
   vec3 blade = vec3(1.47,1.25,.70) * (1.09+.64*grainFine+.38*mottling+.33*thatch);
-  outgoingLight *= blade * sunPatch * (.49+.51*smoothstep(.12,2.18,vStreet.z));
+  float frontDist = abs(vStreet.z - uStreetOrigin.y);
+  outgoingLight *= blade * sunPatch * (.49+.51*smoothstep(.12,2.18,frontDist));
 `;
 
 // Polish exposed faces of aggregate before standard lighting is evaluated.
 export const asphaltRoughness = `
   vec3 chips = texture2D(uBitumen,vStreet.xz*.5).rgb;
-  float polished = chips.b*uStreetSettings.z * step(uDivider,.5+.5*vClip.x/vClip.y);
+  float polished = chips.b*uStreetSettings.z * step(uDivider,.5+.5*vClip.x/vClip.y) * uStreetActive;
   roughnessFactor = max(.39,roughnessFactor-.33*polished);
 `;
 
@@ -96,7 +100,7 @@ const asphalt = `
   float macro = grain(world*.0016) + .52*grain(world*.007);
   float course = uStreetSettings.z;
   float grit = clamp(1. + course*(2.7*(chips.r-.40)+1.44*(scatter.g-.46)+.32*grainFine),.38,2.35);
-  float z = world.y-7.04;
+  float z = world.y - uStreetOrigin.z;
   float seam = .024*grain(world*.012)+.08*grain(world*.003);
   float gutter = exp(-max(0.,z+seam)*7.);
   float path = z+.09*grain(world*.0009);
@@ -112,12 +116,19 @@ const asphalt = `
 
 const kerb = `
   float cut = joint((vStreet.x+1.2)/1.34,.005);
-  float grime = smoothstep(6.73,6.84,vStreet.z);
+  float grime = smoothstep(uStreetOrigin.z-.31,uStreetOrigin.z-.20,vStreet.z);
   outgoingLight *= vec3(.88,.83,.81)*sunPatch*(.82+.48*grainFine-.18*grime)*(1.-.79*cut);
 `;
 
+const concretePath = `
+  float cutX = joint((vStreet.x+1.2)/1.34,.005);
+  float cutZ = joint(vStreet.z/1.55,.005);
+  float cut = clamp(cutX + cutZ*(1.-cutX), 0., 1.);
+  outgoingLight *= vec3(.93,.90,.87)*sunPatch*(.90+.34*grainFine)*(1.-.42*cut);
+`;
+
 export function streetShader(key: string, previous: string) {
-  const finish = key==="asphalt" ? asphalt : key==="lawn" ? lawn : kerb;
+  const finish = key==="asphalt" ? asphalt : key==="lawn" ? lawn : key==="concrete-path" ? concretePath : kerb;
   // Keep derivatives outside a divergent branch at the comparison divider.
   return `
     vec3 unmodifiedLight = outgoingLight;
@@ -126,5 +137,6 @@ export function streetShader(key: string, previous: string) {
     outgoingLight = unmodifiedLight;
     { ${canopyLight} ${finish} }
     if (.5+.5*vClip.x/vClip.y < uDivider) outgoingLight = previousLight;
+    if (uStreetActive < .5) outgoingLight = unmodifiedLight;
   `;
 }

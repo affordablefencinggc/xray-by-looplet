@@ -180,7 +180,7 @@
 }
 
 .assistant-pointer-provider {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -274,6 +274,13 @@
 .assistant-working-pointer-btn[aria-pressed="true"] {
   border-color: rgba(217, 119, 6, 0.55);
   color: #92400e;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .assistant-pointer-quick-pill,
+  .assistant-working-pointer-btn {
+    min-height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

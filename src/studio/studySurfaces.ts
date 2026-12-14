@@ -75,6 +75,9 @@ uniform sampler2D uGrove;
 uniform sampler2D uPlanterShadow;
 uniform mat4 uPlanterShadowMatrix;
 uniform float uPlanterShadowOn;
+uniform vec3 uPlanterBoundsMin;
+uniform vec3 uPlanterBoundsMax;
+uniform float uStudyActive;
 uniform vec3 uSun;
 uniform float uDay;
 uniform float uShade;
@@ -149,9 +152,11 @@ function surface(key: string) {
       float edge = smoothstep(.02,.48,vStreet.z);
       float contact = exp(-5.*eave)*(.48-.22*edge);
       vec3 plaster = vec3(.95,.91,.89)*(.98-contact+.09*grain(vStreet.xy*.17));
-      // Local high-res geometry-driven planter grass shadows on the white planter box only.
-      if (uPlanterShadowOn > .5 && vStreet.x > -10.65 && vStreet.x < -6.90
-          && vStreet.y > -.30 && vStreet.y < .45 && vStreet.z > -.15) {
+      // Local high-res geometry-driven planter/foreground shadows bounded dynamically by uPlanterBoundsMin/Max.
+      if (uPlanterShadowOn > .5
+          && vStreet.x > uPlanterBoundsMin.x && vStreet.x < uPlanterBoundsMax.x
+          && vStreet.y > uPlanterBoundsMin.y && vStreet.y < uPlanterBoundsMax.y
+          && vStreet.z > uPlanterBoundsMin.z && vStreet.z < uPlanterBoundsMax.z) {
         vec4 ps = uPlanterShadowMatrix * vec4(vStreet, 1.);
         vec3 pndc = ps.xyz / max(ps.w, .0001) * .5 + .5;
         if (pndc.x > .01 && pndc.x < .99 && pndc.y > .01 && pndc.y < .99 && pndc.z > 0. && pndc.z < 1.) {
@@ -186,7 +191,8 @@ function surface(key: string) {
           ) / 4.;
           vec3 worldN = normalize(inverseTransformDirection(normal, viewMatrix));
           float sunFace = smoothstep(-.12, .24, dot(worldN, uSun));
-          float rimProx = exp(-max(0., .43 - vStreet.y) * 3.1);
+          float planterLipY = uPlanterBoundsMin.y + (uPlanterBoundsMax.y - uPlanterBoundsMin.y) * .55;
+          float rimProx = exp(-max(0., planterLipY - vStreet.y) * 3.1);
           // Linear-space shadow attenuation calibrated for ACESFilmic + sRGB white lime plaster:
           // crisp fine diagonal blade shadows + soft billowing mound shadow + lip contact AO.
           float directGrass = (fine * .78 + soft * .36) * sunFace * uDay;
@@ -195,7 +201,7 @@ function surface(key: string) {
           plaster *= mix(vec3(1.), vec3(.28, .32, .40), grassShade);
         }
       }
-      outgoingLight *= plaster;
+      if (uStudyActive > .5) outgoingLight *= plaster;
     `;
     case "soffit": return `
       float line = joint(vStreet.z*8.,.022);
@@ -218,11 +224,28 @@ function surface(key: string) {
 
 const PLANTER_CASTER_SKIP = new Set(["garden-mulch", "garden-bark", "garden-gum", "garden-canopy"]);
 
-export function studySurfaces(garden: boolean, slope: number) {
+export type StudySurfacesOptions = {
+  streetOrigin?: readonly [number, number, number];
+  lazyGrove?: boolean;
+};
+
+export type StudyAttachOptions = {
+  preserveBaseInCompare?: boolean;
+};
+
+export type PlanterShadowOptions = {
+  casterBox?: THREE.Box3;
+  extraCasters?: readonly THREE.Object3D[];
+};
+
+export function studySurfaces(garden: boolean, slope: number, options?: StudySurfacesOptions) {
+  const streetOriginInit = options?.streetOrigin ?? [0, 0, 7.04];
   const street = {
-    uStreetSettings: { value: new THREE.Vector4() },
+    uStreetSettings: { value: new THREE.Vector4(0.83, 0.44, 0.68, 0.65) },
     uBitumen: { value: null as THREE.DataTexture | null },
     uDivider: { value: -1 },
+    uStreetOrigin: { value: new THREE.Vector3(streetOriginInit[0], streetOriginInit[1], streetOriginInit[2]) },
+    uStreetActive: { value: 1 },
   };
   const blankDepth = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
   blankDepth.needsUpdate = true;
@@ -231,22 +254,32 @@ export function studySurfaces(garden: boolean, slope: number) {
   const planterCam = new THREE.OrthographicCamera(-2.15, 2.15, 1.35, -1.35, 0.15, 5.4);
   const planterFocus = new THREE.Vector3(-8.75, 0.34, 1.18);
   const planterSunDir = new THREE.Vector3();
+  const planterBoxSize = new THREE.Vector3();
+  const cornerScratch = new THREE.Vector3();
   const clearColorScratch = new THREE.Color();
   const uniforms = {
-    uTree: { value: canopy(false) }, uGrove: { value: canopy(true) },
+    uTree: { value: canopy(false) },
+    uGrove: { value: options?.lazyGrove ? null as THREE.CanvasTexture | null : canopy(true) },
     uPlanterShadow: { value: blankDepth as THREE.Texture },
     uPlanterShadowMatrix: { value: new THREE.Matrix4() },
     uPlanterShadowOn: { value: 0 },
-    uSun: { value: new THREE.Vector3() }, uDay: { value: 1 },
-    uShade: { value: 0 }, uSlope: { value: slope },
+    uPlanterBoundsMin: { value: new THREE.Vector3(-10.65, -0.3, -0.15) },
+    uPlanterBoundsMax: { value: new THREE.Vector3(-6.9, 0.45, 2.5) },
+    uStudyActive: { value: 1 },
+    uSun: { value: new THREE.Vector3() },
+    uDay: { value: 1 },
+    uShade: { value: 0 },
+    uSlope: { value: slope },
   };
   return {
-    attach(material: THREE.MeshStandardMaterial, key: string) {
+    attach(material: THREE.MeshStandardMaterial, key: string, attachOpts?: StudyAttachOptions) {
       const receiver = ["asphalt","lawn","concrete-path","concrete-kerb"].includes(key);
-      const code = receiver ? streetShader(key,surface(key)) : surface(key);
+      if (key === "glass" && !uniforms.uGrove.value) uniforms.uGrove.value = canopy(true);
+      const prevCode = attachOpts?.preserveBaseInCompare ? "" : surface(key);
+      const code = receiver ? streetShader(key, prevCode) : surface(key);
       if (key==="asphalt") street.uBitumen.value ??= bitumenMap();
       if (!code) return;
-      material.customProgramCacheKey = () => "facade-" + key;
+      material.customProgramCacheKey = () => "facade-" + key + (attachOpts?.preserveBaseInCompare ? "-present" : "");
       material.onBeforeCompile = shader => {
         Object.assign(shader.uniforms,uniforms);
         shader.vertexShader = "varying vec3 vStreet;\n" + shader.vertexShader.replace(
@@ -264,15 +297,46 @@ export function studySurfaces(garden: boolean, slope: number) {
         shader.fragmentShader = common + "\n" + shader.fragmentShader.replace(
           "#include <opaque_fragment>", code+"\n#include <opaque_fragment>");
       };
+      material.needsUpdate = true;
+    },
+    setActive(active: boolean) {
+      const flag = active ? 1 : 0;
+      street.uStreetActive.value = flag;
+      uniforms.uStudyActive.value = flag;
+      if (!active) uniforms.uPlanterShadowOn.value = 0;
+    },
+    setStreetOrigin(x: number, y: number, z: number) {
+      street.uStreetOrigin.value.set(x, y, z);
     },
     renderPlanterShadow(
       renderer: THREE.WebGLRenderer,
       scene: THREE.Scene,
-      parts: Map<string, { material: string }>,
+      parts: Map<string, { material: string; category?: string }>,
       meshes: Map<string, THREE.Mesh>,
       offset: readonly number[],
+      shadowOpts?: PlanterShadowOptions,
     ) {
       if (!garden || (offset[1] ?? 0) <= 0.05) {
+        uniforms.uPlanterShadowOn.value = 0;
+        return;
+      }
+      const casterSet = new Set<THREE.Object3D>();
+      for (const [id, mesh] of meshes) {
+        const part = parts.get(id);
+        const mat = part?.material ?? "";
+        const cat = part?.category ?? "";
+        const isTaggedCaster =
+          (mat.startsWith("garden-") && !PLANTER_CASTER_SKIP.has(mat)) ||
+          /planting|foliage|shrub|grass|eave/i.test(mat) ||
+          /planting|foliage|shrub|grass|eave/i.test(cat) ||
+          (mat !== "lime" && /planter/i.test(mat)) ||
+          mesh.userData?.planterCaster === true;
+        if (isTaggedCaster) casterSet.add(mesh);
+      }
+      if (shadowOpts?.extraCasters) {
+        for (const extra of shadowOpts.extraCasters) casterSet.add(extra);
+      }
+      if (!casterSet.size) {
         uniforms.uPlanterShadowOn.value = 0;
         return;
       }
@@ -292,25 +356,65 @@ export function studySurfaces(garden: boolean, slope: number) {
           side: THREE.DoubleSide,
         });
       }
+
+      const box = new THREE.Box3();
+      if (shadowOpts?.casterBox && !shadowOpts.casterBox.isEmpty()) {
+        box.copy(shadowOpts.casterBox);
+      } else {
+        for (const caster of casterSet) {
+          if ((caster as THREE.InstancedMesh).isInstancedMesh) {
+            (caster as THREE.InstancedMesh).computeBoundingBox();
+          }
+          caster.updateWorldMatrix(true, false);
+          box.expandByObject(caster);
+        }
+      }
+      if (box.isEmpty()) {
+        box.set(new THREE.Vector3(-10.65, -0.3, -0.15), new THREE.Vector3(-6.9, 0.85, 2.5));
+      }
+
+      box.getCenter(planterFocus);
+      box.getSize(planterBoxSize);
+      const radius = Math.max(0.85, planterBoxSize.length() * 0.5);
+      const camDist = Math.max(2.65, radius * 2.1);
+
       planterSunDir.set(offset[0] ?? 0, offset[1] ?? 1, offset[2] ?? 0).normalize();
-      planterCam.position.copy(planterFocus).addScaledVector(planterSunDir, 2.65);
+      planterCam.position.copy(planterFocus).addScaledVector(planterSunDir, camDist);
       planterCam.lookAt(planterFocus);
-      planterCam.updateMatrixWorld();
+      planterCam.updateMatrixWorld(true);
+
+      let minX = Infinity, maxX = -Infinity;
+      let minY = Infinity, maxY = -Infinity;
+      let minZ = Infinity, maxZ = -Infinity;
+      for (const cx of [box.min.x, box.max.x]) {
+        for (const cy of [box.min.y, box.max.y]) {
+          for (const cz of [box.min.z, box.max.z]) {
+            cornerScratch.set(cx, cy, cz).applyMatrix4(planterCam.matrixWorldInverse);
+            if (cornerScratch.x < minX) minX = cornerScratch.x;
+            if (cornerScratch.x > maxX) maxX = cornerScratch.x;
+            if (cornerScratch.y < minY) minY = cornerScratch.y;
+            if (cornerScratch.y > maxY) maxY = cornerScratch.y;
+            if (cornerScratch.z < minZ) minZ = cornerScratch.z;
+            if (cornerScratch.z > maxZ) maxZ = cornerScratch.z;
+          }
+        }
+      }
+      const pad = Math.max(0.45, radius * 0.18);
+      planterCam.left = minX - pad;
+      planterCam.right = maxX + pad;
+      planterCam.top = maxY + pad;
+      planterCam.bottom = minY - pad;
+      planterCam.near = Math.max(0.05, -maxZ - pad * 2.0);
+      planterCam.far = Math.max(planterCam.near + 1.0, -minZ + pad * 4.0 + 2.0);
       planterCam.updateProjectionMatrix();
+
       uniforms.uPlanterShadowMatrix.value.multiplyMatrices(
         planterCam.projectionMatrix,
         planterCam.matrixWorldInverse,
       );
+      uniforms.uPlanterBoundsMin.value.set(box.min.x - 0.65, box.min.y - 0.65, box.min.z - 0.65);
+      uniforms.uPlanterBoundsMax.value.set(box.max.x + 0.65, box.max.y + 0.45, box.max.z + 0.65);
 
-      const casterSet = new Set<THREE.Object3D>();
-      for (const [id, mesh] of meshes) {
-        const mat = parts.get(id)?.material ?? "";
-        if (mat.startsWith("garden-") && !PLANTER_CASTER_SKIP.has(mat)) casterSet.add(mesh);
-      }
-      if (!casterSet.size) {
-        uniforms.uPlanterShadowOn.value = 0;
-        return;
-      }
       const prevTarget = renderer.getRenderTarget();
       const prevOverride = scene.overrideMaterial;
       const prevBg = scene.background;
@@ -318,9 +422,21 @@ export function studySurfaces(garden: boolean, slope: number) {
       const prevShadow = renderer.shadowMap.enabled;
       renderer.getClearColor(clearColorScratch);
       const prevClearAlpha = renderer.getClearAlpha();
-      const prevVis = scene.children.map((child) => child.visible);
+      const savedVis = new Map<THREE.Object3D, boolean>();
+      const keepVisible = new Set<THREE.Object3D>();
+      for (const caster of casterSet) {
+        let cur: THREE.Object3D | null = caster;
+        while (cur && cur !== scene) {
+          keepVisible.add(cur);
+          cur = cur.parent;
+        }
+      }
       try {
-        for (const child of scene.children) child.visible = casterSet.has(child);
+        scene.traverse((obj) => {
+          if (obj === scene) return;
+          savedVis.set(obj, obj.visible);
+          obj.visible = keepVisible.has(obj);
+        });
         scene.overrideMaterial = planterDepthMat;
         scene.background = null;
         renderer.shadowMap.enabled = false;
@@ -332,7 +448,7 @@ export function studySurfaces(garden: boolean, slope: number) {
         uniforms.uPlanterShadow.value = planterTarget.texture;
         uniforms.uPlanterShadowOn.value = 1;
       } finally {
-        for (let i = 0; i < scene.children.length; i++) scene.children[i]!.visible = prevVis[i]!;
+        for (const [obj, vis] of savedVis) obj.visible = vis;
         scene.overrideMaterial = prevOverride;
         scene.background = prevBg;
         renderer.shadowMap.enabled = prevShadow;
@@ -340,6 +456,22 @@ export function studySurfaces(garden: boolean, slope: number) {
         renderer.setClearColor(clearColorScratch, prevClearAlpha);
         renderer.setRenderTarget(prevTarget);
       }
+    },
+    getPlanterShadowState() {
+      return {
+        focus: planterFocus.clone(),
+        boundsMin: uniforms.uPlanterBoundsMin.value.clone(),
+        boundsMax: uniforms.uPlanterBoundsMax.value.clone(),
+        camera: {
+          left: planterCam.left,
+          right: planterCam.right,
+          top: planterCam.top,
+          bottom: planterCam.bottom,
+          near: planterCam.near,
+          far: planterCam.far,
+        },
+        enabled: uniforms.uPlanterShadowOn.value > 0.5,
+      };
     },
     tune(settings: StreetSettings, divider: number) {
       street.uStreetSettings.value.set(settings.shade/100,settings.gaps/100,settings.aggregate/100,settings.wear/100);

@@ -92,10 +92,33 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
   const [highlightedLineId, setHighlightedLineId] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null), generation = useRef(0), currentJob = useRef(jobId); currentJob.current = jobId;
   const workbookRead = useRef<AbortController | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const lineQuantityRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     generation.current++; workbookRead.current?.abort(); setSaveState(null); lastAttempt.current = null; setBusy(false); setReadingWorkbook(false); const opened = readBrowserPriceBooks(jobId); setSession(opened); setFile(null); setMapping(null); setReview(null); setSelection(null); setNotice(""); setTargetId(""); setTab(opened.value.books.length === 0 || opened.value.worksheet.length > 0 ? "worksheet" : "library");
     return () => { generation.current++; workbookRead.current?.abort(); };
   }, [jobId]);
+  // #37: Escape closes SourceEvidenceDrawer or cancels an in-flight workbook import cleanly.
+  useEffect(() => {
+    if (!evidenceLineId && !readingWorkbook) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (document.querySelector("dialog[open], [role='dialog'][aria-modal='true']")) return;
+      if (evidenceLineId) {
+        event.preventDefault();
+        setEvidenceLineId(null);
+      } else if (readingWorkbook) {
+        event.preventDefault();
+        generation.current++;
+        workbookRead.current?.abort();
+        setReadingWorkbook(false);
+        setBusy(false);
+        setNotice("Workbook import cancelled. Saved price books are unchanged.");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [evidenceLineId, readingWorkbook]);
   useEffect(() => {
     onSessionChange?.(session?.value.jobId === jobId ? session : null);
   }, [session, jobId, onSessionChange]);
@@ -239,24 +262,44 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
   const typedCurrency = value?.books.at(-1)?.revisions.at(-1)?.metadata.currency ?? "AUD";
   function chooseRate(b: PriceBook, rev: number, sourceLine: number) { setSelection({ bookId: b.id, revision: rev, sourceLine }); setQuantity(""); lastValidQuantity.current = ""; setQuantityBlurError(""); setTakeoffItem(""); setTab("worksheet"); setNotice(""); }
   const disabled = busy || !value || session?.blocked;
-  // #219: Name every missing required field or validation blocker beside the Review import button.
+  // #219 / #38: Name every missing required field or validation blocker beside the Review import button, with a 1-click jump to fix.
   const importMissing: string[] = [];
+  const importFixes: { label: string; selector: string }[] = [];
+  const addImportIssue = (label: string, fixLabel: string, selector: string) => {
+    importMissing.push(label);
+    importFixes.push({ label: fixLabel, selector });
+  };
   if (file) {
-    if (file.kind === "xlsx" && !worksheet) importMissing.push("Workbook worksheet");
-    if (parseError) importMissing.push("Fix file parse error");
-    if (rows?.errors.length) importMissing.push(`Fix ${rows.errors.length} row ${rows.errors.length === 1 ? "error" : "errors"}`);
-    if (!rows && !parseError && (file.kind !== "xlsx" || worksheet)) importMissing.push("Match required columns (Description, Unit, Rate)");
-    if (!targetId && !name.trim()) importMissing.push("Price book name");
-    if (!supplier.trim()) importMissing.push("Supplier");
-    if (!/^[A-Z]{3}$/.test(currency.trim())) importMissing.push("Currency code (3 letters, e.g. AUD)");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) importMissing.push("Effective date");
-    if (!sourceReference.trim()) importMissing.push("Source reference");
-    if (tax !== "unspecified" && taxPercent && !/^\d{1,3}(?:\.\d{1,6})?$/.test(taxPercent)) importMissing.push("Tax percent (0 to 100)");
+    if (file.kind === "xlsx" && !worksheet) addImportIssue("Workbook worksheet", "Fix: Choose worksheet", 'select[aria-label="Workbook worksheet"]');
+    if (parseError) addImportIssue("Fix file parse error", "Fix: Check header row", 'input[aria-label="Price header row"]');
+    if (rows?.errors.length) addImportIssue(`Fix ${rows.errors.length} row ${rows.errors.length === 1 ? "error" : "errors"}`, "Fix: Check mapping", "fieldset select");
+    if (!rows && !parseError && (file.kind !== "xlsx" || worksheet)) addImportIssue("Match required columns (Description, Unit, Rate)", "Fix: Match columns", "fieldset select");
+    if (!targetId && !name.trim()) addImportIssue("Price book name", "Fix: Enter book name", 'input[data-price-field="book-name"]');
+    if (!supplier.trim()) addImportIssue("Supplier", "Fix: Enter supplier", 'input[data-price-field="supplier"]');
+    if (!/^[A-Z]{3}$/.test(currency.trim())) addImportIssue("Currency code (3 letters, e.g. AUD)", "Fix: Enter currency", 'input[data-price-field="currency"]');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) addImportIssue("Effective date", "Fix: Enter date", 'input[data-price-field="effective-date"]');
+    if (!sourceReference.trim()) addImportIssue("Source reference", "Fix: Enter reference", 'input[data-price-field="source-reference"]');
+    if (tax !== "unspecified" && taxPercent && !/^\d{1,3}(?:\.\d{1,6})?$/.test(taxPercent)) addImportIssue("Tax percent (0 to 100)", "Fix: Edit tax %", 'input[data-price-field="tax-percent"]');
   }
+  const firstImportFix = importFixes[0] ?? null;
+  const reviewImportDisabledReason = disabled
+    ? (session?.blocked ? "Price book storage is blocked; reload library first." : busy ? "Wait for the current file or save operation to finish." : "Price books are still loading.")
+    : importMissing.length > 0
+      ? `Required before review: ${importMissing.join(", ")}.`
+      : null;
+  const addLineDisabledReason = disabled
+    ? (session?.blocked ? "Price book storage is blocked; reload library before adding lines." : busy ? "Wait for the current save to finish." : "Price books are still loading.")
+    : !quantity.trim()
+      ? "Enter a positive quantity above to calculate the line amount."
+      : (quantityError || quantityBlurError)
+        ? (quantityError || quantityBlurError)
+        : !amount
+          ? "Enter a valid positive quantity to enable adding this line."
+          : null;
   const staleCount = takeoffOffers && value ? staleTakeoffLines(value, takeoffOffers).length : 0;
   const savedNote = <p className="price-help">Saved with this project on this device. Rates you type or import are in the Library tab; the reference price sheet in Settings is a separate list. Map material-register items to rates once and their priced lines follow each new material build; other worksheet quantities are entered by you.</p>;
   const statusNodes = saveState ? <p role="status" data-save-state={saveState.kind} className={saveState.kind === "failed" ? "price-warning" : "price-help"}>{describeSaveState(saveState)}{saveState.kind === "failed" && lastAttempt.current && <> <button className="pill" disabled={busy} onClick={() => { const a = lastAttempt.current; if (a) void save(a.next, a.message).then(ok => { if (ok) setSelection(null); }); }}>Retry save</button></>}</p> : null;
-  return <section className="price-books" aria-label="Project price books" data-price-import-state={readingWorkbook ? "loading" : review ? "review" : file ? parseError || rows?.errors.length ? "invalid" : table && mapping ? "ready" : "choose-sheet" : "idle"} data-price-import-rows={rows?.rows.length ?? 0}>
+  return <section ref={sectionRef} className="price-books" aria-label="Project price books" data-price-import-state={readingWorkbook ? "loading" : review ? "review" : file ? parseError || rows?.errors.length ? "invalid" : table && mapping ? "ready" : "choose-sheet" : "idle"} data-price-import-rows={rows?.rows.length ?? 0}>
     <header><div><h2>Price books</h2><p>Import supplier sheets, preserve revisions and apply chosen rates to a priced worksheet.</p></div>
       <button className="pill" disabled={busy} onClick={() => { setSession(readBrowserPriceBooks(jobId)); setReview(null); setNotice("Library reloaded."); }}><RefreshCw size={16} />Reload library</button></header>
     <div className="price-tabs" role="group" aria-label="Price book views">
@@ -283,14 +326,14 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
           {file.kind === "csv" ? <label>Separator<select aria-label="Price file separator" value={delimiter} onChange={e => changeSource({ delimiter: e.target.value as typeof delimiter })}><option value=",">Comma</option><option value=";">Semicolon</option><option value={"\t"}>Tab</option></select></label> : <label>Workbook worksheet *<select aria-label="Workbook worksheet" required aria-required="true" value={worksheet} onChange={e => changeSource({ worksheet: e.target.value, headerRow: 1 })}><option value="">Choose a worksheet</option>{file.workbook.sheets.map(sheet => <option key={sheet.name} value={sheet.name}>{sheet.name}{sheet.issue ? " (needs a smaller table)" : ""}</option>)}</select></label>}
           <label>Header row *<input aria-label="Price header row" required aria-required="true" type="number" min={1} max={100} value={headerRowText} aria-invalid={headerRowError ? true : undefined} onChange={e => { const raw = e.target.value; setHeaderRowText(raw); setHeaderRowError(""); const check = guardNumericInput(raw, { mode: "positive", integer: true, min: 1, max: 100 }); if (check.ok) changeSource({ headerRow: check.value }); }} onBlur={e => { const check = guardNumericInput(e.currentTarget.value, { mode: "positive", integer: true, min: 1, max: 100, label: "Header row" }); if (!check.ok) { setHeaderRowError(check.error); setHeaderRowText(String(headerRow)); return; } setHeaderRowError(""); setHeaderRowText(String(check.value)); if (check.value !== headerRow) changeSource({ headerRow: check.value }); }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} />{headerRowError && <span role="alert" className="price-warning">{headerRowError}</span>}</label>
           <label>Save as<select value={targetId} onChange={e => setTargetId(e.target.value)}><option value="">New price book</option>{value?.books.filter(b => !b.archived).map(b => <option key={b.id} value={b.id}>New revision of {b.name}</option>)}</select></label>
-          {!targetId && <label>Price book name *<input required aria-required="true" maxLength={120} value={name} onChange={e => setName(e.target.value)} /></label>}
-          <label>Supplier *<input required aria-required="true" maxLength={200} value={supplier} onChange={e => setSupplier(e.target.value)} /></label>
-          <label>Currency code *<input required aria-required="true" maxLength={3} value={currency} onChange={e => setCurrency(e.target.value.toUpperCase())} /></label>
+          {!targetId && <label>Price book name *<input data-price-field="book-name" required aria-required="true" maxLength={120} value={name} onChange={e => setName(e.target.value)} /></label>}
+          <label>Supplier *<input data-price-field="supplier" required aria-required="true" maxLength={200} value={supplier} onChange={e => setSupplier(e.target.value)} /></label>
+          <label>Currency code *<input data-price-field="currency" required aria-required="true" maxLength={3} value={currency} onChange={e => setCurrency(e.target.value.toUpperCase())} /></label>
           <label>Amount decimal places<select value={decimals} onChange={e => setDecimals(Number(e.target.value))}>{[0, 1, 2, 3, 4].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
           <label>Tax basis<select value={tax} onChange={e => setTax(e.target.value as typeof tax)}><option value="unspecified">Unspecified</option><option value="exclusive">Tax excluded</option><option value="inclusive">Tax included</option></select></label>
-          {tax !== "unspecified" && <label>Tax percent (optional)<input inputMode="decimal" value={taxPercent} aria-invalid={taxPercentError ? true : undefined} onChange={e => { const raw = e.target.value; setTaxPercentError(""); if (guardOptionalNumericInput(raw, { mode: "nonnegative", max: 100 }).ok) lastValidTaxPercent.current = raw; setTaxPercent(raw); }} onBlur={e => { const check = guardOptionalNumericInput(e.currentTarget.value, { mode: "nonnegative", max: 100, label: "Tax percent", unit: "%" }); if (!check.ok) { setTaxPercentError(check.error); setTaxPercent(lastValidTaxPercent.current); return; } setTaxPercentError(""); lastValidTaxPercent.current = e.currentTarget.value; }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} placeholder="Leave blank if unknown" />{taxPercentError && <span role="alert" className="price-warning">{taxPercentError}</span>}</label>}
-          <label>Effective date *<input required aria-required="true" type="date" value={effectiveDate} onChange={e => setEffectiveDate(e.target.value)} /></label>
-          <label className="price-wide">Source reference *<input required aria-required="true" maxLength={2000} value={sourceReference} onChange={e => setSourceReference(e.target.value)} placeholder="Supplier quote number, catalogue or source URL" /></label>
+          {tax !== "unspecified" && <label>Tax percent (optional)<input data-price-field="tax-percent" inputMode="decimal" value={taxPercent} aria-invalid={taxPercentError ? true : undefined} onChange={e => { const raw = e.target.value; setTaxPercentError(""); if (guardOptionalNumericInput(raw, { mode: "nonnegative", max: 100 }).ok) lastValidTaxPercent.current = raw; setTaxPercent(raw); }} onBlur={e => { const check = guardOptionalNumericInput(e.currentTarget.value, { mode: "nonnegative", max: 100, label: "Tax percent", unit: "%" }); if (!check.ok) { setTaxPercentError(check.error); setTaxPercent(lastValidTaxPercent.current); return; } setTaxPercentError(""); lastValidTaxPercent.current = e.currentTarget.value; }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} placeholder="Leave blank if unknown" />{taxPercentError && <span role="alert" className="price-warning">{taxPercentError}</span>}</label>}
+          <label>Effective date *<input data-price-field="effective-date" required aria-required="true" type="date" value={effectiveDate} onChange={e => setEffectiveDate(e.target.value)} /></label>
+          <label className="price-wide">Source reference *<input data-price-field="source-reference" required aria-required="true" maxLength={2000} value={sourceReference} onChange={e => setSourceReference(e.target.value)} placeholder="Supplier quote number, catalogue or source URL" /></label>
         </div></>}
         {!review && selectedSheet && <details className="price-source-preview" open><summary>Worksheet preview — first 8 populated rows</summary><p className="price-help">Use the row numbers to choose your headings. {selectedSheet.formulaCells} formula cells detected in this sheet. Formula values are not read or calculated.</p><div className="price-table-wrap"><table><thead><tr><th>Row</th>{Array.from({ length: Math.min(8, selectedSheet.rows[0]?.cells.length ?? 0) }, (_, i) => <th key={i}>{String.fromCharCode(65 + i)}</th>)}</tr></thead><tbody>{selectedSheet.rows.slice(0, 8).map(row => <tr key={row.line}><th>{row.line}</th>{row.cells.slice(0, 8).map((cell, i) => <td key={i}>{row.cellErrors?.[i] ? <span title={row.cellErrors[i]}>Needs review</span> : cell}</td>)}</tr>)}</tbody></table></div></details>}
         {parseError && <p role="alert">{parseError}</p>}
@@ -301,7 +344,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
           <p>{review.metadata.supplier} · {review.metadata.currency} · {taxLabel(review.metadata.taxBasis)}{review.metadata.taxPercent !== null ? ` (${review.metadata.taxPercent}%)` : ""} · effective {review.metadata.effectiveDate}</p>
           <p>{review.metadata.sourceReference}</p><p className="price-help">{review.source.kind === "xlsx" ? `Worksheet: ${review.source.worksheet} · ` : ""}Header row: {review.source.headerRow ?? 1}. Existing revisions and priced lines remain unchanged. Saving the book does not apply any rate.</p>
           <div className="price-actions"><button className="pill primary" disabled={disabled} onClick={() => { if (value) { try { const next = appendPriceBookRevision(value, review, name, targetId || null); void save(next, "Price book revision saved. Choose a rate in the library to price a line.").then(ok => { if (ok) { setReview(null); setFile(null); setTab("library"); } }); } catch (error) { setNotice(priceBookError(error)); } } }}>Save reviewed price book</button><button className="pill" disabled={busy} onClick={() => setReview(null)}>Back to mapping</button></div>
-        </div> : <div className="price-actions"><button className="pill primary" disabled={disabled || importMissing.length > 0} onClick={prepareReview}>Review import</button>{importMissing.length > 0 && <p className="price-help" role="status" data-testid="review-import-missing">Required before review: {importMissing.join(", ")}.</p>}</div>}
+        </div> : <div className="price-actions"><button className="pill primary" disabled={disabled || importMissing.length > 0} title={reviewImportDisabledReason ?? undefined} aria-describedby={reviewImportDisabledReason ? "review-import-missing" : undefined} onClick={prepareReview}>Review import</button>{reviewImportDisabledReason && <p id="review-import-missing" className="price-help" role="status" data-testid="review-import-missing">{reviewImportDisabledReason}{firstImportFix && <> <button type="button" className="pill" data-testid="fix-review-import-btn" onClick={() => { const el = sectionRef.current?.querySelector<HTMLElement>(firstImportFix!.selector); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }}>{firstImportFix.label}</button></>}</p>}</div>}
       </>}
     </>}
     {tab === "library" && <>
@@ -315,12 +358,13 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
         <TypedRateForm key={jobId} jobId={jobId} disabled={!!disabled} currency={typedCurrency} offers={takeoffOffers ?? []} onAdd={addTypedLine} /></details>
       {rate && rate.rate !== null && revision && book && <div className="price-review"><h3>Review priced line</h3><p><strong>{rate.description}</strong> · {rate.stockCode || "No stock code"}</p><p>{shownUnit ? <>{shownRate(rate.rate, rate.unit)} {revision.metadata.currency} / {shownUnit} (saved as {quoteRate(rate.rate)} / {rate.unit})</> : <>{quoteRate(rate.rate)} {revision.metadata.currency} / {rate.unit}</>} · {taxLabel(revision.metadata.taxBasis)} · {book.name} revision {revision.revision}</p>
         {book.revisions.length > revision.revision && <p>A newer revision exists. This line will use the older revision you selected.</p>}
-        <label>Quantity ({shownUnit ?? rate.unit})<input inputMode="decimal" value={quantity} aria-invalid={(quantityError || quantityBlurError) ? true : undefined} onChange={e => { const raw = e.target.value; setQuantityBlurError(""); if (!raw.trim() || guardNumericInput(raw, { mode: "positive" }).ok) lastValidQuantity.current = raw; setQuantity(raw); }} onBlur={e => { const raw = e.currentTarget.value; if (!raw.trim()) return; if (shownUnit === "ft" && /['"]/.test(raw)) { if (!typedQuantityToMetric(raw, shownUnit)) { setQuantityBlurError("Type the quantity in feet, such as 13.5, or in feet and inches, such as 13' 6\"."); setQuantity(lastValidQuantity.current); } return; } const check = guardNumericInput(raw, { mode: "positive", label: "Quantity", unit: shownUnit ?? rate.unit }); if (!check.ok) { setQuantityBlurError(check.error); setQuantity(lastValidQuantity.current); return; } setQuantityBlurError(""); lastValidQuantity.current = raw; }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} /></label>{(quantityError || quantityBlurError) && <p role="alert">{quantityError || quantityBlurError}</p>}
+        <label>Quantity ({shownUnit ?? rate.unit})<input ref={lineQuantityRef} inputMode="decimal" value={quantity} aria-invalid={(quantityError || quantityBlurError) ? true : undefined} onChange={e => { const raw = e.target.value; setQuantityBlurError(""); if (!raw.trim() || guardNumericInput(raw, { mode: "positive" }).ok) lastValidQuantity.current = raw; setQuantity(raw); }} onBlur={e => { const raw = e.currentTarget.value; if (!raw.trim()) return; if (shownUnit === "ft" && /['"]/.test(raw)) { if (!typedQuantityToMetric(raw, shownUnit)) { setQuantityBlurError("Type the quantity in feet, such as 13.5, or in feet and inches, such as 13' 6\"."); setQuantity(lastValidQuantity.current); } return; } const check = guardNumericInput(raw, { mode: "positive", label: "Quantity", unit: shownUnit ?? rate.unit }); if (!check.ok) { setQuantityBlurError(check.error); setQuantity(lastValidQuantity.current); return; } setQuantityBlurError(""); lastValidQuantity.current = raw; }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} /></label>{(quantityError || quantityBlurError) && <p role="alert">{quantityError || quantityBlurError}</p>}
         {!!takeoffOffers?.length && <label>Quantity from the takeoff<select aria-label="Quantity from the takeoff" value={takeoffItem} onChange={e => { const id = e.target.value; setTakeoffItem(id); const picked = takeoffOffers.find(o => o.itemId === id); if (picked) { const nextQty = shownUnit && imperialUnitOf(picked.unit) === shownUnit ? offerQuantity(picked.quantity, picked.unit, units).quantity : picked.quantity; setQuantity(nextQty); lastValidQuantity.current = nextQty; setQuantityBlurError(""); } }}>
           <option value="">Type it myself</option>{takeoffOffers.map(o => <option key={o.itemId} value={o.itemId}>{o.label}: {shownQuantity(o.quantity, o.unit, units)}</option>)}</select></label>}
         {rate && takeoffItem && (() => { const picked = takeoffOffers?.find(o => o.itemId === takeoffItem); return picked && picked.unit !== rate.unit.trim().toLowerCase().replace("\u00b2", "2") ? <p role="alert" className="price-warning">The takeoff counts this in {picked.unit} but the rate is per {rate.unit}. Check the unit before adding the line.</p> : null; })()}
         {amount && <p className="price-amount">Line amount: {revision.metadata.currency} {amount} · {taxLabel(revision.metadata.taxBasis)}</p>}
-        <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} onClick={() => { if (value && selection) { try { const pickedOffer = takeoffOffers?.find(o => o.itemId === takeoffItem); const baseLink = linkFor(pickedOffer, lineQuantity); const wasteMatch = pickedOffer?.basis.match(/measured\s+([0-9.]+)\s+plus\s+([0-9.]+)%\s+allowance/i); const enrichedLink = baseLink && wasteMatch && Number(wasteMatch[2]) > 0 ? { ...baseLink, wastePercent: Number(wasteMatch[2]), measuredQuantity: wasteMatch[1] } : baseLink; void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, lineQuantity, undefined, undefined, enrichedLink), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
+        <div className="price-actions"><button className="pill primary" disabled={disabled || !amount} title={addLineDisabledReason ?? undefined} aria-describedby={addLineDisabledReason ? "add-priced-line-reason" : undefined} onClick={() => { if (value && selection) { try { const pickedOffer = takeoffOffers?.find(o => o.itemId === takeoffItem); const baseLink = linkFor(pickedOffer, lineQuantity); const wasteMatch = pickedOffer?.basis.match(/measured\s+([0-9.]+)\s+plus\s+([0-9.]+)%\s+allowance/i); const enrichedLink = baseLink && wasteMatch && Number(wasteMatch[2]) > 0 ? { ...baseLink, wastePercent: Number(wasteMatch[2]), measuredQuantity: wasteMatch[1] } : baseLink; void save(addPricedLine(value, selection.bookId, selection.revision, selection.sourceLine, lineQuantity, undefined, undefined, enrichedLink), "Reviewed rate applied to the priced worksheet.").then(ok => { if (ok) setSelection(null); }); } catch (error) { setNotice(priceBookError(error)); } } }}><Plus size={16} />Add reviewed priced line</button><button className="pill" onClick={() => setSelection(null)}>Cancel line</button></div>
+        {addLineDisabledReason && <p id="add-priced-line-reason" className="price-help" data-testid="add-priced-line-reason">{addLineDisabledReason} <button type="button" className="pill" data-testid="fix-add-priced-line-btn" onClick={() => { if (session?.blocked) { setSession(readBrowserPriceBooks(jobId)); setNotice("Library reloaded."); } else lineQuantityRef.current?.focus({ preventScroll: true }); }}>{session?.blocked ? "Fix: Reload library" : "Fix: Enter quantity"}</button></p>}
       </div>}
       {!!value?.worksheet.length && value && <p className="price-lines-summary" role="group" aria-label="Priced lines summary" data-testid="price-lines-summary"><strong>{value.worksheet.length} priced line{value.worksheet.length === 1 ? "" : "s"}</strong>{staleCount > 0 && <span role="status" className="price-warning" data-takeoff-stale-count>{staleCount} line{staleCount === 1 ? " is" : "s are"} out of date with the takeoff</span>}{pricedWorksheetTotals(value).map((total, i) => <span key={i}>{total.currency} {total.amount} · {taxLabel(total.taxBasis)}</span>)}<button type="button" className="pill" onClick={() => document.querySelector<HTMLElement>("nav.section-jump")?.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior })}>Go to sections</button></p>}
       {!value?.worksheet.length && <div className="price-empty"><h3>No priced lines yet</h3><p>Type a quantity and your own rate above, or open a price book in the library and choose Use rate. You will review the quantity and amount before adding it.</p><button className="pill" onClick={() => setTab("library")}>Browse price books</button></div>}
@@ -446,7 +490,7 @@ function BomPricingRow({ line, options, disabled, initial, reason: savedReason, 
       {selectedRate && (conversionError ? <small role="alert">{conversionError}</small> : preview && <small data-unit-basis="explicit">{preview.basis}</small>)}
       {selectedRate && initial?.factor && !initial.normalization && <small role="status">Saved legacy factor ×{initial.factor} has no dimensional basis. Saving replaces it with the explicit conversion shown here.</small>}
     </td>
-    <td><button className="pill" disabled={disabled || !changed || (!!rate && !preview) || (!rate && !reason.trim() && !initial)} onClick={() => onSave(line.key, rate, activeNormalization, roundUp, reason, kind)}>{!rate && !reason.trim() && initial ? "Clear" : "Save"}</button></td></tr>;
+    <td><button className="pill" disabled={disabled || !changed || (!!rate && !preview) || (!rate && !reason.trim() && !initial)} title={disabled ? "Saving or register out of date — rebuild materials first." : rate && !preview ? (conversionError || "Complete unit conversion above before saving.") : !rate && !reason.trim() && !initial ? "Choose a rate or enter a no-rate reason to enable Save." : !changed ? "No unsaved changes on this row." : undefined} onClick={() => onSave(line.key, rate, activeNormalization, roundUp, reason, kind)}>{!rate && !reason.trim() && initial ? "Clear" : "Save"}</button></td></tr>;
 }
 
 const QUOTE_FROM_KEY = "xray:quote-from:v1";
@@ -465,6 +509,11 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   const [customer, setCustomer] = useState(""), [siteAddress, setSiteAddress] = useState(""), [validDays, setValidDays] = useState("30"), [validDaysError, setValidDaysError] = useState(""), [notes, setNotes] = useState("");
   const lastValidDays = useRef("30");
   const [reference, setReference] = useState(() => `Q-${localDate().replaceAll("-", "")}`), [working, setWorking] = useState(false);
+  const quoteWorkAbort = useRef<AbortController | null>(null);
+  useEffect(() => {
+    quoteWorkAbort.current?.abort();
+    return () => { quoteWorkAbort.current?.abort(); };
+  }, [library.jobId]);
   const [savedTo, setSavedTo] = useState<string | null>(null), [lastDraft, setLastDraft] = useState<QuoteDraft | null>(null);
   const [review, setReview] = useState<{ signature: string; quote: QuoteDraft } | null>(null), [selectedIssue, setSelectedIssue] = useState("");
   const [approvedBy, setApprovedBy] = useState(""), [approvalBasis, setApprovalBasis] = useState(""), [revisionLabel, setRevisionLabel] = useState("Rev A"), [exclusionsText, setExclusionsText] = useState(""), [sealCurrency, setSealCurrency] = useState("");
@@ -615,9 +664,13 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     return { draft, files };
   }
   async function run(action: "pdf" | "package" | "folder" | "share", snapshot?: QuoteDraft) {
+    quoteWorkAbort.current?.abort();
+    const controller = new AbortController();
+    quoteWorkAbort.current = controller;
     setWorking(true);
     try {
       const { draft, files } = await prepareFiles(snapshot);
+      if (controller.signal.aborted) return;
       if (action === "pdf") { saveFile(files[0]); setSavedTo(null); note(`${draft.issue ? "Issued" : "Draft"} quote ${draft.reference} saved as a PDF. Nothing was sent to the customer.`); }
       else if (action === "package") { saveFile(quoteHandoverZip(draft, files)); setSavedTo(null); note(`Handover package for ${draft.reference} saved (PDF, spreadsheet lines and JSON in one ZIP). Nothing was sent.`); }
       else if (action === "folder") {
@@ -736,18 +789,67 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       >
         <Download size={16} />Download draft quote PDF
       </button>
-      <button type="button" className="pill" disabled={working || !!draftPdfDisabledReason} onClick={() => void run("package")}><Download size={16} />Download handover package (ZIP)</button>
-      {desktop && <button type="button" className="pill" disabled={working || !!draftPdfDisabledReason} onClick={() => void run("folder")}>Save handover to a folder…</button>}
-      {canShare && <button type="button" className="pill" disabled={working || !!draftPdfDisabledReason} onClick={() => void run("share")}>Share PDF…</button>}
-      <button type="button" className="pill" disabled={working || !lastDraft} onClick={() => void openEmail("gmail")}>Email with Gmail</button>
-      <button type="button" className="pill" disabled={working || !lastDraft} onClick={() => void openEmail("app")}>Email with my mail app</button>
+      <button type="button" className="pill" disabled={working || !!draftPdfDisabledReason} title={draftPdfDisabledReason ?? "Download handover package (ZIP)"} onClick={() => void run("package")}><Download size={16} />Download handover package (ZIP)</button>
+      {desktop && <button type="button" className="pill" disabled={working || !!draftPdfDisabledReason} title={draftPdfDisabledReason ?? "Save handover to a folder"} onClick={() => void run("folder")}>Save handover to a folder…</button>}
+      {canShare && <button type="button" className="pill" disabled={working || !!draftPdfDisabledReason} title={draftPdfDisabledReason ?? "Share PDF"} onClick={() => void run("share")}>Share PDF…</button>}
+      <button type="button" className="pill" disabled={working || !lastDraft} title={!lastDraft ? "Download the draft quote PDF or ZIP first so you can attach it to Gmail." : undefined} onClick={() => void openEmail("gmail")}>Email with Gmail</button>
+      <button type="button" className="pill" disabled={working || !lastDraft} title={!lastDraft ? "Download the draft quote PDF or ZIP first so you can attach it to your mail app." : undefined} onClick={() => void openEmail("app")}>Email with my mail app</button>
     </div>
     {draftPdfDisabledReason && (
       <p id="draft-quote-disabled-reason" className="price-help" data-quote-disabled-reason="true">
         {draftPdfDisabledReason}{" "}
-        {scopeReport.active && scopeReport.unresolvedCount > 0 && (
+        {!library.worksheet.length ? (
+          <button
+            type="button"
+            className="pill"
+            data-testid="fix-quote-add-line-btn"
+            onClick={() => {
+              const details = document.querySelector<HTMLDetailsElement>("details.price-typed-details");
+              if (details) {
+                details.open = true;
+                details.scrollIntoView({ block: "center" });
+                details.querySelector<HTMLElement>("input, select")?.focus({ preventScroll: true });
+              }
+            }}
+          >
+            Fix: Add a priced line
+          </button>
+        ) : scopeReport.active && scopeReport.unresolvedCount > 0 ? (
           <button type="button" className="pill" data-testid="open-scope-checklist-btn" onClick={() => setPane("review")}>
             Open Scope Checklist in Checks
+          </button>
+        ) : (!from.trim() || !customer.trim() || !reference.trim()) ? (
+          <button
+            type="button"
+            className="pill"
+            data-testid="fix-quote-details-btn"
+            onClick={() => {
+              const box = document.querySelector<HTMLDetailsElement>('details.price-review[aria-label="Draft quote"]');
+              if (box) {
+                box.open = true;
+                box.scrollIntoView({ block: "center" });
+                const targetSel = !from.trim() ? 'input[aria-label="Quote from"]' : !customer.trim() ? 'input[aria-label="Quote customer"]' : 'input[aria-label="Quote reference"]';
+                box.querySelector<HTMLInputElement>(targetSel)?.focus({ preventScroll: true });
+              }
+            }}
+          >
+            Fix: Enter quote details
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="pill"
+            data-testid="fix-quote-validity-btn"
+            onClick={() => {
+              const box = document.querySelector<HTMLDetailsElement>('details.price-review[aria-label="Draft quote"]');
+              if (box) {
+                box.open = true;
+                box.scrollIntoView({ block: "center" });
+                box.querySelector<HTMLInputElement>('input[aria-label="Quote validity days"]')?.focus({ preventScroll: true });
+              }
+            }}
+          >
+            Fix: Edit validity days
           </button>
         )}
       </p>
@@ -767,7 +869,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       <label className="price-wide">Site address<input aria-label="Quote site address" maxLength={300} value={siteAddress} onChange={e => setSiteAddress(e.target.value)} /></label>
       <label className="price-wide">Notes for the customer<textarea aria-label="Quote notes" maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></label>
     </div>
-    <div className="price-actions"><button className="pill" disabled={disabled || working || !library.worksheet.length} onClick={reviewForIssue}>Review quote for issue</button></div>
+    <div className="price-actions"><button className="pill" disabled={disabled || working || !library.worksheet.length} title={!library.worksheet.length ? "Add at least one priced line before reviewing a quote for issue." : undefined} onClick={reviewForIssue}>Review quote for issue</button></div>
     {currentReview && <div className="price-review" aria-label="Quote issue review"><QuoteSummary quote={currentReview} hideTotals={!linesAreTheTotal} />
       <h3>Approve and seal</h3>
       <p className="price-help">Issuing freezes one estimate total: escalation, then currency conversion, then discount, contingency and margin, then tax once. The approval, exclusions, revision and every factor used are sealed under a content hash.</p>
@@ -788,7 +890,38 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
           Issuing is blocked: resolve tax basis (&apos;not sure&apos;) on {unspecifiedTaxLines.length} line{unspecifiedTaxLines.length === 1 ? "" : "s"} first.
         </p>
       )}
-      <button className="pill primary" disabled={disabled || working || !approvedBy.trim() || !revisionLabel.trim() || !exclusions.length || unspecifiedTaxLines.length > 0} onClick={() => void markIssued()}>Mark quote as issued</button></div>}
+      {(() => {
+        const issueMissing: string[] = [];
+        if (unspecifiedTaxLines.length > 0) issueMissing.push(`resolve tax basis on ${unspecifiedTaxLines.length} line(s)`);
+        if (!approvedBy.trim()) issueMissing.push("enter Approved by");
+        if (!revisionLabel.trim()) issueMissing.push("enter Revision label");
+        if (!exclusions.length) issueMissing.push("enter Exclusions (or 'None')");
+        const issueDisabledReason = disabled
+          ? "Wait for the current save to finish before issuing."
+          : working
+            ? "Preparing quote files…"
+            : issueMissing.length > 0
+              ? `Before marking as issued: ${issueMissing.join(", ")}.`
+              : null;
+        return (
+          <>
+            <button
+              className="pill primary"
+              disabled={disabled || working || !approvedBy.trim() || !revisionLabel.trim() || !exclusions.length || unspecifiedTaxLines.length > 0}
+              title={issueDisabledReason ?? undefined}
+              aria-describedby={issueDisabledReason ? "mark-issued-disabled-reason" : undefined}
+              onClick={() => void markIssued()}
+            >
+              Mark quote as issued
+            </button>
+            {issueDisabledReason && (
+              <p id="mark-issued-disabled-reason" className="price-help" data-testid="mark-issued-disabled-reason">
+                {issueDisabledReason}
+              </p>
+            )}
+          </>
+        );
+      })()}</div>}
     <p className="price-help">Handover package: PDF, <code>-lines.csv</code> and typed <code>-lines.xlsx</code> (one row per line: customer, reference, dates, item code, description, quantity, unit, rate, amount), plus <code>.json</code> (schema xray.quote-handover/v1). If material coverage is present, the package also includes CSV and XLSX copies. Saving to a Dropbox, OneDrive or Google Drive folder lets that service sync the files. Email with Gmail opens Gmail's compose page in your browser; Email with my mail app uses your computer's default email app. Both fill in the subject and message; attach the PDF yourself.</p>
   </details>
   {!!issued.length && <details ref={issuedBox} className="price-review" aria-label="Issued quotes" open><summary>Issued quotes ({issued.length})</summary>
@@ -897,7 +1030,7 @@ function AssemblyOverrideControl({ line, onOverride }: { line: PriceBookLibrary[
   return <div className="qt-inline-override">
     <label>Override quantity<input inputMode="decimal" value={qty} aria-invalid={qtyError ? true : undefined} onChange={(e) => { const raw = e.target.value; setQtyError(""); if (guardNumericInput(raw, { mode: "positive" }).ok) lastValidQty.current = raw; setQty(raw); }} onBlur={(e) => { const check = guardNumericInput(e.currentTarget.value, { mode: "positive", label: "Override quantity" }); if (!check.ok) { setQtyError(check.error); setQty(lastValidQty.current); return; } setQtyError(""); lastValidQty.current = e.currentTarget.value; }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} />{qtyError && <span role="alert" className="price-warning">{qtyError}</span>}</label>
     <label>Reason<input maxLength={400} value={reason} placeholder="Site condition or supplier pack" onChange={(e) => setReason(e.target.value)} /></label>
-    <button type="button" className="pill primary" disabled={!qty.trim() || !reason.trim() || !guardNumericInput(qty, { mode: "positive" }).ok} onClick={() => { const check = guardNumericInput(qty, { mode: "positive", label: "Override quantity" }); if (!check.ok) { setQtyError(check.error); return; } onOverride(qty, reason); setOpen(false); }}>Save override</button>
+    <button type="button" className="pill primary" disabled={!qty.trim() || !reason.trim() || !guardNumericInput(qty, { mode: "positive" }).ok} title={!qty.trim() || !guardNumericInput(qty, { mode: "positive" }).ok ? "Enter a positive override quantity." : !reason.trim() ? "Enter a reason for the quantity override." : undefined} onClick={() => { const check = guardNumericInput(qty, { mode: "positive", label: "Override quantity" }); if (!check.ok) { setQtyError(check.error); return; } onOverride(qty, reason); setOpen(false); }}>Save override</button>
     <button type="button" className="pill" onClick={() => setOpen(false)}>Cancel</button>
   </div>;
 }

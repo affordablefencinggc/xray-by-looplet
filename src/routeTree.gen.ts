@@ -17,6 +17,7 @@ import { Route as ApiAssistantAiRouteImport } from './routes/api.assistant-ai'
 import { Route as ApiCadDwgRouteImport } from './routes/api.cad-dwg'
 import { Route as ApiCadRvtRouteImport } from './routes/api.cad-rvt'
 import { Route as ApiCadViewRouteImport } from './routes/api.cad-view'
+import { Route as ApiFacadeStudyRouteImport } from './routes/api.facade-study'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiJevStandardsReviewRouteImport } from './routes/api.jev-standards-review'
 import { Route as ApiLoopletSiteRenderRouteImport } from './routes/api.looplet-site-render'
@@ -70,6 +71,11 @@ const ApiCadRvtRoute = ApiCadRvtRouteImport.update({
 const ApiCadViewRoute = ApiCadViewRouteImport.update({
   id: '/api/cad-view',
   path: '/api/cad-view',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFacadeStudyRoute = ApiFacadeStudyRouteImport.update({
+  id: '/api/facade-study',
+  path: '/api/facade-study',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
@@ -152,6 +158,7 @@ export interface FileRoutesByFullPath {
   '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-rvt': typeof ApiCadRvtRoute
   '/api/cad-view': typeof ApiCadViewRoute
+  '/api/facade-study': typeof ApiFacadeStudyRoute
   '/api/health': typeof ApiHealthRoute
   '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
@@ -176,6 +183,7 @@ export interface FileRoutesByTo {
   '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-rvt': typeof ApiCadRvtRoute
   '/api/cad-view': typeof ApiCadViewRoute
+  '/api/facade-study': typeof ApiFacadeStudyRoute
   '/api/health': typeof ApiHealthRoute
   '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
@@ -201,6 +209,7 @@ export interface FileRoutesById {
   '/api/cad-dwg': typeof ApiCadDwgRoute
   '/api/cad-rvt': typeof ApiCadRvtRoute
   '/api/cad-view': typeof ApiCadViewRoute
+  '/api/facade-study': typeof ApiFacadeStudyRoute
   '/api/health': typeof ApiHealthRoute
   '/api/jev-standards-review': typeof ApiJevStandardsReviewRoute
   '/api/looplet-site-render': typeof ApiLoopletSiteRenderRoute
@@ -227,6 +236,7 @@ export interface FileRouteTypes {
     | '/api/cad-dwg'
     | '/api/cad-rvt'
     | '/api/cad-view'
+    | '/api/facade-study'
     | '/api/health'
     | '/api/jev-standards-review'
     | '/api/looplet-site-render'
@@ -251,6 +261,7 @@ export interface FileRouteTypes {
     | '/api/cad-dwg'
     | '/api/cad-rvt'
     | '/api/cad-view'
+    | '/api/facade-study'
     | '/api/health'
     | '/api/jev-standards-review'
     | '/api/looplet-site-render'
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
     | '/api/cad-dwg'
     | '/api/cad-rvt'
     | '/api/cad-view'
+    | '/api/facade-study'
     | '/api/health'
     | '/api/jev-standards-review'
     | '/api/looplet-site-render'
@@ -300,6 +312,7 @@ export interface RootRouteChildren {
   ApiCadDwgRoute: typeof ApiCadDwgRoute
   ApiCadRvtRoute: typeof ApiCadRvtRoute
   ApiCadViewRoute: typeof ApiCadViewRoute
+  ApiFacadeStudyRoute: typeof ApiFacadeStudyRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiJevStandardsReviewRoute: typeof ApiJevStandardsReviewRoute
   ApiLoopletSiteRenderRoute: typeof ApiLoopletSiteRenderRoute
@@ -372,6 +385,13 @@ declare module '@tanstack/react-router' {
       path: '/api/cad-view'
       fullPath: '/api/cad-view'
       preLoaderRoute: typeof ApiCadViewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/facade-study': {
+      id: '/api/facade-study'
+      path: '/api/facade-study'
+      fullPath: '/api/facade-study'
+      preLoaderRoute: typeof ApiFacadeStudyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/health': {
@@ -484,6 +504,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCadDwgRoute: ApiCadDwgRoute,
   ApiCadRvtRoute: ApiCadRvtRoute,
   ApiCadViewRoute: ApiCadViewRoute,
+  ApiFacadeStudyRoute: ApiFacadeStudyRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiJevStandardsReviewRoute: ApiJevStandardsReviewRoute,
   ApiLoopletSiteRenderRoute: ApiLoopletSiteRenderRoute,
