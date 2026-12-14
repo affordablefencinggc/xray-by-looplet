@@ -1,7 +1,12 @@
 import * as T from "three";
 import type { SiteBackdrop, SiteBox } from "./siteBackdropStore.ts";
 import { bearingRotation, sitePose } from "./siteMeasurements.ts";
-import { partitionSiteNeighbours, tileSpanMetres, type MapSiteConfig } from "./siteMapContext.ts";
+import { partitionSiteNeighbours, tileSpanMetres, type MapSiteConfig, type SitePadFinish } from "./siteMapContext.ts";
+import {
+  loadGooglePhotoreal3DTiles,
+  readGoogleMapsSessionKey,
+  type PhotorealTilesHandle,
+} from "./google3DTiles.ts";
 
 export const fieldImage = new URL("./siteGarden.jpg", import.meta.url).href;
 export type SiteBounds = { x: number; y: number; width: number; depth: number; grade: number };
@@ -138,6 +143,75 @@ function flatPhotoPlate(
   return texture;
 }
 
+const AU_WALL_TONES = ["#e8e0d4", "#cbb59d", "#ded6c7", "#c4c8cb", "#efe9dc", "#d6b99d"];
+const AU_ROOF_TONES = ["#333940", "#4d555c", "#96543d", "#6d7479", "#2a3036", "#7a6d5e"];
+
+function createHipRoofGeometry(w: number, d: number, ridgeH: number): T.BufferGeometry {
+  const hw = w * 0.5;
+  const hd = d * 0.5;
+  const ridgeHalfX = w >= d ? Math.max(0.2, hw - hd * 0.85) : 0;
+  const ridgeHalfZ = d > w ? Math.max(0.2, hd - hw * 0.85) : 0;
+  const p0: [number, number, number] = [-hw, 0, -hd];
+  const p1: [number, number, number] = [hw, 0, -hd];
+  const p2: [number, number, number] = [hw, 0, hd];
+  const p3: [number, number, number] = [-hw, 0, hd];
+  const r0: [number, number, number] = [-ridgeHalfX, ridgeH, -ridgeHalfZ];
+  const r1: [number, number, number] = [ridgeHalfX, ridgeH, ridgeHalfZ];
+
+  const verts: number[] = [];
+  const tri = (a: [number, number, number], b: [number, number, number], c: [number, number, number]) => {
+    verts.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+  };
+  if (w >= d) {
+    // Ridge along X
+    tri(p0, r0, r1); tri(p0, r1, p1);
+    tri(p2, r1, r0); tri(p2, r0, p3);
+    tri(p1, r1, p2);
+    tri(p3, r0, p0);
+  } else {
+    // Ridge along Z
+    tri(p0, p1, r0);
+    tri(p2, p3, r1);
+    tri(p1, p2, r1); tri(p1, r1, r0);
+    tri(p3, p0, r0); tri(p3, r0, r1);
+  }
+  // Soffit underside
+  tri(p0, p2, p1); tri(p0, p3, p2);
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(verts, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+function createClearedLotPadMesh(finish: SitePadFinish): { mesh: T.Mesh; dispose: () => void } {
+  const fillHex = finish === "concrete" ? "#dad4ca" : finish === "earth" ? "#b49e7e" : "#698249";
+  const mat = new T.MeshStandardMaterial({
+    color: fillHex,
+    roughness: finish === "concrete" ? 0.82 : 0.96,
+    metalness: 0.0,
+  });
+  const geo = new T.PlaneGeometry(1, 1);
+  const mesh = new T.Mesh(geo, mat);
+  mesh.name = "Cleared lot ground pad · display only";
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.receiveShadow = true;
+  mesh.visible = false;
+  mesh.raycast = () => {};
+  return {
+    mesh,
+    dispose() {
+      mesh.removeFromParent();
+      geo.dispose();
+      mat.dispose();
+    },
+  };
+}
+
+/**
+ * Lightweight architectural 3D street context (used in Built-in 3D Street no-key mode):
+ * pitched Colorbond/tile hip roofs, textured Australian walls, smoked window bands,
+ * 1.8 m boundary fences around the cleared lot, and sculpted coastal verge trees.
+ */
 function buildNeighbourMassingGroup(mapSite: MapSiteConfig): { group: T.Group; dispose: () => void } {
   const group = new T.Group();
   group.name = "Site map neighbours · display only";
@@ -146,31 +220,130 @@ function buildNeighbourMassingGroup(mapSite: MapSiteConfig): { group: T.Group; d
     return { group, dispose: () => { group.removeFromParent(); } };
   }
   const { kept } = partitionSiteNeighbours(mapSite);
-  const mat = new T.MeshStandardMaterial({
-    color: "#ddd8ce",
-    roughness: 0.85,
-    metalness: 0.04,
-    transparent: true,
-    opacity: 0.88,
+  const glassMat = new T.MeshStandardMaterial({
+    color: "#1a2833",
+    roughness: 0.14,
+    metalness: 0.45,
   });
-  disposables.push(mat);
-  for (const nb of kept) {
-    if (nb.points.length < 3) continue;
+  const fenceMat = new T.MeshStandardMaterial({ color: "#4e5358", roughness: 0.72, metalness: 0.2 });
+  const trunkMat = new T.MeshStandardMaterial({ color: "#685543", roughness: 0.92 });
+  const foliageMat = new T.MeshStandardMaterial({ color: "#4a6b40", roughness: 0.88, flatShading: true });
+  disposables.push(glassMat, fenceMat, trunkMat, foliageMat);
+
+  kept.forEach((nb, idx) => {
+    if (nb.points.length < 3) return;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const [x, z] of nb.points) {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+    }
+    const bw = Math.max(2, maxX - minX);
+    const bd = Math.max(2, maxZ - minZ);
+    const cx = (minX + maxX) * 0.5;
+    const cz = (minZ + maxZ) * 0.5;
+    const wallH = Math.max(2.7, nb.heightM * 0.78);
+    const roofH = Math.min(2.8, Math.max(1.1, Math.min(bw, bd) * 0.2));
+
+    const wallMat = new T.MeshStandardMaterial({
+      color: AU_WALL_TONES[idx % AU_WALL_TONES.length],
+      roughness: 0.84,
+      metalness: 0.03,
+    });
+    const roofMat = new T.MeshStandardMaterial({
+      color: AU_ROOF_TONES[idx % AU_ROOF_TONES.length],
+      roughness: 0.58,
+      metalness: 0.22,
+    });
+    disposables.push(wallMat, roofMat);
+
+    // Extruded footprint walls
     const shape = new T.Shape();
     shape.moveTo(nb.points[0]![0], -nb.points[0]![1]);
     for (let i = 1; i < nb.points.length; i++) {
       shape.lineTo(nb.points[i]![0], -nb.points[i]![1]);
     }
     shape.closePath();
-    const geom = new T.ExtrudeGeometry(shape, { depth: nb.heightM, bevelEnabled: false });
-    geom.rotateX(-Math.PI / 2);
-    const mesh = new T.Mesh(geom, mat);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.raycast = () => {};
-    group.add(mesh);
-    disposables.push(geom);
+    const wallGeom = new T.ExtrudeGeometry(shape, { depth: wallH, bevelEnabled: false });
+    wallGeom.rotateX(-Math.PI / 2);
+    const wallMesh = new T.Mesh(wallGeom, wallMat);
+    wallMesh.castShadow = true;
+    wallMesh.receiveShadow = true;
+    wallMesh.raycast = () => {};
+    group.add(wallMesh);
+    disposables.push(wallGeom);
+
+    // Pitched hip roof with 0.55 m overhanging eaves
+    const roofGeom = createHipRoofGeometry(bw + 1.1, bd + 1.1, roofH);
+    const roofMesh = new T.Mesh(roofGeom, roofMat);
+    roofMesh.position.set(cx, wallH - 0.04, cz);
+    roofMesh.castShadow = true;
+    roofMesh.receiveShadow = true;
+    roofMesh.raycast = () => {};
+    group.add(roofMesh);
+    disposables.push(roofGeom);
+
+    // Subtle dark architectural window ribbons on front & side walls
+    const winW = Math.min(bw * 0.55, 5.2);
+    const winGeo = new T.BoxGeometry(winW, Math.min(1.25, wallH * 0.32), bd + 0.08);
+    const winMesh = new T.Mesh(winGeo, glassMat);
+    winMesh.position.set(cx, wallH * 0.58, cz);
+    winMesh.raycast = () => {};
+    group.add(winMesh);
+    disposables.push(winGeo);
+  });
+
+  // Lot boundary fencing (1.8 m Colorbond Charcoal) on left, right, and rear sides of cleared lot
+  if (mapSite.clearOldHouse) {
+    const hw = mapSite.padWidthM * 0.5;
+    const hd = mapSite.padDepthM * 0.5;
+    const fenceH = 1.8;
+    const sideGeo = new T.BoxGeometry(0.12, fenceH, mapSite.padDepthM);
+    const backGeo = new T.BoxGeometry(mapSite.padWidthM, fenceH, 0.12);
+    disposables.push(sideGeo, backGeo);
+    for (const sx of [-hw, hw]) {
+      const f = new T.Mesh(sideGeo, fenceMat);
+      f.position.set(sx, fenceH * 0.5, 0);
+      f.castShadow = true;
+      f.receiveShadow = true;
+      f.raycast = () => {};
+      group.add(f);
+    }
+    const back = new T.Mesh(backGeo, fenceMat);
+    back.position.set(0, fenceH * 0.5, -hd);
+    back.castShadow = true;
+    back.receiveShadow = true;
+    back.raycast = () => {};
+    group.add(back);
   }
+
+  // Lightweight coastal verge trees framing the street
+  const treeSpots: Array<[number, number, number]> = [
+    [-mapSite.padWidthM * 0.65, mapSite.padDepthM * 0.62, 1.0],
+    [mapSite.padWidthM * 0.68, mapSite.padDepthM * 0.58, 1.15],
+    [-mapSite.padWidthM * 1.15, -mapSite.padDepthM * 0.45, 1.25],
+    [mapSite.padWidthM * 1.12, -mapSite.padDepthM * 0.5, 0.95],
+    [0, -mapSite.padDepthM * 0.72, 1.1],
+  ];
+  const trunkGeo = new T.CylinderGeometry(0.18, 0.28, 2.6, 6);
+  const crownGeo = new T.DodecahedronGeometry(2.1, 0);
+  disposables.push(trunkGeo, crownGeo);
+  for (const [tx, tz, sc] of treeSpots) {
+    const trunk = new T.Mesh(trunkGeo, trunkMat);
+    trunk.position.set(tx, 1.3 * sc, tz);
+    trunk.scale.setScalar(sc);
+    trunk.castShadow = true;
+    trunk.raycast = () => {};
+    const crown = new T.Mesh(crownGeo, foliageMat);
+    crown.position.set(tx, 3.6 * sc, tz);
+    crown.scale.set(sc * 1.05, sc * 0.85, sc);
+    crown.castShadow = true;
+    crown.receiveShadow = true;
+    crown.raycast = () => {};
+    group.add(trunk, crown);
+  }
+
   return {
     group,
     dispose() {
@@ -227,11 +400,28 @@ export function createSiteScene({
     shadowCatcher: ReturnType<typeof createShadowCatcher> | null = null,
     mapGroundMesh: T.Mesh | null = null,
     mapGroundTex: T.Texture | null = null,
-    mapNeighbours: ReturnType<typeof buildNeighbourMassingGroup> | null = null;
+    mapNeighbours: ReturnType<typeof buildNeighbourMassingGroup> | null = null,
+    photorealTiles: PhotorealTilesHandle | null = null,
+    photorealTilesKey = "",
+    photorealPad: ReturnType<typeof createClearedLotPadMesh> | null = null,
+    photorealPadFinish: SitePadFinish | null = null,
+    photorealCancel: { cancelled: boolean } | null = null;
   let objects: ReturnType<typeof foreground> | null = null,
     lawn: ReturnType<typeof terrain> | null = null;
   const status = renderer.domElement.dataset;
   let cancelLoad: (() => void) | null = null;
+  function clearPhotorealTiles() {
+    if (photorealCancel) photorealCancel.cancelled = true;
+    photorealCancel = null;
+    photorealTiles?.dispose();
+    photorealTiles = null;
+    photorealTilesKey = "";
+    photorealPad?.dispose();
+    photorealPad = null;
+    photorealPadFinish = null;
+    delete status.siteGoogleAttribution;
+    delete status.siteGoogleTiles;
+  }
   function clearPhoto() {
     cancelLoad?.();
     cancelLoad = null;
@@ -277,7 +467,76 @@ export function createSiteScene({
     status.siteTilt = String(next?.horizon ?? 0);
     status.siteLight = next?.light ?? "off";
     const key = next?.photo ?? (nextMode === "panorama" && next?.name === "@garden" ? fieldImage : null);
-    const renderKey = `${nextMode}|${JSON.stringify(next?.photoMatch ?? null)}|${JSON.stringify(next?.mapSite ?? null)}`;
+    const mapSite = nextMode === "address-map" ? next?.mapSite ?? null : null;
+    const useGoogle3D = Boolean(mapSite && mapSite.engine === "google-3d-tiles");
+    const sessionGoogleKey = useGoogle3D ? readGoogleMapsSessionKey() : "";
+    const desiredTilesKey =
+      useGoogle3D && mapSite && sessionGoogleKey
+        ? `${mapSite.lat.toFixed(5)}|${mapSite.lng.toFixed(5)}|${Math.round(mapSite.tileRadiusM ?? 85)}|${sessionGoogleKey.slice(-6)}`
+        : "";
+
+    if (desiredTilesKey !== photorealTilesKey) {
+      clearPhotorealTiles();
+      if (desiredTilesKey && mapSite) {
+        photorealTilesKey = desiredTilesKey;
+        const token = { cancelled: false };
+        photorealCancel = token;
+        status.siteGoogleTiles = "loading";
+        void loadGooglePhotoreal3DTiles({
+          apiKey: sessionGoogleKey,
+          lat: mapSite.lat,
+          lng: mapSite.lng,
+          padWidthM: mapSite.padWidthM,
+          padDepthM: mapSite.padDepthM,
+          radiusM: mapSite.tileRadiusM ?? 85,
+          maxTiles: 14,
+          cancelToken: token,
+        }).then(
+          (handle) => {
+            if (token.cancelled) {
+              handle.dispose();
+              return;
+            }
+            photorealTiles = handle;
+            handle.group.visible = false;
+            scene.add(handle.group);
+            status.siteGoogleTiles = `ready:${handle.tileCount}`;
+            status.siteGoogleAttribution =
+              handle.attributions.length > 0 ? `Google · ${handle.attributions.join(" · ")}` : "Google 3D Tiles";
+            report("");
+            invalidate();
+          },
+          (err) => {
+            if (token.cancelled) return;
+            photorealTilesKey = "";
+            status.siteGoogleTiles = "error";
+            report(err instanceof Error ? err.message : "Could not load Google Photorealistic 3D Tiles.");
+            invalidate();
+          },
+        );
+      }
+    }
+
+    if (useGoogle3D && mapSite) {
+      if (photorealPadFinish !== mapSite.padFinish) {
+        photorealPad?.dispose();
+        photorealPad = createClearedLotPadMesh(mapSite.padFinish);
+        photorealPadFinish = mapSite.padFinish;
+        scene.add(photorealPad.mesh);
+      }
+    } else if (photorealPad) {
+      photorealPad.dispose();
+      photorealPad = null;
+      photorealPadFinish = null;
+    }
+
+    // Keep satellite + built-in 3D street synced (ignore pure cutout/elevation slider tweaks while Google 3D is active so sliders run at 60 fps!).
+    const mapVisualKey = mapSite
+      ? useGoogle3D
+        ? `${mapSite.lat.toFixed(5)}|${mapSite.lng.toFixed(5)}|g3d`
+        : JSON.stringify(mapSite)
+      : null;
+    const renderKey = `${nextMode}|${JSON.stringify(next?.photoMatch ?? null)}|${mapVisualKey}`;
     if (key !== imageKey || renderKey !== imageRenderKey) {
       clearPhoto();
       imageKey = key;
@@ -365,7 +624,7 @@ export function createSiteScene({
     invalidate();
   }
   function draw(render: () => void) {
-    if (!active || (!objects && !sky && !photoPlate && !mapGroundMesh && !mapNeighbours)) {
+    if (!active || (!objects && !sky && !photoPlate && !mapGroundMesh && !mapNeighbours && !photorealTiles)) {
       render();
       return;
     }
@@ -409,18 +668,40 @@ export function createSiteScene({
         sun.color.set(preset.colour);
         sun.intensity *= preset.sun;
         hemi.intensity *= preset.sky;
-        if (mapGroundMesh) {
-          const spanM = tileSpanMetres(active.mapSite.lat, active.mapSite.zoom) * 3;
-          mapGroundMesh.scale.set(spanM, spanM, 1);
-          mapGroundMesh.position.set(b.x, b.grade - 0.015, b.y);
-          mapGroundMesh.rotation.set(-Math.PI / 2, 0, T.MathUtils.degToRad(-active.mapSite.rotationDeg));
-          mapGroundMesh.visible = true;
+        if (photorealTiles && active.mapSite.engine === "google-3d-tiles") {
+          photorealTiles.updateCutout({
+            enabled: active.mapSite.clearOldHouse,
+            padWidthM: active.mapSite.padWidthM,
+            padDepthM: active.mapSite.padDepthM,
+            outerRadiusM: active.mapSite.tileRadiusM ?? 85,
+            rotationDeg: active.mapSite.rotationDeg,
+            originX: b.x,
+            originY: b.grade,
+            originZ: b.y,
+            elevationOffsetM: active.mapSite.elevationOffsetM ?? 0,
+          });
+          photorealTiles.group.visible = true;
           ground.visible = false;
-        }
-        if (mapNeighbours) {
-          mapNeighbours.group.position.set(b.x, b.grade, b.y);
-          mapNeighbours.group.rotation.y = T.MathUtils.degToRad(-active.mapSite.rotationDeg);
-          mapNeighbours.group.visible = true;
+          if (photorealPad && active.mapSite.clearOldHouse) {
+            photorealPad.mesh.scale.set(active.mapSite.padWidthM, active.mapSite.padDepthM, 1);
+            photorealPad.mesh.position.set(b.x, b.grade - 0.015, b.y);
+            photorealPad.mesh.rotation.set(-Math.PI / 2, 0, T.MathUtils.degToRad(-active.mapSite.rotationDeg));
+            photorealPad.mesh.visible = true;
+          }
+        } else {
+          if (mapGroundMesh) {
+            const spanM = tileSpanMetres(active.mapSite.lat, active.mapSite.zoom) * 3;
+            mapGroundMesh.scale.set(spanM, spanM, 1);
+            mapGroundMesh.position.set(b.x, b.grade - 0.015, b.y);
+            mapGroundMesh.rotation.set(-Math.PI / 2, 0, T.MathUtils.degToRad(-active.mapSite.rotationDeg));
+            mapGroundMesh.visible = true;
+            ground.visible = false;
+          }
+          if (mapNeighbours) {
+            mapNeighbours.group.position.set(b.x, b.grade, b.y);
+            mapNeighbours.group.rotation.y = T.MathUtils.degToRad(-active.mapSite.rotationDeg);
+            mapNeighbours.group.visible = true;
+          }
         }
       } else if (sky && light && lawn) {
         const preset = presets[active.light];
@@ -456,6 +737,8 @@ export function createSiteScene({
       if (shadowCatcher) shadowCatcher.mesh.visible = false;
       if (mapGroundMesh) mapGroundMesh.visible = false;
       if (mapNeighbours) mapNeighbours.group.visible = false;
+      if (photorealTiles) photorealTiles.group.visible = false;
+      if (photorealPad) photorealPad.mesh.visible = false;
       ground.visible = previous.ground;
       ground.position.y = previous.grade;
       hemi.intensity = previous.hemi;
@@ -473,6 +756,7 @@ export function createSiteScene({
     set,
     draw,
     dispose() {
+      clearPhotorealTiles();
       clearPhoto();
       objects?.dispose();
       objects = null;

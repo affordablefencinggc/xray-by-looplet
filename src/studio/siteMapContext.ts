@@ -7,6 +7,8 @@ export type MapNeighbourFootprint = {
 
 export type SitePadFinish = "turf" | "earth" | "concrete";
 
+export type SiteMapEngine = "google-3d-tiles" | "street-3d";
+
 export type MapSiteConfig = {
   address: string;
   lat: number;
@@ -19,6 +21,9 @@ export type MapSiteConfig = {
   padFinish: SitePadFinish;
   showNeighbours: boolean;
   neighbours: MapNeighbourFootprint[];
+  engine?: SiteMapEngine;
+  tileRadiusM?: number;
+  elevationOffsetM?: number;
 };
 
 export const SAMPLE_AUSTRALIAN_SITES: ReadonlyArray<{
@@ -289,7 +294,7 @@ export async function buildAddressSatelliteBlob(
   config: MapSiteConfig,
   googleMapsApiKey?: string,
 ): Promise<{ blob: Blob; worldSpanM: number; liveSatelliteLoaded: boolean }> {
-  const size = 1024;
+  const size = 1536;
   const tileM = tileSpanMetres(config.lat, config.zoom);
   const worldSpanM = tileM * 3;
   const canvas = document.createElement("canvas");

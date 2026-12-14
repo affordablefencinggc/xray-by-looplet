@@ -42,6 +42,9 @@ const mapSiteSchema = z.object({
   padFinish: z.enum(["turf", "earth", "concrete"]),
   showNeighbours: z.boolean(),
   neighbours: z.array(neighbourFootprint).max(120),
+  engine: z.enum(["google-3d-tiles", "street-3d"]).optional(),
+  tileRadiusM: z.number().finite().min(40).max(160).optional(),
+  elevationOffsetM: z.number().finite().min(-25).max(25).optional(),
 }).strict();
 const backdrop = z.object({
   photo: z.instanceof(Blob).refine(v => v.size > 0 && v.size <= maxPhotoBytes).nullable(), name: z.string().max(512),

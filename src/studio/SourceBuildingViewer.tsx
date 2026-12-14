@@ -3183,6 +3183,11 @@ function CatalogBuildingViewer({
                   </div>
                 </section>
               )}
+              {designed && site.value?.enabled && site.value.mode === "address-map" && site.value.mapSite?.engine === "google-3d-tiles" && (
+                <div className="building-google-attribution" data-testid="google-3d-attribution">
+                  {api.current?.canvas.dataset.siteGoogleAttribution || "Google Photorealistic 3D Tiles"}
+                </div>
+              )}
               {walkPicker && <WalkStartDialog model={model} initialFloor={walkPicker.floor ?? options.level} reason={walkPicker.reason} onClose={() => setWalkPicker(null)} onStart={(_floor, point) => navigate("walk", point)} />}
               {pendingPin3d && (
                 <PinDropComposerModal

@@ -34,8 +34,10 @@ import {
   geocodeStreetAddress,
   partitionSiteNeighbours,
   type MapSiteConfig,
+  type SiteMapEngine,
   type SitePadFinish,
 } from "./siteMapContext.ts";
+import { readGoogleMapsSessionKey, writeGoogleMapsSessionKey } from "./google3DTiles.ts";
 import { parseRows, readFeatures, writeFeatures, type Feature } from "./siteMeasurements.ts";
 import { fieldImage } from "./siteScene.ts";
 import "./siteBackdrop.css";
@@ -73,6 +75,9 @@ const defaultMapSite: MapSiteConfig = {
   padFinish: "turf",
   showNeighbours: true,
   neighbours: SAMPLE_AUSTRALIAN_SITES[0]!.neighbours,
+  engine: "street-3d",
+  tileRadiusM: 85,
+  elevationOffsetM: 0,
 };
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : "Site preview unavailable.";
@@ -183,7 +188,7 @@ function Panel({
           : "map",
   );
   const [addressDraft, setAddressDraft] = useState(() => v.mapSite?.address ?? "");
-  const [googleMapsKey, setGoogleMapsKey] = useState("");
+  const [googleMapsKey, setGoogleMapsKey] = useState(() => readGoogleMapsSessionKey());
   const [mapStatusNote, setMapStatusNote] = useState("");
   const [pending, busy] = useState("");
   const [message, show] = useState("");
@@ -235,11 +240,50 @@ function Panel({
   const bearing = Math.round(v.yaw);
   const ready = hasContent(v);
   const activeMapSite = v.mapSite ?? defaultMapSite;
+  const activeEngine: SiteMapEngine = activeMapSite.engine ?? "street-3d";
   const activePhotoMatch = v.photoMatch ?? defaultPhotoMatch;
   const mapPartition = partitionSiteNeighbours(activeMapSite);
 
+  function updateGoogleKey(raw: string) {
+    setGoogleMapsKey(raw);
+    writeGoogleMapsSessionKey(raw);
+  }
+
+  function updateMapSiteFast(patch: Partial<MapSiteConfig>) {
+    const nextMap: MapSiteConfig = { ...activeMapSite, ...patch };
+    if (nextMap.engine === "google-3d-tiles") {
+      // Instant 60 fps shader cutout / elevation / rotation update without re-fetching Google 3D tiles!
+      change({
+        mode: "address-map",
+        name: nextMap.address || "Google 3D site",
+        mapSite: nextMap,
+        enabled: true,
+      });
+      return;
+    }
+    void applyMapSite(nextMap);
+  }
+
   async function applyMapSite(nextMap: MapSiteConfig) {
-    await task("Loading satellite & neighbours", async () => {
+    writeGoogleMapsSessionKey(googleMapsKey);
+    if (nextMap.engine === "google-3d-tiles") {
+      if (!googleMapsKey.trim()) {
+        show("Paste a Google Maps API key (with Map Tiles API enabled) to stream real Google 3D Tiles.");
+        return;
+      }
+      show("");
+      change({
+        mode: "address-map",
+        name: nextMap.address || "Google 3D site",
+        mapSite: nextMap,
+        enabled: true,
+      });
+      setMapStatusNote(
+        `Streaming nearby Google Photorealistic 3D Tiles (${Math.round(nextMap.tileRadiusM ?? 85)} m lightweight radius · max 14 tiles). Drag Lot pad sliders to slice out the old house live.`,
+      );
+      return;
+    }
+    await task("Loading 3D street & neighbours", async () => {
       const { blob, liveSatelliteLoaded } = await buildAddressSatelliteBlob(nextMap, googleMapsKey);
       markPreparedSiteBlob(blob);
       change({
@@ -251,16 +295,22 @@ function Panel({
       });
       const stats = partitionSiteNeighbours(nextMap);
       setMapStatusNote(
-        `${liveSatelliteLoaded ? "Live satellite loaded" : "Scaled site map ready (offline fallback)"} · ${
+        `${liveSatelliteLoaded ? "Sharp aerial + 3D street loaded" : "Scaled 3D street ready (offline)"} · ${
           stats.clearedCount > 0 ? `${stats.clearedCount} old house cleared · ` : ""
-        }${stats.kept.length} neighbouring 3D building${stats.kept.length === 1 ? "" : "s"}.`,
+        }${stats.kept.length} 3D neighbouring house${stats.kept.length === 1 ? "" : "s"}.`,
       );
     });
   }
 
-  async function loadAddressFromSearch() {
+  async function loadAddressFromSearch(overrideEngine?: SiteMapEngine) {
+    const engineToUse = overrideEngine ?? activeEngine;
+    writeGoogleMapsSessionKey(googleMapsKey);
+    if (engineToUse === "google-3d-tiles" && !googleMapsKey.trim()) {
+      show("Paste your Google Maps API key (Map Tiles API enabled) above to stream Google Photorealistic 3D Tiles.");
+      return;
+    }
     const query = addressDraft.trim() || activeMapSite.address;
-    await task("Locating address", async () => {
+    await task(engineToUse === "google-3d-tiles" ? "Locating address for Google 3D" : "Locating address", async () => {
       let lat = activeMapSite.lat;
       let lng = activeMapSite.lng;
       let displayName = query;
@@ -273,13 +323,34 @@ function Panel({
         setMapStatusNote(err instanceof Error ? err.message : "Using site coordinates.");
       }
       let neighbours = activeMapSite.neighbours;
-      try {
-        const fetched = await fetchNearbyOsmBuildings(lat, lng, 75);
-        if (fetched.length > 0) neighbours = fetched;
-      } catch {
-        /* retain existing / sample neighbours if Overpass is offline */
+      if (engineToUse !== "google-3d-tiles") {
+        try {
+          const fetched = await fetchNearbyOsmBuildings(lat, lng, 75);
+          if (fetched.length > 0) neighbours = fetched;
+        } catch {
+          /* retain existing / sample neighbours if Overpass is offline */
+        }
       }
-      const nextMap: MapSiteConfig = { ...activeMapSite, address: displayName, lat, lng, neighbours };
+      const nextMap: MapSiteConfig = {
+        ...activeMapSite,
+        address: displayName,
+        lat,
+        lng,
+        neighbours,
+        engine: engineToUse,
+      };
+      if (engineToUse === "google-3d-tiles") {
+        change({
+          mode: "address-map",
+          name: displayName,
+          mapSite: nextMap,
+          enabled: true,
+        });
+        setMapStatusNote(
+          `Streaming Google Photorealistic 3D Tiles for ${displayName} (${Math.round(nextMap.tileRadiusM ?? 85)} m nearby block · max 14 tiles).`,
+        );
+        return;
+      }
       const { blob, liveSatelliteLoaded } = await buildAddressSatelliteBlob(nextMap, googleMapsKey);
       markPreparedSiteBlob(blob);
       change({
@@ -291,9 +362,9 @@ function Panel({
       });
       const stats = partitionSiteNeighbours(nextMap);
       setMapStatusNote(
-        `${liveSatelliteLoaded ? "Live satellite loaded" : "Scaled site map ready"} · ${
+        `${liveSatelliteLoaded ? "Sharp aerial + 3D street loaded" : "Scaled 3D street ready"} · ${
           stats.clearedCount > 0 ? `${stats.clearedCount} old house cleared · ` : ""
-        }${stats.kept.length} 3D neighbours.`,
+        }${stats.kept.length} 3D neighbouring houses.`,
       );
     });
   }
@@ -329,7 +400,7 @@ function Panel({
         <nav aria-label="Site layers">
           <button type="button" data-testid="site-tab-map" aria-pressed={tab === "map"} onClick={() => selectTab("map")}>
             <MapPin />
-            Address Map
+            3D Map
           </button>
           <button type="button" data-testid="site-tab-photo" aria-pressed={tab === "photo"} onClick={() => selectTab("photo")}>
             <ImagePlus />
@@ -376,9 +447,50 @@ function Panel({
           />
           {tab === "map" && (
             <div className="sv-map-panel" data-testid="site-address-map-panel">
-              <p>
-                Drop your 3D house onto the real street block, clear the existing house off the lot, and show neighbouring buildings.
-              </p>
+              <div className="sv-light" role="group" aria-label="3D Map engine">
+                <button
+                  type="button"
+                  data-testid="site-engine-google-3d"
+                  aria-pressed={activeEngine === "google-3d-tiles"}
+                  onClick={() => {
+                    const nextMap: MapSiteConfig = { ...activeMapSite, engine: "google-3d-tiles" };
+                    if (googleMapsKey.trim()) void applyMapSite(nextMap);
+                    else change({ mode: "address-map", mapSite: nextMap, enabled: true });
+                  }}
+                >
+                  Google 3D Tiles
+                </button>
+                <button
+                  type="button"
+                  data-testid="site-engine-street-3d"
+                  aria-pressed={activeEngine === "street-3d"}
+                  onClick={() => void applyMapSite({ ...activeMapSite, engine: "street-3d" })}
+                >
+                  Built-in 3D Street
+                </button>
+              </div>
+              {activeEngine === "google-3d-tiles" ? (
+                <div className="sv-google-3d-box" data-testid="site-google-3d-config">
+                  <label className="sv-field">
+                    Google Maps API key (Map Tiles API · session only)
+                    <input
+                      type="password"
+                      aria-label="Google Maps Photorealistic 3D Tiles API key"
+                      data-testid="site-google-api-key-input"
+                      placeholder="AIza… (requires Map Tiles API enabled)"
+                      value={googleMapsKey}
+                      onChange={(e) => updateGoogleKey(e.target.value)}
+                    />
+                  </label>
+                  <small>
+                    Streams real 3D photogrammetry (pitched roofs, trees, real street slopes) ONLY for the immediate nearby block so it stays light on your PC. Key stays in session memory only.
+                  </small>
+                </div>
+              ) : (
+                <p>
+                  No API key needed: sharp aerial ground with 3D pitched-roof Australian neighbours, boundary fences &amp; street trees — or switch to <strong>Google 3D Tiles</strong> above for real photogrammetry.
+                </p>
+              )}
               <label className="sv-field">
                 Street address
                 <input
@@ -392,7 +504,7 @@ function Panel({
               </label>
               <div className="sv-actions">
                 <button type="button" className="sv-primary" data-testid="site-map-load-btn" onClick={() => void loadAddressFromSearch()}>
-                  <MapPin /> Load address &amp; 3D site
+                  <MapPin /> {activeEngine === "google-3d-tiles" ? "Load Google 3D Tiles" : "Load address & 3D street"}
                 </button>
               </div>
               <div className="sv-sample-chips">
@@ -410,6 +522,7 @@ function Panel({
                         lng: site.lng,
                         zoom: site.zoom,
                         neighbours: site.neighbours,
+                        engine: activeEngine,
                       });
                     }}
                   >
@@ -422,9 +535,11 @@ function Panel({
                   type="checkbox"
                   data-testid="site-clear-old-house"
                   checked={activeMapSite.clearOldHouse}
-                  onChange={(e) => void applyMapSite({ ...activeMapSite, clearOldHouse: e.target.checked })}
+                  onChange={(e) => updateMapSiteFast({ clearOldHouse: e.target.checked })}
                 />
-                Clear old house on lot ({mapPartition.clearedCount} removed · {mapPartition.kept.length} neighbours kept)
+                {activeEngine === "google-3d-tiles"
+                  ? "Slice out old Google 3D house on lot (live cutout)"
+                  : `Clear old house on lot (${mapPartition.clearedCount} removed · ${mapPartition.kept.length} neighbours kept)`}
               </label>
               <Knob
                 name="Lot pad width"
@@ -432,7 +547,7 @@ function Panel({
                 min={6}
                 max={60}
                 unit=" m"
-                onChange={(padWidthM) => void applyMapSite({ ...activeMapSite, padWidthM })}
+                onChange={(padWidthM) => updateMapSiteFast({ padWidthM })}
               />
               <Knob
                 name="Lot pad depth"
@@ -440,7 +555,7 @@ function Panel({
                 min={6}
                 max={60}
                 unit=" m"
-                onChange={(padDepthM) => void applyMapSite({ ...activeMapSite, padDepthM })}
+                onChange={(padDepthM) => updateMapSiteFast({ padDepthM })}
               />
               <Knob
                 name="North rotation"
@@ -448,45 +563,56 @@ function Panel({
                 min={-180}
                 max={180}
                 unit="°"
-                onChange={(rotationDeg) => void applyMapSite({ ...activeMapSite, rotationDeg })}
+                onChange={(rotationDeg) => updateMapSiteFast({ rotationDeg })}
               />
+              {activeEngine === "google-3d-tiles" && (
+                <>
+                  <Knob
+                    name="Nearby tile radius"
+                    value={Math.round(activeMapSite.tileRadiusM ?? 85)}
+                    min={45}
+                    max={150}
+                    unit=" m"
+                    onChange={(tileRadiusM) => updateMapSiteFast({ tileRadiusM })}
+                  />
+                  <Knob
+                    name="Elevation adjust"
+                    value={Math.round(activeMapSite.elevationOffsetM ?? 0)}
+                    min={-15}
+                    max={15}
+                    unit=" m"
+                    onChange={(elevationOffsetM) => updateMapSiteFast({ elevationOffsetM })}
+                  />
+                </>
+              )}
               <label className="sv-field">
                 Cleared lot finish
                 <select
                   aria-label="Cleared lot pad finish"
                   value={activeMapSite.padFinish}
-                  onChange={(e) => void applyMapSite({ ...activeMapSite, padFinish: e.target.value as SitePadFinish })}
+                  onChange={(e) => updateMapSiteFast({ padFinish: e.target.value as SitePadFinish })}
                 >
                   <option value="turf">Mowed coastal turf</option>
                   <option value="earth">Cleared site earth</option>
                   <option value="concrete">Concrete pad</option>
                 </select>
               </label>
-              <label className="sv-check">
-                <input
-                  type="checkbox"
-                  checked={activeMapSite.showNeighbours}
-                  onChange={(e) =>
-                    change({
-                      mode: "address-map",
-                      mapSite: { ...activeMapSite, showNeighbours: e.target.checked },
-                      enabled: true,
-                    })
-                  }
-                />
-                Show 3D neighbouring buildings
-              </label>
-              <details className="sv-google-key">
-                <summary>Google Maps Satellite API key (optional · session only)</summary>
-                <input
-                  type="password"
-                  aria-label="Optional Google Maps API key"
-                  placeholder="Paste Google Maps Static API key"
-                  value={googleMapsKey}
-                  onChange={(e) => setGoogleMapsKey(e.target.value)}
-                />
-                <small>Free Esri satellite &amp; OpenStreetMap 3D neighbours work with no key. Key stays in memory for this session only.</small>
-              </details>
+              {activeEngine !== "google-3d-tiles" && (
+                <label className="sv-check">
+                  <input
+                    type="checkbox"
+                    checked={activeMapSite.showNeighbours}
+                    onChange={(e) =>
+                      change({
+                        mode: "address-map",
+                        mapSite: { ...activeMapSite, showNeighbours: e.target.checked },
+                        enabled: true,
+                      })
+                    }
+                  />
+                  Show 3D neighbouring houses &amp; trees
+                </label>
+              )}
               {mapStatusNote && <p className="sv-note" role="status" data-testid="site-map-status">{mapStatusNote}</p>}
             </div>
           )}
