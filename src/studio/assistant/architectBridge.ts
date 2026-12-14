@@ -30,6 +30,7 @@ const opening = {
   ...reference, wallRef: id,
   offsetMm: coordinate.optional(),
   centerOffsetMm: coordinate.optional(),
+  startEdgeOffsetMm: coordinate.optional(),
   centered: z.boolean().optional(),
   widthMm: positive, heightMm: positive,
   tag: z.string().trim().min(1).max(30), typeMark: z.string().trim().min(1).max(30).optional(),
@@ -98,35 +99,44 @@ function wallLengthMmOf(wall: { a: Point; b: Point }): number {
   return Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]);
 }
 
-function resolveOpeningEdgeOffset(
+/**
+ * X-Ray's architect model stores `opening.offset` as the OPENING CENTRE along the host wall
+ * (see model.ts `o.offset - o.width / 2` .. `o.offset + o.width / 2`, geometry.ts `wallAtHeight`,
+ * drawing.ts, and designedScene.ts). Resolve every assistant placement mode to that exact centre
+ * coordinate so manual and Live Assistant placement agree to 0 mm in every wall direction.
+ */
+function resolveOpeningCenterOffset(
   wallLenMm: number,
   widthMm: number,
-  spec: { offsetMm?: number; centerOffsetMm?: number; centered?: boolean },
-  fallbackOffsetMm?: number,
+  spec: { offsetMm?: number; centerOffsetMm?: number; startEdgeOffsetMm?: number; centered?: boolean },
+  fallbackCenterMm?: number,
 ): number {
   if (spec.centered === true) {
-    return Math.round((wallLenMm - widthMm) / 2);
+    return Math.round(wallLenMm / 2);
   }
   if (spec.centerOffsetMm !== undefined) {
-    return Math.round(spec.centerOffsetMm - widthMm / 2);
+    return Math.round(spec.centerOffsetMm);
+  }
+  if (spec.startEdgeOffsetMm !== undefined) {
+    return Math.round(spec.startEdgeOffsetMm + widthMm / 2);
   }
   if (spec.offsetMm !== undefined) {
     return spec.offsetMm;
   }
-  if (fallbackOffsetMm !== undefined) return fallbackOffsetMm;
-  throw Error("Opening needs offsetMm (start edge), centerOffsetMm (centre), or centered: true.");
+  if (fallbackCenterMm !== undefined) return fallbackCenterMm;
+  throw Error("Opening needs offsetMm (centre), centerOffsetMm (centre), startEdgeOffsetMm (start edge), or centered: true.");
 }
 
-function describeOpeningPlacement(
+export function describeOpeningPlacement(
   wallLenMm: number,
-  offsetMm: number,
+  centerOffsetMm: number,
   widthMm: number,
 ): ArchitectOpeningPlacement {
-  const startEdgeMm = Math.round(offsetMm);
-  const centerMm = Math.round(offsetMm + widthMm / 2);
-  const endEdgeMm = Math.round(offsetMm + widthMm);
+  const centerMm = Math.round(centerOffsetMm);
+  const startEdgeMm = Math.round(centerOffsetMm - widthMm / 2);
+  const endEdgeMm = Math.round(centerOffsetMm + widthMm / 2);
   const wallMid = wallLenMm / 2;
-  const offCenterByMm = Math.round(offsetMm + widthMm / 2 - wallMid);
+  const offCenterByMm = Math.round(centerOffsetMm - wallMid);
   return {
     wallLengthMm: Math.round(wallLenMm),
     startEdgeMm,
@@ -255,17 +265,18 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
       const hostWall = draft.walls.find(wall => wall.id === wallId);
       if (!hostWall) throw Error("Opening needs an existing wall ID or an earlier wall operation reference.");
       const wallLenMm = wallLengthMmOf(hostWall);
-      const resolvedOffset = resolveOpeningEdgeOffset(wallLenMm, operation.widthMm, operation);
+      const resolvedOffset = resolveOpeningCenterOffset(wallLenMm, operation.widthMm, operation);
       const placement = describeOpeningPlacement(wallLenMm, resolvedOffset, operation.widthMm);
       if (
         operation.centered !== true &&
         operation.centerOffsetMm === undefined &&
+        operation.startEdgeOffsetMm === undefined &&
         operation.offsetMm !== undefined &&
-        Math.abs(operation.offsetMm - wallLenMm / 2) <= 2 &&
+        Math.abs(operation.offsetMm - (wallLenMm - operation.widthMm) / 2) <= 2 &&
         Math.abs(placement.offCenterByMm) >= 10
       ) {
         notices.push(
-          `Opening ${operation.tag} start edge is at ${placement.startEdgeMm} mm, so its centre sits at ${placement.centerMm} mm (${placement.offCenterByMm > 0 ? "+" : ""}${placement.offCenterByMm} mm off the ${Math.round(wallLenMm / 2)} mm wall centre). Pass centered: true or centerOffsetMm: ${Math.round(wallLenMm / 2)} to centre it.`,
+          `Opening ${operation.tag} offsetMm (${Math.round(operation.offsetMm)} mm) is its CENTRE along the wall (spanning ${placement.startEdgeMm}–${placement.endEdgeMm} mm), placing its centre ${placement.offCenterByMm > 0 ? "+" : ""}${placement.offCenterByMm} mm off the ${Math.round(wallLenMm / 2)} mm wall midpoint. Pass centered: true or centerOffsetMm: ${Math.round(wallLenMm / 2)} to centre it.`,
         );
       }
       entityId = makeId();
@@ -371,7 +382,7 @@ export const architectEditOperationSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("set-level"), id, name: levelName.optional(), elevationMm: coordinate.optional(), heightMm: positive.optional() }).strict(),
   z.object({ kind: z.literal("set-slab"), id, name: name.optional(), thicknessMm: positive.optional(), offsetMm: coordinate.optional(), material: z.string().trim().max(100).optional(), points: polygon.optional() }).strict(),
   z.object({ kind: z.literal("set-roof"), id, name: name.optional(), offsetMm: coordinate.optional(), eavesMm: eaves.optional(), pitchDeg: pitch.optional(), gableEdges: gableEdges.optional(), points: polygon.optional() }).strict(),
-  z.object({ kind: z.literal("set-opening"), id, offsetMm: coordinate.optional(), centerOffsetMm: coordinate.optional(), centered: z.boolean().optional(), widthMm: positive.optional(), heightMm: positive.optional(), sillMm: nonnegative.optional(),
+  z.object({ kind: z.literal("set-opening"), id, offsetMm: coordinate.optional(), centerOffsetMm: coordinate.optional(), startEdgeOffsetMm: coordinate.optional(), centered: z.boolean().optional(), widthMm: positive.optional(), heightMm: positive.optional(), sillMm: nonnegative.optional(),
     tag: z.string().trim().min(1).max(30).optional(), hinge: z.enum(["left", "right"]).optional(), swing: z.enum(["in", "out"]).optional(),
     openingType: z.union([doorOpeningType, windowOpeningType]).optional(),
     panelCount: z.number().int().min(0).max(12).optional(),
@@ -535,8 +546,8 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
       const hostWall = draft.walls.find(w => w.id === opening.wallId);
       const nextWidth = operation.widthMm ?? opening.width;
       let resolvedOffset = operation.offsetMm;
-      if (hostWall && (operation.centered === true || operation.centerOffsetMm !== undefined)) {
-        resolvedOffset = resolveOpeningEdgeOffset(wallLengthMmOf(hostWall), nextWidth, operation, opening.offset);
+      if (hostWall && (operation.centered === true || operation.centerOffsetMm !== undefined || operation.startEdgeOffsetMm !== undefined)) {
+        resolvedOffset = resolveOpeningCenterOffset(wallLengthMmOf(hostWall), nextWidth, operation, opening.offset);
       }
       const patch = defined({
         offset: resolvedOffset,
@@ -572,12 +583,13 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
         if (
           operation.centered !== true &&
           operation.centerOffsetMm === undefined &&
+          operation.startEdgeOffsetMm === undefined &&
           operation.offsetMm !== undefined &&
-          Math.abs(operation.offsetMm - wallLenMm / 2) <= 2 &&
+          Math.abs(operation.offsetMm - (wallLenMm - opening.width) / 2) <= 2 &&
           Math.abs(placement.offCenterByMm) >= 10
         ) {
           notices.push(
-            `Opening ${opening.tag} start edge is at ${placement.startEdgeMm} mm, so its centre sits at ${placement.centerMm} mm (${placement.offCenterByMm > 0 ? "+" : ""}${placement.offCenterByMm} mm off the ${Math.round(wallLenMm / 2)} mm wall centre). Pass centered: true or centerOffsetMm: ${Math.round(wallLenMm / 2)} to centre it.`,
+            `Opening ${opening.tag} offsetMm (${Math.round(operation.offsetMm)} mm) is its CENTRE along the wall (spanning ${placement.startEdgeMm}–${placement.endEdgeMm} mm), placing its centre ${placement.offCenterByMm > 0 ? "+" : ""}${placement.offCenterByMm} mm off the ${Math.round(wallLenMm / 2)} mm wall midpoint. Pass centered: true or centerOffsetMm: ${Math.round(wallLenMm / 2)} to centre it.`,
           );
         }
       }

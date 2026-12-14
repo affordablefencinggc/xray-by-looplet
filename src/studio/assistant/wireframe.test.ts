@@ -5,7 +5,7 @@ import type { Pane } from "../store.ts";
 import { emptyProject, revise, area } from "../architect/model.ts";
 import { createAppTools, type AppToolPort } from "./appTools.ts";
 import { prepareArchitectEdits, prepareArchitectElements } from "./architectBridge.ts";
-import { polygonArea, slabPolygonsWithVoids, stairSteps } from "../architect/geometry.ts";
+import { polygonArea, slabPolygonsWithVoids, stairSteps, wallAtHeight } from "../architect/geometry.ts";
 import { assistantToolAllowed } from "./skills.ts";
 import { WORKBENCH_STRUCTURE, loadCatalogScene, sourceBuildingQuerySchema, summariseSourceBuilding } from "./workbenchStructure.ts";
 
@@ -217,48 +217,106 @@ test("source building summary filters by storey and category, omits meshes and k
   assert.equal(WORKBENCH_STRUCTURE.sourceBuilding.catalog.length, 3);
 });
 
-test("Audit fix: door/window centered & centerOffsetMm place openings dead-centre and warn on half-wall edge mistakes", () => {
+test("Audit fix: door/window centered, centerOffsetMm, offsetMm & startEdgeOffsetMm match manual centre geometry to 0 mm in all wall directions", () => {
   const base = emptyProject("job-centre-audit");
   const lvl = base.levels[0]!.id;
-  // Two 6,000 mm walls: true centre is 3,000 mm on each wall.
+  // Reproduces the exact re-audit wall length (6,090 mm -> midpoint 3,045 mm) in both forward and reversed wall directions.
   const drawn = prepareArchitectElements(base, {
     expectedJobId: "job-centre-audit",
     expectedRevision: 1,
     operations: [
-      { kind: "wall", ref: "w-south", levelId: lvl, a: [0, 0], b: [6000, 0] },
-      { kind: "wall", ref: "w-north", levelId: lvl, a: [0, 4000], b: [6000, 4000] },
+      { kind: "wall", ref: "w-south", levelId: lvl, a: [0, 0], b: [6090, 0] },
+      { kind: "wall", ref: "w-north", levelId: lvl, a: [6090, 4000], b: [0, 4000] },
+      { kind: "wall", ref: "w-east", levelId: lvl, a: [6090, 0], b: [6090, 4000] },
       { kind: "door", ref: "d1", wallRef: "w-south", centered: true, widthMm: 900, heightMm: 2100, tag: "D01", hinge: "left", swing: "in" },
-      { kind: "window", ref: "win1", wallRef: "w-north", centerOffsetMm: 3000, widthMm: 1200, heightMm: 1200, sillMm: 900, tag: "W01", hinge: "left", swing: "in" },
+      { kind: "window", ref: "win1", wallRef: "w-north", centered: true, widthMm: 1200, heightMm: 1200, sillMm: 900, tag: "W01", hinge: "left", swing: "in" },
+      { kind: "door", ref: "d2", wallRef: "w-east", centerOffsetMm: 1400, widthMm: 820, heightMm: 2100, tag: "D02", hinge: "left", swing: "in" },
     ],
   });
   const d1 = drawn.created.find((c) => c.ref === "d1")!;
   const win1 = drawn.created.find((c) => c.ref === "win1")!;
-  assert.equal(d1.placement?.startEdgeMm, 2550);
-  assert.equal(d1.placement?.centerMm, 3000);
+  const d2 = drawn.created.find((c) => c.ref === "d2")!;
+  const d1Entity = drawn.draft.openings.find((o) => o.id === d1.id)!;
+  const win1Entity = drawn.draft.openings.find((o) => o.id === win1.id)!;
+  const d2Entity = drawn.draft.openings.find((o) => o.id === d2.id)!;
+
+  // Model stores opening.offset as CENTRE along wall (same as manual placement & geometry.ts wallAtHeight).
+  assert.equal(d1Entity.offset, 3045);
+  assert.equal(d1.placement?.startEdgeMm, 2595);
+  assert.equal(d1.placement?.centerMm, 3045);
+  assert.equal(d1.placement?.endEdgeMm, 3495);
   assert.equal(d1.placement?.isCentered, true);
   assert.equal(d1.placement?.offCenterByMm, 0);
-  assert.equal(win1.placement?.startEdgeMm, 2400);
-  assert.equal(win1.placement?.centerMm, 3000);
+
+  assert.equal(win1Entity.offset, 3045);
+  assert.equal(win1.placement?.startEdgeMm, 2445);
+  assert.equal(win1.placement?.centerMm, 3045);
+  assert.equal(win1.placement?.endEdgeMm, 3645);
   assert.equal(win1.placement?.isCentered, true);
   assert.equal(win1.placement?.offCenterByMm, 0);
 
-  // If a caller mistakenly passes offsetMm = 3000 (wallLen / 2) on a 900 mm door, report +450 mm off-centre and warn!
+  // Deliberate off-centre placement via centerOffsetMm sits at EXACTLY 1,400 mm (never shifted by -width/2!).
+  assert.equal(d2Entity.offset, 1400);
+  assert.equal(d2.placement?.centerMm, 1400);
+  assert.equal(d2.placement?.startEdgeMm, 990);
+  assert.equal(d2.placement?.endEdgeMm, 1810);
+  assert.equal(d2.placement?.isCentered, false);
+  assert.equal(d2.placement?.offCenterByMm, -600);
+
+  // Verify the ACTUAL rendered wall cut geometry in geometry.ts (not just metadata!) matches 0 mm error!
+  const southWall = drawn.draft.walls.find((w) => w.id === d1Entity.wallId)!;
+  const northWall = drawn.draft.walls.find((w) => w.id === win1Entity.wallId)!;
+  const southCut = wallAtHeight(southWall, drawn.draft, 1000);
+  const northCut = wallAtHeight(northWall, drawn.draft, 1200);
+  // Each wall splits into 2 solid segments separated by the opening cut.
+  assert.equal(southCut.length, 2);
+  const southXs = southCut.map((poly) => {
+    const xs = poly[0]!.map((pt) => pt[0]);
+    return [Math.min(...xs), Math.max(...xs)] as const;
+  }).sort((a, b) => a[0] - b[0]);
+  assert.equal(Math.round(southXs[0]![1]), 2595, "door left jamb must cut at 2,595 mm");
+  assert.equal(Math.round(southXs[1]![0]), 3495, "door right jamb must cut at 3,495 mm");
+  assert.equal(Math.round((southXs[0]![1] + southXs[1]![0]) / 2), 3045, "door rendered centre must be 3,045 mm (0 mm error)");
+
+  assert.equal(northCut.length, 2);
+  const northXs = northCut.map((poly) => {
+    const xs = poly[0]!.map((pt) => pt[0]);
+    return [Math.min(...xs), Math.max(...xs)] as const;
+  }).sort((a, b) => a[0] - b[0]);
+  assert.equal(Math.round(northXs[0]![1]), 2445, "window left jamb on reversed wall must cut at 2,445 mm");
+  assert.equal(Math.round(northXs[1]![0]), 3645, "window right jamb on reversed wall must cut at 3,645 mm");
+  assert.equal(Math.round((northXs[0]![1] + northXs[1]![0]) / 2), 3045, "window rendered centre on reversed wall must be 3,045 mm (0 mm error)");
+
+  // If a caller mistakenly subtracts width/2 and passes offsetMm = 2595 ((6090-900)/2), report -450 mm off-centre and warn!
   const offCentre = prepareArchitectEdits(drawn.draft, {
     expectedJobId: "job-centre-audit",
     expectedRevision: drawn.draft.revision,
-    operations: [{ kind: "set-opening", id: d1.id, offsetMm: 3000 }],
+    operations: [{ kind: "set-opening", id: d1.id, offsetMm: 2595 }],
   });
+  assert.equal(offCentre.draft.openings.find((o) => o.id === d1.id)!.offset, 2595);
+  assert.equal(offCentre.changed[0]?.placement?.centerMm, 2595);
   assert.equal(offCentre.changed[0]?.placement?.isCentered, false);
-  assert.equal(offCentre.changed[0]?.placement?.offCenterByMm, 450);
-  assert.ok(offCentre.notices.some((n) => /\+450 mm off/.test(n)));
+  assert.equal(offCentre.changed[0]?.placement?.offCenterByMm, -450);
+  assert.ok(offCentre.notices.some((n) => /-450 mm off/.test(n)));
 
-  // Re-centring via set-opening { centered: true } puts it back to exact 2550 edge / 3000 centre.
+  // Re-centring via set-opening { centered: true } puts it back to exact 3,045 mm centre (2,595..3,495).
   const fixed = prepareArchitectEdits(offCentre.draft, {
     expectedJobId: "job-centre-audit",
     expectedRevision: offCentre.draft.revision,
     operations: [{ kind: "set-opening", id: d1.id, centered: true }],
   });
-  assert.equal(fixed.changed[0]?.placement?.startEdgeMm, 2550);
-  assert.equal(fixed.changed[0]?.placement?.centerMm, 3000);
+  assert.equal(fixed.draft.openings.find((o) => o.id === d1.id)!.offset, 3045);
+  assert.equal(fixed.changed[0]?.placement?.startEdgeMm, 2595);
+  assert.equal(fixed.changed[0]?.placement?.centerMm, 3045);
+  assert.equal(fixed.changed[0]?.placement?.endEdgeMm, 3495);
   assert.equal(fixed.changed[0]?.placement?.isCentered, true);
+
+  // Explicit startEdgeOffsetMm converts start edge -> centre cleanly (startEdge 2595 + 450 = 3045).
+  const viaStartEdge = prepareArchitectEdits(offCentre.draft, {
+    expectedJobId: "job-centre-audit",
+    expectedRevision: offCentre.draft.revision,
+    operations: [{ kind: "set-opening", id: d1.id, startEdgeOffsetMm: 2595 }],
+  });
+  assert.equal(viaStartEdge.draft.openings.find((o) => o.id === d1.id)!.offset, 3045);
+  assert.equal(viaStartEdge.changed[0]?.placement?.isCentered, true);
 });

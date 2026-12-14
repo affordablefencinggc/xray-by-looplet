@@ -18,27 +18,101 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 16px 22px;
+  gap: 10px;
+  padding: 5px 12px;
+  min-height: 40px;
   border-bottom: 1px solid var(--color-line);
+  background: var(--color-paper);
+  flex-shrink: 0;
+}
+.building-heading-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.building-heading-left .floor-lab-launch {
+  font-size: 12px;
+  color: var(--color-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.building-heading-left .floor-lab-launch:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
 }
 .building-eyebrow {
   font: 12px var(--font-mono);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   color: var(--color-muted);
 }
 .building-heading h1 {
-  font-size: 23px;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 0;
+  white-space: nowrap;
 }
 .building-source-state {
   font-size: 12px;
   color: var(--color-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 65, 77, 0.07);
+  white-space: nowrap;
+}
+.building-header-actions {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.building-header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  min-height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--color-line);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.building-header-pill:hover {
+  background: var(--color-bg);
+}
+.building-header-pill[aria-pressed="true"] {
+  background: #2b3440;
+  border-color: #2b3440;
+  color: #ffffff;
+}
+.building-header-pill.is-muted {
+  color: var(--color-muted);
+}
+.building-header-pill.is-collapse {
+  padding: 4px 7px;
+}
+.building-header-collapsed-strip {
+  position: absolute;
+  top: 8px;
+  right: 196px;
+  z-index: 12;
+  pointer-events: auto;
+}
+.building-top-drawer {
+  flex-shrink: 0;
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-line);
+  max-height: 240px;
+  overflow-y: auto;
 }
 .building-scene-picker {
   margin-left: auto;
@@ -184,12 +258,12 @@
 
 /* Folding the tools leaves the actual rendered floor available for a point pick. */
 .building-stage > .building-toolbar .building-fold-tools {
-  min-height: 44px;
-  min-width: 44px;
+  min-height: 30px;
+  min-width: 30px;
   background: var(--color-paper, #faf8f3);
   color: var(--color-ink, #222);
   border: 1px solid var(--color-line, #afa698);
-  border-radius: 7px;
+  border-radius: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -220,12 +294,12 @@
 }
 .building-toolbar {
   position: absolute;
-  top: 16px;
-  left: 16px;
-  right: 250px;
+  top: 10px;
+  left: 10px;
+  right: 186px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 5px;
   align-items: center;
   pointer-events: none;
 }
@@ -236,18 +310,18 @@
 .building-tool-group {
   display: flex;
   background: var(--color-paper);
-  padding: 3px;
+  padding: 2px;
   border: 1px solid var(--color-line);
   border-radius: 6px;
   box-shadow: var(--shadow-plane);
 }
 .building-toolbar button {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   align-items: center;
   background: var(--color-paper);
   border-radius: 4px;
-  padding: 8px 10px;
+  padding: 5px 8px;
   font-size: 12px;
   color: var(--color-ink);
   white-space: nowrap;
@@ -551,8 +625,8 @@
 }
 .building-visual-settings {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 10px;
+  right: 10px;
   z-index: 5;
 }
 .building-appearance-triggers {
@@ -562,8 +636,8 @@
 .building-appearance-triggers button {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 11px 10px;
+  gap: 6px;
+  padding: 6px 9px;
   background: linear-gradient(180deg, #fafbfc, #d6dbe2);
   color: #303844;
   border: 1px solid #afb7c2;
@@ -737,8 +811,17 @@
   }
   .building-heading {
     flex-wrap: wrap;
-    gap: 12px;
-    padding: 16px;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .building-header-pill {
+    min-height: 40px;
+  }
+  .building-header-collapsed-strip {
+    position: static;
+    padding: 6px 10px;
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-line);
   }
   .building-source-state {
     max-width: none;

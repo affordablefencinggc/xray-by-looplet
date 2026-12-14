@@ -287,14 +287,17 @@ ${JSON.stringify({ originalUserRequest, withheldCandidateAnswer: text, currentTu
           if (!names.has(read.tool)) throw Error('App preflight tool is unavailable in this session; no action executed.');
           const key = JSON.stringify(read);
           if (attemptedPreflights.has(key)) {
-            const savedEdit = currentTurnToolOutcomes.some(
+            const completedAction = currentTurnToolOutcomes.some(
               outcome =>
                 outcome.invoked &&
                 !outcome.isError &&
-                ['draw_architect_elements', 'edit_architect_elements', 'build_design_from_plan_trace', 'undo_architect_change'].includes(outcome.name),
+                ['draw_architect_elements', 'edit_architect_elements', 'build_design_from_plan_trace', 'undo_architect_change', 'show_design_in_model', 'navigate_workspace'].includes(outcome.name),
             );
-            if (savedEdit) {
-              const delivered = text.trim() || 'Your design changes were saved and verified in Design.';
+            if (completedAction) {
+              const opened3d = currentTurnToolOutcomes.some(
+                outcome => outcome.invoked && !outcome.isError && outcome.name === 'show_design_in_model',
+              );
+              const delivered = text.trim() || (opened3d ? 'Opened the design in the 3D model viewer.' : 'Your design changes were saved and verified in Design.');
               contents[candidateIndex] = { role: 'model', parts: [{ text: delivered }] };
               options.emit({ kind: 'assistant', text: delivered, images, sources: response.sources });
               options.checkpoint(contents);
@@ -313,16 +316,25 @@ ${JSON.stringify({ originalUserRequest, withheldCandidateAnswer: text, currentTu
         // The caller limits the optional self-review reminder to one. It must not consume
         // a workflow correction or turn completed project work into a formatting failure.
         if (!required.startsWith('[xray:developer-review]') && ++finalCorrections > 2) {
-          const savedEdit = currentTurnToolOutcomes.some(
+          const completedAction = currentTurnToolOutcomes.some(
             outcome =>
               outcome.invoked &&
               !outcome.isError &&
-              ['draw_architect_elements', 'edit_architect_elements', 'build_design_from_plan_trace', 'undo_architect_change'].includes(outcome.name),
+              ['draw_architect_elements', 'edit_architect_elements', 'build_design_from_plan_trace', 'undo_architect_change', 'show_design_in_model', 'navigate_workspace'].includes(outcome.name),
           );
-          if (savedEdit) {
-            // Never report failure after design edits were already saved and verified on disk.
-            const delivered = text.trim() || 'Your design changes were saved and verified in Design.';
-            const withNote = /3D|model|capture/i.test(delivered)
+          if (completedAction) {
+            // Never report failure after design edits or 3D viewer opening already succeeded in this turn.
+            const opened3d = currentTurnToolOutcomes.some(
+              outcome => outcome.invoked && !outcome.isError && outcome.name === 'show_design_in_model',
+            );
+            const savedEdit = currentTurnToolOutcomes.some(
+              outcome =>
+                outcome.invoked &&
+                !outcome.isError &&
+                ['draw_architect_elements', 'edit_architect_elements', 'build_design_from_plan_trace', 'undo_architect_change'].includes(outcome.name),
+            );
+            const delivered = text.trim() || (opened3d ? 'Opened the design in the 3D model viewer.' : 'Your design changes were saved and verified in Design.');
+            const withNote = !savedEdit || /3D|model|capture/i.test(delivered)
               ? delivered
               : `${delivered}\n\n_(Saved to Design; open Rich 3D viewer to inspect in 3D.)_`;
             contents[candidateIndex] = { role: 'model', parts: [{ text: withNote }] };

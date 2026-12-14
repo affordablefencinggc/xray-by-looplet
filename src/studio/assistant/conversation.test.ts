@@ -752,3 +752,29 @@ test('Audit fix: once a design edit tool succeeds and saves, final completion ch
   assert.ok(reply, 'final assistant reply must be delivered cleanly instead of throwing');
   assert.match(reply.text, /Centred D01 and W01/);
 });
+
+test('Extended audit fix: once show_design_in_model succeeds in opening 3D, final completion checks never report failure', async () => {
+  let round = 0;
+  const events: ChatEvent[] = [];
+  const showDecl = { name: 'show_design_in_model', description: 'Show design in 3D', parametersJsonSchema: { type: 'object' } };
+  await runConversation({
+    contents: initial,
+    declarations: [showDecl],
+    signal: new AbortController().signal,
+    assertContext: () => {},
+    checkpoint: () => {},
+    emit: (e) => events.push(e),
+    beforeFinal: async () => 'Return to Sketch and read the design.',
+    turn: async (request) => {
+      round += 1;
+      if (round === 1) {
+        return response(request, [{ functionCall: { name: 'show_design_in_model', args: { expectedJobId: 'job-1' }, id: 'show-3d-1' } }]);
+      }
+      return response(request, [{ text: 'Opened your design in the 3D Model viewer.' }]);
+    },
+    call: async () => ({ content: [{ type: 'text', text: JSON.stringify({ mounted: true, pane: 'model', designRevision: 2, sceneSha256: 'abc123' }) }] }),
+  });
+  const reply = events.filter((e) => e.kind === 'assistant').at(-1);
+  assert.ok(reply, 'opening 3D must deliver a clean success reply instead of throwing');
+  assert.match(reply.text, /3D Model viewer/);
+});

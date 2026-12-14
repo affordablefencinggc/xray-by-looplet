@@ -6,7 +6,10 @@ import {
   pricedWorksheetTotals,
   rateAgeDays,
   resolvePricedLine,
+  resolveProjectTaxSetting,
+  setProjectTaxSetting,
 } from "./priceBooks.ts";
+import { composeEstimate } from "./estimateComposition.ts";
 import { buildQuoteDraft, quoteDraftPdf } from "./quotePdf.ts";
 import {
   applyAssemblyToLibrary,
@@ -214,5 +217,97 @@ describe("Quote Templates, Formula Assemblies & Shared Account Price Library (Fa
       assert.equal(evaluated.gstAmount, "0.00");
       assert.equal(evaluated.totalIncGst, "0.00");
     }
+  });
+
+  it("Extended audit fix: rejects fractional gate counts (e.g. 0.5 driveway gate -> no $797.50 charge)", () => {
+    const colorbond = BUILTIN_ASSEMBLIES.find((a) => a.id === "colorbond-fence-1800")!;
+    assert.throws(
+      () => evaluateAssembly(colorbond, { L: 0, H: 1.8, double_gates: 0.5, single_gates: 0 }),
+      /whole number/i,
+    );
+    assert.throws(
+      () => evaluateAssembly(colorbond, { L: 10, H: 1.8, double_gates: 0, single_gates: 1.25 }),
+      /whole number/i,
+    );
+    const rural = BUILTIN_ASSEMBLIES.find((a) => a.id === "post-rail-mesh-fence")!;
+    assert.throws(
+      () => evaluateAssembly(rural, { L: 20, H: 1.4, gates: 0.5 }),
+      /whole number/i,
+    );
+  });
+
+  it("Extended audit fix: zero-height fencing generates $0.00 (0 lines) rather than $525.65", () => {
+    const colorbond = BUILTIN_ASSEMBLIES.find((a) => a.id === "colorbond-fence-1800")!;
+    const evalZeroH = evaluateAssembly(colorbond, { L: 20, H: 0, double_gates: 1, single_gates: 1 });
+    assert.equal(evalZeroH.lines.length, 0);
+    assert.equal(evalZeroH.subtotalExGst, "0.00");
+    assert.equal(evalZeroH.gstAmount, "0.00");
+    assert.equal(evalZeroH.totalIncGst, "0.00");
+
+    const rural = BUILTIN_ASSEMBLIES.find((a) => a.id === "post-rail-mesh-fence")!;
+    const ruralZeroH = evaluateAssembly(rural, { L: 25, H: 0, gates: 1 });
+    assert.equal(ruralZeroH.lines.length, 0);
+    assert.equal(ruralZeroH.subtotalExGst, "0.00");
+    assert.equal(ruralZeroH.totalIncGst, "0.00");
+  });
+
+  it("Extended audit fix: zero-thickness slab generates 0 lines ($0.00) and retains zero priced components", () => {
+    const slab = BUILTIN_ASSEMBLIES.find((a) => a.id === "concrete-slab-reo")!;
+    const evalZeroT = evaluateAssembly(slab, { A: 122, P: 46 }, { thickness_m: 0 });
+    assert.equal(evalZeroT.lines.length, 0, "zero-thickness slab must retain 0 priced components");
+    assert.equal(evalZeroT.subtotalExGst, "0.00");
+    assert.equal(evalZeroT.gstAmount, "0.00");
+    assert.equal(evalZeroT.totalIncGst, "0.00");
+  });
+
+  it("Extended audit fix: GST-free project calculates $0.00 GST in assembly preview, composed estimate, and draft quote (before or after applying)", async () => {
+    const colorbond = BUILTIN_ASSEMBLIES.find((a) => a.id === "colorbond-fence-1800")!;
+    // Case A: Project set to GST-free BEFORE applying assembly
+    const gstFreeLib = setProjectTaxSetting(emptyPriceBookLibrary("gst-free-a"), "gst-free");
+    const taxSetting = resolveProjectTaxSetting(gstFreeLib);
+    const ev = evaluateAssembly(colorbond, { L: 20, H: 1.8, double_gates: 1, single_gates: 0 }, {}, new Date("2026-12-14T00:00:00Z"), taxSetting);
+    assert.equal(ev.taxMode, "gst-free");
+    assert.equal(ev.taxPercent, 0);
+    assert.equal(ev.gstAmount, "0.00");
+    assert.equal(ev.totalIncGst, ev.subtotalExGst);
+
+    const appliedFree = await applyAssemblyToLibrary(gstFreeLib, ev, { now: "2026-12-14T00:00:00.000Z" });
+    const composedFree = composeEstimate(appliedFree);
+    assert.equal(composedFree.groups.length, 1);
+    assert.equal(composedFree.groups[0]!.taxPercent, 0);
+    assert.equal(composedFree.groups[0]!.tax, "0.00");
+    assert.equal(composedFree.groups[0]!.total, composedFree.groups[0]!.net);
+
+    const draftFree = buildQuoteDraft(appliedFree, {
+      from: "AFGC",
+      customer: "Test",
+      siteAddress: "1 Test St",
+      reference: "Q-FREE-1",
+      validDays: 30,
+      notes: "",
+    }, null);
+    assert.equal(draftFree.totals[0]!.taxAmount, "0.00");
+    assert.equal(draftFree.totals[0]!.totalWithTax, draftFree.totals[0]!.amount);
+    assert.equal(draftFree.totals[0]!.taxLabel, "GST-free (0%)");
+
+    // Case B: Assembly applied on AU GST 10% FIRST, then switched to GST-free -> GST immediately drops to $0.00
+    const defaultLib = emptyPriceBookLibrary("gst-free-b");
+    const ev10 = evaluateAssembly(colorbond, { L: 20, H: 1.8, double_gates: 1, single_gates: 0 });
+    assert.notEqual(ev10.gstAmount, "0.00");
+    const applied10 = await applyAssemblyToLibrary(defaultLib, ev10, { now: "2026-12-14T00:00:00.000Z" });
+    const switchedFree = setProjectTaxSetting(applied10, "gst-free");
+    const composedSwitched = composeEstimate(switchedFree);
+    assert.equal(composedSwitched.groups[0]!.tax, "0.00");
+    assert.equal(composedSwitched.groups[0]!.total, composedSwitched.groups[0]!.net);
+    const draftSwitched = buildQuoteDraft(switchedFree, {
+      from: "AFGC",
+      customer: "Test",
+      siteAddress: "1 Test St",
+      reference: "Q-FREE-2",
+      validDays: 30,
+      notes: "",
+    }, null);
+    assert.equal(draftSwitched.totals[0]!.taxAmount, "0.00");
+    assert.equal(draftSwitched.totals[0]!.totalWithTax, draftSwitched.totals[0]!.amount);
   });
 });

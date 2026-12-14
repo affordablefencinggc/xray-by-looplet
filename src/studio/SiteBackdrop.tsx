@@ -25,13 +25,11 @@ import {
   saveSiteBackdrop,
   prepareSitePhoto,
   prepareSitePhotoMatch,
-  markPreparedSiteBlob,
   validSiteBoxes,
   type SiteBackdrop,
 } from "./siteBackdropStore.ts";
 import {
   SAMPLE_AUSTRALIAN_SITES,
-  buildAddressSatelliteBlob,
   fetchNearbyOsmBuildings,
   geocodeStreetAddress,
   partitionSiteNeighbours,
@@ -208,9 +206,18 @@ function Panel({
   useEffect(() => {
     const node = dialog.current!;
     const back = document.activeElement;
-    node.showModal();
+    // Open non-modally so the user can orbit, pan, and zoom the 3D scene LIVE while adjusting Site view!
+    if (!node.open) node.show();
+    const onEsc = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape" && !pending) {
+        ev.preventDefault();
+        onDiscard();
+      }
+    };
+    window.addEventListener("keydown", onEsc);
     return () => {
-      node.close();
+      window.removeEventListener("keydown", onEsc);
+      if (node.open) node.close();
       if (back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
     };
   }, []);
@@ -259,17 +266,14 @@ function Panel({
 
   function updateMapSiteFast(patch: Partial<MapSiteConfig>) {
     const nextMap: MapSiteConfig = { ...activeMapSite, ...patch };
-    if (nextMap.engine === "google-3d-tiles") {
-      // Instant 60 fps shader cutout / elevation / rotation update without re-fetching Google 3D tiles!
-      change({
-        mode: "address-map",
-        name: nextMap.address || "Google 3D site",
-        mapSite: nextMap,
-        enabled: true,
-      });
-      return;
-    }
-    void applyMapSite(nextMap);
+    // Never re-fetch 9 Esri satellite tiles or re-encode the 1536×1536 JPEG while dragging sliders!
+    // SiteScene updates rotation, cleared lot pad, neighbours, terrain scale & contours live at 60 fps.
+    change({
+      mode: "address-map",
+      name: nextMap.address || "Address site map",
+      mapSite: nextMap,
+      enabled: true,
+    });
   }
 
   async function applyMapSite(nextMap: MapSiteConfig) {
@@ -282,32 +286,38 @@ function Panel({
       show("");
       change({
         mode: "address-map",
+        photo: null,
         name: nextMap.address || "Google 3D site",
         mapSite: nextMap,
         enabled: true,
       });
       setMapStatusNote(
-        `Streaming nearby Google Photorealistic 3D Tiles (${Math.round(nextMap.tileRadiusM ?? 85)} m lightweight radius · max 14 tiles). Drag Lot pad sliders to slice out the old house live.`,
+        `Streaming nearby Google Photorealistic 3D Tiles (${Math.round(nextMap.tileRadiusM ?? 85)} m lightweight radius · max 14 tiles). Orbit the 3D view live on the left.`,
       );
       return;
     }
-    await task("Loading 3D street & neighbours", async () => {
-      const { blob, liveSatelliteLoaded } = await buildAddressSatelliteBlob(nextMap, googleMapsKey);
-      markPreparedSiteBlob(blob);
-      change({
-        mode: "address-map",
-        photo: blob,
-        name: nextMap.address || "Address site map",
-        mapSite: nextMap,
-        enabled: true,
-      });
-      const stats = partitionSiteNeighbours(nextMap);
-      setMapStatusNote(
-        `${liveSatelliteLoaded ? "Sharp aerial + 3D street loaded" : "Scaled 3D street ready (offline)"} · ${
-          stats.clearedCount > 0 ? `${stats.clearedCount} old house cleared · ` : ""
-        }${stats.kept.length} 3D neighbouring house${stats.kept.length === 1 ? "" : "s"}.`,
-      );
+    // Instant pure 3D terrain block (zero blurry 2D satellite map fetch or JPEG encode!).
+    show("");
+    change({
+      mode: "address-map",
+      photo: null,
+      name: nextMap.address || "3D site terrain",
+      mapSite: nextMap,
+      enabled: true,
     });
+    const stats = partitionSiteNeighbours(nextMap);
+    const pe = nextMap.parcelElevation;
+    const lotMin = pe?.cornerElevationsM.length ? Math.min(...pe.cornerElevationsM) : pe?.minElevationM;
+    const lotMax = pe?.cornerElevationsM.length ? Math.max(...pe.cornerElevationsM) : pe?.maxElevationM;
+    const elevNote =
+      pe && typeof lotMin === "number" && typeof lotMax === "number"
+        ? ` · ${lotMin.toFixed(1)}–${lotMax.toFixed(1)} m AHD (${(lotMax - lotMin).toFixed(1)} m fall)`
+        : "";
+    setMapStatusNote(
+      `3D terrain block active${elevNote} · ${
+        stats.clearedCount > 0 ? `${stats.clearedCount} old house cleared · ` : ""
+      }${stats.kept.length} 3D context building${stats.kept.length === 1 ? "" : "s"}. Orbit the 3D view live anytime.`,
+    );
   }
 
   function updateParcelDisplay(patch: Partial<SiteParcelElevationData>) {
@@ -351,25 +361,21 @@ function Panel({
         parcelElevation: mergedElevation,
       };
       setAddressDraft(nextMap.address);
-      const moved =
-        Math.abs(nextMap.lat - activeMapSite.lat) > 0.0001 ||
-        Math.abs(nextMap.lng - activeMapSite.lng) > 0.0001;
-      let nextPhoto = v.photo;
-      if (nextMap.engine !== "google-3d-tiles" && (moved || !nextPhoto)) {
-        const { blob } = await buildAddressSatelliteBlob(nextMap, googleMapsKey);
-        markPreparedSiteBlob(blob);
-        nextPhoto = blob;
-      }
       change({
         mode: "address-map",
-        photo: nextPhoto,
-        name: nextMap.address || "Address site map",
+        photo: null,
+        name: nextMap.address || "3D site terrain",
         mapSite: nextMap,
         enabled: true,
       });
-      const fall = (mergedElevation.maxElevationM - mergedElevation.minElevationM).toFixed(1);
+      const lotMin = mergedElevation.cornerElevationsM.length
+        ? Math.min(...mergedElevation.cornerElevationsM)
+        : mergedElevation.minElevationM;
+      const lotMax = mergedElevation.cornerElevationsM.length
+        ? Math.max(...mergedElevation.cornerElevationsM)
+        : mergedElevation.maxElevationM;
       setMapStatusNote(
-        `${mergedElevation.lotPlan ? `Lot ${mergedElevation.lotPlan}` : "Boundary"} · ${mergedElevation.minElevationM.toFixed(1)}–${mergedElevation.maxElevationM.toFixed(1)} m AHD (${fall} m range) · ${mergedElevation.elevationSource}.`,
+        `${mergedElevation.lotPlan ? `Lot ${mergedElevation.lotPlan}` : "Boundary"} · ${lotMin.toFixed(1)}–${lotMax.toFixed(1)} m AHD (${(lotMax - lotMin).toFixed(1)} m fall) · ${mergedElevation.elevationSource}.`,
       );
     });
   }
@@ -453,23 +459,28 @@ function Panel({
           );
           return;
         }
-        const { blob, liveSatelliteLoaded } = await buildAddressSatelliteBlob(nextMap, googleMapsKey);
-        markPreparedSiteBlob(blob);
         change({
           mode: "address-map",
-          photo: blob,
+          photo: null,
           name: displayName,
           mapSite: nextMap,
           enabled: true,
         });
         const stats = partitionSiteNeighbours(nextMap);
-        const elevNote = parcelElevation
-          ? ` · ${parcelElevation.minElevationM.toFixed(1)}–${parcelElevation.maxElevationM.toFixed(1)} m AHD`
-          : "";
+        const lotMin = parcelElevation?.cornerElevationsM.length
+          ? Math.min(...parcelElevation.cornerElevationsM)
+          : parcelElevation?.minElevationM;
+        const lotMax = parcelElevation?.cornerElevationsM.length
+          ? Math.max(...parcelElevation.cornerElevationsM)
+          : parcelElevation?.maxElevationM;
+        const elevNote =
+          parcelElevation && typeof lotMin === "number" && typeof lotMax === "number"
+            ? ` · ${lotMin.toFixed(1)}–${lotMax.toFixed(1)} m AHD (${(lotMax - lotMin).toFixed(1)} m fall)`
+            : "";
         setMapStatusNote(
-          `${liveSatelliteLoaded ? "Aerial, boundary & 3D terrain loaded" : "3D street & terrain ready"}${elevNote} · ${
+          `3D terrain & boundary loaded${elevNote} · ${
             stats.clearedCount > 0 ? `${stats.clearedCount} old house cleared · ` : ""
-          }${stats.kept.length} 3D neighbouring houses.`,
+          }${stats.kept.length} 3D context buildings.`,
         );
       },
     );
@@ -572,7 +583,7 @@ function Panel({
                   aria-pressed={activeEngine === "street-3d"}
                   onClick={() => void applyMapSite({ ...activeMapSite, engine: "street-3d" })}
                 >
-                  Built-in 3D Street
+                  3D Terrain Block
                 </button>
               </div>
               {activeEngine === "google-3d-tiles" ? (
@@ -589,12 +600,12 @@ function Panel({
                     />
                   </label>
                   <small>
-                    Streams real 3D photogrammetry (pitched roofs, trees, real street slopes) ONLY for the immediate nearby block so it stays light on your PC. Key stays in session memory only.
+                    Streams real Google Earth 3D photogrammetry (real pitched roofs, trees, streets &amp; slopes) ONLY for the immediate nearby block so it stays light on your PC. Key stays in session memory only.
                   </small>
                 </div>
               ) : (
                 <p>
-                  No API key needed: sharp aerial ground with 3D pitched-roof Australian neighbours, boundary fences &amp; street trees — or switch to <strong>Google 3D Tiles</strong> above for real photogrammetry.
+                  Pure 3D sculpted terrain block from official government LiDAR elevations, 1 m contours &amp; surveyed lot boundaries (no blurry 2D map) — or switch to <strong>Google 3D Tiles</strong> above for real 3D photogrammetry.
                 </p>
               )}
               <label className="sv-field">

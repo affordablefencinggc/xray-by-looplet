@@ -149,7 +149,8 @@ export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDe
       };
     }
 
-    const effectivePercent = m.taxPercent ?? projectTax.taxPercent;
+    const inheritsProjectTax = m.taxBasis === "exclusive" && (m.taxPercent === null || Boolean(line.assembly));
+    const effectivePercent = inheritsProjectTax ? projectTax.taxPercent : (m.taxPercent ?? projectTax.taxPercent);
     let exMinor: bigint;
     let gstMinor: bigint;
     let incMinor: bigint;
@@ -169,12 +170,12 @@ export function buildQuoteDraft(library: PriceBookLibrary, details: QuoteDraftDe
       rawMinor,
       taxBasis: m.taxBasis,
       effectivePercent,
-      declaredPercent: m.taxPercent,
+      declaredPercent: inheritsProjectTax ? null : m.taxPercent,
       exMinor,
       gstMinor,
       incMinor,
     });
-    const effectiveTaxLabel = m.taxPercent !== null
+    const effectiveTaxLabel = !inheritsProjectTax && m.taxPercent !== null
       ? quoteTaxLabel(m.taxBasis, m.taxPercent)
       : quoteTaxLabel(m.taxBasis, effectivePercent);
     return {

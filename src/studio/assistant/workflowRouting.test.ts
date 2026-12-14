@@ -236,3 +236,21 @@ test('build_design_from_plan_trace completes an architecture rebuild without for
   assert.equal(failed.mutationCount, 0);
   assert.ok(failed.failure);
 });
+
+test('Extended audit fix: opening 3D via show_design_in_model without edits completes cleanly instead of demanding a return to Sketch', () => {
+  const sketch: RoutingContext = { ...c, pane: 'sketch', architectReady: true, designRevision: 2 };
+  const model: RoutingContext = { ...c, pane: 'model', architectReady: false, designRevision: 2, renderedSceneSha256: 'scene-rev2' };
+  let s = readDesign(contextRead(selected('architecture'), sketch), sketch);
+  assert.equal(nextToolStep(s, 'show_design_in_model', { expectedJobId: 'p' }, sketch), null);
+  s = recordWorkflowResult(
+    s,
+    'show_design_in_model',
+    { expectedJobId: 'p' },
+    ok({ mounted: true, pane: 'model', designRevision: 2, sceneSha256: 'scene-rev2' }),
+    sketch,
+    model,
+  );
+  assert.ok(s.mounted, 'show_design_in_model must mark design as mounted');
+  assert.equal(s.failure, null);
+  assert.equal(completionStep(s, model), null, 'opening 3D with no pending design changes must finish without forcing navigate_workspace(sketch)');
+});

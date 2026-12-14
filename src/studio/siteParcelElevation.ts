@@ -98,9 +98,9 @@ export function isInsideQldExtent(lat: number, lng: number): boolean {
   return Number.isFinite(lat) && Number.isFinite(lng) && lng >= 137.9 && lng <= 153.7 && lat >= -29.3 && lat <= -8.9;
 }
 
-/** True when (lat, lng) sits within the NSW 5m Elevation extent. */
+/** True when (lat, lng) sits within the NSW 5m Elevation extent (south of the QLD/NSW border). */
 export function isInsideNswExtent(lat: number, lng: number): boolean {
-  return Number.isFinite(lat) && Number.isFinite(lng) && lng >= 141 && lng <= 154 && lat >= -37.6 && lat <= -28.0;
+  return Number.isFinite(lat) && Number.isFinite(lng) && lng >= 141 && lng <= 154 && lat >= -37.6 && lat <= -28.17;
 }
 
 /** Classifies a boundary slope angle using the Check Your Block Colorbond thresholds. */
@@ -177,6 +177,46 @@ export function computeRingCentroidLngLat(ring: readonly [number, number][]): [n
     sumLat += lat;
   }
   return [sumLng / ring.length, sumLat / ring.length];
+}
+
+/**
+ * Simplifies dense curved cadastre polygons (e.g. 30–60 chord vertices along road arcs)
+ * by collapsing near-collinear vertices (< toleranceM perpendicular deviation) so 3D overlays
+ * and side breakdowns stay crisp and fast while keeping every real house-lot corner intact.
+ */
+export function simplifyBoundaryLocalM(
+  points: readonly [number, number][],
+  toleranceM = 0.55,
+  maxVertices = 16,
+): [number, number][] {
+  if (points.length <= 6) return [...points];
+  let pts = [...points];
+  let tol = toleranceM;
+  for (let pass = 0; pass < 4; pass++) {
+    const next: [number, number][] = [];
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i - 1 + n) % n]!;
+      const cur = pts[i]!;
+      const after = pts[(i + 1) % n]!;
+      const dx = after[0] - prev[0];
+      const dy = after[1] - prev[1];
+      const chord = Math.hypot(dx, dy);
+      if (chord < 1e-4) continue;
+      // Perpendicular distance from `cur` to chord (prev -> after)
+      const perp = Math.abs((cur[0] - prev[0]) * dy - (cur[1] - prev[1]) * dx) / chord;
+      const distPrev = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+      if (perp >= tol || distPrev >= 25) {
+        next.push(cur);
+      }
+    }
+    if (next.length >= 3 && next.length < pts.length) {
+      pts = next;
+    }
+    if (pts.length <= maxVertices) break;
+    tol *= 1.8;
+  }
+  return pts.length >= 3 ? pts.slice(0, maxVertices) : [...points].slice(0, maxVertices);
 }
 
 /** Simplifies closing vertex duplication on GeoJSON/Esri rings and caps vertex count cleanly. */
@@ -583,7 +623,7 @@ export async function fetchBestElevations(
       const elevationsM = await fetchArcGisElevationSamples(
         QLD_DEM_SAMPLES_ENDPOINT,
         pointsLngLat,
-        { method: "POST", batchSize: 40, timeoutMs: 10000, signal: opts.signal },
+        { method: "POST", batchSize: 80, timeoutMs: 8000, signal: opts.signal },
         fetcher,
       );
       return { elevationsM, sourceLabel: "QLD Government DEM (1 m LiDAR · AHD)" };
@@ -779,7 +819,7 @@ export async function fetchSiteParcelAndElevations(
   address: string;
   parcelElevation: SiteParcelElevationData;
 }> {
-  const gridSize = Math.max(5, Math.min(13, opts.gridSize ?? 9));
+  const gridSize = Math.max(5, Math.min(13, opts.gridSize ?? 7));
   let lat = opts.lat;
   let lng = opts.lng;
   let address = (opts.address ?? "").trim();
@@ -802,9 +842,10 @@ export async function fetchSiteParcelAndElevations(
     registeredAreaM2 = qldParcel.registeredAreaM2;
     parcelSource = qldParcel.parcelSource;
     streetSideIndex = qldParcel.streetSideIndex ?? 0;
-    boundaryLocalM = qldParcel.ringLngLat.map(([pLng, pLat]) =>
+    const rawLocal = qldParcel.ringLngLat.map(([pLng, pLat]) =>
       projectToLocalMetres(lat, lng, pLat, pLng),
     );
+    boundaryLocalM = simplifyBoundaryLocalM(rawLocal, 0.55, 16);
   } else {
     const hw = opts.padWidthM * 0.5;
     const hd = opts.padDepthM * 0.5;

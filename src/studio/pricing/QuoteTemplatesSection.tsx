@@ -4,6 +4,7 @@ import {
   isRateStale,
   priceBookError,
   rateAgeDays,
+  resolveProjectTaxSetting,
   STALE_RATE_DAYS,
   type PriceBookLibrary,
 } from "./priceBooks.ts";
@@ -19,6 +20,7 @@ import {
   exportLoopletQuoteTemplate,
   importAccountBookToLibrary,
   importLoopletQuoteTemplate,
+  isWholeCountInput,
   shareBookToAccountRecord,
   undoWorksheetToSnapshot,
   type AccountPriceBook,
@@ -121,12 +123,18 @@ export function QuoteTemplatesSection({ library, takeoffOffers, disabled, onSave
     }
   }
 
+  const projectTax = useMemo(() => resolveProjectTaxSetting(library), [library]);
+
   const evaluated = useMemo(() => {
     try {
       const nums: Record<string, number> = {};
       for (const f of selectedAssembly.inputs) {
-        const parsed = Number(inputValues[f.key] ?? f.defaultValue);
+        const raw = inputValues[f.key];
+        const parsed = Number(raw ?? f.defaultValue);
         if (!Number.isFinite(parsed) || parsed < 0) return { data: null, error: `${f.label} must be zero or greater.` };
+        if (isWholeCountInput(f) && !Number.isInteger(parsed)) {
+          return { data: null, error: `${f.label} must be a whole number (0, 1, 2, …).` };
+        }
         nums[f.key] = parsed;
       }
       const overrides: Record<string, number> = {};
@@ -135,11 +143,11 @@ export function QuoteTemplatesSection({ library, takeoffOffers, disabled, onSave
         if (!Number.isFinite(parsed) || parsed < 0) return { data: null, error: `${p.label} must be zero or greater.` };
         overrides[p.key] = parsed;
       }
-      return { data: evaluateAssembly(selectedAssembly, nums, overrides), error: null };
+      return { data: evaluateAssembly(selectedAssembly, nums, overrides, new Date(), projectTax), error: null };
     } catch (err) {
       return { data: null, error: priceBookError(err) };
     }
-  }, [selectedAssembly, inputValues, paramValues]);
+  }, [selectedAssembly, inputValues, paramValues, projectTax]);
 
   async function handleApplyAssembly() {
     if (disabled || busy || !evaluated.data) return;
@@ -448,20 +456,24 @@ export function QuoteTemplatesSection({ library, takeoffOffers, disabled, onSave
           </div>
 
           <div className="qt-grid">
-            {selectedAssembly.inputs.map((field) => (
-              <label key={field.key} className="qt-field">
-                {field.label} ({field.unit || "count"})
-                <input
-                  type="number"
-                  step="any"
-                  min="0"
-                  aria-label={field.label}
-                  data-testid={`qt-input-${field.key}`}
-                  value={inputValues[field.key] ?? ""}
-                  onChange={(e) => setInputValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                />
-              </label>
-            ))}
+            {selectedAssembly.inputs.map((field) => {
+              const wholeCount = isWholeCountInput(field);
+              return (
+                <label key={field.key} className="qt-field">
+                  {field.label} ({field.unit || "count"})
+                  <input
+                    type="number"
+                    step={wholeCount ? "1" : "any"}
+                    inputMode={wholeCount ? "numeric" : "decimal"}
+                    min="0"
+                    aria-label={field.label}
+                    data-testid={`qt-input-${field.key}`}
+                    value={inputValues[field.key] ?? ""}
+                    onChange={(e) => setInputValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                  />
+                </label>
+              );
+            })}
           </div>
 
           <details>
@@ -551,9 +563,10 @@ export function QuoteTemplatesSection({ library, takeoffOffers, disabled, onSave
 
               <div className="qt-summary-bar" data-testid="qt-assembly-totals">
                 <span>
-                  Subtotal (ex GST): <strong>{evaluated.data.currency} {evaluated.data.subtotalExGst}</strong> ·
-                  GST: <strong>{evaluated.data.currency} {evaluated.data.gstAmount}</strong> ·
-                  Total (inc GST): <strong>{evaluated.data.currency} {evaluated.data.totalIncGst}</strong>
+                  Subtotal (ex GST): <strong>{evaluated.data.currency} {evaluated.data.subtotalExGst}</strong> ·{" "}
+                  {evaluated.data.taxMode === "gst-free"
+                    ? <>GST (GST-free 0%): <strong>{evaluated.data.currency} {evaluated.data.gstAmount}</strong> · Total: <strong>{evaluated.data.currency} {evaluated.data.totalIncGst}</strong></>
+                    : <>GST ({evaluated.data.taxPercent}%): <strong>{evaluated.data.currency} {evaluated.data.gstAmount}</strong> · Total (inc GST): <strong>{evaluated.data.currency} {evaluated.data.totalIncGst}</strong></>}
                 </span>
                 <div className="qt-actions" style={{ marginTop: 0 }}>
                   <button

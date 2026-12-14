@@ -51,7 +51,8 @@ export function escalatedWorksheet(library: PriceBookLibrary): { lines: Escalate
     }
     // Match the draft before grouping measured bases and composing the estimate. A declared zero wins.
     // Inclusive amounts remain gross and an unknown basis still needs review.
-    const usesProjectTax = meta.taxBasis === "exclusive" && meta.taxPercent === null;
+    // Formula assembly lines (line.assembly) also follow the project's live tax setting (e.g. GST-free 0%).
+    const usesProjectTax = meta.taxBasis === "exclusive" && (meta.taxPercent === null || Boolean(line.assembly));
     return { lineId: line.id, description: resolved.row.description, currency: meta.currency, taxBasis: meta.taxBasis,
       taxPercent: usesProjectTax ? projectTax.taxPercent : meta.taxPercent, ...(usesProjectTax ? { usesProjectTax: true as const } : {}), decimals: meta.amountDecimals,
       baseMinor: Number(base), escalatedMinor: Number(amount), steps, applied: steps, skipped };

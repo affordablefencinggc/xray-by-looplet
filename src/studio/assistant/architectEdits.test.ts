@@ -82,12 +82,12 @@ test("moving a wall so its door no longer fits rejects the whole batch unless th
   );
   assert.deepEqual(result.changed[1].placement, {
     wallLengthMm: 4000,
-    startEdgeMm: 2000,
-    centerMm: 2900,
-    endEdgeMm: 3800,
+    startEdgeMm: 1100,
+    centerMm: 2000,
+    endEdgeMm: 2900,
     widthMm: 1800,
-    isCentered: false,
-    offCenterByMm: 900,
+    isCentered: true,
+    offCenterByMm: 0,
   });
   saved(p, result.draft);
 });
@@ -169,12 +169,12 @@ test("set-slab and set-opening edit in place with stable identities", () => {
   );
   assert.deepEqual(result.changed[1].placement, {
     wallLengthMm: 9000,
-    startEdgeMm: 3000,
-    centerMm: 4200,
-    endEdgeMm: 5400,
+    startEdgeMm: 1800,
+    centerMm: 3000,
+    endEdgeMm: 4200,
     widthMm: 2400,
     isCentered: false,
-    offCenterByMm: -300,
+    offCenterByMm: -1500,
   });
   untouched(p, before);
   const next = saved(p, result.draft);

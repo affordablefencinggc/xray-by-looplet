@@ -9,12 +9,14 @@ import {
   priceLineAmount,
   rateAgeDays,
   resolvePricedLine,
+  resolveProjectTaxSetting,
   STALE_RATE_DAYS,
   suggestPriceMapping,
   type AssemblyLink,
   type PriceBook,
   type PriceBookLibrary,
   type PriceMetadata,
+  type ProjectTaxMode,
   type TakeoffLink,
 } from "./priceBooks.ts";
 import { localDate } from "./typedRate.ts";
@@ -207,8 +209,13 @@ export const assemblyInputFieldSchema = z.object({
   unit: z.string().trim().max(30),
   defaultValue: z.number().finite().min(0).max(1e6),
   takeoffCompatibleUnit: z.enum(["m", "m2", "m3", "each"]).optional(),
+  integerOnly: z.boolean().optional(),
 }).strict();
 export type AssemblyInputField = z.infer<typeof assemblyInputFieldSchema>;
+
+export function isWholeCountInput(field: Pick<AssemblyInputField, "unit" | "takeoffCompatibleUnit" | "integerOnly">): boolean {
+  return field.integerOnly === true || field.takeoffCompatibleUnit === "each" || field.unit.trim().toLowerCase() === "each";
+}
 
 export const assemblyLineSpecSchema = z.object({
   key: z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/),
@@ -352,8 +359,8 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
     inputs: [
       { key: "L", label: "Fence run length", unit: "m", defaultValue: 82.12, takeoffCompatibleUnit: "m" },
       { key: "H", label: "Fence height", unit: "m", defaultValue: 1.8 },
-      { key: "double_gates", label: "Double driveway gates", unit: "each", defaultValue: 1, takeoffCompatibleUnit: "each" },
-      { key: "single_gates", label: "Single pedestrian gates", unit: "each", defaultValue: 0, takeoffCompatibleUnit: "each" },
+      { key: "double_gates", label: "Double driveway gates", unit: "each", defaultValue: 1, takeoffCompatibleUnit: "each", integerOnly: true },
+      { key: "single_gates", label: "Single pedestrian gates", unit: "each", defaultValue: 0, takeoffCompatibleUnit: "each", integerOnly: true },
     ],
     parameters: [
       { key: "post_spacing", label: "Post spacing (bay width)", unit: "m", value: 2.365, source: "supplier-spec", sourceNote: "Lysaght Neetascreen standard 2,365 mm panel width" },
@@ -366,7 +373,7 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
         key: "posts",
         description: "Colorbond fence posts (2400 mm)",
         unit: "each",
-        formula: "when(L, ceil(L / post_spacing) + 1, 0)",
+        formula: "when(min(L, H), ceil(L / post_spacing) + 1, 0)",
         rate: 28.5,
         currency: "AUD",
         taxBasis: "exclusive",
@@ -379,7 +386,7 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
         key: "rails",
         description: "Colorbond top & bottom rails (2365 mm)",
         unit: "each",
-        formula: "ceil(L / post_spacing) * rails_per_bay",
+        formula: "when(min(L, H), ceil(L / post_spacing) * rails_per_bay, 0)",
         rate: 18.2,
         currency: "AUD",
         taxBasis: "exclusive",
@@ -392,7 +399,7 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
         key: "sheets",
         description: "Colorbond infill sheets (1.8 m)",
         unit: "each",
-        formula: "ceil(L / post_spacing) * sheets_per_bay",
+        formula: "when(min(L, H), ceil(L / post_spacing) * sheets_per_bay, 0)",
         rate: 24.8,
         currency: "AUD",
         taxBasis: "exclusive",
@@ -405,7 +412,7 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
         key: "concrete",
         description: "Rapid-set post concrete (20 kg bag)",
         unit: "bag",
-        formula: "when(L, ceil((ceil(L / post_spacing) + 1) * bags_per_post), 0)",
+        formula: "when(min(L, H), ceil((ceil(L / post_spacing) + 1) * bags_per_post), 0)",
         rate: 11.4,
         currency: "AUD",
         taxBasis: "exclusive",
@@ -418,7 +425,7 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
         key: "labour",
         description: "Colorbond fence installation labour",
         unit: "m",
-        formula: "round(L * 100) / 100",
+        formula: "when(min(L, H), round(L * 100) / 100, 0)",
         rate: 48.0,
         currency: "AUD",
         taxBasis: "exclusive",
@@ -431,7 +438,7 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
         key: "double_gate",
         description: "Double driveway gate (Colorbond 1.8 m, supply & install)",
         unit: "each",
-        formula: "double_gates",
+        formula: "when(H, double_gates, 0)",
         rate: 1450.0,
         currency: "AUD",
         taxBasis: "exclusive",
@@ -445,7 +452,7 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
         key: "single_gate",
         description: "Pedestrian gate (Colorbond 1.8 m, supply & install)",
         unit: "each",
-        formula: "single_gates",
+        formula: "when(H, single_gates, 0)",
         rate: 520.0,
         currency: "AUD",
         taxBasis: "exclusive",
@@ -467,7 +474,7 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
     inputs: [
       { key: "L", label: "Fence run length", unit: "m", defaultValue: 95.53, takeoffCompatibleUnit: "m" },
       { key: "H", label: "Fence height", unit: "m", defaultValue: 1.4 },
-      { key: "gates", label: "Entry gates", unit: "each", defaultValue: 1, takeoffCompatibleUnit: "each" },
+      { key: "gates", label: "Entry gates", unit: "each", defaultValue: 1, takeoffCompatibleUnit: "each", integerOnly: true },
     ],
     parameters: [
       { key: "post_spacing", label: "Post centres", unit: "m", value: 2.4, source: "supplier-spec", sourceNote: "2,400 mm standard rural post spacing" },
@@ -475,12 +482,12 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
       { key: "bags_per_post", label: "Concrete bags per post", unit: "bag", value: 2, source: "company-default", sourceNote: "2 × 20 kg bags per timber post" },
     ],
     lines: [
-      { key: "posts", description: "Hardwood fence posts (150×100)", unit: "each", formula: "when(L, ceil(L / post_spacing) + 1, 0)", rate: 64.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
-      { key: "rails", description: "Hardwood rails (linear metres)", unit: "m", formula: "round(L * rails_per_bay * 100) / 100", rate: 16.5, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
-      { key: "mesh", description: "Galvanised rural / snake mesh", unit: "m2", formula: "round(L * H * 100) / 100", rate: 12.8, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
-      { key: "concrete", description: "Post footing concrete (20 kg bag)", unit: "bag", formula: "when(L, ceil((ceil(L / post_spacing) + 1) * bags_per_post), 0)", rate: 11.4, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
-      { key: "labour", description: "Post & rail installation labour", unit: "m", formula: "round(L * 100) / 100", rate: 62.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Company labour rate", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
-      { key: "gate", description: "Rural entry gate (supply & hang)", unit: "each", formula: "gates", rate: 1680.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula", omitWhenZero: true },
+      { key: "posts", description: "Hardwood fence posts (150×100)", unit: "each", formula: "when(min(L, H), ceil(L / post_spacing) + 1, 0)", rate: 64.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
+      { key: "rails", description: "Hardwood rails (linear metres)", unit: "m", formula: "when(min(L, H), round(L * rails_per_bay * 100) / 100, 0)", rate: 16.5, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
+      { key: "mesh", description: "Galvanised rural / snake mesh", unit: "m2", formula: "when(min(L, H), round(L * H * 100) / 100, 0)", rate: 12.8, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
+      { key: "concrete", description: "Post footing concrete (20 kg bag)", unit: "bag", formula: "when(min(L, H), ceil((ceil(L / post_spacing) + 1) * bags_per_post), 0)", rate: 11.4, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
+      { key: "labour", description: "Post & rail installation labour", unit: "m", formula: "when(min(L, H), round(L * 100) / 100, 0)", rate: 62.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Company labour rate", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
+      { key: "gate", description: "Rural entry gate (supply & hang)", unit: "each", formula: "when(H, gates, 0)", rate: 1680.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula", omitWhenZero: true },
     ],
   }),
   formulaAssemblySchema.parse({
@@ -523,11 +530,11 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
       { key: "mesh_sheet_m2", label: "Net cover per SL82 sheet", unit: "m2", value: 11.52, source: "supplier-spec", sourceNote: "6.0 × 2.4 m sheet less 200 mm laps" },
     ],
     lines: [
-      { key: "concrete", description: "Ready-mix N25 concrete supply", unit: "m3", formula: "round(A * thickness_m * (1 + waste_pct / 100) * 100) / 100", rate: 285.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "AU Concrete Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
-      { key: "mesh", description: "SL82 reinforcing mesh sheets (6×2.4 m)", unit: "each", formula: "ceil(A / mesh_sheet_m2)", rate: 128.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "AU Concrete Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
-      { key: "membrane", description: "200 um builder's polythene vapour barrier", unit: "m2", formula: "ceil(A * 1.1)", rate: 3.4, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "AU Concrete Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
-      { key: "formwork", description: "Perimeter edge formwork & stripping", unit: "m", formula: "round(P * 100) / 100", rate: 36.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Company labour rate", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula", omitWhenZero: true },
-      { key: "pour_finish", description: "Concrete pump, place & helicopter trowel finish", unit: "m2", formula: "round(A * 100) / 100", rate: 46.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Company labour rate", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
+      { key: "concrete", description: "Ready-mix N25 concrete supply", unit: "m3", formula: "when(min(A, thickness_m), round(A * thickness_m * (1 + waste_pct / 100) * 100) / 100, 0)", rate: 285.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "AU Concrete Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
+      { key: "mesh", description: "SL82 reinforcing mesh sheets (6×2.4 m)", unit: "each", formula: "when(min(A, thickness_m), ceil(A / mesh_sheet_m2), 0)", rate: 128.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "AU Concrete Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
+      { key: "membrane", description: "200 um builder's polythene vapour barrier", unit: "m2", formula: "when(min(A, thickness_m), ceil(A * 1.1), 0)", rate: 3.4, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "AU Concrete Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
+      { key: "formwork", description: "Perimeter edge formwork & stripping", unit: "m", formula: "when(min(A, min(P, thickness_m)), round(P * 100) / 100, 0)", rate: 36.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Company labour rate", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula", omitWhenZero: true },
+      { key: "pour_finish", description: "Concrete pump, place & helicopter trowel finish", unit: "m2", formula: "when(min(A, thickness_m), round(A * 100) / 100, 0)", rate: 46.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Company labour rate", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
     ],
   }),
 ];
@@ -552,9 +559,16 @@ export type EvaluatedAssembly = {
   inputSummary: string;
   lines: EvaluatedAssemblyLine[];
   currency: string;
+  taxMode: ProjectTaxMode;
+  taxPercent: number;
   subtotalExGst: string;
   gstAmount: string;
   totalIncGst: string;
+};
+
+export type AssemblyTaxOption = {
+  taxMode: ProjectTaxMode;
+  taxPercent: number;
 };
 
 function formatDecimalQuantity(n: number): string {
@@ -576,6 +590,7 @@ export function evaluateAssembly(
   rawInputs: Record<string, number>,
   parameterOverrides: Record<string, number> = {},
   now: Date = new Date(),
+  projectTax?: AssemblyTaxOption,
 ): EvaluatedAssembly {
   const inputs: Record<string, number> = {};
   const vars: Record<string, number> = {};
@@ -584,6 +599,9 @@ export function evaluateAssembly(
   for (const field of assembly.inputs) {
     const val = Object.hasOwn(rawInputs, field.key) ? rawInputs[field.key]! : field.defaultValue;
     if (!Number.isFinite(val) || val < 0) throw Error(`${field.label} must be zero or greater.`);
+    if (isWholeCountInput(field) && !Number.isInteger(val)) {
+      throw Error(`${field.label} must be a whole number (0, 1, 2, …).`);
+    }
     inputs[field.key] = val;
     vars[field.key] = val;
     summaryParts.push(`${field.key}=${val}${field.unit ? ` ${field.unit}` : ""}`);
@@ -599,6 +617,13 @@ export function evaluateAssembly(
       : param;
   });
 
+  const effectiveTaxMode: ProjectTaxMode = projectTax?.taxMode ?? "au-gst-10";
+  const effectiveTaxPercentFor = (spec: AssemblyLineSpec): number => {
+    if (spec.taxBasis !== "exclusive") return spec.taxPercent;
+    if (!projectTax) return spec.taxPercent;
+    return projectTax.taxMode === "gst-free" ? 0 : projectTax.taxPercent;
+  };
+
   const lines: EvaluatedAssemblyLine[] = [];
   let subtotalMinor = 0n;
   let gstMinor = 0n;
@@ -611,8 +636,9 @@ export function evaluateAssembly(
     const qtyStr = formatDecimalQuantity(computed);
     const amount = priceLineAmount(spec.rate, qtyStr, 2);
     const amountMinor = BigInt(amount.replace(".", ""));
-    const pctScaled = BigInt(Math.round(spec.taxPercent * 100));
-    const lineGst = spec.taxBasis === "exclusive"
+    const taxPct = effectiveTaxPercentFor(spec);
+    const pctScaled = BigInt(Math.round(taxPct * 100));
+    const lineGst = spec.taxBasis === "exclusive" && taxPct > 0
       ? (amountMinor * pctScaled + 5000n) / 10000n
       : 0n;
     subtotalMinor += amountMinor;
@@ -635,6 +661,8 @@ export function evaluateAssembly(
     inputSummary: summaryParts.join(", "),
     lines,
     currency: assembly.lines[0]?.currency ?? "AUD",
+    taxMode: effectiveTaxMode,
+    taxPercent: projectTax ? (projectTax.taxMode === "gst-free" ? 0 : projectTax.taxPercent) : (assembly.lines[0]?.taxPercent ?? 10),
     subtotalExGst: formatCents(subtotalMinor),
     gstAmount: formatCents(gstMinor),
     totalIncGst: formatCents(subtotalMinor + gstMinor),
@@ -744,7 +772,9 @@ export async function applyAssemblyToLibrary(
       supplier: firstSpec.supplier,
       currency: firstSpec.currency,
       taxBasis: firstSpec.taxBasis,
-      taxPercent: firstSpec.taxPercent,
+      // Exclusive assembly books inherit the project's live tax setting (AU GST 10%, GST-free 0%, or custom %)
+      // so switching a project to GST-free immediately zeroes GST before or after applying an assembly.
+      taxPercent: firstSpec.taxBasis === "exclusive" ? null : firstSpec.taxPercent,
       effectiveDate: firstSpec.effectiveDate,
       sourceReference: `Assembly "${evaluated.assembly.name}" v${evaluated.assembly.version} (${evaluated.inputSummary})`,
     },
@@ -889,9 +919,13 @@ export function captureQuoteTemplateFromLibrary(
   const now = meta.now ?? new Date().toISOString();
   const makeId = meta.makeId ?? (() => crypto.randomUUID());
 
+  const projectTax = resolveProjectTaxSetting(current);
   const lines: TemplateLine[] = current.worksheet.map((line) => {
     const resolved = resolvePricedLine(current, line);
     const m = resolved.revision.metadata;
+    const effectivePct = m.taxBasis === "exclusive"
+      ? (line.assembly || m.taxPercent === null ? projectTax.taxPercent : m.taxPercent)
+      : m.taxPercent;
     return {
       description: resolved.row.description,
       stockCode: resolved.row.stockCode,
@@ -900,7 +934,7 @@ export function captureQuoteTemplateFromLibrary(
       rate: resolved.row.rate,
       currency: m.currency,
       taxBasis: m.taxBasis,
-      taxPercent: m.taxPercent,
+      taxPercent: effectivePct,
       supplier: m.supplier,
       effectiveDate: m.effectiveDate,
       sourceReference: m.sourceReference,
@@ -1002,7 +1036,7 @@ export async function applyTemplateToLibrary(
         supplier: g.meta.supplier,
         currency: g.meta.currency,
         taxBasis: g.meta.taxBasis,
-        taxPercent: g.meta.taxPercent,
+        taxPercent: g.meta.taxBasis === "exclusive" && current.taxMode === "gst-free" ? null : g.meta.taxPercent,
         effectiveDate: g.meta.effectiveDate,
         sourceReference: `Quote template "${tpl.name}" v${tpl.version} (${tpl.trade})`,
       },

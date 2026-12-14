@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { Aperture, PanelTopClose, PanelTopOpen, Box, Camera, Download, Expand, Film, Footprints, Layers, MapPin, Maximize2, Minimize2, MousePointer2, Pencil, Plus, ScanLine, Share2, Sparkles, Sun, Trash2, Trees, Users, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Aperture, ChevronDown, ChevronUp, PanelTopClose, PanelTopOpen, Box, Camera, Download, Expand, Film, Footprints, Layers, MapPin, Maximize2, Minimize2, MousePointer2, Pencil, Plus, Ruler, ScanLine, Scissors, Share2, SlidersHorizontal, Sparkles, Sun, Trash2, Trees, Users, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useStudio } from "./store";
 import { inspectPlanBytes } from "./documents";
 import { activePlanForCurrentProject } from "./activePlanScope";
@@ -252,6 +252,7 @@ function createBuildingScene(
   else renderer.domElement.dataset.sourceSha256 = model.source.sha256;
   // [SC-21 designed model] end
   renderer.domElement.dataset.sceneSha256 = binding.sceneSha256;
+  renderer.domElement.dataset.displayMode = "solid";
   renderer.domElement.dataset.meshCount = String(model.objects.length);
   host.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
@@ -1678,6 +1679,8 @@ function CatalogBuildingViewer({
   const controlDock = useRef<HTMLDivElement>(null);
   const [navigationMode, setNavigationMode] = useState<NavigationMode>("orbit");
   const [manuallyFolded, setToolsFolded] = useState(false);
+  const [topDrawer, setTopDrawer] = useState<null | "parts" | "section" | "scale">(null);
+  const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [navigationCapture, setNavigationCapture] = useState<"locked" | "drag" | null>(null);
   const [walkPicker, setWalkPicker] = useState<{ floor?: string; reason?: string } | null>(null);
   const walkReturn = useRef<(() => void) | null>(null);
@@ -2699,43 +2702,116 @@ function CatalogBuildingViewer({
             })}
         </nav>
         <div className="building-center-column">
-          <div className="building-heading">
-            <Link to="/floor-lab" className="floor-lab-launch">One-floor construction studio ↗</Link>
-            <div>
-              <span className="building-eyebrow">
-                {designed ? "AUTHORED DESIGN / INFERRED GEOMETRY" : `SOURCE RECONSTRUCTION / ${config.title.toUpperCase()}`}{/* [SC-21 designed model] */}
-              </span>
-              <h1>{ready ? "The drawing, in three dimensions" : designed ? "Your design, in three dimensions" : `Explore ${modelTitle}`}</h1>{/* [SC-21 designed model] */}
+          {!headerCollapsed ? (
+            <div className="building-heading">
+              <div className="building-heading-left">
+                <h1>{ready ? "The drawing, in 3D" : designed ? "Your design, in 3D" : `Explore ${modelTitle}`}</h1>{/* [SC-21 designed model] */}
+                <span className="building-source-state" title={designed ? "AUTHORED DESIGN / INFERRED GEOMETRY — Authored design · materials, glazing & shadows" : undefined}>
+                  {ready ? (
+                    <>
+                      <span className="building-dot" />
+                      PDF matched · {model.source.pageCount} sheets
+                    </>
+                  ) : designed ? (
+                    "Authored · inferred"
+                  ) : config.sample ? (
+                    "Prepared sample"
+                  ) : (
+                    "Curated plans"
+                  )}
+                </span>
+                {!ready && !designed && ( /* [SC-21 designed model] */
+                  <select
+                    className="building-scene-picker"
+                    aria-label="Prepared building"
+                    value={config.id}
+                    disabled={loading}
+                    onChange={(e) => setChosen(e.target.value)}
+                  >
+                    {BUILDING_CATALOG.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <Link to="/floor-lab" className="floor-lab-launch">Floor studio ↗</Link>
+                {binary && (
+                  <button type="button" className="building-header-pill" aria-pressed={compareSource} onClick={() => setCompareSource(value => !value)}>
+                    {compareSource ? "Model only" : "Sheet beside model"}
+                  </button>
+                )}
+              </div>
+              <div className="building-header-actions" role="group" aria-label="3D viewer panels">
+                {isDisplayable && model && (
+                  <button
+                    type="button"
+                    className="building-header-pill"
+                    data-testid="building-parts-toggle"
+                    aria-expanded={topDrawer === "parts"}
+                    aria-pressed={topDrawer === "parts"}
+                    onClick={() => setTopDrawer((d) => (d === "parts" ? null : "parts"))}
+                  >
+                    <SlidersHorizontal size={13} aria-hidden="true" />
+                    Parts{options.visibility.hidden.length > 0 ? ` (${options.visibility.hidden.length} hidden)` : ""}
+                  </button>
+                )}
+                {isDisplayable && model && (
+                  <button
+                    type="button"
+                    className="building-header-pill"
+                    data-testid="building-section-toggle"
+                    aria-expanded={topDrawer === "section"}
+                    aria-pressed={topDrawer === "section" || Boolean(options.section?.box.enabled || options.section?.plane.enabled)}
+                    onClick={() => setTopDrawer((d) => (d === "section" ? null : "section"))}
+                  >
+                    <Scissors size={13} aria-hidden="true" />
+                    Section{(options.section?.box.enabled || options.section?.plane.enabled) ? " ●" : ""}
+                  </button>
+                )}
+                {isDisplayable && !hasMeasurementScale && (
+                  <button
+                    type="button"
+                    className="building-header-pill is-muted"
+                    data-testid="building-scale-toggle"
+                    title={SCALE_NEEDED_MESSAGE}
+                    aria-expanded={topDrawer === "scale"}
+                    aria-pressed={topDrawer === "scale"}
+                    onClick={() => setTopDrawer((d) => (d === "scale" ? null : "scale"))}
+                  >
+                    <Ruler size={13} aria-hidden="true" />
+                    Scale needed
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="building-header-pill is-collapse"
+                  data-testid="building-header-collapse"
+                  title="Collapse top bar for full-height 3D view"
+                  aria-label="Collapse top bar"
+                  aria-expanded="true"
+                  onClick={() => { setTopDrawer(null); setHeaderCollapsed(true); }}
+                >
+                  <ChevronUp size={14} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            {!ready && !designed && ( /* [SC-21 designed model] */
-              <select
-                className="building-scene-picker"
-                aria-label="Prepared building"
-                value={config.id}
-                disabled={loading}
-                onChange={(e) => setChosen(e.target.value)}
+          ) : (
+            <div className="building-header-collapsed-strip">
+              <button
+                type="button"
+                className="building-header-pill"
+                data-testid="building-header-collapse"
+                title="Expand 3D viewer header, parts & section controls"
+                aria-label="Expand top bar"
+                aria-expanded="false"
+                onClick={() => setHeaderCollapsed(false)}
               >
-                {BUILDING_CATALOG.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
-            )}
-            <span className="building-source-state">
-              {ready ? (
-                <>
-                  <span className="building-dot" />
-                  Original PDF matched / {model.source.pageCount} sheets
-                </>
-              ) : designed ? 'Authored design · materials, glazing & shadows' : config.sample ? (
-                "Prepared sample — curated reconstruction (not automatic PDF-to-3D)"
-              ) : (
-                "Curated from your architectural plans"
-              )}
-            </span>
-          </div>
-          {binary && <button type="button" className="building-compare-toggle" aria-pressed={compareSource} onClick={() => setCompareSource(value => !value)}>{compareSource ? 'Model only' : 'Sheet beside model'}</button>}
+                <ChevronDown size={14} aria-hidden="true" />
+                Header &amp; Filters
+              </button>
+            </div>
+          )}
           {(error || documentError) && (
             <div className="building-error" role="alert">
               {safeErrorText(error || documentError, "")}
@@ -2751,13 +2827,26 @@ function CatalogBuildingViewer({
               </button>
             </div>
           )}
-          {isDisplayable && !hasMeasurementScale && <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-xs" data-testid="building-measurement-needs-scale">
-            <button type="button" className="pill min-h-11" disabled aria-describedby="building-measurement-scale-reason">Measure distance</button>
-            <p id="building-measurement-scale-reason" role="status" className="min-w-0 flex-1">{SCALE_NEEDED_MESSAGE}</p>
-          </div>}
-          {isDisplayable && model && <ModelVisibilityControls facets={visibilityFacets} value={options.visibility} onChange={(visibility) => setOptions((current) => ({ ...current, visibility }))} />}
-          {isDisplayable && model && visibilityFacets.some((facet) => facet.group !== "kind") && <p className="px-3 text-xs text-muted" data-testid="designed-filters-note">Layer and phase filters come from the tags in your design. A recorded view on the Render page keeps them for this version of the design: after you change the design, show it again and record a new view.</p>}
-          {isDisplayable && model && <ModelSectionControls value={options.section ?? createModelSection(model.bounds)} bounds={model.bounds} units={model.units} disabled={!isDisplayable} onChange={(section) => setOptions((current) => ({ ...current, section, sectionScope: optionsScope }))} />}
+          {!headerCollapsed && topDrawer === "scale" && isDisplayable && !hasMeasurementScale && (
+            <div className="building-top-drawer" data-testid="building-measurement-needs-scale">
+              <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
+                <button type="button" className="pill min-h-11" disabled aria-describedby="building-measurement-scale-reason">Measure distance</button>
+                <p id="building-measurement-scale-reason" role="status" className="min-w-0 flex-1">{SCALE_NEEDED_MESSAGE}</p>
+                <button type="button" className="building-header-pill" aria-label="Close scale notice" onClick={() => setTopDrawer(null)}><X size={13} /></button>
+              </div>
+            </div>
+          )}
+          {!headerCollapsed && topDrawer === "parts" && isDisplayable && model && (
+            <div className="building-top-drawer" ref={(el) => { const d = el?.querySelector("details"); if (d) d.open = true; }}>
+              <ModelVisibilityControls facets={visibilityFacets} value={options.visibility} onChange={(visibility) => setOptions((current) => ({ ...current, visibility }))} />
+              {visibilityFacets.some((facet) => facet.group !== "kind") && <p className="px-3 pb-2 text-xs text-muted" data-testid="designed-filters-note">Layer and phase filters come from the tags in your design. A recorded view on the Render page keeps them for this version of the design: after you change the design, show it again and record a new view.</p>}
+            </div>
+          )}
+          {!headerCollapsed && topDrawer === "section" && isDisplayable && model && (
+            <div className="building-top-drawer" ref={(el) => { const d = el?.querySelector("details"); if (d) d.open = true; }}>
+              <ModelSectionControls value={options.section ?? createModelSection(model.bounds)} bounds={model.bounds} units={model.units} disabled={!isDisplayable} onChange={(section) => setOptions((current) => ({ ...current, section, sectionScope: optionsScope }))} />
+            </div>
+          )}
           <div className={`building-comparison${compareSource && binary ? ' is-comparing' : ''}`}>
           {compareSource && binary && <section className="building-source-comparison" aria-label="Source sheet beside model">
             <header><strong>Original sheet</strong><label>Sheet <select aria-label="Comparison source sheet" value={pageIndex} onChange={event => useStudio.getState().setSheet(Number(event.target.value))}>{Array.from({length: activeDocument?.pageCount ?? 1}, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select></label></header>

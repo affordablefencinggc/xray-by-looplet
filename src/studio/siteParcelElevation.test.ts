@@ -13,8 +13,10 @@ import {
   localMetresToLngLat,
   lookupQldParcelBoundary,
   sampleTerrainHeightAt,
+  simplifyBoundaryLocalM,
 } from "./siteParcelElevation.ts";
 import { SAMPLE_AUSTRALIAN_SITES } from "./siteMapContext.ts";
+import { createHipRoofGeometry } from "./siteScene.ts";
 
 describe("Slice 13: Property boundaries, Check Your Block link, and official DEM elevations", () => {
   it("builds safe read-only Check Your Block deep links with encoded addresses", () => {
@@ -177,7 +179,57 @@ describe("Slice 13: Property boundaries, Check Your Block link, and official DEM
       "Currumbin preset must show raked/steep sides",
     );
     const roundTrip = localMetresToLngLat(-28.1332, 153.4796, 0, 0);
-    assert.deepEqual(roundTrip, [153.4796, -28.1332]);
+    assert.equal(roundTrip[0], 153.4796);
+    assert.equal(roundTrip[1], -28.1332);
     assert.ok(analyseBoundarySides(currumbin.parcelElevation.boundaryLocalM, currumbin.parcelElevation.cornerElevationsM, currumbin.parcelElevation).length === 5);
+
+    // Dense 32-vertex curved/collinear parcel simplifies down to <= 16 clean corners without collapsing the lot
+    const denseRing: [number, number][] = [];
+    for (let i = 0; i < 32; i++) {
+      const side = Math.floor(i / 8);
+      const t = (i % 8) / 8;
+      if (side === 0) denseRing.push([-20 + t * 40, 20]);
+      else if (side === 1) denseRing.push([20, 20 - t * 40]);
+      else if (side === 2) denseRing.push([20 - t * 40, -20]);
+      else denseRing.push([-20, -20 + t * 40]);
+    }
+    const simplified = simplifyBoundaryLocalM(denseRing, 0.55, 16);
+    assert.ok(simplified.length >= 4 && simplified.length <= 16, `Expected simplified ring <= 16, got ${simplified.length}`);
+  });
+
+  it("Re-audit fix: createHipRoofGeometry keeps upward outward CCW normals on ALL roof slopes for both w>=d (Claremont) and d>w (Mermaid Beach)", () => {
+    const cases: Array<{ label: string; w: number; d: number; ridgeH: number }> = [
+      { label: "Mermaid Beach West neighbour (d > w)", w: 11.5, d: 12.7, ridgeH: 2.55 },
+      { label: "Mermaid Beach East neighbour (d > w)", w: 12.5, d: 12.8, ridgeH: 2.35 },
+      { label: "Claremont neighbour (w > d)", w: 13.4, d: 10.6, ridgeH: 2.8 },
+      { label: "Square neighbour (w === d)", w: 10.0, d: 10.0, ridgeH: 2.4 },
+    ];
+    for (const c of cases) {
+      const geo = createHipRoofGeometry(c.w, c.d, c.ridgeH);
+      const pos = geo.getAttribute("position");
+      const triCount = pos.count / 3;
+      assert.equal(triCount, 8, `${c.label}: expected 6 upper slopes + 2 soffit triangles`);
+      for (let t = 0; t < triCount; t++) {
+        const i0 = t * 3;
+        const ax = pos.getX(i0), ay = pos.getY(i0), az = pos.getZ(i0);
+        const bx = pos.getX(i0 + 1), by = pos.getY(i0 + 1), bz = pos.getZ(i0 + 1);
+        const cx = pos.getX(i0 + 2), cy = pos.getY(i0 + 2), cz = pos.getZ(i0 + 2);
+        const abx = bx - ax, aby = by - ay, abz = bz - az;
+        const acx = cx - ax, acy = cy - ay, acz = cz - az;
+        const ny = abz * acx - abx * acz;
+        const area2 = Math.hypot(
+          aby * acz - abz * acy,
+          ny,
+          abx * acy - aby * acx,
+        );
+        assert.ok(area2 > 1e-4, `${c.label} tri ${t} must not be degenerate`);
+        if (t < 6) {
+          assert.ok(ny > 0, `${c.label} upper roof slope tri ${t} must face upward (ny > 0, got ${ny})`);
+        } else {
+          assert.ok(ny < 0, `${c.label} soffit underside tri ${t} must face downward (ny < 0, got ${ny})`);
+        }
+      }
+      geo.dispose();
+    }
   });
 });

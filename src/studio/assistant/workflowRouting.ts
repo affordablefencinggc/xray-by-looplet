@@ -171,8 +171,8 @@ export function recordWorkflowResult(s: WorkflowState, tool: string, args: Recor
     next.exported = data.downloaded === true;
     if (!next.exported) next.failure = 'Export receipt did not confirm browser delivery. Do not claim the file was delivered.';
   }
-  if (tool === 'show_design_in_model' && data.mounted === true && data.designRevision === after.designRevision && typeof data.sceneSha256 === 'string') {
-    next.mounted = designKey(after); next.sceneSha256 = data.sceneSha256;
+  if (tool === 'show_design_in_model' && data.mounted === true && typeof data.sceneSha256 === 'string' && (after.designRevision === null || data.designRevision === after.designRevision)) {
+    next.mounted = designKey(after); next.sceneSha256 = data.sceneSha256; next.failure = null;
   }
   if (tool === 'capture_workspace_image' && captureKey(before) === captureKey(after) && data.target === args.target && Number(data.frame) > 0
     && result.content.some(c => c.type === 'image' && !!c.data)) {
@@ -195,7 +195,7 @@ export function completionStep(s: WorkflowState, c: RoutingContext): RouteStep |
   if (s.selected === 'takeoff' && !s.evidenceRead) return { tool: 'read_takeoff_evidence', args: bound(c), reason: 'Retrieve current takeoff evidence before reporting results.' };
   if (s.selected === 'render' && !s.rendered) return { tool: 'generate_render_visualisation', args: { ...bound(c), view: c.pane === 'model' ? 'source-building' : 'architect' }, reason: 'No render has completed in this task. Capture the intended view, then call the render tool.' };
   if (s.selected === 'export' && !s.exported) return { tool: 'export_design_file', args: bound(c), reason: 'No export delivery has completed in this task. Use the requested format and its current revision; inspect the actual export receipt.' };
-  if (s.selected === 'architecture' && s.mutationCount === 0) {
+  if (s.selected === 'architecture' && s.mutationCount === 0 && !s.mounted) {
     // A read-only completion preflight cannot navigate. Leave the pane switch
     // to the normal permission-checked tool path before requesting the read.
     if (!c.architectReady) return designStep(c);
