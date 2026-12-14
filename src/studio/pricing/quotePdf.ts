@@ -462,8 +462,8 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
         if (g.taxBasis === "inclusive") {
           const inc = scaleGroup(g.totalMinor, g.decimals);
           const rate = g.taxPercent ?? draft.taxPercent ?? 10;
-          if (rate > 0) nonZeroRates.add(rate);
           const split = splitInclusiveTax(inc, rate);
+          if (rate > 0 && split.gstMinor > 0n) nonZeroRates.add(rate);
           sumEx += split.exMinor;
           sumGst += split.gstMinor;
           sumInc += inc;

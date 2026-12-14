@@ -370,6 +370,7 @@ test("every IndexedDB database in the source is under this suite or classified w
     "xray-account-quote-library-v1": { reason: "account-level offline quote templates, custom formula assemblies, and shared price books validated with strict Zod schemas on read/write (quoteTemplates.ts)", test: "studio/pricing/quoteTemplates.test.ts" },
     "xray-present-scenes-v1": { reason: "project-scoped Present Mode saved camera scenes validated with strict Zod schemas and non-destructive hostile-byte handling (presentMode.ts)", test: "studio/presentMode.test.ts" },
     "xray-collaboration-pins-v1": { reason: "project-scoped 2D/3D approval tags and threaded staff/client review comments validated with strict Zod schemas and hostile-byte protection (collaborationPins.ts)", test: "studio/collaborationPins.test.ts" },
+    "xray-workspace-modules-v1": { reason: "IDB-backed cache for priceBooks and exportLog with readback verification, >150 KB / inactive-project offloading, and non-destructive corrupt-byte preservation (moduleIdbCache.ts)", test: "studio/architect/architectIdb.test.ts" },
     "xray-fencing-candidates-v1": { reason: "not a database: the identifier of the candidate fencing recipe set (fencingRecipes.ts)" },
     "xray-construction-runtime-v1": { reason: "an isolated construction runtime that nothing in the application imports (asserted below); it never reads or writes the project's own stores" },
   };

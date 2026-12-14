@@ -4,6 +4,11 @@ import { fencingStockRulesSchema } from "../fencingStockContract.ts";
 import { normalizeMaterialQuantity } from "./unitNormalization.ts";
 import { procurementIssues, procurementSchema } from "./procurement.ts";
 import { tableCsv, type Table } from "../tabular.ts";
+import {
+  createModuleStorageAdapter,
+  flushPendingModuleWrites,
+  wrapModuleStorageIfBrowser,
+} from "../persistence/moduleIdbCache.ts";
 
 export const PRICE_CSV_LIMIT = 2 * 1024 * 1024;
 export const PRICE_LIBRARY_LIMIT = 4 * 1024 * 1024;
@@ -331,16 +336,23 @@ export type PriceBookSession = { value: PriceBookLibrary; raw: string | null; bl
 type StoragePort = Pick<Storage, "getItem" | "setItem">;
 export function readPriceBooks(storage: StoragePort, jobId: string): PriceBookSession {
   let raw: string | null = null;
-  try { raw = storage.getItem(priceBookKey(jobId)); return { value: raw === null ? emptyPriceBookLibrary(jobId) : parsePriceBookLibrary(raw, jobId), raw, blocked: false, error: null }; }
+  const targetStorage = wrapModuleStorageIfBrowser(storage, jobId);
+  try { raw = targetStorage.getItem(priceBookKey(jobId)); return { value: raw === null ? emptyPriceBookLibrary(jobId) : parsePriceBookLibrary(raw, jobId), raw, blocked: false, error: null }; }
   catch { return { value: emptyPriceBookLibrary(jobId), raw, blocked: true, error: "Saved price books could not be read. They are preserved; saving is blocked. Reload after recovery." }; }
 }
 export function readBrowserPriceBooks(jobId: string): PriceBookSession {
-  try { return readPriceBooks(localStorage, jobId); }
+  try {
+    const ls = typeof localStorage === "undefined" ? null : localStorage;
+    const adapter = createModuleStorageAdapter(ls, jobId);
+    if (!adapter) throw Error("Price book storage is unavailable.");
+    return readPriceBooks(adapter, jobId);
+  }
   catch { return { value: emptyPriceBookLibrary(jobId), raw: null, blocked: true, error: "Price book storage is unavailable. Saving is blocked; existing data has not been changed." }; }
 }
 // Called inside the browser's cross-window Web Lock by savePriceBooks.
 export function persistPriceBooks(storage: StoragePort, session: PriceBookSession, value: PriceBookLibrary): PriceBookSession {
   if (session.blocked) throw Error(session.error ?? "Price book saving is blocked.");
+  const targetStorage = wrapModuleStorageIfBrowser(storage, session.value.jobId);
   const raw = JSON.stringify(value), parsed = parsePriceBookLibrary(raw, session.value.jobId);
   if (parsed.revision !== session.value.revision + 1) throw Error("Price book revision changed. Reload before saving.");
   for (const original of session.value.books) {
@@ -360,19 +372,26 @@ export function persistPriceBooks(storage: StoragePort, session: PriceBookSessio
     if (original.decision ? JSON.stringify(next) !== JSON.stringify(original) : next && JSON.stringify(next) !== JSON.stringify(original) && withoutDecision(next) !== withoutDecision(original))
       throw Error("A decided scenario cannot be removed or changed. Add a new scenario instead.");
   }
-  if (storage.getItem(priceBookKey(parsed.jobId)) !== session.raw) throw Error("Price books changed in another window. Reload before saving; this import has not been applied.");
+  if (targetStorage.getItem(priceBookKey(parsed.jobId)) !== session.raw) throw Error("Price books changed in another window. Reload before saving; this import has not been applied.");
   const key = priceBookKey(parsed.jobId);
-  storage.setItem(key, raw);
+  targetStorage.setItem(key, raw);
   // B-02: "saved" is only reported after the bytes are read back. A dropped or altered write restores the previous copy.
-  if (storage.getItem(key) !== raw) {
-    try { if (session.raw === null) (storage as Partial<Pick<Storage, "removeItem">>).removeItem?.(key); else storage.setItem(key, session.raw); } catch { /* the previous copy may already be intact */ }
+  if (targetStorage.getItem(key) !== raw) {
+    try { if (session.raw === null) (targetStorage as Partial<Pick<Storage, "removeItem">>).removeItem?.(key); else targetStorage.setItem(key, session.raw); } catch { /* the previous copy may already be intact */ }
     throw Error("Price books were not confirmed saved. Nothing was reported as saved and the previous saved copy was kept.");
   }
   return { value: parsed, raw, blocked: false, error: null };
 }
 export async function savePriceBooks(session: PriceBookSession, value: PriceBookLibrary): Promise<PriceBookSession> {
   if (!navigator.locks) throw Error("Safe price book saving is unavailable in this browser. Use the desktop app or a secure browser connection.");
-  return navigator.locks.request(priceBookKey(value.jobId), () => persistPriceBooks(localStorage, session, value));
+  return navigator.locks.request(priceBookKey(value.jobId), async () => {
+    const ls = typeof localStorage === "undefined" ? null : localStorage;
+    const adapter = createModuleStorageAdapter(ls, value.jobId) ?? ls;
+    if (!adapter) throw Error("Price book storage is unavailable.");
+    const saved = persistPriceBooks(adapter, session, value);
+    await flushPendingModuleWrites();
+    return saved;
+  });
 }
 export function priceBookError(error: unknown) { return error instanceof z.ZodError ? error.issues.map(i => i.message).join(" ") : error instanceof Error ? error.message : String(error); }
 

@@ -11,6 +11,8 @@ import { BACKUP_EXCLUSIONS, MAX_BACKUP_BYTES, backupContents, backupImportProble
 import { projectBackupAccessForProject, readBackupRecords, storeProjectBackup, storeProjectBackupForProject, updateProjectBackupSummaryForProject, type BackupSummary } from "./projectBackupStorage";
 import { checkReferencedFiles, missingFilesSentence, type ReferencedFilePorts, type ReferencedFilesReport } from "./referencedFiles";
 import { ReferencedFiles } from "./ReferencedFilesPanel";
+import { assessStorageQuota, type StorageAssessment } from "./persistence/storageQuotaManager";
+import { measureLocalStorageUsage } from "./architect/architectIdb";
 import "./projectBackups.css";
 
 /** I-10: read each referenced original the way a backup does (the project's own namespace, no migration). */
@@ -55,7 +57,28 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
   const [preview, setPreview] = useState<BackupPreview | null>(null);
   const [referenceReport, setReferenceReport] = useState<ReferencedFilesReport | null>(null);
   const [renaming, setRenaming] = useState<BackupSummary | null>(null), [newName, setNewName] = useState("");
+  const [storageInfo, setStorageInfo] = useState<{ usage: number | null; quota: number | null; assessment: StorageAssessment; lsBytes: number }>({
+    usage: null,
+    quota: null,
+    assessment: assessStorageQuota(null),
+    lsBytes: 0,
+  });
   const input = useRef<HTMLInputElement>(null), flight = useRef<symbol | null>(null), activeProject = useRef(job.id);
+  async function refreshStorageUsage() {
+    const lsBytes = measureLocalStorageUsage().totalBytes;
+    try {
+      const estimate = typeof navigator !== "undefined" && navigator.storage?.estimate ? await navigator.storage.estimate() : null;
+      const assessment = assessStorageQuota(estimate);
+      setStorageInfo({
+        usage: typeof estimate?.usage === "number" ? estimate.usage : null,
+        quota: typeof estimate?.quota === "number" ? estimate.quota : null,
+        assessment,
+        lsBytes,
+      });
+    } catch {
+      setStorageInfo({ usage: null, quota: null, assessment: assessStorageQuota(null), lsBytes });
+    }
+  }
   function backupScopeMatches(projectId: string) {
     return activeProject.current === projectId && useStudio.getState().job.id === projectId;
   }
@@ -66,6 +89,7 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
     const next = await projectBackupAccessForProject(projectId).list();
     if (!isLive() || !backupScopeMatches(projectId)) return false;
     setItems(next); setReady(true);
+    void refreshStorageUsage();
     return true;
   }
   async function run(projectId: string, action: () => Promise<void>) {
@@ -142,6 +166,18 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
   return <WorkspaceDialog title={`Project backups · ${job.name}`} onClose={() => { if (!flight.current) onClose(); }}>
     <div className="project-backups" aria-busy={busy}>
       <p>Keep a named copy of this project’s committed work and its original files. Backups stay on this device; download a package for storage elsewhere or a later handoff.</p>
+      <div className="backup-storage-status" data-testid="backup-storage-quota">
+        <p className="backup-storage-meter" role="status">
+          {storageInfo.assessment.measurable && storageInfo.usage !== null && storageInfo.quota !== null
+            ? `Device storage: ${size(storageInfo.usage)} used of ${size(storageInfo.quota)} (${Math.round(storageInfo.assessment.ratio * 100)}%) · Quick settings cache: ${size(storageInfo.lsBytes)}`
+            : `Quick settings cache: ${size(storageInfo.lsBytes)} (browser storage quota estimate unavailable)`}
+        </p>
+        {storageInfo.assessment.measurable && storageInfo.assessment.promptArchive && (
+          <p className="backup-notice" role="alert">
+            Device storage is over 80% full ({Math.round(storageInfo.assessment.ratio * 100)}%). Download a backup package and archive or remove unused projects to free space.
+          </p>
+        )}
+      </div>
       <ReferencedFiles job={job} report={referenceReport} onCheck={() => void recheck(job.id)} />
       <div className="backup-save-row">
         <label>Backup name<input maxLength={120} value={backupName} onChange={e => setName(e.target.value)} /></label>
@@ -154,7 +190,7 @@ function BackupLibrary({ onClose }: { onClose: () => void }) {
       <details className="backup-scope"><summary>What this package includes</summary>
         <p>Current job, document workspaces, calibration, measurements, annotations and evidence; saved design, sheet layout, quantities, recipes, reviews, materials, reference rates and recorded model views; every referenced original plan and photo. Missing or corrupt originals or recorded views block the backup.</p>
         <p>Not included:</p><ul>{BACKUP_EXCLUSIONS.map(item => <li key={item}>{item}</li>)}</ul>
-        <p>New v4 packages also include saved source sheet names, order and archive state, supplier price books and their priced worksheet, recorded model views, and 3D issue records with comment threads. Existing v2 and v3 packages can still be reviewed and restored; older v1 packages can be inspected and imported but not restored.</p>
+        <p>New v4 packages also include saved source sheet names, order and archive state, supplier price books and their priced worksheet, recorded model views, 3D issue records with comment threads, Present Mode saved scenes, and 2D/3D approval tags. Existing v2 and v3 packages can still be reviewed and restored; older v1 packages can be inspected and imported but not restored.</p>
         <p>Import adds a verified package to this library. Review a v2 snapshot before restoring it; restoration preserves a recovery copy and reloads the workspace. Stored backups are not cloud sync or a staff delivery receipt.</p>
       </details>
       {busy && <p role="status">Checking files and saving data…</p>}

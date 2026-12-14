@@ -1,0 +1,87 @@
+{
+  "schema": "xray.release-gate-receipt/v1",
+  "startedAt": "2026-12-14T15:02:08.589Z",
+  "completedAt": "2026-12-14T15:06:00.595Z",
+  "ok": true,
+  "repoRoot": "C:\\repos\\xray-engine-codex-t1",
+  "git": {
+    "branch": "feature/architect-stair-direction-dec12",
+    "headSha": "1ecede72c92227b93c62e5ee2ec5fc7e28e7b578",
+    "dirtyFiles": 42
+  },
+  "previewUrl": "http://127.0.0.1:8080/",
+  "steps": [
+    {
+      "name": "1. Python tests (xray.test_facade_study, xray.test_study_landscape)",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-12-14T15:02:08.590Z",
+      "durationMs": 4671,
+      "summary": "test_geometry_and_site_surface_winding (xray.test_study_landscape.StudyLandscapeTests.test_geometry_and_site_surface_winding) ... ok\ntest_ground_clearance_tracks_house_depth_and_stair_start (xray.test_study_landscape.StudyLandscapeTests.test_ground_clearance_tracks_house_depth_and_stair_start) ... ok\ntest_invalid_parameters_rejected_before_geometry (xray.test_study_landscape.StudyLandscapeTests.test_invalid_parameters_rejected_before_geometry) ... ok\ntest_planted_borders_are_layered_and_do_not_cover_treads (xray.test_study_landscape.StudyLandscapeTests.test_planted_borders_are_layered_and_do_not_cover_treads) ... ok\ntest_planter_controls_preserve_trees_and_street (xray.test_study_landscape.StudyLandscapeTests.test_planter_controls_preserve_trees_and_street) ... ok\ntest_planter_has_a_tapered_skirt_clear_of_the_drive (xray.test_study_landscape.StudyLandscapeTests.test_planter_has_a_tapered_skirt_clear_of_the_drive) ... ok\ntest_seed_changes_only_planting_and_keeps_vehicle_access (xray.test_study_landscape.StudyLandscapeTests.test_seed_changes_only_planting_and_keeps_vehicle_access) ... ok\n\n----------------------------------------------------------------------\nRan 21 tests in 4.434s\n\nOK"
+    },
+    {
+      "name": "2. Unit tests (npm run test:src)",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-12-14T15:02:13.262Z",
+      "durationMs": 110980,
+      "summary": "✔ planner restores the saved model alignment, clears it for an explicit none, and preserves it for packages that omitted the record (4.6486ms)\n✔ industry restore distinguishes missing snapshots from explicit absence and exact saved inputs (1.3695ms)\n✔ restore generation invalidates delayed saves and survives journal verification (5.2167ms)\n✔ draft restore CAS runs inside the same key lock as queued autosaves (2.3573ms)\nℹ tests 79\nℹ suites 0\nℹ pass 79\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1329.3579"
+    },
+    {
+      "name": "3. Typecheck (tsc --noEmit)",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-12-14T15:04:04.258Z",
+      "durationMs": 78900,
+      "summary": ""
+    },
+    {
+      "name": "4. Banned dependencies check",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-12-14T15:05:23.158Z",
+      "durationMs": 1613,
+      "summary": "Banned dependency check passed."
+    },
+    {
+      "name": "5. Build bootstrap integrity check",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-12-14T15:05:24.771Z",
+      "durationMs": 1262,
+      "summary": "Build bootstrap integrity check passed (7 config files scanned)."
+    },
+    {
+      "name": "6. Pre-push security & working-tree secret scan",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-12-14T15:05:26.034Z",
+      "durationMs": 5324,
+      "checkedRefs": 1,
+      "dirtyFilesScanned": 57,
+      "forbiddenFiles": [],
+      "secretFindings": [],
+      "summary": "Security scan passed: branch=feature/architect-stair-direction-dec12, checkedRefs=1, head=1ecede72c, base=6b678bc84, dirtyFilesScanned=57, findings=0."
+    },
+    {
+      "name": "7. Production build (VITE_AUTH_ENABLED=false npm run build)",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-12-14T15:05:31.358Z",
+      "durationMs": 20481,
+      "summary": "\u001b[33m\u001b[33m[INEFFECTIVE_DYNAMIC_IMPORT] \u001b[0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.\n\u001b[39m\n\u001b[33m\u001b[33m[INEFFECTIVE_DYNAMIC_IMPORT] \u001b[0msrc/studio/formats/UniversalModelImportPanel.tsx is dynamically imported by src/studio/Studio.tsx but also statically imported by src/studio/ModelCheckPanel.tsx, src/studio/pricing/PriceBookPanel.tsx, dynamic import will not move module into another chunk.\n\u001b[39m\n\u001b[33m\u001b[33m[PLUGIN_TIMINGS] \u001b[0mPlugin hooks ran for 3.6s of this 4.2s build (85%).\n4 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:\n  - tanstack-start-core:import-protection resolveId (4293 calls)\n  - vite:asset load (7 calls)\n  - @tailwindcss/vite:generate:build transform (108 calls)\n  … and 1 more\nSee https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.\n\u001b[39m"
+    },
+    {
+      "name": "8. Built preview browser-smoke (http://127.0.0.1:8080/)",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-12-14T15:05:54.257Z",
+      "durationMs": 5063,
+      "summary": "      \"pageErrors\": [],\n      \"screenshot\": \"C:\\\\repos\\\\xray-engine-codex-t1\\\\screenshots\\\\smoke-mobile.png\"\n    }\n  },\n  \"brandWarnings\": [\n    \"BRAND NOTE: no custom public/og.jpg — the platform will serve the og.grok.me placeholder. Custom cards are the default for games of every kind (DOM board/word games included), whimsical apps, creative tools, and brand-forward pages — only plain utilities (converters, CRUD trackers, admin dashboards) keep the placeholder. If this app is not a plain utility, finish the brand-asset pass per \\\\workspace\\\\.grok\\\\skills\\\\og\\\\SKILL.md.\"\n  ],\n  \"authWarnings\": [],\n  \"verdictFile\": \"C:\\\\repos\\\\xray-engine-codex-t1\\\\screenshots\\\\smoke.json\"\n}\n\nBRAND NOTE: no custom public/og.jpg — the platform will serve the og.grok.me placeholder. Custom cards are the default for games of every kind (DOM board/word games included), whimsical apps, creative tools, and brand-forward pages — only plain utilities (converters, CRUD trackers, admin dashboards) keep the placeholder. If this app is not a plain utility, finish the brand-asset pass per \\workspace\\.grok\\skills\\og\\SKILL.md.",
+      "previewDurationMs": 7478
+    }
+  ],
+  "checksumAlgorithm": "sha256",
+  "canonicalPayloadNote": "SHA-256 over JSON.stringify(receipt without receiptSha256)",
+  "receiptSha256": "9355b2b35f2ca5f4b3f159bd95e6c0373da81e1a10612d4a25ab275d20f850a1"
+}

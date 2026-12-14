@@ -2,7 +2,8 @@ import "./exportLog.css";
 import "./worksheetTakeoffDrift.css";
 import { useEffect, useMemo, useState } from "react";
 import { useStudio } from "./store";
-import { loadArchitect } from "./architect/persistence";
+import { loadArchitectFromIdb, loadArchitectSyncPreferred, subscribeCachedArchitect } from "./architect/architectIdb";
+import { createModuleStorageAdapter, readModuleRecordSync } from "./persistence/moduleIdbCache";
 import { priceBookKey, readPriceBooks } from "./pricing/priceBooks";
 import { EXPORT_KIND_LABEL, exportStatus, readExportLog, readSignOff, saveSignOff, signOffStatus, type ExportBasis, type ExportEntry } from "./exportLog";
 import { EXPORT_LOGGED_EVENT } from "./exportLogBrowser";
@@ -22,19 +23,29 @@ export function ExportLogPanel() {
   const projectRevision = useStudio(s => s.job.revision);
   const [tick, setTick] = useState(0);
   const [checker, setChecker] = useState(""), [limits, setLimits] = useState(""), [signOffMessage, setSignOffMessage] = useState(""), [signOffError, setSignOffError] = useState("");
-  useEffect(() => { const bump = () => setTick(t => t + 1); window.addEventListener(EXPORT_LOGGED_EVENT, bump); return () => window.removeEventListener(EXPORT_LOGGED_EVENT, bump); }, []);
+  useEffect(() => {
+    const bump = () => setTick(t => t + 1);
+    window.addEventListener(EXPORT_LOGGED_EVENT, bump);
+    const unsubArchitect = subscribeCachedArchitect(id => { if (id === projectId) bump(); });
+    void loadArchitectFromIdb(projectId).catch(() => undefined);
+    return () => {
+      window.removeEventListener(EXPORT_LOGGED_EVENT, bump);
+      unsubArchitect();
+    };
+  }, [projectId]);
   void tick;
-  const store = storage();
+  const rawStore = storage();
+  const store = createModuleStorageAdapter(rawStore, projectId) ?? rawStore;
   const entries: ExportEntry[] = readExportLog(store, projectId);
   const revisions: Partial<Record<ExportBasis, number | null>> = { project: projectRevision, design: null, "price-books": null, "electrical-drafts": null };
-  try { if (store) { const d = loadArchitect(projectId, store); revisions.design = d.blocked ? null : d.value.revision; } } catch { /* stays unknown */ }
+  try { const d = loadArchitectSyncPreferred(projectId); revisions.design = d.blocked ? null : d.value.revision; } catch { /* stays unknown */ }
   try { if (store) { const b = readPriceBooks(store, projectId); revisions["price-books"] = b.blocked ? null : b.value.revision; } } catch { /* stays unknown */ }
-  try { if (store) { const drafts = readIndustryDraftLibrary(projectId); revisions["electrical-drafts"] = drafts?.drafts.electrical?.revision ?? 0; } } catch { /* stays unknown */ }
+  try { if (rawStore) { const drafts = readIndustryDraftLibrary(projectId); revisions["electrical-drafts"] = drafts?.drafts.electrical?.revision ?? 0; } } catch { /* stays unknown */ }
   // Q-07: a worksheet export that is Current holds the worksheet as it is now; say when the takeoff has moved since the worksheet was priced. A note only: the export's own state stays the price-book revision's to say.
   const job = useStudio(s => s.job), hydrated = useStudio(s => s.persistenceHydrated), planProject = useStudio(s => s.activePlanProjectId), planBinary = useStudio(s => s.activePlanBinary), documentState = useStudio(s => s.assetReadiness.document.state);
   const units = useUnitSystem(), model = useSourceModelParts().current;
   // the saved price books are read every render (as the revision above is), but parsed again only when their saved text has changed
-  const booksRaw = (() => { try { return store ? store.getItem(priceBookKey(projectId)) : null; } catch { return null; } })();
+  const booksRaw = (() => { try { return readModuleRecordSync(priceBookKey(projectId), store); } catch { return null; } })();
   const books = useMemo(() => { try { const read = store && booksRaw !== null ? readPriceBooks(store, projectId) : null; return read && !read.blocked ? read.value : null; } catch { return null; } }, [store, projectId, booksRaw]);
   const drift = useMemo(() => {
     const offers = takeoffOffersWhenReady(job, { persistenceHydrated: hydrated, activePlanProjectId: planProject, activePlanBinary: planBinary ? { documentId: planBinary.documentId, sha256: planBinary.sha256 } : null, documentState });

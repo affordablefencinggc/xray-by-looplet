@@ -19,6 +19,8 @@ import { modelIssueStorageKey } from "./modelIssues.ts";
 import { federationStorageKey } from "./modelFederation.ts";
 import { PRESENT_SCENES_DB, PRESENT_SCENES_STORE } from "./presentMode.ts";
 import { COLLAB_PINS_DB, COLLAB_PINS_STORE } from "./collaborationPins.ts";
+import { readArchitectRawForBackup } from "./architect/architectIdb.ts";
+import { readModuleRecordAsync } from "./persistence/moduleIdbCache.ts";
 
 export type BackupRestoreReadPorts = {
   currentJob(): FencingJob;
@@ -154,13 +156,20 @@ export async function assessBackupRestore(
     const raw = new Map<string, RawRead>(), assets = new Map<string, AssetRead>();
     for (const entry of targets.values()) {
       try {
-        const value = entry.storage === "localStorage"
+        let value = entry.storage === "localStorage"
           ? await ports.readLocal(entry.key)
           : entry.record === "presentScenes"
             ? await (ports.readPresentScenes?.(entry.key) ?? Promise.resolve(null))
             : entry.record === "collaborationPins"
               ? await (ports.readCollaborationPins?.(entry.key) ?? Promise.resolve(null))
               : await ports.readMaterials(entry.key);
+        if (value === null && entry.storage === "localStorage" && typeof indexedDB !== "undefined" && indexedDB !== null) {
+          if (entry.record === "priceBooks") {
+            value = await readModuleRecordAsync(entry.key, null);
+          } else if (entry.record === "architecture" && entry.owner) {
+            value = await readArchitectRawForBackup(entry.owner.id);
+          }
+        }
         if (value !== null && (typeof value !== "string" || new Blob([value]).size > MAX_RECORD_BYTES)) throw Error("Unreadable record");
         raw.set(entry.id, { raw: value, digest: value === null ? null : await backupDigest(value), error: false });
       } catch { raw.set(entry.id, { raw: null, digest: null, error: true }); }

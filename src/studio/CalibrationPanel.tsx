@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import type { Calibration, CalibrationCandidate, CalibrationInputUnit } from "./calibration";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
 import { parseFeetAndInches, useUnitSystem } from "./units";
@@ -110,7 +111,12 @@ export function CalibrationPanel({
   const distanceCheck = checkKnownDistance(distanceValue, unit);
   const units = useUnitSystem();
   const validDistance = distanceCheck.ok;
-  const distanceProblem = distanceCheck.ok ? null : distanceCheck.message;
+  const lastValidDistance = useRef(validDistance ? distanceValue : "");
+  if (validDistance || distanceValue.trim() === "") {
+    lastValidDistance.current = distanceValue;
+  }
+  const [blurProblem, setBlurProblem] = useState<string | null>(null);
+  const distanceProblem = distanceCheck.ok ? blurProblem : distanceCheck.message;
   const canLock = !disabled && !lineage?.issue && lineage?.state !== "conflict" && !captureActive && Boolean(selectedCandidateId) && !calibration?.locked;
   const captured = Math.min(2, Math.max(0, Math.floor(capturedPoints)));
   // T-02: separate scales are only ever offered while two references measured between two points conflict.
@@ -184,7 +190,22 @@ export function CalibrationPanel({
                 type="text"
                 inputMode="decimal"
                 value={distanceValue}
-                onChange={(event) => onDistanceValueChange(event.currentTarget.value)}
+                onChange={(event) => {
+                  setBlurProblem(null);
+                  onDistanceValueChange(event.currentTarget.value);
+                }}
+                onBlur={() => {
+                  if (distanceValue.trim() !== "" && !distanceCheck.ok) {
+                    setBlurProblem(distanceCheck.message ?? "Type a positive distance.");
+                    onDistanceValueChange(lastValidDistance.current);
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    event.currentTarget.blur();
+                  }
+                }}
                 aria-invalid={distanceProblem !== null}
                 aria-describedby={distanceProblem ? "calibration-distance-problem" : undefined}
                 placeholder={unit === "ft" || unit === "in" ? "e.g. 13' 6\" or 13.5" : "e.g. 5.4"}

@@ -52,6 +52,7 @@ import { ParametersSection } from "./ParametersSection";
 import { NotesSection } from "./NotesSection";
 import { curveOf } from "./draftingCurves.ts";
 import { annotationHeading } from "./inspectorHeading.ts";
+import { guardNumericInput, type NumericGuardOptions } from "../numericInputGuard.ts";
 import "./designProblems.css";
 
 type ArchitectInspectorDraftScope = { projectId: string; entityId: string };
@@ -147,16 +148,23 @@ export function NumberField({
   value,
   onCommit,
   step = 1,
+  guard,
 }: {
   label: string;
   value: number;
   onCommit: (n: number) => boolean | void;
   step?: number;
+  guard?: Omit<NumericGuardOptions, "label">;
 }) {
   const { scope, text, setDraft, isHandlerCurrent } = useInspectorDraft(String(value));
+  const [guardError, setGuardError] = useState<string | null>(null);
   const fieldId = useId(), problem = useContext(InspectorProblemContext);
   const refusal = problem?.message && problem.owner === fieldId ? problem.message : null;
+  const displayedProblem = guardError ?? refusal;
   // #221: Whenever an edit is rejected, restore the last valid value into the input box so the stale rejected number does not stay behind.
+  useEffect(() => {
+    setGuardError(null);
+  }, [value, scope?.projectId, scope?.entityId]);
   useEffect(() => {
     if (refusal) {
       setDraft({ scope, text: String(value) });
@@ -170,19 +178,26 @@ export function NumberField({
         type="number"
         value={text}
         step={step}
-        aria-invalid={refusal ? true : undefined}
-        aria-describedby={refusal ? fieldId + "-problem" : undefined}
+        aria-invalid={displayedProblem ? true : undefined}
+        aria-describedby={displayedProblem ? fieldId + "-problem" : undefined}
         onChange={(e) => {
           if (!isHandlerCurrent()) return;
+          setGuardError(null);
           setDraft({ scope, text: e.target.value });
         }}
         onBlur={(e) => {
           if (!isHandlerCurrent()) return;
           const entered = e.currentTarget.value;
-          const n = Number(entered);
-          if (entered.trim() && Number.isFinite(n) && n !== value) {
+          const checked = guardNumericInput(entered, { mode: "signed", ...guard, label });
+          if (!checked.ok) {
+            setGuardError(checked.error);
+            setDraft({ scope, text: String(value) });
+            return;
+          }
+          setGuardError(null);
+          if (checked.value !== value) {
             problem?.claim(fieldId);
-            const ok = onCommit(n);
+            const ok = onCommit(checked.value);
             if (ok === false) setDraft({ scope, text: String(value) });
           } else {
             setDraft({ scope, text: String(value) });
@@ -196,7 +211,7 @@ export function NumberField({
         }}
       />
     </label>
-    {refusal ? <p id={fieldId + "-problem"} className="arch-field-problem">{refusal} Restored {value}.</p> : null}
+    {displayedProblem ? <p id={fieldId + "-problem"} className="arch-field-problem" role="alert">{displayedProblem} Restored {value}.</p> : null}
     </>
   );
 }
@@ -333,6 +348,7 @@ export function ArchitectInspector({
       <NumberField
         label="Thickness mm"
         value={l.thickness}
+        guard={{ mode: "positive", unit: "mm" }}
         onCommit={(v) => editLayer(l.id, { thickness: v })}
       />
       <label className="arch-field">
@@ -371,17 +387,20 @@ export function ArchitectInspector({
         label="Rate per m² (0 = unknown)"
         value={l.rateM2 ?? 0}
         step={0.01}
+        guard={{ mode: "nonnegative", max: 1e7 }}
         onCommit={(v) => editLayer(l.id, { rateM2: v === 0 ? null : v })}
       />
       <NumberField
         label="Specified density kg/m³ (0 = unknown)"
         value={l.densityKgM3 ?? 0}
+        guard={{ mode: "nonnegative" }}
         onCommit={(v) => editLayer(l.id, { densityKgM3: v === 0 ? null : v })}
       />
       <NumberField
         label="Waste allowance %"
         value={l.wastePercent}
         step={0.1}
+        guard={{ mode: "nonnegative", max: 100, unit: "%" }}
         onCommit={(v) => editLayer(l.id, { wastePercent: v })}
       />
     </div>
@@ -508,6 +527,7 @@ export function ArchitectInspector({
             label="Wall length mm"
             value={roundCoordMm(distance(w.a, w.b))}
             step={0.1}
+            guard={{ mode: "positive", unit: "mm" }}
             onCommit={(v) => {
               if (!Number.isFinite(v) || v <= 0) {
                 onProblem?.("Wall length must be greater than 0 mm. The design was not changed.");
@@ -520,12 +540,14 @@ export function ArchitectInspector({
           <NumberField
             label="Wall height mm"
             value={w.height}
+            guard={{ mode: "positive", unit: "mm" }}
             onCommit={(v) => change("walls", w.id, { height: v })}
           />
           <NumberField
             label="Curve bulge mm (0 = straight)"
             value={roundCoordMm(w.bulgeMm ?? 0)}
             step={50}
+            guard={{ mode: "signed", min: -50000, max: 50000, unit: "mm" }}
             onCommit={(v) => {
               const chord = distance(w.a, w.b);
               const limit = Math.round(chord * 0.49);
@@ -606,6 +628,7 @@ export function ArchitectInspector({
                 label="Panel count"
                 value={effectivePanelCount(o)}
                 step={1}
+                guard={{ mode: "nonnegative", integer: true, min: 0, max: 12 }}
                 onCommit={(v) => change("openings", o.id, { panelCount: Math.max(0, Math.min(12, Math.round(v))) })}
               />
               <label className="arch-field" style={{ flexDirection: "row", alignItems: "center", gap: "6px" }}>
@@ -688,22 +711,26 @@ export function ArchitectInspector({
             label="Opening centre along wall mm"
             value={roundCoordMm(o.offset)}
             step={0.1}
+            guard={{ mode: "signed", unit: "mm" }}
             onCommit={(v) => change("openings", o.id, { offset: roundCoordMm(v) })}
           />
           <NumberField
             label="Opening width mm"
             value={o.width}
+            guard={{ mode: "positive", unit: "mm" }}
             onCommit={(v) => change("openings", o.id, { width: v })}
           />
           <NumberField
             label="Opening height mm"
             value={o.height}
+            guard={{ mode: "positive", unit: "mm" }}
             onCommit={(v) => change("openings", o.id, { height: v })}
           />
           {o.kind !== "door" && (
             <NumberField
               label="Sill height mm"
               value={o.sill}
+              guard={{ mode: "nonnegative", unit: "mm" }}
               onCommit={(v) => change("openings", o.id, { sill: v })}
             />
           )}
@@ -789,10 +816,10 @@ export function ArchitectInspector({
             </select>
           </label>
           <div className="arch-field-pair">
-            <NumberField label="Width mm" value={skylight.width} onCommit={(v) => change("skylights", skylight.id, { width: v })} />
-            <NumberField label="Length mm" value={skylight.length} onCommit={(v) => change("skylights", skylight.id, { length: v })} />
-            <NumberField label="Centre X mm" value={roundCoordMm(skylight.center[0])} onCommit={(v) => change("skylights", skylight.id, { center: [roundCoordMm(v), skylight.center[1]] })} />
-            <NumberField label="Centre Y mm" value={roundCoordMm(skylight.center[1])} onCommit={(v) => change("skylights", skylight.id, { center: [skylight.center[0], roundCoordMm(v)] })} />
+            <NumberField label="Width mm" value={skylight.width} guard={{ mode: "positive", unit: "mm" }} onCommit={(v) => change("skylights", skylight.id, { width: v })} />
+            <NumberField label="Length mm" value={skylight.length} guard={{ mode: "positive", unit: "mm" }} onCommit={(v) => change("skylights", skylight.id, { length: v })} />
+            <NumberField label="Centre X mm" value={roundCoordMm(skylight.center[0])} guard={{ mode: "signed", unit: "mm" }} onCommit={(v) => change("skylights", skylight.id, { center: [roundCoordMm(v), skylight.center[1]] })} />
+            <NumberField label="Centre Y mm" value={roundCoordMm(skylight.center[1])} guard={{ mode: "signed", unit: "mm" }} onCommit={(v) => change("skylights", skylight.id, { center: [skylight.center[0], roundCoordMm(v)] })} />
           </div>
           <label className="arch-field" style={{ flexDirection: "row", alignItems: "center", gap: "8px" }}>
             <input type="checkbox" checked={Boolean(skylight.operable)} onChange={(e) => change("skylights", skylight.id, { operable: e.target.checked })} />
@@ -823,10 +850,10 @@ export function ArchitectInspector({
               </select>
             </label>
             <div className="arch-field-pair">
-              <NumberField label="Width mm" value={stair.width} onCommit={(v) => change("stairs", stair.id, { width: v })} />
-              <NumberField label="Run length mm" value={stair.length} onCommit={(v) => change("stairs", stair.id, { length: v })} />
-              <NumberField label="Total rise mm" value={stair.riseMm} onCommit={(v) => change("stairs", stair.id, { riseMm: v })} />
-              <NumberField label="Riser count" value={m.riserCount} onCommit={(v) => change("stairs", stair.id, { riserCount: Math.max(2, Math.round(v)) })} />
+              <NumberField label="Width mm" value={stair.width} guard={{ mode: "positive", unit: "mm" }} onCommit={(v) => change("stairs", stair.id, { width: v })} />
+              <NumberField label="Run length mm" value={stair.length} guard={{ mode: "positive", unit: "mm" }} onCommit={(v) => change("stairs", stair.id, { length: v })} />
+              <NumberField label="Total rise mm" value={stair.riseMm} guard={{ mode: "positive", unit: "mm" }} onCommit={(v) => change("stairs", stair.id, { riseMm: v })} />
+              <NumberField label="Riser count" value={m.riserCount} guard={{ mode: "positive", integer: true, min: 2, max: 60 }} onCommit={(v) => change("stairs", stair.id, { riserCount: Math.max(2, Math.round(v)) })} />
             </div>
             <label className="arch-field" style={{ flexDirection: "row", alignItems: "center", gap: "8px" }}>
               <input type="checkbox" checked={stair.cutUpperSlab !== false} onChange={(e) => change("stairs", stair.id, { cutUpperSlab: e.target.checked })} />
@@ -870,6 +897,7 @@ export function ArchitectInspector({
             <NumberField
               label="Width mm"
               value={column.widthMm}
+              guard={{ mode: "positive", unit: "mm" }}
               onCommit={(v) => {
                 const nextDepth = column.shape === "round" ? v : column.depthMm;
                 const nextMaterial = resolveColumnMaterialOnEdit(
@@ -887,6 +915,7 @@ export function ArchitectInspector({
             <NumberField
               label="Depth mm"
               value={column.depthMm}
+              guard={{ mode: "positive", unit: "mm" }}
               onCommit={(v) => {
                 const nextMaterial = resolveColumnMaterialOnEdit(
                   column.material,
@@ -900,7 +929,7 @@ export function ArchitectInspector({
                 change("columns", column.id, { depthMm: v, material: nextMaterial });
               }}
             />
-            <NumberField label="Height mm" value={column.heightMm} onCommit={(v) => change("columns", column.id, { heightMm: v })} />
+            <NumberField label="Height mm" value={column.heightMm} guard={{ mode: "positive", unit: "mm" }} onCommit={(v) => change("columns", column.id, { heightMm: v })} />
           </div>
           <TextField label="Material" value={column.material} onCommit={(v) => change("columns", column.id, { material: v })} />
         </>
@@ -909,9 +938,9 @@ export function ArchitectInspector({
         <>
           <TextField label="Beam name" value={beam.name} onCommit={(v) => change("beams", beam.id, { name: v })} />
           <div className="arch-field-pair">
-            <NumberField label="Width mm" value={beam.widthMm} onCommit={(v) => change("beams", beam.id, { widthMm: v })} />
-            <NumberField label="Depth mm" value={beam.depthMm} onCommit={(v) => change("beams", beam.id, { depthMm: v })} />
-            <NumberField label="Underside height mm" value={beam.elevationMm} onCommit={(v) => change("beams", beam.id, { elevationMm: v })} />
+            <NumberField label="Width mm" value={beam.widthMm} guard={{ mode: "positive", unit: "mm" }} onCommit={(v) => change("beams", beam.id, { widthMm: v })} />
+            <NumberField label="Depth mm" value={beam.depthMm} guard={{ mode: "positive", unit: "mm" }} onCommit={(v) => change("beams", beam.id, { depthMm: v })} />
+            <NumberField label="Underside height mm" value={beam.elevationMm} guard={{ mode: "signed", unit: "mm" }} onCommit={(v) => change("beams", beam.id, { elevationMm: v })} />
           </div>
           <TextField label="Material" value={beam.material} onCommit={(v) => change("beams", beam.id, { material: v })} />
         </>
@@ -928,7 +957,7 @@ export function ArchitectInspector({
               <option value="solid">Solid parapet</option>
             </select>
           </label>
-          <NumberField label="Height mm" value={balustrade.heightMm} onCommit={(v) => change("balustrades", balustrade.id, { heightMm: v })} />
+          <NumberField label="Height mm" value={balustrade.heightMm} guard={{ mode: "positive", unit: "mm" }} onCommit={(v) => change("balustrades", balustrade.id, { heightMm: v })} />
         </>
       )}
       {servicePoint && (
@@ -939,6 +968,7 @@ export function ArchitectInspector({
             <NumberField
               label="Offset along wall mm"
               value={servicePoint.offsetMm ?? 0}
+              guard={{ mode: "nonnegative", unit: "mm" }}
               onCommit={(v) => change("servicePoints", servicePoint.id, { offsetMm: Math.max(0, v) })}
             />
           )}
@@ -946,12 +976,14 @@ export function ArchitectInspector({
             <NumberField
               label="Offset along roof edge mm"
               value={servicePoint.offsetMm ?? 0}
+              guard={{ mode: "nonnegative", unit: "mm" }}
               onCommit={(v) => change("servicePoints", servicePoint.id, { offsetMm: Math.max(0, v) })}
             />
           )}
           <NumberField
             label={servicePoint.type === "downpipe" ? "Drop height mm" : "Mounting height mm"}
             value={servicePoint.heightMm}
+            guard={{ mode: "nonnegative", unit: "mm" }}
             onCommit={(v) => change("servicePoints", servicePoint.id, { heightMm: Math.max(0, v) })}
           />
           <TextField label="Size / specification" value={servicePoint.sizeSpec ?? ""} onCommit={(v) => change("servicePoints", servicePoint.id, { sizeSpec: v })} />
@@ -1002,11 +1034,13 @@ export function ArchitectInspector({
               <NumberField
                 label="Slab thickness mm"
                 value={slab.thickness}
+                guard={{ mode: "positive", unit: "mm" }}
                 onCommit={(v) => change("slabs", slab.id, { thickness: v })}
               />
               <NumberField
                 label="Level offset mm"
                 value={slab.offset}
+                guard={{ mode: "signed", unit: "mm" }}
                 onCommit={(v) => change("slabs", slab.id, { offset: v })}
               />
             </div>
@@ -1022,6 +1056,7 @@ export function ArchitectInspector({
               <NumberField
                 label="Edge beam thickening mm"
                 value={slab.edgeThickeningMm ?? 0}
+                guard={{ mode: "nonnegative", unit: "mm" }}
                 onCommit={(v) => change("slabs", slab.id, { edgeThickeningMm: Math.max(0, v) })}
               />
             )}
@@ -1030,16 +1065,19 @@ export function ArchitectInspector({
                 <NumberField
                   label="Deck board width mm"
                   value={slab.deckBoardWidthMm ?? 140}
+                  guard={{ mode: "positive", unit: "mm" }}
                   onCommit={(v) => change("slabs", slab.id, { deckBoardWidthMm: v })}
                 />
                 <NumberField
                   label="Board thickness mm"
                   value={slab.deckBoardThicknessMm ?? 19}
+                  guard={{ mode: "positive", unit: "mm" }}
                   onCommit={(v) => change("slabs", slab.id, { deckBoardThicknessMm: v })}
                 />
                 <NumberField
                   label="Board gap mm"
                   value={slab.deckBoardGapMm ?? 5}
+                  guard={{ mode: "nonnegative", unit: "mm" }}
                   onCommit={(v) => change("slabs", slab.id, { deckBoardGapMm: v })}
                 />
                 <NumberField
@@ -1086,11 +1124,13 @@ export function ArchitectInspector({
           <NumberField
             label="Roof bearing above level mm"
             value={roof.offset}
+            guard={{ mode: "signed", unit: "mm" }}
             onCommit={(v) => change("roofs", roof.id, { offset: v })}
           />
           <NumberField
             label="Eave overhang mm"
             value={roof.eaves}
+            guard={{ mode: "nonnegative", max: 3000, unit: "mm" }}
             onCommit={(v) => change("roofs", roof.id, { eaves: v })}
           />
           <details>
@@ -1113,6 +1153,7 @@ export function ArchitectInspector({
                 label={label}
                 value={roof[key]}
                 step={0.1}
+                guard={{ mode: "positive", unit: "mm" }}
                 onCommit={(v) => change("roofs", roof.id, { [key]: v })}
               />
             ))}
@@ -1148,6 +1189,7 @@ export function ArchitectInspector({
                 label={"Edge " + (i + 1) + " pitch degrees"}
                 value={e.pitch}
                 step={0.5}
+                guard={{ mode: "nonnegative", min: 0, max: 89.9, unit: "°" }}
                 onCommit={(v) =>
                   change("roofs", roof.id, {
                     edges: roof.edges.map((a, j) => (i === j ? { ...a, pitch: v } : a)),
@@ -1269,6 +1311,7 @@ export function ArchitectInspector({
           <NumberField
             label="Arc radius mm"
             value={arc.radius}
+            guard={{ mode: "positive", unit: "mm" }}
             onCommit={(v) => change("arcs", arc.id, { radius: v })}
           />
           <NumberField
@@ -1303,6 +1346,7 @@ export function ArchitectInspector({
         <NumberField
           label="Circle radius mm"
           value={circle.radius}
+          guard={{ mode: "positive", unit: "mm" }}
           onCommit={(v) => change("circles", circle.id, { radius: v })}
         />
       )}
@@ -1370,11 +1414,13 @@ export function ArchitectInspector({
           <NumberField
             label="Level FFL mm"
             value={level.elevation}
+            guard={{ mode: "signed", unit: "mm" }}
             onCommit={(v) => change("levels", level.id, { elevation: v })}
           />
           <NumberField
             label="Default ceiling height mm"
             value={level.height}
+            guard={{ mode: "positive", unit: "mm" }}
             onCommit={(v) => change("levels", level.id, { height: v })}
           />
           <p className="arch-note">

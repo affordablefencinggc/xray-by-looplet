@@ -9,7 +9,8 @@ import { createBrowserPhotoStore } from "./evidence.ts";
 import { MATERIALS_DB, restoreMaterialDatabase } from "./projectMaterialsPersistence.ts";
 import { PRESENT_SCENES_DB, PRESENT_SCENES_STORE, readRawPresentScenes } from "./presentMode.ts";
 import { COLLAB_PINS_DB, COLLAB_PINS_STORE, readRawProjectPins } from "./collaborationPins.ts";
-import { syncRestoredArchitectToIdb } from "./architect/architectIdb.ts";
+import { MAX_LOCAL_MIRROR_CHARS, readArchitectRawForBackup, syncRestoredArchitectToIdb } from "./architect/architectIdb.ts";
+import { readModuleRecordAsync, syncRestoredModuleToIdb } from "./persistence/moduleIdbCache.ts";
 
 export const RESTORE_DATABASE = "xray-workspace-restore-v1";
 const JOURNAL_STORE = "journal";
@@ -107,7 +108,7 @@ function currentJob() {
 }
 function browserReadPorts() {
   const plans = createBrowserPlanStore(), photos = createBrowserPhotoStore();
-  return { currentJob, readLocal: (key: string) => localStorage.getItem(key),
+  return { currentJob, readLocal: (key: string) => readRecord("local", key),
     readMaterials: async (id: string) => {
       const result = await restoreMaterialDatabase(id);
       if (result.blocked || result.error) throw Error(result.error ?? "Materials cannot be read.");
@@ -119,7 +120,18 @@ function browserReadPorts() {
     photo: (projectId: string, id: string, expected: ProjectBackup["job"]["photos"][number]) => photos.get(projectId, id, expected) };
 }
 async function readRecord(storage: RestoreMutation["storage"], key: string): Promise<string | null> {
-  if (storage === "local") return localStorage.getItem(key);
+  if (storage === "local") {
+    if (key.startsWith("xray:price-books:v1:")) {
+      return await readModuleRecordAsync(key, localStorage);
+    }
+    if (key.startsWith("xray:architect:v1:")) {
+      const localVal = localStorage.getItem(key);
+      if (localVal !== null) return localVal;
+      const projectId = decodeURIComponent(key.slice("xray:architect:v1:".length));
+      return await readArchitectRawForBackup(projectId);
+    }
+    return localStorage.getItem(key);
+  }
   const [database, storeName, label] = storage === "presentScenes"
     ? [PRESENT_SCENES_DB, PRESENT_SCENES_STORE, "Present Mode scenes"]
     : storage === "collaborationPins"
@@ -134,6 +146,29 @@ async function readRecord(storage: RestoreMutation["storage"], key: string): Pro
 }
 /** Serialized with draft autosaves; CAS is checked only after acquiring their key lock. */
 export async function compareWriteLocalRestore(item: RestoreMutation, expected: string | null, value: string | null) {
+  if (item.key.startsWith("xray:price-books:v1:")) {
+    if (await readModuleRecordAsync(item.key, localStorage) !== expected) throw Error(`${item.label} changed before restoration.`);
+    await syncRestoredModuleToIdb(item.key, value, localStorage);
+    return;
+  }
+  if (item.key.startsWith("xray:architect:v1:")) {
+    const projectId = decodeURIComponent(item.key.slice("xray:architect:v1:".length));
+    const current = localStorage.getItem(item.key) ?? await readArchitectRawForBackup(projectId);
+    if (current !== expected) throw Error(`${item.label} changed before restoration.`);
+    const hasIdb = typeof indexedDB !== "undefined" && indexedDB !== null;
+    if (value === null || (hasIdb && value.length > MAX_LOCAL_MIRROR_CHARS)) {
+      localStorage.removeItem(item.key);
+    } else {
+      try {
+        localStorage.setItem(item.key, value);
+      } catch (err) {
+        if (!hasIdb) throw err;
+        localStorage.removeItem(item.key);
+      }
+    }
+    await syncRestoredArchitectToIdb(projectId, value);
+    return;
+  }
   const write = () => {
     if (localStorage.getItem(item.key) !== expected) throw Error(`${item.label} changed before restoration.`);
     if (value === null) localStorage.removeItem(item.key); else localStorage.setItem(item.key, value);
@@ -142,10 +177,6 @@ export async function compareWriteLocalRestore(item: RestoreMutation, expected: 
     if (!navigator.locks) throw Error("This browser cannot protect industry draft restoration.");
     await navigator.locks.request(item.key, { mode: "exclusive" }, write);
   } else write();
-  if (item.key.startsWith("xray:architect:v1:")) {
-    const projectId = decodeURIComponent(item.key.slice("xray:architect:v1:".length));
-    await syncRestoredArchitectToIdb(projectId, value);
-  }
 }
 async function compareWrite(item: RestoreMutation, expected: string | null, value: string | null) {
   if (item.storage === "local") return compareWriteLocalRestore(item, expected, value);

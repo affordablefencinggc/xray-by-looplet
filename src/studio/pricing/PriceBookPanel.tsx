@@ -52,6 +52,7 @@ import type { FencingStockRule } from "../fencingStockContract.ts";
 import { FencingStockPanel } from "../FencingStockPanel.tsx";
 import { tableXlsx, XLSX_MIME } from "../tabularXlsx.ts";
 import { isPackUnit, normalizeMaterialQuantity, type UnitNormalization } from "./unitNormalization.ts";
+import { guardNumericInput, guardOptionalNumericInput } from "../numericInputGuard.ts";
 
 /** Committed material-register lines offered to the worksheet; `current` is false once the takeoff changed after the build. */
 export type PriceBookBomSource = BomPricingSource & { current: boolean };
@@ -81,10 +82,12 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
   const [saveState, setSaveState] = useState<PriceBookSaveState | null>(null), lastAttempt = useRef<{ next: PriceBookLibrary; message: string } | null>(null);
   const [tab, setTab] = useState<"library" | "import" | "worksheet">("library"), [archived, setArchived] = useState(false), [search, setSearch] = useState("");
   const [file, setFile] = useState<SourceFile | null>(null), [delimiter, setDelimiter] = useState<"," | ";" | "\t">(","), [mapping, setMapping] = useState<PriceMapping | null>(null);
-  const [worksheet, setWorksheet] = useState(""), [headerRow, setHeaderRow] = useState(1), [readingWorkbook, setReadingWorkbook] = useState(false);
+  const [worksheet, setWorksheet] = useState(""), [headerRow, setHeaderRow] = useState(1), [headerRowText, setHeaderRowText] = useState("1"), [headerRowError, setHeaderRowError] = useState(""), [readingWorkbook, setReadingWorkbook] = useState(false);
   const [name, setName] = useState(""), [targetId, setTargetId] = useState(""), [supplier, setSupplier] = useState(""), [currency, setCurrency] = useState("AUD"), [decimals, setDecimals] = useState(2);
-  const [tax, setTax] = useState<"inclusive" | "exclusive" | "unspecified">("unspecified"), [taxPercent, setTaxPercent] = useState(""), [effectiveDate, setEffectiveDate] = useState(""), [sourceReference, setSourceReference] = useState("");
-  const [review, setReview] = useState<PriceImport | null>(null), [selection, setSelection] = useState<RateSelection | null>(null), [quantity, setQuantity] = useState(""), [takeoffItem, setTakeoffItem] = useState("");
+  const [tax, setTax] = useState<"inclusive" | "exclusive" | "unspecified">("unspecified"), [taxPercent, setTaxPercent] = useState(""), [taxPercentError, setTaxPercentError] = useState(""), [effectiveDate, setEffectiveDate] = useState(""), [sourceReference, setSourceReference] = useState("");
+  const lastValidTaxPercent = useRef("");
+  const [review, setReview] = useState<PriceImport | null>(null), [selection, setSelection] = useState<RateSelection | null>(null), [quantity, setQuantity] = useState(""), [quantityBlurError, setQuantityBlurError] = useState(""), [takeoffItem, setTakeoffItem] = useState("");
+  const lastValidQuantity = useRef("");
   const [evidenceLineId, setEvidenceLineId] = useState<string | null>(null);
   const [highlightedLineId, setHighlightedLineId] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null), generation = useRef(0), currentJob = useRef(jobId); currentJob.current = jobId;
@@ -137,7 +140,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
   }, [file, delimiter, headerRow, selectedSheet]);
   function changeSource(next: { worksheet?: string; headerRow?: number; delimiter?: typeof delimiter }) {
     const selectedWorksheet = next.worksheet ?? worksheet, selectedHeader = next.headerRow ?? headerRow, separator = next.delimiter ?? delimiter;
-    setWorksheet(selectedWorksheet); setHeaderRow(selectedHeader); setDelimiter(separator); setReview(null);
+    setWorksheet(selectedWorksheet); setHeaderRow(selectedHeader); if (next.headerRow !== undefined) { setHeaderRowText(String(selectedHeader)); setHeaderRowError(""); } setDelimiter(separator); setReview(null);
     try {
       const sheet = file?.kind === "xlsx" ? file.workbook.sheets.find(item => item.name === selectedWorksheet) : null;
       const updated = file?.kind === "csv" ? parsePriceCsv(file.text, separator, selectedHeader) : sheet ? workbookPriceTable(sheet, selectedHeader) : null;
@@ -234,7 +237,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     return (await save(added.library, added.message)) ? null : "The line was not saved. The reason is in the saved-status line under the lines.";
   }
   const typedCurrency = value?.books.at(-1)?.revisions.at(-1)?.metadata.currency ?? "AUD";
-  function chooseRate(b: PriceBook, rev: number, sourceLine: number) { setSelection({ bookId: b.id, revision: rev, sourceLine }); setQuantity(""); setTakeoffItem(""); setTab("worksheet"); setNotice(""); }
+  function chooseRate(b: PriceBook, rev: number, sourceLine: number) { setSelection({ bookId: b.id, revision: rev, sourceLine }); setQuantity(""); lastValidQuantity.current = ""; setQuantityBlurError(""); setTakeoffItem(""); setTab("worksheet"); setNotice(""); }
   const disabled = busy || !value || session?.blocked;
   // #219: Name every missing required field or validation blocker beside the Review import button.
   const importMissing: string[] = [];
@@ -278,14 +281,14 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
           <p className="price-help">Fields marked * are required before reviewing the import.</p>
           <div className="price-fields">
           {file.kind === "csv" ? <label>Separator<select aria-label="Price file separator" value={delimiter} onChange={e => changeSource({ delimiter: e.target.value as typeof delimiter })}><option value=",">Comma</option><option value=";">Semicolon</option><option value={"\t"}>Tab</option></select></label> : <label>Workbook worksheet *<select aria-label="Workbook worksheet" required aria-required="true" value={worksheet} onChange={e => changeSource({ worksheet: e.target.value, headerRow: 1 })}><option value="">Choose a worksheet</option>{file.workbook.sheets.map(sheet => <option key={sheet.name} value={sheet.name}>{sheet.name}{sheet.issue ? " (needs a smaller table)" : ""}</option>)}</select></label>}
-          <label>Header row *<input aria-label="Price header row" required aria-required="true" type="number" min={1} max={100} value={headerRow || ""} onChange={e => changeSource({ headerRow: Number(e.target.value) })} /></label>
+          <label>Header row *<input aria-label="Price header row" required aria-required="true" type="number" min={1} max={100} value={headerRowText} aria-invalid={headerRowError ? true : undefined} onChange={e => { const raw = e.target.value; setHeaderRowText(raw); setHeaderRowError(""); const check = guardNumericInput(raw, { mode: "positive", integer: true, min: 1, max: 100 }); if (check.ok) changeSource({ headerRow: check.value }); }} onBlur={e => { const check = guardNumericInput(e.currentTarget.value, { mode: "positive", integer: true, min: 1, max: 100, label: "Header row" }); if (!check.ok) { setHeaderRowError(check.error); setHeaderRowText(String(headerRow)); return; } setHeaderRowError(""); setHeaderRowText(String(check.value)); if (check.value !== headerRow) changeSource({ headerRow: check.value }); }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} />{headerRowError && <span role="alert" className="price-warning">{headerRowError}</span>}</label>
           <label>Save as<select value={targetId} onChange={e => setTargetId(e.target.value)}><option value="">New price book</option>{value?.books.filter(b => !b.archived).map(b => <option key={b.id} value={b.id}>New revision of {b.name}</option>)}</select></label>
           {!targetId && <label>Price book name *<input required aria-required="true" maxLength={120} value={name} onChange={e => setName(e.target.value)} /></label>}
           <label>Supplier *<input required aria-required="true" maxLength={200} value={supplier} onChange={e => setSupplier(e.target.value)} /></label>
           <label>Currency code *<input required aria-required="true" maxLength={3} value={currency} onChange={e => setCurrency(e.target.value.toUpperCase())} /></label>
           <label>Amount decimal places<select value={decimals} onChange={e => setDecimals(Number(e.target.value))}>{[0, 1, 2, 3, 4].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
           <label>Tax basis<select value={tax} onChange={e => setTax(e.target.value as typeof tax)}><option value="unspecified">Unspecified</option><option value="exclusive">Tax excluded</option><option value="inclusive">Tax included</option></select></label>
-          {tax !== "unspecified" && <label>Tax percent (optional)<input inputMode="decimal" value={taxPercent} onChange={e => setTaxPercent(e.target.value)} placeholder="Leave blank if unknown" /></label>}
+          {tax !== "unspecified" && <label>Tax percent (optional)<input inputMode="decimal" value={taxPercent} aria-invalid={taxPercentError ? true : undefined} onChange={e => { const raw = e.target.value; setTaxPercentError(""); if (guardOptionalNumericInput(raw, { mode: "nonnegative", max: 100 }).ok) lastValidTaxPercent.current = raw; setTaxPercent(raw); }} onBlur={e => { const check = guardOptionalNumericInput(e.currentTarget.value, { mode: "nonnegative", max: 100, label: "Tax percent", unit: "%" }); if (!check.ok) { setTaxPercentError(check.error); setTaxPercent(lastValidTaxPercent.current); return; } setTaxPercentError(""); lastValidTaxPercent.current = e.currentTarget.value; }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} placeholder="Leave blank if unknown" />{taxPercentError && <span role="alert" className="price-warning">{taxPercentError}</span>}</label>}
           <label>Effective date *<input required aria-required="true" type="date" value={effectiveDate} onChange={e => setEffectiveDate(e.target.value)} /></label>
           <label className="price-wide">Source reference *<input required aria-required="true" maxLength={2000} value={sourceReference} onChange={e => setSourceReference(e.target.value)} placeholder="Supplier quote number, catalogue or source URL" /></label>
         </div></>}
@@ -312,8 +315,8 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
         <TypedRateForm key={jobId} jobId={jobId} disabled={!!disabled} currency={typedCurrency} offers={takeoffOffers ?? []} onAdd={addTypedLine} /></details>
       {rate && rate.rate !== null && revision && book && <div className="price-review"><h3>Review priced line</h3><p><strong>{rate.description}</strong> · {rate.stockCode || "No stock code"}</p><p>{shownUnit ? <>{shownRate(rate.rate, rate.unit)} {revision.metadata.currency} / {shownUnit} (saved as {quoteRate(rate.rate)} / {rate.unit})</> : <>{quoteRate(rate.rate)} {revision.metadata.currency} / {rate.unit}</>} · {taxLabel(revision.metadata.taxBasis)} · {book.name} revision {revision.revision}</p>
         {book.revisions.length > revision.revision && <p>A newer revision exists. This line will use the older revision you selected.</p>}
-        <label>Quantity ({shownUnit ?? rate.unit})<input inputMode="decimal" value={quantity} onChange={e => setQuantity(e.target.value)} /></label>{quantityError && <p role="alert">{quantityError}</p>}
-        {!!takeoffOffers?.length && <label>Quantity from the takeoff<select aria-label="Quantity from the takeoff" value={takeoffItem} onChange={e => { const id = e.target.value; setTakeoffItem(id); const picked = takeoffOffers.find(o => o.itemId === id); if (picked) setQuantity(shownUnit && imperialUnitOf(picked.unit) === shownUnit ? offerQuantity(picked.quantity, picked.unit, units).quantity : picked.quantity); }}>
+        <label>Quantity ({shownUnit ?? rate.unit})<input inputMode="decimal" value={quantity} aria-invalid={(quantityError || quantityBlurError) ? true : undefined} onChange={e => { const raw = e.target.value; setQuantityBlurError(""); if (!raw.trim() || guardNumericInput(raw, { mode: "positive" }).ok) lastValidQuantity.current = raw; setQuantity(raw); }} onBlur={e => { const raw = e.currentTarget.value; if (!raw.trim()) return; if (shownUnit === "ft" && /['"]/.test(raw)) { if (!typedQuantityToMetric(raw, shownUnit)) { setQuantityBlurError("Type the quantity in feet, such as 13.5, or in feet and inches, such as 13' 6\"."); setQuantity(lastValidQuantity.current); } return; } const check = guardNumericInput(raw, { mode: "positive", label: "Quantity", unit: shownUnit ?? rate.unit }); if (!check.ok) { setQuantityBlurError(check.error); setQuantity(lastValidQuantity.current); return; } setQuantityBlurError(""); lastValidQuantity.current = raw; }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} /></label>{(quantityError || quantityBlurError) && <p role="alert">{quantityError || quantityBlurError}</p>}
+        {!!takeoffOffers?.length && <label>Quantity from the takeoff<select aria-label="Quantity from the takeoff" value={takeoffItem} onChange={e => { const id = e.target.value; setTakeoffItem(id); const picked = takeoffOffers.find(o => o.itemId === id); if (picked) { const nextQty = shownUnit && imperialUnitOf(picked.unit) === shownUnit ? offerQuantity(picked.quantity, picked.unit, units).quantity : picked.quantity; setQuantity(nextQty); lastValidQuantity.current = nextQty; setQuantityBlurError(""); } }}>
           <option value="">Type it myself</option>{takeoffOffers.map(o => <option key={o.itemId} value={o.itemId}>{o.label}: {shownQuantity(o.quantity, o.unit, units)}</option>)}</select></label>}
         {rate && takeoffItem && (() => { const picked = takeoffOffers?.find(o => o.itemId === takeoffItem); return picked && picked.unit !== rate.unit.trim().toLowerCase().replace("\u00b2", "2") ? <p role="alert" className="price-warning">The takeoff counts this in {picked.unit} but the rate is per {rate.unit}. Check the unit before adding the line.</p> : null; })()}
         {amount && <p className="price-amount">Line amount: {revision.metadata.currency} {amount} · {taxLabel(revision.metadata.taxBasis)}</p>}
@@ -409,6 +412,11 @@ function BomPricingRow({ line, options, disabled, initial, reason: savedReason, 
   initial: { rate: string; factor?: string; normalization?: UnitNormalization; roundUp: boolean } | null; onSave: (key: string, rate: string, normalization: UnitNormalization, roundUp: boolean, reason: string, kind: NoRateKind) => void }) {
   const [rate, setRate] = useState(initial?.rate ?? ""), [normalization, setNormalization] = useState<UnitNormalization>(initial?.normalization ?? { schema: "xray.unit-normalization/v1" }), [roundUp, setRoundUp] = useState(initial?.roundUp ?? false);
   const [reason, setReason] = useState(savedReason), [kind, setKind] = useState<NoRateKind>(savedKind);
+  const [packQtyErrors, setPackQtyErrors] = useState<{ material?: string; rate?: string }>({});
+  const lastValidPackQty = useRef<{ material: string; rate: string }>({
+    material: initial?.normalization?.materialPackContents?.quantity ?? "",
+    rate: initial?.normalization?.ratePackContents?.quantity ?? "",
+  });
   const selectedRate = options.find(option => option.value === rate);
   const activeNormalization: UnitNormalization = { schema: "xray.unit-normalization/v1",
     ...(isPackUnit(line.unit) && normalization.materialPackContents ? { materialPackContents: normalization.materialPackContents } : {}),
@@ -426,8 +434,8 @@ function BomPricingRow({ line, options, disabled, initial, reason: savedReason, 
   };
   const chooseRate = (value: string) => { setRate(value); setNormalization({ schema: "xray.unit-normalization/v1" }); };
   const packContentsControls = (side: "material" | "rate", contents?: UnitNormalization["materialPackContents"]) => <label className="bom-pack-contents">{side === "material" ? "Material pack contents" : "Supplier pack contents"}<span>
-    <input aria-label={`${side} pack contents quantity for ${line.key}`} inputMode="decimal" value={contents?.quantity ?? ""} disabled={disabled} onChange={event => setPackContents(side, "quantity", event.target.value)} placeholder="Amount per pack" />
-    <select aria-label={`${side} pack contents unit for ${line.key}`} value={contents?.unit ?? ""} disabled={disabled} onChange={event => setPackContents(side, "unit", event.target.value)}><option value="">Choose unit</option><option value="each">each</option><option value="m">m</option><option value="cm">cm</option><option value="mm">mm</option><option value="m²">m²</option><option value="cm²">cm²</option><option value="mm²">mm²</option></select></span></label>;
+    <input aria-label={`${side} pack contents quantity for ${line.key}`} inputMode="decimal" value={contents?.quantity ?? ""} disabled={disabled} aria-invalid={packQtyErrors[side] ? true : undefined} onChange={event => { const raw = event.target.value; setPackQtyErrors(prev => ({ ...prev, [side]: undefined })); if (guardOptionalNumericInput(raw, { mode: "positive" }).ok) lastValidPackQty.current[side] = raw; setPackContents(side, "quantity", raw); }} onBlur={event => { const check = guardOptionalNumericInput(event.currentTarget.value, { mode: "positive", label: "Pack contents quantity" }); if (!check.ok) { setPackQtyErrors(prev => ({ ...prev, [side]: check.error })); setPackContents(side, "quantity", lastValidPackQty.current[side]); return; } setPackQtyErrors(prev => ({ ...prev, [side]: undefined })); lastValidPackQty.current[side] = event.currentTarget.value; }} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } }} placeholder="Amount per pack" />
+    <select aria-label={`${side} pack contents unit for ${line.key}`} value={contents?.unit ?? ""} disabled={disabled} onChange={event => setPackContents(side, "unit", event.target.value)}><option value="">Choose unit</option><option value="each">each</option><option value="m">m</option><option value="cm">cm</option><option value="mm">mm</option><option value="m²">m²</option><option value="cm²">cm²</option><option value="mm²">mm²</option></select></span>{packQtyErrors[side] && <small role="alert" className="price-warning">{packQtyErrors[side]}</small>}</label>;
   return <tr data-bom-key={line.key}><td><strong>{line.key}</strong><br />{line.description}</td><td className="price-scalar">{line.quantity} {line.unit}</td>
     <td><select aria-label={`Rate for ${line.key}`} value={rate} disabled={disabled} onChange={event => chooseRate(event.target.value)}><option value="">Not priced</option>{options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
       {!rate && <label>Why not priced<select aria-label={`Why ${line.key} is not priced`} value={kind} disabled={disabled} onChange={e => setKind(e.target.value as NoRateKind)}><option value="no-rate">No price</option><option value="quoted-only">Price only on a supplier quote</option></select></label>}
@@ -454,15 +462,21 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   const [from, setFrom] = useState(() => { try { return localStorage.getItem(QUOTE_FROM_KEY) ?? ""; } catch { return ""; } });
   const [abn, setAbn] = useState(() => { try { return localStorage.getItem("xray:quote-abn:v1") ?? ""; } catch { return ""; } });
   const [licenceNumber, setLicenceNumber] = useState(() => { try { return localStorage.getItem("xray:quote-licence:v1") ?? ""; } catch { return ""; } });
-  const [customer, setCustomer] = useState(""), [siteAddress, setSiteAddress] = useState(""), [validDays, setValidDays] = useState("30"), [notes, setNotes] = useState("");
+  const [customer, setCustomer] = useState(""), [siteAddress, setSiteAddress] = useState(""), [validDays, setValidDays] = useState("30"), [validDaysError, setValidDaysError] = useState(""), [notes, setNotes] = useState("");
+  const lastValidDays = useRef("30");
   const [reference, setReference] = useState(() => `Q-${localDate().replaceAll("-", "")}`), [working, setWorking] = useState(false);
   const [savedTo, setSavedTo] = useState<string | null>(null), [lastDraft, setLastDraft] = useState<QuoteDraft | null>(null);
   const [review, setReview] = useState<{ signature: string; quote: QuoteDraft } | null>(null), [selectedIssue, setSelectedIssue] = useState("");
   const [approvedBy, setApprovedBy] = useState(""), [approvalBasis, setApprovalBasis] = useState(""), [revisionLabel, setRevisionLabel] = useState("Rev A"), [exclusionsText, setExclusionsText] = useState(""), [sealCurrency, setSealCurrency] = useState("");
   const projectTax = resolveProjectTaxSetting(library);
   const [customTaxPct, setCustomTaxPct] = useState(() => String(library.customTaxPercent ?? 10));
+  const [customTaxError, setCustomTaxError] = useState("");
+  const lastValidCustomTax = useRef(String(library.customTaxPercent ?? 10));
   useEffect(() => {
-    setCustomTaxPct(String(library.customTaxPercent ?? 10));
+    const next = String(library.customTaxPercent ?? 10);
+    setCustomTaxPct(next);
+    lastValidCustomTax.current = next;
+    setCustomTaxError("");
   }, [library.customTaxPercent]);
   const unspecifiedTaxLines = useMemo(() => {
     const out: string[] = [];
@@ -678,12 +692,30 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
               inputMode="decimal"
               value={customTaxPct}
               disabled={disabled || working}
-              onChange={e => setCustomTaxPct(e.target.value)}
+              aria-invalid={customTaxError ? true : undefined}
+              onChange={e => {
+                const raw = e.target.value;
+                setCustomTaxError("");
+                if (guardNumericInput(raw, { mode: "nonnegative", max: 100 }).ok) lastValidCustomTax.current = raw;
+                setCustomTaxPct(raw);
+              }}
+              onBlur={e => {
+                const check = guardNumericInput(e.currentTarget.value, { mode: "nonnegative", max: 100, label: "Custom tax percent", unit: "%" });
+                if (!check.ok) {
+                  setCustomTaxError(check.error);
+                  setCustomTaxPct(lastValidCustomTax.current);
+                  return;
+                }
+                setCustomTaxError("");
+                lastValidCustomTax.current = e.currentTarget.value;
+              }}
+              onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }}
             />
             <button type="button" className="pill" disabled={disabled || working} onClick={() => void updateProjectTaxMode("custom", customTaxPct)}>
               Apply
             </button>
           </div>
+          {customTaxError && <span role="alert" className="price-warning">{customTaxError}</span>}
         </label>
       )}
     </div>
@@ -731,7 +763,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       <label>Builder / trade licence (optional)<input aria-label="Quote licence number" maxLength={60} value={licenceNumber} onChange={e => setLicenceNumber(e.target.value)} placeholder="e.g. QBCC 1234567" /></label>
       <label>Customer<input aria-label="Quote customer" maxLength={200} value={customer} onChange={e => setCustomer(e.target.value)} /></label>
       <label>Quote reference<input aria-label="Quote reference" maxLength={60} value={reference} onChange={e => setReference(e.target.value)} /></label>
-      <label>Valid for (days)<input aria-label="Quote validity days" inputMode="numeric" value={validDays} onChange={e => setValidDays(e.target.value)} /></label>
+      <label>Valid for (days)<input aria-label="Quote validity days" inputMode="numeric" value={validDays} aria-invalid={validDaysError ? true : undefined} onChange={e => { const raw = e.target.value; setValidDaysError(""); if (guardNumericInput(raw, { mode: "positive", integer: true, min: 1, max: 365 }).ok) lastValidDays.current = raw; setValidDays(raw); }} onBlur={e => { const check = guardNumericInput(e.currentTarget.value, { mode: "positive", integer: true, min: 1, max: 365, label: "Quote validity", unit: "days" }); if (!check.ok) { setValidDaysError(check.error); setValidDays(lastValidDays.current); return; } setValidDaysError(""); lastValidDays.current = String(check.value); }} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} />{validDaysError && <span role="alert" className="price-warning">{validDaysError}</span>}</label>
       <label className="price-wide">Site address<input aria-label="Quote site address" maxLength={300} value={siteAddress} onChange={e => setSiteAddress(e.target.value)} /></label>
       <label className="price-wide">Notes for the customer<textarea aria-label="Quote notes" maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></label>
     </div>
@@ -856,14 +888,16 @@ function SealSummary({ quote }: { quote: IssuedQuote }) {
 function AssemblyOverrideControl({ line, onOverride }: { line: PriceBookLibrary["worksheet"][number]; onOverride: (quantity: string, reason: string) => void }) {
   const [open, setOpen] = useState(false);
   const [qty, setQty] = useState(line.quantity);
+  const [qtyError, setQtyError] = useState("");
+  const lastValidQty = useRef(line.quantity);
   const [reason, setReason] = useState(line.assembly?.overrideReason ?? "");
   if (!open) {
     return <p className="price-help"><button type="button" className="pill" data-testid="qt-override-line-btn" onClick={() => setOpen(true)}>Override formula quantity</button></p>;
   }
   return <div className="qt-inline-override">
-    <label>Override quantity<input inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} /></label>
+    <label>Override quantity<input inputMode="decimal" value={qty} aria-invalid={qtyError ? true : undefined} onChange={(e) => { const raw = e.target.value; setQtyError(""); if (guardNumericInput(raw, { mode: "positive" }).ok) lastValidQty.current = raw; setQty(raw); }} onBlur={(e) => { const check = guardNumericInput(e.currentTarget.value, { mode: "positive", label: "Override quantity" }); if (!check.ok) { setQtyError(check.error); setQty(lastValidQty.current); return; } setQtyError(""); lastValidQty.current = e.currentTarget.value; }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }} />{qtyError && <span role="alert" className="price-warning">{qtyError}</span>}</label>
     <label>Reason<input maxLength={400} value={reason} placeholder="Site condition or supplier pack" onChange={(e) => setReason(e.target.value)} /></label>
-    <button type="button" className="pill primary" disabled={!qty.trim() || !reason.trim()} onClick={() => { onOverride(qty, reason); setOpen(false); }}>Save override</button>
+    <button type="button" className="pill primary" disabled={!qty.trim() || !reason.trim() || !guardNumericInput(qty, { mode: "positive" }).ok} onClick={() => { const check = guardNumericInput(qty, { mode: "positive", label: "Override quantity" }); if (!check.ok) { setQtyError(check.error); return; } onOverride(qty, reason); setOpen(false); }}>Save override</button>
     <button type="button" className="pill" onClick={() => setOpen(false)}>Cancel</button>
   </div>;
 }

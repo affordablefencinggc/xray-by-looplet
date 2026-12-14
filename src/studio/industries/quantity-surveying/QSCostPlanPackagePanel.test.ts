@@ -20,7 +20,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 mkdirSync(resolve("node_modules/.cache"), { recursive: true });
 const cache = mkdtempSync(resolve("node_modules/.cache/qs-package-panel-"));
 for (const file of ["QSCostPlanPackagePanel.tsx", "quantityForm.ts", "classification.ts", "report.ts", "qsPackageExport.ts", "qsRateBook.ts",
-  "qsWorksheetState.ts", "qsDeltaComparison.ts", "qsItemBinding.ts", "../deliveryRecord.ts", "../sourceBinding.ts", "../draftStorage.ts", "../../fencingStockContract.ts", "../../pricing/quoteRecord.ts", "../../pricing/unitNormalization.ts", "../../pricing/procurement.ts", "../../pricing/priceBooks.ts", "../../tabular.ts", "../../architect/pdfFonts.ts", "../../architect/pdfText.ts", "../../architect/pdfCoverage.ts"]) {
+  "qsWorksheetState.ts", "qsDeltaComparison.ts", "qsItemBinding.ts", "../deliveryRecord.ts", "../sourceBinding.ts", "../draftStorage.ts", "../../fencingStockContract.ts", "../../persistence/moduleIdbCache.ts", "../../pricing/quoteRecord.ts", "../../pricing/unitNormalization.ts", "../../pricing/procurement.ts", "../../pricing/priceBooks.ts", "../../tabular.ts", "../../architect/pdfFonts.ts", "../../architect/pdfText.ts", "../../architect/pdfCoverage.ts"]) {
   const code = ts.transpileModule(readFileSync(join(here, file), "utf8"), {
     fileName: file, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText.replace(/require\("[^"\n]+\.css"\);?/g, "")

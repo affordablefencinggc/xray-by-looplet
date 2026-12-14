@@ -61,6 +61,8 @@ import { WorkspaceDiagnostics } from "./WorkspaceDiagnostics.tsx";
 import { ProjectPlanSwitcher } from "./ProjectPlanSwitcher";
 import { ProjectLibrary } from "./ProjectLibrary";
 import { ProjectBackups } from "./ProjectBackups";
+import { migrateAllLegacyArchitectKeysToIdb } from "./architect/architectIdb";
+import { guardNumericInput } from "./numericInputGuard";
 import { ProjectDetails } from "./ProjectDetails";
 import { SourceDrawingRegister } from "./SourceDrawingRegister";
 import { SupportingDocumentRegister } from "./SupportingDocumentRegister";
@@ -402,6 +404,10 @@ function StudioContent() {
   const sourceTakeoffActive = s.pane === "components" && (activeDocument?.sha256 === ALTITUDE_SHA || activeDocument?.sha256 === CONNECTION_SOURCE.sha256);
   const scopedPlan = activePlanForCurrentProject(s);
   useEffect(() => { invalidateModelViews(s.job.id, scopedPlan?.documentId, scopedPlan?.sha256); }, [s.job.id, scopedPlan?.documentId, scopedPlan?.sha256]);
+
+  useEffect(() => {
+    void migrateAllLegacyArchitectKeysToIdb();
+  }, []);
 
   useEffect(() => {
     void s.hydratePersistence().then(() => {
@@ -2555,6 +2561,12 @@ function ModelViewMenu({ mode, demo, onMode, studyOpen, onStudy }: {
 function Stage() {
   const s = useStudio();
   const canvasRef = useRef<HTMLDivElement>(null);
+  const [heightText, setHeightText] = useState(() => String(s.height));
+  const [heightError, setHeightError] = useState<string | null>(null);
+  useEffect(() => {
+    setHeightText(String(s.height));
+    setHeightError(null);
+  }, [s.height]);
 
   function saveStill() {
     const canvas = canvasRef.current?.querySelector("canvas");
@@ -2575,13 +2587,46 @@ function Stage() {
           <span className="text-cbar">Local presentation geometry</span>
           <span className="text-cbar">Presentation height (m)</span>
           <input
+            aria-label="Presentation height (m)"
+            data-testid="stage-height-input"
             className="w-16 rounded-full bg-navy px-2.5 py-1.5 text-paper"
             type="number"
             min={0}
+            max={1000}
             step={0.1}
-            value={s.height}
-            onChange={(e) => s.setHeight(Number(e.target.value) || 0)}
+            value={heightText}
+            aria-invalid={heightError ? true : undefined}
+            aria-describedby={heightError ? "stage-height-error" : undefined}
+            onChange={(e) => {
+              const raw = e.target.value;
+              setHeightText(raw);
+              setHeightError(null);
+              const check = guardNumericInput(raw, { mode: "nonnegative", max: 1000, label: "Presentation height", unit: "m" });
+              if (check.ok) s.setHeight(check.value);
+            }}
+            onBlur={(e) => {
+              const check = guardNumericInput(e.currentTarget.value, { mode: "nonnegative", max: 1000, label: "Presentation height", unit: "m" });
+              if (!check.ok) {
+                setHeightError(check.error);
+                setHeightText(String(s.height));
+                return;
+              }
+              setHeightError(null);
+              setHeightText(String(check.value));
+              if (check.value !== s.height) s.setHeight(check.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                e.currentTarget.blur();
+              }
+            }}
           />
+          {heightError && (
+            <span id="stage-height-error" role="alert" data-testid="stage-height-error" className="text-xs text-paper" style={{ background: "#991b1b", padding: "2px 8px", borderRadius: "999px", fontSize: "12px" }}>
+              {heightError}
+            </span>
+          )}
           <button type="button" className="stage-btn" aria-pressed={s.showSrc} onClick={() => s.toggle("showSrc", s.job.id)}>
             Reference lines
           </button>

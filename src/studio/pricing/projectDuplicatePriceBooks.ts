@@ -1,4 +1,5 @@
 import { parsePriceBookLibrary, priceBookKey } from "./priceBooks.ts";
+import { wrapModuleStorageIfBrowser } from "../persistence/moduleIdbCache.ts";
 
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -9,19 +10,20 @@ type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
  */
 export function copyPriceBooksToDuplicate(storage: StorageLike, sourceId: string, targetId: string): { copied: boolean } {
   if (!targetId || targetId === sourceId) throw Error("A duplicate needs a fresh project identity for its price books.");
-  const raw = storage.getItem(priceBookKey(sourceId));
+  const targetStorage = wrapModuleStorageIfBrowser(storage);
+  const raw = targetStorage.getItem(priceBookKey(sourceId));
   if (raw === null) return { copied: false };
-  if (storage.getItem(priceBookKey(targetId)) !== null) throw Error("The new project already has price books; refusing to overwrite them.");
+  if (targetStorage.getItem(priceBookKey(targetId)) !== null) throw Error("The new project already has price books; refusing to overwrite them.");
   const source = parsePriceBookLibrary(raw, sourceId);
   const { issuedQuotes: _quotes, lastApply: _undo, ...kept } = structuredClone(source);
   const text = JSON.stringify({ ...kept, jobId: targetId });
   parsePriceBookLibrary(text, targetId);
-  storage.setItem(priceBookKey(targetId), text);
-  if (storage.getItem(priceBookKey(targetId)) !== text) throw Error("The duplicate's price books were not confirmed saved.");
+  targetStorage.setItem(priceBookKey(targetId), text);
+  if (targetStorage.getItem(priceBookKey(targetId)) !== text) throw Error("The duplicate's price books were not confirmed saved.");
   return { copied: true };
 }
 
 /** Removes only the duplicate's library, for a failed duplication. */
 export function removeDuplicatedPriceBooks(storage: StorageLike, targetId: string): void {
-  storage.removeItem(priceBookKey(targetId));
+  wrapModuleStorageIfBrowser(storage).removeItem(priceBookKey(targetId));
 }

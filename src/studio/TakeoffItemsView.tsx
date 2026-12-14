@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { ScrollableTable } from "./ScrollableTable.tsx";
 import { SQUARE_FOOT_M2, formatLength, formatQuantityWithUnit, parseArea, parseLength, useUnitSystem, type UnitSystem } from "./units.ts";
 import type { QuantityOrigin, TakeoffItem, TakeoffModelPartAssociation } from "./domain.ts";
@@ -30,14 +30,45 @@ const KIND_LABEL: Record<MeasurementKind, string> = { length: "Length (m)", area
 /** U-11: the same kinds named in the unit the screen shows. */
 const KIND_LABEL_IMPERIAL: Record<MeasurementKind, string> = { length: "Length (ft-in)", area: "Area (sq ft)", count: "Count (ea)" };
 const kindLabel = (kind: MeasurementKind, units: UnitSystem) => (units === "imperial" ? KIND_LABEL_IMPERIAL : KIND_LABEL)[kind];
+const NUMERIC_MAX_EXCLUSIVE = 1_000_000_000;
+const PLAIN_NUMBER = /^-?(?:\d+\.?\d*|\.\d+)$/;
+
+/** Inline waste % validation matching numericInputGuard rules (kept local so TakeoffItemsView.test.ts compiles this file standalone). */
+export function checkTakeoffWastePercent(text: string): { ok: true; value: number } | { ok: false; reason: string } {
+  const t = text.trim();
+  if (t === "") return { ok: false, reason: "Type a waste percentage from 0 to 100." };
+  if (/,/.test(t)) return { ok: false, reason: "Use a decimal point (.) with no commas." };
+  if (!PLAIN_NUMBER.test(t)) return { ok: false, reason: "Waste % must be a plain number from 0 to 100." };
+  const n = Number(t);
+  if (!Number.isFinite(n) || Math.abs(n) >= NUMERIC_MAX_EXCLUSIVE) return { ok: false, reason: "Waste % must be a finite number from 0 to 100." };
+  if (n < 0) return { ok: false, reason: "Waste % cannot be negative. Type 0 or more." };
+  if (n > 100) return { ok: false, reason: "Waste % cannot exceed 100." };
+  return { ok: true, value: Object.is(n, -0) ? 0 : n };
+}
+
 /** A pack size typed for an item, read in the shown units (bare numbers too); stored in m, m² or each. */
 export function readPackSize(text: string, kind: MeasurementKind, units: UnitSystem): { ok: true; value: number | null } | { ok: false; reason: string } {
   const t = text.trim();
   if (t === "") return { ok: true, value: null };
-  if (kind === "count") { const n = Number(t); return Number.isFinite(n) && n > 0 ? { ok: true, value: n } : { ok: false, reason: "Type a pack count above zero." }; }
-  if (kind === "length") { const read = parseLength(t, units); return read.ok ? { ok: true, value: read.metres } : read; }
+  if (kind === "count") {
+    if (/,/.test(t)) return { ok: false, reason: "Use a decimal point (.) with no commas." };
+    if (!PLAIN_NUMBER.test(t)) return { ok: false, reason: "Type a whole pack count above zero." };
+    const n = Number(t);
+    if (!Number.isFinite(n) || n <= 0) return { ok: false, reason: "Type a pack count above zero." };
+    if (n >= NUMERIC_MAX_EXCLUSIVE) return { ok: false, reason: "Pack count must be less than 1,000,000,000." };
+    if (!Number.isInteger(n)) return { ok: false, reason: "Pack count for whole items must be a whole number (e.g. 1, 10)." };
+    return { ok: true, value: n };
+  }
+  if (kind === "length") {
+    const read = parseLength(t, units);
+    if (!read.ok) return read;
+    if (read.metres >= NUMERIC_MAX_EXCLUSIVE) return { ok: false, reason: "Stock length must be less than 1,000,000,000 m." };
+    return { ok: true, value: read.metres };
+  }
   const read = parseArea(t, units);
-  return read.ok ? { ok: true, value: read.squareMetres } : read;
+  if (!read.ok) return read;
+  if (read.squareMetres >= NUMERIC_MAX_EXCLUSIVE) return { ok: false, reason: "Pack area must be less than 1,000,000,000 m²." };
+  return { ok: true, value: read.squareMetres };
 }
 /** A stored pack size written back in the shown units, so the field reads what the person typed. */
 function packText(value: number | undefined, kind: MeasurementKind, units: UnitSystem): string {
@@ -156,8 +187,11 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
   const [name, setName] = useState("");
   const [kind, setKind] = useState<MeasurementKind>("length");
   const [waste, setWaste] = useState("0");
+  const [wasteError, setWasteError] = useState("");
+  const lastValidWaste = useRef("0");
   const [pack, setPack] = useState("");
   const [packError, setPackError] = useState("");
+  const lastValidPack = useRef("");
   const units = useUnitSystem();
   const show = (quantity: number, unit: string) => formatQuantityWithUnit(quantity, unit as "m" | "m²" | "ea", units);
   /** A bold figure: metric keeps its unit outside the bold, as before; imperial bolds the whole feet-inches or sq ft figure. */
@@ -183,13 +217,17 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    const wasteCheck = checkTakeoffWastePercent(waste);
+    if (!wasteCheck.ok) { setWasteError(wasteCheck.reason); return; }
+    setWasteError("");
     const packSize = readPackSize(pack, kind, units);
     if (!packSize.ok) { setPackError(packSize.reason); return; }
     setPackError("");
-    const accepted = props.onAdd({ name, kind, wastePercent: Number(waste), ...(packSize.value === null ? {} : { packSize: packSize.value }) });
+    const accepted = props.onAdd({ name, kind, wastePercent: wasteCheck.value, ...(packSize.value === null ? {} : { packSize: packSize.value }) });
     if (accepted === false) return;
     setName("");
     setPack("");
+    lastValidPack.current = "";
   }
 
   const originCounts = (Object.keys(ORIGIN_LABEL) as QuantityOrigin[]).map((origin) => ({
@@ -242,11 +280,76 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
         </label>
         <label>
           <span>Waste %</span>
-          <input type="number" min={0} max={100} step={0.5} value={waste} onChange={(event) => setWaste(event.target.value)} />
+          <input
+            type="number"
+            min={0}
+            max={100}
+            step={0.5}
+            value={waste}
+            aria-invalid={wasteError ? true : undefined}
+            onChange={(event) => {
+              const raw = event.target.value;
+              setWaste(raw);
+              setWasteError("");
+              if (checkTakeoffWastePercent(raw).ok) lastValidWaste.current = raw;
+            }}
+            onBlur={() => {
+              const check = checkTakeoffWastePercent(waste);
+              if (!check.ok) {
+                setWasteError(check.reason);
+                setWaste(lastValidWaste.current);
+              } else {
+                setWasteError("");
+                lastValidWaste.current = String(check.value);
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                const check = checkTakeoffWastePercent(waste);
+                if (!check.ok) {
+                  event.preventDefault();
+                  setWasteError(check.reason);
+                  setWaste(lastValidWaste.current);
+                }
+              }
+            }}
+          />
         </label>
+        {wasteError && <p role="alert" className="takeoff-warning">{wasteError}</p>}
         <label>
           <span>Stock length / pack (optional)</span>
-          <input type={units === "metric" ? "number" : "text"} min={0} step="any" value={pack} aria-invalid={packError ? true : undefined} onChange={(event) => { setPack(event.target.value); setPackError(""); }}
+          <input
+            type={units === "metric" ? "number" : "text"}
+            min={0}
+            step="any"
+            value={pack}
+            aria-invalid={packError ? true : undefined}
+            onChange={(event) => {
+              const raw = event.target.value;
+              setPack(raw);
+              setPackError("");
+              if (readPackSize(raw, kind, units).ok) lastValidPack.current = raw;
+            }}
+            onBlur={() => {
+              const check = readPackSize(pack, kind, units);
+              if (!check.ok) {
+                setPackError(check.reason);
+                setPack(lastValidPack.current);
+              } else {
+                setPackError("");
+                lastValidPack.current = pack;
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                const check = readPackSize(pack, kind, units);
+                if (!check.ok) {
+                  event.preventDefault();
+                  setPackError(check.reason);
+                  setPack(lastValidPack.current);
+                }
+              }
+            }}
             placeholder={units === "metric" ? "e.g. 6 m length, 10 m2 pack" : "e.g. 20' length, 100 sq ft pack"} />
         </label>
         {packError && <p role="alert" className="takeoff-warning">{packError}</p>}
@@ -360,32 +463,8 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                 </td>
                 <td className="takeoff-number">
                   {total.overlapHeld > 0 ? <strong className="takeoff-warning">Withheld</strong> : strong(total.orderQuantity, total.unit)}
-                  <label className="takeoff-waste">
-                    <span className="sr-only">Waste percent for {total.item.name}</span>
-                    <input
-                      type="number" min={0} max={100} step={0.5} defaultValue={total.item.wastePercent}
-                      key={`${total.item.id}:${total.item.wastePercent}`}
-                      onBlur={(event) => {
-                        const value = Number(event.target.value);
-                        if (value !== total.item.wastePercent) props.onUpdate(total.item.id, { wastePercent: value });
-                      }}
-                    />%
-                  </label>
-                  <label className="takeoff-waste">
-                    <span className="sr-only">Stock length or pack size for {total.item.name}</span>
-                    <input
-                      type={units === "metric" ? "number" : "text"} min={0} step="any" placeholder="pack" defaultValue={packText(total.item.packSize, total.item.kind, units)}
-                      key={`${total.item.id}:pack:${total.item.packSize ?? ""}:${error ?? ""}:${units}`}
-                      onBlur={(event) => {
-                        const text = event.target.value.trim();
-                        if (text === packText(total.item.packSize, total.item.kind, units)) return;
-                        const read = units === "metric" ? { ok: true as const, value: text === "" ? null : Number(text) } : readPackSize(text, total.item.kind, units);
-                        if (!read.ok) { event.target.setCustomValidity(read.reason); event.target.reportValidity(); return; }
-                        event.target.setCustomValidity("");
-                        if (read.value !== (total.item.packSize ?? null)) props.onUpdate(total.item.id, { packSize: read.value });
-                      }}
-                    /> {units === "metric" ? total.unit : total.unit === "m" ? "ft-in" : total.unit === "m²" ? "sq ft" : total.unit}
-                  </label>
+                  <ItemWasteField key={`${total.item.id}:${total.item.wastePercent}`} item={total.item} onCommit={(wastePercent) => props.onUpdate(total.item.id, { wastePercent })} />
+                  <ItemPackField key={`${total.item.id}:pack:${total.item.packSize ?? ""}:${error ?? ""}:${units}`} item={total.item} unitLabel={total.unit} units={units} onCommit={(packSize) => props.onUpdate(total.item.id, { packSize })} />
                   {total.overlapHeld === 0 && total.purchase && (
                     <small className="takeoff-purchase">
                       Buy {total.purchase.packs} x {show(total.purchase.packSize, total.unit)} = {show(total.purchase.purchasedQuantity, total.unit)} ({show(total.purchase.surplusQuantity, total.unit)} left over)
@@ -872,6 +951,95 @@ function ItemNameField({ item, onCommit }: { item: TakeoffItem; onCommit: (value
       onBlur={commit}
       onKeyDown={(event) => { if (event.key === "Enter") (event.target as HTMLInputElement).blur(); }}
     />
+  );
+}
+
+function ItemWasteField({ item, onCommit }: { item: TakeoffItem; onCommit: (wastePercent: number) => void }) {
+  const [text, setText] = useState(() => String(item.wastePercent));
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  return (
+    <>
+      <label className="takeoff-waste">
+        <span className="sr-only">Waste percent for {item.name}</span>
+        <input
+          type="number"
+          min={0}
+          max={100}
+          step={0.5}
+          value={text}
+          aria-invalid={fieldError ? true : undefined}
+          onChange={(event) => {
+            setText(event.target.value);
+            setFieldError(null);
+          }}
+          onBlur={() => {
+            const check = checkTakeoffWastePercent(text);
+            if (!check.ok) {
+              setFieldError(check.reason);
+              setText(String(item.wastePercent));
+              return;
+            }
+            setFieldError(null);
+            setText(String(check.value));
+            if (check.value !== item.wastePercent) onCommit(check.value);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              event.currentTarget.blur();
+            }
+          }}
+        />%
+      </label>
+      {fieldError && <small role="alert" className="takeoff-warning">{fieldError}</small>}
+    </>
+  );
+}
+
+function ItemPackField({ item, unitLabel, units, onCommit }: { item: TakeoffItem; unitLabel: string; units: UnitSystem; onCommit: (packSize: number | null) => void }) {
+  const initial = packText(item.packSize, item.kind, units);
+  const [text, setText] = useState(initial);
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  return (
+    <>
+      <label className="takeoff-waste">
+        <span className="sr-only">Stock length or pack size for {item.name}</span>
+        <input
+          type={units === "metric" ? "number" : "text"}
+          min={0}
+          step="any"
+          placeholder="pack"
+          value={text}
+          aria-invalid={fieldError ? true : undefined}
+          onChange={(event) => {
+            setText(event.target.value);
+            setFieldError(null);
+          }}
+          onBlur={() => {
+            const trimmed = text.trim();
+            if (trimmed === initial) {
+              setFieldError(null);
+              return;
+            }
+            const read = readPackSize(trimmed, item.kind, units);
+            if (!read.ok) {
+              setFieldError(read.reason);
+              setText(initial);
+              return;
+            }
+            setFieldError(null);
+            if (read.value !== (item.packSize ?? null)) onCommit(read.value);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              event.currentTarget.blur();
+            }
+          }}
+        /> {units === "metric" ? unitLabel : unitLabel === "m" ? "ft-in" : unitLabel === "m²" ? "sq ft" : unitLabel}
+      </label>
+      {fieldError && <small role="alert" className="takeoff-warning">{fieldError}</small>}
+    </>
   );
 }
 

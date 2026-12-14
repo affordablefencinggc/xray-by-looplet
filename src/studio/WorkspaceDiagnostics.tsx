@@ -13,6 +13,8 @@ import { SupportReportPanel } from "./SupportReportPanel";
 import { VERIFIED_BUILD_ID } from "./capabilityContract";
 import { diagnosticBuild } from "./diagnosticBuild";
 import { readBuildIdentity } from "./supportReport";
+import { measureLocalStorageUsage } from "./architect/architectIdb";
+import { assessStorageQuota } from "./persistence/storageQuotaManager";
 import "./workspace-shell.css";
 import "./diagnosticBuild.css";
 
@@ -52,11 +54,78 @@ export function WorkspaceDiagnostics() {
   };
   const [entries, setEntries] = useState<readonly DiagnosticEntry[]>([]);
   const [alignment, setAlignment] = useState<CSSProperties>({});
+  const [storageInfo, setStorageInfo] = useState<{
+    usedMb: string;
+    quotaMb: string | null;
+    localKb: string;
+    localMb: string;
+    ratioPct: string | null;
+    warning: string | null;
+  }>(() => {
+    const ls = measureLocalStorageUsage();
+    return {
+      usedMb: (ls.totalBytes / (1024 * 1024)).toFixed(2),
+      quotaMb: null,
+      localKb: (ls.totalBytes / 1024).toFixed(1),
+      localMb: (ls.totalBytes / (1024 * 1024)).toFixed(2),
+      ratioPct: null,
+      warning: null,
+    };
+  });
   const root = useRef<HTMLElement>(null),
     buffer = useRef(createDiagnosticBuffer());
   const activeDocument = s.job.documents.find(
     (document) => document.id === s.job.activeDocumentId && document.source !== "sample",
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    const refreshStorage = () => {
+      const ls = measureLocalStorageUsage();
+      const localKb = (ls.totalBytes / 1024).toFixed(1);
+      const localMb = (ls.totalBytes / (1024 * 1024)).toFixed(2);
+      const estimateFn = typeof navigator !== "undefined" ? navigator.storage?.estimate?.bind(navigator.storage) : undefined;
+      if (!estimateFn) {
+        if (!cancelled) {
+          setStorageInfo({ usedMb: localMb, quotaMb: null, localKb, localMb, ratioPct: null, warning: null });
+        }
+        return;
+      }
+      void estimateFn().then((estimate) => {
+        if (cancelled) return;
+        const assessment = assessStorageQuota(estimate);
+        const totalBytes = typeof estimate?.usage === "number" && Number.isFinite(estimate.usage)
+          ? estimate.usage
+          : ls.totalBytes;
+        const quotaBytes = typeof estimate?.quota === "number" && Number.isFinite(estimate.quota) && estimate.quota > 0
+          ? estimate.quota
+          : null;
+        const warning = assessment.promptArchive
+          ? "Above 80% quota threshold — clear transient render cache or archive older projects."
+          : assessment.measurable && assessment.ratio >= 0.7
+            ? "Approaching 80% storage quota threshold."
+            : null;
+        setStorageInfo({
+          usedMb: (totalBytes / (1024 * 1024)).toFixed(2),
+          quotaMb: quotaBytes !== null ? (quotaBytes / (1024 * 1024)).toFixed(2) : null,
+          localKb,
+          localMb,
+          ratioPct: assessment.measurable ? `${(assessment.ratio * 100).toFixed(1)}%` : null,
+          warning,
+        });
+      }).catch(() => {
+        if (!cancelled) {
+          setStorageInfo({ usedMb: localMb, quotaMb: null, localKb, localMb, ratioPct: null, warning: null });
+        }
+      });
+    };
+    refreshStorage();
+    window.addEventListener("storage", refreshStorage);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("storage", refreshStorage);
+    };
+  }, [expanded, tab, s.job.revision]);
 
   useEffect(() => {
     let active = true,
@@ -364,7 +433,22 @@ export function WorkspaceDiagnostics() {
                   <dt>MCP System</dt>
                   <dd>{mcp.connected ? `Connected · X-Ray workspace · ${mcp.names.length} tools` : safeErrorText(mcp.error, "Not connected to live assistant")}</dd>
                 </div>
+                <div>
+                  <dt>Storage</dt>
+                  <dd data-testid="diagnostics-storage-meter">
+                    Storage: {storageInfo.usedMb} MB used
+                    {storageInfo.quotaMb ? ` of ${storageInfo.quotaMb} MB` : ""}
+                    {storageInfo.ratioPct ? ` (${storageInfo.ratioPct})` : ""}
+                    {` · localStorage ${storageInfo.localKb} KB (${storageInfo.localMb} MB)`}
+                    {storageInfo.warning ? ` · ${storageInfo.warning}` : ""}
+                  </dd>
+                </div>
               </dl>
+              {storageInfo.warning && (
+                <p role="status" className="workspace-current-error" data-testid="diagnostics-storage-warning">
+                  {storageInfo.warning}
+                </p>
+              )}
               {currentErrors.map((error, index) => (
                 <p key={`${index}-${error}`} className="workspace-current-error">
                   {safeErrorText(error, "")}

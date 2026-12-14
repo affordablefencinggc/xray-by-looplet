@@ -1,10 +1,11 @@
-import { asphaltRoughness, bitumenMap, streetShader, streetUniforms, type StreetSettings } from "./studyGround";
+import { asphaltRoughness, bitumenMap, streetShader, streetUniforms, type StreetSettings } from "./studyGround.ts";
 import * as THREE from "three";
-import type { PresentTimePresetId } from "./presentMode";
+import type { PresentTimePresetId } from "./presentMode.ts";
 
 /** Study-only maps. Both use the same deterministic branching pattern so that
  * changing time never re-plants the opposite side of the street. */
 function canopy(reflected: boolean) {
+  if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
   const w = canvas.width = reflected ? 2048 : 1024;
   const h = canvas.height = 1024;

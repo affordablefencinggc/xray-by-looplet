@@ -16,6 +16,7 @@ import { ClashCheckPanel } from "./ClashCheckPanel";
 import { ServiceRoutingPanel } from "./ServiceRoutingPanel";
 import { serviceStudyCurrent } from "./serviceStudy.ts";
 import { designBackupPreview } from "./importPreview.ts";
+import { guardNumericInput, type NumericGuardOptions } from "../numericInputGuard.ts";
 import { buildHouseServicesKit, checkServicePoints, servicePointTakeoff } from "./servicePoints.ts";
 import { buildStructuralKit, checkStructuralElements, structuralTakeoff } from "./structuralElements.ts";
 import { derivedBuildingQuantities } from "./derivedQuantities.ts";
@@ -321,8 +322,6 @@ export function ArchitectWorkspace() {
         return fallback;
       }
     }),
-    [colWidthText, setColWidthText] = useState(() => String(columnDefaults.widthMm)),
-    [colDepthText, setColDepthText] = useState(() => String(columnDefaults.depthMm)),
     [fitToken, setFitToken] = useState(0),
     [error, setError] = useState<string | null>(null),
     [notice, setNotice] = useState(""),
@@ -467,10 +466,6 @@ export function ArchitectWorkspace() {
     () => (nextForRedo ? describeArchitectChange(p, nextForRedo) : "last undone change"),
     [p, nextForRedo],
   );
-  useEffect(() => {
-    setColWidthText(String(columnDefaults.widthMm));
-    setColDepthText(String(columnDefaults.depthMm));
-  }, [columnDefaults.widthMm, columnDefaults.depthMm]);
   // C-06: what is on a hidden layer is not drawn, so it does not stay selected (a locked object does: it is drawn and can be selected).
   const hiddenNow = useMemo(() => hiddenIds(p), [p]);
   useEffect(() => {
@@ -2164,11 +2159,31 @@ export function ArchitectWorkspace() {
                 </label>
                 <label>
                   W mm
-                  <input type="number" min={300} max={12000} step={50} style={{ width: "8ch" }} value={doorDefaultWidth} onChange={(e) => setDoorDefaultWidth(Number(e.target.value) || 870)} />
+                  <GuardedToolbarNumberInput
+                    value={doorDefaultWidth}
+                    min={300}
+                    max={12000}
+                    step={50}
+                    ariaLabel="Door default width mm"
+                    testId="toolbar-door-width"
+                    errorTestId="toolbar-door-width-error"
+                    guard={{ mode: "positive", min: 300, max: 12000, label: "Door width", unit: "mm" }}
+                    onCommit={setDoorDefaultWidth}
+                  />
                 </label>
                 <label>
                   H mm
-                  <input type="number" min={1200} max={4500} step={50} style={{ width: "8ch" }} value={doorDefaultHeight} onChange={(e) => setDoorDefaultHeight(Number(e.target.value) || 2100)} />
+                  <GuardedToolbarNumberInput
+                    value={doorDefaultHeight}
+                    min={1200}
+                    max={4500}
+                    step={50}
+                    ariaLabel="Door default height mm"
+                    testId="toolbar-door-height"
+                    errorTestId="toolbar-door-height-error"
+                    guard={{ mode: "positive", min: 1200, max: 4500, label: "Door height", unit: "mm" }}
+                    onCommit={setDoorDefaultHeight}
+                  />
                 </label>
               </>
             )}
@@ -2198,15 +2213,45 @@ export function ArchitectWorkspace() {
                 </label>
                 <label>
                   W mm
-                  <input type="number" min={300} max={10000} step={50} style={{ width: "8ch" }} value={windowDefaultWidth} onChange={(e) => setWindowDefaultWidth(Number(e.target.value) || 1800)} />
+                  <GuardedToolbarNumberInput
+                    value={windowDefaultWidth}
+                    min={300}
+                    max={10000}
+                    step={50}
+                    ariaLabel="Window default width mm"
+                    testId="toolbar-window-width"
+                    errorTestId="toolbar-window-width-error"
+                    guard={{ mode: "positive", min: 300, max: 10000, label: "Window width", unit: "mm" }}
+                    onCommit={setWindowDefaultWidth}
+                  />
                 </label>
                 <label>
                   H mm
-                  <input type="number" min={300} max={4000} step={50} style={{ width: "8ch" }} value={windowDefaultHeight} onChange={(e) => setWindowDefaultHeight(Number(e.target.value) || 1200)} />
+                  <GuardedToolbarNumberInput
+                    value={windowDefaultHeight}
+                    min={300}
+                    max={4000}
+                    step={50}
+                    ariaLabel="Window default height mm"
+                    testId="toolbar-window-height"
+                    errorTestId="toolbar-window-height-error"
+                    guard={{ mode: "positive", min: 300, max: 4000, label: "Window height", unit: "mm" }}
+                    onCommit={setWindowDefaultHeight}
+                  />
                 </label>
                 <label>
                   Sill mm
-                  <input type="number" min={0} max={3000} step={50} style={{ width: "8ch" }} value={windowDefaultSill} onChange={(e) => setWindowDefaultSill(Number(e.target.value) || 0)} />
+                  <GuardedToolbarNumberInput
+                    value={windowDefaultSill}
+                    min={0}
+                    max={3000}
+                    step={50}
+                    ariaLabel="Window default sill mm"
+                    testId="toolbar-window-sill"
+                    errorTestId="toolbar-window-sill-error"
+                    guard={{ mode: "nonnegative", min: 0, max: 3000, label: "Window sill", unit: "mm" }}
+                    onCommit={setWindowDefaultSill}
+                  />
                 </label>
               </>
             )}
@@ -2235,11 +2280,31 @@ export function ArchitectWorkspace() {
                 </label>
                 <label>
                   W mm
-                  <input type="number" min={300} max={12000} step={50} style={{ width: "8ch" }} value={skylightDefaultWidth} onChange={(e) => setSkylightDefaultWidth(Number(e.target.value) || 980)} />
+                  <GuardedToolbarNumberInput
+                    value={skylightDefaultWidth}
+                    min={300}
+                    max={12000}
+                    step={50}
+                    ariaLabel="Skylight default width mm"
+                    testId="toolbar-skylight-width"
+                    errorTestId="toolbar-skylight-width-error"
+                    guard={{ mode: "positive", min: 300, max: 12000, label: "Skylight width", unit: "mm" }}
+                    onCommit={setSkylightDefaultWidth}
+                  />
                 </label>
                 <label>
                   L mm
-                  <input type="number" min={300} max={12000} step={50} style={{ width: "8ch" }} value={skylightDefaultLength} onChange={(e) => setSkylightDefaultLength(Number(e.target.value) || 1180)} />
+                  <GuardedToolbarNumberInput
+                    value={skylightDefaultLength}
+                    min={300}
+                    max={12000}
+                    step={50}
+                    ariaLabel="Skylight default length mm"
+                    testId="toolbar-skylight-length"
+                    errorTestId="toolbar-skylight-length-error"
+                    guard={{ mode: "positive", min: 300, max: 12000, label: "Skylight length", unit: "mm" }}
+                    onCommit={setSkylightDefaultLength}
+                  />
                 </label>
               </>
             )}
@@ -2281,80 +2346,44 @@ export function ArchitectWorkspace() {
                 </label>
                 <label>
                   W mm
-                  <input
-                    type="number"
-                    aria-label="Column width mm"
-                    data-testid="toolbar-column-width"
+                  <GuardedToolbarNumberInput
+                    value={columnDefaults.widthMm}
                     min={40}
                     max={5000}
                     step={10}
-                    style={{ width: "8ch" }}
-                    value={colWidthText}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      setColWidthText(raw);
-                      const parsed = Number(raw);
-                      if (raw.trim() && Number.isFinite(parsed) && parsed >= 40 && parsed <= 5000) {
-                        const d = columnDefaults.shape === "round" ? parsed : columnDefaults.depthMm;
-                        saveColumnDefaultsForProject(jobId, {
-                          ...columnDefaults,
-                          widthMm: parsed,
-                          depthMm: d,
-                          material: formatColumnMaterial(columnDefaults.shape, parsed, d),
-                        });
-                      }
-                    }}
-                    onBlur={(e) => {
-                      const parsed = Number(e.currentTarget.value);
-                      const w = Number.isFinite(parsed) && parsed >= 40 ? Math.min(5000, parsed) : columnDefaults.widthMm;
-                      const d = columnDefaults.shape === "round" ? w : columnDefaults.depthMm;
-                      setColWidthText(String(w));
-                      if (w !== columnDefaults.widthMm || d !== columnDefaults.depthMm) {
-                        saveColumnDefaultsForProject(jobId, {
-                          ...columnDefaults,
-                          widthMm: w,
-                          depthMm: d,
-                          material: formatColumnMaterial(columnDefaults.shape, w, d),
-                        });
-                      }
+                    ariaLabel="Column width mm"
+                    testId="toolbar-column-width"
+                    errorTestId="toolbar-column-width-error"
+                    guard={{ mode: "positive", min: 40, max: 5000, label: "Column width", unit: "mm" }}
+                    onCommit={(parsed) => {
+                      const d = columnDefaults.shape === "round" ? parsed : columnDefaults.depthMm;
+                      saveColumnDefaultsForProject(jobId, {
+                        ...columnDefaults,
+                        widthMm: parsed,
+                        depthMm: d,
+                        material: formatColumnMaterial(columnDefaults.shape, parsed, d),
+                      });
                     }}
                   />
                 </label>
                 {columnDefaults.shape !== "round" && (
                   <label>
                     D mm
-                    <input
-                      type="number"
-                      aria-label="Column depth mm"
-                      data-testid="toolbar-column-depth"
+                    <GuardedToolbarNumberInput
+                      value={columnDefaults.depthMm}
                       min={40}
                       max={5000}
                       step={10}
-                      style={{ width: "8ch" }}
-                      value={colDepthText}
-                      onChange={(e) => {
-                        const raw = e.target.value;
-                        setColDepthText(raw);
-                        const parsed = Number(raw);
-                        if (raw.trim() && Number.isFinite(parsed) && parsed >= 40 && parsed <= 5000) {
-                          saveColumnDefaultsForProject(jobId, {
-                            ...columnDefaults,
-                            depthMm: parsed,
-                            material: formatColumnMaterial(columnDefaults.shape, columnDefaults.widthMm, parsed),
-                          });
-                        }
-                      }}
-                      onBlur={(e) => {
-                        const parsed = Number(e.currentTarget.value);
-                        const d = Number.isFinite(parsed) && parsed >= 40 ? Math.min(5000, parsed) : columnDefaults.depthMm;
-                        setColDepthText(String(d));
-                        if (d !== columnDefaults.depthMm) {
-                          saveColumnDefaultsForProject(jobId, {
-                            ...columnDefaults,
-                            depthMm: d,
-                            material: formatColumnMaterial(columnDefaults.shape, columnDefaults.widthMm, d),
-                          });
-                        }
+                      ariaLabel="Column depth mm"
+                      testId="toolbar-column-depth"
+                      errorTestId="toolbar-column-depth-error"
+                      guard={{ mode: "positive", min: 40, max: 5000, label: "Column depth", unit: "mm" }}
+                      onCommit={(parsed) => {
+                        saveColumnDefaultsForProject(jobId, {
+                          ...columnDefaults,
+                          depthMm: parsed,
+                          material: formatColumnMaterial(columnDefaults.shape, columnDefaults.widthMm, parsed),
+                        });
                       }}
                     />
                   </label>
@@ -2382,19 +2411,17 @@ export function ArchitectWorkspace() {
             </label>
             <label>
               Grid snap mm
-              <input
-                aria-label="Grid snap interval mm"
-                data-testid="grid-snap-mm"
-                type="number"
+              <GuardedToolbarNumberInput
+                value={gridSnapMm}
                 min={0}
                 max={1000}
                 step={5}
-                style={{ width: "7ch" }}
-                value={gridSnapMm}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  if (Number.isFinite(v) && v >= 0 && v <= 1000) setGridSnapMm(v);
-                }}
+                width="7ch"
+                ariaLabel="Grid snap interval mm"
+                testId="grid-snap-mm"
+                errorTestId="grid-snap-error"
+                guard={{ mode: "nonnegative", integer: true, min: 0, max: 1000, label: "Grid snap", unit: "mm" }}
+                onCommit={setGridSnapMm}
               />
             </label>
             <label>
@@ -2423,6 +2450,18 @@ export function ArchitectWorkspace() {
                 }}
                 aria-invalid={lengthError ? true : undefined}
                 aria-describedby={lengthError ? "exact-length-error" : undefined}
+                onBlur={() => {
+                  const text = length.trim();
+                  if (!text) return;
+                  try {
+                    parseTypedEntry(text, anchor);
+                  } catch (failure) {
+                    const reason = failure instanceof Error ? `${failure.message.split(". ")[0]!.replace(/\.$/, "")}.` : "That entry was not understood.";
+                    setLengthError(reason);
+                    setLength(lastValidLength.current);
+                    setError(null);
+                  }
+                }}
                 onKeyDown={(e) => {
                   if (e.key !== "Enter") return;
                   e.preventDefault();
@@ -3192,6 +3231,7 @@ export function ArchitectWorkspace() {
                           <NumberField
                             label="Calibrated width mm"
                             value={activeUnderlay.widthMm}
+                            guard={{ mode: "positive", unit: "mm" }}
                             onCommit={(w) => {
                               if (w <= 0) return;
                               const scale = w / activeUnderlay.widthMm;
@@ -3996,5 +4036,82 @@ export function ArchitectWorkspace() {
         />
       )}
     </section>
+  );
+}
+
+function GuardedToolbarNumberInput({
+  value,
+  onCommit,
+  guard,
+  min,
+  max,
+  step = 1,
+  width = "8ch",
+  ariaLabel,
+  testId,
+  errorTestId,
+}: {
+  value: number;
+  onCommit: (next: number) => void;
+  guard: NumericGuardOptions;
+  min?: number;
+  max?: number;
+  step?: number;
+  width?: string;
+  ariaLabel?: string;
+  testId?: string;
+  errorTestId?: string;
+}) {
+  const alertId = useId();
+  const [text, setText] = useState(() => String(value));
+  const [fieldError, setFieldError] = useState<string | null>(null);
+  useEffect(() => {
+    setText(String(value));
+    setFieldError(null);
+  }, [value]);
+  return (
+    <>
+      <input
+        type="number"
+        min={min}
+        max={max}
+        step={step}
+        style={{ width }}
+        aria-label={ariaLabel}
+        data-testid={testId}
+        value={text}
+        aria-invalid={fieldError ? true : undefined}
+        aria-describedby={fieldError ? alertId : undefined}
+        onChange={(e) => {
+          const raw = e.target.value;
+          setText(raw);
+          setFieldError(null);
+          const check = guardNumericInput(raw, guard);
+          if (check.ok) onCommit(check.value);
+        }}
+        onBlur={(e) => {
+          const check = guardNumericInput(e.currentTarget.value, guard);
+          if (!check.ok) {
+            setFieldError(check.error);
+            setText(String(value));
+            return;
+          }
+          setFieldError(null);
+          setText(String(check.value));
+          if (check.value !== value) onCommit(check.value);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.currentTarget.blur();
+          }
+        }}
+      />
+      {fieldError && (
+        <span id={alertId} role="alert" data-testid={errorTestId} style={{ display: "block", color: "#991b1b", fontSize: "12px" }}>
+          {fieldError}
+        </span>
+      )}
+    </>
   );
 }

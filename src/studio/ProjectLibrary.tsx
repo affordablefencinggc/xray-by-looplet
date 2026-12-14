@@ -12,6 +12,8 @@ import {
 import { PROJECT_LIBRARY_CHANGED, setProjectArchived, withProjectLifecycle } from "./projectArchive";
 import { PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity } from "./projectActivity.ts";
 import { assessStorageQuota } from "./persistence/storageQuotaManager";
+import { deleteArchitectFromIdb, measureLocalStorageUsage } from "./architect/architectIdb";
+import { deleteModuleRecordsFromIdb } from "./persistence/moduleIdbCache";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 import { ProjectPortableArchive } from "./persistence/ProjectPortableArchive";
 import { MigrationAuditPanel } from "./persistence/MigrationAuditPanel";
@@ -44,7 +46,15 @@ function localUsage() {
     byProject.set(id, (byProject.get(id) ?? 0) + size);
     if (key === shelfKey(id) && isCompressedShelf(value)) compressed.add(id);
   }
-  return { total, byProject, compressed, cacheChars: localStorage.getItem("transient-render-cache")?.length ?? 0 };
+  return { total, byProject, compressed, cacheChars: localStorage.getItem("transient-render-cache")?.length ?? 0, ls: measureLocalStorageUsage(localStorage) };
+}
+
+function formatStorageMb(bytes: number): string {
+  return (bytes / (1024 * 1024)).toFixed(2);
+}
+
+function formatStorageKb(bytes: number): string {
+  return (bytes / 1024).toFixed(1);
 }
 
 export function ProjectLibrary() {
@@ -64,6 +74,7 @@ function LibraryContents() {
   const [review, setReview] = useState<ProjectSummary | null>(null);
   const [reviewRaw, setReviewRaw] = useState<string | null>(null);
   const [usage, setUsage] = useState<ReturnType<typeof localUsage> | null>(null);
+  const [storageEstimate, setStorageEstimate] = useState<{ usage?: number; quota?: number } | null>(null);
   const [quotaNotice, setQuotaNotice] = useState("");
   // Save As: the copy's name is asked for before it is made. Delete review: the exact counts are read before anything is removed.
   const [copyOpen, setCopyOpen] = useState(false), [copyName, setCopyName] = useState("");
@@ -82,13 +93,22 @@ function LibraryContents() {
     let cancelled = false;
     void estimate().then((value) => {
       if (cancelled) return;
+      setStorageEstimate(value);
       const assessment = assessStorageQuota(value);
-      setQuotaNotice(assessment.promptArchive
-        ? "Device storage is above 80% of its estimated quota."
-        : "");
-    }).catch(() => { if (!cancelled) setQuotaNotice(""); });
+      if (assessment.promptArchive) {
+        setQuotaNotice(
+          `Warning: Device storage is at ${(assessment.ratio * 100).toFixed(1)}% (above 80% of estimated quota). Clear transient render cache or archive/compress older projects.`,
+        );
+      } else if (assessment.measurable && assessment.ratio >= 0.7) {
+        setQuotaNotice(
+          `Notice: Device storage is at ${(assessment.ratio * 100).toFixed(1)}%, approaching the 80% quota threshold.`,
+        );
+      } else {
+        setQuotaNotice("");
+      }
+    }).catch(() => { if (!cancelled) { setStorageEstimate(null); setQuotaNotice(""); } });
     return () => { cancelled = true; };
-  }, []);
+  }, [usage?.total]);
   const registry = upsertEntry(parseRegistry(raw), job);
   const rows = libraryEntries(registry, view).filter(e => `${e.name} ${e.id}`.toLowerCase().includes(filter.toLowerCase()));
   if (inBin && usage) rows.sort((a, b) => (usage.byProject.get(b.id) ?? 0) - (usage.byProject.get(a.id) ?? 0));
@@ -192,6 +212,7 @@ function LibraryContents() {
     setBusy(true); setError(""); setNotice("");
     try {
       const result = await withProjectLifecycle(() => permanentlyDeleteProject(localStorage, entry.id, raw, typedName, { plans: createBrowserPlanStore(), photos: createBrowserPhotoStore(), records: browserProjectRecordStores() }));
+      await Promise.allSettled([deleteArchitectFromIdb(entry.id), deleteModuleRecordsFromIdb(entry.id)]);
       setBinReview(null); setTypedName(""); setDeletePlan(null);
       setNotice(`${entry.name} was deleted permanently: ${result.removedKeys.length} saved records, ${result.removedPlans} source drawing${result.removedPlans === 1 ? "" : "s"} and ${result.removedPhotos} evidence photo${result.removedPhotos === 1 ? "" : "s"} removed${result.removedRecords.some(r => r.count) ? `, and held elsewhere: ${result.removedRecords.filter(r => r.count).map(r => `${r.label.toLowerCase()} (${r.count})`).join(", ")}` : ""}. Saved backups of the project were kept.`);
       window.dispatchEvent(new Event(PROJECT_LIBRARY_CHANGED)); refresh();
@@ -204,6 +225,7 @@ function LibraryContents() {
     setBusy(true); setError(""); setNotice("");
     try {
       const result = await withProjectLifecycle(() => purgeExpiredBin(localStorage, purgeTyped, new Date(), { plans: createBrowserPlanStore(), photos: createBrowserPhotoStore(), records: browserProjectRecordStores() }));
+      await Promise.allSettled(result.deleted.flatMap(id => [deleteArchitectFromIdb(id), deleteModuleRecordsFromIdb(id)]));
       setPurgeTyped("");
       if (result.failed.length) setError(`${result.failed.map(f => `${f.name} could not be deleted and stays in the bin: ${f.error}`).join(" ")}`);
       setNotice(`${result.deleted.length} expired project${result.deleted.length === 1 ? " was" : "s were"} deleted permanently. Projects that were not past their retention period were kept.`);
@@ -224,11 +246,27 @@ function LibraryContents() {
   }
   return <section className="project-library" aria-busy={busy || projectActivityBusy}>
     <p>Open saved projects or put finished work away. Archiving keeps drawings, design, rates and conversation history on this device.</p>
-    {usage && <p className="project-storage" aria-label="Local storage use">
-      <strong>{usage.total.toLocaleString()} characters in local storage</strong>
-      <span>Includes all projects, the bin and other data for this site. Archiving and moving to the bin keep the records.</span>
-      <span>{inBin ? "Compress shrinks eligible saved records and keeps the project in the bin. Restore needs room to expand the records. Use this version of X-Ray to restore them." : "To free space without deleting a project, choose Recycle bin and compress a large project."}</span>
-    </p>}
+    {usage && (() => {
+      const assessment = assessStorageQuota(storageEstimate);
+      const totalUsedBytes = typeof storageEstimate?.usage === "number" && Number.isFinite(storageEstimate.usage)
+        ? storageEstimate.usage
+        : usage.ls.totalBytes;
+      const quotaMb = typeof storageEstimate?.quota === "number" && Number.isFinite(storageEstimate.quota) && storageEstimate.quota > 0
+        ? formatStorageMb(storageEstimate.quota)
+        : null;
+      return (
+        <p className="project-storage" aria-label="Local storage use">
+          <strong data-testid="project-library-storage-meter">
+            Storage: {formatStorageMb(totalUsedBytes)} MB used{quotaMb ? ` of ${quotaMb} MB` : ""}{assessment.measurable ? ` (${(assessment.ratio * 100).toFixed(1)}%)` : ""}
+          </strong>
+          <span>
+            localStorage: {formatStorageKb(usage.ls.totalBytes)} KB ({formatStorageMb(usage.ls.totalBytes)} MB) · {usage.total.toLocaleString()} characters in local storage across {usage.ls.keyCount} keys.
+          </span>
+          <span>Includes all projects, the bin and other data for this site. Archiving and moving to the bin keep the records.</span>
+          <span>{inBin ? "Compress shrinks eligible saved records and keeps the project in the bin. Restore needs room to expand the records. Use this version of X-Ray to restore them." : "To free space without deleting a project, choose Recycle bin and compress a large project."}</span>
+        </p>
+      );
+    })()}
     {quotaNotice && <p role="status">{quotaNotice}</p>}
     {Boolean(usage?.cacheChars) && <p>Temporary renders use {usage?.cacheChars.toLocaleString()} characters. Clearing them keeps your saved projects. <button className="pill" type="button" onClick={clearRenderCache}>Clear render cache</button></p>}
     <ProjectPortableArchive busy={busy || projectActivityBusy} ready={ready} onBusyChange={setBusy} />

@@ -33,6 +33,9 @@ import {
   prepareDocumentSelection,
 } from "./documentWorkspaces.ts";
 import { isReadOnlyWindow } from "./persistence/readOnlyWindow.ts";
+import { migrateAllLegacyArchitectKeysToIdb } from "./architect/architectIdb.ts";
+import { hydrateModuleIdbCache } from "./persistence/moduleIdbCache.ts";
+import { assessStorageQuota, TRANSIENT_RENDER_CACHE } from "./persistence/storageQuotaManager.ts";
 import { activePlanForCurrentProject } from "./activePlanScope.ts";
 import { pdfLabels, preparePdfRevision, type PdfRevisionRequest } from "./pdfRevision.ts";
 import { FENCING_JOB_STORAGE_KEY, loadOrCreateBrowserProject, saveFencingJob, type JobPersistenceResult } from "./persistence.ts";
@@ -3952,12 +3955,24 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     });
     hydrationFlight = (async () => {
       await Promise.resolve();
+      void migrateAllLegacyArchitectKeysToIdb().then(() => {
+        const estimate = typeof navigator !== "undefined" ? navigator.storage?.estimate?.bind(navigator.storage) : undefined;
+        if (!estimate) return;
+        return estimate().then((est) => {
+          const assessment = assessStorageQuota(est);
+          if (assessment.evict.some((key) => key === TRANSIENT_RENDER_CACHE)) {
+            return migrateAllLegacyArchitectKeysToIdb(undefined, undefined, { evictTransientCache: true });
+          }
+          return undefined;
+        });
+      }).catch(() => undefined);
       const staleUrls = get().photoPreviewUrls;
       for (const url of Object.values(staleUrls)) URL.revokeObjectURL(url);
       if (Object.keys(staleUrls).length > 0) set({ photoPreviewUrls: {} });
       const loaded = await loadOrCreateBrowserProject(get().job);
       if (!loaded.job) {
         const fallbackJobId = get().job.id;
+        await hydrateModuleIdbCache(fallbackJobId).catch(() => undefined);
         const persistedInventory = loadComponentInventory(fallbackJobId);
         const inventoryPersistenceError = !persistedInventory.ok && persistedInventory.reason !== "not-found"
           ? `Saved component inventory could not be restored (${persistedInventory.reason}). Unreadable data preserved in storage; autosave blocked until recovery.`
@@ -3979,6 +3994,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       }
 
       const job = loaded.job;
+      await hydrateModuleIdbCache(job.id).catch(() => undefined);
       const projectWorkspace = workspaceSettingsPatch(job.id);
       const persistedBom = loadBomState(job.id);
       let bomState = persistedBom.ok ? persistedBom.state : createBomState(job.id);

@@ -26,7 +26,7 @@ const ARCHITECT_IDB_VERSION = 1;
 const STORE_DESIGNS = "designs";
 const STORE_HISTORY = "history";
 const STORE_RECOVERY = "recovery";
-const MAX_LOCAL_MIRROR_CHARS = 150_000;
+export const MAX_LOCAL_MIRROR_CHARS = 150_000;
 
 type DesignRecord = { projectId: string; raw: string; revision: number; updatedAt: string };
 type HistoryRecord = { projectId: string; raw: string; baseRevision: number; updatedAt: string };
@@ -35,11 +35,25 @@ type RecoveryRecord = { key: string; projectId: string; raw: string; savedAt: st
 const sessionCache = new Map<string, ArchitectSession>();
 const cacheListeners = new Set<(projectId: string) => void>();
 const pendingWrites = new Set<Promise<unknown>>();
+const projectWriteTails = new Map<string, Promise<unknown>>();
 
 function trackWrite<T>(promise: Promise<T>): Promise<T> {
   pendingWrites.add(promise);
   void promise.finally(() => pendingWrites.delete(promise));
   return promise;
+}
+
+function serializeProjectWrite<T>(projectId: string, fn: () => Promise<T>): Promise<T> {
+  const previous = projectWriteTails.get(projectId) ?? Promise.resolve();
+  const next = previous.catch(() => undefined).then(fn);
+  const tail = next.catch(() => undefined);
+  projectWriteTails.set(projectId, tail);
+  void tail.finally(() => {
+    if (projectWriteTails.get(projectId) === tail) {
+      projectWriteTails.delete(projectId);
+    }
+  });
+  return trackWrite(next);
 }
 
 /** Wait for all in-flight IndexedDB design and history writes to settle. */
@@ -144,6 +158,45 @@ async function idbDelete(storeName: string, key: string): Promise<void> {
       tx.oncomplete = () => resolve();
       tx.onabort = () => reject(tx.error ?? new Error("IndexedDB delete aborted."));
       tx.onerror = () => reject(tx.error ?? new Error("IndexedDB delete failed."));
+    });
+  } finally {
+    db.close();
+  }
+}
+
+async function idbPutAndVerifyDesign(
+  record: DesignRecord,
+  recoveryRecord?: RecoveryRecord,
+): Promise<void> {
+  const db = await openArchitectDb();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const storeNames = recoveryRecord ? [STORE_RECOVERY, STORE_DESIGNS] : [STORE_DESIGNS];
+      const tx = db.transaction(storeNames, "readwrite");
+      let readbackRaw: string | undefined;
+      let readbackCompleted = false;
+      tx.oncomplete = () => {
+        if (!readbackCompleted || readbackRaw !== record.raw) {
+          reject(Error("Saved design readback differed in IndexedDB."));
+          return;
+        }
+        resolve();
+      };
+      tx.onabort = () => reject(tx.error ?? new Error("IndexedDB write aborted."));
+      tx.onerror = () => reject(tx.error ?? new Error("IndexedDB write failed."));
+      if (recoveryRecord) {
+        tx.objectStore(STORE_RECOVERY).put(recoveryRecord);
+      }
+      const designsStore = tx.objectStore(STORE_DESIGNS);
+      designsStore.put(record);
+      const getReq = designsStore.get(record.projectId);
+      getReq.onsuccess = () => {
+        readbackCompleted = true;
+        readbackRaw = (getReq.result as DesignRecord | undefined)?.raw;
+      };
+      getReq.onerror = () => {
+        reject(getReq.error ?? new Error("IndexedDB readback failed."));
+      };
     });
   } finally {
     db.close();
@@ -364,27 +417,26 @@ export function saveArchitectPrimary(
     }
   }
 
-  const durable = trackWrite((async (): Promise<{ ok: boolean; error?: string }> => {
+  const durable = serializeProjectWrite(value.id, async (): Promise<{ ok: boolean; error?: string }> => {
     try {
-      if (recovery && session.raw !== null) {
-        const recKey = `${value.id}:recovery:${Date.now()}`;
-        await idbPut<RecoveryRecord>(STORE_RECOVERY, {
-          key: recKey,
+      const recoveryRecord: RecoveryRecord | undefined =
+        recovery && session.raw !== null
+          ? {
+              key: `${value.id}:recovery:${Date.now()}`,
+              projectId: value.id,
+              raw: session.raw,
+              savedAt: new Date().toISOString(),
+            }
+          : undefined;
+      await idbPutAndVerifyDesign(
+        {
           projectId: value.id,
-          raw: session.raw,
-          savedAt: new Date().toISOString(),
-        });
-      }
-      await idbPut<DesignRecord>(STORE_DESIGNS, {
-        projectId: value.id,
-        raw,
-        revision: value.revision,
-        updatedAt: new Date().toISOString(),
-      });
-      const readback = await idbGet<DesignRecord>(STORE_DESIGNS, value.id);
-      if (readback?.raw !== raw) {
-        throw Error("Saved design readback differed in IndexedDB.");
-      }
+          raw,
+          revision: value.revision,
+          updatedAt: new Date().toISOString(),
+        },
+        recoveryRecord,
+      );
       reportModuleSaved(value.id, "design");
       return { ok: true };
     } catch (err) {
@@ -394,7 +446,7 @@ export function saveArchitectPrimary(
       reportModuleSaveFailure(value.id, "design", errText);
       return { ok: false, error: errText };
     }
-  })());
+  });
 
   return { session: nextSession, durable };
 }
@@ -475,23 +527,25 @@ export async function saveArchitectHistoryToIdb(
       return false;
     }
   }
-  try {
-    await idbPut<HistoryRecord>(STORE_HISTORY, {
-      projectId: project.id,
-      raw: encoded,
-      baseRevision: project.revision,
-      updatedAt: new Date().toISOString(),
-    });
-    // Free any old localStorage history key once stored in IndexedDB.
+  return serializeProjectWrite(project.id, async () => {
     try {
-      ls?.removeItem(lsHistKey);
+      await idbPut<HistoryRecord>(STORE_HISTORY, {
+        projectId: project.id,
+        raw: encoded,
+        baseRevision: project.revision,
+        updatedAt: new Date().toISOString(),
+      });
+      // Free any old localStorage history key once stored in IndexedDB.
+      try {
+        ls?.removeItem(lsHistKey);
+      } catch {
+        /* ignore */
+      }
+      return true;
     } catch {
-      /* ignore */
+      return false;
     }
-    return true;
-  } catch {
-    return false;
-  }
+  });
 }
 
 /** Read raw architectural design JSON for full workspace backup (IndexedDB first, then localStorage). */
@@ -517,30 +571,298 @@ export async function readArchitectRawForBackup(projectId: string): Promise<stri
 export async function syncRestoredArchitectToIdb(projectId: string, raw: string | null): Promise<void> {
   clearCachedArchitectSession(projectId);
   if (!hasIndexedDb()) return;
-  if (raw === null) {
-    await idbDelete(STORE_DESIGNS, projectId);
+  await serializeProjectWrite(projectId, async () => {
+    if (raw === null) {
+      await idbDelete(STORE_DESIGNS, projectId);
+      await idbDelete(STORE_HISTORY, projectId);
+      return;
+    }
+    const value = validateProject(JSON.parse(raw));
+    if (value.id !== projectId) throw Error("Restored architectural design belongs to a different project.");
+    await idbPutAndVerifyDesign({
+      projectId,
+      raw,
+      revision: value.revision,
+      updatedAt: new Date().toISOString(),
+    });
     await idbDelete(STORE_HISTORY, projectId);
-    return;
-  }
-  const value = validateProject(JSON.parse(raw));
-  if (value.id !== projectId) throw Error("Restored architectural design belongs to a different project.");
-  await idbPut<DesignRecord>(STORE_DESIGNS, {
-    projectId,
-    raw,
-    revision: value.revision,
-    updatedAt: new Date().toISOString(),
   });
-  await idbDelete(STORE_HISTORY, projectId);
 }
 
 /** Remove a project's design and history from IndexedDB (e.g. recycle bin purge). */
 export async function deleteArchitectFromIdb(projectId: string): Promise<void> {
   clearCachedArchitectSession(projectId);
   if (!hasIndexedDb()) return;
+  await serializeProjectWrite(projectId, async () => {
+    try {
+      await idbDelete(STORE_DESIGNS, projectId);
+      await idbDelete(STORE_HISTORY, projectId);
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
+const LEGACY_DESIGN_PREFIX = "xray:architect:v1:";
+const LEGACY_HISTORY_PREFIX = "xray:architect:history:v1:";
+const LEGACY_UNDERSCORE_HISTORY_PREFIX = "xray_architect_history_";
+const LEGACY_UNDERSCORE_DESIGN_PREFIX = "xray_architect_";
+const TRANSIENT_RENDER_CACHE_KEY = "transient-render-cache";
+
+export type StorageScanLike = {
+  readonly length: number;
+  key(index: number): string | null;
+  getItem(key: string): string | null;
+  removeItem(key: string): void;
+};
+
+export type LocalStorageUsageSummary = {
+  totalBytes: number;
+  keyCount: number;
+  legacyArchitectKeys: number;
+  legacyArchitectBytes: number;
+};
+
+/** Measure current localStorage UTF-16 byte usage and remaining legacy architect keys. */
+export function measureLocalStorageUsage(storage: StorageScanLike | null = safeLocalStorage()): LocalStorageUsageSummary {
+  if (!storage) return { totalBytes: 0, keyCount: 0, legacyArchitectKeys: 0, legacyArchitectBytes: 0 };
+  let totalBytes = 0;
+  let keyCount = 0;
+  let legacyArchitectKeys = 0;
+  let legacyArchitectBytes = 0;
   try {
-    await idbDelete(STORE_DESIGNS, projectId);
-    await idbDelete(STORE_HISTORY, projectId);
+    const n = storage.length;
+    for (let i = 0; i < n; i++) {
+      const k = storage.key(i);
+      if (!k) continue;
+      const v = storage.getItem(k) ?? "";
+      const bytes = (k.length + v.length) * 2;
+      totalBytes += bytes;
+      keyCount++;
+      if (
+        (k.startsWith(LEGACY_DESIGN_PREFIX) && !k.includes(":recovery:")) ||
+        k.startsWith(LEGACY_HISTORY_PREFIX) ||
+        k.startsWith(LEGACY_UNDERSCORE_DESIGN_PREFIX)
+      ) {
+        legacyArchitectKeys++;
+        legacyArchitectBytes += bytes;
+      }
+    }
   } catch {
-    /* ignore */
+    /* storage blocked */
   }
+  return { totalBytes, keyCount, legacyArchitectKeys, legacyArchitectBytes };
+}
+
+export type LegacyMigrationReport = {
+  migratedDesigns: number;
+  migratedHistories: number;
+  removedStaleDuplicates: number;
+  skippedCorrupt: number;
+  freedBytes: number;
+};
+
+export type LegacyMigrationOptions = {
+  evictTransientCache?: boolean;
+};
+
+export type LegacyMigrationPorts = {
+  getDesign: (projectId: string) => Promise<DesignRecord | null>;
+  putDesign: (record: DesignRecord) => Promise<void>;
+  getHistory: (projectId: string) => Promise<HistoryRecord | null>;
+  putHistory: (record: HistoryRecord) => Promise<void>;
+};
+
+const defaultMigrationPorts: LegacyMigrationPorts = {
+  getDesign: (projectId) => idbGet<DesignRecord>(STORE_DESIGNS, projectId),
+  putDesign: (record) => idbPut<DesignRecord>(STORE_DESIGNS, record),
+  getHistory: (projectId) => idbGet<HistoryRecord>(STORE_HISTORY, projectId),
+  putHistory: (record) => idbPut<HistoryRecord>(STORE_HISTORY, record),
+};
+
+let inFlightMigrationPromise: Promise<LegacyMigrationReport> | null = null;
+let inFlightMigrationStorage: StorageScanLike | null = null;
+
+/**
+ * #226 / Sprint A #2: Background startup migration sweep moving ALL legacy
+ * `xray:architect:v1:<id>`, `xray:architect:history:v1:<id>`, and `xray_architect_*`
+ * keys from localStorage into IndexedDB — including projects the user has not opened yet —
+ * and removing each legacy key ONLY after byte-exact readback verification from IndexedDB.
+ * Corrupt or unparseable legacy keys are never deleted.
+ * Concurrent calls targeting the same storage coalesce onto a single in-flight sweep.
+ */
+export function migrateAllLegacyArchitectKeysToIdb(
+  storage: StorageScanLike | null = safeLocalStorage(),
+  ports?: LegacyMigrationPorts,
+  options: LegacyMigrationOptions = {},
+): Promise<LegacyMigrationReport> {
+  if (!ports && storage && inFlightMigrationPromise && inFlightMigrationStorage === storage) {
+    return inFlightMigrationPromise;
+  }
+  const run = runMigrateAllLegacyArchitectKeysToIdb(storage, ports, options);
+  if (!ports && storage) {
+    inFlightMigrationStorage = storage;
+    inFlightMigrationPromise = run;
+    void run.finally(() => {
+      if (inFlightMigrationPromise === run) {
+        inFlightMigrationPromise = null;
+        inFlightMigrationStorage = null;
+      }
+    });
+  }
+  return run;
+}
+
+async function runMigrateAllLegacyArchitectKeysToIdb(
+  storage: StorageScanLike | null = safeLocalStorage(),
+  ports?: LegacyMigrationPorts,
+  options: LegacyMigrationOptions = {},
+): Promise<LegacyMigrationReport> {
+  const report: LegacyMigrationReport = {
+    migratedDesigns: 0,
+    migratedHistories: 0,
+    removedStaleDuplicates: 0,
+    skippedCorrupt: 0,
+    freedBytes: 0,
+  };
+  if (!storage || (!ports && !hasIndexedDb())) return report;
+  const io = ports ?? defaultMigrationPorts;
+
+  const designKeys: string[] = [];
+  const historyKeys: string[] = [];
+  let hasTransientCache = false;
+  try {
+    for (let i = 0; i < storage.length; i++) {
+      const k = storage.key(i);
+      if (!k) continue;
+      if (k === TRANSIENT_RENDER_CACHE_KEY) {
+        hasTransientCache = true;
+      } else if (k.startsWith(LEGACY_DESIGN_PREFIX) && !k.includes(":recovery:")) {
+        designKeys.push(k);
+      } else if (k.startsWith(LEGACY_HISTORY_PREFIX) && !k.includes(":recovery:")) {
+        historyKeys.push(k);
+      } else if (k.startsWith(LEGACY_UNDERSCORE_HISTORY_PREFIX)) {
+        historyKeys.push(k);
+      } else if (k.startsWith(LEGACY_UNDERSCORE_DESIGN_PREFIX)) {
+        designKeys.push(k);
+      }
+    }
+  } catch {
+    return report;
+  }
+
+  // Migrate design keys first so history keys can validate against the migrated project.
+  for (const key of designKeys) {
+    let raw: string | null = null;
+    try {
+      raw = storage.getItem(key);
+    } catch {
+      continue;
+    }
+    if (raw === null) continue;
+    let projectId: string;
+    try {
+      const suffix = key.startsWith(LEGACY_DESIGN_PREFIX)
+        ? key.slice(LEGACY_DESIGN_PREFIX.length)
+        : key.slice(LEGACY_UNDERSCORE_DESIGN_PREFIX.length);
+      projectId = decodeURIComponent(suffix);
+    } catch {
+      report.skippedCorrupt++;
+      continue;
+    }
+    const parsed = parseDesignSession(projectId, raw);
+    if (parsed.blocked) {
+      // Never delete unparseable legacy bytes — preserve for user recovery.
+      report.skippedCorrupt++;
+      continue;
+    }
+    try {
+      const existing = await io.getDesign(projectId);
+      const existingParsed = existing && typeof existing.raw === "string"
+        ? parseDesignSession(projectId, existing.raw)
+        : null;
+      const shouldWrite = !existingParsed || existingParsed.blocked || parsed.value.revision > existingParsed.value.revision;
+      if (shouldWrite) {
+        await io.putDesign({
+          projectId,
+          raw,
+          revision: parsed.value.revision,
+          updatedAt: new Date().toISOString(),
+        });
+        const verify = await io.getDesign(projectId);
+        if (verify?.raw !== raw) continue;
+        storage.removeItem(key);
+        report.migratedDesigns++;
+        report.freedBytes += (key.length + raw.length) * 2;
+      } else {
+        // IndexedDB already owns an equal or newer valid copy; safely free the localStorage duplicate.
+        storage.removeItem(key);
+        report.removedStaleDuplicates++;
+        report.freedBytes += (key.length + raw.length) * 2;
+      }
+    } catch {
+      /* leave legacy key untouched on IDB failure */
+    }
+  }
+
+  for (const key of historyKeys) {
+    let raw: string | null = null;
+    try {
+      raw = storage.getItem(key);
+    } catch {
+      continue;
+    }
+    if (raw === null) continue;
+    let projectId: string;
+    try {
+      const suffix = key.startsWith(LEGACY_HISTORY_PREFIX)
+        ? key.slice(LEGACY_HISTORY_PREFIX.length)
+        : key.slice(LEGACY_UNDERSCORE_HISTORY_PREFIX.length);
+      projectId = decodeURIComponent(suffix);
+    } catch {
+      report.skippedCorrupt++;
+      continue;
+    }
+    try {
+      // Ensure JSON parses cleanly before migrating; leave corrupt bytes intact.
+      const decodedJson = JSON.parse(raw) as { baseRevision?: unknown };
+      const existingHist = await io.getHistory(projectId);
+      if (existingHist && typeof existingHist.raw === "string") {
+        storage.removeItem(key);
+        report.removedStaleDuplicates++;
+        report.freedBytes += (key.length + raw.length) * 2;
+        continue;
+      }
+      const baseRevision = typeof decodedJson?.baseRevision === "number" && Number.isFinite(decodedJson.baseRevision)
+        ? decodedJson.baseRevision
+        : 0;
+      await io.putHistory({
+        projectId,
+        raw,
+        baseRevision,
+        updatedAt: new Date().toISOString(),
+      });
+      const verify = await io.getHistory(projectId);
+      if (verify?.raw !== raw) continue;
+      storage.removeItem(key);
+      report.migratedHistories++;
+      report.freedBytes += (key.length + raw.length) * 2;
+    } catch {
+      report.skippedCorrupt++;
+    }
+  }
+
+  if (hasTransientCache) {
+    try {
+      const cacheRaw = storage.getItem(TRANSIENT_RENDER_CACHE_KEY);
+      if (cacheRaw !== null && (options.evictTransientCache || cacheRaw.length > MAX_LOCAL_MIRROR_CHARS)) {
+        storage.removeItem(TRANSIENT_RENDER_CACHE_KEY);
+        report.freedBytes += (TRANSIENT_RENDER_CACHE_KEY.length + cacheRaw.length) * 2;
+      }
+    } catch {
+      /* leave transient cache untouched on storage failure */
+    }
+  }
+
+  return report;
 }

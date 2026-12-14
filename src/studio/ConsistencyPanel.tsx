@@ -1,7 +1,8 @@
 import "./exportLog.css";
 import { useEffect, useMemo, useState } from "react";
 import { useStudio } from "./store";
-import { architectKey, loadArchitect } from "./architect/persistence";
+import { loadArchitectFromIdb } from "./architect/architectIdb";
+import { createModuleStorageAdapter, readModuleRecordAsync, readModuleRecordSync } from "./persistence/moduleIdbCache";
 import { priceBookKey, readPriceBooks } from "./pricing/priceBooks";
 import { restoreMaterialDatabase } from "./projectMaterialsPersistence";
 import { checkDesignAgainstRegister, checkIssuedDrawings, checkIssuedQuotes, type ConsistencySection } from "./consistency";
@@ -27,13 +28,16 @@ export function ConsistencyPanel() {
     setSections(null);
     const read = async () => {
       try {
-        const designRaw = localStorage.getItem(architectKey(projectId)), booksRaw = localStorage.getItem(priceBookKey(projectId));
+        const design = await loadArchitectFromIdb(projectId);
+        const designRaw = design.raw;
+        const booksRaw = await readModuleRecordAsync(priceBookKey(projectId), localStorage);
         const register = await restoreMaterialDatabase(projectId);
         if (alive) setBooksRaw(booksRaw);
         const signature = JSON.stringify([designRaw, booksRaw, register.raw, register.blocked]);
         if (!alive || signature === last) return;
         last = signature;
-        const design = loadArchitect(projectId, localStorage), books = readPriceBooks(localStorage, projectId);
+        const moduleStore = createModuleStorageAdapter(localStorage, projectId) ?? localStorage;
+        const books = readPriceBooks(moduleStore, projectId);
         const current = designRaw !== null && !design.blocked ? design.value : null;
         setSections([
           checkDesignAgainstRegister(current, register.blocked ? null : register.value),
@@ -49,7 +53,14 @@ export function ConsistencyPanel() {
   // Q-07: the priced worksheet against the takeoff it was priced from: the same rule the Exports list uses for its note on a worksheet export.
   const job = useStudio(s => s.job), hydrated = useStudio(s => s.persistenceHydrated), planProject = useStudio(s => s.activePlanProjectId), planBinary = useStudio(s => s.activePlanBinary), documentState = useStudio(s => s.assetReadiness.document.state);
   const units = useUnitSystem(), model = useSourceModelParts().current;
-  const books = useMemo(() => { try { const read = booksRaw !== null ? readPriceBooks(localStorage, projectId) : null; return read && !read.blocked ? read.value : null; } catch { return null; } }, [projectId, booksRaw]);
+  const books = useMemo(() => {
+    try {
+      const moduleStore = createModuleStorageAdapter(typeof localStorage === "undefined" ? null : localStorage, projectId);
+      const raw = moduleStore ? readModuleRecordSync(priceBookKey(projectId), moduleStore) : booksRaw;
+      const read = raw !== null && moduleStore ? readPriceBooks(moduleStore, projectId) : null;
+      return read && !read.blocked ? read.value : null;
+    } catch { return null; }
+  }, [projectId, booksRaw]);
   const drift = useMemo(() => {
     const offers = takeoffOffersWhenReady(job, { persistenceHydrated: hydrated, activePlanProjectId: planProject, activePlanBinary: planBinary ? { documentId: planBinary.documentId, sha256: planBinary.sha256 } : null, documentState });
     return worksheetTakeoffDrift(books, offers ? withModelWallOffers(offers, model) : null);

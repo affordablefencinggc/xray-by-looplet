@@ -5,7 +5,7 @@ export const ARCHITECT_HISTORY_SCHEMA = "xray.architect.history/v1";
 export const ARCHITECT_HISTORY_DIFF_SCHEMA = "xray.architect.history-diff/v2";
 export const MAX_ARCHITECT_HISTORY_STEPS = 60;
 export const MAX_ARCHITECT_HISTORY_CHARS = 1_000_000;
-export const MAX_IDB_HISTORY_STEPS = 30;
+export const MAX_IDB_HISTORY_STEPS = 60;
 export const MAX_IDB_HISTORY_CHARS = 20_000_000;
 
 export type ArchitectHistory = {
@@ -38,6 +38,8 @@ export type ArchitectProjectDiff = {
   removedFields: string[];
   /** Entity-array deltas keyed by array property name (only modified/added items stored). */
   arrays: Record<string, ArrayDelta>;
+  /** Exact top-level property order of `to` when adding/reordering keys changes insertion order. */
+  keyOrder?: string[];
 };
 
 type StoredDiffHistory = {
@@ -168,7 +170,17 @@ export function diffArchitectProjects(from: ArchitectProject, to: ArchitectProje
       fields[key] = b;
     }
   }
-  return { fields, removedFields, arrays };
+  const toOrder = Object.keys(toRec);
+  const simulatedOrder = Object.keys(fromRec).filter((k) => toRec[k] !== undefined);
+  for (const k of toOrder) {
+    if (!simulatedOrder.includes(k)) simulatedOrder.push(k);
+  }
+  const orderMatches =
+    toOrder.length === simulatedOrder.length &&
+    toOrder.every((k, index) => simulatedOrder[index] === k);
+  return orderMatches
+    ? { fields, removedFields, arrays }
+    : { fields, removedFields, arrays, keyOrder: toOrder };
 }
 
 /** #226: Reconstruct the target project snapshot by applying `diff` on top of `base`. */
@@ -196,6 +208,16 @@ export function applyArchitectProjectDiff(base: ArchitectProject, diff: Architec
       if (found) rebuilt.push(found);
     }
     next[key] = rebuilt;
+  }
+  if (diff.keyOrder && diff.keyOrder.length > 0) {
+    const ordered: Record<string, unknown> = {};
+    for (const key of diff.keyOrder) {
+      if (key in next) ordered[key] = next[key];
+    }
+    for (const key of Object.keys(next)) {
+      if (!(key in ordered)) ordered[key] = next[key];
+    }
+    return ordered as unknown as ArchitectProject;
   }
   return next as unknown as ArchitectProject;
 }

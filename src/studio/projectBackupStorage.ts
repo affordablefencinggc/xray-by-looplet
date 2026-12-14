@@ -5,6 +5,7 @@ import { readJobSheetMetadata } from "./sheetLifecycle.ts";
 import { priceBookKey } from "./pricing/priceBooks.ts";
 import { referencePriceSheetKey } from "./pricing/referencePriceSheet.ts";
 import { readArchitectRawForBackup } from "./architect/architectIdb.ts";
+import { readModuleRecordAsync } from "./persistence/moduleIdbCache.ts";
 import { bomStorageKey } from "./bomPersistence.ts";
 import { inventoryStorageKey } from "./construction/inventoryPersistence.ts";
 import { fencingRecipeStorageKey } from "./fencingRecipePersistence.ts";
@@ -76,7 +77,7 @@ export async function readBackupRecords(jobId: string, job: FencingJob): Promise
     connectionReview: localStorage.getItem(trialKey(jobId)),
     materials: materials.raw, referenceRates: localStorage.getItem(referencePriceSheetKey(jobId)),
     sheetMetadata: readJobSheetMetadata(job, localStorage),
-    priceBooks: localStorage.getItem(priceBookKey(jobId)),
+    priceBooks: await readModuleRecordAsync(priceBookKey(jobId), localStorage),
     industryDrafts: localStorage.getItem(industryDraftKey(jobId)),
     modelViews: captureStoredModelViewRecords(jobId, job.documents.map(({ id, sha256, name }) => ({ id, sha256, name })), localStorage),
     modelIssues: storedModelIssuesForBackup(jobId, localStorage),

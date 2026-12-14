@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { demonstration, emptyProject, revise, validateProject, wallThickness, type ArchitectProject } from "../architect/model.ts";
-import { architectEditSchema, prepareArchitectEdits, registerArchitectController, requestArchitectTool } from "./architectBridge.ts";
+import { loadArchitect, saveArchitect } from "../architect/persistence.ts";
+import { architectEditSchema, describeOpeningPlacement, prepareArchitectEdits, prepareArchitectElements, registerArchitectController, requestArchitectTool } from "./architectBridge.ts";
 
 const fixture = () => {
   const p = demonstration("edit");
@@ -241,4 +242,98 @@ test("requestArchitectTool dispatches edits to the mounted controller and fails 
   assert.equal(received.length, 1);
   release();
   await assert.rejects(requestArchitectTool("edit", { ...args, operations }), /Open Sketch/);
+});
+
+test("#15: opening-centring (centered: true => offCenterByMm === 0) and deliberate off-center placement persist across reload on straight & curved walls", () => {
+  const map = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => map.get(key) ?? null,
+    setItem: (key: string, value: string) => { map.set(key, value); },
+  };
+
+  let seq = 1;
+  const makeId = () => `op-cent-${seq++}`;
+  const session0 = loadArchitect("opening-centre-reload", storage);
+  const levelId = session0.value.levels[0]!.id;
+
+  const drawn = prepareArchitectElements(
+    session0.value,
+    {
+      expectedJobId: session0.value.id,
+      expectedRevision: session0.value.revision,
+      operations: [
+        { kind: "wall", ref: "w-straight", levelId, a: [0, 0], b: [6000, 0], name: "Straight wall" },
+        { kind: "wall", ref: "w-curved", levelId, a: [0, 4000], b: [6000, 4000], bulgeMm: -900, name: "Curved wall" },
+        { kind: "door", ref: "d-centered-straight", wallRef: "w-straight", centered: true, widthMm: 900, heightMm: 2100, tag: "D01", hinge: "left", swing: "in" },
+        { kind: "window", ref: "win-centered-curved", wallRef: "w-curved", centered: true, widthMm: 1800, heightMm: 1200, sillMm: 900, tag: "W01", hinge: "left", swing: "in" },
+        { kind: "door", ref: "d-offcenter-straight", wallRef: "w-straight", offsetMm: 1100, widthMm: 820, heightMm: 2100, tag: "D02", hinge: "right", swing: "out" },
+        { kind: "window", ref: "win-offcenter-curved", wallRef: "w-curved", offsetMm: 4700, widthMm: 1200, heightMm: 1200, sillMm: 900, tag: "W02", hinge: "right", swing: "in" },
+      ],
+    },
+    makeId,
+  );
+
+  const createdPlacement = (ref: string) => drawn.created.find((c) => c.ref === ref)?.placement;
+  assert.equal(createdPlacement("d-centered-straight")?.offCenterByMm, 0);
+  assert.equal(createdPlacement("d-centered-straight")?.isCentered, true);
+  assert.equal(createdPlacement("win-centered-curved")?.offCenterByMm, 0);
+  assert.equal(createdPlacement("win-centered-curved")?.isCentered, true);
+  assert.equal(createdPlacement("d-offcenter-straight")?.offCenterByMm, -1900);
+  assert.equal(createdPlacement("win-offcenter-curved")?.offCenterByMm, 1700);
+
+  // Persist and reload from storage
+  const next = revise(session0.value, drawn.draft);
+  const savedSession = saveArchitect(session0, next, storage);
+  assert.equal(savedSession.error, null);
+  const reloaded = loadArchitect("opening-centre-reload", storage);
+  assert.equal(reloaded.blocked, false);
+  assert.equal(reloaded.error, null);
+
+  const placementAfterReload = (tag: string) => {
+    const opening = reloaded.value.openings.find((o) => o.tag === tag)!;
+    const host = reloaded.value.walls.find((w) => w.id === opening.wallId)!;
+    const wallLenMm = Math.hypot(host.b[0] - host.a[0], host.b[1] - host.a[1]);
+    return { opening, host, placement: describeOpeningPlacement(wallLenMm, opening.offset, opening.width) };
+  };
+
+  const d01 = placementAfterReload("D01");
+  assert.equal(d01.placement.offCenterByMm, 0, "centered straight-wall door keeps offCenterByMm === 0 after reload");
+  assert.equal(d01.placement.isCentered, true);
+
+  const w01 = placementAfterReload("W01");
+  assert.equal(w01.host.bulgeMm, -900, "curved wall bulgeMm persists across reload");
+  assert.equal(w01.placement.offCenterByMm, 0, "centered curved-wall window keeps offCenterByMm === 0 after reload");
+  assert.equal(w01.placement.isCentered, true);
+
+  const d02 = placementAfterReload("D02");
+  assert.equal(d02.placement.offCenterByMm, -1900, "deliberate off-center straight-wall door preserves exact offCenterByMm across reload");
+  assert.equal(d02.placement.isCentered, false);
+
+  const w02 = placementAfterReload("W02");
+  assert.equal(w02.placement.offCenterByMm, 1700, "deliberate off-center curved-wall window preserves exact offCenterByMm across reload");
+  assert.equal(w02.placement.isCentered, false);
+
+  // Also verify set-opening { centered: true } re-centres an off-center opening on a curved wall and persists across reload
+  const recentered = prepareArchitectEdits(
+    reloaded.value,
+    {
+      expectedJobId: reloaded.value.id,
+      expectedRevision: reloaded.value.revision,
+      operations: [
+        { kind: "remove", id: w01.opening.id },
+        { kind: "set-opening", id: w02.opening.id, centered: true },
+      ],
+    },
+    makeId,
+  );
+  assert.equal(recentered.changed[0]?.placement?.offCenterByMm, 0);
+  const savedAfterEdit = saveArchitect(reloaded, revise(reloaded.value, recentered.draft), storage);
+  assert.equal(savedAfterEdit.error, null);
+  const reloadedAfterEdit = loadArchitect("opening-centre-reload", storage);
+  const w02AfterEdit = reloadedAfterEdit.value.openings.find((o) => o.tag === "W02")!;
+  const w02Host = reloadedAfterEdit.value.walls.find((w) => w.id === w02AfterEdit.wallId)!;
+  assert.equal(
+    describeOpeningPlacement(Math.hypot(w02Host.b[0] - w02Host.a[0], w02Host.b[1] - w02Host.a[1]), w02AfterEdit.offset, w02AfterEdit.width).offCenterByMm,
+    0,
+  );
 });
