@@ -34,10 +34,11 @@ export function PinDropComposerModal({
 }) {
   const [title, setTitle] = useState(defaultTitle ?? "");
   const [note, setNote] = useState("");
-  const [category, setCategory] = useState<PinCategory>("client-approval");
+  const [category, setCategory] = useState<PinCategory>("review");
   const [author, setAuthor] = useState("Daniel");
   const [assignee, setAssignee] = useState("");
-  const [shareWithClient, setShareWithClient] = useState(true);
+  const [shareWithClient, setShareWithClient] = useState(false);
+  const [shareTouched, setShareTouched] = useState(false);
 
   return (
     <form
@@ -68,10 +69,16 @@ export function PinDropComposerModal({
         <select
           data-testid="collab-drop-category"
           value={category}
-          onChange={(e) => setCategory(e.target.value as PinCategory)}
+          onChange={(e) => {
+            const nextCat = e.target.value as PinCategory;
+            setCategory(nextCat);
+            if (!shareTouched) {
+              setShareWithClient(nextCat === "client-approval");
+            }
+          }}
         >
+          <option value="review">Staff review (internal)</option>
           <option value="client-approval">Client approval</option>
-          <option value="review">Staff review</option>
           <option value="variation">Variation / change</option>
           <option value="rfi">RFI / question</option>
           <option value="defect">Defect / snag</option>
@@ -113,9 +120,12 @@ export function PinDropComposerModal({
           type="checkbox"
           data-testid="collab-drop-client-share"
           checked={shareWithClient}
-          onChange={(e) => setShareWithClient(e.target.checked)}
+          onChange={(e) => {
+            setShareTouched(true);
+            setShareWithClient(e.target.checked);
+          }}
         />
-        Include in customer demo / approval summary
+        Include in customer demo / approval summary ({shareWithClient ? "visible to customer" : "internal staff only"})
       </label>
       <div className="collab-drop-modal-actions">
         <button type="button" onClick={onCancel}>Cancel</button>

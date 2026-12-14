@@ -40,6 +40,7 @@ const FUNCTIONS: Readonly<Record<string, (...args: number[]) => number>> = {
   abs: (x) => Math.abs(x),
   min: (...xs) => Math.min(...xs),
   max: (...xs) => Math.max(...xs),
+  when: (cond, thenVal, elseVal = 0) => (cond > 0 ? thenVal : elseVal),
 };
 
 function tokenizeFormula(expr: string): Token[] {
@@ -365,7 +366,7 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
         key: "posts",
         description: "Colorbond fence posts (2400 mm)",
         unit: "each",
-        formula: "ceil(L / post_spacing) + 1",
+        formula: "when(L, ceil(L / post_spacing) + 1, 0)",
         rate: 28.5,
         currency: "AUD",
         taxBasis: "exclusive",
@@ -404,7 +405,7 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
         key: "concrete",
         description: "Rapid-set post concrete (20 kg bag)",
         unit: "bag",
-        formula: "ceil((ceil(L / post_spacing) + 1) * bags_per_post)",
+        formula: "when(L, ceil((ceil(L / post_spacing) + 1) * bags_per_post), 0)",
         rate: 11.4,
         currency: "AUD",
         taxBasis: "exclusive",
@@ -474,10 +475,10 @@ export const BUILTIN_ASSEMBLIES: readonly FormulaAssembly[] = [
       { key: "bags_per_post", label: "Concrete bags per post", unit: "bag", value: 2, source: "company-default", sourceNote: "2 × 20 kg bags per timber post" },
     ],
     lines: [
-      { key: "posts", description: "Hardwood fence posts (150×100)", unit: "each", formula: "ceil(L / post_spacing) + 1", rate: 64.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
+      { key: "posts", description: "Hardwood fence posts (150×100)", unit: "each", formula: "when(L, ceil(L / post_spacing) + 1, 0)", rate: 64.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
       { key: "rails", description: "Hardwood rails (linear metres)", unit: "m", formula: "round(L * rails_per_bay * 100) / 100", rate: 16.5, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
       { key: "mesh", description: "Galvanised rural / snake mesh", unit: "m2", formula: "round(L * H * 100) / 100", rate: 12.8, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
-      { key: "concrete", description: "Post footing concrete (20 kg bag)", unit: "bag", formula: "ceil((ceil(L / post_spacing) + 1) * bags_per_post)", rate: 11.4, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
+      { key: "concrete", description: "Post footing concrete (20 kg bag)", unit: "bag", formula: "when(L, ceil((ceil(L / post_spacing) + 1) * bags_per_post), 0)", rate: 11.4, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
       { key: "labour", description: "Post & rail installation labour", unit: "m", formula: "round(L * 100) / 100", rate: 62.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Company labour rate", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula" },
       { key: "gate", description: "Rural entry gate (supply & hang)", unit: "each", formula: "gates", rate: 1680.0, currency: "AUD", taxBasis: "exclusive", taxPercent: 10, supplier: "Rural Fencing Reference", effectiveDate: DEFAULT_RATE_DATE, sourceReference: "Assembly formula", omitWhenZero: true },
     ],

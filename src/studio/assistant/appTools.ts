@@ -105,7 +105,11 @@ const glassStyleSchema = { enum: ["coastal-smoked", "crystal-low-iron", "sky-mir
 const frameFinishSchema = { enum: ["monument-black", "brushed-bronze", "gunmetal", "spotted-gum", "surfmist-white"] };
 const privacyScreenSchema = { enum: ["none", "vertical-black-battens", "vertical-timber-battens"] };
 const opening = {
-  ref, wallRef: id, offsetMm: num, widthMm: positive, heightMm: positive,
+  ref, wallRef: id,
+  offsetMm: { ...num, description: "Distance in mm from wall start point to the OPENING START EDGE (NOT its centre). To centre an opening on a wall, pass centered: true or centerOffsetMm instead." },
+  centerOffsetMm: { ...num, description: "Distance in mm from wall start point to the OPENING CENTRE (automatically converts to edge offset = centerOffsetMm - widthMm/2)." },
+  centered: { type: "boolean", description: "Set true to centre this opening dead-middle on its host wall ((wallLength - widthMm) / 2)." },
+  widthMm: positive, heightMm: positive,
   tag: { type: "string", minLength: 1, maxLength: 30 },
   hinge: { enum: ["left", "right"] }, swing: { enum: ["in", "out"] },
   glassStyle: glassStyleSchema, frameFinish: frameFinishSchema, privacyScreen: privacyScreenSchema,
@@ -119,8 +123,8 @@ const gableEdges = { type: "array", items: { type: "integer", minimum: 0, maximu
 const operations = {
   type: "array", minItems: 1, maxItems: ARCHITECT_BATCH_LIMIT, items: { oneOf: [
     objectSchema({ kind: { const: "wall" }, ref, levelId: id, a: point, b: point, heightMm: positive, thicknessMm: positive, bulgeMm: { type: "number", minimum: -50000, maximum: 50000 }, name, templateWallId: id }, ["kind", "levelId", "a", "b"]),
-    objectSchema({ kind: { const: "door" }, ...opening }, ["kind", "wallRef", "offsetMm", "widthMm", "heightMm", "tag", "hinge", "swing"]),
-    objectSchema({ kind: { const: "window" }, ...opening, sillMm: { type: "number", minimum: 0, maximum: 1e6 } }, ["kind", "wallRef", "offsetMm", "widthMm", "heightMm", "sillMm", "tag", "hinge", "swing"]),
+    objectSchema({ kind: { const: "door" }, ...opening }, ["kind", "wallRef", "widthMm", "heightMm", "tag", "hinge", "swing"]),
+    objectSchema({ kind: { const: "window" }, ...opening, sillMm: { type: "number", minimum: 0, maximum: 1e6 } }, ["kind", "wallRef", "widthMm", "heightMm", "sillMm", "tag", "hinge", "swing"]),
     objectSchema({ kind: { const: "line" }, ref, levelId: id, a: point, b: point }, ["kind", "levelId", "a", "b"]),
     objectSchema({ kind: { const: "room" }, ref, levelId: id, point, name: { type: "string", minLength: 1, maxLength: 100 } }, ["kind", "levelId", "point", "name"]),
     objectSchema({ kind: { const: "level" }, ref, name: { type: "string", minLength: 1, maxLength: 100 }, elevationMm: num, heightMm: positive }, ["kind", "name", "elevationMm", "heightMm"]),
@@ -153,7 +157,11 @@ const editOperations = {
     objectSchema({ kind: { const: "set-slab" }, id, name, thicknessMm: positive, offsetMm: num, material: { type: "string", maxLength: 100 }, points: polygon }, ["kind", "id"]),
     objectSchema({ kind: { const: "set-roof" }, id, name, offsetMm: num, eavesMm, pitchDeg, gableEdges, points: polygon }, ["kind", "id"]),
     objectSchema({
-      kind: { const: "set-opening" }, id, offsetMm: num, widthMm: positive, heightMm: positive,
+      kind: { const: "set-opening" }, id,
+      offsetMm: { ...num, description: "Start-edge distance in mm from wall start a (NOT centre)." },
+      centerOffsetMm: { ...num, description: "Centre distance in mm from wall start a." },
+      centered: { type: "boolean", description: "Set true to centre this opening on its host wall." },
+      widthMm: positive, heightMm: positive,
       sillMm: { type: "number", minimum: 0, maximum: 1e6 },
       tag: { type: "string", minLength: 1, maxLength: 30 },
       hinge: { enum: ["left", "right"] }, swing: { enum: ["in", "out"] },
@@ -560,7 +568,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       }
       return text(raw);
     }),
-    tool("draw_architect_elements", "Append 1-200 validated operations to the active design in millimetres: walls, hosted doors/windows, reference lines, room labels, new levels (storeys), slabs, roofs, straight stairs, a footprint (closed wall loop on one level) or an extrude (footprint repeated over N storeys with new levels, optional slabs and a top roof) — this is how a multi-storey wireframe is drawn; it renders in the workspace's live 3D model. Use kind stair with lower levelId, higher toLevelId, origin [x,y] at the lower corner, widthMm and lengthMm. angleDeg points uphill from +X toward +Y, default 0. Rise follows the levels. cutUpperSlab defaults true for the overlapping footprint. Author a separate landing as a slab. wallRef/levelId/toLevelId may refer to an existing ID or an earlier operation ref. The whole batch validates and saves once; existing geometry and sheets remain intact. No deletions or moves. Unspecified wall assembly uses the unpriced default and is reported for review.", objectSchema({ ...bound, operations }), async input => {
+    tool("draw_architect_elements", "Append 1-200 validated operations to the active design in millimetres: walls, hosted doors/windows (NOTE: offsetMm is measured to the OPENING START EDGE, not its centre — pass centered: true or centerOffsetMm to centre a door or window accurately; always check the returned placement.centerMm & placement.isCentered before claiming an opening is centred), reference lines, room labels, new levels (storeys), slabs, roofs, straight stairs, a footprint (closed wall loop on one level) or an extrude (footprint repeated over N storeys with new levels, optional slabs and a top roof) — this is how a multi-storey wireframe is drawn; it renders in the workspace's live 3D model. Use kind stair with lower levelId, higher toLevelId, origin [x,y] at the lower corner, widthMm and lengthMm. angleDeg points uphill from +X toward +Y, default 0. Rise follows the levels. cutUpperSlab defaults true for the overlapping footprint. Author a separate landing as a slab. wallRef/levelId/toLevelId may refer to an existing ID or an earlier operation ref. The whole batch validates and saves once; existing geometry and sheets remain intact. No deletions or moves. Unspecified wall assembly uses the unpriced default and is reported for review.", objectSchema({ ...bound, operations }), async input => {
       const args = architectDrawSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
       return text(await port.architect("draw", args));
     }),
@@ -679,7 +687,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       if (summary.jobId !== args.expectedJobId || summary.jobRevision !== args.expectedRevision) throw Error("The stored backup does not match the expected project revision.");
       return text({ saved: true, verified: true, backupId: summary.id, name: summary.name, storedAt: summary.storedAt, sha256: summary.sha256, sizeBytes: summary.sizeBytes, plans: summary.plans, photos: summary.photos, records: summary.records, scope: "Stored in this browser's backup database. Download it from Backups to keep a copy outside the app." });
     }),
-    tool("edit_architect_elements", "Edit, move or remove existing Architectural design entities by stable ID in one validated, undoable batch (max 200 operations): remove (including a stair by ID, which removes its automatic upper-slab opening without deleting the slab; a wall takes its hosted openings and dimensions with it; a level only when empty), move-wall, set-wall, set-level, set-slab, set-roof, set-opening (offsets are measured from the wall's a end; include set-opening in the same batch when a move would leave a door or window outside its wall, otherwise the whole batch is rejected) set-lifecycle (explicit existing/new/demolished/repaired status and supplied survey/client reference; null clears to unassigned; walls/openings/slabs/roofs only; does not filter quantities or verify evidence), set-opening-disposition (demolished door/window only: retain-void preserves an empty aperture; infill explicitly closes the full aperture with host wall layers; partial-infill reduces the cut to a smaller remaining void with offset, width, height, sill; each requires a supplied reference; null clears intent; no invented layers), set-wall-repair-basis (repaired walls only: supplied before-repair heightMm and reference; proposed height stays unchanged; null clears the before basis), and rename-design (the demonstration marker is kept). Read the design first for expectedRevision and IDs.", objectSchema({ ...bound, operations: editOperations }), async input => {
+    tool("edit_architect_elements", "Edit, move or remove existing Architectural design entities by stable ID in one validated, undoable batch (max 200 operations): remove (including a stair by ID, which removes its automatic upper-slab opening without deleting the slab; a wall takes its hosted openings and dimensions with it; a level only when empty), move-wall, set-wall (supports bulgeMm for curved walls), set-level, set-slab, set-roof, set-opening (NOTE: offsetMm is measured from wall start a to the opening START EDGE, not centre — use centered: true or centerOffsetMm to centre accurately; supports glassStyle, frameFinish, privacyScreen; include set-opening in the same batch when a move would leave a door or window outside its wall, otherwise the whole batch is rejected), set-lifecycle (explicit existing/new/demolished/repaired status and supplied survey/client reference; null clears to unassigned; walls/openings/slabs/roofs only; does not filter quantities or verify evidence), set-opening-disposition (demolished door/window only: retain-void preserves an empty aperture; infill explicitly closes the full aperture with host wall layers; partial-infill reduces the cut to a smaller remaining void with offset, width, height, sill; each requires a supplied reference; null clears intent; no invented layers), set-wall-repair-basis (repaired walls only: supplied before-repair heightMm and reference; proposed height stays unchanged; null clears the before basis), and rename-design (the demonstration marker is kept). Read the design first for expectedRevision and IDs.", objectSchema({ ...bound, operations: editOperations }), async input => {
       const args = architectEditSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
       return text(await port.architect("edit", args));
     }),

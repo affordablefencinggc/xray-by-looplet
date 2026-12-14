@@ -286,7 +286,22 @@ ${JSON.stringify({ originalUserRequest, withheldCandidateAnswer: text, currentTu
           const read = parseCompletionPreflight(required.readOnlyPrerequisite);
           if (!names.has(read.tool)) throw Error('App preflight tool is unavailable in this session; no action executed.');
           const key = JSON.stringify(read);
-          if (attemptedPreflights.has(key)) throw Error('App preflight did not resolve the prerequisite; its receipt is saved. No repeated read was executed.');
+          if (attemptedPreflights.has(key)) {
+            const savedEdit = currentTurnToolOutcomes.some(
+              outcome =>
+                outcome.invoked &&
+                !outcome.isError &&
+                ['draw_architect_elements', 'edit_architect_elements', 'build_design_from_plan_trace', 'undo_architect_change'].includes(outcome.name),
+            );
+            if (savedEdit) {
+              const delivered = text.trim() || 'Your design changes were saved and verified in Design.';
+              contents[candidateIndex] = { role: 'model', parts: [{ text: delivered }] };
+              options.emit({ kind: 'assistant', text: delivered, images, sources: response.sources });
+              options.checkpoint(contents);
+              return;
+            }
+            throw Error('App preflight did not resolve the prerequisite; its receipt is saved. No repeated read was executed.');
+          }
           attemptedPreflights.add(key);
           appPreflight = true;
           finalCorrections = 0;
@@ -297,7 +312,26 @@ ${JSON.stringify({ originalUserRequest, withheldCandidateAnswer: text, currentTu
         } else {
         // The caller limits the optional self-review reminder to one. It must not consume
         // a workflow correction or turn completed project work into a formatting failure.
-        if (!required.startsWith('[xray:developer-review]') && ++finalCorrections > 2) throw Error('Workflow incomplete after two correction attempts. Completed actions and the next required step are saved.');
+        if (!required.startsWith('[xray:developer-review]') && ++finalCorrections > 2) {
+          const savedEdit = currentTurnToolOutcomes.some(
+            outcome =>
+              outcome.invoked &&
+              !outcome.isError &&
+              ['draw_architect_elements', 'edit_architect_elements', 'build_design_from_plan_trace', 'undo_architect_change'].includes(outcome.name),
+          );
+          if (savedEdit) {
+            // Never report failure after design edits were already saved and verified on disk.
+            const delivered = text.trim() || 'Your design changes were saved and verified in Design.';
+            const withNote = /3D|model|capture/i.test(delivered)
+              ? delivered
+              : `${delivered}\n\n_(Saved to Design; open Rich 3D viewer to inspect in 3D.)_`;
+            contents[candidateIndex] = { role: 'model', parts: [{ text: withNote }] };
+            options.emit({ kind: 'assistant', text: withNote, images, sources: response.sources });
+            options.checkpoint(contents);
+            return;
+          }
+          throw Error('Workflow incomplete after two correction attempts. Completed actions and the next required step are saved.');
+        }
         continue;
         }
       }

@@ -203,4 +203,16 @@ describe("Quote Templates, Formula Assemblies & Shared Account Price Library (Fa
       }),
     );
   });
+
+  it("Audit fix: zero-length fencing generates $0.00 (0 posts, 0 concrete, 0 lines) rather than a $56.43 charge", () => {
+    for (const id of ["colorbond-fence-1800", "post-rail-mesh-fence"] as const) {
+      const asm = BUILTIN_ASSEMBLIES.find((a) => a.id === id)!;
+      const zeroInputs = Object.fromEntries(asm.inputs.map((f) => [f.key, f.takeoffCompatibleUnit ? 0 : f.defaultValue]));
+      const evaluated = evaluateAssembly(asm, zeroInputs);
+      assert.equal(evaluated.lines.length, 0, `${id}: expected 0 lines for 0 m run`);
+      assert.equal(evaluated.subtotalExGst, "0.00");
+      assert.equal(evaluated.gstAmount, "0.00");
+      assert.equal(evaluated.totalIncGst, "0.00");
+    }
+  });
 });

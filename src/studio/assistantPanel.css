@@ -920,6 +920,79 @@ html[data-skin="navy"] .live-assistant-launcher {
     height: var(--workspace-bottom-bar-height, 45px) !important;
     overflow: hidden;
   }
+  /* Mobile & tablet open drawer: guarantee generous scrollable conversation height (>= 240 px)
+     by reclaiming the hidden launcher space and compacting fixed chrome. */
+  .live-assistant.is-open {
+    position: fixed !important;
+    top: max(56px, calc(100dvh - min(780px, 88dvh))) !important;
+    bottom: 8px !important;
+    right: 8px !important;
+    left: auto !important;
+    width: min(440px, calc(100vw - 16px)) !important;
+    height: auto !important;
+    max-height: calc(100dvh - 64px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .live-assistant.is-open .live-assistant-panel {
+    flex: 1 1 auto !important;
+    height: 100% !important;
+    max-height: none !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+  }
+  .live-assistant.is-open .live-assistant-header {
+    height: 48px;
+    padding: 2px 6px 2px 8px;
+  }
+  .live-assistant.is-open .assistant-canvas-action {
+    padding: 4px 8px;
+  }
+  .live-assistant.is-open .assistant-canvas-action button {
+    min-height: 36px;
+  }
+  .live-assistant.is-open .live-assistant-body {
+    flex: 1 1 240px !important;
+    min-height: 220px !important;
+    padding: 8px 10px 4px;
+  }
+  .live-assistant.is-open .assistant-footer {
+    flex-shrink: 0;
+  }
+  .live-assistant.is-open .assistant-permissions {
+    padding: 4px 8px 0 !important;
+    gap: 4px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+  }
+  .live-assistant.is-open .live-assistant-composer {
+    margin: 4px 8px 0 !important;
+    padding: 6px 6px 2px !important;
+    border-radius: 12px;
+  }
+  .live-assistant.is-open .assistant-screen-context {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .live-assistant.is-open textarea {
+    height: 40px !important;
+    min-height: 36px !important;
+  }
+  .live-assistant.is-open .live-assistant-compose-footer {
+    min-height: 36px;
+  }
+  .live-assistant.is-open .assistant-footer-status {
+    padding: 3px 8px 6px;
+    gap: 6px;
+  }
+}
+@media (max-width: 640px) {
+  .live-assistant.is-open {
+    left: 6px !important;
+    right: 6px !important;
+    width: auto !important;
+  }
 }
 @media (max-width: 440px) {
   .live-assistant:not(.is-open) {

@@ -216,3 +216,49 @@ test("source building summary filters by storey and category, omits meshes and k
   assert.throws(() => sourceBuildingQuerySchema.parse({ expectedJobId: "j", building: "ruffles", limit: 0 }));
   assert.equal(WORKBENCH_STRUCTURE.sourceBuilding.catalog.length, 3);
 });
+
+test("Audit fix: door/window centered & centerOffsetMm place openings dead-centre and warn on half-wall edge mistakes", () => {
+  const base = emptyProject("job-centre-audit");
+  const lvl = base.levels[0]!.id;
+  // Two 6,000 mm walls: true centre is 3,000 mm on each wall.
+  const drawn = prepareArchitectElements(base, {
+    expectedJobId: "job-centre-audit",
+    expectedRevision: 1,
+    operations: [
+      { kind: "wall", ref: "w-south", levelId: lvl, a: [0, 0], b: [6000, 0] },
+      { kind: "wall", ref: "w-north", levelId: lvl, a: [0, 4000], b: [6000, 4000] },
+      { kind: "door", ref: "d1", wallRef: "w-south", centered: true, widthMm: 900, heightMm: 2100, tag: "D01", hinge: "left", swing: "in" },
+      { kind: "window", ref: "win1", wallRef: "w-north", centerOffsetMm: 3000, widthMm: 1200, heightMm: 1200, sillMm: 900, tag: "W01", hinge: "left", swing: "in" },
+    ],
+  });
+  const d1 = drawn.created.find((c) => c.ref === "d1")!;
+  const win1 = drawn.created.find((c) => c.ref === "win1")!;
+  assert.equal(d1.placement?.startEdgeMm, 2550);
+  assert.equal(d1.placement?.centerMm, 3000);
+  assert.equal(d1.placement?.isCentered, true);
+  assert.equal(d1.placement?.offCenterByMm, 0);
+  assert.equal(win1.placement?.startEdgeMm, 2400);
+  assert.equal(win1.placement?.centerMm, 3000);
+  assert.equal(win1.placement?.isCentered, true);
+  assert.equal(win1.placement?.offCenterByMm, 0);
+
+  // If a caller mistakenly passes offsetMm = 3000 (wallLen / 2) on a 900 mm door, report +450 mm off-centre and warn!
+  const offCentre = prepareArchitectEdits(drawn.draft, {
+    expectedJobId: "job-centre-audit",
+    expectedRevision: drawn.draft.revision,
+    operations: [{ kind: "set-opening", id: d1.id, offsetMm: 3000 }],
+  });
+  assert.equal(offCentre.changed[0]?.placement?.isCentered, false);
+  assert.equal(offCentre.changed[0]?.placement?.offCenterByMm, 450);
+  assert.ok(offCentre.notices.some((n) => /\+450 mm off/.test(n)));
+
+  // Re-centring via set-opening { centered: true } puts it back to exact 2550 edge / 3000 centre.
+  const fixed = prepareArchitectEdits(offCentre.draft, {
+    expectedJobId: "job-centre-audit",
+    expectedRevision: offCentre.draft.revision,
+    operations: [{ kind: "set-opening", id: d1.id, centered: true }],
+  });
+  assert.equal(fixed.changed[0]?.placement?.startEdgeMm, 2550);
+  assert.equal(fixed.changed[0]?.placement?.centerMm, 3000);
+  assert.equal(fixed.changed[0]?.placement?.isCentered, true);
+});

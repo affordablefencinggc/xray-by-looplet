@@ -726,3 +726,29 @@ test('a drawing whose labels are renamed consistently has the same fingerprint, 
   // An existing level ID (not a label in the batch) is part of what is drawn and is kept.
   assert.notEqual(drawFingerprint(drawArgs(2, [{ kind: 'wall', levelId: 'level-1', a: [0, 0], b: [1, 1] }])), drawFingerprint(drawArgs(2, [{ kind: 'wall', levelId: 'level-2', a: [0, 0], b: [1, 1] }])));
 });
+
+test('Audit fix: once a design edit tool succeeds and saves, final completion checks never turn it into a false failure', async () => {
+  let round = 0;
+  const events: ChatEvent[] = [];
+  const editDecl = { name: 'edit_architect_elements', description: 'Edit design', parametersJsonSchema: { type: 'object' } };
+  await runConversation({
+    contents: initial,
+    declarations: [editDecl],
+    signal: new AbortController().signal,
+    assertContext: () => {},
+    checkpoint: () => {},
+    emit: (e) => events.push(e),
+    beforeFinal: async () => 'Mount the current authored revision in Model and capture pixels.',
+    turn: async (request) => {
+      round += 1;
+      if (round === 1) {
+        return response(request, [{ functionCall: { name: 'edit_architect_elements', args: { expectedJobId: 'job-1', expectedRevision: 1, operations: [] }, id: 'edit-ok-1' } }]);
+      }
+      return response(request, [{ text: 'Centred D01 and W01 on the south wall and saved.' }]);
+    },
+    call: async () => ({ content: [{ type: 'text', text: JSON.stringify({ projectId: 'job-1', designRevision: 2, saved: true }) }] }),
+  });
+  const reply = events.filter((e) => e.kind === 'assistant').at(-1);
+  assert.ok(reply, 'final assistant reply must be delivered cleanly instead of throwing');
+  assert.match(reply.text, /Centred D01 and W01/);
+});

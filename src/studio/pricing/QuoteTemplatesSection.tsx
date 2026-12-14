@@ -35,6 +35,13 @@ type Props = {
   onSave: (next: PriceBookLibrary, message: string) => Promise<boolean>;
 };
 
+/** Empty projects start at zero for all measured quantities so no fake prefilled dollar totals appear. */
+function zeroMeasuredInputs(assembly: FormulaAssembly): Record<string, string> {
+  return Object.fromEntries(
+    assembly.inputs.map((f) => [f.key, f.takeoffCompatibleUnit ? "0" : String(f.defaultValue)]),
+  );
+}
+
 export function QuoteTemplatesSection({ library, takeoffOffers, disabled, onSave }: Props) {
   const store = useMemo(() => browserAccountQuoteStore(), []);
   const [subTab, setSubTab] = useState<"assemblies" | "templates" | "account-books">("assemblies");
@@ -57,7 +64,7 @@ export function QuoteTemplatesSection({ library, takeoffOffers, disabled, onSave
     [allAssemblies, selectedAssemblyId],
   );
   const [inputValues, setInputValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(BUILTIN_ASSEMBLIES[0]!.inputs.map((f) => [f.key, String(f.defaultValue)])),
+    zeroMeasuredInputs(BUILTIN_ASSEMBLIES[0]!),
   );
   const [paramValues, setParamValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(BUILTIN_ASSEMBLIES[0]!.parameters.map((p) => [p.key, String(p.value)])),
@@ -91,8 +98,13 @@ export function QuoteTemplatesSection({ library, takeoffOffers, disabled, onSave
   function selectAssembly(id: string) {
     const next = allAssemblies.find((a) => a.id === id) ?? BUILTIN_ASSEMBLIES[0]!;
     setSelectedAssemblyId(next.id);
-    setInputValues(Object.fromEntries(next.inputs.map((f) => [f.key, String(f.defaultValue)])));
+    setInputValues(zeroMeasuredInputs(next));
     setParamValues(Object.fromEntries(next.parameters.map((p) => [p.key, String(p.value)])));
+    setBoundTakeoffId("");
+  }
+
+  function loadExampleQuantities() {
+    setInputValues(Object.fromEntries(selectedAssembly.inputs.map((f) => [f.key, String(f.defaultValue)])));
     setBoundTakeoffId("");
   }
 
@@ -499,7 +511,22 @@ export function QuoteTemplatesSection({ library, takeoffOffers, disabled, onSave
                     </tr>
                   </thead>
                   <tbody>
-                    {evaluated.data.lines.map((line) => (
+                    {evaluated.data.lines.length === 0 ? (
+                      <tr data-testid="qt-assembly-empty-row">
+                        <td colSpan={5} style={{ textAlign: "center", padding: "14px 10px", color: "var(--muted, #5d574c)" }}>
+                          No quantities entered yet ({evaluated.data.currency} 0.00). Enter measured quantities above, bind a Takeoff measurement, or{" "}
+                          <button
+                            type="button"
+                            className="pill"
+                            data-testid="qt-load-example-btn"
+                            style={{ marginLeft: 6 }}
+                            onClick={loadExampleQuantities}
+                          >
+                            Load example quantities
+                          </button>
+                        </td>
+                      </tr>
+                    ) : evaluated.data.lines.map((line) => (
                       <tr key={line.spec.key}>
                         <td>
                           <strong>{line.spec.description}</strong>

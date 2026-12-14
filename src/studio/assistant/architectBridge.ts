@@ -27,7 +27,11 @@ const openingPrivacyScreen = z.enum([
   "none", "vertical-black-battens", "vertical-timber-battens",
 ]);
 const opening = {
-  ...reference, wallRef: id, offsetMm: coordinate, widthMm: positive, heightMm: positive,
+  ...reference, wallRef: id,
+  offsetMm: coordinate.optional(),
+  centerOffsetMm: coordinate.optional(),
+  centered: z.boolean().optional(),
+  widthMm: positive, heightMm: positive,
   tag: z.string().trim().min(1).max(30), typeMark: z.string().trim().min(1).max(30).optional(),
   hinge: z.enum(["left", "right"]), swing: z.enum(["in", "out"]),
   glassStyle: openingGlassStyle.optional(),
@@ -79,7 +83,60 @@ export const architectDrawSchema = architectRevisionSchema.extend({
 }).strict();
 export type ArchitectDrawInput = z.infer<typeof architectDrawSchema>;
 export type ArchitectRevisionInput = z.infer<typeof architectRevisionSchema>;
-export type ArchitectCreatedElement = { ref?: string; kind: string; id: string };
+export type ArchitectOpeningPlacement = {
+  wallLengthMm: number;
+  startEdgeMm: number;
+  centerMm: number;
+  endEdgeMm: number;
+  widthMm: number;
+  isCentered: boolean;
+  offCenterByMm: number;
+};
+export type ArchitectCreatedElement = { ref?: string; kind: string; id: string; placement?: ArchitectOpeningPlacement };
+
+function wallLengthMmOf(wall: { a: Point; b: Point }): number {
+  return Math.hypot(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]);
+}
+
+function resolveOpeningEdgeOffset(
+  wallLenMm: number,
+  widthMm: number,
+  spec: { offsetMm?: number; centerOffsetMm?: number; centered?: boolean },
+  fallbackOffsetMm?: number,
+): number {
+  if (spec.centered === true) {
+    return Math.round((wallLenMm - widthMm) / 2);
+  }
+  if (spec.centerOffsetMm !== undefined) {
+    return Math.round(spec.centerOffsetMm - widthMm / 2);
+  }
+  if (spec.offsetMm !== undefined) {
+    return spec.offsetMm;
+  }
+  if (fallbackOffsetMm !== undefined) return fallbackOffsetMm;
+  throw Error("Opening needs offsetMm (start edge), centerOffsetMm (centre), or centered: true.");
+}
+
+function describeOpeningPlacement(
+  wallLenMm: number,
+  offsetMm: number,
+  widthMm: number,
+): ArchitectOpeningPlacement {
+  const startEdgeMm = Math.round(offsetMm);
+  const centerMm = Math.round(offsetMm + widthMm / 2);
+  const endEdgeMm = Math.round(offsetMm + widthMm);
+  const wallMid = wallLenMm / 2;
+  const offCenterByMm = Math.round(offsetMm + widthMm / 2 - wallMid);
+  return {
+    wallLengthMm: Math.round(wallLenMm),
+    startEdgeMm,
+    centerMm,
+    endEdgeMm,
+    widthMm: Math.round(widthMm),
+    isCentered: Math.abs(offCenterByMm) <= 1,
+    offCenterByMm,
+  };
+}
 
 const DEFAULT_STOREY_MM = 3000, DEFAULT_EAVES_MM = 450, DEFAULT_PITCH_DEG = 22.5;
 
@@ -195,7 +252,22 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
       entityId = addWall(level(operation.levelId).id, operation.a, operation.b, operation).id;
     } else if (operation.kind === "door" || operation.kind === "window") {
       const wallId = refs.get(operation.wallRef) ?? operation.wallRef;
-      if (!draft.walls.some(wall => wall.id === wallId)) throw Error("Opening needs an existing wall ID or an earlier wall operation reference.");
+      const hostWall = draft.walls.find(wall => wall.id === wallId);
+      if (!hostWall) throw Error("Opening needs an existing wall ID or an earlier wall operation reference.");
+      const wallLenMm = wallLengthMmOf(hostWall);
+      const resolvedOffset = resolveOpeningEdgeOffset(wallLenMm, operation.widthMm, operation);
+      const placement = describeOpeningPlacement(wallLenMm, resolvedOffset, operation.widthMm);
+      if (
+        operation.centered !== true &&
+        operation.centerOffsetMm === undefined &&
+        operation.offsetMm !== undefined &&
+        Math.abs(operation.offsetMm - wallLenMm / 2) <= 2 &&
+        Math.abs(placement.offCenterByMm) >= 10
+      ) {
+        notices.push(
+          `Opening ${operation.tag} start edge is at ${placement.startEdgeMm} mm, so its centre sits at ${placement.centerMm} mm (${placement.offCenterByMm > 0 ? "+" : ""}${placement.offCenterByMm} mm off the ${Math.round(wallLenMm / 2)} mm wall centre). Pass centered: true or centerOffsetMm: ${Math.round(wallLenMm / 2)} to centre it.`,
+        );
+      }
       entityId = makeId();
       draft.openings.push({ id: entityId, revision: 1, kind: operation.kind, wallId, tag: operation.tag,
         ...(operation.typeMark ? { typeMark: operation.typeMark } : {}),
@@ -203,8 +275,11 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
         ...(operation.glassStyle ? { glassStyle: operation.glassStyle } : {}),
         ...(operation.frameFinish ? { frameFinish: operation.frameFinish } : {}),
         ...(operation.privacyScreen && operation.privacyScreen !== "none" ? { privacyScreen: operation.privacyScreen } : {}),
-        offset: operation.offsetMm, width: operation.widthMm, height: operation.heightMm,
+        offset: resolvedOffset, width: operation.widthMm, height: operation.heightMm,
         sill: operation.kind === "window" ? operation.sillMm : 0, hinge: operation.hinge, swing: operation.swing });
+      if ("ref" in operation && operation.ref) refs.set(operation.ref, entityId);
+      created.push({ ...("ref" in operation && operation.ref ? { ref: operation.ref } : {}), kind, id: entityId, placement });
+      continue;
     } else if (operation.kind === "line") {
       entityId = makeId();
       draft.lines.push({ id: entityId, revision: 1, levelId: level(operation.levelId).id, a: operation.a, b: operation.b });
@@ -296,7 +371,7 @@ export const architectEditOperationSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("set-level"), id, name: levelName.optional(), elevationMm: coordinate.optional(), heightMm: positive.optional() }).strict(),
   z.object({ kind: z.literal("set-slab"), id, name: name.optional(), thicknessMm: positive.optional(), offsetMm: coordinate.optional(), material: z.string().trim().max(100).optional(), points: polygon.optional() }).strict(),
   z.object({ kind: z.literal("set-roof"), id, name: name.optional(), offsetMm: coordinate.optional(), eavesMm: eaves.optional(), pitchDeg: pitch.optional(), gableEdges: gableEdges.optional(), points: polygon.optional() }).strict(),
-  z.object({ kind: z.literal("set-opening"), id, offsetMm: coordinate.optional(), widthMm: positive.optional(), heightMm: positive.optional(), sillMm: nonnegative.optional(),
+  z.object({ kind: z.literal("set-opening"), id, offsetMm: coordinate.optional(), centerOffsetMm: coordinate.optional(), centered: z.boolean().optional(), widthMm: positive.optional(), heightMm: positive.optional(), sillMm: nonnegative.optional(),
     tag: z.string().trim().min(1).max(30).optional(), hinge: z.enum(["left", "right"]).optional(), swing: z.enum(["in", "out"]).optional(),
     openingType: z.union([doorOpeningType, windowOpeningType]).optional(),
     panelCount: z.number().int().min(0).max(12).optional(),
@@ -309,7 +384,7 @@ export const architectEditOperationSchema = z.discriminatedUnion("kind", [
 ]);
 export const architectEditSchema = architectRevisionSchema.extend({ operations: z.array(architectEditOperationSchema).min(1).max(ARCHITECT_BATCH_LIMIT) }).strict();
 export type ArchitectEditInput = z.infer<typeof architectEditSchema>;
-export type ArchitectEditedElement = { kind: string; id: string };
+export type ArchitectEditedElement = { kind: string; id: string; placement?: ArchitectOpeningPlacement };
 
 const ENTITY_LISTS = ["walls", "openings", "slabs", "roofs", "lines", "circles", "arcs", "grids", "roomTags", "dimensions"] as const;
 const ENTITY_KIND: Record<(typeof ENTITY_LISTS)[number], string> = {
@@ -456,8 +531,15 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
       change("wall", wall.id);
       notices.push(`Wall ${wall.id}: ${operation.basis ? "authored before-repair height recorded; proposed height unchanged" : "before-repair basis cleared"}. No survey verification or quantity approval is inferred.`);
     } else if (operation.kind === "set-opening") {
+      const opening = find("openings", operation.id, "opening");
+      const hostWall = draft.walls.find(w => w.id === opening.wallId);
+      const nextWidth = operation.widthMm ?? opening.width;
+      let resolvedOffset = operation.offsetMm;
+      if (hostWall && (operation.centered === true || operation.centerOffsetMm !== undefined)) {
+        resolvedOffset = resolveOpeningEdgeOffset(wallLengthMmOf(hostWall), nextWidth, operation, opening.offset);
+      }
       const patch = defined({
-        offset: operation.offsetMm,
+        offset: resolvedOffset,
         width: operation.widthMm,
         height: operation.heightMm,
         sill: operation.sillMm,
@@ -470,7 +552,6 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
       });
       const hasFinishChange = operation.glassStyle !== undefined || operation.frameFinish !== undefined || operation.privacyScreen !== undefined;
       requireChange(hasFinishChange ? { ...patch, _finish: true } : patch, "Changing an opening");
-      const opening = find("openings", operation.id, "opening");
       Object.assign(opening, patch);
       if (operation.glassStyle !== undefined) {
         if (operation.glassStyle === null) delete opening.glassStyle;
@@ -484,7 +565,29 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
         if (operation.privacyScreen === null || operation.privacyScreen === "none") delete opening.privacyScreen;
         else opening.privacyScreen = operation.privacyScreen;
       }
-      change("opening", opening.id);
+      let placement: ArchitectOpeningPlacement | undefined;
+      if (hostWall) {
+        const wallLenMm = wallLengthMmOf(hostWall);
+        placement = describeOpeningPlacement(wallLenMm, opening.offset, opening.width);
+        if (
+          operation.centered !== true &&
+          operation.centerOffsetMm === undefined &&
+          operation.offsetMm !== undefined &&
+          Math.abs(operation.offsetMm - wallLenMm / 2) <= 2 &&
+          Math.abs(placement.offCenterByMm) >= 10
+        ) {
+          notices.push(
+            `Opening ${opening.tag} start edge is at ${placement.startEdgeMm} mm, so its centre sits at ${placement.centerMm} mm (${placement.offCenterByMm > 0 ? "+" : ""}${placement.offCenterByMm} mm off the ${Math.round(wallLenMm / 2)} mm wall centre). Pass centered: true or centerOffsetMm: ${Math.round(wallLenMm / 2)} to centre it.`,
+          );
+        }
+      }
+      if (!touched.has(opening.id)) {
+        touched.add(opening.id);
+        changed.push({ kind: "opening", id: opening.id, ...(placement ? { placement } : {}) });
+      } else if (placement) {
+        const existingItem = changed.find(item => item.id === opening.id);
+        if (existingItem) existingItem.placement = placement;
+      }
     } else {
       const patch = defined({ name: operation.name, address: operation.address, designRevision: operation.designRevision, notes: operation.notes });
       requireChange(patch, "Renaming the design");
