@@ -462,6 +462,29 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
           ? "pool"
           : surfaceMaterialKey(slab.material);
     part(`slab-${slab.id}`, "slab", slab.name, slabMat, slab.levelId, levelOf(slab.levelId), m, `Authored slab ${slab.thickness} mm thick${slab.material ? `, ${slab.material}` : ""}.`);
+    // Warm timber-lined architectural soffit underside inside fascia perimeter on elevated slabs & cantilevered overhangs
+    if (!sloped && elevation > lowest + 500 && slab.slabType !== "timber-deck" && slab.slabType !== "pool") {
+      const soffitMesh: Mesh = { positions: [], indices: [] };
+      for (const polyRings of slabPolygonsWithVoids(slab, p, stairOpenings)) {
+        if (polyRings.length === 0) continue;
+        const insetSoffit = insetOuterSlabRing(polyRings[0]!, 110);
+        if (insetSoffit.length >= 3) {
+          extrude(soffitMesh, [insetSoffit, ...polyRings.slice(1)], elevation - slab.thickness - 18, elevation - slab.thickness - 1);
+        }
+      }
+      if (soffitMesh.indices.length >= 3) {
+        part(
+          `slab-${slab.id}-soffit`,
+          "trim",
+          `${slab.name} timber soffit`,
+          "timber",
+          slab.levelId,
+          levelOf(slab.levelId),
+          soffitMesh,
+          `Warm timber-lined architectural soffit underside (${slab.name}).`,
+        );
+      }
+    }
   }
   const batchOpenings = p.openings.length > 900;
   const openingBatches = new Map<string, { mesh: Mesh; category: "door" | "window"; material: string; levelId: string; kind: "Door" | "Window"; count: number; sampleId: string }>();
@@ -493,31 +516,36 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
       frame = { positions: [], indices: [] };
       leaf = { positions: [], indices: [] };
     }
-    const revealDepth = Math.max(t, 120);
+    const revealDepth = Math.max(t + 36, 170);
     beam(frame, a, add(a, mul(d, jamb)), y, o.height, revealDepth);
     beam(frame, add(b, mul(d, -jamb)), b, y, o.height, revealDepth);
     beam(frame, a, b, y + o.height - head, head, revealDepth);
     if (oType === "cased-opening") {
       // Cased opening has jambs and head only — open walk-through void
     } else if (o.kind === "window" || glazed) {
-      if (o.kind === "window") beam(frame, a, b, y, head, revealDepth + 24);
+      if (o.kind === "window") beam(frame, a, b, y, head, revealDepth + 28);
       const count = Math.max(1, panels);
       const innerH = o.height - (o.kind === "window" ? head * 2 : head + 10);
       const innerY = y + (o.kind === "window" ? head : 10);
+      const wallNormal: Point = [-d[1], d[0]];
+      // Recess glazing & inner sash rails inside the deep frame reveal so sunlight casts real shadow pockets
+      const recessShift = mul(wallNormal, -Math.min(34, revealDepth * 0.18));
+      const innerA = add(add(a, mul(d, jamb)), recessShift);
+      const innerB = add(add(b, mul(d, -jamb)), recessShift);
       for (let k = 1; k < count; k++) {
-        const mull = add(a, mul(d, (o.width * k) / count));
-        beam(frame, add(mull, mul(d, -22)), add(mull, mul(d, 22)), innerY, innerH, Math.min(58, revealDepth * 0.6));
+        const mull = add(add(a, mul(d, (o.width * k) / count)), mul(wallNormal, -Math.min(20, revealDepth * 0.11)));
+        beam(frame, add(mull, mul(d, -22)), add(mull, mul(d, 22)), innerY, innerH, Math.min(68, revealDepth * 0.62));
       }
       // Subtle recessed inner horizontal sash rails (top + bottom) for realistic architectural double-track window profile
-      const innerA = add(a, mul(d, jamb));
-      const innerB = add(b, mul(d, -jamb));
       if (innerH > 260) {
-        beam(frame, innerA, innerB, innerY, 24, 44);
-        beam(frame, innerA, innerB, innerY + innerH - 24, 24, 44);
+        beam(frame, innerA, innerB, innerY, 24, 48);
+        beam(frame, innerA, innerB, innerY + innerH - 24, 24, 48);
       }
       beam(leaf, innerA, innerB, innerY, innerH, 14);
     } else {
-      beam(leaf, add(a, mul(d, jamb)), add(b, mul(d, -jamb)), y + 5, o.height - 45, 40);
+      const wallNormal: Point = [-d[1], d[0]];
+      const recessShift = mul(wallNormal, -Math.min(24, revealDepth * 0.12));
+      beam(leaf, add(add(a, mul(d, jamb)), recessShift), add(add(b, mul(d, -jamb)), recessShift), y + 5, o.height - 45, 42);
     }
     if (!batchOpenings) {
       const level = levelOf(w.levelId);
@@ -526,15 +554,20 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
         part(o.id, o.kind, `${kind} ${o.tag}`, leafMat, w.levelId, level, leaf,
           glazed ? `Glazed ${oType} (${panels}-panel)${o.glassStyle ? ` · ${o.glassStyle}` : ""} nominal glazing panel.` : `Nominal 40 mm leaf (${oType}).`);
       }
-      // Slice 9: Exterior vertical architectural privacy batten screen slats when requested on an opening
+      // Slice 9: Exterior vertical architectural privacy batten screen slats + top/bottom head channels
       if (o.privacyScreen && o.privacyScreen !== "none") {
         const screenMesh: Mesh = { positions: [], indices: [] };
         const normal: Point = [-d[1], d[0]];
         const offsetOut = revealDepth / 2 + 45;
-        const battenSpacing = 90;
-        const battenWidth = 28;
-        const battenCount = Math.max(2, Math.floor((o.width - 80) / battenSpacing));
+        const battenSpacing = 85;
+        const battenWidth = 26;
+        const battenCount = Math.max(2, Math.floor((o.width - 70) / battenSpacing));
         const startOffset = (o.width - (battenCount - 1) * battenSpacing) / 2;
+        const screenA = add(a, mul(normal, offsetOut));
+        const screenB = add(b, mul(normal, offsetOut));
+        // Top & bottom architectural framing channels for crisp boxed batten pods
+        beam(screenMesh, screenA, screenB, y + 12, 32, 64);
+        beam(screenMesh, screenA, screenB, y + Math.max(44, o.height - 44), 32, 64);
         for (let bi = 0; bi < battenCount; bi++) {
           const centerAlong = startOffset + bi * battenSpacing;
           const pCenter = add(add(a, mul(d, centerAlong)), mul(normal, offsetOut));
@@ -542,9 +575,9 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
             screenMesh,
             add(pCenter, mul(d, -battenWidth / 2)),
             add(pCenter, mul(d, battenWidth / 2)),
-            y + 20,
-            Math.max(100, o.height - 40),
-            55,
+            y + 38,
+            Math.max(80, o.height - 76),
+            56,
           );
         }
         const battenMat = o.privacyScreen === "vertical-timber-battens" ? "batten-timber" : "batten-black";
@@ -655,9 +688,38 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
   }
   for (const bal of p.balustrades ?? []) {
     const levelElev = (levelById.get(bal.levelId)?.elevation ?? lowest) + (bal.offsetMm ?? 0);
-    const balMesh: Mesh = { positions: [], indices: [] };
-    beam(balMesh, bal.a, bal.b, levelElev, bal.heightMm, bal.style === "glass" ? 16 : 50);
-    part(`balustrade-${bal.id}`, "window", bal.name, bal.style === "glass" ? "glass" : "frame", bal.levelId, levelOf(bal.levelId), balMesh, `${bal.style} balustrade ${bal.heightMm} mm high.`);
+    const balLen = distance(bal.a, bal.b);
+    if (balLen < 20) continue;
+    const balDir = unit(bal.a, bal.b);
+    if (bal.style === "glass") {
+      const balMesh: Mesh = { positions: [], indices: [] };
+      beam(balMesh, bal.a, bal.b, levelElev + 20, Math.max(100, bal.heightMm - 50), 16);
+      part(`balustrade-${bal.id}`, "window", bal.name, "glass", bal.levelId, levelOf(bal.levelId), balMesh, `${bal.style} balustrade ${bal.heightMm} mm high.`);
+      const railMesh: Mesh = { positions: [], indices: [] };
+      beam(railMesh, bal.a, bal.b, levelElev + Math.max(60, bal.heightMm - 32), 32, 34);
+      beam(railMesh, bal.a, bal.b, levelElev, 22, 36);
+      part(`balustrade-${bal.id}-rail`, "trim", `${bal.name} handrail`, "frame", bal.levelId, levelOf(bal.levelId), railMesh, `Glass balustrade capping rail.`);
+    } else {
+      // Architectural slender vertical steel bar balustrade (top rail, bottom rail, end posts & 110 mm picket centres)
+      const balMesh: Mesh = { positions: [], indices: [] };
+      const topH = Math.max(80, bal.heightMm);
+      beam(balMesh, bal.a, bal.b, levelElev + topH - 34, 34, 38);
+      beam(balMesh, bal.a, bal.b, levelElev + 42, 24, 28);
+      const spacing = 110;
+      const picketCount = Math.max(2, Math.floor(balLen / spacing) + 1);
+      for (let pi = 0; pi < picketCount; pi++) {
+        const isEnd = pi === 0 || pi === picketCount - 1;
+        const halfW = isEnd ? 16 : 8;
+        const thick = isEnd ? 32 : 16;
+        const pos = Math.min(balLen - halfW, Math.max(halfW, (balLen * pi) / (picketCount - 1)));
+        const p0 = add(bal.a, mul(balDir, pos - halfW));
+        const p1 = add(bal.a, mul(balDir, pos + halfW));
+        const pBot = isEnd ? levelElev : levelElev + 54;
+        const pHt = isEnd ? topH - 16 : Math.max(40, topH - 80);
+        beam(balMesh, p0, p1, pBot, pHt, thick);
+      }
+      part(`balustrade-${bal.id}`, "window", bal.name, "frame", bal.levelId, levelOf(bal.levelId), balMesh, `${bal.style} vertical-bar balustrade ${bal.heightMm} mm high (${picketCount} pickets @ ~${spacing} mm cts).`);
+    }
   }
   // S2: Building service points in Rich 3D viewer (SourceBuildingViewer)
   for (const sp of p.servicePoints ?? []) {

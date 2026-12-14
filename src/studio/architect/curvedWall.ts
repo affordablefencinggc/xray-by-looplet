@@ -3,7 +3,7 @@ import type { Point, Wall } from "./model.ts";
 
 export const CURVED_WALL_MIN_BULGE_MM = 1;
 export const CURVED_WALL_MAX_BULGE_MM = 50_000;
-export const CURVED_WALL_SEGMENTS = 24;
+export const CURVED_WALL_SEGMENTS = 32;
 
 export type CurvedWallArc = {
   center: Point;

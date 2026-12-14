@@ -6,95 +6,95 @@ export const GLASS_STYLES = [
     label: "Coastal Smoked Low-E",
     shortLabel: "Smoked Low-E",
     summary: "Deep charcoal solar-control glazing with coastal sky reflections",
-    color: "#141e27",
-    roughness: 0.03,
-    metalness: 0.14,
+    color: "#0e141a",
+    roughness: 0.016,
+    metalness: 0.16,
     ior: 1.54,
-    reflectivity: 0.98,
+    reflectivity: 1.0,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.018,
-    envMapIntensity: 2.85,
-    opacity: 0.72,
+    clearcoatRoughness: 0.008,
+    envMapIntensity: 3.65,
+    opacity: 0.64,
     sheenMode: "day" as const,
     sheenOpacity: 0.44,
-    emissiveHex: "#0b1117",
-    emissiveIntensity: 0.05,
+    emissiveHex: "#0a0e13",
+    emissiveIntensity: 0.04,
   },
   {
     id: "crystal-low-iron",
     label: "Crystal Clear Low-Iron",
     shortLabel: "Crystal Clear",
     summary: "Ultra-clear Starphire architectural glazing with open interior view",
-    color: "#c8dce2",
-    roughness: 0.02,
-    metalness: 0.04,
+    color: "#222c34",
+    roughness: 0.014,
+    metalness: 0.06,
     ior: 1.52,
-    reflectivity: 0.94,
+    reflectivity: 0.96,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.015,
-    envMapIntensity: 2.35,
+    clearcoatRoughness: 0.008,
+    envMapIntensity: 3.1,
     opacity: 0.34,
     sheenMode: "day" as const,
     sheenOpacity: 0.36,
-    emissiveHex: "#1c242b",
-    emissiveIntensity: 0.04,
+    emissiveHex: "#141a20",
+    emissiveIntensity: 0.03,
   },
   {
     id: "sky-mirror",
     label: "Sky-Mirror Commercial",
     shortLabel: "Sky Mirror",
     summary: "High-reflectance solar blue-silver curtain-wall glazing",
-    color: "#1a3345",
-    roughness: 0.022,
-    metalness: 0.48,
+    color: "#162634",
+    roughness: 0.014,
+    metalness: 0.54,
     ior: 1.62,
     reflectivity: 1.0,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.012,
-    envMapIntensity: 3.45,
+    clearcoatRoughness: 0.008,
+    envMapIntensity: 4.1,
     opacity: 0.84,
     sheenMode: "mirror" as const,
     sheenOpacity: 0.66,
-    emissiveHex: "#152a38",
-    emissiveIntensity: 0.08,
+    emissiveHex: "#101e2a",
+    emissiveIntensity: 0.06,
   },
   {
     id: "warm-bronze",
     label: "Warm Bronze Coastal",
     shortLabel: "Warm Bronze",
     summary: "Warm resort-style bronze tinted glazing for timber & render facades",
-    color: "#2d2218",
-    roughness: 0.028,
-    metalness: 0.16,
+    color: "#231a12",
+    roughness: 0.018,
+    metalness: 0.18,
     ior: 1.53,
-    reflectivity: 0.96,
+    reflectivity: 0.98,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.018,
-    envMapIntensity: 2.65,
-    opacity: 0.68,
+    clearcoatRoughness: 0.01,
+    envMapIntensity: 3.25,
+    opacity: 0.66,
     sheenMode: "warm" as const,
     sheenOpacity: 0.40,
-    emissiveHex: "#201710",
-    emissiveIntensity: 0.05,
+    emissiveHex: "#18110c",
+    emissiveIntensity: 0.04,
   },
   {
     id: "twilight-glow",
     label: "Twilight Hero Glow",
     shortLabel: "Twilight Glow",
     summary: "Dusk sky sheen outside paired with warm 2700K architectural interior glow",
-    color: "#14202e",
-    roughness: 0.024,
+    color: "#131c28",
+    roughness: 0.016,
     metalness: 0.08,
     ior: 1.52,
-    reflectivity: 0.96,
+    reflectivity: 0.98,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.015,
-    envMapIntensity: 2.2,
-    opacity: 0.46,
+    clearcoatRoughness: 0.009,
+    envMapIntensity: 2.5,
+    opacity: 0.54,
     sheenMode: "dusk" as const,
     sheenOpacity: 0.34,
     emissiveHex: "#ffbe73",
-    emissiveIntensity: 0.52,
+    emissiveIntensity: 0.58,
   },
 ] as const;
 
@@ -183,47 +183,63 @@ export function getArchitecturalGlassSheenTexture(
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  const grad = ctx.createLinearGradient(0, 0, 512, 512);
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
   if (mode === "dusk") {
-    grad.addColorStop(0.0, "#233654");
-    grad.addColorStop(0.32, "#354d70");
-    grad.addColorStop(0.54, "#273549");
-    grad.addColorStop(0.76, "#4f4a56");
-    grad.addColorStop(1.0, "#1d2634");
+    grad.addColorStop(0.0, "#101a2a");
+    grad.addColorStop(0.35, "#192638");
+    grad.addColorStop(0.68, "#262b34");
+    grad.addColorStop(1.0, "#181d26");
   } else if (mode === "mirror") {
-    grad.addColorStop(0.0, "#a9d2f5");
-    grad.addColorStop(0.24, "#679ed1");
-    grad.addColorStop(0.46, "#d7ecfc");
-    grad.addColorStop(0.68, "#4c7ba3");
-    grad.addColorStop(1.0, "#2f4e63");
+    grad.addColorStop(0.0, "#7eaed9");
+    grad.addColorStop(0.28, "#b7d7f4");
+    grad.addColorStop(0.50, "#4c6a82");
+    grad.addColorStop(0.76, "#2c3d49");
+    grad.addColorStop(1.0, "#1d2830");
   } else if (mode === "warm") {
-    grad.addColorStop(0.0, "#7a6856");
-    grad.addColorStop(0.32, "#54493e");
-    grad.addColorStop(0.52, "#8c7a66");
-    grad.addColorStop(0.78, "#40352b");
-    grad.addColorStop(1.0, "#2c241d");
+    grad.addColorStop(0.0, "#241e19");
+    grad.addColorStop(0.35, "#42372c");
+    grad.addColorStop(0.62, "#2f2720");
+    grad.addColorStop(1.0, "#1a1510");
   } else {
-    grad.addColorStop(0.0, "#5c7a94");
-    grad.addColorStop(0.28, "#34495c");
-    grad.addColorStop(0.48, "#7e9eb8");
-    grad.addColorStop(0.68, "#293b4a");
-    grad.addColorStop(1.0, "#1d2b36");
+    // Architectural daylight interior depth: deep sheltered ceiling shadow transitioning to subtle neutral-slate room depth
+    grad.addColorStop(0.0, "#11171d");
+    grad.addColorStop(0.26, "#1f2a33");
+    grad.addColorStop(0.55, "#2b3944");
+    grad.addColorStop(0.82, "#1c252c");
+    grad.addColorStop(1.0, "#12181e");
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle diagonal sky / cloud reflection ribbons breaking across mullions
+  // Subtle architectural interior warm ceiling bounce / pendant depth cue
+  if (mode === "dusk") {
+    const glow = ctx.createRadialGradient(256, 290, 14, 256, 290, 190);
+    glow.addColorStop(0, "rgba(255, 206, 138, 0.26)");
+    glow.addColorStop(0.55, "rgba(255, 180, 108, 0.10)");
+    glow.addColorStop(1, "rgba(255, 180, 100, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 512, 512);
+  } else {
+    // Subtle dark architectural soffit shadow at window head
+    const headShadow = ctx.createLinearGradient(0, 0, 0, 120);
+    headShadow.addColorStop(0, "rgba(6, 9, 12, 0.62)");
+    headShadow.addColorStop(1, "rgba(6, 9, 12, 0)");
+    ctx.fillStyle = headShadow;
+    ctx.fillRect(0, 0, 512, 120);
+  }
+
+  // Delicate diagonal coastal-sky & foliage Fresnel specular ribbons
   ctx.save();
-  ctx.rotate(-0.34);
-  for (let i = 0; i < 5; i++) {
-    const y = 60 + i * 110;
-    const band = ctx.createLinearGradient(0, y - 34, 0, y + 34);
-    const peak = mode === "mirror" ? 0.34 : mode === "dusk" ? 0.14 : 0.22;
+  ctx.rotate(-0.36);
+  for (let i = 0; i < 4; i++) {
+    const y = 76 + i * 124;
+    const band = ctx.createLinearGradient(0, y - 32, 0, y + 32);
+    const peak = mode === "mirror" ? 0.32 : mode === "dusk" ? 0.10 : 0.16;
     band.addColorStop(0, "rgba(255,255,255,0)");
-    band.addColorStop(0.5, `rgba(242,250,255,${peak})`);
+    band.addColorStop(0.5, `rgba(235,246,255,${peak})`);
     band.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = band;
-    ctx.fillRect(-160, y - 34, 860, 68);
+    ctx.fillRect(-160, y - 32, 860, 64);
   }
   ctx.restore();
 
@@ -248,29 +264,43 @@ export function createCoastalSkyEnvironment(
 ): { envMap: THREE.Texture; dispose: () => void } | null {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 256;
+  canvas.width = 1024;
+  canvas.height = 512;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0.0, "#1c5db5");
-  grad.addColorStop(0.26, "#4d91dd");
-  grad.addColorStop(0.46, "#b8daf7");
-  grad.addColorStop(0.51, "#f2f7fc");
-  grad.addColorStop(0.55, "#7e9470");
-  grad.addColorStop(0.72, "#5b6d50");
-  grad.addColorStop(1.0, "#3b4337");
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0.0, "#1a5cb3");
+  grad.addColorStop(0.24, "#4b90dc");
+  grad.addColorStop(0.45, "#bdddf8");
+  grad.addColorStop(0.50, "#f7fbff");
+  grad.addColorStop(0.54, "#859770");
+  grad.addColorStop(0.70, "#5e7050");
+  grad.addColorStop(1.0, "#3a4236");
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 256);
+  ctx.fillRect(0, 0, 1024, 512);
+
+  // Subtle continuous misty coastal horizon ridge (zero blocky arches)
+  ctx.fillStyle = "rgba(92, 114, 96, 0.38)";
+  ctx.beginPath();
+  ctx.moveTo(0, 266);
+  for (let tx = 0; tx <= 1024; tx += 8) {
+    const a = (tx / 1024) * Math.PI * 2;
+    const h = 4 + Math.sin(a * 4) * 2.5 + Math.cos(a * 9 + 1) * 1.5;
+    ctx.lineTo(tx, 260 - h);
+  }
+  ctx.lineTo(1024, 266);
+  ctx.closePath();
+  ctx.fill();
 
   const clouds: Array<[number, number, number, number, number]> = [
-    [90, 58, 95, 16, 0.50],
-    [220, 44, 115, 20, 0.56],
-    [350, 68, 120, 18, 0.58],
-    [455, 52, 95, 16, 0.48],
-    [160, 96, 130, 14, 0.55],
-    [320, 102, 140, 15, 0.60],
+    [160, 108, 190, 28, 0.54],
+    [430, 86, 220, 36, 0.58],
+    [710, 128, 240, 34, 0.60],
+    [910, 102, 185, 30, 0.52],
+    [300, 186, 250, 26, 0.56],
+    [650, 196, 270, 28, 0.62],
+    [80, 175, 175, 22, 0.48],
   ];
   for (const [cx, cy, rx, ry, a] of clouds) {
     const cg = ctx.createRadialGradient(cx, cy, ry * 0.1, cx, cy, rx);
@@ -286,6 +316,14 @@ export function createCoastalSkyEnvironment(
     ctx.fill();
     ctx.restore();
   }
+
+  // Bright coastal sun specular disk in sky for sharp clearcoat glints on glazing & frames
+  const sunGlow = ctx.createRadialGradient(280, 130, 4, 280, 130, 110);
+  sunGlow.addColorStop(0, "rgba(255, 252, 238, 0.96)");
+  sunGlow.addColorStop(0.18, "rgba(255, 246, 220, 0.48)");
+  sunGlow.addColorStop(1, "rgba(255, 246, 220, 0)");
+  ctx.fillStyle = sunGlow;
+  ctx.fillRect(150, 10, 260, 240);
 
   const skyTex = new T.CanvasTexture(canvas);
   skyTex.mapping = T.EquirectangularReflectionMapping;
@@ -320,13 +358,14 @@ export function applyArchitecturalGlassStyle(
   material.bumpMap = null;
   material.roughness = spec.roughness;
   material.metalness = spec.metalness;
-  material.opacity = options.duskOverride ? Math.max(0.46, Math.min(0.68, spec.opacity)) : spec.opacity;
+  material.opacity = options.duskOverride ? Math.max(0.36, Math.min(0.52, spec.opacity * 0.72)) : spec.opacity;
   material.transparent = true;
   material.depthWrite = false;
   material.envMapIntensity = spec.envMapIntensity;
   if (options.duskOverride && styleId !== "twilight-glow") {
-    material.emissive.set("#ffcb82");
-    material.emissiveIntensity = 0.48;
+    // Keep dusk glass dark & semi-transparent so the real 2700K interior room lights glow naturally through the glass
+    material.emissive.set("#d99a52");
+    material.emissiveIntensity = 0.14;
   } else {
     material.emissive.set(spec.emissiveHex);
     material.emissiveIntensity = spec.emissiveIntensity;

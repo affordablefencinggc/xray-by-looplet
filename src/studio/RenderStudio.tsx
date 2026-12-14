@@ -15,6 +15,14 @@ import { getLastPlanTrace } from "./planTrace";
 import { canvasIsBlank } from "./canvasBlank";
 import { AI_OFF_MESSAGE, isProjectAiOff, subscribeAiPrivacy } from "./aiPrivacy";
 import { classifyPbrSurface, createPresentPbrLibrary, ensureWorldBoxUVs } from "./pbrTextures";
+import { computeCreaseNormals } from "./meshNormals";
+import {
+  buildGeometryLockPackZip,
+  captureGeometryLockPasses,
+  getLatestGeometryLockBundle,
+  setLatestGeometryLockBundle,
+  subscribeGeometryLockBundle,
+} from "./renderPasses";
 import {
   applyArchitecturalFrameFinish,
   applyArchitecturalGlassStyle,
@@ -122,7 +130,14 @@ export function RenderStudio() {
   const [stageReady, setStageReady] = useState(false);
   const renderRegionRef = useRef<HTMLElement>(null);
   const captureStageRef = useRef<HTMLDivElement>(null);
+  const stageCapturePassesRef = useRef<(() => ReturnType<typeof captureGeometryLockPasses>) | null>(null);
   const renderAbortRef = useRef<AbortController | null>(null);
+  const latestPassBundle = useSyncExternalStore(
+    subscribeGeometryLockBundle,
+    getLatestGeometryLockBundle,
+    () => null,
+  );
+  const projectPassBundle = latestPassBundle && latestPassBundle.projectId === s.job.id ? latestPassBundle : null;
   const aiOff = useSyncExternalStore(
     subscribeAiPrivacy,
     () => isProjectAiOff(s.job.id),
@@ -315,7 +330,7 @@ export function RenderStudio() {
           const geom = new THREE.BufferGeometry();
           geom.setAttribute("position", new THREE.Float32BufferAttribute(obj.positions, 3));
           geom.setIndex(obj.indices);
-          geom.computeVertexNormals();
+          computeCreaseNormals(geom, 32);
           ensureWorldBoxUVs(geom);
           const matSpec = stageModel.materials[obj.material] ?? { color: "#c9c4b8", roughness: 0.75 };
           const pbrKind = classifyPbrSurface(obj.material, obj.category);
@@ -339,8 +354,10 @@ export function RenderStudio() {
             const pair = pbrLib.get(pbrKind);
             if (pair) {
               mat.map = pair.map;
-              mat.bumpMap = pair.bumpMap;
-              mat.bumpScale = pair.bumpScale;
+              mat.normalMap = pair.normalMap;
+              mat.normalScale.set(pair.normalScale, pair.normalScale);
+              mat.roughnessMap = pair.roughnessMap;
+              mat.bumpMap = null;
               mat.roughness = pair.roughness;
               mat.metalness = pair.metalness;
             }
@@ -365,6 +382,24 @@ export function RenderStudio() {
 
         renderer.render(scene, camera);
         canvas.dataset.frameCount = "1";
+        stageCapturePassesRef.current = () =>
+          captureGeometryLockPasses({
+            renderer,
+            scene,
+            camera,
+            projectId: s.job.id,
+            projectName: target?.name || s.job.name || "Untitled project",
+            width: 1280,
+            height: 720,
+            cameraMeta: {
+              position: [camera.position.x, camera.position.y, camera.position.z],
+              target: captured?.camera?.target
+                ? ([captured.camera.target[0], captured.camera.target[1], captured.camera.target[2]] as [number, number, number])
+                : [center.x, center.y, center.z],
+              fov: camera.fov,
+              tiltShift: false,
+            },
+          });
         if (!canvasIsBlank(canvas)) {
           canvas.dataset.modelReady = "true";
           setStageReady(true);
@@ -374,6 +409,7 @@ export function RenderStudio() {
         }
 
         disposeRenderer = () => {
+          stageCapturePassesRef.current = null;
           for (const d of disposables) d.dispose();
           renderer.dispose();
           if (canvas.parentElement === host) host.removeChild(canvas);
@@ -494,6 +530,33 @@ export function RenderStudio() {
     anchor.click();
     URL.revokeObjectURL(url);
     setStatusMsg("AI render image downloaded. It is an illustration, not evidence.");
+  };
+
+  const handleCaptureStagePasses = () => {
+    const fn = stageCapturePassesRef.current;
+    if (!fn) {
+      setStatusMsg("3D render stage is still initialising; try again in a moment.");
+      return;
+    }
+    const bundle = fn();
+    if (!bundle) {
+      setStatusMsg("Could not generate geometry-lock passes from the 3D stage.");
+      return;
+    }
+    setLatestGeometryLockBundle(bundle);
+    setStatusMsg(`Captured 4 pixel-aligned geometry-lock passes (${bundle.width}×${bundle.height}: Beauty, Depth, Edges & Material-ID).`);
+  };
+
+  const handleDownloadPassesZip = () => {
+    if (!projectPassBundle) return;
+    const { fileName, bytes } = buildGeometryLockPackZip(projectPassBundle);
+    const url = URL.createObjectURL(new Blob([bytes.buffer as ArrayBuffer], { type: "application/zip" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = fileName;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setStatusMsg(`Downloaded Geometry-Lock Pass Pack (${fileName}).`);
   };
 
   return (
@@ -634,6 +697,60 @@ export function RenderStudio() {
           )}
         </section>
       </div>
+
+      <section className="rounded-2xl border border-line bg-card p-3.5" data-testid="geometry-lock-passes-panel">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
+          <div>
+            <div className="kicker">Geometry-lock multi-pass studio pipeline</div>
+            <p className="mt-0.5 text-xs text-muted">
+              Export pixel-aligned <strong>Beauty</strong>, <strong>Linear Depth</strong>, <strong>Architectural Edges</strong>, and <strong>Material-ID</strong> masks from your exact X-Ray camera. Any downstream AI render using these guides is strictly an <strong>Illustration — geometry locked to X-Ray camera</strong> (not measured geometry).
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="pill inline-flex items-center gap-1.5 border-blue/50 text-blue hover:border-blue hover:bg-cyan/10 transition"
+              data-testid="capture-geometry-lock-passes-btn"
+              disabled={!stageReady}
+              onClick={handleCaptureStagePasses}
+            >
+              <Camera className="size-3.5 text-blue" /> Capture 4-Pass Pack
+            </button>
+            {projectPassBundle && (
+              <button
+                type="button"
+                className="pill inline-flex items-center gap-1.5"
+                data-testid="download-geometry-lock-passes-zip"
+                onClick={handleDownloadPassesZip}
+              >
+                <Download className="size-3.5 text-blue" /> Download Passes ZIP
+              </button>
+            )}
+          </div>
+        </div>
+        {projectPassBundle ? (
+          <div className="mt-3 flex flex-col gap-2.5">
+            <img
+              className="max-h-[420px] w-full rounded-xl border border-line bg-paper object-contain"
+              src={projectPassBundle.contactSheetDataUrl}
+              alt="2x2 contact sheet showing Beauty, Linear Depth, Architectural Edges, and Material-ID segmentation passes"
+              data-testid="geometry-lock-contact-sheet-img"
+            />
+            <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+              {projectPassBundle.legend.map((entry) => (
+                <span key={entry.kind} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-0.5 font-mono text-xs text-ink">
+                  <span className="inline-block size-2.5 rounded-full border border-black/20" style={{ backgroundColor: entry.hex }} />
+                  {entry.label}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <p className="mt-2.5 text-xs text-muted">
+            Click <strong>Capture 4-Pass Pack</strong> here or <strong>Passes (ZIP)</strong> inside Present Mode to generate a pixel-aligned Depth, Edge, and Material-ID mask set locked to your exact building geometry.
+          </p>
+        )}
+      </section>
 
       <section className="rounded-2xl border border-line bg-card p-3.5" data-testid="editorial-render-presets">
         <div className="kicker">Editorial architectural photo presets</div>

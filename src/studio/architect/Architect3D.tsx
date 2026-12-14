@@ -48,6 +48,7 @@ import {
   type GlassStyleId,
 } from "../architecturalGlass.ts";
 import { effectiveFrameFinish, effectiveGlassStyle, loadAppearance, saveAppearance } from "../buildingAppearance.ts";
+import { computeCreaseNormals } from "../meshNormals.ts";
 
 /** #227: Inset a closed outer slab ring inward by `insetMm` for rendering only so slab edges never Z-fight stacked exterior walls. */
 function insetOuterSlabRing(ring: Point[], insetMm: number): Point[] {
@@ -250,7 +251,7 @@ function extrude(
     const g = new T.ExtrudeGeometry(shape, { depth: (top - bottom) / 1000, bevelEnabled: false });
     g.rotateX(-Math.PI / 2);
     g.translate(0, bottom / 1000, 0);
-    return g;
+    return computeCreaseNormals(g, 32);
   }
   // CR-06 / #170: Exact sloped-top / sloped-slab prism geometry matching per-vertex elevations with outward normals.
   const flat: number[] = [];
@@ -302,8 +303,7 @@ function extrude(
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
   g.setIndex(indices);
-  g.computeVertexNormals();
-  return g;
+  return computeCreaseNormals(g, 32);
 }
 export function Architect3D({
   serviceStudy,

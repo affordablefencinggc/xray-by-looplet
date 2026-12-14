@@ -28,8 +28,15 @@ import { createFirstPersonNavigation, walkHoldHandlers } from "./FirstPersonNavi
 import { bindWalkViewer } from "./walkFromHere";
 import { listWalkFloors, recommendWalkStarts, walkStartAtHit, walkSurfaceFromIntersection, type WalkSurfaceHit } from "./walkStartPlacement";
 import { classifyPbrSurface, createPresentPbrLibrary, ensureWorldBoxUVs } from "./pbrTextures";
+import { computeCreaseNormals } from "./meshNormals";
 import { createPresentEnvironment } from "./presentEnvironment";
 import { renderProgressiveStudioStill } from "./presentStudioRender";
+import {
+  buildGeometryLockPackZip,
+  captureGeometryLockPasses,
+  setLatestGeometryLockBundle,
+  type GeometryLockPassBundle,
+} from "./renderPasses";
 import {
   PRESENT_TIME_PRESETS,
   buildPresentShareHash,
@@ -161,7 +168,8 @@ type SceneApi = {
     metadataStamp: string;
     onProgress: (completed: number, total: number) => void;
     signal?: AbortSignal;
-  }) => Promise<{ dataUrl: string; width: number; height: number; samples: number; elapsedMs: number } | null>;
+  }) => Promise<{ dataUrl: string; width: number; height: number; samples: number; elapsedMs: number; ssaoApplied?: boolean } | null>;
+  captureGeometryLockPasses: (projectId: string, projectName: string, width?: number, height?: number) => GeometryLockPassBundle | null;
   getCameraPose: () => PresentCameraPose;
   glideToCamera: (pose: PresentCameraPose, durationMs?: number) => void;
   captureStill4K: (sceneTitle?: string) => boolean;
@@ -298,10 +306,11 @@ function createBuildingScene(
   let tiltShiftEnabled = false;
   const pinProjVec = new THREE.Vector3();
   let disposed = false,
+    studioCaptureBusy = false,
     frame = 0;
   const render = () => {
     frame = 0;
-    if (disposed) return;
+    if (disposed || studioCaptureBusy) return;
     let glideActive = false;
     if (cameraGlide) {
       const elapsed = performance.now() - cameraGlide.startedAt;
@@ -423,7 +432,33 @@ function createBuildingScene(
   sun.shadow.camera.far = span * 4;
   sun.shadow.normalBias = 0.04;
   sun.shadow.bias = -0.00008;
+  sun.shadow.radius = 2.4;
   scene.add(sun, sun.target);
+
+  // Present Mode architectural GI rig (enabled only while Present Mode is active):
+  // 1) Warm upward ground/soffit bounce light illuminating timber eaves & curved cantilever undersides
+  const bounceLight = new THREE.DirectionalLight("#ffdcb0", 0);
+  bounceLight.position.set(center.x, bounds.min.y - Math.max(4, span * 0.45), center.z + span * 0.6);
+  bounceLight.target.position.copy(center);
+  bounceLight.visible = false;
+  // 2) Opposite-azimuth cool coastal sky fill preventing dead dark charcoal shadow faces
+  const skyFillLight = new THREE.DirectionalLight("#c2dcf7", 0);
+  skyFillLight.position.set(center.x - span * 0.65, center.y + span * 0.65, center.z - span * 0.5);
+  skyFillLight.target.position.copy(center);
+  skyFillLight.visible = false;
+  // 3) Warm 2700K architectural interior room glow lights visible through recessed glazing
+  const interiorRange = Math.max(10, span * 1.15);
+  const interiorLights = [
+    new THREE.PointLight("#ffbf73", 0, interiorRange, 1.5),
+    new THREE.PointLight("#ffc882", 0, interiorRange, 1.5),
+  ];
+  interiorLights[0]!.position.set(center.x - size.x * 0.18, bounds.min.y + Math.max(1.5, size.y * 0.38), center.z);
+  interiorLights[1]!.position.set(center.x + size.x * 0.18, bounds.min.y + Math.max(2.0, size.y * 0.72), center.z);
+  for (const light of interiorLights) {
+    light.visible = false;
+    scene.add(light);
+  }
+  scene.add(bounceLight, bounceLight.target, skyFillLight, skyFillLight.target);
   const groundGeometry = new THREE.PlaneGeometry(span * 5, span * 5),
     groundMaterial = new THREE.MeshStandardMaterial({ color: "#d9dbd3", roughness: 1 }),
     ground = new THREE.Mesh(groundGeometry, groundMaterial);
@@ -535,7 +570,7 @@ function createBuildingScene(
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(part.positions, 3));
     geometry.setIndex(part.indices);
-    geometry.computeVertexNormals();
+    computeCreaseNormals(geometry, 32);
     ensureWorldBoxUVs(geometry);
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, material);
@@ -545,7 +580,7 @@ function createBuildingScene(
     meshMap.set(part.id, mesh);
     scene.add(mesh);
     {
-      const line = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 28), edgeMaterial);
+      const line = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 38), edgeMaterial);
       line.userData.solidEdge = !["room", "fixture", "solar", "fence"].includes(part.category);
       line.raycast = () => {};
       mesh.add(line);
@@ -702,7 +737,7 @@ function createBuildingScene(
         (line.material as THREE.LineBasicMaterial).clippingPlanes = [...cutawayForPart, ...activeSectionPlanes];
         line.visible =
           options.wireframe ||
-          (line.userData.solidEdge && (!options.cutaway || !WALL_CATEGORIES.has(part.category)));
+          (!presentModeActive && line.userData.solidEdge && (!options.cutaway || !WALL_CATEGORIES.has(part.category)));
       }
       if (mesh.visible && !options.wireframe && sectionPlaneData.length) {
         const positions = mesh.geometry.getAttribute("position").array as ArrayLike<number>;
@@ -871,9 +906,58 @@ function createBuildingScene(
         sun.color.set(preset.sunColor);
         sun.intensity = preset.sunIntensity;
         sun.castShadow = true;
+        // High-precision Present Mode shadow map: 4096 on hardware GPUs, crisp 2048 on software WebGL
+        const glCtx = renderer.getContext();
+        const dbgInfo = glCtx.getExtension("WEBGL_debug_renderer_info");
+        const gpuRendererStr = dbgInfo ? String(glCtx.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL) ?? "") : "";
+        const isSoftwareGl = /swiftshader|llvmpipe|software|mesa/i.test(gpuRendererStr);
+        const targetShadowRes = !isSoftwareGl && renderer.capabilities.maxTextureSize >= 4096 ? 4096 : 2048;
+        if (sun.shadow.mapSize.x !== targetShadowRes) {
+          sun.shadow.map?.dispose();
+          sun.shadow.map = null;
+          sun.shadow.mapSize.set(targetShadowRes, targetShadowRes);
+        }
+        const shadowExtent = Math.max(span * 1.15, 18);
+        sun.shadow.camera.left = -shadowExtent;
+        sun.shadow.camera.right = shadowExtent;
+        sun.shadow.camera.top = shadowExtent;
+        sun.shadow.camera.bottom = -shadowExtent;
+        sun.shadow.camera.near = 0.5;
+        sun.shadow.camera.far = Math.max(span * 5, 95);
+        sun.shadow.camera.updateProjectionMatrix();
+        sun.shadow.normalBias = 0.022;
+        sun.shadow.bias = -0.00012;
+        sun.shadow.radius = 2.6;
+        sun.shadow.needsUpdate = true;
+
+        // Warm upward bounce light & cool sky rim fill for realistic architectural soffits & shadow depth
+        bounceLight.visible = true;
+        bounceLight.position.set(
+          center.x - sunOffset[0] * 0.45,
+          bounds.min.y - Math.max(4, span * 0.4),
+          center.z - sunOffset[2] * 0.45,
+        );
+        bounceLight.color.set(presetId === "dusk" ? "#8ca0bf" : presetId === "golden" ? "#ffbe80" : "#ffdfb8");
+        bounceLight.intensity = presetId === "dusk" ? 0.25 : presetId === "golden" ? 0.78 : 0.62;
+
+        skyFillLight.visible = true;
+        skyFillLight.position.set(
+          center.x - sunOffset[0] * 0.75,
+          center.y + Math.max(span * 0.65, 12),
+          center.z - sunOffset[2] * 0.75,
+        );
+        skyFillLight.color.set(presetId === "dusk" ? "#5d82ba" : presetId === "golden" ? "#ffd8b8" : "#bdd8f6");
+        skyFillLight.intensity = presetId === "dusk" ? 0.55 : presetId === "golden" ? 0.52 : 0.48;
+
+        const interiorIntensity = presetId === "dusk" ? 28 : presetId === "golden" ? 7.5 : 1.8;
+        for (const light of interiorLights) {
+          light.visible = true;
+          light.intensity = interiorIntensity;
+        }
+
         ambient.color.set(preset.skyColor);
         ambient.groundColor.set(preset.groundBounceColor);
-        ambient.intensity = preset.ambientIntensity;
+        ambient.intensity = preset.ambientIntensity * 0.86;
         renderer.toneMappingExposure = preset.exposure;
         renderer.shadowMap.enabled = true;
         ground.visible = !showLandscape;
@@ -881,13 +965,17 @@ function createBuildingScene(
         activePresentPresetId = presetId;
         environment.set({ ...(currentAppearance ?? DEFAULT_APPEARANCE), environment: preset.environment, shadows: true });
         presentEnv.update(enabled, presetId, showLandscape, showEntourage);
-        edgeMaterial.opacity = 0.04;
+        // Zero black CAD outlines in Present Mode (still respects explicit Wireframe mode)
+        edgeMaterial.opacity = 0;
+        for (const line of edges) line.visible = options.wireframe;
         const groundPbr = pbrLibrary.get("ground");
         if (groundPbr) {
           groundMaterial.map = groundPbr.map;
-          groundMaterial.bumpMap = groundPbr.bumpMap;
-          groundMaterial.bumpScale = groundPbr.bumpScale;
-          groundMaterial.color.set(presetId === "dusk" ? "#6d7378" : "#cfd1c5");
+          groundMaterial.normalMap = groundPbr.normalMap;
+          groundMaterial.normalScale.set(groundPbr.normalScale, groundPbr.normalScale);
+          groundMaterial.roughnessMap = groundPbr.roughnessMap;
+          groundMaterial.bumpMap = null;
+          groundMaterial.color.set(presetId === "dusk" ? "#5f6865" : "#d8dccf");
           groundMaterial.needsUpdate = true;
         }
         for (const material of materials.values()) {
@@ -902,23 +990,31 @@ function createBuildingScene(
             applyArchitecturalFrameFinish(material, override ?? effectiveFrameFinish(currentAppearance));
           } else if (pbrKind === "dark-frame") {
             material.map = null;
+            material.normalMap = null;
+            material.roughnessMap = null;
             material.bumpMap = null;
             material.roughness = 0.28;
             material.metalness = 0.72;
-            material.envMapIntensity = 1.35;
+            material.envMapIntensity = 1.45;
             material.emissive.set("#000000");
             material.emissiveIntensity = 0;
           } else {
             const pair = pbrLibrary.get(pbrKind);
             if (pair) {
               material.map = pair.map;
-              material.bumpMap = pair.bumpMap;
-              material.bumpScale = pair.bumpScale;
+              material.normalMap = pair.normalMap;
+              material.normalScale.set(pair.normalScale, pair.normalScale);
+              material.roughnessMap = pair.roughnessMap;
+              material.bumpMap = null;
               material.roughness = pair.roughness;
               material.metalness = pair.metalness;
             }
-            material.envMapIntensity = 0.85;
-            if (source) material.color.copy(source.color).lerp(new THREE.Color("#ffffff"), 0.22);
+            material.envMapIntensity = 0.92;
+            if (source) {
+              // Preserve authored surface hue while letting rich PBR texture albedo shine naturally
+              const blend = pbrKind === "timber" || pbrKind === "brick" || pbrKind === "breeze-block" ? 0.45 : 0.28;
+              material.color.copy(source.color).lerp(new THREE.Color("#ffffff"), blend);
+            }
             material.emissive.set("#000000");
             material.emissiveIntensity = 0;
           }
@@ -926,24 +1022,44 @@ function createBuildingScene(
         }
       } else {
         presentModeActive = false;
+        bounceLight.visible = false;
+        bounceLight.intensity = 0;
+        skyFillLight.visible = false;
+        skyFillLight.intensity = 0;
+        for (const light of interiorLights) {
+          light.visible = false;
+          light.intensity = 0;
+        }
         presentEnv.update(false, presetId, showLandscape, showEntourage);
         if (defaultSkyEnv) scene.environment = defaultSkyEnv.envMap;
         ground.visible = true;
         sun.position.copy(center).add(new THREE.Vector3(-span * 0.5, span * 0.9, span * 0.55));
         sun.color.set("#fff6df");
         sun.intensity = 3.2 * (currentAppearance?.lighting ?? 1);
+        sun.shadow.camera.left = -span;
+        sun.shadow.camera.right = span;
+        sun.shadow.camera.top = span;
+        sun.shadow.camera.bottom = -span;
+        sun.shadow.camera.far = span * 4;
+        sun.shadow.camera.updateProjectionMatrix();
+        sun.shadow.normalBias = 0.04;
+        sun.shadow.bias = -0.00008;
         ambient.color.set("#ffffff");
         ambient.groundColor.set("#8f9083");
         ambient.intensity = 2.25 * (currentAppearance?.lighting ?? 1);
         renderer.toneMappingExposure = 1.15;
         edgeMaterial.opacity = model.presentation?.edgeOpacity ?? 0.26;
         groundMaterial.map = null;
+        groundMaterial.normalMap = null;
+        groundMaterial.roughnessMap = null;
         groundMaterial.bumpMap = null;
         groundMaterial.color.set(currentAppearance?.background ?? "#d9dbd3");
         groundMaterial.needsUpdate = true;
         for (const material of materials.values()) {
           const source = material.userData.sourceAppearance;
           material.map = null;
+          material.normalMap = null;
+          material.roughnessMap = null;
           material.bumpMap = null;
           material.envMapIntensity = 1;
           material.emissive.set("#000000");
@@ -958,6 +1074,7 @@ function createBuildingScene(
         }
         applyViewerGlazingAndFrames();
         if (currentAppearance) environment.set(currentAppearance);
+        apply();
       }
       renderer.domElement.dataset.presentMode = enabled ? presetId : "off";
       renderer.domElement.dataset.presentLandscape = enabled && showLandscape ? "on" : "off";
@@ -995,21 +1112,57 @@ function createBuildingScene(
         controls = new OrbitControls(camera, renderer.domElement);
         configureControls();
       }
-      const res = await renderProgressiveStudioStill({
-        renderer,
-        scene,
-        camera: perspective,
-        sun,
-        center,
-        width: opts.width,
-        height: opts.height,
-        samples: opts.samples,
-        metadataStamp: opts.metadataStamp,
-        onProgress: opts.onProgress,
-        signal: opts.signal,
-      });
-      invalidate();
-      return res;
+      studioCaptureBusy = true;
+      try {
+        const res = await renderProgressiveStudioStill({
+          renderer,
+          scene,
+          camera: perspective,
+          sun,
+          center,
+          width: opts.width,
+          height: opts.height,
+          samples: opts.samples,
+          metadataStamp: opts.metadataStamp,
+          tiltShift: tiltShiftEnabled,
+          onProgress: opts.onProgress,
+          signal: opts.signal,
+        });
+        return res;
+      } finally {
+        studioCaptureBusy = false;
+        invalidate();
+      }
+    },
+    captureGeometryLockPasses(projectId: string, projectName: string, width = 1280, height = 720) {
+      navigation?.stop();
+      if (camera !== perspective) {
+        controls.dispose();
+        camera = perspective;
+        controls = new OrbitControls(camera, renderer.domElement);
+        configureControls();
+      }
+      studioCaptureBusy = true;
+      try {
+        return captureGeometryLockPasses({
+          renderer,
+          scene,
+          camera: perspective,
+          projectId,
+          projectName,
+          width,
+          height,
+          cameraMeta: {
+            position: [perspective.position.x, perspective.position.y, perspective.position.z],
+            target: [controls.target.x, controls.target.y, controls.target.z],
+            fov: perspective.fov,
+            tiltShift: tiltShiftEnabled,
+          },
+        });
+      } finally {
+        studioCaptureBusy = false;
+        invalidate();
+      }
     },
     getCameraPose(): PresentCameraPose {
       return {
@@ -2014,7 +2167,7 @@ function CatalogBuildingViewer({
         a.download = `${safeBase}-studio-pbr-16x.png`;
         a.href = res.dataUrl;
         a.click();
-        setPresentStatus(`Studio render saved (${res.width}×${res.height}, ${res.samples}× AA in ${(res.elapsedMs / 1000).toFixed(1)} s · geometry faithful).`);
+        setPresentStatus(`Studio render saved (${res.width}×${res.height}, ${res.samples}× AA${res.ssaoApplied ? " + SSAO" : ""} in ${(res.elapsedMs / 1000).toFixed(1)} s · geometry faithful).`);
       } else if (abort.signal.aborted) {
         setPresentStatus("Studio render cancelled; viewer responsive.");
       }
@@ -2023,6 +2176,31 @@ function CatalogBuildingViewer({
     } finally {
       studioRenderAbortRef.current = null;
       setStudioRender(null);
+    }
+  }
+
+  function handleExportGeometryLockPasses() {
+    const sceneApi = api.current;
+    if (!sceneApi) return;
+    setPresentStatus("Capturing Geometry-Lock Passes (Beauty + Depth + Edges + Material-ID)…");
+    try {
+      const bundle = sceneApi.captureGeometryLockPasses(job.id, modelTitle, 1280, 720);
+      if (!bundle) {
+        setPresentStatus("Could not capture geometry-lock passes in this browser.");
+        return;
+      }
+      setLatestGeometryLockBundle(bundle);
+      const { fileName, bytes } = buildGeometryLockPackZip(bundle);
+      const blob = new Blob([bytes.buffer as ArrayBuffer], { type: "application/zip" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.download = fileName;
+      a.href = url;
+      a.click();
+      URL.revokeObjectURL(url);
+      setPresentStatus(`Exported Geometry-Lock Pass Pack (${fileName} · Beauty, Depth, Edges, Material-ID & Contact Sheet).`);
+    } catch (err) {
+      setPresentStatus(err instanceof Error ? err.message : "Geometry-lock pass export failed.");
     }
   }
 
@@ -3177,6 +3355,14 @@ function CatalogBuildingViewer({
                       )}
                       <button type="button" data-testid="present-export-4k" onClick={handleExportStill4K}>
                         <Camera size={14} /> 4K Still
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="present-export-passes"
+                        title="Export pixel-aligned Geometry-Lock Passes ZIP (Beauty + Linear Depth + Architectural Edges + Material-ID Mask + 2×2 Contact Sheet)"
+                        onClick={handleExportGeometryLockPasses}
+                      >
+                        <Layers size={14} /> Passes (ZIP)
                       </button>
                       {recordingVideo ? (
                         <button

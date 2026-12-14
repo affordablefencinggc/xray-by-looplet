@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { getPresentTimePreset, sunOffsetFromPreset, type PresentTimePresetId } from "./presentMode.ts";
+import { createPresentPbrLibrary } from "./pbrTextures.ts";
 
 export type SkyAtmosphereParams = {
   turbidity: number;
@@ -27,13 +28,13 @@ export function skyAtmosphereForPreset(presetId: PresentTimePresetId): SkyAtmosp
         mieDirectionalG: 0.82,
         elevationDeg: 28,
         azimuthDeg: 118,
-        envIntensity: 1.15,
-        zenithColor: "#2d68b8",
-        midSkyColor: "#7ab0e3",
-        horizonColor: "#dce9f5",
-        groundColor: "#7e8e68",
+        envIntensity: 1.18,
+        zenithColor: "#2664b8",
+        midSkyColor: "#74ade4",
+        horizonColor: "#dfeefb",
+        groundColor: "#7c8d66",
         sunHaloColor: "#fff6dc",
-        cloudAlpha: 0.42,
+        cloudAlpha: 0.44,
       };
     case "midday":
       return {
@@ -44,12 +45,12 @@ export function skyAtmosphereForPreset(presetId: PresentTimePresetId): SkyAtmosp
         elevationDeg: 62,
         azimuthDeg: 165,
         envIntensity: 1.25,
-        zenithColor: "#1f5fb5",
-        midSkyColor: "#6caae6",
-        horizonColor: "#d9eaf8",
+        zenithColor: "#1d5cb3",
+        midSkyColor: "#66a7e6",
+        horizonColor: "#dcedfb",
         groundColor: "#859471",
         sunHaloColor: "#ffffff",
-        cloudAlpha: 0.36,
+        cloudAlpha: 0.38,
       };
     case "golden":
       return {
@@ -59,13 +60,13 @@ export function skyAtmosphereForPreset(presetId: PresentTimePresetId): SkyAtmosp
         mieDirectionalG: 0.88,
         elevationDeg: 15,
         azimuthDeg: 254,
-        envIntensity: 1.0,
-        zenithColor: "#334d7d",
+        envIntensity: 1.05,
+        zenithColor: "#2f4a7c",
         midSkyColor: "#b88a7d",
         horizonColor: "#f7c78f",
         groundColor: "#736852",
         sunHaloColor: "#ffdca8",
-        cloudAlpha: 0.32,
+        cloudAlpha: 0.34,
       };
     case "dusk":
       return {
@@ -75,13 +76,13 @@ export function skyAtmosphereForPreset(presetId: PresentTimePresetId): SkyAtmosp
         mieDirectionalG: 0.84,
         elevationDeg: 5,
         azimuthDeg: 278,
-        envIntensity: 0.65,
+        envIntensity: 0.68,
         zenithColor: "#0e1d3b",
         midSkyColor: "#2b4675",
         horizonColor: "#756a80",
         groundColor: "#2a332d",
         sunHaloColor: "#f2a779",
-        cloudAlpha: 0.22,
+        cloudAlpha: 0.24,
       };
   }
 }
@@ -109,8 +110,8 @@ export type SiteContextLayout = {
 
 /**
  * Computes non-overlapping architectural landscaping, driveway, pool, privacy fence,
- * eucalyptus canopy trees, and optional scale entourage strictly outside the building's
- * real bounding box so nothing ever clips into the authored building.
+ * eucalyptus canopy trees, ornamental planter grasses, and optional scale entourage strictly
+ * outside the building's real bounding box so nothing ever clips into the authored building.
  */
 export function computeSiteContextLayout(bounds: SiteBoundsLike): SiteContextLayout {
   const widthX = Math.max(4, bounds.max.x - bounds.min.x);
@@ -138,21 +139,22 @@ export function computeSiteContextLayout(bounds: SiteBoundsLike): SiteContextLay
   const padX = widthX * 0.5 + margin + 3.2;
   const padZ = depthZ * 0.5 + margin + 2.8;
   const trees = [
-    { x: cx - padX - 1.6, z: cz + padZ * 0.85, height: 7.6, canopyRadius: 2.5, seed: 1 },
-    { x: cx + padX + 2.0, z: cz + padZ * 0.92, height: 6.8, canopyRadius: 2.2, seed: 2 },
-    { x: cx - padX - 2.4, z: cz - padZ * 0.45, height: 8.8, canopyRadius: 2.8, seed: 3 },
-    { x: cx + padX + 2.5, z: cz - padZ * 0.78, height: 7.4, canopyRadius: 2.4, seed: 4 },
-    { x: cx - padX * 0.55, z: bounds.min.z - margin - poolD - 3.5, height: 8.2, canopyRadius: 2.6, seed: 5 },
-    { x: cx + padX * 0.62, z: bounds.min.z - margin - poolD - 2.8, height: 7.0, canopyRadius: 2.2, seed: 6 },
+    { x: cx - padX - 1.6, z: cz + padZ * 0.85, height: 8.0, canopyRadius: 2.8, seed: 1 },
+    { x: cx + padX + 2.0, z: cz + padZ * 0.92, height: 7.2, canopyRadius: 2.4, seed: 2 },
+    { x: cx - padX - 2.4, z: cz - padZ * 0.45, height: 9.2, canopyRadius: 3.0, seed: 3 },
+    { x: cx + padX + 2.5, z: cz - padZ * 0.78, height: 7.8, canopyRadius: 2.6, seed: 4 },
+    { x: cx - padX * 0.55, z: bounds.min.z - margin - poolD - 3.5, height: 8.6, canopyRadius: 2.8, seed: 5 },
+    { x: cx + padX * 0.62, z: bounds.min.z - margin - poolD - 2.8, height: 7.4, canopyRadius: 2.4, seed: 6 },
   ];
 
   const shrubs = [
-    { x: bounds.min.x + widthX * 0.15, z: bounds.max.z + 1.35, radius: 0.52 },
-    { x: bounds.min.x + widthX * 0.32, z: bounds.max.z + 1.25, radius: 0.44 },
-    { x: driveX + driveW * 0.5 + 0.85, z: bounds.max.z + 2.4, radius: 0.5 },
-    { x: driveX + driveW * 0.5 + 0.8, z: bounds.max.z + 4.8, radius: 0.42 },
-    { x: driveX - driveW * 0.5 - 0.85, z: bounds.max.z + 3.6, radius: 0.46 },
-    { x: poolX - poolW * 0.5 - 1.1, z: poolZ, radius: 0.52 },
+    { x: bounds.min.x + widthX * 0.14, z: bounds.max.z + 1.15, radius: 0.56 },
+    { x: bounds.min.x + widthX * 0.26, z: bounds.max.z + 1.08, radius: 0.48 },
+    { x: bounds.min.x + widthX * 0.39, z: bounds.max.z + 1.12, radius: 0.50 },
+    { x: driveX + driveW * 0.5 + 0.85, z: bounds.max.z + 2.1, radius: 0.54 },
+    { x: driveX + driveW * 0.5 + 0.8, z: bounds.max.z + 4.4, radius: 0.46 },
+    { x: driveX - driveW * 0.5 - 0.85, z: bounds.max.z + 3.4, radius: 0.48 },
+    { x: poolX - poolW * 0.5 - 1.1, z: poolZ, radius: 0.54 },
   ];
 
   return {
@@ -175,11 +177,6 @@ export function computeSiteContextLayout(bounds: SiteBoundsLike): SiteContextLay
   };
 }
 
-/**
- * Generates a guaranteed-finite, zero-NaN equirectangular coastal sky + wispy cirrus cloud
- * panorama used BOTH for the visible background sky AND for baked PMREM IBL glass/metal reflections.
- * Works identically on NVIDIA, Apple Silicon, Intel iGPU, and headless SwiftShader WebGL2.
- */
 function createEquirectangularSkyTexture(
   params: SkyAtmosphereParams,
   sunDir: THREE.Vector3,
@@ -193,7 +190,6 @@ function createEquirectangularSkyTexture(
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  // Vertical atmospheric gradient (top=zenith, middle=horizon, bottom=nadir ground bounce)
   const grad = ctx.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0.0, params.zenithColor);
   grad.addColorStop(0.32, params.midSkyColor);
@@ -203,47 +199,75 @@ function createEquirectangularSkyTexture(
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle sun atmospheric bloom halo positioned at the real sun azimuth & elevation
-  const az = Math.atan2(sunDir.x, sunDir.z); // -PI..PI
-  const el = Math.asin(Math.max(-1, Math.min(1, sunDir.y))); // -PI/2..PI/2
+  // Soft distant atmospheric coastal horizon ridge (seamless 360° wrap, misty low-contrast — never cartoon semicircles)
+  ctx.fillStyle = params.elevationDeg < 10 ? "rgba(28, 38, 48, 0.55)" : "rgba(116, 138, 128, 0.34)";
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.515);
+  for (let x = 0; x <= w; x += 4) {
+    const a = (x / w) * Math.PI * 2;
+    const ridge =
+      4.5 +
+      Math.sin(a * 3 + 0.4) * 3.2 +
+      Math.sin(a * 7 + 1.9) * 1.8 +
+      Math.cos(a * 13 + 0.8) * 1.1;
+    ctx.lineTo(x, h * 0.506 - Math.max(0.5, ridge));
+  }
+  ctx.lineTo(w, h * 0.515);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sun atmospheric bloom halo at exact solar azimuth & elevation (drawn with seamless 360° wrap-around)
+  const az = Math.atan2(sunDir.x, sunDir.z);
+  const el = Math.asin(Math.max(-1, Math.min(1, sunDir.y)));
   const sunU = (((az / (Math.PI * 2)) + 0.5) % 1 + 1) % 1;
   const sunV = 0.5 - el / Math.PI;
   const sx = sunU * w;
   const sy = sunV * h;
 
   const haloR = w * 0.22;
-  const halo = ctx.createRadialGradient(sx, sy, 4, sx, sy, haloR);
-  halo.addColorStop(0, params.sunHaloColor);
-  halo.addColorStop(0.18, `${params.sunHaloColor}aa`);
-  halo.addColorStop(0.5, `${params.sunHaloColor}33`);
-  halo.addColorStop(1, `${params.sunHaloColor}00`);
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, w, h * 0.52);
+  for (const wrapOffset of [-w, 0, w]) {
+    const hx = sx + wrapOffset;
+    if (hx + haloR < 0 || hx - haloR > w) continue;
+    const halo = ctx.createRadialGradient(hx, sy, 4, hx, sy, haloR);
+    halo.addColorStop(0, params.sunHaloColor);
+    halo.addColorStop(0.18, `${params.sunHaloColor}aa`);
+    halo.addColorStop(0.5, `${params.sunHaloColor}33`);
+    halo.addColorStop(1, `${params.sunHaloColor}00`);
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, w, h * 0.51);
+  }
 
-  // Wispy Australian coastal cirrus clouds across the upper dome (never blocking the sun)
+  // Layered wispy Australian coastal cirrus & soft cumulus bands (drawn with seamless 360° wrap-around)
   let seed = 9187;
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < 48; i++) {
     const cx = rand() * w;
-    const cy = h * (0.08 + rand() * 0.34);
-    const rx = 55 + rand() * 145;
-    const ry = 8 + rand() * 20;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate((rand() - 0.5) * 0.14);
-    ctx.scale(1, ry / rx);
-    const cg = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
-    cg.addColorStop(0, `rgba(255, 253, 248, ${(params.cloudAlpha * (0.55 + rand() * 0.45)).toFixed(3)})`);
-    cg.addColorStop(0.55, `rgba(245, 248, 255, ${(params.cloudAlpha * 0.32).toFixed(3)})`);
-    cg.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = cg;
-    ctx.beginPath();
-    ctx.arc(0, 0, rx, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    const cy = h * (0.07 + rand() * 0.34);
+    const rx = 55 + rand() * 155;
+    const ry = 7 + rand() * 19;
+    const rot = (rand() - 0.5) * 0.14;
+    const alphaCore = (params.cloudAlpha * (0.55 + rand() * 0.45)).toFixed(3);
+    const alphaMid = (params.cloudAlpha * 0.32).toFixed(3);
+    for (const wrapOffset of [-w, 0, w]) {
+      const wx = cx + wrapOffset;
+      if (wx + rx < 0 || wx - rx > w) continue;
+      ctx.save();
+      ctx.translate(wx, cy);
+      ctx.rotate(rot);
+      ctx.scale(1, ry / rx);
+      const cg = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+      cg.addColorStop(0, `rgba(255, 253, 248, ${alphaCore})`);
+      cg.addColorStop(0.55, `rgba(245, 248, 255, ${alphaMid})`);
+      cg.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -253,7 +277,95 @@ function createEquirectangularSkyTexture(
   return tex;
 }
 
-function makeLawnTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } | null {
+/**
+ * Generates an alpha-perforated Australian eucalyptus leaf-sprig cluster texture.
+ * Open gaps between individual lance-shaped leaves let sunlight filter through naturally,
+ * casting genuine dappled speckled leaf shadows across the lawn, kerb, and asphalt road.
+ */
+function makeEucalyptusLeafAtlas(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const size = 512;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, size, size);
+
+  let seed = 7331;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  // Fine branching woody twigs radiating from center
+  ctx.strokeStyle = "#5c5043";
+  ctx.lineCap = "round";
+  for (let b = 0; b < 7; b++) {
+    const ang = (b / 7) * Math.PI * 2 + (rand() - 0.5) * 0.4;
+    const len = 115 + rand() * 90;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(size * 0.5, size * 0.5);
+    ctx.quadraticCurveTo(
+      size * 0.5 + Math.cos(ang + 0.25) * len * 0.55,
+      size * 0.5 + Math.sin(ang + 0.25) * len * 0.55,
+      size * 0.5 + Math.cos(ang) * len,
+      size * 0.5 + Math.sin(ang) * len,
+    );
+    ctx.stroke();
+  }
+
+  // Slender lance-shaped eucalyptus leaves clustered organically with open sky perforations
+  const leafPalette = [
+    "#587347",
+    "#6a8450",
+    "#49633c",
+    "#7b9358",
+    "#5e794c",
+    "#86995d",
+    "#425b37",
+  ];
+  for (let i = 0; i < 155; i++) {
+    const r = Math.pow(rand(), 0.62) * (size * 0.42);
+    const theta = rand() * Math.PI * 2;
+    const lx = size * 0.5 + Math.cos(theta) * r;
+    const ly = size * 0.5 + Math.sin(theta) * r;
+    const leafLen = 28 + rand() * 34;
+    const leafW = 7 + rand() * 7;
+    const rot = theta + (rand() - 0.5) * 1.4;
+    const col = leafPalette[Math.floor(rand() * leafPalette.length)]!;
+
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(rot);
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.moveTo(-leafLen * 0.5, 0);
+    ctx.quadraticCurveTo(0, -leafW, leafLen * 0.5, 0);
+    ctx.quadraticCurveTo(0, leafW, -leafLen * 0.5, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp sunlit leaf midrib highlight
+    ctx.strokeStyle = "rgba(218, 232, 174, 0.28)";
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-leafLen * 0.42, 0);
+    ctx.lineTo(leafLen * 0.42, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** Soft radial contact-shadow gradient apron anchored beneath the building perimeter. */
+function makeContactShadowTexture(): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
   const size = 256;
   const c = document.createElement("canvas");
@@ -261,45 +373,16 @@ function makeLawnTexture(): { map: THREE.CanvasTexture; bump: THREE.CanvasTextur
   c.height = size;
   const ctx = c.getContext("2d");
   if (!ctx) return null;
-
-  ctx.fillStyle = "#6a834c";
+  ctx.clearRect(0, 0, size, size);
+  const grad = ctx.createRadialGradient(size / 2, size / 2, size * 0.24, size / 2, size / 2, size * 0.5);
+  grad.addColorStop(0, "rgba(18, 24, 18, 0.44)");
+  grad.addColorStop(0.65, "rgba(18, 24, 18, 0.22)");
+  grad.addColorStop(1, "rgba(18, 24, 18, 0)");
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
-  let seed = 4817;
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  ctx.fillStyle = "rgba(255, 255, 240, 0.04)";
-  ctx.fillRect(0, 0, size / 2, size);
-  for (let i = 0; i < 6500; i++) {
-    const x = rand() * size;
-    const y = rand() * size;
-    const g = 112 + Math.floor(rand() * 36);
-    const r = 82 + Math.floor(rand() * 26);
-    const b = 56 + Math.floor(rand() * 18);
-    ctx.fillStyle = `rgb(${r},${g},${b})`;
-    ctx.fillRect(x, y, 2, 3);
-  }
-  const map = new THREE.CanvasTexture(c);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.wrapS = map.wrapT = THREE.RepeatWrapping;
-  map.repeat.set(36, 36);
-
-  const bc = document.createElement("canvas");
-  bc.width = size;
-  bc.height = size;
-  const bctx = bc.getContext("2d")!;
-  bctx.fillStyle = "#808080";
-  bctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 5000; i++) {
-    const v = 90 + Math.floor(rand() * 80);
-    bctx.fillStyle = `rgb(${v},${v},${v})`;
-    bctx.fillRect(rand() * size, rand() * size, 2, 2);
-  }
-  const bump = new THREE.CanvasTexture(bc);
-  bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
-  bump.repeat.set(36, 36);
-  return { map, bump };
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
 }
 
 function makeWaterRippleTexture(): THREE.CanvasTexture | null {
@@ -328,6 +411,34 @@ function makeWaterRippleTexture(): THREE.CanvasTexture | null {
   return tex;
 }
 
+/** Builds a gracefully arching tapered single ornamental grass blade geometry for InstancedMesh planters. */
+function createGrassBladeGeometry(): THREE.BufferGeometry {
+  const segs = 5;
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const baseW = 0.032;
+  const height = 0.58;
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const w = baseW * (1 - t * 0.92);
+    const y = Math.sin(t * Math.PI * 0.56) * height;
+    const bend = t * t * 0.34;
+    positions.push(-w * 0.5, y, bend, w * 0.5, y, bend);
+  }
+  for (let i = 0; i < segs; i++) {
+    const a = i * 2;
+    const b = a + 1;
+    const c = a + 2;
+    const d = a + 3;
+    indices.push(a, b, d, a, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+
 export type PresentEnvironmentController = {
   update: (
     enabled: boolean,
@@ -340,10 +451,10 @@ export type PresentEnvironmentController = {
 };
 
 /**
- * Manages the physical coastal sky equirectangular background + baked PMREM IBL reflections
- * (guaranteed zero-NaN on every GPU), architectural landscaping (coastal lawn, brushed concrete
- * driveway, fluted privacy fence, layered eucalyptus canopy trees casting dappled sunlight
- * shadows, reflective coastal lap pool), and optional scale entourage.
+ * Manages the physical coastal sky equirectangular background + baked PMREM IBL reflections,
+ * PBR-textured coastal lawn, concrete driveway & bevelled kerb, weathered asphalt street,
+ * slatted architectural privacy fence, alpha-perforated eucalyptus trees & dappled street
+ * shadow gobo, instanced ornamental coastal planter grasses, and reflective lap pool.
  * Everything created here is strictly excluded from model takeoff meshMap.
  */
 export function createPresentEnvironment(
@@ -354,6 +465,9 @@ export function createPresentEnvironment(
   _span: number,
 ): PresentEnvironmentController {
   const disposables: Array<{ dispose: () => void }> = [];
+  const sitePbr = createPresentPbrLibrary();
+  disposables.push(sitePbr);
+
   const root = new THREE.Group();
   root.name = "present-environment-root";
   root.userData.visualContextOnly = true;
@@ -367,22 +481,32 @@ export function createPresentEnvironment(
   let lastBakedPreset: PresentTimePresetId | null = null;
   const savedOriginalEnv = scene.environment;
 
-  // Architectural Site & Landscape Context
   const layout = computeSiteContextLayout(bounds);
   const landscapeGroup = new THREE.Group();
   landscapeGroup.name = "present-landscape-context";
   landscapeGroup.userData.visualContextOnly = true;
   root.add(landscapeGroup);
 
-  const lawnTex = makeLawnTexture();
-  if (lawnTex) disposables.push(lawnTex.map, lawnTex.bump);
-  const lawnGeo = new THREE.CircleGeometry(layout.lawnRadius, 64);
+  // 1. PBR-Textured Coastal Lawn
+  const lawnPbr = sitePbr.get("ground");
+  const lawnRepeat = Math.max(12, Math.round(layout.lawnRadius * 0.48));
+  const lawnMap = lawnPbr?.map.clone() ?? null;
+  const lawnNormal = lawnPbr?.normalMap.clone() ?? null;
+  const lawnRough = lawnPbr?.roughnessMap.clone() ?? null;
+  for (const t of [lawnMap, lawnNormal, lawnRough]) {
+    if (!t) continue;
+    t.repeat.set(lawnRepeat, lawnRepeat);
+    t.needsUpdate = true;
+    disposables.push(t);
+  }
+  const lawnGeo = new THREE.CircleGeometry(layout.lawnRadius, 72);
   const lawnMat = new THREE.MeshStandardMaterial({
-    color: "#869d66",
-    map: lawnTex?.map ?? null,
-    bumpMap: lawnTex?.bump ?? null,
-    bumpScale: 0.035,
-    roughness: 0.94,
+    color: "#99ad74",
+    map: lawnMap,
+    normalMap: lawnNormal,
+    normalScale: new THREE.Vector2(0.55, 0.55),
+    roughnessMap: lawnRough,
+    roughness: 0.96,
     metalness: 0.0,
   });
   const lawnMesh = new THREE.Mesh(lawnGeo, lawnMat);
@@ -392,20 +516,42 @@ export function createPresentEnvironment(
   landscapeGroup.add(lawnMesh);
   disposables.push(lawnGeo, lawnMat);
 
-  // Brushed architectural concrete driveway
-  const driveGeo = new THREE.BoxGeometry(layout.driveway.w, 0.08, layout.driveway.d);
+  // Grounded contact-shadow plinth apron under the building perimeter
+  const contactTex = makeContactShadowTexture();
+  if (contactTex) {
+    disposables.push(contactTex);
+    const apronGeo = new THREE.PlaneGeometry(layout.widthX + 2.4, layout.depthZ + 2.4);
+    const apronMat = new THREE.MeshBasicMaterial({
+      map: contactTex,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.72,
+    });
+    const apron = new THREE.Mesh(apronGeo, apronMat);
+    apron.rotation.x = -Math.PI / 2;
+    apron.position.set(layout.cx, layout.groundY - 0.008, layout.cz);
+    landscapeGroup.add(apron);
+    disposables.push(apronGeo, apronMat);
+  }
+
+  // 2. PBR-Textured Brushed Concrete Driveway, Entry Pavers & Garden Edging
+  const concPbr = sitePbr.get("concrete");
   const driveMat = new THREE.MeshStandardMaterial({
-    color: "#e6e0d6",
-    roughness: 0.84,
+    color: "#e6e1d7",
+    map: concPbr?.map ?? null,
+    normalMap: concPbr?.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.45, 0.45),
+    roughnessMap: concPbr?.roughnessMap ?? null,
+    roughness: 0.86,
     metalness: 0.02,
   });
+  const driveGeo = new THREE.BoxGeometry(layout.driveway.w, 0.08, layout.driveway.d);
   const driveMesh = new THREE.Mesh(driveGeo, driveMat);
   driveMesh.position.set(layout.driveway.x, layout.groundY + 0.015, layout.driveway.z);
   driveMesh.receiveShadow = true;
   landscapeGroup.add(driveMesh);
   disposables.push(driveGeo, driveMat);
 
-  // Entry stepping pavers
   const paverGeo = new THREE.BoxGeometry(1.35, 0.06, 0.72);
   for (let i = 0; i < 4; i++) {
     const paver = new THREE.Mesh(paverGeo, driveMat);
@@ -415,17 +561,41 @@ export function createPresentEnvironment(
       bounds.max.z + 1.2 + i * 1.15,
     );
     paver.receiveShadow = true;
+    paver.castShadow = true;
     landscapeGroup.add(paver);
   }
   disposables.push(paverGeo);
 
-  // Side architectural slatted/corrugated privacy fence (catches dappled eucalyptus shadows)
+  // Low architectural coastal planter wall along the left frontage (matches Picture 2's concrete garden beds)
+  const planterW = Math.max(2.2, layout.widthX * 0.44);
+  const planterGeo = new THREE.BoxGeometry(planterW, 0.24, 1.05);
+  const planterMat = new THREE.MeshStandardMaterial({
+    color: "#eae4da",
+    map: sitePbr.get("render")?.map ?? null,
+    normalMap: sitePbr.get("render")?.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    roughness: 0.88,
+    metalness: 0.01,
+  });
+  const planterMesh = new THREE.Mesh(planterGeo, planterMat);
+  planterMesh.position.set(bounds.min.x + planterW * 0.52, layout.groundY + 0.1, bounds.max.z + 1.05);
+  planterMesh.castShadow = true;
+  planterMesh.receiveShadow = true;
+  landscapeGroup.add(planterMesh);
+  disposables.push(planterGeo, planterMat);
+
+  // 3. Architectural Slatted Dark-Charcoal Side Privacy Fence with Posts & Top Capping Rail
   const fenceLen = Math.max(6, layout.fence.zEnd - layout.fence.zStart);
-  const fenceGeo = new THREE.BoxGeometry(0.09, layout.fence.height, fenceLen);
+  const flutedPbr = sitePbr.get("fluted");
+  const fenceGeo = new THREE.BoxGeometry(0.075, layout.fence.height, fenceLen);
   const fenceMat = new THREE.MeshStandardMaterial({
-    color: "#575a58",
-    roughness: 0.58,
-    metalness: 0.24,
+    color: "#3f413f",
+    map: flutedPbr?.map ?? null,
+    normalMap: flutedPbr?.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughnessMap: flutedPbr?.roughnessMap ?? null,
+    roughness: 0.68,
+    metalness: 0.18,
   });
   const fenceMesh = new THREE.Mesh(fenceGeo, fenceMat);
   fenceMesh.position.set(
@@ -436,11 +606,24 @@ export function createPresentEnvironment(
   fenceMesh.castShadow = true;
   fenceMesh.receiveShadow = true;
   landscapeGroup.add(fenceMesh);
-  disposables.push(fenceGeo, fenceMat);
 
-  // Coastal Lap Pool (light stone coping + sky-reflecting turquoise water)
+  const railGeo = new THREE.BoxGeometry(0.11, 0.055, fenceLen);
+  const railMesh = new THREE.Mesh(railGeo, fenceMat);
+  railMesh.position.set(layout.fence.x, layout.groundY + layout.fence.height + 0.01, (layout.fence.zStart + layout.fence.zEnd) * 0.5);
+  railMesh.castShadow = true;
+  landscapeGroup.add(railMesh);
+  disposables.push(fenceGeo, railGeo, fenceMat);
+
+  // 4. Coastal Lap Pool (light stone coping + sky-reflecting turquoise water)
   const copingGeo = new THREE.BoxGeometry(layout.pool.w + 0.75, 0.14, layout.pool.d + 0.75);
-  const copingMat = new THREE.MeshStandardMaterial({ color: "#eae4d8", roughness: 0.76, metalness: 0.02 });
+  const copingMat = new THREE.MeshStandardMaterial({
+    color: "#ece6db",
+    map: concPbr?.map ?? null,
+    normalMap: concPbr?.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.35, 0.35),
+    roughness: 0.78,
+    metalness: 0.02,
+  });
   const copingMesh = new THREE.Mesh(copingGeo, copingMat);
   copingMesh.position.set(layout.pool.x, layout.groundY + 0.04, layout.pool.z);
   copingMesh.receiveShadow = true;
@@ -452,12 +635,12 @@ export function createPresentEnvironment(
   if (waterRipple) disposables.push(waterRipple);
   const waterGeo = new THREE.PlaneGeometry(layout.pool.w, layout.pool.d);
   const waterMat = new THREE.MeshStandardMaterial({
-    color: "#32a7bc",
+    color: "#2ea4ba",
     bumpMap: waterRipple,
-    bumpScale: 0.03,
-    roughness: 0.07,
-    metalness: 0.32,
-    envMapIntensity: 1.85,
+    bumpScale: 0.028,
+    roughness: 0.05,
+    metalness: 0.34,
+    envMapIntensity: 2.1,
   });
   const waterMesh = new THREE.Mesh(waterGeo, waterMat);
   waterMesh.rotation.x = -Math.PI / 2;
@@ -466,105 +649,241 @@ export function createPresentEnvironment(
   landscapeGroup.add(waterMesh);
   disposables.push(waterGeo, waterMat);
 
-  // Architectural Australian Eucalyptus / Coastal Canopy Trees (delicate flat-shaded leaf clusters + forked boughs)
-  const trunkMat = new THREE.MeshStandardMaterial({ color: "#9c9184", roughness: 0.9, metalness: 0.0 });
-  const foliageMatLight = new THREE.MeshStandardMaterial({ color: "#617d52", roughness: 0.85, metalness: 0.0, flatShading: true });
-  const foliageMatMid = new THREE.MeshStandardMaterial({ color: "#4d6a43", roughness: 0.87, metalness: 0.0, flatShading: true });
-  const foliageMatDeep = new THREE.MeshStandardMaterial({ color: "#3d5738", roughness: 0.89, metalness: 0.0, flatShading: true });
-  const shrubMat = new THREE.MeshStandardMaterial({ color: "#5e7c4b", roughness: 0.86, metalness: 0.0, flatShading: true });
-  disposables.push(trunkMat, foliageMatLight, foliageMatMid, foliageMatDeep, shrubMat);
+  // 5. Realistic Australian Eucalyptus Trees (Organic Forked Limbs + Instanced Alpha-Perforated Leaf Cards)
+  const trunkMat = new THREE.MeshStandardMaterial({
+    color: "#9e9285",
+    map: sitePbr.get("render")?.map ?? null,
+    normalMap: sitePbr.get("render")?.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.55, 0.55),
+    roughness: 0.92,
+    metalness: 0.0,
+  });
+  const trunkUnitGeo = new THREE.CylinderGeometry(0.075, 0.19, 1, 10);
+  const branchUnitGeo = new THREE.CylinderGeometry(0.028, 0.072, 1, 8);
+  disposables.push(trunkMat, trunkUnitGeo, branchUnitGeo);
 
-  const trunkUnitGeo = new THREE.CylinderGeometry(0.08, 0.18, 1, 7);
-  const branchUnitGeo = new THREE.CylinderGeometry(0.035, 0.075, 1, 6);
-  const tuftGeo = new THREE.IcosahedronGeometry(1, 0);
-  disposables.push(trunkUnitGeo, branchUnitGeo, tuftGeo);
+  const leafAtlas = makeEucalyptusLeafAtlas();
+  if (leafAtlas) disposables.push(leafAtlas);
+  const leafCardGeo = new THREE.PlaneGeometry(1, 1);
+  const leafCardMat = new THREE.MeshStandardMaterial({
+    color: "#ffffff",
+    map: leafAtlas,
+    alphaTest: 0.42,
+    side: THREE.DoubleSide,
+    roughness: 0.82,
+    metalness: 0.0,
+  });
+  disposables.push(leafCardGeo, leafCardMat);
 
-  const foliageMats = [foliageMatLight, foliageMatMid, foliageMatDeep];
+  const leafTransforms: Array<{ pos: THREE.Vector3; rot: THREE.Euler; scale: number; tint: THREE.Color }> = [];
+  const leafTints = [
+    new THREE.Color("#d5e2bf"),
+    new THREE.Color("#b7cc9c"),
+    new THREE.Color("#9db888"),
+    new THREE.Color("#c8d6ab"),
+  ];
+
   for (const t of layout.trees) {
     const tg = new THREE.Group();
     tg.position.set(t.x, layout.groundY, t.z);
-    const trunkH = t.height * 0.54;
+    const trunkH = t.height * 0.52;
     const trunk = new THREE.Mesh(trunkUnitGeo, trunkMat);
     trunk.scale.set(1, trunkH, 1);
     trunk.position.y = trunkH * 0.5;
+    trunk.rotation.z = ((t.seed % 3) - 1) * 0.05;
     trunk.castShadow = true;
     trunk.receiveShadow = true;
     tg.add(trunk);
 
-    // 3 organic spreading eucalyptus branches
-    for (let b = 0; b < 3; b++) {
-      const ang = (b * Math.PI * 2) / 3 + t.seed * 0.7;
-      const bLen = t.canopyRadius * 0.9;
+    // 4 spreading forked eucalyptus limbs
+    for (let b = 0; b < 4; b++) {
+      const ang = (b * Math.PI * 2) / 4 + t.seed * 0.65;
+      const bLen = t.canopyRadius * (0.85 + (b % 2) * 0.2);
       const br = new THREE.Mesh(branchUnitGeo, trunkMat);
       br.scale.set(1, bLen, 1);
-      br.position.set(Math.cos(ang) * bLen * 0.25, trunkH + bLen * 0.24, Math.sin(ang) * bLen * 0.25);
-      br.rotation.z = -Math.cos(ang) * 0.52;
-      br.rotation.x = Math.sin(ang) * 0.52;
+      br.position.set(Math.cos(ang) * bLen * 0.24, trunkH + bLen * 0.22, Math.sin(ang) * bLen * 0.24);
+      br.rotation.z = -Math.cos(ang) * 0.58;
+      br.rotation.x = Math.sin(ang) * 0.58;
       br.castShadow = true;
       tg.add(br);
     }
-
-    // 11 airy layered leaf tufts creating natural dappled sunlight shadows
-    for (let k = 0; k < 11; k++) {
-      const a = k * 2.39996 + t.seed * 1.1; // golden-angle phyllotaxis
-      const radial = k === 0 ? 0 : t.canopyRadius * (0.28 + 0.58 * Math.sqrt(k / 11));
-      const lift = t.canopyRadius * (0.62 - 0.36 * (k / 11));
-      const tuftR = t.canopyRadius * (0.34 + 0.14 * ((k + t.seed) % 3) * 0.5);
-      const tuft = new THREE.Mesh(tuftGeo, foliageMats[(k + t.seed) % 3]!);
-      tuft.position.set(Math.cos(a) * radial, trunkH + lift, Math.sin(a) * radial);
-      tuft.scale.set(tuftR * 1.25, tuftR * 0.65, tuftR * 1.15);
-      tuft.rotation.set(k * 0.4, a, t.seed * 0.3);
-      tuft.castShadow = true;
-      tuft.receiveShadow = true;
-      tg.add(tuft);
-    }
     landscapeGroup.add(tg);
+
+    // 26 crossed multi-angle alpha leaf-sprig cards per tree -> airy organic silhouettes & dappled shadows
+    for (let k = 0; k < 26; k++) {
+      const a = k * 2.39996 + t.seed * 1.1;
+      const radial = k === 0 ? 0.15 : t.canopyRadius * (0.22 + 0.68 * Math.sqrt(k / 26));
+      const lift = t.canopyRadius * (0.72 - 0.52 * (k / 26)) + Math.sin(k * 1.7 + t.seed) * 0.25;
+      const cardScale = t.canopyRadius * (0.68 + ((k + t.seed) % 3) * 0.14);
+      leafTransforms.push({
+        pos: new THREE.Vector3(t.x + Math.cos(a) * radial, layout.groundY + trunkH + lift, t.z + Math.sin(a) * radial),
+        rot: new THREE.Euler(
+          0.35 + ((k * 0.7 + t.seed) % 1.4) - 0.5,
+          a + k * 0.5,
+          ((k * 1.3) % 1.2) - 0.6,
+        ),
+        scale: cardScale,
+        tint: leafTints[(k + t.seed) % leafTints.length]!,
+      });
+    }
   }
 
-  for (const s of layout.shrubs) {
-    const shrub = new THREE.Mesh(tuftGeo, shrubMat);
-    shrub.position.set(s.x, layout.groundY + s.radius * 0.5, s.z);
-    shrub.scale.set(s.radius * 1.35, s.radius * 0.68, s.radius * 1.2);
-    shrub.castShadow = true;
-    shrub.receiveShadow = true;
-    landscapeGroup.add(shrub);
-  }
-
-  // Slice 10: Foreground coastal kerb + sunlit asphalt street + overhead dappled tree-shadow caster
-  // Anchors the building to an authentic Australian suburban streetscape (excluded from takeoff).
+  // 6. Real Planted Foreground Street-Verge Eucalyptus Tree (anchored trunk + overhanging canopy casting dappled street & lawn shadows)
   const streetZ = layout.driveway.z + layout.driveway.d * 0.5 + 3.4;
-  const streetWidth = Math.max(layout.widthX * 3.6, 56);
-  const kerbGeo = new THREE.BoxGeometry(streetWidth, 0.16, 0.42);
-  const kerbMat = new THREE.MeshStandardMaterial({ color: "#dad6cc", roughness: 0.86, metalness: 0.02 });
+  const streetTreeX = layout.cx + layout.widthX * 0.62 + 3.5;
+  const streetTreeZ = streetZ - 3.6;
+  const stGroup = new THREE.Group();
+  stGroup.position.set(streetTreeX, layout.groundY, streetTreeZ);
+  const stTrunkH = 4.9;
+  const stTrunk = new THREE.Mesh(trunkUnitGeo, trunkMat);
+  stTrunk.scale.set(1.15, stTrunkH, 1.15);
+  stTrunk.position.y = stTrunkH * 0.5;
+  stTrunk.rotation.z = 0.08;
+  stTrunk.castShadow = true;
+  stTrunk.receiveShadow = true;
+  stGroup.add(stTrunk);
+  for (let b = 0; b < 4; b++) {
+    const ang = (b * Math.PI * 2) / 4 + 0.5;
+    const bLen = 2.9;
+    const br = new THREE.Mesh(branchUnitGeo, trunkMat);
+    br.scale.set(1.05, bLen, 1.05);
+    br.position.set(Math.cos(ang) * 0.85, stTrunkH + 0.72, Math.sin(ang) * 0.85);
+    br.rotation.z = -Math.cos(ang) * 0.65;
+    br.rotation.x = Math.sin(ang) * 0.65;
+    br.castShadow = true;
+    stGroup.add(br);
+  }
+  landscapeGroup.add(stGroup);
+
+  for (let gi = 0; gi < 28; gi++) {
+    const ang = gi * 2.39996;
+    const rad = 0.35 + Math.sqrt(gi / 28) * 3.1;
+    leafTransforms.push({
+      pos: new THREE.Vector3(
+        streetTreeX + Math.cos(ang) * rad * 1.15,
+        layout.groundY + stTrunkH + 1.55 - (gi / 28) * 1.05 + (gi % 3) * 0.25,
+        streetTreeZ + Math.sin(ang) * rad * 1.05,
+      ),
+      rot: new THREE.Euler(0.45 + (gi % 4) * 0.22, ang, (gi % 3) * 0.24),
+      scale: 1.95 + (gi % 3) * 0.35,
+      tint: leafTints[gi % leafTints.length]!,
+    });
+  }
+
+  // Build single ultra-fast InstancedMesh for all eucalyptus leaf-sprig cards
+  const leafInstanced = new THREE.InstancedMesh(leafCardGeo, leafCardMat, leafTransforms.length);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < leafTransforms.length; i++) {
+    const tr = leafTransforms[i]!;
+    dummy.position.copy(tr.pos);
+    dummy.rotation.copy(tr.rot);
+    dummy.scale.setScalar(tr.scale);
+    dummy.updateMatrix();
+    leafInstanced.setMatrixAt(i, dummy.matrix);
+    leafInstanced.setColorAt(i, tr.tint);
+  }
+  leafInstanced.instanceMatrix.needsUpdate = true;
+  if (leafInstanced.instanceColor) leafInstanced.instanceColor.needsUpdate = true;
+  leafInstanced.castShadow = true;
+  leafInstanced.receiveShadow = true;
+  landscapeGroup.add(leafInstanced);
+
+  // 7. Instanced Ornamental Coastal Planter Grasses (Lomandra / Poa — replacing blocky polygon shrubs!)
+  const bladeGeo = createGrassBladeGeometry();
+  const bladeMat = new THREE.MeshStandardMaterial({
+    color: "#ffffff",
+    roughness: 0.78,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+  disposables.push(bladeGeo, bladeMat);
+
+  const bladesPerTuft = 22;
+  const totalBlades = layout.shrubs.length * bladesPerTuft;
+  const grassInstanced = new THREE.InstancedMesh(bladeGeo, bladeMat, totalBlades);
+  const grassPalette = [
+    new THREE.Color("#6e8448"),
+    new THREE.Color("#889a56"),
+    new THREE.Color("#5c743f"),
+    new THREE.Color("#9ca868"),
+    new THREE.Color("#7a8d52"),
+  ];
+  let bladeIdx = 0;
+  for (let si = 0; si < layout.shrubs.length; si++) {
+    const s = layout.shrubs[si]!;
+    const isPlanterBed = si < 3;
+    const baseY = layout.groundY + (isPlanterBed ? 0.2 : 0.0);
+    for (let bi = 0; bi < bladesPerTuft; bi++) {
+      const a = (bi / bladesPerTuft) * Math.PI * 2 + si * 0.9;
+      const spread = (bi % 4) * 0.085 * s.radius;
+      dummy.position.set(s.x + Math.cos(a) * spread, baseY, s.z + Math.sin(a) * spread);
+      dummy.rotation.set(0.18 + ((bi % 5) * 0.14), a, ((bi % 3) - 1) * 0.08);
+      const sc = s.radius * (1.35 + ((bi * 7 + si) % 5) * 0.22);
+      dummy.scale.set(sc * 0.85, sc * 1.15, sc * 1.1);
+      dummy.updateMatrix();
+      grassInstanced.setMatrixAt(bladeIdx, dummy.matrix);
+      grassInstanced.setColorAt(bladeIdx, grassPalette[(bi + si) % grassPalette.length]!);
+      bladeIdx++;
+    }
+  }
+  grassInstanced.instanceMatrix.needsUpdate = true;
+  if (grassInstanced.instanceColor) grassInstanced.instanceColor.needsUpdate = true;
+  grassInstanced.castShadow = true;
+  grassInstanced.receiveShadow = true;
+  landscapeGroup.add(grassInstanced);
+
+  // 8. Foreground Bevelled Concrete Kerb + PBR-Textured Weathered Asphalt Suburban Street
+  const streetWidth = Math.max(layout.widthX * 3.8, 60);
+  const kerbGeo = new THREE.BoxGeometry(streetWidth, 0.17, 0.44);
+  const kerbMat = new THREE.MeshStandardMaterial({
+    color: "#dbd6cc",
+    map: concPbr?.map ?? null,
+    normalMap: concPbr?.normalMap ?? null,
+    normalScale: new THREE.Vector2(0.42, 0.42),
+    roughnessMap: concPbr?.roughnessMap ?? null,
+    roughness: 0.88,
+    metalness: 0.02,
+  });
   const kerbMesh = new THREE.Mesh(kerbGeo, kerbMat);
-  kerbMesh.position.set(layout.cx, layout.groundY + 0.02, streetZ - 2.95);
+  kerbMesh.position.set(layout.cx, layout.groundY + 0.025, streetZ - 2.95);
   kerbMesh.receiveShadow = true;
   kerbMesh.castShadow = true;
   landscapeGroup.add(kerbMesh);
 
-  const roadGeo = new THREE.BoxGeometry(streetWidth, 0.06, 5.6);
-  const roadMat = new THREE.MeshStandardMaterial({ color: "#4e5258", roughness: 0.94, metalness: 0.02 });
+  // Concrete kerb gutter apron lip meeting asphalt road
+  const gutterLipGeo = new THREE.BoxGeometry(streetWidth, 0.06, 0.36);
+  const gutterLip = new THREE.Mesh(gutterLipGeo, kerbMat);
+  gutterLip.position.set(layout.cx, layout.groundY - 0.02, streetZ - 2.6);
+  gutterLip.receiveShadow = true;
+  landscapeGroup.add(gutterLip);
+
+  const asphaltPbr = sitePbr.get("asphalt");
+  const roadMap = asphaltPbr?.map.clone() ?? null;
+  const roadNorm = asphaltPbr?.normalMap.clone() ?? null;
+  const roadRough = asphaltPbr?.roughnessMap.clone() ?? null;
+  for (const t of [roadMap, roadNorm, roadRough]) {
+    if (!t) continue;
+    t.repeat.set(Math.max(8, Math.round(streetWidth * 0.25)), 2.2);
+    t.needsUpdate = true;
+    disposables.push(t);
+  }
+  const roadGeo = new THREE.BoxGeometry(streetWidth, 0.06, 6.2);
+  const roadMat = new THREE.MeshStandardMaterial({
+    color: "#7e8289",
+    map: roadMap,
+    normalMap: roadNorm,
+    normalScale: new THREE.Vector2(0.6, 0.6),
+    roughnessMap: roadRough,
+    roughness: 0.92,
+    metalness: 0.03,
+  });
   const roadMesh = new THREE.Mesh(roadGeo, roadMat);
-  roadMesh.position.set(layout.cx, layout.groundY - 0.03, streetZ);
+  roadMesh.position.set(layout.cx, layout.groundY - 0.035, streetZ + 0.2);
   roadMesh.receiveShadow = true;
   landscapeGroup.add(roadMesh);
-  disposables.push(kerbGeo, kerbMat, roadGeo, roadMat);
+  disposables.push(kerbGeo, gutterLipGeo, kerbMat, roadGeo, roadMat);
 
-  // Foreground dappled street-tree shadow gobo (high overhanging canopy positioned off-camera along the street)
-  const goboGroup = new THREE.Group();
-  goboGroup.position.set(layout.cx + layout.widthX * 0.35, layout.groundY + 6.4, streetZ + 2.8);
-  for (let gi = 0; gi < 9; gi++) {
-    const ang = gi * 2.39996;
-    const rad = 0.7 + (gi % 3) * 0.95;
-    const leafCluster = new THREE.Mesh(tuftGeo, foliageMats[gi % 3]!);
-    leafCluster.position.set(Math.cos(ang) * rad * 1.4, (gi % 2) * 0.5, Math.sin(ang) * rad * 0.9);
-    leafCluster.scale.set(1.15, 0.42, 1.0);
-    leafCluster.castShadow = true;
-    goboGroup.add(leafCluster);
-  }
-  landscapeGroup.add(goboGroup);
-
-  // Optional Minimal Architectural Entourage
+  // 9. Optional Minimal Architectural Entourage (scale vehicle + figures)
   const entourageGroup = new THREE.Group();
   entourageGroup.name = "present-entourage-context";
   entourageGroup.userData.visualContextOnly = true;
@@ -574,7 +893,7 @@ export function createPresentEnvironment(
   carGroup.position.set(layout.car.x, layout.groundY + 0.06, layout.car.z);
   carGroup.rotation.y = layout.car.yaw;
   const carBodyMat = new THREE.MeshStandardMaterial({ color: "#dfdcd4", roughness: 0.22, metalness: 0.48 });
-  const carGlassMat = new THREE.MeshStandardMaterial({ color: "#253442", roughness: 0.06, metalness: 0.72 });
+  const carGlassMat = new THREE.MeshStandardMaterial({ color: "#1d2a36", roughness: 0.04, metalness: 0.76 });
   const wheelMat = new THREE.MeshStandardMaterial({ color: "#222428", roughness: 0.82, metalness: 0.1 });
   const chassisGeo = new THREE.BoxGeometry(1.88, 0.54, 4.45);
   const cabinGeo = new THREE.BoxGeometry(1.54, 0.46, 2.25);
@@ -621,7 +940,6 @@ export function createPresentEnvironment(
   let landscapeVisible = true;
   let lastTick = performance.now();
 
-  // Keep unused parameter reference clean
   void center;
 
   return {
@@ -672,8 +990,9 @@ export function createPresentEnvironment(
         }
       }
 
-      lawnMat.color.set(presetId === "dusk" ? "#3b4c39" : presetId === "golden" ? "#8c8f58" : "#869d66");
-      waterMat.color.set(presetId === "dusk" ? "#1d4f63" : presetId === "golden" ? "#348ca0" : "#32a7bc");
+      lawnMat.color.set(presetId === "dusk" ? "#455641" : presetId === "golden" ? "#a6a468" : "#a0b47c");
+      waterMat.color.set(presetId === "dusk" ? "#1d4f63" : presetId === "golden" ? "#348ca0" : "#2ea4ba");
+      roadMat.color.set(presetId === "dusk" ? "#505660" : presetId === "golden" ? "#8b857e" : "#7e8289");
     },
     tick() {
       if (!active || !landscapeVisible || !waterRipple) return false;
