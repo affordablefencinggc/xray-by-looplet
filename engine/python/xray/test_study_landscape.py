@@ -96,6 +96,19 @@ class StudyLandscapeTests(unittest.TestCase):
                                      and grade(x, z) < y < grade(x, z) + 2.1
                                      for x, y, z in points), key)
 
+    def test_planter_has_a_tapered_skirt_clear_of_the_drive(self):
+        for parts in (self.full, scene(seed=7)):
+            tips = [(x, y, z) for points, _, mat in parts.values()
+                    if mat.startswith("garden-") for x, y, z in points
+                    if -10.65 < x < -6.9 and 1.72 < z < 2.25 and .01 < y < .42]
+            self.assertGreater(len(tips), 200)
+            self.assertLess(max(z for _, _, z in tips), 1.85)
+            self.assertTrue(any(y < .20 and x > -8.5 for x, y, _ in tips))
+            self.assertTrue(any(y > .33 and x < -9 for x, y, _ in tips))
+            heads = parts["site-straw"][0]
+            self.assertGreater(max(y for _, y, _ in heads), 1.15)
+            self.assertNotIn("site-straw", self.plain)
+
     def test_crowned_road_covers_portrait_and_landscape_view(self):
         road = self.plain["site-street"][0]
         centre = {z: y for x, y, z in road if x == 0}

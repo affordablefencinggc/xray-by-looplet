@@ -85,6 +85,23 @@ class FacadeStudyTests(unittest.TestCase):
             self.assertTrue(all(p == self.parts[p["id"]] for p in scene["objects"]
                                 if p["id"] in ("west-sun-fins", "clerestory", "canopy")))
 
+    def test_screen_returns_around_the_planter_with_open_cells(self):
+        rows = [part for key, part in self.parts.items() if key.startswith("breeze-course-")]
+        self.assertEqual(extent(rows[-1], 1)[1], extent(self.parts["planter"], 1)[0])
+        for row in rows:
+            self.assertEqual(extent(row, 2), (0, 1.62))
+            self.assertLess(extent(row, 0)[1], extent(self.parts["planter"], 0)[1])
+            # The front piers stop and restart. Upper vertices continue
+            # around the arc and along the return at a constant radius.
+            top = [(x, z) for x, y, z in points(row) if y == extent(row, 1)[1]]
+            front = sorted({x for x, z in top if z == 1.62})
+            self.assertGreaterEqual(len(front), 10)
+            self.assertTrue(all(.09 < b-a < .13 or i == 0
+                                for i, (a, b) in enumerate(zip(front, front[1:]))))
+            arc = [math.hypot(x+7.83, z-.87) for x, z in top if x > -7.83 and z > .87]
+            self.assertGreater(len(arc), 16)
+            self.assertTrue(all(min(abs(r-.75), abs(r-.645)) < .00002 for r in arc))
+
     def test_added_details_stay_behind_the_correct_openings(self):
         for name in ("living-west", "terrace", "east-suite", "west-suite", "clerestory"):
             detail = self.parts["pendant" if name == "clerestory" else name+"-drape"]

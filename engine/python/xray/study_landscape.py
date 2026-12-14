@@ -25,6 +25,7 @@ MATERIALS = {
     "garden-silver": {"color": "#869776", "roughness": 0.77},
     "garden-lime": {"color": "#899447", "roughness": 0.8},
     "garden-dry": {"color": "#ae9e5a", "roughness": 0.89},
+    "garden-straw": {"color": "#e5d8af", "roughness": 0.88},
     "garden-gold": {"color": "#c7b87c", "roughness": 0.84},
 }
 
@@ -202,12 +203,12 @@ def _groundcover(meshes, rng, base, radius):
         _canopy(meshes, rng, centre, radius*rng.uniform(0.47, 0.82), 6, tones)
 
 
-def _tussock(meshes, rng, x, y, z, h, blades, tones, narrow=False):
+def _tussock(meshes, rng, x, y, z, h, blades, tones):
     for _ in range(blades):
         az = rng.random()*math.tau
         dx, dz = math.cos(az), math.sin(az)
-        spread = rng.uniform(0.32, 1.27) if narrow else rng.uniform(0.1, 1.08)
-        width = rng.uniform(0.005, 0.013) if narrow else rng.uniform(0.011, 0.024)
+        spread = rng.uniform(0.1, 1.08)
+        width = rng.uniform(0.011, 0.024)
         length = h*rng.uniform(0.73, 1.19)
         points = []
         for t in (0, 0.45, 0.78, 1):
@@ -217,10 +218,77 @@ def _tussock(meshes, rng, x, y, z, h, blades, tones, narrow=False):
                 w = k*width*(1-t*t)
                 points.append((x+dx*r+dz*w, cy, z+dz*r-dx*w))
         mesh = meshes[rng.choice(tones)]
-        if narrow and any(pz > 1.84 for _, _, pz in points):
-            continue
         if not any(map(_inside_envelope, points)):
             mesh.patch(points, (0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6))
+
+
+def _planter_grass(meshes, rng):
+    """Arching sedge crowns with a lower skirt of leaves outside the lip."""
+    # Uneven front domes, with lighter flowering tufts just behind them.
+    # Keep the sampling order of the original bed so the same seed still
+    # places all the surrounding trees and verge blades in the same places.
+    crowns = (
+        (-10.05, 1.42, .61, ("olive", "lime", "lime", "dry", "gold")),
+        (-9.33, 1.43, .61, ("fern", "olive", "sage", "dry", "silver")),
+        (-8.43, 1.48, .56, ("myrtle", "olive", "lime", "dry", "gold")),
+        (-7.72, 1.45, .65, ("fern", "olive", "sage", "lime", "dry")),
+        (-9.77, .81, .69, ("olive", "sage", "dry", "gold", "silver")),
+        (-8.63, .88, .74, ("olive", "sage", "silver", "dry", "gold")),
+    )
+    for i in range(5 * len(crowns)):
+        index = i % len(crowns)
+        cx, cz, height, palette = crowns[index]
+        front = index < 4
+        x = cx + rng.uniform(-.16, .16)
+        z = cz + rng.uniform(-.08, .08)
+        h = height * rng.uniform(.91, 1.09)
+        for j in range(92):
+            angle = rng.random() * (math.pi if front and j % 4 else math.tau)
+            dx, dz = math.cos(angle), math.sin(angle)
+            spread = rng.random()
+            width = rng.uniform(.005, .012)
+            length = h * rng.uniform(.78, 1.12)
+            tone = rng.choice(palette)
+            # Tilt outer fans toward the street. Spread their ends along the
+            # rim instead of discarding the long ones at the driveway.
+            run = (.17 + .64*spread) * (length/h)
+            reach_x = run*dx + .07*spread
+            reach_z = min(run*dz, 1.79+.04*spread-z)
+            spill = dz > .12 and z+reach_z > 1.756 and spread > (.23 if x > -8.6 else .60)
+            rise = length*(1 - .34*spread)
+            drop = (.03 + .31*spread) * (.30 + .7*max(0, 1-abs(x+7.73)))
+            if spill:
+                tone = ("myrtle", "olive", "fern", "shadow", "sage")[j % 5]
+            points = []
+            steps = (0, .30, .57, .79, 1) if spill else (0, .37, .70, 1)
+            drift = .18*math.sin(j*3.8) + .08 if spill else 0
+            for t in steps:
+                lateral = .09 + .91*math.sin(1.22*t)**1.4
+                forward = .09 + .91*t*t*(3-2*t)
+                y = .425 + rise * math.sin((1.69 + 1.41*spread)*t)
+                if spill:
+                    # The penultimate pair of vertices is already outside.
+                    # The remaining tapered ribbon can droop freely.
+                    forward = math.sin(.16 + 1.41*min(1, t/.86))
+                    lateral = .06 + .94*math.sin(t*1.21)**1.32
+                    y = .425 + rise*math.sin(t*3.22) - .05*t
+                    if t == 1:
+                        y = .43 - drop * (.63 + .37*math.sin(j*2.4))
+                for side in ((0,) if t == 1 else (-1, 1)):
+                    w = width * side * (1-.9*t*t)
+                    points.append((x+reach_x*lateral+dz*w+drift*t*t, y, z+reach_z*forward-dx*w))
+            if any(map(_inside_envelope, points)):
+                continue
+            faces = (0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4)
+            faces += (4, 5, 6, 5, 7, 6, 6, 7, 8) if spill else (4, 5, 6)
+            meshes[tone].patch(points, faces)
+            # Narrow seed heads extend just above the leaf tips.
+            if j % 2 == 0 and spread < .23 and not front:
+                a, b, c = points[-1]
+                meshes["straw"].patch(
+                    [(a, b, c), (a+.033*dx-.009, b+.056, c+.033*dz),
+                     (a+.033*dx+.009, b+.056, c+.033*dz),
+                     (a+.065*dx, b+.102, c+.065*dz)], (0, 1, 2, 1, 3, 2))
 
 
 def _planting(add, rng, slope):
@@ -254,12 +322,7 @@ def _planting(add, rng, slope):
         z = rng.uniform(0.54, 0.98)
         h = rng.uniform(0.35, 0.89) if x < 6 else rng.uniform(0.65, 1.72)
         _tree(meshes, rng, root(x,z), h, 0.17+h*0.22, 5, shrub=True)
-    # Fine, closely spaced blades drape over the raised planter lip.
-    for i in range(30):
-        x = (-10.01, -9.26, -8.41, -7.62)[i%4] + rng.uniform(-.235, .235)
-        z = rng.uniform(.78, 1.48)
-        _tussock(meshes, rng, x, 0.425, z, rng.uniform(0.56, 0.89), 92,
-                 ("olive", "lime", "lime", "dry", "gold"), narrow=True)
+    _planter_grass(meshes, rng)
     for x, z, height, radius, sprays, lean in (
         (-14.2, 4.8, 12.4, 3.65, 96, 4.4), (-12.6, -1.5, 5.7, 2.83, 54, 0.6),
         (13.5, -1.6, 4.4, 2.54, 42, -0.6), (15, 3.8, 7.6, 2.9, 19, -1.4),

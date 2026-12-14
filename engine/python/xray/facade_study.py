@@ -337,22 +337,51 @@ class Elevation:
                      min(.99, y+.99+(i%2)*riser/2), 1.48, 1.50)
         self.box("landing-post", "trim", "steel", -3.29, -3.27, 0, .99, 1.48, 1.5)
         sill = grade(-8.75, 1.65, self.spec.slope)
-        self.box("garage", "wall", "shadow", -10.48, -7.06, sill-.13, -.25, 0, 1.5)
-        self.fins("garage-battens", "bronze", -10.44, -9.03, sill, -.25, 1.5, .105, .062, .072, "ground")
-        # Staggered open masonry courses. The voids are real gaps between units.
-        n = max(2, round((-.26-sill)/.104))
+        # Concentric returns keep the perforations open around the bend.
+        cx, cz = -7.83, .87
+        self.part("garage", "wall", "shadow", Solid().slab(
+            outline(-10.48, cx+.60, 0, cz+.60, .06, .60), sill-.13, -.26))
+        self.fins("garage-battens", "bronze", -10.39, -9.06, sill, -.26, 1.47, .105, .062, .072, "ground")
+        self.box("garage-pier", "wall", "brick", -10.48, -10.375, sill-.13, -.26, 1.47, 1.61)
+        start = -9.04
+        radius = .75
+        bend = cx - start
+        end = bend + radius*math.pi/2
+        length = end + cz
+
+        def edge(distance, inset):
+            r = radius - inset
+            if distance <= bend:
+                return start+distance, cz+r
+            if distance >= end:
+                return cx+r, cz-(distance-end)
+            angle = (distance-bend)/radius
+            return cx+r*math.sin(angle), cz+r*math.cos(angle)
+
+        def strip(a, b):
+            # Exclude near-duplicates that collapse at export precision.
+            samples = [a, *(d for d in turns if a+.001 < d < b-.001), b]
+            return ([edge(d, 0) for d in samples] +
+                    [edge(d, .105) for d in reversed(samples)])
+
+        turns = [bend + (end-bend)*i/22 for i in range(23)]
+        course = strip(0, length)
+        n = max(2, round((-.26-sill)/.161))
         h = (-.26-sill)/n
+        cells = round(length/.215)
+        pitch = length/cells
         for i in range(n):
-            row = Solid()
-            for j in range(6):
-                x = -9.0+j*.304+(i%2)*.152
-                row.box(x, x+.194, sill+i*h, sill+(i+1)*h, 1.51, 1.65)
+            bottom = sill+i*h
+            joint = bottom+h*.42
+            row = Solid().slab(course, bottom, joint)
+            for j in range(cells+1):
+                a = max(0, (j-.255)*pitch)
+                b = min(length, (j+.255)*pitch)
+                row.slab(strip(a, b), joint, bottom+h)
             self.part(f"breeze-course-{i+1:02}", "trim", "brick", row)
-        # Corner returns close off the sides of the open block screen.
-        self.box("garage-pier", "wall", "brick", -10.48, -10.375, sill-.13, -.25, 1.50, 1.67)
-        self.box("planter-shadow", "trim", "shadow", -10.39, -7.16, -.29, -.26, 1.51, 1.66)
+        self.box("planter-shadow", "trim", "shadow", -10.375, -9.04, -.30, -.26, 1.58, 1.60)
         self.part("planter", "wall", "lime",
-                  Solid().slab(outline(-10.51, -7.02, -.12, 1.72, .44), -.26, .43))
+                  Solid().slab(outline(-10.57, -6.98, -.12, 1.72, .45, .85), -.26, .43))
 
 
 def build_study(spec=Study()):
