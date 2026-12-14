@@ -1,3 +1,4 @@
+import { asphaltRoughness, bitumenMap, streetShader, streetUniforms, type StreetSettings } from "./studyGround";
 import * as THREE from "three";
 import type { PresentTimePresetId } from "./presentMode";
 
@@ -159,6 +160,11 @@ function surface(key: string) {
 }
 
 export function studySurfaces(garden: boolean, slope: number) {
+  const street = {
+    uStreetSettings: { value: new THREE.Vector4() },
+    uBitumen: { value: null as THREE.DataTexture | null },
+    uDivider: { value: -1 },
+  };
   const uniforms = {
     uTree: { value: canopy(false) }, uGrove: { value: canopy(true) },
     uSun: { value: new THREE.Vector3() }, uDay: { value: 1 },
@@ -166,16 +172,32 @@ export function studySurfaces(garden: boolean, slope: number) {
   };
   return {
     attach(material: THREE.MeshStandardMaterial, key: string) {
-      const code = surface(key);
+      const receiver = ["asphalt","lawn","concrete-path","concrete-kerb"].includes(key);
+      const code = receiver ? streetShader(key,surface(key)) : surface(key);
+      if (key==="asphalt") street.uBitumen.value ??= bitumenMap();
       if (!code) return;
       material.customProgramCacheKey = () => "facade-" + key;
       material.onBeforeCompile = shader => {
         Object.assign(shader.uniforms,uniforms);
         shader.vertexShader = "varying vec3 vStreet;\n" + shader.vertexShader.replace(
           "#include <project_vertex>", "#include <project_vertex>\n vStreet=(modelMatrix*vec4(transformed,1.)).xyz;");
+        if (receiver) {
+          Object.assign(shader.uniforms,street);
+          shader.vertexShader = "varying vec2 vClip;\n" + shader.vertexShader.replace(
+            "#include <project_vertex>", "#include <project_vertex>\n vClip=gl_Position.xw;");
+          shader.fragmentShader = streetUniforms + shader.fragmentShader;
+          if (key==="asphalt") {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n"+asphaltRoughness);
+          }
+        }
         shader.fragmentShader = common + "\n" + shader.fragmentShader.replace(
           "#include <opaque_fragment>", code+"\n#include <opaque_fragment>");
       };
+    },
+    tune(settings: StreetSettings, divider: number) {
+      street.uStreetSettings.value.set(settings.shade/100,settings.gaps/100,settings.aggregate/100,settings.wear/100);
+      street.uDivider.value = divider;
     },
     set(time: PresentTimePresetId, offset: readonly number[]) {
       uniforms.uSun.value.fromArray(offset).normalize();
@@ -183,6 +205,7 @@ export function studySurfaces(garden: boolean, slope: number) {
       uniforms.uShade.value = garden ? uniforms.uDay.value : 0;
     },
     dispose() {
+      street.uBitumen.value?.dispose();
       uniforms.uTree.value?.dispose();
       uniforms.uGrove.value?.dispose();
     },

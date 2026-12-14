@@ -97,3 +97,71 @@
     background-color: rgb(20 35 40 / 72%);
   }
 }
+
+/* The split is drawn by the surface shader, so both sides use one camera. */
+.study-viewer .street-division {
+  position: absolute;
+  z-index: 12;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(to right, transparent calc(50% - 1px), white calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+.study-viewer .street-division span, .study-viewer .street-actions, .study-viewer #street-panel {
+  background: rgb(18 35 38 / 89%);
+  color: #fff;
+  box-shadow: 0 4px 14px #08201c26;
+  backdrop-filter: blur(14px);
+  border: 1px solid #ffffff35;
+  font-size: 13px;
+  border-radius: 24px;
+}
+.study-viewer .street-division span { min-width: 72px; text-align: center; padding: 5px 10px; font-weight: 600; }
+.study-viewer .street-actions, .study-viewer #street-panel {
+  position: absolute;
+  right: 14px;
+  z-index: 30;
+  top: 12px;
+  padding: 3px;
+}
+.study-viewer .street-actions, .study-viewer #street-panel > div { display: flex; justify-content: space-between; gap: 3px; }
+.study-viewer .street-actions button, .study-viewer #street-panel button {
+  min-height: 44px;
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  align-items: center;
+  padding: 0 12px;
+  color: inherit;
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 23px;
+}
+.study-viewer .street-actions button:hover, .study-viewer #street-panel button:hover { background: #ffffff21; }
+.study-viewer .street-actions button:is([aria-pressed="true"],[aria-expanded="true"]),
+.study-viewer #street-panel button:last-child { color: #102927; background: #ddf4eb; }
+.study-viewer #street-panel {
+  top: 72px;
+  max-height: calc(100% - 162px);
+  max-width: calc(100% - 28px);
+  overflow: auto;
+  width: 290px;
+  border-radius: 18px;
+  padding: 14px 18px;
+}
+.study-viewer #street-panel[hidden] { display: none; }
+.study-viewer #street-panel h3 { font-size: 14px; margin: 0 0 10px; color: #b2eddb; }
+.study-viewer #street-panel h3:not(:first-child) { padding-top: 10px; border-top: 1px solid #ffffff30; }
+.study-viewer #street-panel label { display: grid; grid-template-columns: 1fr auto; }
+.study-viewer #street-panel output { font-variant-numeric: tabular-nums; }
+.study-viewer #street-panel input { accent-color: #a2e5cd; width: 100%; padding: 0; margin: 0; height: 44px; grid-column: 1/-1; }
+@media (max-width: 620px) {
+  .study-viewer .street-actions { top: 54px; }
+  .study-viewer #street-panel { top: 113px; max-height: calc(100% - 199px); }
+  .study-viewer .street-actions button { padding: 0 8px; }
+}

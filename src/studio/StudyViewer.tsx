@@ -1,5 +1,6 @@
+import { STREET_DEFAULTS, type StreetSettings } from "./studyGround";
 import { useEffect, useRef, useState } from "react";
-import { Aperture, Box, Expand, Eye, EyeOff, Moon, Sun, Sunrise, Sunset, X } from "lucide-react";
+import { Aperture, Box, Columns2, SlidersHorizontal, Expand, Eye, EyeOff, Moon, Sun, Sunrise, Sunset, X } from "lucide-react";
 import type { createBuildingScene } from "./SourceBuildingViewer";
 import { getPresentTimePreset, type PresentTimePresetId } from "./presentMode";
 import { readStudyFile, type LocalStudy } from "./studyModel";
@@ -70,6 +71,12 @@ function StudySession({ createScene, onClose, study }: Props & { study: LocalStu
   const capture = useRef<AbortController | null>(null);
   const [time, setTime] = useState<PresentTimePresetId>("morning");
   const [hidden, setHidden] = useState(false);
+  const [streetOpen, setStreetOpen] = useState(false);
+  const [compare, setCompare] = useState(false);
+  const [settings, setSettings] = useState(STREET_DEFAULTS);
+  const garden = study.model.objects.some(part => part.id === "site-canopy");
+  const street = study.model.objects.some(part => part.material === "asphalt");
+  const streetButton = useRef<HTMLButtonElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
 
@@ -105,8 +112,18 @@ function StudySession({ createScene, onClose, study }: Props & { study: LocalStu
   }, [time, study, createScene]);
 
   useEffect(() => {
+    api.current?.setStudyStreet(settings, compare && !hidden ? .5 : -1);
+  }, [settings, compare, hidden, createScene, study]);
+
+  useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === "Escape" && streetOpen) {
+        event.preventDefault();
+        setStreetOpen(false);
+        streetButton.current?.focus();
+        return;
+      }
       if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], [role="textbox"], [aria-modal="true"]')) return;
       if (event.key.toLowerCase() === "h") {
         event.preventDefault();
@@ -115,7 +132,7 @@ function StudySession({ createScene, onClose, study }: Props & { study: LocalStu
     }
     document.addEventListener("keydown", shortcut);
     return () => document.removeEventListener("keydown", shortcut);
-  }, []);
+  }, [streetOpen]);
 
   async function still() {
     const scene = api.current;
@@ -148,11 +165,47 @@ function StudySession({ createScene, onClose, study }: Props & { study: LocalStu
   }
 
   const busy = progress !== null;
+  function adjustment(key: keyof StreetSettings, label: string) {
+    return (
+      <label>
+        <span>{label}</span><output>{settings[key]}%</output>
+        <input type="range" min="0" max="100" value={settings[key]} aria-label={label}
+          data-testid={"street-"+key} onChange={e => setSettings({...settings, [key]: e.currentTarget.valueAsNumber})} />
+      </label>
+    );
+  }
   return (
     <div className="source-building is-present-mode study-viewer" data-present-mode="true" data-testid="study-viewer">
       <div className="building-stage">
         <div className="building-canvas" ref={host} inert={busy} />
         <span className="present-evidence">Facade study · Authored · inferred</span>
+        {street && !hidden && !busy && <>
+          {compare && <div className="street-division" aria-hidden="true"><span>Before</span><span>After</span></div>}
+          <div className="street-actions">
+            <button type="button" aria-pressed={compare} data-testid="street-compare" onClick={() => {
+              setCompare(!compare);
+              setStreetOpen(false);
+            }}><Columns2 size={16} />{compare ? "End comparison" : "Compare"}</button>
+            <button ref={streetButton} type="button" data-testid="street-effects" aria-expanded={streetOpen}
+              aria-controls="street-panel" onClick={() => setStreetOpen(!streetOpen)}>
+              <SlidersHorizontal size={16} /> Street effects
+            </button>
+          </div>
+          <section id="street-panel" aria-label="Street effects" hidden={!streetOpen}>
+            {garden && <><h3>Light through trees</h3>
+              {adjustment("shade", "Shade depth")}
+              {adjustment("gaps", "Sunlight gaps")}
+            </>}
+            <h3>Bitumen</h3>
+            {adjustment("aggregate", "Exposed stone")}
+            {adjustment("wear", "Wheel paths and edges")}
+            <div><button type="button" data-testid="street-reset" onClick={() => setSettings(STREET_DEFAULTS)}>Reset</button>
+              <button type="button" data-testid="street-close" onClick={() => {
+                setStreetOpen(false);
+                streetButton.current?.focus();
+              }}>Done</button></div>
+          </section>
+        </>}
         <div className="present-overlay" data-hud-hidden={hidden}>
           {hidden ? (
             <button type="button" data-testid="study-show-hud" aria-label="Show HUD" title="Show HUD (H)" aria-keyshortcuts="H"
@@ -168,8 +221,8 @@ function StudySession({ createScene, onClose, study }: Props & { study: LocalStu
               <span className="present-divider" aria-hidden="true" />
               <button type="button" data-testid="study-fit" aria-label="Reframe" title="Reframe" disabled={busy}
                 onClick={() => api.current?.fit()}><Expand size={18} /><span>Reframe</span></button>
-              <button type="button" data-testid="study-still" aria-label={busy ? "Cancel render" : "Studio still"}
-                title={busy ? "Cancel render" : "Studio still · 1920×1080 · 16× AA"}
+              <button type="button" data-testid="study-still" disabled={compare && !busy} aria-label={busy ? "Cancel render" : "Studio still"}
+                title={compare ? "End comparison to render a still" : busy ? "Cancel render" : "Studio still · 1920×1080 · 16× AA"}
                 onClick={() => busy ? capture.current?.abort() : void still()}>
                 {busy ? <X size={18} /> : <Aperture size={18} />}<span>{busy ? "Cancel" : "Studio still"}</span>
               </button>

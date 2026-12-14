@@ -1,3 +1,4 @@
+import type { StreetSettings } from "./studyGround";
 import { studySurfaces } from "./studySurfaces";
 import { studySky } from "./studySky";
 import { StudyViewer } from "./StudyViewer";
@@ -163,6 +164,7 @@ type SceneApi = {
   captureNavigation: () => Promise<boolean>;
   stopNavigation: () => void;
   interactDoor: () => void;
+  setStudyStreet: (settings: StreetSettings, divider: number) => void;
   setPresentMode: (enabled: boolean, presetId: PresentTimePresetId, showLandscape?: boolean, showEntourage?: boolean) => void;
   setTiltShift: (enabled: boolean) => void;
   renderStudioStill: (opts: {
@@ -919,6 +921,11 @@ export function createBuildingScene(
     navigate: (mode, start) => navigation!.start(mode, start),
     captureNavigation: () => navigation!.capture(),
     stopNavigation: () => navigation?.stop(),
+    setStudyStreet(settings: StreetSettings, divider: number) {
+      if (!surfaces) return;
+      surfaces.tune(settings, divider);
+      invalidate();
+    },
     setPresentMode(enabled: boolean, presetId: PresentTimePresetId, showLandscape = true, showEntourage = true) {
       presentActive = enabled;
       presentTimePreset = presetId;
