@@ -1,0 +1,181 @@
+/* Float over the model without intercepting camera gestures outside the controls. */
+.present-overlay {
+  position: absolute;
+  inset: 58px 8px max(14px, env(safe-area-inset-bottom));
+  z-index: 25;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 10px;
+  container: present-view / inline-size;
+  pointer-events: none;
+}
+.present-overlay > *, .present-evidence {
+  color: #fffefa;
+  font-size: 13px;
+  line-height: 1.35;
+  background: rgb(20 35 40 / 78%);
+  border: 1px solid rgb(255 255 255 / 26%);
+  box-shadow: 0 4px 18px rgb(14 25 31 / 18%), inset 0 1px 0 rgb(255 255 255 / 9%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+.present-evidence {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 15;
+  max-width: calc(100% - 28px);
+  padding: 6px 12px;
+  border-radius: 24px;
+  font-weight: 550;
+  font-size: 12px;
+  pointer-events: none;
+}
+.present-mode-dock {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px;
+  gap: 2px;
+}
+.present-divider {
+  width: 1px;
+  height: 22px;
+  background: rgb(255 255 255 / 26%);
+  margin-inline: 4px;
+}
+.present-overlay button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 6px 12px;
+  color: #fffefa;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.present-mode-dock button { background: transparent; white-space: nowrap; }
+.present-mode-dock kbd {
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid rgb(255 255 255 / 38%);
+  border-radius: 4px;
+  color: #e3f3ee;
+  font: inherit;
+  font-size: 12px;
+}
+.present-overlay button:hover:not(:disabled) { background-color: rgb(255 255 255 / 17%); }
+.present-overlay button:disabled { opacity: .54; cursor: default; }
+.present-overlay button[aria-expanded="true"],
+.present-overlay button[aria-pressed="true"],
+.present-overlay button[data-testid="present-studio-render"] {
+  color: #123c3d;
+  background: #d1f3eb;
+}
+.present-overlay button[aria-expanded="true"]:hover,
+.present-overlay button[aria-pressed="true"]:hover:not(:disabled),
+.present-overlay button[data-testid="present-studio-render"]:hover {
+  background-color: #b8e7df;
+}
+.present-overlay button[data-testid="present-exit-btn"] { color: #152d33; background: #fcfaf5; }
+.present-overlay button[data-testid="present-exit-btn"]:hover { background: #e7eeed; }
+.present-overlay > button[data-testid="present-show-hud"] {
+  align-self: flex-end;
+  background: rgb(20 35 40 / 66%);
+  border-color: rgb(255 255 255 / 38%);
+  margin-right: 6px;
+}
+.present-overlay > button[data-testid="present-show-hud"]:hover { background: #18363c; }
+.present-overlay :is(button, input, select):focus-visible {
+  outline: 2px solid #fff !important;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px #145e60;
+}
+
+.present-drawer, .present-dock-status {
+  width: min(360px, 100%);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+  padding: 8px 14px 14px;
+  background: rgb(20 35 40 / 89%);
+}
+.present-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: thin;
+}
+.present-drawer > * { flex: none; }
+.present-drawer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -6px;
+}
+.present-drawer-heading strong { font-size: 15px; font-weight: 600; }
+.present-drawer-heading button { background: transparent; }
+.present-dock-group, .present-scene-pills {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.present-dock-group button span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.present-dock-pair, .present-dock-select, .present-save-form, .present-scene-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.present-dock-group button, .present-dock-pair button, .present-save-form button, .present-scene-chip button {
+  justify-content: flex-start;
+  background: rgb(255 255 255 / 8%);
+  border-color: rgb(255 255 255 / 14%);
+  border-radius: 10px;
+}
+.present-dock-pair button {
+  flex: 1;
+  padding-inline: 6px;
+  justify-content: center;
+}
+.present-dock-select span { min-width: 54px; }
+.present-save-form input, .present-dock-select select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--color-heading-line);
+  font-size: 16px;
+}
+.present-scene-chip button:first-child { flex: 1; overflow-wrap: anywhere; text-align: left; }
+.present-scene-chip .present-scene-del { justify-content: center; }
+.present-scene-empty { color: #cfdfde; line-height: 1.5; }
+.present-dock-status {
+  width: fit-content;
+  max-width: min(500px, 100%);
+  max-height: 24%;
+  overflow-wrap: anywhere;
+  padding: 8px 14px;
+}
+
+/* Respond to the actual stage width, including split views and assistant rails. */
+@container present-view (max-width: 720px) {
+  .present-mode-dock button span, .present-divider { display: none; }
+  .present-mode-dock button { width: 44px; padding: 0; }
+}
+@container present-view (max-width: 340px) {
+  .present-mode-dock { gap: 0; padding: 2px; max-width: 100%; overflow-x: auto; }
+}
+.is-present-mode .building-stage:has(.present-overlay[data-hud-hidden="true"]) :is(.building-svg-export, .collab-3d-pin-layer, [data-testid="canvas-key-hint"]) {
+  display: none;
+}
+.is-present-mode .building-stage [data-testid="canvas-key-hint"] { bottom: 86px !important; }
+.is-present-mode .building-google-attribution { bottom: 86px; }

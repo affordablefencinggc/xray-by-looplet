@@ -1,0 +1,351 @@
+/* Shared studio finishes. The assistant is portaled outside the workbench. */
+html[data-skin="paper"] .live-assistant,
+.workbench[data-skin="paper"] {
+  --color-bg: #eeeee9;
+  --color-header: #faf9f5;
+  --color-paper: #f7f6f1;
+  --color-context-surface: #f4f4ef;
+  --color-ink: #1b2d30;
+  --color-muted: #4d5e60;
+  --color-field-ink: var(--color-ink);
+  --color-field-muted: var(--color-muted);
+  --color-line: #d6dcd8;
+  --color-heading-line: #abb7b4;
+  --color-action: #14625e;
+  --color-action-hover: #0c4f4c;
+  --color-blue: var(--color-action);
+  --color-selected: #deeeea;
+  --color-focus-ring: #08736e;
+  --shadow-plane: 0 1px 2px rgb(23 45 46 / 5%), 0 4px 14px rgb(23 45 46 / 4%);
+}
+
+.workbench {
+  --radius-pill: 8px;
+  --radius-panel: 12px;
+}
+.workbench :where(.pill, .pill-dark, .sheet-btn, .workspace-plan-open-btn, .workspace-plan-new-btn) {
+  border-radius: var(--radius-pill);
+}
+.workbench :is(.source-ingest, .price-book-card, .review-blockers, .review-decisions, .cost-state-card) {
+  border-radius: var(--radius-panel);
+}
+.workbench :is(.studio-header, .workflow-nav, .render-workspace, .architect-workspace, .workspace-settings)
+  :is(button, summary, a[href], select, textarea, input):focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+.workbench[data-skin] > .adjustable-top-row { border-bottom-color: var(--color-line); }
+
+/* Single-row masthead, with the project status next to its editable name. */
+.workbench .adjustable-top-content > .studio-header {
+  gap: 8px;
+  padding-block: 4px;
+}
+.studio-header .studio-brand { letter-spacing: .09em; }
+.studio-header .studio-brand .looplet-mark { width: 34px; height: 34px; }
+.studio-header .project-identity {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  max-width: 24vw;
+}
+.studio-header .project-name > span { overflow: hidden; text-overflow: ellipsis; }
+.studio-header .project-name > svg, .studio-header .save-chip { flex-shrink: 0; }
+.studio-header .project-identity .save-chip { max-width: 10em; }
+.studio-header .project-tabs-bar {
+  align-items: center;
+  flex: 1 1 190px;
+  padding: 0;
+}
+.studio-header .project-tab {
+  padding: 0 0 0 8px;
+  border-color: var(--color-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+.studio-header :is(.project-tab-switch, .project-tab-close, .trade-selector-select) {
+  min-width: 44px;
+  min-height: 44px;
+}
+.studio-header .project-tab-switch:only-child { padding-right: 10px; }
+.workbench[data-skin="paper"] .studio-header .project-tab.is-active {
+  color: var(--color-action);
+  border-color: color-mix(in srgb, var(--color-action) 35%, var(--color-line));
+  background: var(--color-selected);
+  box-shadow: none;
+}
+.studio-header .studio-header-actions { gap: 4px; }
+.studio-header .studio-header-actions > :is(.pill, .tour-help-button, .trade-selector-pill) {
+  padding-inline: 10px;
+  font-weight: 550;
+  border-radius: var(--radius-pill);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-ink);
+}
+.studio-header .studio-header-actions > .trade-selector-pill {
+  border-color: var(--color-line);
+  background: var(--color-card);
+}
+.studio-header .studio-header-actions > button:is(:hover, [aria-pressed="true"]),
+.studio-header .project-tab:hover {
+  background: var(--color-selected);
+  border-color: var(--color-line);
+  color: var(--color-ink);
+}
+.studio-header-actions kbd {
+  padding: 3px 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* Bound the centre track even with a long trade filter or larger text. */
+.workbench [data-top-row="navigation"] .workflow-nav {
+  display: grid;
+  grid-template-columns: minmax(124px, 1fr) minmax(0, auto) minmax(124px, 1fr);
+  padding: 0 12px;
+}
+.workbench .workflow-nav .studio-nav-history .studio-nav-history-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border-color: transparent;
+  background: transparent;
+}
+.workbench .workflow-main-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.workbench .workflow-nav :is(.workflow-main-tabs button, .workflow-checks) {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px clamp(10px, 1.5vw, 22px);
+  border-radius: 6px 6px 0 0;
+  border-left: 0;
+}
+.workbench[data-skin="paper"] .workflow-nav button[aria-current] {
+  background: transparent;
+  color: var(--color-action);
+  box-shadow: inset 0 -3px currentColor;
+}
+
+/* The existing Menu opens over the workspace without moving the drawing. */
+@media (max-width: 1000px) {
+  .workbench .studio-header .phone-header-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .studio-header .project-tabs-bar { order: 1; }
+  .studio-header .phone-header-menu-toggle { order: 2; }
+  .studio-header .studio-header-actions { order: 3; }
+  .workbench .studio-header:not([data-phone-menu-open]) .studio-header-actions { display: none; }
+  .workbench .adjustable-top-content > .studio-header[data-phone-menu-open] {
+    position: absolute;
+    z-index: 25;
+    inset: 0 44px auto 0;
+    height: auto;
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    padding-bottom: 10px;
+    border: 1px solid var(--color-line);
+    border-radius: 0 0 var(--radius-panel) 0;
+    box-shadow: 0 14px 32px rgb(18 37 39 / 16%);
+  }
+  .studio-header[data-phone-menu-open] .studio-header-actions {
+    flex: 1 1 100%;
+    gap: 6px;
+    justify-content: flex-start;
+    border-top: 1px solid var(--color-line);
+    padding-top: 8px;
+  }
+  .workbench .workflow-nav :is(.workflow-main-tabs button, .workflow-checks) { padding-inline: 10px; }
+  .studio-header .project-identity { flex-direction: column; align-items: start; gap: 0; max-width: 30vw; }
+  .studio-header .project-identity .project-name { max-width: 100%; }
+  .workbench .studio-brand { flex: none; }
+}
+@media (max-width: 700px) {
+  .workbench [data-top-row="navigation"] .workflow-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    padding: 0 4px;
+  }
+  .workbench .workflow-nav .studio-nav-history { grid-column: span 2; justify-self: center; }
+  .workbench .workflow-nav .workflow-main-tabs { display: contents; }
+  .workbench .workflow-nav :is(.workflow-main-tabs button, .workflow-checks) {
+    grid-column: auto;
+    justify-self: stretch;
+    font-size: 13px;
+    line-height: 1.2;
+    padding: 4px 2px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .workbench .workflow-nav .workflow-main-tabs .workflow-trade-toggle { grid-column: span 2; margin: 0; }
+}
+@media (max-width: 640px) {
+  .workbench .studio-header .project-identity { max-width: none; }
+  .workbench .studio-header[data-phone-menu-open] .project-menu-trigger { order: 3; }
+  .workbench .studio-header[data-phone-menu-open] .project-tabs-bar { order: 4; }
+  .workbench .studio-header[data-phone-menu-open] .studio-header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio-header .trade-selector-pill { grid-column: 1 / -1; }
+  .studio-header .trade-selector-select { width: 100%; max-width: 100%; }
+  .studio-header-actions kbd { display: none; }
+  .studio-header .account-button > span:last-child { min-width: 0; }
+}
+
+/* Design's tool groups share one quiet surface, with colour reserved for selection. */
+.workbench .architect-workspace .architect-header {
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--color-card);
+  border-color: var(--color-line);
+}
+.architect-header > div { min-width: 0; overflow-wrap: anywhere; }
+.architect-header .arch-button-row { flex: 1 1 50%; justify-content: end; }
+.workbench .architect-header h1 { margin: 2px 0; font-size: 20px; font-weight: 600; }
+.workbench .architect-header .kicker, .workbench .render-workspace .kicker {
+  font-weight: 600;
+  letter-spacing: .055em;
+  color: var(--color-blue);
+}
+.workbench .architect-workspace :is(.arch-tabs, .arch-toolbar, .arch-precision, .arch-viewbar) {
+  padding: 6px 12px;
+  gap: 6px;
+  background: var(--color-paper);
+  border-color: var(--color-line);
+}
+.workbench[data-skin="paper"] .architect-workspace :is(.architect-header, .arch-tabs, .arch-toolbar, .arch-viewbar)
+  button:not(.arch-backup-btn):not([aria-pressed="true"]) {
+  background: var(--color-card);
+  border-color: var(--color-line);
+  color: var(--color-ink);
+  border-radius: var(--radius-pill);
+}
+.workbench[data-skin="paper"] .architect-workspace :is(.architect-header, .arch-tabs, .arch-toolbar, .arch-viewbar)
+  button:not(.arch-backup-btn):not([aria-pressed="true"]):hover:not(:disabled) {
+  background: var(--color-selected);
+  border-color: var(--color-action);
+}
+.workbench[data-skin="paper"] .architect-workspace :is(.architect-header, .arch-tabs, .arch-toolbar, .arch-viewbar)
+  button:not(.arch-backup-btn):is([aria-pressed="true"], [data-testid="open-templates-btn"]) {
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
+  border-radius: var(--radius-pill);
+  --color-focus-ring: var(--color-on-action);
+}
+.workbench .architect-workspace .arch-inspector { padding: 12px; background: var(--color-paper); }
+.workbench .arch-inspector details {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-plane);
+}
+.workbench .architect-workspace .arch-empty { padding: 16px; color: var(--color-muted); }
+
+/* Keep the offscreen camera stage at its own dimensions. */
+.workbench .render-workspace { min-width: 0; gap: 12px; overflow-wrap: anywhere; }
+.render-workspace > :not([data-render-capture-stage]) { flex-shrink: 0; min-width: 0; }
+.workbench .render-workspace :is(section, .grid > .bg-card) {
+  min-width: 0;
+  min-height: auto;
+  border-radius: var(--radius-panel);
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-plane);
+}
+.render-workspace section > .border-b {
+  flex-wrap: wrap;
+  gap: 6px;
+  font-weight: 600;
+}
+.render-workspace section > .text-center.bg-paper {
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+}
+.render-workspace .pill { max-width: 100%; font-weight: 550; line-height: 1.35; }
+.render-workspace .pill:disabled { opacity: .6; }
+.render-workspace .pill:hover:not(:disabled) { border-color: var(--color-blue); }
+.render-workspace [data-testid^="render-preset-"] > span { font-size: 12px; max-width: 100%; }
+.workbench .render-workspace button:is([data-testid="capture-geometry-lock-passes-btn"], [data-testid="open-present-mode-from-render"]) {
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
+  --color-focus-ring: var(--color-on-action);
+}
+.workbench .render-workspace button:is([data-testid="capture-geometry-lock-passes-btn"], [data-testid="open-present-mode-from-render"]):hover:not(:disabled) {
+  background: var(--color-action-hover);
+}
+.render-workspace button:is([data-testid="capture-geometry-lock-passes-btn"], [data-testid="open-present-mode-from-render"]) svg { color: inherit; }
+.render-workspace label { min-width: 0; max-width: 100%; }
+.render-workspace label input[type="text"] { min-width: 0; max-width: 100%; }
+
+html[data-skin="paper"] :is(.workspace-rails, .live-assistant) {
+  --assistant-bg: var(--color-bg);
+  --assistant-paper: var(--color-card);
+  --assistant-edge: var(--color-heading-line);
+  --assistant-ink: var(--color-ink);
+  --assistant-muted: var(--color-muted);
+  --assistant-line: var(--color-line);
+  --assistant-soft: var(--color-paper);
+}
+html[data-skin] .live-assistant:not(.is-open) .live-assistant-launcher,
+html[data-skin] .live-assistant .live-assistant-header {
+  background: var(--assistant-paper);
+  border-color: var(--assistant-line);
+  box-shadow: none;
+}
+html[data-skin] .live-assistant .assistant-status-light { box-shadow: none; }
+
+@media (max-width: 1000px), (pointer: coarse) {
+  /* Preserve the row's stored expanded height and enlarge only its closed target. */
+  .workbench .adjustable-top-row[data-collapsed="true"] { min-height: 44px !important; }
+  .workbench .adjustable-top-row > .top-row-expand { height: 44px; }
+  .workbench .top-row-expand .top-row-chevron { top: 16px; }
+  .workbench .architect-workspace :is(.architect-header, .arch-tabs, .arch-toolbar, .arch-precision, .arch-viewbar, .arch-inspector)
+    :is(button, select, summary, label:has(input[type="checkbox"])),
+  .workbench .render-workspace :is(.pill, input[type="text"], summary),
+  .workbench .workspace-settings :is(.pill, nav button),
+  .workbench .workspace-plan-controls :is(button, select),
+  .live-assistant.is-open .assistant-canvas-action button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .workbench .architect-workspace :is(.arch-tabs, .arch-toolbar) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scroll-padding-inline: 12px;
+  }
+  .workbench .architect-workspace :is(.arch-tabs, .arch-toolbar) > * { flex: none; }
+  .workbench .architect-workspace .arch-tabs select { max-width: 220px; }
+}
+@media (max-width: 700px) {
+  .workbench .architect-header .arch-button-row {
+    width: 100%;
+    flex: none;
+    flex-wrap: nowrap;
+    justify-content: start;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .workbench .render-workspace label:has(input[aria-describedby="snapshot-note-count"]) {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .render-workspace input[aria-describedby="snapshot-note-count"] { width: 100%; }
+}

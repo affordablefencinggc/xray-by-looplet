@@ -23,9 +23,10 @@ import { CapabilitiesChecklist } from "./CapabilitiesChecklist";
 import { SettingsRail, AccountButton, type SettingsSection } from "./SettingsRail";
 import "./workspacePanels.css";
 import "./surfaceContrast.css";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { summarizeProfessionalCoverage, type ProfessionalCoverageSummary } from "./professionalCoverageSummary";
-import { AlertTriangle, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, HelpCircle, Menu, Pencil, Ruler, ScanLine, Search, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, ChevronUp, Download, ExternalLink, FileUp, FolderOpen, HelpCircle, Info, Menu, Pencil, Ruler, ScanLine, Search, X } from "lucide-react";
 import { useReadOnlyWindow } from "./persistence/readOnlyWindow";
 import { HOUSE } from "./geometry";
 import { IsoCanvas, PlanCanvas } from "./IsoCanvas";
@@ -136,7 +137,7 @@ import { selectionIds } from "./store";
 import { POLAR_STEPS } from "./linework.ts";
 import { isShapeTool, SHAPE_CLICKS } from "./shapes.ts";
 import { activePlanForCurrentProject } from "./activePlanScope.ts";
-import { defaultModelPaneMode } from "./modelPaneMode.ts";
+import { defaultModelPaneMode, type ModelPaneMode } from "./modelPaneMode.ts";
 import { setActivePrivacyProjectId } from "./aiPrivacy";
 import {
   DEMO_FOLDER_GATE_COPY,
@@ -196,6 +197,35 @@ export function Studio() {
   return <WorkspaceRails pane={pane}><SourceComponentsProvider><SourceModelPartsProvider><StudioContent /></SourceModelPartsProvider></SourceComponentsProvider></WorkspaceRails>;
 }
 
+/** Keep keyboard focus in the studio when an open disclosure is dismissed. */
+function useStudioMenu<T extends HTMLElement>() {
+  const root = useRef<T>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: Event) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("focusin", outside, true);
+    window.addEventListener("keydown", escape, true);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("focusin", outside, true);
+      window.removeEventListener("keydown", escape, true);
+    };
+  }, [open]);
+  return { root, trigger, open, setOpen };
+}
+
 function StudioContent() {
   const s = useStudio();
   // B-02: module records of the open project whose last write did not land; the save chip names them instead of saying "Saved".
@@ -247,7 +277,8 @@ function StudioContent() {
   }, [s.job.id, s.job.name, tabLibraryVersion]);
   const [projectMenuOpen, setProjectMenuOpen] = useState(false);
   const [renameOnOpen, setRenameOnOpen] = useState(false);
-  const [phoneMenuOpen, setPhoneMenuOpen] = useState(false);
+  const { root: header, trigger: menuTrigger, open: phoneMenuOpen, setOpen: setPhoneMenuOpen } = useStudioMenu<HTMLElement>();
+  const [modelRibbon, setModelRibbon] = useState<HTMLDivElement | null>(null);
   const [demoFolderOpen, setDemoFolderOpen] = useState(false);
   const [demoFolderDismissed, setDemoFolderDismissed] = useState<boolean>(() =>
     readDemoFolderDismissed(typeof localStorage === "undefined" ? null : localStorage),
@@ -900,7 +931,11 @@ function StudioContent() {
     <SourcePageRotationContext.Provider value={sourcePageRotationControls}>
     <div className="workbench flex h-dvh flex-col bg-bg text-ink" data-hydration-status={s.hydrationStatus} data-skin={s.skin} data-settings-open={settingsOpen}>
       <AdjustableTopRow id="header" label="Header" minHeight={54}>
-      <header className="studio-header flex flex-wrap items-center gap-2.5 border-b border-line bg-header px-3 py-2" data-phone-menu-open={phoneMenuOpen ? "true" : undefined}>
+      <header className="studio-header flex flex-wrap items-center gap-2.5 border-b border-line bg-header px-3 py-2"
+        ref={header} data-phone-menu-open={phoneMenuOpen ? "true" : undefined}
+        onClick={event => {
+          if (phoneMenuOpen && event.target instanceof Element && event.target.closest("button:not(.phone-header-menu-toggle)")) setPhoneMenuOpen(false);
+        }}>
         <div className="studio-brand flex min-w-0 items-center gap-2 font-mono text-xs tracking-[0.12em]">
           <LoopletMark size={42} spinning={busy} />
           <span className="truncate font-semibold">X-RAY BY LOOPLET</span>
@@ -915,6 +950,7 @@ function StudioContent() {
         <button
           type="button"
           className="pill phone-header-menu-toggle"
+          ref={menuTrigger}
           data-testid="phone-header-menu-toggle"
           aria-expanded={phoneMenuOpen}
           aria-label={phoneMenuOpen ? "Close workspace menu" : "Open workspace menu"}
@@ -1136,6 +1172,7 @@ function StudioContent() {
       <WorkflowNavigation
         pane={s.pane}
         onSelect={s.setPane}
+        modelRibbonRef={setModelRibbon}
         leading={
           <div className="studio-nav-history" role="group" aria-label="Workspace navigation history">
             <button
@@ -1272,6 +1309,7 @@ function StudioContent() {
               {s.pane === "components" && <ComponentsPane />}
               {s.pane === "model" && (
                 <ModelPane
+                  ribbonHost={modelRibbon}
                   engineeringLaunch={engineeringLaunch}
                   buildingLaunch={buildingLaunch}
                   inDemoFolder={demoFolderOpen}
@@ -2265,12 +2303,14 @@ function ComponentInventoryPane() {
 }
 
 function ModelPane({
+  ribbonHost,
   engineeringLaunch,
   buildingLaunch,
   inDemoFolder,
   onOpenDemoFolder,
   onExitDemoFolder,
 }: {
+  ribbonHost: HTMLDivElement | null;
   engineeringLaunch: {
     discipline: EngineeringDisciplineId;
     jurisdiction?: "AU" | "NZ";
@@ -2290,9 +2330,18 @@ function ModelPane({
   const binary = activePlanForCurrentProject(s);
   const cad = useCadViewFor(binary);
   useReportBusy("source-model", cad.status === "loading");
-  const [chosenMode, setMode] = useState<"source" | "building" | "engineering" | "universal" | null>(
+  const [chosenMode, setChosenMode] = useState<ModelPaneMode | null>(
     pendingUniversalTabOpen ? "universal" : buildingLaunch ? "building" : engineeringLaunch ? "engineering" : null
   );
+  const [studyScope, setStudyScope] = useState<string | null>(null);
+  const currentScope = JSON.stringify([s.job.id, s.job.activeDocumentId, inDemoFolder, buildingLaunch?.seq]);
+  const studyOpen = studyScope === currentScope && !isUploadDisabled();
+  const setMode = useCallback((next: ModelPaneMode) => {
+    setStudyScope(null);
+    setChosenMode(next);
+  }, []);
+  // A file picker or an async import must never follow a project or source switch.
+  useEffect(() => { setStudyScope(null); }, [currentScope]);
   useEffect(() => {
     if (pendingUniversalTabOpen) {
       pendingUniversalTabOpen = false;
@@ -2304,19 +2353,19 @@ function ModelPane({
     };
     window.addEventListener(OPEN_UNIVERSAL_TAB_EVENT, onOpenUniversal);
     return () => window.removeEventListener(OPEN_UNIVERSAL_TAB_EVENT, onOpenUniversal);
-  }, []);
+  }, [setMode]);
   useEffect(() => {
     if (engineeringLaunch) setMode("engineering");
-  }, [engineeringLaunch]);
+  }, [engineeringLaunch, setMode]);
   useEffect(() => {
     if (buildingLaunch) setMode("building");
-  }, [buildingLaunch]);
+  }, [buildingLaunch, setMode]);
   useEffect(() => {
     if (hasPendingQuoteTraceTo3d(s.job.id)) setMode("building");
     return subscribeQuoteTraceTo3d((payload) => {
       if (payload.projectId === s.job.id) setMode("building");
     });
-  }, [s.job.id]);
+  }, [s.job.id, setMode]);
   const effectiveDemoFolder = inDemoFolder || isEngineerDemoMode();
   const rawMode = defaultModelPaneMode(binary?.kind, chosenMode);
   const mode = !effectiveDemoFolder && rawMode === "engineering" ? "building" : rawMode;
@@ -2370,25 +2419,11 @@ function ModelPane({
         </div>
       </div>
     )}
-    <nav className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Model views">
-      <button type="button" className={`pill ${mode === "source" ? "on" : ""}`} role="tab" aria-selected={mode === "source"} title={GLOSSARY.sourceLinked} onClick={() => setMode("source")}>
-        Source-linked components
-      </button>
-      <button type="button" className={`pill ${mode === "building" ? "on" : ""}`} role="tab" aria-selected={mode === "building"} title={GLOSSARY.existingBuilding} onClick={() => setMode("building")}>
-        Existing building visualisation
-      </button>
-      {effectiveDemoFolder && (
-        <button type="button" className={`pill ${mode === "engineering" ? "on" : ""}`} role="tab" aria-selected={mode === "engineering"} data-engineering-studio-tab="true" onClick={() => setMode("engineering")}>
-          Engineering 3D
-        </button>
-      )}
-      {!isUploadDisabled() && (
-        <button type="button" className={`pill ${mode === "universal" ? "on" : ""}`} role="tab" aria-selected={mode === "universal"} data-universal-model-tab="true" onClick={() => setMode("universal")}>
-          Import 3D / BIM
-        </button>
-      )}
-    </nav>
-    <p className="text-xs text-muted" data-testid="model-views-hint">{MODEL_VIEWS_HINT}</p>
+    {ribbonHost && createPortal(
+      <ModelViewMenu mode={mode} demo={effectiveDemoFolder} onMode={setMode} studyOpen={studyOpen}
+        onStudy={() => { setChosenMode("building"); setStudyScope(studyOpen ? null : currentScope); }} />,
+      ribbonHost,
+    )}
     {mode === "universal" && !isUploadDisabled() ? (
       <Suspense fallback={<LazyPaneFallback label="Loading BIM importer…" />}>
         <UniversalModelImportPanel />
@@ -2427,6 +2462,8 @@ function ModelPane({
     ) : mode === "building" ? (
       <Suspense fallback={<LazyPaneFallback label="Loading 3D building viewer…" />}>
         <SourceBuildingViewer
+          studyRequest={studyOpen ? 1 : 0}
+          onCloseStudy={() => setStudyScope(null)}
           key={buildingLaunch ? `${buildingLaunch.buildingId}-${buildingLaunch.seq}` : "default-building"}
           initialBuildingId={effectiveDemoFolder ? buildingLaunch?.buildingId : undefined}
           initialJurisdiction={effectiveDemoFolder ? buildingLaunch?.jurisdiction : undefined}
@@ -2452,6 +2489,67 @@ function ModelPane({
       </Suspense>
     )}
   </div>;
+}
+
+function ModelViewMenu({ mode, demo, onMode, studyOpen, onStudy }: {
+  mode: ModelPaneMode;
+  demo: boolean;
+  onMode: (mode: ModelPaneMode) => void;
+  studyOpen: boolean;
+  onStudy: () => void;
+}) {
+  const menu = useStudioMenu<HTMLDivElement>();
+  const label = { building: "Building", source: "Components", engineering: "Engineering", universal: "3D / BIM" }[mode];
+  const choose = (next: ModelPaneMode) => {
+    menu.setOpen(false);
+    menu.trigger.current?.focus();
+    onMode(next);
+  };
+  return <>
+    <div className="model-view-menu" ref={menu.root}>
+      <button type="button" data-testid="model-view-menu-toggle" ref={menu.trigger}
+        aria-expanded={menu.open} aria-controls="model-view-options" aria-label={`Model views, ${label}`}
+        onClick={() => menu.setOpen(value => !value)}>
+        <span>{label}</span><ChevronDown size={14} aria-hidden="true" />
+      </button>
+      <div id="model-view-options" hidden={!menu.open}>
+        <nav role="tablist" aria-label="Model views" aria-orientation="vertical" onKeyDown={event => {
+          const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+          const index = tabs.indexOf(event.target as HTMLButtonElement);
+          if (index < 0 || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1
+            : (index + (event.key === "ArrowDown" ? 1 : -1) + tabs.length) % tabs.length;
+          tabs[next]?.focus();
+        }}>
+          <button type="button" className="pill" role="tab" aria-selected={mode === "source"} title={GLOSSARY.sourceLinked} onClick={() => choose("source")}>
+            Source-linked components
+          </button>
+          <button type="button" className="pill" role="tab" aria-selected={mode === "building"} title={GLOSSARY.existingBuilding} onClick={() => choose("building")}>
+            Existing building visualisation
+          </button>
+          {demo && (
+            <button type="button" className="pill" role="tab" aria-selected={mode === "engineering"} data-engineering-studio-tab="true" onClick={() => choose("engineering")}>
+              Engineering 3D
+            </button>
+          )}
+          {!isUploadDisabled() && (
+            <button type="button" className="pill" role="tab" aria-selected={mode === "universal"} data-universal-model-tab="true" onClick={() => choose("universal")}>
+              Import 3D / BIM
+            </button>
+          )}
+        </nav>
+        <div className="model-view-explanation">
+          <Info size={16} aria-hidden="true" />
+          <p className="text-xs text-muted" data-testid="model-views-hint">{MODEL_VIEWS_HINT}</p>
+        </div>
+      </div>
+    </div>
+    <button type="button" data-testid="open-study" onClick={onStudy} disabled={isUploadDisabled()} aria-pressed={studyOpen}
+      title={isUploadDisabled() ? "Local file imports are disabled" : studyOpen ? "Close local study" : "Open a local Python facade study"}>
+      <FolderOpen size={15} aria-hidden="true" /> Local study
+    </button>
+  </>;
 }
 
 function Stage() {

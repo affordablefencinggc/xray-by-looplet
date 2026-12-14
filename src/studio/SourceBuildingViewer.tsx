@@ -1,9 +1,11 @@
+import { studySky } from "./studySky";
+import { StudyViewer } from "./StudyViewer";
 import { safeErrorText } from "../lib/credentialShapes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { Aperture, ChevronDown, ChevronUp, PanelTopClose, PanelTopOpen, Box, Camera, Download, Expand, Film, Footprints, Layers, MapPin, Maximize2, Minimize2, MousePointer2, Pencil, Plus, Ruler, ScanLine, Scissors, Share2, SlidersHorizontal, Sparkles, Sun, Trash2, Trees, Users, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Aperture, ChevronDown, ChevronUp, PanelTopClose, PanelTopOpen, Box, Camera, Download, Expand, Film, Footprints, Layers, MapPin, MousePointer2, Pencil, Plus, Ruler, ScanLine, Scissors, Share2, SlidersHorizontal, Sparkles, Sun, Trash2, Trees, Users, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useStudio } from "./store";
 import { inspectPlanBytes } from "./documents";
 import { activePlanForCurrentProject } from "./activePlanScope";
@@ -17,6 +19,7 @@ import {
   type SourceBuilding,
 } from "./sourceBuilding";
 import "./sourceBuilding.css";
+import { PresentDock } from "./PresentDock";
 import { DocumentPreview } from './DocumentPreview';
 import { useLiveAssistant } from './liveAssistantState';
 import { createModelScope, type ModelScopeOptions } from "./ModelScope";
@@ -226,7 +229,7 @@ function sourceBuildingVisibilityObjects(model: SourceBuilding | null): Visibili
   });
 }
 
-function createBuildingScene(
+export function createBuildingScene(
   host: HTMLDivElement,
   model: SourceBuilding,
   onSelect: (id: string | null) => void,
@@ -256,7 +259,8 @@ function createBuildingScene(
   renderer.domElement.setAttribute("role", "application");
   // [SC-21 designed model] begin: a designed scene has no source drawing, so it reports no source identity.
   const designedScene = binding.documentId === "designed";
-  if (designedScene) delete renderer.domElement.dataset.sourceSha256;
+  const studyScene = binding.documentId === "study" && binding.sceneId === "study";
+  if (designedScene || studyScene) delete renderer.domElement.dataset.sourceSha256;
   else renderer.domElement.dataset.sourceSha256 = model.source.sha256;
   // [SC-21 designed model] end
   renderer.domElement.dataset.sceneSha256 = binding.sceneSha256;
@@ -270,9 +274,9 @@ function createBuildingScene(
       new THREE.Vector3(...model.bounds.min),
       new THREE.Vector3(...model.bounds.max),
     ),
-    center = bounds.getCenter(new THREE.Vector3()),
+    center = studyScene ? new THREE.Vector3(0, 2, 0) : bounds.getCenter(new THREE.Vector3()),
     size = bounds.getSize(new THREE.Vector3()),
-    span = Math.max(size.x, size.z);
+    span = studyScene ? 27 : Math.max(size.x, size.z);
   const perspective = new THREE.PerspectiveCamera(36, 1, 0.05, span * 12),
     orthographic = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.05, span * 12);
   let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera = perspective;
@@ -298,6 +302,7 @@ function createBuildingScene(
   let currentDoorState: WalkDoorState | null = null;
   let draftsman: ReturnType<typeof createMagicPencilDraftsman> | null = null;
   const pbrLibrary = createPresentPbrLibrary();
+  let streetSky: THREE.Texture | null = null;
   let presentActive = false;
   let presentTimePreset: PresentTimePresetId = "morning";
   let cameraGlide: { from: PresentCameraPose; to: PresentCameraPose; startedAt: number; durationMs: number } | null = null;
@@ -379,7 +384,7 @@ function createBuildingScene(
     renderer.domElement.dataset.cameraPosition = camera.position.toArray().join(",");
     renderer.domElement.dataset.cameraTarget = controls.target.toArray().join(",");
     renderer.domElement.dataset.cameraZoom = String(camera.zoom);
-    publishModelView({
+    if (!studyScene) publishModelView({
       ...binding,
       sourceSha256: model.source.sha256,
       view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level },
@@ -410,7 +415,7 @@ function createBuildingScene(
     controls.enableDamping = true;
     controls.dampingFactor = 0.12;
     controls.screenSpacePanning = true;
-    controls.maxPolarAngle = Math.PI * 0.48;
+    controls.maxPolarAngle = Math.PI * (studyScene ? 0.54 : 0.48);
     controls.minDistance = 2;
     controls.maxDistance = span * 6;
     controls.target.copy(center);
@@ -533,7 +538,7 @@ function createBuildingScene(
   for (const part of model.objects) {
     const spec = model.materials[part.material],
       isSlab = part.category === "slab",
-      isGlassPart = part.material === "glass" || part.material.startsWith("glass-") || classifyPbrSurface(part.material, part.category) === "glass",
+      isGlassPart = part.material === "glass" || part.material.startsWith("glass-") || classifyPbrSurface(part.material, studyScene ? "" : part.category) === "glass",
       key = part.material + ":" + (WALL_CATEGORIES.has(part.category) ? "wall" : isSlab ? "slab" : "solid");
     let material = materials.get(key);
     if (!material) {
@@ -564,7 +569,7 @@ function createBuildingScene(
       material.userData.siteGlass = isGlassPart;
       material.userData.glassStyleOverride = glassStyleFromMaterialKey(part.material);
       material.userData.frameFinishOverride = frameFinishFromMaterialKey(part.material);
-      material.userData.pbrKind = classifyPbrSurface(part.material, part.category);
+      material.userData.pbrKind = classifyPbrSurface(part.material, studyScene ? "" : part.category);
       material.userData.sourceAppearance = { color: material.color.clone(), metalness: material.metalness, roughness: material.roughness, opacity: material.opacity };
     }
     const geometry = new THREE.BufferGeometry();
@@ -579,7 +584,7 @@ function createBuildingScene(
     mesh.userData = { partId: part.id, baseMaterial: material };
     meshMap.set(part.id, mesh);
     scene.add(mesh);
-    {
+    if (!studyScene) {
       const line = new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 38), edgeMaterial);
       line.userData.solidEdge = !["room", "fixture", "solar", "fence"].includes(part.category);
       line.raycast = () => {};
@@ -627,6 +632,19 @@ function createBuildingScene(
     const aspect = Math.max(host.clientWidth, 1) / Math.max(host.clientHeight, 1);
     perspective.aspect = aspect;
     perspective.updateProjectionMatrix();
+    if (studyScene && !direction) {
+      // Frame the street elevation independently of road and tree extents.
+      const halfHeight = Math.max(6.65, 12.5 / aspect);
+      const range = Math.max(29, halfHeight * 1.48);
+      perspective.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(halfHeight / range));
+      perspective.position.set(-1.95, 1.68, range);
+      controls.target.set(-0.08, 2.31, 0);
+      perspective.lookAt(controls.target);
+      perspective.updateProjectionMatrix();
+      controls.update();
+      invalidate();
+      return;
+    }
     const dir = new THREE.Vector3(...(direction ?? model.presentation?.cameraDirection ?? [0.8, 0.67, 1.2] as [number, number, number])).normalize(),
       right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize(),
       up = new THREE.Vector3().crossVectors(dir, right),
@@ -698,7 +716,7 @@ function createBuildingScene(
     const cutawayPlanes = options.cutaway ? [plane] : [];
     plane.constant =
       (options.level === "upper" ? cutHeight : 0) + 1.2 + (options.explode ? 1.5 : 0);
-    ground.visible = !options.wireframe;
+    ground.visible = !options.wireframe && (!studyScene || !parts.has("site-lawn"));
     highlight.visible = !options.wireframe;
     clippedWireMaterial.clippingPlanes = [...cutawayPlanes, ...activeSectionPlanes];
     selectedClippedWireMaterial.clippingPlanes = [...cutawayPlanes, ...activeSectionPlanes];
@@ -901,7 +919,8 @@ function createBuildingScene(
       presentTimePreset = presetId;
       const preset = getPresentTimePreset(presetId);
       if (enabled) {
-        const sunOffset = sunOffsetFromPreset(preset, Math.max(span * 1.4, 24));
+        // Orient the study street to the morning sun, independent of project north.
+        const sunOffset = sunOffsetFromPreset(studyScene ? { ...preset, sunAzimuthDeg: preset.sunAzimuthDeg - 158 } : preset, Math.max(span * 1.4, 24));
         sun.position.set(center.x + sunOffset[0], center.y + sunOffset[1], center.z + sunOffset[2]);
         sun.color.set(preset.sunColor);
         sun.intensity = preset.sunIntensity;
@@ -917,7 +936,7 @@ function createBuildingScene(
           sun.shadow.map = null;
           sun.shadow.mapSize.set(targetShadowRes, targetShadowRes);
         }
-        const shadowExtent = Math.max(span * 1.15, 18);
+        const shadowExtent = studyScene ? 18 : Math.max(span * 1.15, 18);
         sun.shadow.camera.left = -shadowExtent;
         sun.shadow.camera.right = shadowExtent;
         sun.shadow.camera.top = shadowExtent;
@@ -958,13 +977,18 @@ function createBuildingScene(
         ambient.color.set(preset.skyColor);
         ambient.groundColor.set(preset.groundBounceColor);
         ambient.intensity = preset.ambientIntensity * 0.86;
-        renderer.toneMappingExposure = preset.exposure;
+        renderer.toneMappingExposure = preset.exposure * (studyScene ? .92 : 1);
         renderer.shadowMap.enabled = true;
-        ground.visible = !showLandscape;
+        ground.visible = !showLandscape && (!studyScene || !parts.has("site-lawn"));
         presentModeActive = true;
         activePresentPresetId = presetId;
         environment.set({ ...(currentAppearance ?? DEFAULT_APPEARANCE), environment: preset.environment, shadows: true });
         presentEnv.update(enabled, presetId, showLandscape, showEntourage);
+        if (studyScene) {
+          streetSky?.dispose();
+          streetSky = studySky(presetId, parts.has("site-canopy"));
+          if (streetSky) scene.background = streetSky;
+        }
         // Zero black CAD outlines in Present Mode (still respects explicit Wireframe mode)
         edgeMaterial.opacity = 0;
         for (const line of edges) line.visible = options.wireframe;
@@ -982,9 +1006,15 @@ function createBuildingScene(
           const pbrKind = material.userData.pbrKind ?? "render";
           const source = material.userData.sourceAppearance;
           const mKey = String(material.userData.materialKey ?? "");
+          if (studyScene && (mKey.startsWith("garden-") || ["bronze", "shadow", "oak"].includes(mKey))) continue;
           if (pbrKind === "glass" || material.userData.siteGlass || mKey === "glass" || mKey.startsWith("glass-")) {
             const override = material.userData.glassStyleOverride as GlassStyleId | null;
             applyArchitecturalGlassStyle(THREE, material, override ?? effectiveGlassStyle(currentAppearance), { duskOverride: presetId === "dusk" });
+            if (studyScene && streetSky) {
+              material.envMap = streetSky;
+              material.envMapIntensity = presetId === "dusk" ? 1.3 : 2.75;
+              material.needsUpdate = true;
+            }
           } else if (mKey === "frame" || mKey.startsWith("frame-") || mKey === "mullion") {
             const override = material.userData.frameFinishOverride as FrameFinishId | null;
             applyArchitecturalFrameFinish(material, override ?? effectiveFrameFinish(currentAppearance));
@@ -1012,7 +1042,7 @@ function createBuildingScene(
             material.envMapIntensity = 0.92;
             if (source) {
               // Preserve authored surface hue while letting rich PBR texture albedo shine naturally
-              const blend = pbrKind === "timber" || pbrKind === "brick" || pbrKind === "breeze-block" ? 0.45 : 0.28;
+              const blend = studyScene && pbrKind === "brick" ? .08 : pbrKind === "timber" || pbrKind === "brick" || pbrKind === "breeze-block" ? 0.45 : 0.28;
               material.color.copy(source.color).lerp(new THREE.Color("#ffffff"), blend);
             }
             material.emissive.set("#000000");
@@ -1452,6 +1482,7 @@ function createBuildingScene(
       invalidate();
     },
     png() {
+      if (studyScene) return;
       site.draw(() => renderer.render(scene, camera));
       publishModelView({ ...binding, sourceSha256: model.source.sha256, view: { wireframe: options.wireframe, roof: options.roof, cutaway: options.cutaway, explode: options.explode, plan: options.plan, level: options.level }, visibility: options.visibility, section: options.section ?? createModelSection(model.bounds), selection: selected, appearance: currentAppearance,
         camera: { projection: camera instanceof THREE.PerspectiveCamera ? "perspective" : "orthographic",
@@ -1578,6 +1609,7 @@ function createBuildingScene(
       presentEnv.dispose();
       defaultSkyEnv?.dispose();
       environment.dispose();
+      streetSky?.dispose();
       pbrLibrary.dispose();
       disposed = true;
       if (draftsman) {
@@ -1622,7 +1654,11 @@ export function SourceBuildingViewer({
   initialJurisdiction,
   inDemoFolder = false,
   onOpenDemoFolder,
+  studyRequest,
+  onCloseStudy,
 }: {
+  studyRequest?: number;
+  onCloseStudy?: () => void;
   initialBuildingId?: string;
   initialJurisdiction?: JurisdictionCode;
   inDemoFolder?: boolean;
@@ -1646,6 +1682,7 @@ export function SourceBuildingViewer({
   const kind = currentModelKind(binary, job.activeDocumentId, BUILDING_CATALOG.map(c => c.sha256), boundDesign, selection?.key === viewKey ? selection.kind : isAuthoredDesignExportName(binary?.name) ? "designed" : undefined);
   // R-08: the automatic plan trace does not publish a camera, so while it is the model on screen the Render page must not offer to record one.
   useEffect(() => { if (kind === "live") markModelShown(false); }, [kind]);
+  useEffect(() => { if (studyRequest) markModelShown(false); }, [studyRequest]);
   const showDesign = kind === "designed";
   // R-08: a recorded view reopens in the model it was taken from, not in whichever model the viewer would open by default.
   useEffect(() => {
@@ -1713,6 +1750,9 @@ export function SourceBuildingViewer({
   const explicitCatalogRequested = !designPreferred && Boolean(
     explicitBuildingId && BUILDING_CATALOG.some((c) => c.id === explicitBuildingId),
   );
+  if (studyRequest && onCloseStudy && !isUploadDisabled() && hydrated && !blocked) {
+    return <StudyViewer key={key} createScene={createBuildingScene} onClose={onCloseStudy} />;
+  }
   if (!hydrated || blocked || (kind === "waiting" && !explicitCatalogRequested)) return <div className="source-building p-5" role="status">
     <strong>{projectNameLabel(job.name).text}</strong><p>{safeErrorText(documentError, "") || (blocked ? "Project recovery is active; model generation is paused." : !hydrated ? "Loading the current project…" : designOffered ? "Your architectural design is ready to explore here with materials, glazing, sky lighting and sun shadows." : "Select a saved plan or import your drawing into this project. No example building is shown as your job.")}</p>
     {hydrated && !blocked && kind === "waiting" && designOffered && (
@@ -1778,7 +1818,7 @@ export function SourceBuildingViewer({
         <ShowDesignButton savedDigest={savedDesign} boundDesignDigest={boundDesignDigest} onShown={(sha) => showAuthoredDesign(sha)} />
       </div>
     </AdjustableTopRow>}
-    {!binary && (boundDesign || designOffered) && <AdjustableTopRow id="model-source-selection-authored" label="Model source selection" minHeight={50}>
+    {!binary && ((!showDesign && boundDesign) || designOffered) && <AdjustableTopRow id="model-source-selection-authored" label="Model source selection" minHeight={50}>
       <div className="live-wireframe-controls p-3">
         <strong>Project: {projectNameLabel(job.name).text}</strong>
         {boundDesign && <button type="button" className="pill" aria-pressed={showDesign} onClick={() => showAuthoredDesign()}>Authored design · materials, glazing &amp; shadows</button>}
@@ -1831,7 +1871,7 @@ function CatalogBuildingViewer({
   const binary = activePlanForCurrentProject({ job, activePlanProjectId, activePlanBinary });
   const controlDock = useRef<HTMLDivElement>(null);
   const [navigationMode, setNavigationMode] = useState<NavigationMode>("orbit");
-  const [manuallyFolded, setToolsFolded] = useState(false);
+  const [manuallyFolded, setToolsFolded] = useState(() => window.matchMedia("(max-width: 1179px)").matches);
   const [topDrawer, setTopDrawer] = useState<null | "parts" | "section" | "scale">(null);
   const [headerCollapsed, setHeaderCollapsed] = useState(false);
   const [navigationCapture, setNavigationCapture] = useState<"locked" | "drag" | null>(null);
@@ -2788,7 +2828,7 @@ function CatalogBuildingViewer({
   useEffect(() => {
     if (!studioFullscreen) return;
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === "Escape") setStudioFullscreen(false);
+      if (!ev.defaultPrevented && ev.key === "Escape") setStudioFullscreen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -3025,8 +3065,8 @@ function CatalogBuildingViewer({
               <ModelSectionControls value={options.section ?? createModelSection(model.bounds)} bounds={model.bounds} units={model.units} disabled={!isDisplayable} onChange={(section) => setOptions((current) => ({ ...current, section, sectionScope: optionsScope }))} />
             </div>
           )}
-          <div className={`building-comparison${compareSource && binary ? ' is-comparing' : ''}`}>
-          {compareSource && binary && <section className="building-source-comparison" aria-label="Source sheet beside model">
+          <div className={`building-comparison${!presentMode && compareSource && binary ? ' is-comparing' : ''}`}>
+          {!presentMode && compareSource && binary && <section className="building-source-comparison" aria-label="Source sheet beside model">
             <header><strong>Original sheet</strong><label>Sheet <select aria-label="Comparison source sheet" value={pageIndex} onChange={event => useStudio.getState().setSheet(Number(event.target.value))}>{Array.from({length: activeDocument?.pageCount ?? 1}, (_, index) => <option key={index} value={index}>{index + 1}</option>)}</select></label></header>
             <button type="button" onClick={() => useLiveAssistant.setState({open:true, draftProjectId: job.id, draft:`Read the active imported source ${binary.name}, document ID ${binary.documentId}, page ${pageIndex + 1}, using read_assistant_file. Draw an editable draft from that sheet with draw_architect_elements, preserving my existing design. Use a separate named level for the draft. Read the source before drawing; do not substitute a catalog reconstruction. Clearly identify inferred geometry and missing dimensions, then show the result in the wireframe model viewer.`})}>Ask assistant to draw this sheet</button>
             <DocumentPreview binary={binary} pageIndex={pageIndex} pageCount={activeDocument?.pageCount} className="building-comparison-document" />
@@ -3065,6 +3105,17 @@ function CatalogBuildingViewer({
                   ))}
               </div>
               <div className="building-toolbar" role="toolbar" aria-label="3D view controls" data-folded={toolsFolded && navigationMode === "orbit"}>
+                  <button
+                    type="button"
+                    data-testid="present-mode-toggle"
+                    className="building-present-btn"
+                    aria-pressed={presentMode}
+                    title="Present Mode: PBR materials, sun/sky presets, saved camera scenes, 4K stills & walkthrough video"
+                    onClick={() => setPresentMode((v) => !v)}
+                  >
+                    <Sparkles size={15} />
+                    {presentMode ? "Exit Present" : "Present"}
+                  </button>
                 {designed && site.button}
                 {navigationMode === "orbit" && <button type="button" className="building-fold-tools" aria-expanded={!toolsFolded}
                   title={toolsFolded ? "Show 3D controls" : "Hide 3D controls to pick a walking start"}
@@ -3140,17 +3191,7 @@ function CatalogBuildingViewer({
                     Step inside
                   </button>
                   <button type="button" onClick={() => { api.current?.stopNavigation(); setWalkPicker({}); }}>Pick walk spot</button>
-                  <button
-                    type="button"
-                    data-testid="present-mode-toggle"
-                    className="building-present-btn"
-                    aria-pressed={presentMode}
-                    title="Present Mode: PBR materials, sun/sky presets, saved camera scenes, 4K stills & walkthrough video"
-                    onClick={() => setPresentMode((v) => !v)}
-                  >
-                    <Sparkles size={15} />
-                    {presentMode ? "Exit Present" : "Present"}
-                  </button>
+
                   <button
                     type="button"
                     data-testid="drop-pin-3d-btn"
@@ -3269,194 +3310,201 @@ function CatalogBuildingViewer({
                   {navigationMode === "fly" ? "Fly · Space/Ctrl altitude" : "Walk · E opens/slides doors · Shift sprint"} · WASD / Arrows to move · {navigationCapture === "locked" ? "Mouse to look" : "Drag to look"} · Esc to exit
                 </p>
               </div>}
+              {presentMode && (
+                <span className="present-evidence" data-testid="present-evidence">
+                  {designed ? "Authored · inferred" : config.sample ? config.title : ready ? "PDF matched" : `${config.title} · unverified preview`}
+                </span>
+              )}
               {presentMode && navigationMode === "orbit" && (
-                <section className="present-mode-dock" data-testid="present-mode-dock" aria-label="Present Mode studio controls">
-                  <div className="present-dock-row">
-                    <span className="present-dock-badge"><Sparkles size={13} /> Present Mode · PBR</span>
-                    <div className="present-dock-group" role="group" aria-label="Time of day lighting">
-                      {PRESENT_TIME_PRESETS.map((preset) => (
-                        <button
-                          key={preset.id}
-                          type="button"
-                          data-testid={`present-time-${preset.id}`}
-                          aria-pressed={presentTime === preset.id}
-                          onClick={() => setPresentTime(preset.id)}
-                        >
-                          <Sun size={13} /> {preset.label} ({preset.timeLabel})
-                        </button>
-                      ))}
-                    </div>
-                    <div className="present-dock-actions">
-                      <label className="present-dock-select" title="Architectural window glass shader">
-                        <span>Glass</span>
-                        <select
-                          aria-label="Present Mode glass style"
-                          data-testid="present-glass-style"
-                          value={effectiveGlassStyle(appearance)}
-                          onChange={(e) => setAppearance({ ...appearance, glassStyle: e.target.value as GlassStyleId })}
-                        >
-                          {GLASS_STYLES.map((g) => (
-                            <option key={g.id} value={g.id}>{g.shortLabel}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="present-dock-select" title="Window & door frame finish">
-                        <span>Frame</span>
-                        <select
-                          aria-label="Present Mode frame finish"
-                          data-testid="present-frame-finish"
-                          value={effectiveFrameFinish(appearance)}
-                          onChange={(e) => setAppearance({ ...appearance, frameFinish: e.target.value as FrameFinishId })}
-                        >
-                          {FRAME_FINISHES.map((f) => (
-                            <option key={f.id} value={f.id}>{f.label}</option>
-                          ))}
-                        </select>
-                      </label>
-                      <button
-                        type="button"
-                        data-testid="present-toggle-landscape"
-                        aria-pressed={presentLandscape}
-                        title="Toggle coastal lawn, concrete driveway, eucalyptus canopy trees, and pool (visual context only — excluded from takeoff)"
-                        onClick={() => setPresentLandscape((v) => !v)}
-                      >
-                        <Trees size={14} /> Landscape
-                      </button>
-                      <button
-                        type="button"
-                        data-testid="present-toggle-entourage"
-                        aria-pressed={presentEntourage}
-                        disabled={!presentLandscape}
-                        title="Toggle scale figures & driveway vehicle (visual context only — excluded from takeoff)"
-                        onClick={() => setPresentEntourage((v) => !v)}
-                      >
-                        <Users size={14} /> Entourage
-                      </button>
-                      <button type="button" data-testid="present-step-inside" onClick={stepInsideNow}>
-                        <Footprints size={14} /> Step inside
-                      </button>
-                      {studioRender ? (
-                        <button
-                          type="button"
-                          data-testid="present-cancel-studio-render"
-                          onClick={() => studioRenderAbortRef.current?.abort()}
-                        >
-                          Cancel render ({studioRender.completed}/{studioRender.total})
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          data-testid="present-studio-render"
-                          title="Render progressive 16-sample anti-aliased soft-shadow studio still (100% geometry faithful, zero AI)"
-                          onClick={() => void handleStudioRenderStill()}
-                        >
-                          <Aperture size={14} /> Studio Render (16×)
-                        </button>
-                      )}
-                      <button type="button" data-testid="present-export-4k" onClick={handleExportStill4K}>
-                        <Camera size={14} /> 4K Still
-                      </button>
-                      <button
-                        type="button"
-                        data-testid="present-export-passes"
-                        title="Export pixel-aligned Geometry-Lock Passes ZIP (Beauty + Linear Depth + Architectural Edges + Material-ID Mask + 2×2 Contact Sheet)"
-                        onClick={handleExportGeometryLockPasses}
-                      >
-                        <Layers size={14} /> Passes (ZIP)
-                      </button>
-                      {recordingVideo ? (
-                        <button
-                          type="button"
-                          data-testid="present-cancel-video"
-                          onClick={() => videoAbortRef.current?.abort()}
-                        >
-                          Cancel video ({recordingVideo.progress}%)
-                        </button>
-                      ) : (
-                        <button type="button" data-testid="present-record-video" onClick={() => void handleRecordVideo()}>
-                          <Film size={14} /> Record video
-                        </button>
-                      )}
-                      <button type="button" data-testid="present-share-link" onClick={() => void handleCopyShareLink()}>
-                        <Share2 size={14} /> Share view
-                      </button>
-                      <button
-                        type="button"
-                        data-testid="present-tilt-shift"
-                        aria-pressed={tiltShift}
-                        title="24mm Architectural Tilt-Shift lens — keeps every vertical wall & mullion dead straight"
-                        onClick={() => setTiltShift((v) => !v)}
-                      >
-                        <ScanLine size={14} /> 24mm Tilt-Shift
-                      </button>
-                      <button
-                        type="button"
-                        data-testid="present-fullscreen-studio"
-                        aria-pressed={studioFullscreen}
-                        title="Expand to edge-to-edge Full-Screen Presentation Studio (Esc exits)"
-                        onClick={() => setStudioFullscreen((v) => !v)}
-                      >
-                        {studioFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />} {studioFullscreen ? "Exit Full-Screen" : "Full-Screen Studio"}
-                      </button>
-                      <button type="button" data-testid="present-exit-btn" onClick={() => { setStudioFullscreen(false); setTiltShift(false); setPresentMode(false); }}>
-                        Exit
-                      </button>
-                    </div>
-                  </div>
-                  <div className="present-dock-row present-scenes-row">
-                    <form
-                      className="present-save-form"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        void handleSavePresentScene();
-                      }}
-                    >
-                      <input
-                        type="text"
-                        data-testid="present-scene-name-input"
-                        value={sceneNameDraft}
-                        onChange={(e) => setSceneNameDraft(e.target.value)}
-                        placeholder="Camera scene name (e.g. Front Hero)"
-                        aria-label="New camera scene name"
-                        maxLength={80}
-                      />
-                      <button type="submit" data-testid="present-save-scene-btn">
-                        <Plus size={14} /> Save scene
-                      </button>
-                    </form>
-                    <div className="present-scene-pills" data-testid="present-scene-list">
-                      {presentScenes.length === 0 ? (
-                        <span className="present-scene-empty">Save 2+ camera angles to glide smoothly or record a client walkthrough video.</span>
-                      ) : (
-                        presentScenes.map((sc) => (
-                          <span key={sc.id} className="present-scene-chip">
+                <PresentDock
+                  fullscreen={studioFullscreen}
+                  onToggleFullscreen={() => setStudioFullscreen(value => !value)}
+                  onExit={() => { setStudioFullscreen(false); setTiltShift(false); setPresentMode(false); }}
+                  status={presentStatus}
+                  panels={{
+                    lighting: (
+                      <>
+                        <div className="present-dock-group" role="group" aria-label="Time of day lighting">
+                          {PRESENT_TIME_PRESETS.map((preset) => (
                             <button
+                              key={preset.id}
                               type="button"
-                              data-testid={`present-scene-btn-${sc.id}`}
-                              aria-pressed={activeSceneId === sc.id}
-                              onClick={() => handleSelectPresentScene(sc)}
+                              data-testid={`present-time-${preset.id}`}
+                              aria-pressed={presentTime === preset.id}
+                              onClick={() => setPresentTime(preset.id)}
                             >
-                              {sc.name}
+                              <Sun size={16} /> {preset.label} <span>{preset.timeLabel}</span>
                             </button>
-                            <button
-                              type="button"
-                              aria-label={`Delete scene ${sc.name}`}
-                              className="present-scene-del"
-                              onClick={() => void handleDeletePresentScene(sc.id)}
-                            >
-                              <Trash2 size={12} />
-                            </button>
-                          </span>
-                        ))
-                      )}
-                    </div>
-                    {presentStatus && (
-                      <span className="present-dock-status" role="status" data-testid="present-status">
-                        {presentStatus}
-                      </span>
-                    )}
-                  </div>
-                </section>
+                          ))}
+                        </div>
+                        <div className="present-dock-pair">
+                          <button
+                            type="button"
+                            data-testid="present-toggle-landscape"
+                            aria-pressed={presentLandscape}
+                            title="Toggle coastal lawn, concrete driveway, eucalyptus canopy trees, and pool (visual context only — excluded from takeoff)"
+                            onClick={() => setPresentLandscape((v) => !v)}
+                          >
+                            <Trees size={16} /> Landscape
+                          </button>
+                          <button
+                            type="button"
+                            data-testid="present-toggle-entourage"
+                            aria-pressed={presentEntourage}
+                            disabled={!presentLandscape}
+                            title="Toggle scale figures & driveway vehicle (visual context only — excluded from takeoff)"
+                            onClick={() => setPresentEntourage((v) => !v)}
+                          >
+                            <Users size={16} /> Entourage
+                          </button>
+                        </div>
+                      </>
+                    ),
+                    materials: (
+                      <div className="present-dock-group">
+                        <label className="present-dock-select" title="Architectural window glass shader">
+                          <span>Glass</span>
+                          <select
+                            aria-label="Present Mode glass style"
+                            data-testid="present-glass-style"
+                            value={effectiveGlassStyle(appearance)}
+                            onChange={(e) => setAppearance({ ...appearance, glassStyle: e.target.value as GlassStyleId })}
+                          >
+                            {GLASS_STYLES.map((g) => (
+                              <option key={g.id} value={g.id}>{g.shortLabel}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="present-dock-select" title="Window & door frame finish">
+                          <span>Frame</span>
+                          <select
+                            aria-label="Present Mode frame finish"
+                            data-testid="present-frame-finish"
+                            value={effectiveFrameFinish(appearance)}
+                            onChange={(e) => setAppearance({ ...appearance, frameFinish: e.target.value as FrameFinishId })}
+                          >
+                            {FRAME_FINISHES.map((f) => (
+                              <option key={f.id} value={f.id}>{f.label}</option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                    ),
+                    scenes: (
+                      <>
+                        <div className="present-dock-pair">
+                          <button type="button" data-testid="present-step-inside" onClick={stepInsideNow}>
+                            <Footprints size={16} /> Step inside
+                          </button>
+                          <button
+                            type="button"
+                            data-testid="present-tilt-shift"
+                            aria-pressed={tiltShift}
+                            title="24mm Architectural Tilt-Shift lens — keeps every vertical wall & mullion dead straight"
+                            onClick={() => setTiltShift((v) => !v)}
+                          >
+                            <ScanLine size={16} /> 24mm Tilt-Shift
+                          </button>
+                        </div>
+                        <form
+                          className="present-save-form"
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            void handleSavePresentScene();
+                          }}
+                        >
+                          <input
+                            type="text"
+                            data-testid="present-scene-name-input"
+                            value={sceneNameDraft}
+                            onChange={(e) => setSceneNameDraft(e.target.value)}
+                            placeholder="Scene name"
+                            aria-label="New camera scene name"
+                            maxLength={80}
+                          />
+                          <button type="submit" data-testid="present-save-scene-btn">
+                            <Plus size={16} /> Save scene
+                          </button>
+                        </form>
+                        <div className="present-scene-pills" data-testid="present-scene-list">
+                          {presentScenes.length === 0 ? (
+                            <span className="present-scene-empty">Save two camera angles to glide between them or record a walkthrough.</span>
+                          ) : (
+                            presentScenes.map((sc) => (
+                              <span key={sc.id} className="present-scene-chip">
+                                <button
+                                  type="button"
+                                  data-testid={`present-scene-btn-${sc.id}`}
+                                  aria-pressed={activeSceneId === sc.id}
+                                  onClick={() => handleSelectPresentScene(sc)}
+                                >
+                                  {sc.name}
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label={`Delete scene ${sc.name}`}
+                                  className="present-scene-del"
+                                  onClick={() => void handleDeletePresentScene(sc.id)}
+                                >
+                                  <Trash2 size={12} />
+                                </button>
+                              </span>
+                            ))
+                          )}
+                        </div>
+                      </>
+                    ),
+                    export: (
+                      <div className="present-dock-group">
+                        {studioRender ? (
+                          <button
+                            type="button"
+                            data-testid="present-cancel-studio-render"
+                            onClick={() => studioRenderAbortRef.current?.abort()}
+                          >
+                            Cancel render ({studioRender.completed}/{studioRender.total})
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            data-testid="present-studio-render"
+                            title="Render progressive 16-sample anti-aliased soft-shadow studio still (100% geometry faithful, zero AI)"
+                            onClick={() => void handleStudioRenderStill()}
+                          >
+                            <Aperture size={16} /> Studio Render (16×)
+                          </button>
+                        )}
+                        <button type="button" data-testid="present-export-4k" onClick={handleExportStill4K}>
+                          <Camera size={16} /> 4K Still
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="present-export-passes"
+                          title="Export pixel-aligned Geometry-Lock Passes ZIP (Beauty + Linear Depth + Architectural Edges + Material-ID Mask + 2×2 Contact Sheet)"
+                          onClick={handleExportGeometryLockPasses}
+                        >
+                          <Layers size={16} /> Passes (ZIP)
+                        </button>
+                        {recordingVideo ? (
+                          <button
+                            type="button"
+                            data-testid="present-cancel-video"
+                            onClick={() => videoAbortRef.current?.abort()}
+                          >
+                            Cancel video ({recordingVideo.progress}%)
+                          </button>
+                        ) : (
+                          <button type="button" data-testid="present-record-video" onClick={() => void handleRecordVideo()}>
+                            <Film size={16} /> Record video
+                          </button>
+                        )}
+                        <button type="button" data-testid="present-share-link" onClick={() => void handleCopyShareLink()}>
+                          <Share2 size={16} /> Share view
+                        </button>
+                      </div>
+                    ),
+                  }}
+                />
               )}
               {designed && site.value?.enabled && site.value.mode === "address-map" && site.value.mapSite?.engine === "google-3d-tiles" && (
                 <div className="building-google-attribution" data-testid="google-3d-attribution">

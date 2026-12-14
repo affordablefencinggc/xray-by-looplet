@@ -11,6 +11,8 @@ import { previewMaterialsBackup, createProjectMaterials } from "../construction/
 import { applyTakeoffTransfer, parseTakeoffBackup, previewBackupRestore, previewMaterialImport } from "../construction/takeoffTransfer.ts";
 import { createAltitudeTakeoff, restoreTakeoff, takeoffKey } from "../construction/altitudeTakeoff.ts";
 import { newMaterialLine } from "../construction/materialRegister.ts";
+import { parseStudyModel, readStudyFile } from "../studyModel.ts";
+import { createHash } from "node:crypto";
 import { inspectSiteFile } from "../siteFile.ts";
 import { validateProject } from "../architect/model.ts";
 import { importDxf } from "../architect/exchange.ts";
@@ -69,6 +71,7 @@ const OPERATIONS: Operation[] = [
 const VIEW_ONLY: Record<string, string> = {
   "studio/architect/ServiceRoutingPanel.tsx": "the abort signal covers the preview fetch only. It cannot commit a route. A complete response followed by a separate review and explicit project save is required.",
   "lib/serviceRoutingHttp.server.ts": "local Python calculation uses bounded stdin and stdout only, writes no project or files on cancellation",
+  "studio/StudyViewer.tsx": "renders a local study still in memory. Cancellation or unmount suppresses the download and no project data is written",
   "studio/SourceBuildingViewer.tsx": "fetches the building bytes for display; a late result is dropped",
   "studio/SourceComponents.tsx": "builds the component list for display",
   "studio/assistant/NccLibraryPanel.tsx": "lists the NCC library for display",
@@ -266,6 +269,7 @@ function bytesOf(buffer: ArrayBuffer): ArrayBuffer { return buffer; }
 // an unlisted file fails the census. "covered" names a test that feeds that parser malformed or tampered input; "this file" is the hostile test above; "gap" is named with its reason.
 const FILE_ENTRIES: Record<string, { opens: string; parser: string; covered: string }> = {
   "studio/engine.ts": { opens: "drawings (PDF, DXF, SVG, DWG)", parser: "inspectPlanBytes", covered: "studio/documents.test.ts, studio/persistence/adversarialCancelFiles.test.ts" },
+  "studio/StudyViewer.tsx": { opens: "local facade study (.json)", parser: "readStudyFile -> parseStudyModel -> parseSourceBuilding", covered: "studio/persistence/adversarialCancelFiles.test.ts" },
   "studio/Studio.tsx": { opens: "drawings and models (PDF, DXF, SVG, DWG, IFC, RVT)", parser: "openPlanFiles -> splitIfcPlanFiles / importIfcModelFile / inspectPlanBytes", covered: "studio/documents.test.ts, studio/rvtMigration.test.ts, studio/persistence/adversarialCancelFiles.test.ts" },
   "studio/DrawingRevisionImport.tsx": { opens: "one PDF revision of the current drawing", parser: "openPlanFiles -> inspectPlanBytes -> preparePdfRevision / readVerifiedProjectPlan / persistImportedPlanContents", covered: "studio/documents.test.ts, studio/persistence/adversarialCancelFiles.test.ts" },
   "studio/universalFileDrop.ts": { opens: "universal drag-and-drop enhancer forwarding dropped files to existing file inputs", parser: "delegates via change event to each panel's registered parser; writes nothing directly", covered: "studio/persistence/adversarialCancelFiles.test.ts" },
@@ -304,4 +308,40 @@ test("every source file that gives the person a file chooser is in the file-entr
   for (const [file, entry] of Object.entries(FILE_ENTRIES)) for (const test of entry.covered.split(",").map((t) => t.trim()).filter((t) => t.startsWith("studio/"))) assert.ok(existsSync(join(SRC, test)), `${file}: its test ${test} must exist`);
   const gaps = Object.entries(FILE_ENTRIES).filter(([, e]) => e.covered.startsWith("GAP")).map(([f]) => f).sort();
   assert.deepEqual(gaps, ["studio/LiveAssistant.tsx", "studio/assistant/NccLibraryPanel.tsx"], "the named gaps can only shrink; fix one and remove it here");
+});
+
+test("local facade studies require an inferred scene and hash the actual file bytes", async () => {
+  const fixture = {
+    schema: "xray.source-building/v1", diagnostics: { kind: "xray.facade-study/v1" },
+    source: { name: "Synthetic study", sha256: "0".repeat(64), pageCount: 1 },
+    units: "m", coordinateSystem: "Y up", bounds: { min: [0, 0, 0], max: [1, 1, 1] },
+    materials: { test: { color: "#888888" } },
+    objects: [{
+      id: "a", category: "wall", material: "test", label: "Test wall",
+      positions: [0, 0, 0, 1, 0, 0, 1, 1, 0], indices: [0, 1, 2], evidenceState: "inferred",
+      sourceRefs: [{ page: 1, region: [0, 0, 1, 1], note: "Synthetic", evidenceState: "inferred" }],
+    }],
+    assumptions: ["Synthetic"],
+    sourceSheets: [{ page: 1, title: "Synthetic", width: 1, height: 1, role: "study" }],
+    summary: { wallRuns: 1, openings: 0, roofFaces: 0, objects: 1, visibleNamedRooms: 0, method: "Synthetic", status: "inferred" },
+  };
+  const bytes = JSON.stringify(fixture, null, 2) + "\n";
+  const result = await readStudyFile(new File([bytes], "test.json"));
+  assert.equal(result.sha256, createHash("sha256").update(bytes).digest("hex"));
+  assert.deepEqual(result.model, fixture);
+  const part = fixture.objects[0], ref = part.sourceRefs[0];
+  for (const patch of [
+    { diagnostics: {} },
+    { objects: [{ ...part, evidenceState: "traced" }] },
+    { objects: [{ ...part, sourceRefs: [{ ...ref, evidenceState: "dimensioned" }] }] },
+    { objects: [{ ...part, sourceRefs: [{ ...ref, dimension: { value: 1, unit: "m", text: "1m" } }] }] },
+    { summary: { ...fixture.summary, calibration: { mmPerPt: 10, verified: true, value: "1:10", source: "test" } } },
+    { objects: [{ ...part, indices: [0, 1, 3] }] },
+    { objects: [{ ...part, indices: Array(3000).fill([0, 1, 2]).flat() }] },
+  ]) assert.throws(() => parseStudyModel({ ...fixture, ...patch }), Error);
+  const many = [0, 1].map(id => ({ ...part, id: String(id), indices: Array(450000).fill(0) }));
+  assert.throws(() => parseStudyModel({ ...fixture, objects: many, summary: { ...fixture.summary, objects: 2 } }), /300,000/);
+  await assert.rejects(readStudyFile(new File(["{"], "bad.json")), Error);
+  await assert.rejects(readStudyFile(new File([bytes], "bad.txt")), Error);
+  await assert.rejects(readStudyFile({ name: "big.json", size: 24 * 1024 * 1024 + 1 } as File), /24 MB/);
 });

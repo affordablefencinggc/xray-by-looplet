@@ -1,0 +1,99 @@
+.study-picker {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  flex: 1;
+  padding: clamp(12px, 4vw, 36px);
+  background: var(--color-bg);
+  overflow: auto;
+}
+.study-picker-card {
+  width: min(100%, 420px);
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  padding: 16px 22px 24px;
+  background: var(--color-card);
+  border: 1px solid var(--color-heading-line);
+  border-radius: 18px;
+  box-shadow: 0 6px 28px rgb(30 40 46 / 7%);
+  color: var(--color-ink);
+}
+.study-picker-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  letter-spacing: -.02em;
+}
+.study-picker-heading button {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+.study-picker-card p { font-size: 14px; line-height: 1.55; }
+.study-picker-card label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 550;
+  font-size: 13px;
+}
+.study-picker-card input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+}
+.study-picker-card input::file-selector-button {
+  border: 0;
+  padding: 0 18px;
+  min-height: 44px;
+  margin-right: 10px;
+  border-radius: 999px;
+  background: #18585a;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+.study-picker-card input::file-selector-button:hover { background: #114749; }
+.study-picker-card [role="alert"] { border-left: 3px solid #cd7538; padding-left: 10px; }
+.source-building.study-viewer {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+}
+.source-building.study-viewer.is-present-mode > .building-stage {
+  position: relative;
+  min-height: 0 !important;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.study-viewer .present-overlay > [data-testid="study-show-hud"] {
+  align-self: flex-end;
+  margin-right: 6px;
+  background-color: rgb(20 35 40 / 72%);
+}
+.study-viewer .present-overlay [data-testid="study-exit"] { background: #fcfaf5; color: #152d33; }
+.study-viewer .present-overlay [data-testid="study-exit"]:hover { background: #e7eeed; }
+@container present-view (max-width: 920px) {
+  .study-viewer .present-mode-dock button span, .study-viewer .present-divider { display: none; }
+  .study-viewer .present-mode-dock button { width: 44px; padding: 0; }
+  .study-viewer .present-mode-dock { gap: 0; }
+}
+@container present-view (max-width: 364px) {
+  .study-viewer .present-mode-dock [data-testid="study-hide-hud"] {
+    position: fixed;
+    right: 0;
+    bottom: 64px;
+    background-color: rgb(20 35 40 / 72%);
+  }
+}

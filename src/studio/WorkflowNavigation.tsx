@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AdjustableTopRow } from './AdjustableTopRow';
 import type { Pane } from './store';
 import './workflowNavigation.css';
+import './viewerRibbon.css';
 import { GLOSSARY } from "./glossary";
 import {
   getTradeDefinition,
@@ -24,10 +25,12 @@ export function WorkflowNavigation({
   pane,
   onSelect,
   leading,
+  modelRibbonRef,
 }: {
   pane: Pane;
   onSelect: (pane: Pane) => void;
   leading?: ReactNode;
+  modelRibbonRef?: (node: HTMLDivElement | null) => void;
 }) {
   const [trade, setTrade] = useState<TradeId>(() => readSelectedTrade());
   const [showAll, setShowAll] = useState(false);
@@ -81,13 +84,15 @@ export function WorkflowNavigation({
       </nav>
     </AdjustableTopRow>
     <AdjustableTopRow id="mode" label="Workspace tools" minHeight={44} compact>
-      <nav className="workflow-context" aria-label="Workspace tools">
+      <nav className="workflow-context" aria-label="Workspace tools" data-viewer-ribbon={pane === 'model' || undefined}>
         <div className="workflow-context-controls">
         <span className="workflow-context-label">{checking ? 'Checks' : workflow?.label ?? 'Project'}</span>
         {items.map(p => <button key={p.id} type="button" aria-current={pane === p.id ? 'page' : undefined}
           onClick={() => onSelect(p.id)}>{p.label}</button>)}
         </div>
-        <span className="workflow-context-hint">{checking ? 'Review issues and supporting evidence' : workflow?.hint ?? 'Your project at a glance'}</span>
+        {pane === 'model'
+          ? <div className="viewer-ribbon-slot" ref={modelRibbonRef} />
+          : <span className="workflow-context-hint">{checking ? 'Review issues and supporting evidence' : workflow?.hint ?? 'Your project at a glance'}</span>}
       </nav>
     </AdjustableTopRow>
   </>;
