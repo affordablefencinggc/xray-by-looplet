@@ -9,8 +9,8 @@ import math
 from random import Random
 
 MATERIALS = {
-    "lawn": {"color": "#d6d7a9", "roughness": 0.92},
-    "asphalt": {"color": "#575868", "roughness": 0.89},
+    "lawn": {"color": "#c8bd74", "roughness": 0.92},
+    "asphalt": {"color": "#716973", "roughness": 0.89},
     "concrete-path": {"color": "#cec6be", "roughness": 0.82},
     "concrete-kerb": {"color": "#9d9a99", "roughness": 0.79},
     "garden-mulch": {"color": "#493425", "roughness": 1},
@@ -31,7 +31,10 @@ MATERIALS = {
 
 def grade(x, z, slope=0.168):
     """Assumed site plane before the garage transition and surface undulations."""
-    return slope * x - 0.65 - 0.062 * z
+    # The street runs at a gentler pitch than the site. Transition over
+    # the verge while keeping the entry datum and level garage sill fixed.
+    verge = min(1., max(0., (z-1.65)/4.55))
+    return slope * (x - .34 * verge * (x+8.75)) - .65 - .062 * z
 
 
 def _surface(x, z, slope):
@@ -151,9 +154,9 @@ def _canopy(meshes, rng, centre, radius, count, tones):
         for i in range(9):
             az = angle + i*2.4 + rng.uniform(-0.25, 0.25)
             dx, dz = math.cos(az), math.sin(az)
-            length = blade * rng.uniform(0.10, 0.31)
+            length = blade * rng.uniform(0.08, 0.255)
             rise = length * rng.uniform(-1.3, 0.63)
-            width = length * rng.uniform(0.18, 0.29)
+            width = length * rng.uniform(0.115, 0.21)
             mid = cx + dx*length*0.52, cy + rise*0.36, cz + dz*length*0.52
             mesh = meshes[tone if i % 3 else rng.choice(tones)]
             points = [(cx, cy, cz),
@@ -203,7 +206,7 @@ def _tussock(meshes, rng, x, y, z, h, blades, tones, narrow=False):
     for _ in range(blades):
         az = rng.random()*math.tau
         dx, dz = math.cos(az), math.sin(az)
-        spread = rng.uniform(0.1, 1.08)
+        spread = rng.uniform(0.32, 1.27) if narrow else rng.uniform(0.1, 1.08)
         width = rng.uniform(0.005, 0.013) if narrow else rng.uniform(0.011, 0.024)
         length = h*rng.uniform(0.73, 1.19)
         points = []
@@ -214,6 +217,8 @@ def _tussock(meshes, rng, x, y, z, h, blades, tones, narrow=False):
                 w = k*width*(1-t*t)
                 points.append((x+dx*r+dz*w, cy, z+dz*r-dx*w))
         mesh = meshes[rng.choice(tones)]
+        if narrow and any(pz > 1.84 for _, _, pz in points):
+            continue
         if not any(map(_inside_envelope, points)):
             mesh.patch(points, (0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6))
 
@@ -247,21 +252,21 @@ def _planting(add, rng, slope):
                              rng.uniform(0.19, 0.38))
     for x in (-1.32, -0.34, 0.41, 1.36, 2.88, 3.74, 4.72, 6.55, 7.3, 8.2, 9.5, 11, 12.5):
         z = rng.uniform(0.54, 0.98)
-        h = rng.uniform(0.48, 0.98) if x < 6 else rng.uniform(0.81, 1.68)
-        _tree(meshes, rng, root(x,z), h, 0.25+h*0.24, 7, shrub=True)
+        h = rng.uniform(0.35, 0.89) if x < 6 else rng.uniform(0.65, 1.72)
+        _tree(meshes, rng, root(x,z), h, 0.17+h*0.22, 5, shrub=True)
     # Fine, closely spaced blades drape over the raised planter lip.
-    for i in range(24):
-        x = -10.22 + (i%12) * 0.26
-        z = 0.68 + (i//12) * 0.7 + rng.uniform(-0.1, 0.1)
-        _tussock(meshes, rng, x, 0.425, z, rng.uniform(0.56, 0.9), 92,
+    for i in range(30):
+        x = (-10.01, -9.26, -8.41, -7.62)[i%4] + rng.uniform(-.235, .235)
+        z = rng.uniform(.78, 1.48)
+        _tussock(meshes, rng, x, 0.425, z, rng.uniform(0.56, 0.89), 92,
                  ("olive", "lime", "lime", "dry", "gold"), narrow=True)
     for x, z, height, radius, sprays, lean in (
-        (-13.4, 4.8, 12.4, 3.2, 95, 4.0), (-12.8, -1.5, 5.7, 2.33, 38, 0.6),
+        (-14.2, 4.8, 12.4, 3.65, 96, 4.4), (-12.6, -1.5, 5.7, 2.83, 54, 0.6),
         (13.5, -1.6, 4.4, 2.54, 42, -0.6), (15, 3.8, 7.6, 2.9, 19, -1.4),
-        (-14.8, -8, 7.2, 3.7, 24, 0.7), (-12.7, -11, 5.3, 3.2, 18, 0.5),
+        (-14.8, -8, 7.2, 3.7, 28, 0.7), (-12.7, -11, 5.3, 3.2, 18, 0.5),
         (14.1, -10.2, 3.7, 3.3, 23, 0.22),
         # The off-axis street tree casts broken shade across the foreground.
-        (-12.4, 16, 12.3, 3.7, 27, 2.5),
+        (-12.4, 16, 12.3, 3.7, 18, 2.5),
     ):
         _tree(meshes, rng, root(x,z), height, radius, sprays, lean)
     # Discontinuous tips break up the silhouette at the front verge.

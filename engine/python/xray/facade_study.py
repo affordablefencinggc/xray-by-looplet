@@ -20,7 +20,9 @@ KIND = "xray.facade-study/v1"
 NOTE = "Authored exterior study. Inferred, uncalibrated, display only."
 MATERIALS = {
     "lime": {"color": "#eee5da", "roughness": .84},
-    "brick": {"color": "#c88f7c", "roughness": .78},
+    "opal": {"color": "#ffdfa4", "roughness": .55},
+    "lining": {"color": "#79684d", "roughness": .95},
+    "brick": {"color": "#c89988", "roughness": .78},
     "oak": {"color": "#82451f", "roughness": .63},
     "soffit": {"color": "#b8844d", "roughness": .66},
     "concrete": {"color": "#dbd5cb", "roughness": .89},
@@ -130,6 +132,10 @@ class Elevation:
                              evidenceState="inferred", note=NOTE)]))
 
     def part(self, key, kind, material, shape, level="ground"):
+        # Compress the upper storey around the deck datum. All components,
+        # including lining, parapet and glazing, meet along the same planes.
+        if level in ("upper", "roof"):
+            shape.points = [(x, y - .085 * max(0, y-2.56), z) for x, y, z in shape.points]
         self.add(key, kind, key.replace("-", " ").capitalize(), shape.points,
                  shape.faces, material, level)
 
@@ -162,7 +168,7 @@ class Elevation:
             if not panels:
                 self.box(name, "door", "oak", a, b, sill, head, -.17, -.105)
                 self.fins("entry-flutes", "oak", a+.01, b-.01, sill, head, -.105,
-                          .028, .045, .056, level)
+                          .037, .059, .072, level)
                 self.box("entry-pull", "trim", "steel", a+.095, a+.117, .65, 1.36, -.08, -.015)
                 continue
             self.windows += 1
@@ -175,8 +181,22 @@ class Elevation:
             for i in range(panels+1):
                 jamb = a+(b-a-t)*i/panels
                 frame.box(jamb, jamb+t, sill+t, head-t, -.19, -.065)
+            if name in ("terrace", "west-suite", "east-suite"):
+                frame.box(a+t, b-t, 3.29, 3.36, -.126, -.044)
             self.part(name+"-reveal", "trim", "frame", frame, level)
             self.box(name, "window", "glass", a+t, b-t, sill+t, head-t, -.148, -.134, level=level)
+            # Behind the pane, folded fabric at alternating jambs gives the
+            # recess real depth and parallax. Keep the view through the centre.
+            if name != "clerestory":
+                folds = Solid()
+                for j in range(1 + int((b-a)*4)):
+                    start = a+.058+j*.052 if a < 0 else b-.099-j*.052
+                    folds.box(start, start+.041, sill, head, -.57, -.46+.028*math.cos(j*2.3))
+                self.part(name+"-drape", "fixture", "lining", folds, level)
+            else:
+                self.box("pendant-cord", "fixture", "steel", 6.68, 6.692, 4.59, head, -.52, -.51, level=level)
+                shade = [(6.686+.25*math.cos(t*math.pi/24), -.51+.25*math.sin(t*math.pi/24)) for t in range(48)]
+                self.part("pendant", "fixture", "opal", Solid().slab(shade, 4.36, 4.60), level)
             self.box(name+"-return", "fixture", "shadow", a-.03, b+.03, sill, head, -.82, -.79, level=level)
         if x < right:
             piers.box(x, right, bottom, top, -.28, 0)
@@ -187,13 +207,16 @@ class Elevation:
         d = self.spec.depth
         r = self.spec.corner_radius
         for level, bottom, top, mat in [("ground", -3.15, 2.16, "brick"), ("upper", 2.56, 5.25, "lime")]:
-            for side, x in (("west", -10), ("east", 9.77)):
+            # The two western walls sit behind the projecting band. Leave
+            # the corner exposed so the curved soffit can be read from below.
+            west = -8.53 if level == "upper" else -8.68
+            for side, x in (("west", west), ("east", 9.77)):
                 return_z = -.28 if side == "east" else (-2.15 if level == "upper" else -1.35)
                 self.box(level+"-"+side, "wall", mat, x, x+.23, bottom, top, -d+.23, return_z, level=level)
-            self.box(level+"-rear", "wall", mat, -10, 10, bottom, top, -d, -d+.23, level=level)
-        self.box("entry-floor", "slab", "concrete", -9.77, 9.77, -.19, 0, -d+.23, -.28)
-        self.wall("west-recess", -10, -7.16, -3.15, 2.16, "brick", "ground", [
-            ("porch-light", -9.65, -7.23, .14, 2.09, 2)], front=-1.07)
+            self.box(level+"-rear", "wall", mat, west, 10, bottom, top, -d, -d+.23, level=level)
+        self.box("entry-floor", "slab", "concrete", -8.45, 9.77, -.19, 0, -d+.23, -.28)
+        self.wall("west-recess", -8.68, -7.16, -3.15, 2.16, "brick", "ground", [
+            ("porch-light", -8.61, -7.23, .14, 2.09, 2)], front=-1.07)
         self.box("porch-return", "wall", "brick", -7.35, -7.16, -3.15, 2.16, -1.07, 0)
         self.wall("garden-masonry", -7.16, 4.15, -3.15, 2.16, "brick", "ground", [
             ("entrance", -3.39, -2.10, 0, 2.12, 0),
@@ -202,8 +225,8 @@ class Elevation:
             ("study", 3.10, 4.02, .49, 2.13, 1)])
         self.wall("garden-render", 4.15, 10, -3.15, 2.16, "lime", "ground", [
             ("library", 4.65, 6.36, .89, 1.82, 2)])
-        self.wall("terrace-recess", -10, -5.09, 2.56, 5.25, "shadow", "upper", [
-            ("terrace", -9.66, -5.18, 2.56, 5.20, 4)], front=-1.87)
+        self.wall("terrace-recess", -8.53, -5.09, 2.56, 5.25, "shadow", "upper", [
+            ("terrace", -8.39, -5.18, 2.56, 5.20, 3)], front=-1.87)
         self.box("terrace-jamb", "wall", "bronze", -5.09, -4.92, 2.56, 5.25, -2.15, -.28, level="upper")
         self.wall("west-facade", -5.09, -.14, 2.56, 5.25, "lime", "upper", [
             ("west-suite", -1.96, -.20, 2.97, 5.19, 2)])
@@ -224,7 +247,7 @@ class Elevation:
         self.part("roof-soffit", "trim", "soffit", Solid().slab(roof, 5.21, 5.25), "roof")
         self.part("coping", "roof-trim", "bronze", Solid().slab(roof, 5.95, 5.978), "roof")
         def edge(inset):
-            return [(-10.04+inset, -2), *arc(-10.04+r, 1.01-r, r-inset, math.pi, math.pi/2),
+            return [(-10.04+inset, -d+inset), *arc(-10.04+r, 1.01-r, r-inset, math.pi, math.pi/2),
                     (-.14, 1.01-inset)]
         self.part("balcony-upstand", "wall", "lime",
                   Solid().slab(edge(0)+edge(.16)[::-1], 2.56, 2.96), "upper")
@@ -232,6 +255,9 @@ class Elevation:
         rail = Solid()
         for a, b in zip(path, path[1:]):
             rail.rail((a[0], 3.54, a[1]), (b[0], 3.54, b[1]), .032)
+        rail.rail((-9.96, 3.54, -d+.08), (-8.53, 3.54, -d+.08), .032)
+        self.box("balcony-end", "wall", "lime", -9.88, -8.53, 2.56, 2.96, -d, -d+.16, level="upper")
+        self.fins("balcony-end-pickets", "steel", -9.91, -8.54, 2.96, 3.54, -d+.065, .022, .022, .104)
         self.part("balcony-handrail", "trim", "steel", rail, "upper")
         bars = Solid()
         distance = 0.
@@ -243,6 +269,9 @@ class Elevation:
                 distance += .104
             distance -= length
         self.part("balcony-pickets", "trim", "steel", bars, "upper")
+        # The end screen returns around the opening so viewed obliquely
+        # the fins have a dark, recessed backing instead of open daylight.
+        self.box("terrace-pier", "trim", "bronze", -8.34, -7.12, 2.56, 5.20, -1.84, -.46, level="upper")
         self.box("balcony-post", "column", "steel", -8.66, -8.6, 2.56, 5.21, .76, .82, level="upper")
 
     def screens(self):
@@ -257,13 +286,24 @@ class Elevation:
             self.box(key+"-backing", "trim", "shadow", a, b, 2.96, 5.21, 0, .22, level="upper")
             self.fins(key+"-cladding", "bronze", a, b, 2.96, 5.21, .22, .075, .053, .063)
         self.offset = 0
-        self.fins("terrace-screen", "steel", -8.29, -6.87, 2.96, 5.21, .51, .22, .052, pitch)
+        self.fins("terrace-screen", "steel", -8.21, -6.87, 2.96, 5.21, .51, .22, .052, pitch)
         self.fins("tower-screen", "steel", 8, 9.98, 2.56, 4.93, .12, .30, .051, pitch*.72)
         self.fins("porch-screen", "steel", -8.8, -7.19, .15, 2.13, .03, .19, .047, pitch, "ground")
         self.fins("living-panel", "bronze", .62, 1.14, .49, 2.13, 0, .043, .039, .046, "ground")
         self.fins("east-fence", "steel", 10, 14, -.07, 3.42, -1.3, .15, .06, .084, "ground")
         self.box("fence-backing", "fence", "shadow", 10, 14, -.07, 3.40, -1.35, -1.3)
         self.box("wall-lamp", "fixture", "bronze", 7.36, 7.43, 5, 5.07, 1.01, 1.28, level="upper")
+
+    def letterbox(self):
+        # A half-round rendered post on the downhill side of the drive.
+        base = grade(-10.98, 3.1, self.spec.slope)
+        post = Solid()
+        for i in range(32):
+            dx = (i-15.5)*.024
+            height = .79+math.sqrt(.39**2-dx**2)
+            post.box(-10.992+dx, -10.968+dx, base-.15, base+height, 2.75, 3.1)
+        self.part("site-letterbox", "fixture", "lime", post)
+        self.box("site-slot", "trim", "steel", -11.20, -10.8, base+.78, base+.85, 3.1, 3.126)
 
     def entry(self):
         def hood(radius):
@@ -273,6 +313,9 @@ class Elevation:
         for key, mat, low, high, radius in (("canopy", "bronze", 2.12, 2.35, 1.02),
                                            ("canopy-lining", "soffit", 2.09, 2.12, .99)):
             self.part(key, "trim", mat, Solid().slab(hood(radius), low, high))
+        self.box("entry-lintel", "trim", "shadow", -3.39, -2.10, 2.036, 2.105, -.104, .02)
+        self.box("entry-stop", "trim", "bronze", -3.39, -3.345, 0, 2.04, -.104, .02)
+        self.box("entry-hinge", "trim", "bronze", -2.145, -2.1, 0, 2.04, -.104, .02)
         self.box("threshold", "trim", "concrete", -3.66, -1.84, -.055, .01, 0, 1.54)
         self.box("landing", "slab", "brick", -3.64, -1.86, -2, -.055, 0, 1.52)
         start, end = -6.5, -3.64
@@ -305,6 +348,9 @@ class Elevation:
                 x = -9.0+j*.304+(i%2)*.152
                 row.box(x, x+.194, sill+i*h, sill+(i+1)*h, 1.51, 1.65)
             self.part(f"breeze-course-{i+1:02}", "trim", "brick", row)
+        # Corner returns close off the sides of the open block screen.
+        self.box("garage-pier", "wall", "brick", -10.48, -10.375, sill-.13, -.25, 1.50, 1.67)
+        self.box("planter-shadow", "trim", "shadow", -10.39, -7.16, -.29, -.26, 1.51, 1.66)
         self.part("planter", "wall", "lime",
                   Solid().slab(outline(-10.51, -7.02, -.12, 1.72, .44), -.26, .43))
 
@@ -315,6 +361,7 @@ def build_study(spec=Study()):
     facade.screens()
     facade.entry()
     if spec.backdrop != "none":
+        facade.letterbox()
         build_landscape(facade.add, slope=spec.slope, seed=spec.seed, depth=spec.depth, garden=spec.backdrop == "garden")
     objects = facade.objects
     axes = [[f(obj["positions"][i::3]) for obj in objects] for f in (min, max) for i in range(3)]

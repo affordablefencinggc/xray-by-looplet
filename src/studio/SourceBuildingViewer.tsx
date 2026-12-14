@@ -1,3 +1,4 @@
+import { studySurfaces } from "./studySurfaces";
 import { studySky } from "./studySky";
 import { StudyViewer } from "./StudyViewer";
 import { safeErrorText } from "../lib/credentialShapes";
@@ -302,6 +303,9 @@ export function createBuildingScene(
   let currentDoorState: WalkDoorState | null = null;
   let draftsman: ReturnType<typeof createMagicPencilDraftsman> | null = null;
   const pbrLibrary = createPresentPbrLibrary();
+  const crossfall = (model.diagnostics?.parameters as { slope?: unknown } | undefined)?.slope;
+  const surfaces = studyScene ? studySurfaces(model.objects.some(p => p.id === "site-canopy"),
+    typeof crossfall === "number" && crossfall >= 0 && crossfall <= .2 ? crossfall : .168) : null;
   let streetSky: THREE.Texture | null = null;
   let presentActive = false;
   let presentTimePreset: PresentTimePresetId = "morning";
@@ -564,6 +568,7 @@ export function createBuildingScene(
             polygonOffsetFactor: isSlab ? 2 : 0,
             polygonOffsetUnits: isSlab ? 2 : 0,
           });
+      surfaces?.attach(material,part.material);
       materials.set(key, material);
       material.userData.materialKey = part.material;
       material.userData.siteGlass = isGlassPart;
@@ -634,11 +639,11 @@ export function createBuildingScene(
     perspective.updateProjectionMatrix();
     if (studyScene && !direction) {
       // Frame the street elevation independently of road and tree extents.
-      const halfHeight = Math.max(6.65, 12.5 / aspect);
-      const range = Math.max(29, halfHeight * 1.48);
+      const halfHeight = Math.max(6.88, 12.6 / aspect);
+      const range = Math.max(36, halfHeight * 1.48);
       perspective.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(halfHeight / range));
-      perspective.position.set(-1.95, 1.68, range);
-      controls.target.set(-0.08, 2.31, 0);
+      perspective.position.set(-1.34, .48, range);
+      controls.target.set(-.14, 2.32, 0);
       perspective.lookAt(controls.target);
       perspective.updateProjectionMatrix();
       controls.update();
@@ -921,6 +926,7 @@ export function createBuildingScene(
       if (enabled) {
         // Orient the study street to the morning sun, independent of project north.
         const sunOffset = sunOffsetFromPreset(studyScene ? { ...preset, sunAzimuthDeg: preset.sunAzimuthDeg - 158 } : preset, Math.max(span * 1.4, 24));
+        surfaces?.set(presetId,sunOffset);
         sun.position.set(center.x + sunOffset[0], center.y + sunOffset[1], center.z + sunOffset[2]);
         sun.color.set(preset.sunColor);
         sun.intensity = preset.sunIntensity;
@@ -944,7 +950,7 @@ export function createBuildingScene(
         sun.shadow.camera.near = 0.5;
         sun.shadow.camera.far = Math.max(span * 5, 95);
         sun.shadow.camera.updateProjectionMatrix();
-        sun.shadow.normalBias = 0.022;
+        sun.shadow.normalBias = studyScene ? .009 : .022;
         sun.shadow.bias = -0.00012;
         sun.shadow.radius = 2.6;
         sun.shadow.needsUpdate = true;
@@ -971,12 +977,12 @@ export function createBuildingScene(
         const interiorIntensity = presetId === "dusk" ? 28 : presetId === "golden" ? 7.5 : 1.8;
         for (const light of interiorLights) {
           light.visible = true;
-          light.intensity = interiorIntensity;
+          light.intensity = studyScene ? 0 : interiorIntensity;
         }
 
         ambient.color.set(preset.skyColor);
         ambient.groundColor.set(preset.groundBounceColor);
-        ambient.intensity = preset.ambientIntensity * 0.86;
+        ambient.intensity = preset.ambientIntensity * (studyScene ? .66 : .86);
         renderer.toneMappingExposure = preset.exposure * (studyScene ? .92 : 1);
         renderer.shadowMap.enabled = true;
         ground.visible = !showLandscape && (!studyScene || !parts.has("site-lawn"));
@@ -1006,13 +1012,14 @@ export function createBuildingScene(
           const pbrKind = material.userData.pbrKind ?? "render";
           const source = material.userData.sourceAppearance;
           const mKey = String(material.userData.materialKey ?? "");
-          if (studyScene && (mKey.startsWith("garden-") || ["bronze", "shadow", "oak"].includes(mKey))) continue;
+          if (studyScene && (mKey.startsWith("garden-") || ["bronze", "shadow", "oak", "lining", "opal"].includes(mKey))) continue;
           if (pbrKind === "glass" || material.userData.siteGlass || mKey === "glass" || mKey.startsWith("glass-")) {
             const override = material.userData.glassStyleOverride as GlassStyleId | null;
             applyArchitecturalGlassStyle(THREE, material, override ?? effectiveGlassStyle(currentAppearance), { duskOverride: presetId === "dusk" });
-            if (studyScene && streetSky) {
-              material.envMap = streetSky;
-              material.envMapIntensity = presetId === "dusk" ? 1.3 : 2.75;
+            if (studyScene && mKey === "glass") {
+              material.side = THREE.FrontSide;
+              material.map = null;
+              material.opacity = presetId === "dusk" ? .43 : .68;
               material.needsUpdate = true;
             }
           } else if (mKey === "frame" || mKey.startsWith("frame-") || mKey === "mullion") {
@@ -1610,6 +1617,7 @@ export function createBuildingScene(
       defaultSkyEnv?.dispose();
       environment.dispose();
       streetSky?.dispose();
+      surfaces?.dispose();
       pbrLibrary.dispose();
       disposed = true;
       if (draftsman) {

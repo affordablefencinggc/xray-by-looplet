@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { skyAtmosphereForPreset } from "./presentEnvironment";
 import type { PresentTimePresetId } from "./presentMode";
 
-/** A seamless sky for the low street camera. The tree band facing the house
- * supplies parallax-free distant reflections, never model or quantity data. */
+/** A seamless sky for the low street camera. The distant tree band is
+ * visual context only. The glazing uses a separate sharp reflection map. */
 export function studySky(time: PresentTimePresetId, garden: boolean) {
   const sky = skyAtmosphereForPreset(time);
   const canvas = document.createElement("canvas");
@@ -13,8 +13,8 @@ export function studySky(time: PresentTimePresetId, garden: boolean) {
   if (!ctx) return null;
   const gradient = ctx.createLinearGradient(0, 0, 0, h);
   gradient.addColorStop(0, sky.zenithColor);
-  gradient.addColorStop(.36, sky.zenithColor);
-  gradient.addColorStop(.455, sky.midSkyColor);
+  gradient.addColorStop(.36, time === "morning" ? "#508adc" : sky.zenithColor);
+  gradient.addColorStop(.455, time === "morning" ? "#94bff6" : sky.midSkyColor);
   gradient.addColorStop(.5, sky.horizonColor);
   gradient.addColorStop(.515, sky.groundColor);
   gradient.addColorStop(1, sky.groundColor);
@@ -33,8 +33,8 @@ export function studySky(time: PresentTimePresetId, garden: boolean) {
   const strip = ctx.getImageData(0, 360, w, 150);
   for (let y = 0; y < 150; y++) {
     for (let x = 0; x < w; x++) {
-      const t = y + 8 * Math.sin(x * Math.PI / 128) + 7 * noise(x / 32, y / 34);
-      const n = noise(x / 64, t / 14) * .5 + noise(x / 16, t / 7) * .3 + noise(x / 8, t / 2) * .2;
+      const t = y + 12 * Math.sin(x * Math.PI / 128) + 9 * noise(x / 32, y / 34);
+      const n = noise(x / 64, t / 14) * .5 + noise(x / 16, t / 7) * .3 + noise(x / 8, t / 1.25) * .2;
       const alpha = Math.min(.58, Math.max(0, n - .44) * sky.cloudAlpha * 2.65) * Math.sin(y * Math.PI / 150);
       const k = (y*w + x)*4;
       for (let i = k; i < k+3; i++) strip.data[i] += (255 - strip.data[i]!) * alpha;
@@ -42,28 +42,16 @@ export function studySky(time: PresentTimePresetId, garden: boolean) {
   }
   ctx.putImageData(strip, 0, 360);
 
-  // +Z is behind the camera in Three's equirectangular projection.
   if (garden) {
-    for (let i = 0; i < 19; i++) {
-      const x = w*.66 + i*21 + 8*random();
-      const y = 440 + 55*random();
-      ctx.strokeStyle = "#393e31";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(x, 541);
-      ctx.lineTo(x-5, y);
-      ctx.stroke();
-      for (let j = 0; j < 14; j++) {
-        const cx = x + 52*random()-26, cy = y + 48*random()-24;
-        ctx.lineWidth = .8;
-        ctx.beginPath();
-        ctx.moveTo(x-2, y+34);
-        ctx.lineTo(cx, cy);
-        ctx.stroke();
-        for (let leaf = 0; leaf < 75; leaf++) {
-          ctx.fillStyle = ["#273528", "#434d31", "#687546", "#313e33"][Math.floor(random()*4)]!;
-          ctx.fillRect(cx + 22*(random()-.5), cy + 14*(random()-.5), 1+random()*3, 1+random()*2);
-        }
+    // A distant tree line softens the horizon behind the finite street.
+    for (let i=0; i<w; i+=3) {
+      const y = 524 - 18*noise(i/64,20) - 8*noise(i/16,18);
+      const dark = time === "dusk" ? "#212936" : "#475038";
+      ctx.fillStyle = dark;
+      ctx.fillRect(i,y,4,650-y);
+      for (let j=0; j<60;j++) {
+        ctx.fillStyle = time === "dusk" || random()<.5 ? dark : random()<.5 ? "#687347" : "#72734a";
+        ctx.fillRect(i + 18*random()-9,y-5+16*random(),.65+random()*2,1+random()*1.5);
       }
     }
   }

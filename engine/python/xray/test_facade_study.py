@@ -85,6 +85,41 @@ class FacadeStudyTests(unittest.TestCase):
             self.assertTrue(all(p == self.parts[p["id"]] for p in scene["objects"]
                                 if p["id"] in ("west-sun-fins", "clerestory", "canopy")))
 
+    def test_added_details_stay_behind_the_correct_openings(self):
+        for name in ("living-west", "terrace", "east-suite", "west-suite", "clerestory"):
+            detail = self.parts["pendant" if name == "clerestory" else name+"-drape"]
+            pane = self.parts[name]
+            self.assertLess(extent(detail, 2)[1], extent(pane, 2)[0])
+            self.assertGreater(extent(detail, 2)[0], extent(self.parts[name+"-return"], 2)[1])
+            self.assertGreaterEqual(extent(detail, 0)[0], extent(pane, 0)[0])
+            self.assertLessEqual(extent(detail, 0)[1], extent(pane, 0)[1])
+        self.assertEqual(extent(self.parts["roof-soffit"], 1)[1], extent(self.parts["roof-band"], 1)[0])
+        self.assertEqual(extent(self.parts["roof-band"], 1)[1], extent(self.parts["coping"], 1)[0])
+
+    def test_western_corner_is_an_open_terrace(self):
+        for name, band in (("ground-west", "terrace-deck"), ("upper-west", "roof-band")):
+            self.assertGreater(extent(self.parts[name], 0)[0] - extent(self.parts[band], 0)[0], 1.3)
+        self.assertEqual(extent(self.parts["balcony-end"], 0)[1], extent(self.parts["upper-west"], 0)[0])
+        self.assertEqual(extent(self.parts["balcony-end"], 2)[0], extent(self.parts["upper-rear"], 2)[0])
+
+    def test_letterbox_keeps_drive_clear(self):
+        self.assertNotIn("site-letterbox", self.parts)
+        for slope in (0, .168, .2):
+            model = build_study(Study(slope=slope, backdrop="street"))
+            parts = {p["id"]: p for p in model["objects"]}
+            post = parts["site-letterbox"]
+            self.assertLess(extent(post, 0)[1], extent(parts["site-drive"], 0)[0])
+            self.assertLess(extent(post, 1)[0], grade(-10.98, 3.1, slope))
+            self.assertEqual(extent(post, 2)[1], extent(parts["site-slot"], 2)[0])
+
+    def test_verge_interpolates_between_the_site_and_street_grades(self):
+        for slope in (.0, .168, .2):
+            def rise(z):
+                return grade(1, z, slope) - grade(0, z, slope)
+            self.assertAlmostEqual(rise(1.65), slope)
+            self.assertAlmostEqual(rise(6.2), .66*slope)
+            self.assertAlmostEqual(rise(3.925), .83*slope)
+
     def test_limits_and_effects(self):
         for invalid in (dict(corner_radius=0), dict(depth=math.inf), dict(slope=math.nan),
                         dict(seed=False), dict(fin_pitch=0), dict(backdrop="unknown")):
