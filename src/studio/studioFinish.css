@@ -333,7 +333,19 @@ html[data-skin] .live-assistant .assistant-status-light { box-shadow: none; }
   .workbench .architect-workspace :is(.arch-tabs, .arch-toolbar) > * { flex: none; }
   .workbench .architect-workspace .arch-tabs select { max-width: 220px; }
 }
-@media (max-width: 700px) {
+/* Reset the wide layout's 320px title flex basis before switching to a column. */
+@media (max-width: 1100px) {
+  .workbench .architect-workspace .architect-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .workbench .architect-header > div:first-child {
+    flex: none;
+    gap: 2px 12px;
+    align-content: start;
+  }
   .workbench .architect-header .arch-button-row {
     width: 100%;
     flex: none;
@@ -341,7 +353,12 @@ html[data-skin] .live-assistant .assistant-status-light { box-shadow: none; }
     justify-content: start;
     overflow-x: auto;
     scrollbar-width: thin;
+    gap: 5px;
   }
+  .workbench .architect-header .arch-button-row > * { flex: none; white-space: nowrap; }
+  .workbench .architect-header h1 { font-size: 17px; }
+}
+@media (max-width: 700px) {
   .workbench .render-workspace label:has(input[aria-describedby="snapshot-note-count"]) {
     width: 100%;
     flex-direction: column;
