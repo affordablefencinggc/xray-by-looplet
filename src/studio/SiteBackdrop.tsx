@@ -22,9 +22,20 @@ import {
   readSiteBackdrop,
   saveSiteBackdrop,
   prepareSitePhoto,
+  prepareSitePhotoMatch,
+  markPreparedSiteBlob,
   validSiteBoxes,
   type SiteBackdrop,
 } from "./siteBackdropStore.ts";
+import {
+  SAMPLE_AUSTRALIAN_SITES,
+  buildAddressSatelliteBlob,
+  fetchNearbyOsmBuildings,
+  geocodeStreetAddress,
+  partitionSiteNeighbours,
+  type MapSiteConfig,
+  type SitePadFinish,
+} from "./siteMapContext.ts";
 import { parseRows, readFeatures, writeFeatures, type Feature } from "./siteMeasurements.ts";
 import { fieldImage } from "./siteScene.ts";
 import "./siteBackdrop.css";
@@ -40,7 +51,29 @@ const empty: SiteBackdrop = {
   enabled: true,
 };
 const hasPhoto = (v: SiteBackdrop) => v.photo !== null || v.name === "@garden";
-const hasContent = (v: SiteBackdrop) => hasPhoto(v) || v.boxes.length > 0;
+const hasContent = (v: SiteBackdrop) => hasPhoto(v) || v.boxes.length > 0 || Boolean(v.mapSite);
+const defaultPhotoMatch: NonNullable<SiteBackdrop["photoMatch"]> = {
+  shadowOpacity: 0.42,
+  maskOldHouse: false,
+  maskX: 0.25,
+  maskY: 0.28,
+  maskW: 0.5,
+  maskH: 0.36,
+  maskTone: "sky",
+};
+const defaultMapSite: MapSiteConfig = {
+  address: SAMPLE_AUSTRALIAN_SITES[0]!.address,
+  lat: SAMPLE_AUSTRALIAN_SITES[0]!.lat,
+  lng: SAMPLE_AUSTRALIAN_SITES[0]!.lng,
+  zoom: SAMPLE_AUSTRALIAN_SITES[0]!.zoom,
+  rotationDeg: 0,
+  clearOldHouse: true,
+  padWidthM: 18,
+  padDepthM: 22,
+  padFinish: "turf",
+  showNeighbours: true,
+  neighbours: SAMPLE_AUSTRALIAN_SITES[0]!.neighbours,
+};
 const errorText = (error: unknown) =>
   error instanceof Error ? error.message : "Site preview unavailable.";
 
@@ -143,7 +176,15 @@ function Panel({
 }) {
   const dialog = useRef<HTMLDialogElement>(null),
     file = useRef<HTMLInputElement>(null);
-  const [tab, selectTab] = useState<"sky" | "land">("sky");
+  const [tab, selectTab] = useState<"map" | "photo" | "sky" | "land">(() =>
+    v.mode === "address-map" ? "map"
+      : v.mode === "photo-match" ? "photo"
+        : hasPhoto(v) ? "sky"
+          : "map",
+  );
+  const [addressDraft, setAddressDraft] = useState(() => v.mapSite?.address ?? "");
+  const [googleMapsKey, setGoogleMapsKey] = useState("");
+  const [mapStatusNote, setMapStatusNote] = useState("");
   const [pending, busy] = useState("");
   const [message, show] = useState("");
   const [unsent, setUnsent] = useState(false);
@@ -193,6 +234,69 @@ function Panel({
   const source = v.photo ? preview : v.name === "@garden" ? fieldImage : "";
   const bearing = Math.round(v.yaw);
   const ready = hasContent(v);
+  const activeMapSite = v.mapSite ?? defaultMapSite;
+  const activePhotoMatch = v.photoMatch ?? defaultPhotoMatch;
+  const mapPartition = partitionSiteNeighbours(activeMapSite);
+
+  async function applyMapSite(nextMap: MapSiteConfig) {
+    await task("Loading satellite & neighbours", async () => {
+      const { blob, liveSatelliteLoaded } = await buildAddressSatelliteBlob(nextMap, googleMapsKey);
+      markPreparedSiteBlob(blob);
+      change({
+        mode: "address-map",
+        photo: blob,
+        name: nextMap.address || "Address site map",
+        mapSite: nextMap,
+        enabled: true,
+      });
+      const stats = partitionSiteNeighbours(nextMap);
+      setMapStatusNote(
+        `${liveSatelliteLoaded ? "Live satellite loaded" : "Scaled site map ready (offline fallback)"} · ${
+          stats.clearedCount > 0 ? `${stats.clearedCount} old house cleared · ` : ""
+        }${stats.kept.length} neighbouring 3D building${stats.kept.length === 1 ? "" : "s"}.`,
+      );
+    });
+  }
+
+  async function loadAddressFromSearch() {
+    const query = addressDraft.trim() || activeMapSite.address;
+    await task("Locating address", async () => {
+      let lat = activeMapSite.lat;
+      let lng = activeMapSite.lng;
+      let displayName = query;
+      try {
+        const hit = await geocodeStreetAddress(query);
+        lat = hit.lat;
+        lng = hit.lng;
+        displayName = hit.displayName;
+      } catch (err) {
+        setMapStatusNote(err instanceof Error ? err.message : "Using site coordinates.");
+      }
+      let neighbours = activeMapSite.neighbours;
+      try {
+        const fetched = await fetchNearbyOsmBuildings(lat, lng, 75);
+        if (fetched.length > 0) neighbours = fetched;
+      } catch {
+        /* retain existing / sample neighbours if Overpass is offline */
+      }
+      const nextMap: MapSiteConfig = { ...activeMapSite, address: displayName, lat, lng, neighbours };
+      const { blob, liveSatelliteLoaded } = await buildAddressSatelliteBlob(nextMap, googleMapsKey);
+      markPreparedSiteBlob(blob);
+      change({
+        mode: "address-map",
+        photo: blob,
+        name: displayName,
+        mapSite: nextMap,
+        enabled: true,
+      });
+      const stats = partitionSiteNeighbours(nextMap);
+      setMapStatusNote(
+        `${liveSatelliteLoaded ? "Live satellite loaded" : "Scaled site map ready"} · ${
+          stats.clearedCount > 0 ? `${stats.clearedCount} old house cleared · ` : ""
+        }${stats.kept.length} 3D neighbours.`,
+      );
+    });
+  }
   return (
     <dialog
       ref={dialog}
@@ -223,20 +327,259 @@ function Panel({
       </header>
       <fieldset disabled={!!pending}>
         <nav aria-label="Site layers">
-          <button type="button" aria-pressed={tab === "sky"} onClick={() => selectTab("sky")}>
-            <Camera />
-            360° photo
+          <button type="button" data-testid="site-tab-map" aria-pressed={tab === "map"} onClick={() => selectTab("map")}>
+            <MapPin />
+            Address Map
           </button>
-          <button type="button" aria-pressed={tab === "land"} onClick={() => selectTab("land")}>
+          <button type="button" data-testid="site-tab-photo" aria-pressed={tab === "photo"} onClick={() => selectTab("photo")}>
+            <ImagePlus />
+            Photo Match
+          </button>
+          <button type="button" data-testid="site-tab-sky" aria-pressed={tab === "sky"} onClick={() => selectTab("sky")}>
+            <Camera />
+            360°
+          </button>
+          <button type="button" data-testid="site-tab-land" aria-pressed={tab === "land"} onClick={() => selectTab("land")}>
             <LandPlot />
-            Surroundings
+            Boxes
           </button>
         </nav>
         <section className="sv-scroll">
+          <input
+            type="file"
+            hidden
+            ref={file}
+            accept="image/jpeg,image/png,image/webp"
+            aria-label="Choose site photograph"
+            onChange={(e) => {
+              const picked = e.target.files?.[0];
+              e.target.value = "";
+              if (!picked) return;
+              if (tab === "photo") {
+                void task("Preparing site photo", async () => {
+                  const photo = await prepareSitePhotoMatch(picked);
+                  change({
+                    mode: "photo-match",
+                    photo,
+                    name: picked.name,
+                    photoMatch: activePhotoMatch,
+                    enabled: true,
+                  });
+                });
+              } else {
+                void task("Preparing panorama", async () => {
+                  const photo = await prepareSitePhoto(picked);
+                  change({ mode: "panorama", photo, name: picked.name, yaw: 0, horizon: 0, enabled: true });
+                });
+              }
+            }}
+          />
+          {tab === "map" && (
+            <div className="sv-map-panel" data-testid="site-address-map-panel">
+              <p>
+                Drop your 3D house onto the real street block, clear the existing house off the lot, and show neighbouring buildings.
+              </p>
+              <label className="sv-field">
+                Street address
+                <input
+                  type="text"
+                  aria-label="Site street address"
+                  data-testid="site-map-address-input"
+                  placeholder="e.g. 2A Coastal Parade, Mermaid Beach QLD"
+                  value={addressDraft}
+                  onChange={(e) => setAddressDraft(e.target.value)}
+                />
+              </label>
+              <div className="sv-actions">
+                <button type="button" className="sv-primary" data-testid="site-map-load-btn" onClick={() => void loadAddressFromSearch()}>
+                  <MapPin /> Load address &amp; 3D site
+                </button>
+              </div>
+              <div className="sv-sample-chips">
+                {SAMPLE_AUSTRALIAN_SITES.map((site) => (
+                  <button
+                    key={site.label}
+                    type="button"
+                    data-testid={`site-sample-${site.lat < -35 ? "tas" : "qld"}`}
+                    onClick={() => {
+                      setAddressDraft(site.address);
+                      void applyMapSite({
+                        ...activeMapSite,
+                        address: site.address,
+                        lat: site.lat,
+                        lng: site.lng,
+                        zoom: site.zoom,
+                        neighbours: site.neighbours,
+                      });
+                    }}
+                  >
+                    {site.label}
+                  </button>
+                ))}
+              </div>
+              <label className="sv-check">
+                <input
+                  type="checkbox"
+                  data-testid="site-clear-old-house"
+                  checked={activeMapSite.clearOldHouse}
+                  onChange={(e) => void applyMapSite({ ...activeMapSite, clearOldHouse: e.target.checked })}
+                />
+                Clear old house on lot ({mapPartition.clearedCount} removed · {mapPartition.kept.length} neighbours kept)
+              </label>
+              <Knob
+                name="Lot pad width"
+                value={activeMapSite.padWidthM}
+                min={6}
+                max={60}
+                unit=" m"
+                onChange={(padWidthM) => void applyMapSite({ ...activeMapSite, padWidthM })}
+              />
+              <Knob
+                name="Lot pad depth"
+                value={activeMapSite.padDepthM}
+                min={6}
+                max={60}
+                unit=" m"
+                onChange={(padDepthM) => void applyMapSite({ ...activeMapSite, padDepthM })}
+              />
+              <Knob
+                name="North rotation"
+                value={activeMapSite.rotationDeg}
+                min={-180}
+                max={180}
+                unit="°"
+                onChange={(rotationDeg) => void applyMapSite({ ...activeMapSite, rotationDeg })}
+              />
+              <label className="sv-field">
+                Cleared lot finish
+                <select
+                  aria-label="Cleared lot pad finish"
+                  value={activeMapSite.padFinish}
+                  onChange={(e) => void applyMapSite({ ...activeMapSite, padFinish: e.target.value as SitePadFinish })}
+                >
+                  <option value="turf">Mowed coastal turf</option>
+                  <option value="earth">Cleared site earth</option>
+                  <option value="concrete">Concrete pad</option>
+                </select>
+              </label>
+              <label className="sv-check">
+                <input
+                  type="checkbox"
+                  checked={activeMapSite.showNeighbours}
+                  onChange={(e) =>
+                    change({
+                      mode: "address-map",
+                      mapSite: { ...activeMapSite, showNeighbours: e.target.checked },
+                      enabled: true,
+                    })
+                  }
+                />
+                Show 3D neighbouring buildings
+              </label>
+              <details className="sv-google-key">
+                <summary>Google Maps Satellite API key (optional · session only)</summary>
+                <input
+                  type="password"
+                  aria-label="Optional Google Maps API key"
+                  placeholder="Paste Google Maps Static API key"
+                  value={googleMapsKey}
+                  onChange={(e) => setGoogleMapsKey(e.target.value)}
+                />
+                <small>Free Esri satellite &amp; OpenStreetMap 3D neighbours work with no key. Key stays in memory for this session only.</small>
+              </details>
+              {mapStatusNote && <p className="sv-note" role="status" data-testid="site-map-status">{mapStatusNote}</p>}
+            </div>
+          )}
+          {tab === "photo" && (
+            <div className="sv-photo-match" data-testid="site-photo-match-panel">
+              <div className="sv-photo" data-photo={v.mode === "photo-match" && !!source}>
+                {v.mode === "photo-match" && source ? (
+                  <img src={source} alt="Site street photo background" />
+                ) : (
+                  <>
+                    <ImagePlus />
+                    <strong>Use any iPhone or drone site photo</strong>
+                    <small>Casts real shadows onto the driveway &amp; lawn — any aspect ratio</small>
+                  </>
+                )}
+              </div>
+              <div className="sv-actions">
+                <button type="button" className="sv-primary" data-testid="site-photo-upload-btn" onClick={() => file.current?.click()}>
+                  <ImagePlus /> {v.mode === "photo-match" && v.photo ? "Replace site photo" : "Upload street / drone photo"}
+                </button>
+              </div>
+              <Knob
+                name="Ground shadow strength"
+                value={Math.round(activePhotoMatch.shadowOpacity * 100)}
+                min={0}
+                max={90}
+                unit="%"
+                onChange={(pct) =>
+                  change({
+                    mode: "photo-match",
+                    photoMatch: { ...activePhotoMatch, shadowOpacity: pct / 100 },
+                    enabled: true,
+                  })
+                }
+              />
+              <label className="sv-check">
+                <input
+                  type="checkbox"
+                  data-testid="site-photo-mask-toggle"
+                  checked={activePhotoMatch.maskOldHouse}
+                  onChange={(e) =>
+                    change({
+                      mode: "photo-match",
+                      photoMatch: { ...activePhotoMatch, maskOldHouse: e.target.checked },
+                      enabled: true,
+                    })
+                  }
+                />
+                Mask out old house behind new model
+              </label>
+              {activePhotoMatch.maskOldHouse && (
+                <>
+                  <label className="sv-field">
+                    Mask fill tone
+                    <select
+                      aria-label="Old house mask fill tone"
+                      value={activePhotoMatch.maskTone}
+                      onChange={(e) =>
+                        change({
+                          mode: "photo-match",
+                          photoMatch: { ...activePhotoMatch, maskTone: e.target.value as "sky" | "foliage" | "turf" },
+                        })
+                      }
+                    >
+                      <option value="sky">Coastal sky blend</option>
+                      <option value="foliage">Trees / foliage blend</option>
+                      <option value="turf">Lawn / verge blend</option>
+                    </select>
+                  </label>
+                  <Knob
+                    name="Mask horizontal"
+                    value={Math.round(activePhotoMatch.maskX * 100)}
+                    min={0}
+                    max={80}
+                    unit="%"
+                    onChange={(pct) => change({ mode: "photo-match", photoMatch: { ...activePhotoMatch, maskX: pct / 100 } })}
+                  />
+                  <Knob
+                    name="Mask width"
+                    value={Math.round(activePhotoMatch.maskW * 100)}
+                    min={10}
+                    max={95}
+                    unit="%"
+                    onChange={(pct) => change({ mode: "photo-match", photoMatch: { ...activePhotoMatch, maskW: pct / 100 } })}
+                  />
+                </>
+              )}
+            </div>
+          )}
           {tab === "sky" && (
             <>
-              <div className="sv-photo" data-photo={!!source}>
-                {source ? (
+              <div className="sv-photo" data-photo={v.mode !== "photo-match" && v.mode !== "address-map" && !!source}>
+                {v.mode !== "photo-match" && v.mode !== "address-map" && source ? (
                   <>
                     <img src={source} alt="Full panorama" />
                     <i />
@@ -245,14 +588,14 @@ function Panel({
                 ) : (
                   <>
                     <ImagePlus />
-                    <strong>Bring the view outside in</strong>
-                    <small>Upload a 2:1 panorama up to 24 MiB</small>
+                    <strong>Bring a 360° site panorama in</strong>
+                    <small>Upload a 2:1 equirectangular panorama up to 24 MiB</small>
                   </>
                 )}
               </div>
-              {source && (
+              {source && v.mode !== "photo-match" && v.mode !== "address-map" && (
                 <div className="sv-file">
-                  <span>{v.photo ? v.name : "Flower Road · Poly Haven · CC0"}</span>
+                  <span>{v.photo ? v.name : "Sample 360° Panorama"}</span>
                   <button
                     type="button"
                     aria-label="Remove panorama"
@@ -264,41 +607,9 @@ function Panel({
                 </div>
               )}
               <div className="sv-actions">
-                <input
-                  type="file"
-                  hidden
-                  ref={file}
-                  accept="image/jpeg,image/png,image/webp"
-                  aria-label="Choose site photograph"
-                  onChange={(e) => {
-                    const picked = e.target.files?.[0];
-                    e.target.value = "";
-                    if (picked)
-                      void task("Preparing panorama", async () => {
-                        const photo = await prepareSitePhoto(picked);
-                        change({ photo, name: picked.name, yaw: 0, horizon: 0, enabled: true });
-                      });
-                  }}
-                />
                 <button type="button" className="sv-primary" onClick={() => file.current?.click()}>
                   <ImagePlus />
-                  {v.photo ? "Replace photo" : "Choose photo"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    change({
-                      photo: null,
-                      name: "@garden",
-                      yaw: 0,
-                      horizon: 0,
-                      light: "day",
-                      enabled: true,
-                    })
-                  }
-                >
-                  <Eye />
-                  Try Flower Road
+                  {v.photo ? "Replace 360° photo" : "Choose 360° photo"}
                 </button>
               </div>
               {!source ? (
@@ -433,18 +744,20 @@ function Knob({
   value,
   min,
   max,
+  unit = "°",
   onChange,
 }: {
   name: string;
   value: number;
   min: number;
   max: number;
+  unit?: string;
   onChange: (n: number) => void;
 }) {
   return (
     <div className="sv-knob">
       <div>
-        {name} <output>{value}°</output>
+        {name} <output>{value}{unit}</output>
       </div>
       <div>
         <button

@@ -326,6 +326,62 @@ dialog.sv-dialog[open],
   width: 100%;
   margin-block: 12px;
 }
+.sv-dialog .sv-map-panel,
+.sv-dialog .sv-photo-match {
+  display: grid;
+  gap: 10px;
+}
+.sv-dialog .sv-field {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sv-dialog .sv-field input,
+.sv-dialog .sv-field select,
+.sv-dialog .sv-google-key input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  color: var(--ink);
+  font-size: 13px;
+}
+.sv-dialog .sv-sample-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sv-dialog .sv-google-key {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #f8fbfa;
+  font-size: 12px;
+}
+.sv-dialog .sv-google-key summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--ink);
+}
+.sv-dialog .sv-google-key input {
+  margin-top: 8px;
+}
+.sv-dialog .sv-google-key small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #4b6160;
+}
+.sv-dialog .sv-note {
+  margin: 0;
+  border-radius: 9px;
+  font-size: 12px;
+}
 .sv-dialog footer {
   background: #f5f8f6;
   border-top: 1px solid var(--line);

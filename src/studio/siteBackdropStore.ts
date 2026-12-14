@@ -17,6 +17,32 @@ const boxes = z.array(box).max(8192);
 export function validSiteBoxes(value: unknown): value is SiteBox[] {
   return Array.isArray(value) && value.length <= 8192 && boxes.safeParse(value).success;
 }
+const neighbourFootprint = z.object({
+  points: z.array(z.tuple([z.number().finite(), z.number().finite()])).min(3).max(64),
+  heightM: z.number().finite().min(2).max(120),
+}).strict();
+const photoMatchSchema = z.object({
+  shadowOpacity: z.number().finite().min(0).max(1),
+  maskOldHouse: z.boolean(),
+  maskX: z.number().finite().min(0).max(1),
+  maskY: z.number().finite().min(0).max(1),
+  maskW: z.number().finite().min(0.05).max(1),
+  maskH: z.number().finite().min(0.05).max(1),
+  maskTone: z.enum(["sky", "foliage", "turf"]),
+}).strict();
+const mapSiteSchema = z.object({
+  address: z.string().max(300),
+  lat: z.number().finite().min(-85).max(85),
+  lng: z.number().finite().min(-180).max(180),
+  zoom: z.number().int().min(15).max(20),
+  rotationDeg: z.number().finite().min(-180).max(180),
+  clearOldHouse: z.boolean(),
+  padWidthM: z.number().finite().min(4).max(120),
+  padDepthM: z.number().finite().min(4).max(120),
+  padFinish: z.enum(["turf", "earth", "concrete"]),
+  showNeighbours: z.boolean(),
+  neighbours: z.array(neighbourFootprint).max(120),
+}).strict();
 const backdrop = z.object({
   photo: z.instanceof(Blob).refine(v => v.size > 0 && v.size <= maxPhotoBytes).nullable(), name: z.string().max(512),
   yaw: z.number().min(0).max(360), horizon: z.number().min(-20).max(20),
@@ -27,6 +53,9 @@ const backdrop = z.object({
     if (text.length > 65536) return false;
     try { readFeatures(text); return true; } catch { return false; }
   }),
+  mode: z.enum(["panorama", "photo-match", "address-map"]).optional(),
+  photoMatch: photoMatchSchema.optional(),
+  mapSite: mapSiteSchema.optional(),
 }).strict();
 export type SiteBox = z.infer<typeof box>;
 export type SiteBackdrop = z.infer<typeof backdrop>;
@@ -85,15 +114,16 @@ function imageDimensions(view: DataView, mime: string): [number, number] {
   throw Error(invalid);
 }
 
-async function decode(photo: Blob, limit: number): Promise<ImageBitmap> {
+async function decode(photo: Blob, limit: number, requirePanorama = true): Promise<ImageBitmap> {
   if (!(photo instanceof Blob) || photo.size === 0 || photo.size > maxPhotoBytes)
     throw Error("Choose a panorama up to 24 MiB.");
   const [w, h] = imageDimensions(new DataView(await photo.arrayBuffer()), photo.type);
   const width = Math.max(w, h);
-  if (!width || width > limit || width !== 2 * Math.min(w, h)) throw Error(ratio);
+  if (!width || width > limit) throw Error(requirePanorama ? ratio : "Choose an image up to 4096 pixels wide.");
+  if (requirePanorama && width !== 2 * Math.min(w, h)) throw Error(ratio);
   if (typeof createImageBitmap !== "function") throw Error("Image decoding is unavailable on this device.");
   const bitmap = await createImageBitmap(photo).catch(() => { throw Error(invalid); });
-  if (bitmap.width !== width || bitmap.height * 2 !== width) {
+  if (requirePanorama && (bitmap.width !== width || bitmap.height * 2 !== width)) {
     bitmap.close();
     throw Error(ratio);
   }
@@ -101,20 +131,26 @@ async function decode(photo: Blob, limit: number): Promise<ImageBitmap> {
 }
 
 /** Re-encode locally to strip camera metadata, limit GPU allocation and freeze a single frame. */
-async function normalise(photo: Blob): Promise<Blob> {
-  const image = await decode(photo, 8192);
+async function normalise(photo: Blob, requirePanorama = true): Promise<Blob> {
+  const image = await decode(photo, 8192, requirePanorama);
   let canvas: HTMLCanvasElement | undefined;
   try {
     canvas = document.createElement("canvas");
-    canvas.width = Math.min(4096, image.width);
-    canvas.height = canvas.width / 2;
+    if (requirePanorama) {
+      canvas.width = Math.min(4096, image.width);
+      canvas.height = canvas.width / 2;
+    } else {
+      const scale = Math.min(1, 2048 / Math.max(image.width, image.height));
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+    }
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) throw Error("Photo processing is unavailable on this device.");
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const encoded = await new Promise<Blob | null>(resolve => canvas!.toBlob(resolve, "image/jpeg", .94));
+    const encoded = await new Promise<Blob | null>(resolve => canvas!.toBlob(resolve, "image/jpeg", .92));
     if (!encoded?.size || encoded.size > maxPhotoBytes || encoded.type !== "image/jpeg")
-      throw Error("Could not prepare this panorama. Try a smaller photo.");
+      throw Error("Could not prepare this photo. Try a smaller image.");
     prepared.add(encoded);
     return encoded;
   } finally {
@@ -124,7 +160,18 @@ async function normalise(photo: Blob): Promise<Blob> {
 }
 
 export async function prepareSitePhoto(file: File): Promise<Blob> {
-  return normalise(file);
+  return normalise(file, true);
+}
+
+/** Prepares any standard iPhone, camera, or drone street photo (any aspect ratio) for Photo Match mode. */
+export async function prepareSitePhotoMatch(file: File): Promise<Blob> {
+  return normalise(file, false);
+}
+
+/** Marks a locally generated satellite map Blob as already normalised so saving does not re-encode it. */
+export function markPreparedSiteBlob(blob: Blob): Blob {
+  prepared.add(blob);
+  return blob;
 }
 
 function database(): Promise<IDBDatabase> {
@@ -184,9 +231,10 @@ export async function readSiteBackdrop(jobId: string): Promise<SiteBackdrop | nu
     const row = record.safeParse(raw);
     if (!row.success || row.data.projectId !== jobId || await checksum(jobId, row.data.value) !== row.data.sha256)
       throw Error("The saved backdrop is damaged or belongs to another project. Its stored copy was preserved.");
-    const { photo } = row.data.value;
+    const { photo, mode } = row.data.value;
     if (photo) {
-      (await decode(photo, 4096)).close();
+      const requirePanorama = !mode || mode === "panorama";
+      (await decode(photo, 4096, requirePanorama)).close();
       prepared.add(photo);
     }
     return row.data.value;
@@ -199,7 +247,8 @@ export async function saveSiteBackdrop(jobId: string, value: SiteBackdrop | null
   if (!input.success) throw Error("Check the backdrop settings, measurement data and box dimensions before applying.");
   const snapshot = input.data;
   return ordered(jobId, async () => {
-    if (snapshot?.photo && !prepared.has(snapshot.photo)) snapshot.photo = await normalise(snapshot.photo);
+    const requirePanorama = !snapshot?.mode || snapshot.mode === "panorama";
+    if (snapshot?.photo && !prepared.has(snapshot.photo)) snapshot.photo = await normalise(snapshot.photo, requirePanorama);
     const row = snapshot && { projectId: jobId, value: snapshot, sha256: await checksum(jobId, snapshot) };
     try { await access(jobId, row); }
     catch (error) { throw Error(storageWriteFailure("The site backdrop", error)); }
