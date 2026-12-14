@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { Aperture, PanelTopClose, PanelTopOpen, Box, Camera, Download, Expand, Film, Footprints, Layers, MapPin, MousePointer2, Pencil, Plus, ScanLine, Share2, Sparkles, Sun, Trash2, Trees, Users, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Aperture, PanelTopClose, PanelTopOpen, Box, Camera, Download, Expand, Film, Footprints, Layers, MapPin, Maximize2, Minimize2, MousePointer2, Pencil, Plus, ScanLine, Share2, Sparkles, Sun, Trash2, Trees, Users, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useStudio } from "./store";
 import { inspectPlanBytes } from "./documents";
 import { activePlanForCurrentProject } from "./activePlanScope";
@@ -153,6 +153,7 @@ type SceneApi = {
   stopNavigation: () => void;
   interactDoor: () => void;
   setPresentMode: (enabled: boolean, presetId: PresentTimePresetId, showLandscape?: boolean, showEntourage?: boolean) => void;
+  setTiltShift: (enabled: boolean) => void;
   renderStudioStill: (opts: {
     width: number;
     height: number;
@@ -293,6 +294,7 @@ function createBuildingScene(
   let cameraGlide: { from: PresentCameraPose; to: PresentCameraPose; startedAt: number; durationMs: number } | null = null;
   let pinPickMode = false;
   let pinOverlayRoot: HTMLDivElement | null = null;
+  let tiltShiftEnabled = false;
   const pinProjVec = new THREE.Vector3();
   let disposed = false,
     frame = 0;
@@ -326,6 +328,16 @@ function createBuildingScene(
         camera.near = nextNear;
         camera.far = nextFar;
         camera.updateProjectionMatrix();
+      }
+      // Slice 10: Architectural 24mm Tilt-Shift (two-point perspective keeps vertical wall lines strictly parallel)
+      if (tiltShiftEnabled) {
+        const levelY = Math.max(bounds.min.y + 1.65, controls.target.y);
+        if (Math.abs(camera.position.y - levelY) > 0.002) {
+          camera.position.y = levelY;
+          camera.lookAt(controls.target.x, levelY, controls.target.z);
+        }
+        camera.updateProjectionMatrix();
+        camera.projectionMatrix.elements[9] = -0.14;
       }
     }
     site.draw(() => renderer.render(scene, camera));
@@ -948,6 +960,23 @@ function createBuildingScene(
       }
       renderer.domElement.dataset.presentMode = enabled ? presetId : "off";
       renderer.domElement.dataset.presentLandscape = enabled && showLandscape ? "on" : "off";
+      invalidate();
+    },
+    setTiltShift(enabled: boolean) {
+      tiltShiftEnabled = enabled;
+      if (enabled) {
+        perspective.fov = 38;
+        const levelY = Math.max(bounds.min.y + 1.65, center.y * 0.65);
+        perspective.position.y = levelY;
+        controls.target.y = levelY;
+        controls.update();
+        perspective.updateProjectionMatrix();
+        perspective.projectionMatrix.elements[9] = -0.14;
+      } else {
+        perspective.fov = 40;
+        perspective.updateProjectionMatrix();
+      }
+      renderer.domElement.dataset.tiltShift = enabled ? "on" : "off";
       invalidate();
     },
     async renderStudioStill(opts: {
@@ -1837,6 +1866,8 @@ function CatalogBuildingViewer({
   const [presentScenes, setPresentScenes] = useState<PresentCameraScene[]>([]);
   const [presentLandscape, setPresentLandscape] = useState(true);
   const [presentEntourage, setPresentEntourage] = useState(true);
+  const [studioFullscreen, setStudioFullscreen] = useState(false);
+  const [tiltShift, setTiltShift] = useState(false);
   const [studioRender, setStudioRender] = useState<{ completed: number; total: number } | null>(null);
   const studioRenderAbortRef = useRef<AbortController | null>(null);
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
@@ -2571,6 +2602,18 @@ function CatalogBuildingViewer({
   }, [presentMode, presentTime, presentLandscape, presentEntourage, isDisplayable, sceneDigest]);
   useEffect(() => {
     if (!isDisplayable) return;
+    api.current?.setTiltShift(presentMode && tiltShift);
+  }, [presentMode, tiltShift, isDisplayable, sceneDigest]);
+  useEffect(() => {
+    if (!studioFullscreen) return;
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") setStudioFullscreen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [studioFullscreen]);
+  useEffect(() => {
+    if (!isDisplayable) return;
     api.current?.setPinOverlayRoot(pinOverlayRef.current);
   }, [collabPins.length, sceneDigest, isDisplayable]);
   const hasMeasurementScale = Boolean(measurementScaleForModel(
@@ -2605,8 +2648,9 @@ function CatalogBuildingViewer({
   }, [isDisplayable]);
   return (
     <div
-      className={`source-building${presentMode ? " is-present-mode" : ""}`}
+      className={`source-building${presentMode ? " is-present-mode" : ""}${studioFullscreen ? " is-studio-fullscreen" : ""}`}
       data-present-mode={presentMode ? "true" : "false"}
+      data-studio-fullscreen={studioFullscreen ? "true" : "false"}
       data-model-status={ready ? "ready" : designed ? "designed" : previewMode ? "preview" : checking ? "checking" : model ? "unmatched" : "loading"} /* [SC-21 designed model] */
     >
       <div className="building-workspace">
@@ -3061,7 +3105,25 @@ function CatalogBuildingViewer({
                       <button type="button" data-testid="present-share-link" onClick={() => void handleCopyShareLink()}>
                         <Share2 size={14} /> Share view
                       </button>
-                      <button type="button" data-testid="present-exit-btn" onClick={() => setPresentMode(false)}>
+                      <button
+                        type="button"
+                        data-testid="present-tilt-shift"
+                        aria-pressed={tiltShift}
+                        title="24mm Architectural Tilt-Shift lens — keeps every vertical wall & mullion dead straight"
+                        onClick={() => setTiltShift((v) => !v)}
+                      >
+                        <ScanLine size={14} /> 24mm Tilt-Shift
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="present-fullscreen-studio"
+                        aria-pressed={studioFullscreen}
+                        title="Expand to edge-to-edge Full-Screen Presentation Studio (Esc exits)"
+                        onClick={() => setStudioFullscreen((v) => !v)}
+                      >
+                        {studioFullscreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />} {studioFullscreen ? "Exit Full-Screen" : "Full-Screen Studio"}
+                      </button>
+                      <button type="button" data-testid="present-exit-btn" onClick={() => { setStudioFullscreen(false); setTiltShift(false); setPresentMode(false); }}>
                         Exit
                       </button>
                     </div>

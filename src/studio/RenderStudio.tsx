@@ -14,6 +14,15 @@ import { BUILDING_CATALOG, fetchBuildingBytes, parseSourceBuilding, type SourceB
 import { getLastPlanTrace } from "./planTrace";
 import { canvasIsBlank } from "./canvasBlank";
 import { AI_OFF_MESSAGE, isProjectAiOff, subscribeAiPrivacy } from "./aiPrivacy";
+import { classifyPbrSurface, createPresentPbrLibrary, ensureWorldBoxUVs } from "./pbrTextures";
+import {
+  applyArchitecturalFrameFinish,
+  applyArchitecturalGlassStyle,
+  createCoastalSkyEnvironment,
+  frameFinishFromMaterialKey,
+  glassStyleFromMaterialKey,
+} from "./architecturalGlass";
+import { effectiveFrameFinish, effectiveGlassStyle, loadAppearance } from "./buildingAppearance";
 
 type RenderAiStatusProbe = { provider: string; model: string; configured: boolean; available: boolean; message: string };
 
@@ -241,7 +250,9 @@ export function RenderStudio() {
         renderer.setSize(1280, 720, false);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.1;
+        renderer.toneMappingExposure = 1.16;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
         const canvas = renderer.domElement;
         canvas.style.width = "1280px";
@@ -258,38 +269,13 @@ export function RenderStudio() {
         host.appendChild(canvas);
 
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color("#e4e6e9");
-        const hemi = new THREE.HemisphereLight("#ffffff", "#96968c", 2.0);
-        const sun = new THREE.DirectionalLight("#fff7e7", 2.6);
-        sun.position.set(-12, 22, 15);
-        scene.add(hemi, sun);
-
-        const ground = new THREE.Mesh(
-          new THREE.PlaneGeometry(500, 500),
-          new THREE.MeshStandardMaterial({ color: "#e3e4df", roughness: 1 }),
-        );
-        ground.rotation.x = -Math.PI / 2;
-        ground.position.y = -0.05;
-        scene.add(ground);
-
-        const disposables: Array<{ dispose(): void }> = [ground.geometry, ground.material];
-        for (const obj of stageModel.objects) {
-          const geom = new THREE.BufferGeometry();
-          geom.setAttribute("position", new THREE.Float32BufferAttribute(obj.positions, 3));
-          geom.setIndex(obj.indices);
-          geom.computeVertexNormals();
-          const matSpec = stageModel.materials[obj.material] ?? { color: "#c9c4b8", roughness: 0.75 };
-          const mat = new THREE.MeshStandardMaterial({
-            color: matSpec.color ?? "#c9c4b8",
-            roughness: matSpec.roughness ?? 0.75,
-            metalness: matSpec.metalness ?? 0.05,
-            transparent: (matSpec.opacity ?? 1) < 1,
-            opacity: matSpec.opacity ?? 1,
-            side: THREE.DoubleSide,
-          });
-          disposables.push(geom, mat);
-          scene.add(new THREE.Mesh(geom, mat));
-        }
+        scene.background = new THREE.Color("#b8d7f2");
+        const skyEnv = createCoastalSkyEnvironment(THREE, renderer);
+        if (skyEnv) scene.environment = skyEnv.envMap;
+        const pbrLib = createPresentPbrLibrary();
+        const savedAppearance = loadAppearance(window.localStorage, s.job.id);
+        const projectGlass = effectiveGlassStyle(savedAppearance);
+        const projectFrame = effectiveFrameFinish(savedAppearance);
 
         const bounds = new THREE.Box3(
           new THREE.Vector3(...stageModel.bounds.min),
@@ -298,6 +284,74 @@ export function RenderStudio() {
         const center = bounds.getCenter(new THREE.Vector3());
         const size = bounds.getSize(new THREE.Vector3());
         const span = Math.max(4, size.x, size.y, size.z);
+
+        const hemi = new THREE.HemisphereLight("#e6f2fc", "#8a8679", 2.05);
+        const sun = new THREE.DirectionalLight("#fff5e2", 3.4);
+        sun.position.set(center.x + span * 0.9, center.y + span * 1.1, center.z + span * 0.85);
+        sun.target.position.copy(center);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        sun.shadow.camera.left = -span * 1.4;
+        sun.shadow.camera.right = span * 1.4;
+        sun.shadow.camera.top = span * 1.4;
+        sun.shadow.camera.bottom = -span * 1.4;
+        sun.shadow.camera.near = 0.5;
+        sun.shadow.camera.far = span * 6;
+        sun.shadow.normalBias = 0.025;
+        scene.add(hemi, sun, sun.target);
+
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(500, 500),
+          new THREE.MeshStandardMaterial({ color: "#7f9460", roughness: 0.94 }),
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = bounds.min.y - 0.03;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        const disposables: Array<{ dispose(): void }> = [ground.geometry, ground.material, pbrLib];
+        if (skyEnv) disposables.push(skyEnv);
+        for (const obj of stageModel.objects) {
+          const geom = new THREE.BufferGeometry();
+          geom.setAttribute("position", new THREE.Float32BufferAttribute(obj.positions, 3));
+          geom.setIndex(obj.indices);
+          geom.computeVertexNormals();
+          ensureWorldBoxUVs(geom);
+          const matSpec = stageModel.materials[obj.material] ?? { color: "#c9c4b8", roughness: 0.75 };
+          const pbrKind = classifyPbrSurface(obj.material, obj.category);
+          const isGlass = pbrKind === "glass" || obj.material === "glass" || obj.material.startsWith("glass-");
+          const isFrame = obj.material === "frame" || obj.material.startsWith("frame-") || obj.material === "mullion";
+          const mat = isGlass
+            ? new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide })
+            : new THREE.MeshStandardMaterial({
+                color: matSpec.color ?? "#c9c4b8",
+                roughness: matSpec.roughness ?? 0.75,
+                metalness: matSpec.metalness ?? 0.05,
+                transparent: (matSpec.opacity ?? 1) < 1,
+                opacity: matSpec.opacity ?? 1,
+                side: THREE.DoubleSide,
+              });
+          if (isGlass) {
+            applyArchitecturalGlassStyle(THREE, mat, glassStyleFromMaterialKey(obj.material) ?? projectGlass);
+          } else if (isFrame) {
+            applyArchitecturalFrameFinish(mat, frameFinishFromMaterialKey(obj.material) ?? projectFrame);
+          } else {
+            const pair = pbrLib.get(pbrKind);
+            if (pair) {
+              mat.map = pair.map;
+              mat.bumpMap = pair.bumpMap;
+              mat.bumpScale = pair.bumpScale;
+              mat.roughness = pair.roughness;
+              mat.metalness = pair.metalness;
+            }
+          }
+          const mesh = new THREE.Mesh(geom, mat);
+          mesh.castShadow = !isGlass;
+          mesh.receiveShadow = true;
+          disposables.push(geom, mat);
+          scene.add(mesh);
+        }
+
         const camera = new THREE.PerspectiveCamera(38, 1280 / 720, 0.05, span * 20);
         if (captured?.camera) {
           camera.position.set(...captured.camera.position);

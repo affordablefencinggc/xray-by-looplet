@@ -530,6 +530,40 @@ export function createPresentEnvironment(
     landscapeGroup.add(shrub);
   }
 
+  // Slice 10: Foreground coastal kerb + sunlit asphalt street + overhead dappled tree-shadow caster
+  // Anchors the building to an authentic Australian suburban streetscape (excluded from takeoff).
+  const streetZ = layout.driveway.z + layout.driveway.d * 0.5 + 3.4;
+  const streetWidth = Math.max(layout.widthX * 3.6, 56);
+  const kerbGeo = new THREE.BoxGeometry(streetWidth, 0.16, 0.42);
+  const kerbMat = new THREE.MeshStandardMaterial({ color: "#dad6cc", roughness: 0.86, metalness: 0.02 });
+  const kerbMesh = new THREE.Mesh(kerbGeo, kerbMat);
+  kerbMesh.position.set(layout.cx, layout.groundY + 0.02, streetZ - 2.95);
+  kerbMesh.receiveShadow = true;
+  kerbMesh.castShadow = true;
+  landscapeGroup.add(kerbMesh);
+
+  const roadGeo = new THREE.BoxGeometry(streetWidth, 0.06, 5.6);
+  const roadMat = new THREE.MeshStandardMaterial({ color: "#4e5258", roughness: 0.94, metalness: 0.02 });
+  const roadMesh = new THREE.Mesh(roadGeo, roadMat);
+  roadMesh.position.set(layout.cx, layout.groundY - 0.03, streetZ);
+  roadMesh.receiveShadow = true;
+  landscapeGroup.add(roadMesh);
+  disposables.push(kerbGeo, kerbMat, roadGeo, roadMat);
+
+  // Foreground dappled street-tree shadow gobo (high overhanging canopy positioned off-camera along the street)
+  const goboGroup = new THREE.Group();
+  goboGroup.position.set(layout.cx + layout.widthX * 0.35, layout.groundY + 6.4, streetZ + 2.8);
+  for (let gi = 0; gi < 9; gi++) {
+    const ang = gi * 2.39996;
+    const rad = 0.7 + (gi % 3) * 0.95;
+    const leafCluster = new THREE.Mesh(tuftGeo, foliageMats[gi % 3]!);
+    leafCluster.position.set(Math.cos(ang) * rad * 1.4, (gi % 2) * 0.5, Math.sin(ang) * rad * 0.9);
+    leafCluster.scale.set(1.15, 0.42, 1.0);
+    leafCluster.castShadow = true;
+    goboGroup.add(leafCluster);
+  }
+  landscapeGroup.add(goboGroup);
+
   // Optional Minimal Architectural Entourage
   const entourageGroup = new THREE.Group();
   entourageGroup.name = "present-entourage-context";
