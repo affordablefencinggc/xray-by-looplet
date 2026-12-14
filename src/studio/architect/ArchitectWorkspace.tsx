@@ -1530,8 +1530,9 @@ export function ArchitectWorkspace() {
       setViewBox([bounds.min[0] - 1200, bounds.min[1] - 1200, Math.max(bounds.max[0] - bounds.min[0], 3000) + 2400, Math.max(bounds.max[1] - bounds.min[1], 3000) + 2400]);
       setFitToken(value => value + 1);
       const savedDraw = sessionRef.current.value;
-      const drawScript = buildDraftingScript(savedDraw, prepared.created.map((item) => item.id), levelId);
+      const drawScript = buildDraftingScript(savedDraw, prepared.created.map((item) => item.id), levelId, "draw");
       if (drawScript.steps.length > 0 && useAssistantPointer.getState().visible) {
+        setView("plan");
         if (drawScript.levelId && drawScript.levelId !== levelId) setLevelId(drawScript.levelId);
         // Bring both the CAD toolbar and 2D plan canvas cleanly into view so the user watches the AI draft live.
         const toolbarEl = document.querySelector<HTMLElement>(".arch-toolbar");
@@ -1576,8 +1577,9 @@ export function ArchitectWorkspace() {
       const bounds = projectBounds(prepared.draft);
       setViewBox([bounds.min[0] - 1200, bounds.min[1] - 1200, Math.max(bounds.max[0] - bounds.min[0], 3000) + 2400, Math.max(bounds.max[1] - bounds.min[1], 3000) + 2400]);
       setFitToken(value => value + 1);
-      const editScript = buildDraftingScript(saved, prepared.changed.map((item) => item.id), levelId);
+      const editScript = buildDraftingScript(saved, prepared.changed.map((item) => item.id), levelId, "edit");
       if (editScript.steps.length > 0 && useAssistantPointer.getState().visible) {
+        setView("plan");
         if (editScript.levelId && editScript.levelId !== levelId) setLevelId(editScript.levelId);
         const toolbarEl = document.querySelector<HTMLElement>(".arch-toolbar");
         const canvasFrame = svg.current?.closest<HTMLElement>(".arch-canvases");

@@ -248,4 +248,44 @@ describe("Live Assistant on-screen mouse pointer", () => {
     assert.equal(s.phase, "idle");
     assert.equal(s.drafting, null);
   });
+
+  it("infers real toolbar button pre-click targets and rich finish labels for edits, and resolves async choreography instantly in Node", async () => {
+    const api = useAssistantPointer.getState();
+    api.startTurn("ChatGPT");
+    await api.choreographToolPreAction("edit_architect_elements", {
+      operations: [{ kind: "set-opening", id: "win-1", glassStyle: "coastal-smoked", frameFinish: "monument-black" }],
+    });
+    assert.equal(useAssistantPointer.getState().phase, "tool");
+    assert.equal(useAssistantPointer.getState().preClickTool, "window");
+
+    await api.choreographToolPostAction("edit_architect_elements", false);
+    assert.equal(useAssistantPointer.getState().phase, "thinking");
+    assert.equal(useAssistantPointer.getState().preClickTool, null);
+
+    const proj = emptyProject("job-edit-label");
+    const lvl = proj.levels[0]!.id;
+    proj.walls.push({ ...newWall(proj, lvl, [0, 0], [6000, 0]), id: "w-1", bulgeMm: 850 });
+    proj.openings.push({
+      id: "win-1",
+      revision: 1,
+      wallId: "w-1",
+      tag: "W-LA",
+      kind: "window",
+      offset: 1200,
+      width: 2400,
+      height: 1800,
+      sill: 600,
+      hinge: "left",
+      swing: "in",
+      glassStyle: "coastal-smoked",
+      frameFinish: "monument-black",
+      privacyScreen: "vertical-black-battens",
+    });
+
+    const editScript = buildDraftingScript(proj, ["w-1", "win-1"], lvl, "edit");
+    assert.equal(editScript.mode, "edit");
+    assert.equal(editScript.steps.length, 2);
+    assert.match(editScript.steps[0]!.label, /Edit Wall · Arc 850 mm/);
+    assert.match(editScript.steps[1]!.label, /Window W-LA · Coastal Smoked Low-E · Monument Black/);
+  });
 });

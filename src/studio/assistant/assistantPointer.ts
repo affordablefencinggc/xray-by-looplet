@@ -1,7 +1,18 @@
 import { create } from "zustand";
 import { browserSingleton } from "../browserSingleton.ts";
 import { plainToolNames } from "./toolReceipt.ts";
+import {
+  PRIVACY_SCREENS,
+  getFrameFinish,
+  getGlassStyle,
+} from "../architecturalGlass.ts";
 import type { ArchitectProject, Point } from "../architect/model.ts";
+
+export type PointerCancelToken = {
+  readonly aborted: boolean;
+  addEventListener?(type: "abort", listener: () => void, options?: { once?: boolean }): void;
+  removeEventListener?(type: "abort", listener: () => void): void;
+};
 
 export type PointerPhase = "idle" | "thinking" | "tool" | "done";
 
@@ -23,6 +34,7 @@ export type PointerActionPlan = {
   label: string;
   target: PointerTargetKind;
   targetPane: string | null;
+  preClickTool: DraftingToolName | null;
   waypoints: PointerPoint[];
 };
 
@@ -69,6 +81,7 @@ export type DraftingStep =
 
 export type DraftingScript = {
   levelId: string;
+  mode?: "draw" | "edit";
   steps: DraftingStep[];
   /** Extra entity IDs beyond the animated step cap, revealed cleanly when playback ends. */
   tailIds: string[];
@@ -106,7 +119,9 @@ export type AssistantPointerState = {
   label: string;
   target: PointerTargetKind;
   targetPane: string | null;
+  preClickTool: DraftingToolName | null;
   waypoints: PointerPoint[];
+  clicking: boolean;
   clickNonce: number;
   actionNonce: number;
   /** Live stroke-by-stroke CAD drafting playback, null when idle or cancelled. */
@@ -118,6 +133,17 @@ export type AssistantPointerState = {
   startTurn: (providerLabel?: string) => void;
   notifyToolStart: (toolName: string, args?: Record<string, unknown>) => void;
   notifyToolEnd: (toolName: string, failed?: boolean) => void;
+  choreographToolPreAction: (
+    toolName: string,
+    args?: Record<string, unknown>,
+    cancel?: PointerCancelToken,
+  ) => Promise<void>;
+  choreographToolPostAction: (
+    toolName: string,
+    failed?: boolean,
+    cancel?: PointerCancelToken,
+  ) => Promise<void>;
+  waitForDraftingPlayback: (cancel?: PointerCancelToken) => Promise<void>;
   startDraftingPlayback: (script: DraftingScript) => boolean;
   cancelDraftingPlayback: () => void;
   finishTurn: (stopped?: boolean) => void;
@@ -299,11 +325,12 @@ export function buildDraftingScript(
   project: ArchitectProject,
   entityIds: readonly string[],
   preferredLevelId?: string | null,
+  mode: "draw" | "edit" = "draw",
 ): DraftingScript {
   const wanted = new Set(entityIds.filter((id) => typeof id === "string" && id.length > 0));
   const fallbackLevel = preferredLevelId || project.levels[0]?.id || "";
   if (wanted.size === 0 || !fallbackLevel) {
-    return { levelId: fallbackLevel, steps: [], tailIds: [] };
+    return { levelId: fallbackLevel, mode, steps: [], tailIds: [] };
   }
 
   const wallById = new Map(project.walls.map((w) => [w.id, w]));
@@ -347,11 +374,16 @@ export function buildDraftingScript(
 
   // 1. Walls (chained corner-to-corner)
   const levelWalls = project.walls.filter((w) => w.levelId === targetLevel && wanted.has(w.id));
+  const levelWallById = new Map(levelWalls.map((w) => [w.id, w]));
   for (const w of orderWallChain(levelWalls)) {
+    const srcWall = levelWallById.get(w.id);
+    const bulge = srcWall?.bulgeMm && Math.abs(srcWall.bulgeMm) >= 5 ? Math.round(Math.abs(srcWall.bulgeMm)) : 0;
+    const prefix = mode === "edit" ? "Edit Wall" : "Wall";
+    const wallLabel = bulge > 0 ? `${prefix} · Arc ${formatMm(bulge)}` : `${prefix} · ${formatMm(w.lengthMm)}`;
     allSteps.push({
       entityId: w.id,
       tool: "wall",
-      label: `Wall · ${formatMm(w.lengthMm)}`,
+      label: wallLabel,
       kind: "stroke",
       from: [w.from[0], w.from[1]],
       to: [w.to[0], w.to[1]],
@@ -415,10 +447,26 @@ export function buildDraftingScript(
     const t = Math.max(0.02, Math.min(0.98, (op.offset + op.width / 2) / len));
     const at: Point = [host.a[0] + dx * t, host.a[1] + dy * t];
     const isWindow = op.kind === "window";
+    const finishNotes: string[] = [];
+    if (op.glassStyle) {
+      finishNotes.push(getGlassStyle(op.glassStyle).label);
+    }
+    if (op.frameFinish) {
+      finishNotes.push(getFrameFinish(op.frameFinish).label);
+    }
+    if (op.privacyScreen && op.privacyScreen !== "none") {
+      const scr = PRIVACY_SCREENS.find((s) => s.id === op.privacyScreen);
+      if (scr) finishNotes.push(scr.label);
+    }
+    const baseNoun = isWindow ? "Window" : "Door";
+    const opLabel =
+      mode === "edit" && finishNotes.length > 0
+        ? `${baseNoun} ${op.tag} · ${finishNotes.slice(0, 2).join(" · ")}`
+        : `${mode === "edit" ? "Edit " : ""}${baseNoun} ${op.tag} · ${formatMm(op.width)}`;
     allSteps.push({
       entityId: op.id,
       tool: isWindow ? "window" : "door",
-      label: `${isWindow ? "Window" : "Door"} ${op.tag} · ${formatMm(op.width)}`,
+      label: opLabel,
       kind: "point",
       at,
     });
@@ -521,7 +569,7 @@ export function buildDraftingScript(
   const steps = allSteps.slice(0, MAX_ANIMATED_DRAFTING_STEPS);
   const tailIds = allSteps.slice(MAX_ANIMATED_DRAFTING_STEPS).map((s) => s.entityId);
 
-  return { levelId: targetLevel, steps, tailIds };
+  return { levelId: targetLevel, mode, steps, tailIds };
 }
 
 /**
@@ -644,10 +692,59 @@ function cleanSnippet(value: unknown, maxLen: number): string {
   return compact.length > maxLen ? `${compact.slice(0, maxLen - 1).trimEnd()}…` : compact;
 }
 
+function inferPreClickTool(toolName: string, args?: Record<string, unknown>): DraftingToolName | null {
+  if (toolName === "build_design_from_plan_trace") return "wall";
+  if (toolName !== "draw_architect_elements" && toolName !== "edit_architect_elements") return null;
+  const ops = Array.isArray(args?.operations) ? args.operations : [];
+  for (const op of ops) {
+    if (!op || typeof op !== "object") continue;
+    const kind = typeof (op as Record<string, unknown>).kind === "string" ? ((op as Record<string, unknown>).kind as string) : "";
+    switch (kind) {
+      case "wall":
+      case "set-wall":
+      case "footprint":
+      case "extrude":
+        return "wall";
+      case "door":
+        return "door";
+      case "window":
+      case "set-opening":
+        return "window";
+      case "slab":
+      case "set-slab":
+        return "slab";
+      case "roof":
+      case "set-roof":
+        return "roof";
+      case "stair":
+        return "stair";
+      case "column":
+        return "column";
+      case "beam":
+        return "beam";
+      case "balustrade":
+        return "balustrade";
+      case "skylight":
+        return "skylight";
+      case "room":
+      case "set-room":
+        return "room";
+      case "line":
+        return "line";
+      case "circle":
+        return "circle";
+      case "polyline":
+        return "polyline";
+    }
+  }
+  return "wall";
+}
+
 export function resolvePointerAction(toolName: string, args?: Record<string, unknown>): PointerActionPlan {
   const known = TOOL_TARGETS[toolName];
   const target: PointerTargetKind = known?.target ?? "workspace";
   let targetPane: string | null = null;
+  const preClickTool = inferPreClickTool(toolName, args);
   let label = known?.verb ?? plainToolNames(toolName.replace(/_/g, " "), [toolName]).replace(/^\w/, (c) => c.toUpperCase());
 
   if (toolName === "navigate_workspace") {
@@ -676,7 +773,7 @@ export function resolvePointerAction(toolName: string, args?: Record<string, unk
   const extracted = extractToolWaypoints(args);
   const waypoints = extracted.length ? extracted : defaultWaypointsForTarget(target);
 
-  return { label, target, targetPane, waypoints };
+  return { label, target, targetPane, preClickTool, waypoints };
 }
 
 export function clampPointerPosition(
@@ -700,6 +797,43 @@ export function clampPointerPosition(
 let settleTimer: ReturnType<typeof setTimeout> | null = null;
 let draftingRaf: number | null = null;
 let draftingSessionNonce = 0;
+const draftingDoneWaiters: Array<() => void> = [];
+
+function flushDraftingWaiters() {
+  while (draftingDoneWaiters.length > 0) {
+    const fn = draftingDoneWaiters.shift();
+    try {
+      fn?.();
+    } catch {
+      // ignore waiter errors
+    }
+  }
+}
+
+function shouldChoreographInBrowser(): boolean {
+  if (typeof window === "undefined" || typeof document === "undefined") return false;
+  if (typeof requestAnimationFrame !== "function") return false;
+  if (typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return false;
+  }
+  return true;
+}
+
+function waitCancellable(ms: number, cancel?: PointerCancelToken): Promise<void> {
+  if (ms <= 0 || cancel?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cancel?.removeEventListener?.("abort", finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, ms);
+    cancel?.addEventListener?.("abort", finish, { once: true });
+  });
+}
 
 function clearSettleTimer() {
   if (settleTimer !== null) {
@@ -714,6 +848,7 @@ function stopDraftingRaf() {
     cancelAnimationFrame(draftingRaf);
   }
   draftingRaf = null;
+  flushDraftingWaiters();
 }
 
 type TimelineSegment =
@@ -808,7 +943,9 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
     label: "",
     target: "workspace",
     targetPane: null,
+    preClickTool: null,
     waypoints: defaultWaypointsForTarget("workspace"),
+    clicking: false,
     clickNonce: 0,
     actionNonce: 0,
     drafting: null,
@@ -819,7 +956,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
       if (!visible) {
         stopDraftingRaf();
         const hadFinishPending = get().finishPending;
-        set({ visible: false, drafting: null, finishPending: false });
+        set({ visible: false, clicking: false, preClickTool: null, drafting: null, finishPending: false });
         if (hadFinishPending) scheduleDoneSettle();
         return;
       }
@@ -842,7 +979,9 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         label: "Thinking…",
         target: "workspace",
         targetPane: null,
+        preClickTool: null,
         waypoints: defaultWaypointsForTarget("workspace"),
+        clicking: false,
         drafting: null,
         finishPending: false,
         actionNonce: state.actionNonce + 1,
@@ -860,7 +999,9 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         label: plan.label,
         target: plan.target,
         targetPane: plan.targetPane,
+        preClickTool: plan.preClickTool,
         waypoints: plan.waypoints,
+        clicking: false,
         drafting: null,
         finishPending: false,
         clickNonce: state.clickNonce + 1,
@@ -877,10 +1018,76 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         return {
           phase: "thinking",
           toolName: null,
+          preClickTool: null,
+          clicking: false,
           label: failed ? "Reviewing next step…" : "Thinking…",
           clickNonce: failed ? state.clickNonce : state.clickNonce + 1,
         };
       });
+    },
+
+    waitForDraftingPlayback: async (cancel) => {
+      if (!get().drafting || !get().visible || !shouldChoreographInBrowser() || cancel?.aborted) {
+        return;
+      }
+      await new Promise<void>((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          cancel?.removeEventListener?.("abort", onAbort);
+          resolve();
+        };
+        const onAbort = () => {
+          get().cancelDraftingPlayback();
+          finish();
+        };
+        draftingDoneWaiters.push(finish);
+        cancel?.addEventListener?.("abort", onAbort, { once: true });
+        if (!get().drafting || !get().visible || cancel?.aborted) {
+          finish();
+        }
+      });
+    },
+
+    choreographToolPreAction: async (toolName, args, cancel) => {
+      // Wait for any previous live drafting playback to finish before clicking the next control
+      // (prevents e.g. show_design_in_model from cancelling wall/window strokes after 10 ms!).
+      if (get().drafting && get().visible && shouldChoreographInBrowser()) {
+        await get().waitForDraftingPlayback(cancel);
+      }
+      if (cancel?.aborted) return;
+
+      get().notifyToolStart(toolName, args);
+
+      // In Node tests, when pointer is hidden, or under reduced motion: zero delay.
+      if (!get().visible || !shouldChoreographInBrowser()) return;
+
+      // 1. Let the cursor glide smoothly onto the real target tab/button/control.
+      await waitCancellable(310, cancel);
+      if (cancel?.aborted || !get().visible) return;
+
+      // 2. Physical click press + expanding amber click ripple (browser-extension style).
+      set((prev) => (prev.active && prev.toolName === toolName ? { clicking: true, clickNonce: prev.clickNonce + 1 } : prev));
+      await waitCancellable(150, cancel);
+      if (cancel?.aborted) {
+        set({ clicking: false });
+        return;
+      }
+      set((prev) => (prev.active ? { clicking: false } : prev));
+      await waitCancellable(70, cancel);
+    },
+
+    choreographToolPostAction: async (toolName, failed = false, cancel) => {
+      if (!failed && get().drafting && get().visible && shouldChoreographInBrowser()) {
+        // Hold until the live 60 fps stroke-by-stroke drafting choreography finishes cleanly
+        // so the user watches walls, doors, windows, slabs & roofs draw themselves in real time.
+        await get().waitForDraftingPlayback(cancel);
+      } else if (!failed && get().visible && shouldChoreographInBrowser() && !cancel?.aborted) {
+        // Keep brief non-drafting actions visible for a human-readable beat so clicks never vanish in 5 ms.
+        await waitCancellable(220, cancel);
+      }
+      get().notifyToolEnd(toolName, failed);
     },
 
     startDraftingPlayback: (script) => {
@@ -899,8 +1106,10 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
       if (segments.length === 0 || totalMs <= 0) return false;
 
       const hidden = new Set<string>();
-      for (const st of script.steps) hidden.add(st.entityId);
-      for (const id of script.tailIds) hidden.add(id);
+      if (script.mode !== "edit") {
+        for (const st of script.steps) hidden.add(st.entityId);
+        for (const id of script.tailIds) hidden.add(id);
+      }
 
       const firstStep = script.steps[0]!;
       let lastRevealedStep = -1;
@@ -945,14 +1154,16 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
           const shouldFinish = get().finishPending;
           set((prev) => ({
             drafting: null,
+            clicking: false,
             clickNonce: prev.clickNonce + 1,
           }));
+          flushDraftingWaiters();
           if (shouldFinish) {
             scheduleDoneSettle();
           } else {
             set((prev) =>
               prev.active && prev.phase === "tool" && prev.target === "design-2d"
-                ? { phase: "thinking", toolName: null, label: "Thinking…" }
+                ? { phase: "thinking", toolName: null, preClickTool: null, label: "Thinking…" }
                 : prev,
             );
           }
@@ -1056,6 +1267,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
 
         set((prev) => ({
           label,
+          clicking: shouldClick,
           clickNonce: shouldClick ? prev.clickNonce + 1 : prev.clickNonce,
           drafting: {
             levelId: script.levelId,
@@ -1098,6 +1310,8 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
           toolName: null,
           label: "",
           targetPane: null,
+          preClickTool: null,
+          clicking: false,
           drafting: null,
           finishPending: false,
         });
@@ -1121,7 +1335,9 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         label: "",
         target: "workspace",
         targetPane: null,
+        preClickTool: null,
         waypoints: defaultWaypointsForTarget("workspace"),
+        clicking: false,
         drafting: null,
         finishPending: false,
       });

@@ -32,12 +32,17 @@
   border-radius: 7px;
   border: 2px solid #d97706;
   box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
-  background: rgba(245, 158, 11, 0.12);
+  background: rgba(245, 158, 11, 0.14);
   transition:
     transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
     width 160ms cubic-bezier(0.22, 1, 0.36, 1),
     height 160ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 140ms ease;
+}
+
+.assistant-pointer-spotlight.is-tool-button.is-clicking {
+  background: rgba(245, 158, 11, 0.28);
+  box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.34);
 }
 
 .assistant-pointer-cursor {
@@ -75,6 +80,14 @@
 
 .assistant-pointer-cursor.is-tool .assistant-pointer-arrow {
   transform: scale(1.04);
+}
+
+.assistant-pointer-cursor.is-clicking .assistant-pointer-arrow {
+  transform: scale(0.84) translate(2px, 2px);
+}
+
+.assistant-pointer-cursor.is-thinking {
+  opacity: 0.9;
 }
 
 .assistant-pointer-ripple {

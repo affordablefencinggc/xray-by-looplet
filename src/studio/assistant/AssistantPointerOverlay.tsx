@@ -77,6 +77,76 @@ function carveClearOfAssistant(box: Box): Box {
   return box;
 }
 
+function findButtonMatching(selectors: string[], pattern: RegExp): Box | null {
+  for (const sel of selectors) {
+    const btns = Array.from(document.querySelectorAll<HTMLButtonElement>(sel));
+    const match = btns.find((btn) => pattern.test((btn.textContent || btn.getAttribute("aria-label") || btn.title || "").trim()));
+    const box = usableBox(match, 20);
+    if (box) return box;
+  }
+  return null;
+}
+
+/**
+ * Parks the cursor calmly next to the Live Assistant panel edge while waiting for the LLM,
+ * eliminating distracting left-to-right roaming across the active drawing or 3D viewport.
+ */
+function resolveThinkingDock(): { x: number; y: number } {
+  const panel = usableBox(document.getElementById("live-assistant-panel"), 120);
+  if (panel) {
+    const x = panel.left > 140 ? panel.left - 34 : Math.min(window.innerWidth - 42, panel.left + panel.width + 24);
+    const y = Math.max(76, Math.min(window.innerHeight - 110, panel.top + 88));
+    return { x, y };
+  }
+  return {
+    x: Math.max(48, window.innerWidth - 54),
+    y: 82,
+  };
+}
+
+/**
+ * Resolves an exact interactive button/tab on screen for browser-extension style clicking.
+ */
+function resolveActionButtonBox(
+  toolName: string | null,
+  target: PointerTargetKind,
+  targetPane: string | null,
+  preClickTool: DraftingToolName | null,
+): Box | null {
+  if (toolName === "navigate_workspace" || target === "nav-tab") {
+    return findNavTabBox(targetPane);
+  }
+  if (preClickTool && (toolName === "draw_architect_elements" || toolName === "edit_architect_elements" || toolName === "build_design_from_plan_trace")) {
+    const btn = findArchitectToolBox(preClickTool);
+    if (btn) return btn;
+  }
+  if (toolName === "show_design_in_model") {
+    return (
+      firstUsable(['[data-testid="open-in-rich-3d-btn"]'], 20) ??
+      findNavTabBox("model")
+    );
+  }
+  if (toolName === "capture_workspace_image") {
+    return (
+      firstUsable(['[data-testid="present-capture-still-btn"]', '[data-testid="building-4k-btn"]'], 20) ??
+      findButtonMatching([".arch-3d-tools button", ".building-top-bar button", ".present-bar button"], /^(png|4k|capture)/i)
+    );
+  }
+  if (toolName === "save_project") {
+    return findButtonMatching([".studio-header button", "header button"], /^save\b/i);
+  }
+  if (toolName === "capture_project_backup") {
+    return findButtonMatching([".studio-header button", "header button"], /backup/i);
+  }
+  if (toolName === "undo_architect_change") {
+    return findButtonMatching([".arch-toolbar button", ".studio-header button"], /undo/i);
+  }
+  if (toolName === "export_design_file") {
+    return findButtonMatching([".arch-toolbar button", ".studio-header button", "main button"], /export|dxf|ifc/i);
+  }
+  return null;
+}
+
 function resolveTargetBox(target: PointerTargetKind, targetPane: string | null): { box: Box; showHalo: boolean } {
   let found: Box | null = null;
   let showHalo = true;
@@ -174,10 +244,13 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
   const active = useAssistantPointer((s) => s.active);
   const phase = useAssistantPointer((s) => s.phase);
   const providerLabel = useAssistantPointer((s) => s.providerLabel);
+  const toolName = useAssistantPointer((s) => s.toolName);
   const label = useAssistantPointer((s) => s.label);
   const target = useAssistantPointer((s) => s.target);
   const targetPane = useAssistantPointer((s) => s.targetPane);
+  const preClickTool = useAssistantPointer((s) => s.preClickTool);
   const waypoints = useAssistantPointer((s) => s.waypoints);
+  const clicking = useAssistantPointer((s) => s.clicking);
   const clickNonce = useAssistantPointer((s) => s.clickNonce);
   const actionNonce = useAssistantPointer((s) => s.actionNonce);
   const drafting = useAssistantPointer((s) => s.drafting);
@@ -190,7 +263,7 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
     flipX: false,
     flipY: false,
   });
-  const [halo, setHalo] = useState<Box | null>(null);
+  const [halo, setHalo] = useState<{ box: Box; isButton: boolean } | null>(null);
   const [viewportWidth, setViewportWidth] = useState(() => (typeof window === "undefined" ? 1280 : window.innerWidth));
 
   // Reset waypoint index whenever a new action starts.
@@ -222,7 +295,7 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
             const cx = toolBox.left + toolBox.width * 0.5;
             const cy = toolBox.top + toolBox.height * 0.55;
             setCoords(clampPointerPosition(cx, cy, window.innerWidth, window.innerHeight));
-            setHalo(null);
+            setHalo({ box: toolBox, isButton: true });
             return;
           }
         }
@@ -236,12 +309,32 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
         }
       }
 
-      // Priority 2: Standard tool target (nav tab, viewer canvas, drawings sheet, takeoff, etc.)
+      // Priority 2: Calmly dock next to the Live Assistant panel while waiting for the model (no left-to-right drift!).
+      if (phase === "thinking") {
+        const dock = resolveThinkingDock();
+        setCoords(clampPointerPosition(dock.x, dock.y, window.innerWidth, window.innerHeight));
+        setHalo(null);
+        return;
+      }
+
+      // Priority 3: Exact interactive DOM button / tab click target (browser-extension style).
+      if (phase === "tool") {
+        const actionBtn = resolveActionButtonBox(toolName, target, targetPane, preClickTool);
+        if (actionBtn) {
+          const cx = actionBtn.left + actionBtn.width * 0.5;
+          const cy = actionBtn.top + actionBtn.height * 0.54;
+          setCoords(clampPointerPosition(cx, cy, window.innerWidth, window.innerHeight));
+          setHalo({ box: actionBtn, isButton: true });
+          return;
+        }
+      }
+
+      // Priority 4: Standard workspace surface (3D viewer canvas, drawings sheet, takeoff, etc.)
       const { box, showHalo } = resolveTargetBox(target, targetPane);
       const pt = waypoints[stepIndex % Math.max(1, waypoints.length)] ?? { x: 0.5, y: 0.5 };
       const raw = pointInBox(box, pt);
       setCoords(clampPointerPosition(raw.x, raw.y, window.innerWidth, window.innerHeight));
-      setHalo(phase === "tool" && showHalo ? box : null);
+      setHalo(phase === "tool" && showHalo ? { box, isButton: false } : null);
     };
     update();
     window.addEventListener("resize", update);
@@ -250,7 +343,7 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };
-  }, [active, visible, phase, target, targetPane, waypoints, stepIndex, actionNonce, drafting]);
+  }, [active, visible, phase, toolName, target, targetPane, preClickTool, waypoints, stepIndex, actionNonce, drafting]);
 
   if (typeof document === "undefined" || !active) return null;
 
@@ -268,19 +361,21 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
         <div className="assistant-pointer-layer" aria-hidden="true" data-testid="assistant-pointer-layer">
           {halo && (
             <div
-              className={`assistant-pointer-spotlight${drafting?.toolbarClickTool ? " is-tool-button" : ""}`}
+              className={`assistant-pointer-spotlight${halo.isButton ? " is-tool-button" : ""}${clicking ? " is-clicking" : ""}`}
+              data-testid="assistant-pointer-spotlight"
               style={{
-                transform: `translate3d(${Math.round(halo.left)}px, ${Math.round(halo.top)}px, 0)`,
-                width: `${Math.round(halo.width)}px`,
-                height: `${Math.round(halo.height)}px`,
+                transform: `translate3d(${Math.round(halo.box.left)}px, ${Math.round(halo.box.top)}px, 0)`,
+                width: `${Math.round(halo.box.width)}px`,
+                height: `${Math.round(halo.box.height)}px`,
               }}
             />
           )}
           <div
-            className={`assistant-pointer-cursor is-${phase}${cursorModeClass}${coords.flipX ? " is-flip-x" : ""}${coords.flipY ? " is-flip-y" : ""}`}
+            className={`assistant-pointer-cursor is-${phase}${cursorModeClass}${clicking ? " is-clicking" : ""}${coords.flipX ? " is-flip-x" : ""}${coords.flipY ? " is-flip-y" : ""}`}
             data-testid="assistant-pointer-cursor"
             data-phase={phase}
             data-target={target}
+            data-clicking={clicking ? "true" : "false"}
             data-drafting-tool={drafting?.activeTool ?? ""}
             data-drafting-tracking={drafting?.tracking ? "true" : "false"}
             style={{ transform: `translate3d(${coords.x}px, ${coords.y}px, 0)` }}

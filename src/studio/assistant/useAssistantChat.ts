@@ -373,7 +373,7 @@ export function useAssistantChat(jobId: string) {
           if (noTools) throw Error('Tools are prohibited for this request; no project action was executed.');
           // The governed call checks live permission for each action, including resumed tasks.
           return governed!.call(name, args, async () => {
-            useAssistantPointer.getState().notifyToolStart(name, args);
+            await useAssistantPointer.getState().choreographToolPreAction(name, args, signal);
             let failed = false;
             try {
               const res = await callAssistantTool(name, args, signal, { allowProjectEdits: editsDeclared, provider });
@@ -383,7 +383,7 @@ export function useAssistantChat(jobId: string) {
               failed = true;
               throw err;
             } finally {
-              useAssistantPointer.getState().notifyToolEnd(name, failed);
+              await useAssistantPointer.getState().choreographToolPostAction(name, failed, signal);
             }
           }, signal);
         },
