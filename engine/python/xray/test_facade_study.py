@@ -139,7 +139,8 @@ class FacadeStudyTests(unittest.TestCase):
 
     def test_limits_and_effects(self):
         for invalid in (dict(corner_radius=0), dict(depth=math.inf), dict(slope=math.nan),
-                        dict(seed=False), dict(fin_pitch=0), dict(backdrop="unknown")):
+                        dict(seed=False), dict(fin_pitch=0), dict(backdrop="unknown"),
+                        dict(clump_spread=0), dict(overhang=3), dict(seed_density=-1)):
             with self.assertRaises(BuildingError):
                 Study(**invalid)
         changed = build_study(Study(fin_pitch=.26, corner_radius=1.8, backdrop="none"))

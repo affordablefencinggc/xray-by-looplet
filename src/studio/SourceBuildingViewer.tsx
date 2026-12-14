@@ -934,6 +934,7 @@ export function createBuildingScene(
         // Orient the study street to the morning sun, independent of project north.
         const sunOffset = sunOffsetFromPreset(studyScene ? { ...preset, sunAzimuthDeg: preset.sunAzimuthDeg - 158 } : preset, Math.max(span * 1.4, 24));
         surfaces?.set(presetId,sunOffset);
+        surfaces?.renderPlanterShadow(renderer, scene, parts, meshMap, sunOffset);
         sun.position.set(center.x + sunOffset[0], center.y + sunOffset[1], center.z + sunOffset[2]);
         sun.color.set(preset.sunColor);
         sun.intensity = preset.sunIntensity;

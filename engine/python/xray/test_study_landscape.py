@@ -105,9 +105,23 @@ class StudyLandscapeTests(unittest.TestCase):
             self.assertLess(max(z for _, _, z in tips), 1.85)
             self.assertTrue(any(y < .20 and x > -8.5 for x, y, _ in tips))
             self.assertTrue(any(y > .33 and x < -9 for x, y, _ in tips))
+            curve = [(x, y, z) for points, _, mat in parts.values()
+                     if mat.startswith("garden-") for x, y, z in points
+                     if -7.83 < x < -6.75 and .85 < z < 2.25 and .01 < y < .42
+                     and math.hypot(x + 7.83, z - .87) > .85]
+            self.assertGreater(len(curve), 150)
+            self.assertLess(max(z for _, _, z in curve), 1.85)
             heads = parts["site-straw"][0]
             self.assertGreater(max(y for _, y, _ in heads), 1.15)
             self.assertNotIn("site-straw", self.plain)
+
+    def test_planter_controls_preserve_trees_and_street(self):
+        wider = scene(clump_spread=1.25, overhang=1.2, seed_density=1.2)
+        self.assertNotEqual(wider["site-straw"], self.full["site-straw"])
+        self.assertGreater(len(wider["site-straw"][1]), len(self.full["site-straw"][1]))
+        for key in ("site-street", "site-drive", "site-lawn", "site-kerb",
+                    "site-path", "site-mulch", "site-canopy", "site-bark", "site-gum"):
+            self.assertEqual(wider[key], self.full[key], key)
 
     def test_crowned_road_covers_portrait_and_landscape_view(self):
         road = self.plain["site-street"][0]
@@ -137,5 +151,14 @@ class StudyLandscapeTests(unittest.TestCase):
         for bad in (float("nan"), float("inf"), True):
             with self.assertRaises(ValueError):
                 scene(slope=bad)
+            with self.assertRaises(ValueError):
+                scene(clump_spread=bad)
+            with self.assertRaises(ValueError):
+                scene(overhang=bad)
+            with self.assertRaises(ValueError):
+                scene(seed_density=bad)
+        for bad_kw in (dict(clump_spread=0.2), dict(overhang=2.0), dict(seed_density=-0.1)):
+            with self.assertRaises(ValueError):
+                scene(**bad_kw)
         with self.assertRaises(ValueError):
             scene(seed=None)

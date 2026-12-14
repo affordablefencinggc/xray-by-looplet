@@ -71,6 +71,9 @@ const common = `
 varying vec3 vStreet;
 uniform sampler2D uTree;
 uniform sampler2D uGrove;
+uniform sampler2D uPlanterShadow;
+uniform mat4 uPlanterShadowMatrix;
+uniform float uPlanterShadowOn;
 uniform vec3 uSun;
 uniform float uDay;
 uniform float uShade;
@@ -79,6 +82,12 @@ float grain(vec2 p) { return texture2D(uTree,p).g - .5; }
 float joint(float p, float w) {
   float delta = max(fwidth(p), .0001);
   return 1. - smoothstep(max(w-delta,0.), w+delta, abs(fract(p+.5)-.5));
+}
+float planterDepth(vec2 uv) {
+  return dot(texture2D(uPlanterShadow, uv), vec4(255./256., 255./65536., 255./16777216., 1./16777216.));
+}
+float planterHit(vec2 uv, float zRef) {
+  return step(planterDepth(uv), zRef);
 }`;
 
 const glazing = `
@@ -138,7 +147,54 @@ function surface(key: string) {
       float eave = min(abs(vStreet.y-2.13),abs(vStreet.y-4.99));
       float edge = smoothstep(.02,.48,vStreet.z);
       float contact = exp(-5.*eave)*(.48-.22*edge);
-      outgoingLight *= vec3(.95,.91,.89)*(.98-contact+.09*grain(vStreet.xy*.17));
+      vec3 plaster = vec3(.95,.91,.89)*(.98-contact+.09*grain(vStreet.xy*.17));
+      // Local high-res geometry-driven planter grass shadows on the white planter box only.
+      if (uPlanterShadowOn > .5 && vStreet.x > -10.65 && vStreet.x < -6.90
+          && vStreet.y > -.30 && vStreet.y < .45 && vStreet.z > -.15) {
+        vec4 ps = uPlanterShadowMatrix * vec4(vStreet, 1.);
+        vec3 pndc = ps.xyz / max(ps.w, .0001) * .5 + .5;
+        if (pndc.x > .01 && pndc.x < .99 && pndc.y > .01 && pndc.y < .99 && pndc.z > 0. && pndc.z < 1.) {
+          float px = 1. / 2048.;
+          float zRef = pndc.z - .00045;
+          // Center-weighted 5-tap fine PCF (~1.4 mm penumbra) preserves razor-crisp narrow
+          // diagonal shadows from 4-8 mm overhanging grass blades without smearing them out.
+          float fine = (
+            planterHit(pndc.xy, zRef) * .40 +
+            planterHit(pndc.xy + vec2( .65,  0.) * px, zRef) * .15 +
+            planterHit(pndc.xy + vec2(-.65,  0.) * px, zRef) * .15 +
+            planterHit(pndc.xy + vec2( 0.,  .65) * px, zRef) * .15 +
+            planterHit(pndc.xy + vec2( 0., -.65) * px, zRef) * .15
+          );
+          // Broad 8-tap soft canopy penumbra (~26-50 mm) for lush billowing overhang shading.
+          float soft = (
+            planterHit(pndc.xy + vec2( 12.,   0.) * px, zRef) +
+            planterHit(pndc.xy + vec2(-12.,   0.) * px, zRef) +
+            planterHit(pndc.xy + vec2(  0.,  12.) * px, zRef) +
+            planterHit(pndc.xy + vec2(  0., -12.) * px, zRef) +
+            planterHit(pndc.xy + vec2( 19.,  19.) * px, zRef) +
+            planterHit(pndc.xy + vec2(-19.,  19.) * px, zRef) +
+            planterHit(pndc.xy + vec2( 19., -19.) * px, zRef) +
+            planterHit(pndc.xy + vec2(-19., -19.) * px, zRef)
+          ) / 8.;
+          // Wider diffuse ambient-occlusion probe (~55-85 mm) for soft grass-pocket grounding.
+          float cushion = (
+            planterHit(pndc.xy + vec2( 28.,  10.) * px, zRef) +
+            planterHit(pndc.xy + vec2(-28.,  10.) * px, zRef) +
+            planterHit(pndc.xy + vec2(  0.,  30.) * px, zRef) +
+            planterHit(pndc.xy + vec2( 22., -22.) * px, zRef)
+          ) / 4.;
+          vec3 worldN = normalize(inverseTransformDirection(normal, viewMatrix));
+          float sunFace = smoothstep(-.12, .24, dot(worldN, uSun));
+          float rimProx = exp(-max(0., .43 - vStreet.y) * 3.1);
+          // Linear-space shadow attenuation calibrated for ACESFilmic + sRGB white lime plaster:
+          // crisp fine diagonal blade shadows + soft billowing mound shadow + lip contact AO.
+          float directGrass = (fine * .78 + soft * .36) * sunFace * uDay;
+          float rimContact = max(soft, cushion * .85) * rimProx * (.44 + .26 * (1. - sunFace)) * (.35 + .65 * uDay);
+          float grassShade = clamp(directGrass + rimContact, 0., .92);
+          plaster *= mix(vec3(1.), vec3(.28, .32, .40), grassShade);
+        }
+      }
+      outgoingLight *= plaster;
     `;
     case "soffit": return `
       float line = joint(vStreet.z*8.,.022);
@@ -159,14 +215,27 @@ function surface(key: string) {
   }
 }
 
+const PLANTER_CASTER_SKIP = new Set(["garden-mulch", "garden-bark", "garden-gum", "garden-canopy"]);
+
 export function studySurfaces(garden: boolean, slope: number) {
   const street = {
     uStreetSettings: { value: new THREE.Vector4() },
     uBitumen: { value: null as THREE.DataTexture | null },
     uDivider: { value: -1 },
   };
+  const blankDepth = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  blankDepth.needsUpdate = true;
+  let planterTarget: THREE.WebGLRenderTarget | null = null;
+  let planterDepthMat: THREE.MeshDepthMaterial | null = null;
+  const planterCam = new THREE.OrthographicCamera(-2.15, 2.15, 1.35, -1.35, 0.15, 5.4);
+  const planterFocus = new THREE.Vector3(-8.75, 0.34, 1.18);
+  const planterSunDir = new THREE.Vector3();
+  const clearColorScratch = new THREE.Color();
   const uniforms = {
     uTree: { value: canopy(false) }, uGrove: { value: canopy(true) },
+    uPlanterShadow: { value: blankDepth as THREE.Texture },
+    uPlanterShadowMatrix: { value: new THREE.Matrix4() },
+    uPlanterShadowOn: { value: 0 },
     uSun: { value: new THREE.Vector3() }, uDay: { value: 1 },
     uShade: { value: 0 }, uSlope: { value: slope },
   };
@@ -195,6 +264,82 @@ export function studySurfaces(garden: boolean, slope: number) {
           "#include <opaque_fragment>", code+"\n#include <opaque_fragment>");
       };
     },
+    renderPlanterShadow(
+      renderer: THREE.WebGLRenderer,
+      scene: THREE.Scene,
+      parts: Map<string, { material: string }>,
+      meshes: Map<string, THREE.Mesh>,
+      offset: readonly number[],
+    ) {
+      if (!garden || (offset[1] ?? 0) <= 0.05) {
+        uniforms.uPlanterShadowOn.value = 0;
+        return;
+      }
+      if (!planterTarget) {
+        planterTarget = new THREE.WebGLRenderTarget(2048, 2048, {
+          minFilter: THREE.NearestFilter,
+          magFilter: THREE.NearestFilter,
+          generateMipmaps: false,
+          depthBuffer: true,
+          stencilBuffer: false,
+          colorSpace: THREE.NoColorSpace,
+        });
+      }
+      if (!planterDepthMat) {
+        planterDepthMat = new THREE.MeshDepthMaterial({
+          depthPacking: THREE.RGBADepthPacking,
+          side: THREE.DoubleSide,
+        });
+      }
+      planterSunDir.set(offset[0] ?? 0, offset[1] ?? 1, offset[2] ?? 0).normalize();
+      planterCam.position.copy(planterFocus).addScaledVector(planterSunDir, 2.65);
+      planterCam.lookAt(planterFocus);
+      planterCam.updateMatrixWorld();
+      planterCam.updateProjectionMatrix();
+      uniforms.uPlanterShadowMatrix.value.multiplyMatrices(
+        planterCam.projectionMatrix,
+        planterCam.matrixWorldInverse,
+      );
+
+      const casterSet = new Set<THREE.Object3D>();
+      for (const [id, mesh] of meshes) {
+        const mat = parts.get(id)?.material ?? "";
+        if (mat.startsWith("garden-") && !PLANTER_CASTER_SKIP.has(mat)) casterSet.add(mesh);
+      }
+      if (!casterSet.size) {
+        uniforms.uPlanterShadowOn.value = 0;
+        return;
+      }
+      const prevTarget = renderer.getRenderTarget();
+      const prevOverride = scene.overrideMaterial;
+      const prevBg = scene.background;
+      const prevAutoClear = renderer.autoClear;
+      const prevShadow = renderer.shadowMap.enabled;
+      renderer.getClearColor(clearColorScratch);
+      const prevClearAlpha = renderer.getClearAlpha();
+      const prevVis = scene.children.map((child) => child.visible);
+      try {
+        for (const child of scene.children) child.visible = casterSet.has(child);
+        scene.overrideMaterial = planterDepthMat;
+        scene.background = null;
+        renderer.shadowMap.enabled = false;
+        renderer.autoClear = true;
+        renderer.setRenderTarget(planterTarget);
+        renderer.setClearColor(0xffffff, 1);
+        renderer.clear();
+        renderer.render(scene, planterCam);
+        uniforms.uPlanterShadow.value = planterTarget.texture;
+        uniforms.uPlanterShadowOn.value = 1;
+      } finally {
+        for (let i = 0; i < scene.children.length; i++) scene.children[i]!.visible = prevVis[i]!;
+        scene.overrideMaterial = prevOverride;
+        scene.background = prevBg;
+        renderer.shadowMap.enabled = prevShadow;
+        renderer.autoClear = prevAutoClear;
+        renderer.setClearColor(clearColorScratch, prevClearAlpha);
+        renderer.setRenderTarget(prevTarget);
+      }
+    },
     tune(settings: StreetSettings, divider: number) {
       street.uStreetSettings.value.set(settings.shade/100,settings.gaps/100,settings.aggregate/100,settings.wear/100);
       street.uDivider.value = divider;
@@ -208,6 +353,9 @@ export function studySurfaces(garden: boolean, slope: number) {
       street.uBitumen.value?.dispose();
       uniforms.uTree.value?.dispose();
       uniforms.uGrove.value?.dispose();
+      blankDepth.dispose();
+      planterTarget?.dispose();
+      planterDepthMat?.dispose();
     },
   };
 }

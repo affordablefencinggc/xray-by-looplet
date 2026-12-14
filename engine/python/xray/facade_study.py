@@ -44,10 +44,15 @@ class Study:
     slope: float = .168
     seed: int = 42
     backdrop: str = "garden"
+    clump_spread: float = 1.0
+    overhang: float = 1.0
+    seed_density: float = 1.0
 
     def __post_init__(self):
         for name, low, high in (("depth", 6, 12), ("corner_radius", .45, 1.8),
-                                ("fin_pitch", .085, .28), ("slope", 0, .2)):
+                                ("fin_pitch", .085, .28), ("slope", 0, .2),
+                                ("clump_spread", .6, 1.5), ("overhang", .5, 1.5),
+                                ("seed_density", 0., 1.5)):
             n = getattr(self, name)
             if type(n) not in (float, int) or not low <= n <= high:
                 raise BuildingError(f"{name} must be between {low} and {high}")
@@ -391,7 +396,11 @@ def build_study(spec=Study()):
     facade.entry()
     if spec.backdrop != "none":
         facade.letterbox()
-        build_landscape(facade.add, slope=spec.slope, seed=spec.seed, depth=spec.depth, garden=spec.backdrop == "garden")
+        build_landscape(
+            facade.add, slope=spec.slope, seed=spec.seed, depth=spec.depth,
+            garden=spec.backdrop == "garden", clump_spread=spec.clump_spread,
+            overhang=spec.overhang, seed_density=spec.seed_density,
+        )
     objects = facade.objects
     axes = [[f(obj["positions"][i::3]) for obj in objects] for f in (min, max) for i in range(3)]
     bounds = {"min": [min(v) for v in axes[:3]], "max": [max(v) for v in axes[3:]]}

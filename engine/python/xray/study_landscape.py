@@ -222,76 +222,288 @@ def _tussock(meshes, rng, x, y, z, h, blades, tones):
             mesh.patch(points, (0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6))
 
 
-def _planter_grass(meshes, rng):
-    """Arching sedge crowns with a lower skirt of leaves outside the lip."""
-    # Uneven front domes, with lighter flowering tufts just behind them.
-    # Keep the sampling order of the original bed so the same seed still
-    # places all the surrounding trees and verge blades in the same places.
-    crowns = (
-        (-10.05, 1.42, .61, ("olive", "lime", "lime", "dry", "gold")),
-        (-9.33, 1.43, .61, ("fern", "olive", "sage", "dry", "silver")),
-        (-8.43, 1.48, .56, ("myrtle", "olive", "lime", "dry", "gold")),
-        (-7.72, 1.45, .65, ("fern", "olive", "sage", "lime", "dry")),
-        (-9.77, .81, .69, ("olive", "sage", "dry", "gold", "silver")),
-        (-8.63, .88, .74, ("olive", "sage", "silver", "dry", "gold")),
+def _planter_rim(x, z):
+    """Signed distance outside the rounded garage planter lip and unit outward XZ normal."""
+    if x < -10.12:
+        dx, dz = x + 10.12, z - 1.27
+        d = math.hypot(dx, dz) or 1e-6
+        return d - .45, dx / d, dz / d
+    if x > -7.83:
+        dx, dz = x + 7.83, z - .87
+        d = math.hypot(dx, dz) or 1e-6
+        return d - .85, dx / d, dz / d
+    return z - 1.72, 0., 1.
+
+
+def _consume_legacy_planter_rng(rng):
+    """Advance rng identically to the previous bed so surrounding trees and verge never move."""
+    seed_mix = 0x51A7E2
+    for i in range(30):
+        seed_mix ^= int(rng.random() * (1 << 30)) + i * 2654435761
+        rng.random()
+        rng.random()
+        for _ in range(92):
+            rng.random()
+            rng.random()
+            rng.random()
+            rng.random()
+            rng.randrange(5)
+    return Random(seed_mix)
+
+
+def _valid_patch(points, faces):
+    """Skip any degenerate triangle after 5-decimal export quantization."""
+    q = [tuple(round(c, 5) for c in p) for p in points]
+    for t in range(0, len(faces), 3):
+        a, b, c = q[faces[t]], q[faces[t + 1]], q[faces[t + 2]]
+        ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+        vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+        nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        if math.hypot(nx, ny, nz) <= 1e-6:
+            return False
+    return True
+
+
+def _planter_grass(meshes, rng, clump_spread=1.0, overhang=1.0, seed_density=1.0):
+    """Two soft rounded fountain-grass domes wrapping the curved planter lip with misty plumes."""
+    local = _consume_legacy_planter_rng(rng)
+    # Two primary coalescing domes plus a slightly recessed misty center bridge so the
+    # silhouette forms irregular rounded mounds rather than a flat-topped hedge:
+    # (cx, cz, rx, rz, peak_h, drop_scale, outer_n, fill_n, plume_n,
+    #  core_tones, body_tones, crown_tones, dome_bias)
+    mounds = (
+        # Left dome: warm sunlit chartreuse-gold puffball softly kissing the left lip
+        (-10.00, 1.32, .56, .38, .55, .14, 330, 215, 115,
+         ("myrtle", "olive", "fern", "olive"),
+         ("lime", "olive", "gold", "dry", "lime", "sage"),
+         ("straw", "gold", "dry", "lime", "silver"), -1),
+        # Center saddle: gentle organic dip between domes with airy pale plumes behind
+        (-9.14, 1.00, .38, .30, .41, .26, 155, 110, 95,
+         ("fern", "myrtle", "olive", "shadow"),
+         ("sage", "olive", "silver", "dry", "myrtle"),
+         ("straw", "silver", "gold", "dry"), 0),
+        # Hero right dome (front-center): lush rounded fountain billowing over the lip
+        (-8.20, 1.32, .56, .38, .64, .98, 490, 235, 125,
+         ("shadow", "fern", "shadow", "myrtle", "olive"),
+         ("olive", "sage", "myrtle", "lime", "silver", "dry"),
+         ("straw", "gold", "silver", "dry", "sage"), 1),
+        # Hero right dome (curved corner): deeply cascading locks wrapping the R=0.85 return
+        (-7.48, 1.06, .48, .40, .59, 1.14, 445, 195, 100,
+         ("shadow", "fern", "shadow", "myrtle", "olive"),
+         ("olive", "sage", "myrtle", "silver", "lime", "dry"),
+         ("straw", "silver", "gold", "dry", "sage"), 2),
     )
-    for i in range(5 * len(crowns)):
-        index = i % len(crowns)
-        cx, cz, height, palette = crowns[index]
-        front = index < 4
-        x = cx + rng.uniform(-.16, .16)
-        z = cz + rng.uniform(-.08, .08)
-        h = height * rng.uniform(.91, 1.09)
-        for j in range(92):
-            angle = rng.random() * (math.pi if front and j % 4 else math.tau)
-            dx, dz = math.cos(angle), math.sin(angle)
-            spread = rng.random()
-            width = rng.uniform(.005, .012)
-            length = h * rng.uniform(.78, 1.12)
-            tone = rng.choice(palette)
-            # Tilt outer fans toward the street. Spread their ends along the
-            # rim instead of discarding the long ones at the driveway.
-            run = (.17 + .64*spread) * (length/h)
-            reach_x = run*dx + .07*spread
-            reach_z = min(run*dz, 1.79+.04*spread-z)
-            spill = dz > .12 and z+reach_z > 1.756 and spread > (.23 if x > -8.6 else .60)
-            rise = length*(1 - .34*spread)
-            drop = (.03 + .31*spread) * (.30 + .7*max(0, 1-abs(x+7.73)))
-            if spill:
-                tone = ("myrtle", "olive", "fern", "shadow", "sage")[j % 5]
-            points = []
-            steps = (0, .30, .57, .79, 1) if spill else (0, .37, .70, 1)
-            drift = .18*math.sin(j*3.8) + .08 if spill else 0
-            for t in steps:
-                lateral = .09 + .91*math.sin(1.22*t)**1.4
-                forward = .09 + .91*t*t*(3-2*t)
-                y = .425 + rise * math.sin((1.69 + 1.41*spread)*t)
-                if spill:
-                    # The penultimate pair of vertices is already outside.
-                    # The remaining tapered ribbon can droop freely.
-                    forward = math.sin(.16 + 1.41*min(1, t/.86))
-                    lateral = .06 + .94*math.sin(t*1.21)**1.32
-                    y = .425 + rise*math.sin(t*3.22) - .05*t
-                    if t == 1:
-                        y = .43 - drop * (.63 + .37*math.sin(j*2.4))
-                for side in ((0,) if t == 1 else (-1, 1)):
-                    w = width * side * (1-.9*t*t)
-                    points.append((x+reach_x*lateral+dz*w+drift*t*t, y, z+reach_z*forward-dx*w))
-            if any(map(_inside_envelope, points)):
-                continue
-            faces = (0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4)
-            faces += (4, 5, 6, 5, 7, 6, 6, 7, 8) if spill else (4, 5, 6)
+    faces_5 = (0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6, 5, 7, 6, 6, 7, 8)
+    faces_4 = (0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6)
+    plume_faces = (0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6)
+
+    def _emit_blade(bx, bz, dx, dz, reach, apex, drop, width, sway, tone, detailed, spill=False):
+        steps = (0., .28, .55, .79, 1.) if detailed else (0., .36, .70, 1.)
+        twist = local.uniform(-.35, .35)
+        sx, sz = dz, -dx
+        points = []
+        for t in steps:
+            radial = reach * (.05 + .95 * math.sin(t * 1.48))
+            px = bx + dx * radial + sx * sway * t * t
+            pz = bz + dz * radial + sz * sway * t * t
+            # Smooth fountain arch: rises softly to apex then curves naturally down past the rim.
+            arch = math.sin(t * (math.pi if spill else math.pi * .88)) * apex
+            droop = drop * (t ** (2.0 if spill else 2.40))
+            py = .422 + arch - droop
+            dist, nx, nz = _planter_rim(px, pz)
+            if t > 0. and dist > -.015 and py < .452:
+                # Arch fronds generously clear of the curved white lip so morning sun casts
+                # distinct narrow diagonal shadows across the plaster face (always z < 1.85).
+                clearance = .040 + .082 * t
+                if dist < clearance:
+                    push = clearance - dist
+                    px += nx * push
+                    pz += nz * push
+            elif t > 0. and dist <= -.015 and py < .435:
+                py = .435 + .018 * (1. - t)
+            if pz > 1.835:
+                excess = pz - 1.835
+                pz = 1.835
+                px += (1. if dx >= 0 else -1.) * excess * .4
+            if px < -10.64:
+                px = -10.64
+            if px > -6.78:
+                px = -6.78
+            if py < .08:
+                py = .08
+            if t == 1.:
+                points.append((px, py, pz))
+            else:
+                taper = math.sin(math.pi * (.14 + .86 * (1. - t))) ** .78
+                w = max(.0018, width * taper)
+                wy = w * twist
+                points.append((px - sx * w, py - wy, min(1.845, pz - sz * w)))
+                points.append((px + sx * w, py + wy, min(1.845, pz + sz * w)))
+        if any(map(_inside_envelope, points)):
+            return
+        faces = faces_5 if detailed else faces_4
+        if _valid_patch(points, faces):
             meshes[tone].patch(points, faces)
-            # Narrow seed heads extend just above the leaf tips.
-            if j % 2 == 0 and spread < .23 and not front:
-                a, b, c = points[-1]
-                meshes["straw"].patch(
-                    [(a, b, c), (a+.033*dx-.009, b+.056, c+.033*dz),
-                     (a+.033*dx+.009, b+.056, c+.033*dz),
-                     (a+.065*dx, b+.102, c+.065*dz)], (0, 1, 2, 1, 3, 2))
+
+    for cx, cz, rx, rz, peak_h, drop_scale, outer_n, fill_n, plume_n, core_tones, body_tones, crown_tones, bias in mounds:
+        lock_count = 18
+        locks = [(local.uniform(-.20, .20), local.uniform(-.14, .14)) for _ in range(lock_count)]
+
+        # 1) Outer radiating fountain fronds & cascading rim locks.
+        for j in range(outer_n):
+            lock_az, lock_sway = locks[j % lock_count]
+            # Distribute roots radially inside the mound; radial position drives dome curvature.
+            root_ang = local.random() * math.tau
+            rad = local.random() ** .55
+            bx = cx + math.cos(root_ang) * rx * rad
+            bz = cz + math.sin(root_ang) * rz * rad
+            dist0, nx0, nz0 = _planter_rim(bx, bz)
+            if dist0 > -.06:
+                bx -= nx0 * (dist0 + .06)
+                bz -= nz0 * (dist0 + .06)
+            bz = max(.42, bz)
+
+            # Natural radial fountain lean: blades arch outward from their mound center so
+            # each mound rounds smoothly at its shoulders and corners.
+            out_ang = math.atan2(bz - cz, bx - cx)
+            if bias >= 1 and j % 3 != 0:
+                # Favor the street front (+Z) and curved right corner (+X) for cascading drape.
+                target_ang = local.uniform(-.15, math.pi * .88)
+                angle = out_ang * .42 + target_ang * .58 + lock_az * .55
+            elif bias == -1 and j % 3 != 0:
+                # Left dome billows softly past the left edge and gently over the front lip.
+                target_ang = local.uniform(math.pi * .18, math.pi * 1.16)
+                angle = out_ang * .52 + target_ang * .48 + lock_az * .50
+            else:
+                angle = out_ang + local.uniform(-.65, .65) + lock_az * .40
+            dx, dz = math.cos(angle), math.sin(angle)
+
+            # True dome envelope: peaks in the center of each mound, tapers smoothly at shoulders.
+            u = min(1., math.hypot((bx - cx) / max(.2, rx), (bz - cz) / max(.2, rz)))
+            dome = math.sqrt(max(.22, 1. - .76 * u * u))
+            spread = local.random()
+            length = peak_h * dome * local.uniform(.82, 1.16)
+
+            dist_edge, _, _ = _planter_rim(bx + dx * .54, bz + dz * .54)
+            over_lip = dist_edge > -.02 and (dz > -.22 or bx > -7.95)
+            x_curve = max(0., min(1., (bx + 9.20) / 1.75))
+            effective_drop = drop_scale * (.45 + .55 * x_curve) * overhang
+            if over_lip:
+                reach = (.34 + .46 * spread) * clump_spread * (.92 + .28 * x_curve)
+                # Deep shaded under-belly pocket vs sunlit mid-body vs wispy outer arch.
+                layer = j % 10
+                if layer < 4 and effective_drop > .38:
+                    # Shaded dark-olive/myrtle underside tucked beneath the sunlit crown.
+                    apex = length * (.34 + .26 * (1. - spread))
+                    drop = (.14 + .24 * spread) * effective_drop
+                    tone = local.choice(core_tones)
+                elif layer < 8:
+                    # Lush mid fountain fronds sweeping down over the curved lip.
+                    apex = length * (.50 + .34 * (1. - spread))
+                    drop = (.05 + .29 * spread) * effective_drop * (.70 + .30 * math.sin(j * 1.9))
+                    tone = local.choice(body_tones)
+                else:
+                    # Fine sunlit outer wisps floating gracefully over the cascade.
+                    apex = length * (.66 + .30 * (1. - spread))
+                    drop = (.03 + .22 * spread) * effective_drop
+                    tone = local.choice(crown_tones)
+                width = local.uniform(.0042, .0084)
+                sway = lock_sway * .48 + .06 * math.sin(j * 2.5)
+            else:
+                reach = (.20 + .42 * spread) * clump_spread * (.75 + .35 * u)
+                apex = length * (.72 + .32 * (1. - spread))
+                drop = (.08 + .26 * spread) * length
+                if spread > .65:
+                    tone = local.choice(core_tones)
+                elif spread > .22:
+                    tone = local.choice(body_tones)
+                else:
+                    tone = local.choice(crown_tones)
+                width = local.uniform(.0042, .0082)
+                sway = lock_sway * .35
+            _emit_blade(bx, bz, dx, dz, reach, apex, drop, width, sway, tone, True, spill=over_lip)
+
+        # 2) Inner cushion blades providing velvety dark-green base volume & rounded dome body.
+        for j in range(fill_n):
+            root_ang = local.random() * math.tau
+            rad = local.random() ** .62
+            bx = cx + math.cos(root_ang) * rx * .88 * rad
+            bz = max(.44, cz + math.sin(root_ang) * rz * .88 * rad)
+            dist0, nx0, nz0 = _planter_rim(bx, bz)
+            if dist0 > -.10:
+                bx -= nx0 * (dist0 + .10)
+                bz -= nz0 * (dist0 + .10)
+            u = min(1., math.hypot((bx - cx) / max(.2, rx), (bz - cz) / max(.2, rz)))
+            dome = math.sqrt(max(.25, 1. - .72 * u * u))
+            angle = root_ang + local.uniform(-.75, .75)
+            dx, dz = math.cos(angle), math.sin(angle)
+            spread = local.random()
+            length = peak_h * dome * local.uniform(.70, 1.06)
+            reach = (.16 + .34 * spread) * clump_spread
+            apex = length * (.70 + .30 * (1. - spread))
+            drop = (.08 + .24 * spread) * length
+            if spread > .52:
+                tone = local.choice(core_tones)
+            elif spread > .16:
+                tone = local.choice(body_tones)
+            else:
+                tone = local.choice(crown_tones)
+            width = local.uniform(.0045, .0088)
+            _emit_blade(bx, bz, dx, dz, reach, apex, drop, width,
+                        local.uniform(-.05, .05), tone, False, spill=False)
+
+        # 3) Delicate, slender, gracefully arching wispy plumes forming a misty sunlit dome halo.
+        plume_rng = Random(local.randrange(1 << 30))
+        n_plumes = round(plume_n * seed_density)
+        plume_palette = ("straw", "straw", "straw", "silver", "gold", "dry")
+        for j in range(n_plumes):
+            lock_az, lock_sway = locks[j % lock_count]
+            root_ang = plume_rng.random() * math.tau
+            rad = plume_rng.random() ** .62
+            bx = cx + math.cos(root_ang) * rx * .84 * rad
+            bz = max(.44, cz + math.sin(root_ang) * rz * .76 * rad)
+            dist0, nx0, nz0 = _planter_rim(bx, bz)
+            if dist0 > -.12:
+                bx -= nx0 * (dist0 + .12)
+                bz -= nz0 * (dist0 + .12)
+            # Follow the mound's rounded dome profile so plumes crown the domes softly.
+            u = min(1., math.hypot((bx - cx) / max(.2, rx), (bz - cz) / max(.2, rz)))
+            dome = math.sqrt(max(.28, 1. - .70 * u * u))
+            out_ang = math.atan2(bz - cz, bx - cx)
+            angle = out_ang * .65 + plume_rng.uniform(-.2, math.pi * 1.1) * .35 + lock_az * .4
+            dx, dz = math.cos(angle), math.sin(angle)
+            sx, sz = dz, -dx
+            # Plume emerges cleanly from the upper dome surface and arches delicately outward.
+            plume_h = (peak_h + .14) * dome * plume_rng.uniform(.86, 1.18)
+            stalk_r = plume_rng.uniform(.05, .24) * clump_spread
+            sx0 = bx + dx * stalk_r
+            sz0 = min(1.78, bz + dz * stalk_r)
+            sy0 = .43 + plume_h * plume_rng.uniform(.56, .78)
+            plen = plume_rng.uniform(.16, .30) * (.90 + .16 * clump_spread)
+            plift = plume_rng.uniform(.12, .25) * dome
+            pdroop = plume_rng.uniform(.10, .24)
+            # Slender feathery width (7-14 mm) — soft and misty, never chunky flat strips.
+            pw = plume_rng.uniform(.0036, .0070)
+            twist = plume_rng.uniform(-.6, .6)
+            tone = plume_rng.choice(plume_palette)
+            pts = []
+            for t in (0., .34, .68, 1.):
+                rx_p = max(-10.64, min(-6.80, sx0 + dx * plen * t + sx * lock_sway * .25 * t * t))
+                rz_p = min(1.836, sz0 + dz * plen * t + sz * lock_sway * .25 * t * t)
+                ry_p = sy0 + plift * math.sin(t * math.pi * .85) - pdroop * (t ** 2.1)
+                if t == 1.:
+                    pts.append((rx_p, ry_p, rz_p))
+                else:
+                    # Spindle/feather profile: slender stem swelling softly in middle, needle tip.
+                    w = max(.0016, pw * math.sin(math.pi * (.12 + .88 * t)) ** .65)
+                    wy = w * twist
+                    pts.append((rx_p - sx * w, ry_p - wy, min(1.844, rz_p - sz * w)))
+                    pts.append((rx_p + sx * w, ry_p + wy, min(1.844, rz_p + sz * w)))
+            if not any(map(_inside_envelope, pts)) and _valid_patch(pts, plume_faces):
+                meshes[tone].patch(pts, plume_faces)
 
 
-def _planting(add, rng, slope):
+def _planting(add, rng, slope, clump_spread=1.0, overhang=1.0, seed_density=1.0):
     meshes = {key[7:]: _Mesh() for key in MATERIALS if key.startswith("garden-")}
 
     def root(x, z):
@@ -322,7 +534,7 @@ def _planting(add, rng, slope):
         z = rng.uniform(0.54, 0.98)
         h = rng.uniform(0.35, 0.89) if x < 6 else rng.uniform(0.65, 1.72)
         _tree(meshes, rng, root(x,z), h, 0.17+h*0.22, 5, shrub=True)
-    _planter_grass(meshes, rng)
+    _planter_grass(meshes, rng, clump_spread=clump_spread, overhang=overhang, seed_density=seed_density)
     for x, z, height, radius, sprays, lean in (
         (-14.2, 4.8, 12.4, 3.65, 96, 4.4), (-12.6, -1.5, 5.7, 2.83, 54, 0.6),
         (13.5, -1.6, 4.4, 2.54, 42, -0.6), (15, 3.8, 7.6, 2.9, 19, -1.4),
@@ -346,7 +558,8 @@ def _planting(add, rng, slope):
             add("site-"+key, "fixture", "Planting / "+key, mesh.points, mesh.faces, "garden-"+key)
 
 
-def build_landscape(add, *, slope=0.168, seed=42, garden=True, depth=9):
+def build_landscape(add, *, slope=0.168, seed=42, garden=True, depth=9,
+                    clump_spread=1.0, overhang=1.0, seed_density=1.0):
     """Emit terrain and optional garden in local coordinates with no file I/O."""
     if type(slope) not in (int, float) or not -1 <= slope <= 1:
         raise ValueError("Site crossfall must be a number between -1 and 1")
@@ -354,6 +567,14 @@ def build_landscape(add, *, slope=0.168, seed=42, garden=True, depth=9):
         raise ValueError("Use an integer planting seed and boolean garden flag")
     if type(depth) not in (int, float) or not 6 <= depth <= 12:
         raise ValueError("House depth must be between 6 and 12 metres")
+    for name, value, low, high in (
+        ("clump_spread", clump_spread, 0.6, 1.5),
+        ("overhang", overhang, 0.5, 1.5),
+        ("seed_density", seed_density, 0.0, 1.5),
+    ):
+        if type(value) not in (int, float) or not low <= value <= high:
+            raise ValueError(f"{name} must be between {low} and {high}")
     _street(add, slope, depth)
     if garden:
-        _planting(add, Random(seed), slope)
+        _planting(add, Random(seed), slope, clump_spread=clump_spread,
+                  overhang=overhang, seed_density=seed_density)
