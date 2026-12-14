@@ -245,7 +245,7 @@ export function applyDemolitionCutoutShader(
   uniforms: DemolitionCutoutUniforms,
 ): void {
   const prevCompile = material.onBeforeCompile;
-  material.customProgramCacheKey = () => "xray-google-3d-cutout-v2";
+  material.customProgramCacheKey = () => "google3d-lot-cutout-v2";
   material.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile.call(material, shader, renderer);
     shader.uniforms.uXrayCutEnabled = uniforms.uXrayCutEnabled;

@@ -76,7 +76,19 @@ test("moving a wall so its door no longer fits rejects the whole batch unless th
     { kind: "set-opening", id: door.id, offsetMm: 2000 },
   ] });
   assert.equal(result.draft.openings.find(o => o.id === door.id)!.offset, 2000);
-  assert.deepEqual(result.changed, [{ kind: "wall", id: wall.id }, { kind: "opening", id: door.id }]);
+  assert.deepEqual(
+    result.changed.map(({ kind, id }) => ({ kind, id })),
+    [{ kind: "wall", id: wall.id }, { kind: "opening", id: door.id }],
+  );
+  assert.deepEqual(result.changed[1].placement, {
+    wallLengthMm: 4000,
+    startEdgeMm: 2000,
+    centerMm: 2900,
+    endEdgeMm: 3800,
+    widthMm: 1800,
+    isCentered: false,
+    offCenterByMm: 900,
+  });
   saved(p, result.draft);
 });
 
@@ -151,7 +163,19 @@ test("set-slab and set-opening edit in place with stable identities", () => {
   assert.equal(changedWindow.sill, 900);
   assert.equal(changedWindow.tag, "W02");
   assert.equal(changedWindow.hinge, "right");
-  assert.deepEqual(result.changed, [{ kind: "slab", id: slab.id }, { kind: "opening", id: window.id }]);
+  assert.deepEqual(
+    result.changed.map(({ kind, id }) => ({ kind, id })),
+    [{ kind: "slab", id: slab.id }, { kind: "opening", id: window.id }],
+  );
+  assert.deepEqual(result.changed[1].placement, {
+    wallLengthMm: 9000,
+    startEdgeMm: 3000,
+    centerMm: 4200,
+    endEdgeMm: 5400,
+    widthMm: 2400,
+    isCentered: false,
+    offCenterByMm: -300,
+  });
   untouched(p, before);
   const next = saved(p, result.draft);
   assert.equal(next.slabs[0].revision, slab.revision + 1);
