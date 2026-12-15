@@ -1,6 +1,6 @@
 // Commit-pinned verification for E-05. Reads every artifact from the git blobs at the pinned commits.
-// H0 (code): 70dbd26cc9fc7d178ce0829bc4156acaa757d54e
-// H1 (proof): b13a81ff895670116ffc902dafbb0898a2aef18c
+// H0 (code): e255ddb670928d870dd210ad5a85afb3d0320720
+// H1 (proof): 95b6da5b9f6a9c7bb82fdb4c5dfed1bf087d6c05
 import { verifyRows } from "../2026-10-22-az-pricing-rows/tools/verify-common.mjs";
 
-verifyRows({ ids: ["E-05"], h0: "70dbd26cc9fc7d178ce0829bc4156acaa757d54e", h1: "b13a81ff895670116ffc902dafbb0898a2aef18c" });
+verifyRows({ ids: ["E-05"], h0: "e255ddb670928d870dd210ad5a85afb3d0320720", h1: "95b6da5b9f6a9c7bb82fdb4c5dfed1bf087d6c05" });
