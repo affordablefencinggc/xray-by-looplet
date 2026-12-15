@@ -153,7 +153,7 @@ export type AssistantPointerState = {
 export const ASSISTANT_POINTER_STORAGE_KEY = "xray:assistant-pointer-visible:v1";
 
 const MAX_ANIMATED_DRAFTING_STEPS = 32;
-const MAX_DRAFTING_TOTAL_MS = 5400;
+const MAX_DRAFTING_TOTAL_MS = 8500;
 
 const PANE_LABELS: Readonly<Record<string, string>> = {
   overview: "Project overview",
