@@ -175,7 +175,10 @@ async function main() {
     const printedRatioInput = page.locator('input[aria-label="Printed scale denominator"]');
     await printedRatioInput.waitFor({ state: "visible", timeout: 25_000 });
     await printedRatioInput.fill("100");
-    await page.getByRole("button", { name: "Apply printed scale", exact: true }).click();
+    await page
+      .locator('section[aria-label="Use the drawing scale"]')
+      .getByRole("button", { name: "Apply printed scale", exact: true })
+      .click();
     await page.locator(".printed-scale-ready").waitFor({ state: "visible", timeout: 15_000 });
 
     const scaleZonesDetails = page.locator('[data-testid="scale-zones-section"]');
@@ -205,7 +208,11 @@ async function main() {
 
     // Attempt Run measurement inside the NTS zone (right half of preview surface)
     await page.locator(".printed-scale-ready").getByRole("button", { name: "Measure a run", exact: true }).click();
-    const surface = page.locator(".measure-document-preview canvas, .measure-document-preview svg").first();
+    const surface = page
+      .locator(
+        ".measure-document-preview .document-preview-viewport canvas, .measure-document-preview .document-preview-viewport svg"
+      )
+      .first();
     await surface.waitFor({ state: "visible", timeout: 20_000 });
     const box = await surface.boundingBox();
     assert.ok(box && box.width > 40 && box.height > 40, "Drawing preview surface boundingBox missing");
@@ -259,16 +266,20 @@ async function main() {
     await qtSection.locator('[data-testid="qt-apply-assembly-btn"]').click();
     await waitPriceBookIdle(page);
 
-    const typedDetails = priceSection.locator("details.price-typed-details");
+    const typedDetails = priceSection
+      .locator("details.price-typed-details", {
+        has: page.locator('summary:text-is("Price a line with your own rate")'),
+      })
+      .first();
     if (!(await typedDetails.evaluate((el) => el.hasAttribute("open")))) {
-      await typedDetails.locator("summary").click();
+      await typedDetails.locator(":scope > summary").click();
     }
     const typedForm = typedDetails.locator('form[data-typed-rate]');
     await typedForm.getByLabel("What is it", { exact: true }).fill("Hardwood timber deck 90x19 spotted gum");
     await typedForm.getByLabel("Quantity", { exact: true }).fill("28.5");
     await typedForm.getByLabel("Unit", { exact: true }).fill("m2");
     await typedForm.getByLabel(/Your rate for one unit/i).fill("340.00");
-    await typedForm.getByLabel("Is tax in that rate?", { exact: true }).selectOption("exclusive");
+    await typedForm.locator('label:has-text("Is tax in that rate?") select').selectOption("exclusive");
     await typedForm.getByRole("button", { name: "Add priced line", exact: true }).click();
     await waitPriceBookIdle(page);
 
@@ -291,28 +302,37 @@ async function main() {
     // =========================================================================
     console.log("  [3/6] IND-39 Residential Building worksheet");
     const rbHost = await selectIndustryWorksheet(page, "residential-building");
-    await rbHost.getByRole("button", { name: /Calculate/i }).first().click();
-    await rbHost.locator('[role="region"], section, .industry-result').first().waitFor({ state: "visible", timeout: 10_000 });
-    console.log("    [PASS] IND-39 Residential Building worksheet active & calculated");
+    await rbHost.locator('[data-topic-proof-surface="RBL.TOP.004.SERVICES"]').waitFor({ state: "visible", timeout: 10_000 });
+    await rbHost.getByRole("button", { name: "Review underground service evidence", exact: true }).click();
+    await rbHost.locator('[data-rbl-jurisdiction-aid]').waitFor({ state: "visible", timeout: 10_000 });
+    console.log("    [PASS] IND-39 Residential Building worksheet active & verified");
 
     // =========================================================================
     // 4. IND-38 Quantity Surveyor Worksheet + Backup Save
     // =========================================================================
     console.log("  [4/6] IND-38 Quantity Surveying worksheet & Project Backups");
     const qsHost = await selectIndustryWorksheet(page, "quantity-surveying");
+    await qsHost.locator('[data-qs-jurisdiction-aid="true"]').waitFor({ state: "visible", timeout: 10_000 });
     const qsButtons = qsHost.getByRole("button", { name: /Calculate|Generate|Update/i });
-    if ((await qsButtons.count()) > 0) {
+    if ((await qsButtons.count()) > 0 && (await qsButtons.first().isEnabled())) {
       await qsButtons.first().click();
     }
     // Verify Backups dialog saves backup with PDF + Scale Zones + PriceBook
+    if (!(await page.locator("button.backup-trigger").isVisible().catch(() => false))) {
+      await page.locator("button.project-menu-trigger").click();
+    }
     await page.locator("button.backup-trigger").click();
-    const backupDialog = page.locator('[aria-label="Backup contents review"], .backup-save-row').first();
+    const backupDialog = page.locator(".backup-save-row").first();
     await backupDialog.waitFor({ state: "visible", timeout: 10_000 });
     await page.getByRole("button", { name: "Save project backup", exact: true }).click();
     await page.locator(".backup-list .backup-item").first().waitFor({ state: "visible", timeout: 20_000 });
-    const closeDialogBtn = page.getByRole("button", { name: /Close/i }).first();
-    if (await closeDialogBtn.isVisible().catch(() => false)) {
-      await closeDialogBtn.click();
+    const closeBackupBtn = page.locator('button[aria-label^="Close Project backups"]').first();
+    if (await closeBackupBtn.isVisible().catch(() => false)) {
+      await closeBackupBtn.click();
+    }
+    const closeProjectBtn = page.getByRole("button", { name: "Close Project", exact: true });
+    if (await closeProjectBtn.isVisible().catch(() => false)) {
+      await closeProjectBtn.click();
     }
     console.log("    [PASS] IND-38 Quantity Surveying & project backup verified");
 
@@ -334,7 +354,7 @@ async function main() {
     console.log("  [6/6] Live Assistant Editable Memory Card");
     const memoryCard = page.locator('[data-testid="assistant-memory-card"]');
     if (!(await memoryCard.isVisible().catch(() => false))) {
-      const launcher = page.locator("button.live-assistant-launcher, button.rail-assistant-toggle").first();
+      const launcher = page.locator('button.live-assistant-launcher, button.rail-assistant-toggle[aria-expanded="false"]').first();
       await launcher.waitFor({ state: "visible", timeout: 15_000 });
       await launcher.click();
     }
@@ -356,7 +376,7 @@ async function main() {
     await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 60_000 });
     const memoryAfterReload = page.locator('[data-testid="assistant-memory-card"]');
     if (!(await memoryAfterReload.isVisible().catch(() => false))) {
-      await page.locator("button.live-assistant-launcher, button.rail-assistant-toggle").first().click();
+      await page.locator('button.live-assistant-launcher, button.rail-assistant-toggle[aria-expanded="false"]').first().click();
     }
     await memoryAfterReload.waitFor({ state: "visible", timeout: 15_000 });
     if (!(await memoryAfterReload.evaluate((el) => el.hasAttribute("open")))) {

@@ -590,7 +590,7 @@ async function runViewportSuite(browser, vp) {
       assert(before.audit === "PASS", `Expected initial G-Code audit PASS, got ${before.audit}`);
       assert(before.gcode.includes("HAAS-VF2-3AXIS"), "Expected HAAS-VF2-3AXIS post-processor header");
       assert(before.gcode.includes("Z-12.000"), "Expected initial bore plunge Z-12.000");
-      assert(before.svgText.includes("AS/NZS 3678 Gr250 STEEL"), "Expected AS/NZS 3678 Gr250 STEEL title block in SVG");
+      assert(before.svgText.includes("AS/NZS 3678:2016 Gr250 STEEL"), "Expected AS/NZS 3678:2016 Gr250 STEEL title block in SVG");
       assert(before.svgText.includes("Ø32.0 THRU") && before.svgText.includes("T = 12"), "Initial SVG dims mismatch");
 
       // Adjust Through-Bore (32 -> 44), Corner Fillet (14 -> 20), Plate Thickness (12 -> 20)

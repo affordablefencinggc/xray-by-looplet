@@ -412,11 +412,11 @@ async function runDesktopSuite(browser, report, runStep) {
       const detailBox = studio.locator('[data-retaining-wall-detail="true"]');
       const hBefore = (await kpiValueLocator(studio, "Retained H").textContent())?.trim();
       const volBefore = (await kpiValueLocator(studio, "Total Concrete").textContent())?.trim();
-      const rampVal = (await kpiValueLocator(studio, "AS 1428 Ramp").textContent())?.trim();
-      const rampSub = (await kpiSubLocator(studio, "AS 1428 Ramp").textContent())?.trim();
+      const rampVal = (await kpiValueLocator(studio, "AS 1428.1:2021 Ramp (Australia)").textContent())?.trim();
+      const rampSub = (await kpiSubLocator(studio, "AS 1428.1:2021 Ramp (Australia)").textContent())?.trim();
       assert(hBefore === "2.20 m", `Expected baseline Retained H "2.20 m", got "${hBefore}"`);
       assert(volBefore === "13.58 m³", `Expected baseline Total Concrete "13.58 m³", got "${volBefore}"`);
-      assert(rampVal === "1:15.0" && rampSub?.includes("Within AS 1428"), `Unexpected AS 1428 Ramp KPI: ${rampVal} / ${rampSub}`);
+      assert(rampVal === "1:15.0" && rampSub?.includes("Within AS 1428.1:2021"), `Unexpected AS 1428.1:2021 Ramp KPI: ${rampVal} / ${rampSub}`);
 
       const svgBefore = (await detailBox.textContent()) ?? "";
       assert(svgBefore.includes("Top 12.20 m AHD") && svgBefore.includes("Total Concrete: 13.58 m³"), `Section Detail A-A baseline mismatch: ${svgBefore}`);

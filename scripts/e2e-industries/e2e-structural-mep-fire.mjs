@@ -366,15 +366,15 @@ async function main() {
           await vp.getByRole("button", { name: new RegExp(`^${preset}$`, "i") }).click();
         }
 
-        // Verify baseline 310UB40 P-Delta outputs (H=14, P=180, L=3.6, EI=10000)
+        // Verify baseline 310UB40.4 P-Delta outputs (H=14, P=180, L=3.6, EI=17280)
         const base = await readStructuralKpis(dPage);
         assertClose(base.baseShearKn, 14, 0.01, "Baseline V");
         assertClose(base.m1KnM, 50.4, 0.05, "Baseline M1");
-        assertClose(base.m2KnM, 54.728, 0.05, "Baseline M2");
-        assertClose(base.d1Mm, 21.773, 0.05, "Baseline d1");
-        assertClose(base.d2Mm, 24.046, 0.05, "Baseline d2");
-        assertClose(base.pcrKn, 1904, 1.5, "Baseline P_cr");
-        assertClose(base.b2, 1.1044, 0.001, "Baseline B2");
+        assertClose(base.m2KnM, 52.799, 0.05, "Baseline M2");
+        assertClose(base.d1Mm, 12.6, 0.05, "Baseline d1");
+        assertClose(base.d2Mm, 13.329, 0.05, "Baseline d2");
+        assertClose(base.pcrKn, 3289.87, 1.5, "Baseline P_cr");
+        assertClose(base.b2, 1.0579, 0.001, "Baseline B2");
 
         // Verify FrameDiagrams SVG structure (Deflected shape, SFD, BMD)
         const svg = dPage.locator(
@@ -385,7 +385,7 @@ async function main() {
         assertContains(svgText, "1. Deflected Shape (P-Δ)", "FrameDiagrams");
         assertContains(svgText, "2. Shear Force V(x)", "FrameDiagrams");
         assertContains(svgText, "3. Bending Moment M(x)", "FrameDiagrams");
-        assertContains(svgText, "54.73 kN·m", "FrameDiagrams baseline M2");
+        assertContains(svgText, "52.80 kN·m", "FrameDiagrams baseline M2");
         assert((await svg.locator("polyline").count()) >= 2, "Expected >= 2 deflection polylines in SVG");
         assert((await svg.locator("polygon").count()) >= 2, "Expected >= 2 bending moment polygons in SVG");
 
@@ -404,7 +404,8 @@ async function main() {
         await setRangeSlider(rail, "Lateral Load H", 28);
         await setRangeSlider(rail, "Axial Compression P", 600);
         await setRangeSlider(rail, "Column Height L", 4.8);
-        await setRangeSlider(rail, "Flexural Rigidity EI", 12000);
+        await rail.locator('select[data-structural-section-select="true"]').selectOption("custom");
+        await setRangeSlider(rail, "Custom Flexural Rigidity EI (Ix strong axis)", 12000);
 
         const updated = await readStructuralKpis(dPage);
         assertClose(updated.baseShearKn, 28, 0.01, "Updated V");
