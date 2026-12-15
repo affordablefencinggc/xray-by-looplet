@@ -157,3 +157,13 @@ test("#252: the base stylesheet gives every interactive control a 32 px minimum 
   assert.match(read("./assistantPanel.css"), /--assistant-pill-height: 32px;/);
   assert.match(read("./workflowNavigation.css"), /\.project-tab-close \{[^}]*width: 32px;\s*height: 32px;/);
 });
+
+test("registerArchitectController in ArchitectWorkspace uses a ref and empty dependency array", () => {
+  const src = read("./architect/ArchitectWorkspace.tsx");
+  assert.equal(src.match(/useEffect\(\(\)\s*=>\s*registerArchitectController\(/g)?.length, 1);
+  assert.match(src, /const architectControllerRef = useRef<ArchitectController>\(architectController\);\s*architectControllerRef\.current = architectController;/);
+  assert.match(
+    src,
+    /useEffect\(\(\) => registerArchitectController\(\{\s*read:\s*\(args\)\s*=>\s*architectControllerRef\.current\.read\(args\),\s*draw:\s*\(args\)\s*=>\s*architectControllerRef\.current\.draw\(args\),\s*edit:\s*\(args\)\s*=>\s*architectControllerRef\.current\.edit!\(args\),\s*undo:\s*\(args\)\s*=>\s*architectControllerRef\.current\.undo\(args\),\s*\}\),\s*\[\]\);/,
+  );
+});

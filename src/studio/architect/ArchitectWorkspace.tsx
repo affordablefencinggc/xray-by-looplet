@@ -2,7 +2,7 @@ import { AdjustableTopRow } from "../AdjustableTopRow";
 import { useDesignConfirmation } from "./useDesignConfirmation";
 import { historyKeyAllowed } from "./historyKeys.ts";
 import { SyncDesignMaterials } from "./SyncDesignMaterials";
-import { prepareArchitectEdits, prepareArchitectElements, registerArchitectController } from "../assistant/architectBridge.ts";
+import { prepareArchitectEdits, prepareArchitectElements, registerArchitectController, type ArchitectController } from "../assistant/architectBridge.ts";
 import { buildDraftingScript, useAssistantPointer } from "../assistant/assistantPointer.ts";
 import { ArchitectPreparationRejected } from "../assistant/actionOutcome.ts";
 import { ArchitectAi } from "./ArchitectAi";
@@ -1493,7 +1493,7 @@ export function ArchitectWorkspace() {
       setError(describeDesignError(e, p));
     }
   }
-  useEffect(() => registerArchitectController({
+  const architectController: ArchitectController = {
     read(args) {
       const current = sessionRef.current;
       if (useStudio.getState().job.id !== args.expectedJobId || current.value.id !== args.expectedJobId)
@@ -1608,7 +1608,15 @@ export function ArchitectWorkspace() {
       setPanel("draw");
       return { projectId: saved.value.id, designRevision: saved.value.revision, undone: true, saved: true, readbackVerified: true };
     },
-  }));
+  };
+  const architectControllerRef = useRef<ArchitectController>(architectController);
+  architectControllerRef.current = architectController;
+  useEffect(() => registerArchitectController({
+    read: (args) => architectControllerRef.current.read(args),
+    draw: (args) => architectControllerRef.current.draw(args),
+    edit: (args) => architectControllerRef.current.edit!(args),
+    undo: (args) => architectControllerRef.current.undo(args),
+  }), []);
   // Programmatic Agent Automation Interface mounted on window.__xrayArchitect (PDF pp. 13–14)
   const agentHostRef = useRef({
     getProject: () => sessionRef.current.value,
