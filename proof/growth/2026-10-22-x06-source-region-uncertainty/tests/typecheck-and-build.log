@@ -1,29 +1,29 @@
 2026-10-22-x06-source-region-uncertainty H0 typecheck and build
-captured: 2026-10-28T15:59:23.523Z
-source.commit: 7c8da890ba565f4929867081c696cfe632a402dd
-source.subject: Merge feature/editor-plotstyles-issue-snapshot (C-13 review fixes) # checkpoint: merge-c13-fixes
+captured: 2026-12-15T05:36:31.959Z
+source.commit: e255ddb670928d870dd210ad5a85afb3d0320720
+source.subject: feat: complete piping batch bridge, scale zones, assistant memory, 44px touch & SO/PH crosswalk
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-10-28T15:57:54.376Z
-finished: 2026-10-28T15:58:38.987Z
+started: 2026-12-15T05:33:23.354Z
+finished: 2026-12-15T05:34:30.318Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-10-28T15:58:38.987Z
-finished: 2026-10-28T15:58:49.372Z
+started: 2026-12-15T05:34:30.318Z
+finished: 2026-12-15T05:34:43.676Z
 exit: 0
 
-[90m[[90mnitro[90m][39m [32m✔[39m You can deploy this build using [36mnpx nitro deploy --prebuilt[39m
-[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
-(node:85240) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
-(Use `node --trace-deprecation ...` to show where the warning was created)
-[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/three/examples/jsm/loaders/GLTFLoader.js is dynamically imported by src/studio/SiteImport.tsx but also statically imported by src/studio/FirstPersonArm.ts, dynamic import will not move module into another chunk.
-[39m
 [33m[plugin builtin:vite-reporter] 
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/formats/UniversalModelImportPanel.tsx is dynamically imported by src/studio/Studio.tsx but also statically imported by src/studio/ModelCheckPanel.tsx, src/studio/pricing/PriceBookPanel.tsx, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/formats/UniversalModelImportPanel.tsx is dynamically imported by src/studio/Studio.tsx but also statically imported by src/studio/ModelCheckPanel.tsx, src/studio/pricing/PriceBookPanel.tsx, dynamic import will not move module into another chunk.
+[39m
 

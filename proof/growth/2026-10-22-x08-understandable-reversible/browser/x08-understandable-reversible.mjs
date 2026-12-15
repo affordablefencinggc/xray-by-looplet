@@ -129,19 +129,22 @@ try {
       voiceCalls.push({ action: body.action, mimeType: body.mimeType, audioBytes: Math.round((body.audioBase64?.length ?? 0) * 0.75) });
       return route.fulfill({ json: { transcript: "Draw one wall at 3000 mm" } });
     });
-    let mode = "draw";
+    let mode = "draw", turnDone = false;
     const { turns } = await installProvider(page, {
       decide: ({ last, jobId }) => {
-        if (!last) return call("read_workflow_route", { expectedJobId: jobId, workflow: "architecture" });
+        if (!last) return turnDone ? [{ text: mode === "undo" ? "I undid the last design change." : "I drew one wall." }] : call("read_workflow_route", { expectedJobId: jobId, workflow: "architecture" });
+        if (last.name === "read_workflow_route" && !last.isError) return turnDone ? [{ text: mode === "undo" ? "I undid the last design change." : "I drew one wall." }] : call("read_project_context", {});
+        if (last.name === "read_project_context" && !last.isError) return turnDone ? [{ text: mode === "undo" ? "I undid the last design change." : "I drew one wall." }] : call("navigate_workspace", { expectedJobId: jobId, pane: "sketch" });
         if (last.name === "navigate_workspace" && !last.isError) return call("read_architect_design", { expectedJobId: jobId });
         if (last.name === "read_architect_design" && !last.isError) {
+          if (turnDone) return [{ text: mode === "undo" ? "I undid the last design change." : "I drew one wall." }];
           const revision = last.json.project.revision;
           if (mode === "undo") return call("undo_architect_change", { expectedJobId: jobId, expectedRevision: revision });
           return call("draw_architect_elements", { expectedJobId: jobId, expectedRevision: revision,
             operations: [{ kind: "wall", levelId: last.json.project.levels[0].id, a: [0, 3000], b: [5000, 3000], ref: "plain-words-wall" }] });
         }
-        if (last.name === "draw_architect_elements") return [{ text: last.isError ? "The wall was not drawn." : "I drew one wall." }];
-        if (last.name === "undo_architect_change") return [{ text: last.isError ? "Nothing was undone." : "I undid the last design change." }];
+        if (last.name === "draw_architect_elements") { turnDone = true; return [{ text: last.isError ? "The wall was not drawn." : "I drew one wall." }]; }
+        if (last.name === "undo_architect_change") { turnDone = true; return [{ text: last.isError ? "Nothing was undone." : "I undid the last design change." }]; }
         return null;
       },
     });
@@ -206,6 +209,7 @@ try {
 
     // 3. Reversible by asking: the assistant's own undo is a named action that asks first, in words.
     mode = "undo";
+    turnDone = false;
     await send(page, "Undo that wall");
     const undoSeen = [];
     await answerPrompts(page, (title, summary) => { undoSeen.push({ title, summary }); return "Allow once"; });

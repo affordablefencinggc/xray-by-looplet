@@ -18,7 +18,7 @@ import { answerPrompts, boot, call, clean, conclude, currentPacketId, eachViewpo
 const repoRoot = repoRootOf(import.meta.url), packageDir = join(import.meta.dirname, "..");
 const red = process.argv.includes("--expect-red");
 const tag = (process.argv.find((a) => a.startsWith("--tag=")) ?? "").slice(6);
-const given = (process.argv.find((a) => a.startsWith("--base=")) ?? "").slice(7);
+const given = (process.argv.find((a) => a.startsWith("--base=")) ?? "").slice(7) || (process.argv.find((a) => /^https?:\/\//.test(a)) ?? "");
 const resultPath = join(import.meta.dirname, red ? `x14-replay-other-tools-red${tag ? "-" + tag : ""}.json` : "x14-replay-other-tools.json");
 const evidence = makeEvidence({ schema: "xray.x14.replay-other-tools/v1", baseUrl: given || `http://127.0.0.1:${PORT}/`, mode: red ? "red" : "green", repoRoot,
   sourcePaths: ["src/studio/assistant/conversation.ts", "src/studio/assistant/chatHistory.ts", "src/studio/assistant/useAssistantChat.ts", "src/studio/assistant/priceImportTool.ts", "src/studio/assistant/appTools.ts", "src/studio/assistant/providerRetry.ts"] });

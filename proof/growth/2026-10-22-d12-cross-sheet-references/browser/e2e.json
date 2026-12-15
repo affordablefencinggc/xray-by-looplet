@@ -1,14 +1,14 @@
 {
   "schema": "xray.d12-end-to-end.v1",
-  "baseUrl": "http://127.0.0.1:8130/",
+  "baseUrl": "http://127.0.0.1:8080/",
   "mode": "green",
-  "startedAt": "2026-11-06T06:04:27.580Z",
+  "startedAt": "2026-12-15T05:25:20.715Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "b0db5e2b3ee5ffde2e2338bfba34eb2e9c9fbdd7",
-    "subject": "docs(register): wave 81: C-11 updated, stays partial (a wall can be kept parallel, perpendicular, the same length or joined to another wall and the base wall carries it: 12 tests, 37 of 37 breaks caught, 88 of 88 browser checks, 12 of 12 breaks caught at both sizes, four earlier journeys unchanged); D-12 re-proved after the editingFeedback.ts label line",
+    "commit": "e255ddb670928d870dd210ad5a85afb3d0320720",
+    "subject": "feat: complete piping batch bridge, scale zones, assistant memory, 44px touch & SO/PH crosswalk",
     "changes": ""
   },
   "runs": [
@@ -58,20 +58,20 @@
                   "Rev A - For construction"
                 ],
                 "d1": {
-                  "id": "a985b4a9-f023-40b7-b740-bac1e82e559b",
+                  "id": "c1bfba62-db99-4fb8-a9ca-3a44ea33ee62",
                   "label": "Detail 1",
                   "fromSheetId": "legacy-sheet",
-                  "toSheetId": "b7131501-75a0-44ba-b016-745578ba7a2c",
-                  "toIssueId": "baaa17f7-ce7e-4458-b18a-a2383007887c",
-                  "createdAt": "2026-11-06T06:04:58.872Z"
+                  "toSheetId": "06d9dd55-1574-41de-86dd-ec830f6c708d",
+                  "toIssueId": "b9e69a77-93e9-4668-8416-16991369b512",
+                  "createdAt": "2026-12-15T05:25:53.600Z"
                 },
                 "d2": {
-                  "id": "7877f75d-28d7-4b88-b26a-c4e752f76f04",
+                  "id": "6e6bb905-0b89-43fa-b3ce-6d150e77cdda",
                   "label": "Detail 2",
                   "fromSheetId": "legacy-sheet",
-                  "toSheetId": "b7131501-75a0-44ba-b016-745578ba7a2c",
+                  "toSheetId": "06d9dd55-1574-41de-86dd-ec830f6c708d",
                   "toIssueId": null,
-                  "createdAt": "2026-11-06T06:05:01.137Z"
+                  "createdAt": "2026-12-15T05:25:55.899Z"
                 }
               }
             },
@@ -88,7 +88,7 @@
                   ],
                   "label": "Detail 1: opens S-002 at Rev A",
                   "cx": 99.9,
-                  "cy": 79.9
+                  "cy": 79.8
                 },
                 "b2": {
                   "state": "ok",
@@ -98,7 +98,7 @@
                   ],
                   "label": "Detail 2: opens S-002",
                   "cx": 99.9,
-                  "cy": 129.9
+                  "cy": 129.8
                 }
               }
             },
@@ -129,13 +129,13 @@
               "detail": {
                 "box": [
                   266.1732283464567,
-                  456.66141732283467,
+                  456.9448818897638,
                   300.1889763779528,
-                  490.6771653543307
+                  490.96062992125985
                 ],
                 "expected": [
                   283.1811023622048,
-                  473.6692913385827
+                  473.9527559055118
                 ],
                 "pts": {
                   "width": 1190.5511811023623,
@@ -168,7 +168,7 @@
                   ],
                   "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
                   "cx": 99.9,
-                  "cy": 79.9
+                  "cy": 79.8
                 },
                 "b2": {
                   "state": "ok",
@@ -178,7 +178,7 @@
                   ],
                   "label": "Detail 2: opens S-002",
                   "cx": 99.9,
-                  "cy": 129.9
+                  "cy": 129.8
                 }
               }
             },
@@ -186,8 +186,8 @@
               "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
               "ok": true,
               "detail": {
-                "a": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-o",
-                "b": "Rev B | For construction 2026-11-06 | 2 sheets CURRENT No professional sign-off "
+                "a": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-o",
+                "b": "Rev B | For construction 2026-12-15 | 2 sheets CURRENT No professional sign-off "
               }
             },
             {
@@ -201,13 +201,13 @@
               "detail": {
                 "shownSheet": "S-002 - Drawing sheet 2",
                 "title": "S-002 / REV A",
-                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+                "statuses": "Saved on this device | Saved. | Opened the referenced issued revision. |  |  | This design has no linked external source files."
               }
             },
             {
               "name": "R1's card says SUPERSEDED while it is the revision being shown",
               "ok": true,
-              "detail": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+              "detail": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
             },
             {
               "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
@@ -219,7 +219,7 @@
               "ok": true,
               "detail": {
                 "sheet": "S-002 | Drawing sheet 2",
-                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+                "statuses": "Saved on this device | Saved. | Opened the referenced sheet. |  |  | This design has no linked external source files."
               }
             }
           ],
@@ -273,20 +273,20 @@
                   "Rev A - For construction"
                 ],
                 "d1": {
-                  "id": "d2f2d484-24b1-48a1-8077-dc0c62a30492",
+                  "id": "e5bb0da4-7d7c-4579-8f86-79ef0fed7324",
                   "label": "Detail 1",
                   "fromSheetId": "legacy-sheet",
-                  "toSheetId": "847c5dca-aaab-4358-86be-f770cac510c5",
-                  "toIssueId": "50fcfbf1-1f7f-4804-8ab9-5337ff004b04",
-                  "createdAt": "2026-11-06T06:05:42.422Z"
+                  "toSheetId": "b55f70ef-a202-424e-9fa9-80fbd80acb1a",
+                  "toIssueId": "0958ec0a-ec8e-4a2c-8a0c-e5d9f3cc7a68",
+                  "createdAt": "2026-12-15T05:26:41.147Z"
                 },
                 "d2": {
-                  "id": "aadf5313-da68-4d71-9db6-fb51b8a9c0ed",
+                  "id": "4819b497-1896-4afc-b990-dfcf572a0d48",
                   "label": "Detail 2",
                   "fromSheetId": "legacy-sheet",
-                  "toSheetId": "847c5dca-aaab-4358-86be-f770cac510c5",
+                  "toSheetId": "b55f70ef-a202-424e-9fa9-80fbd80acb1a",
                   "toIssueId": null,
-                  "createdAt": "2026-11-06T06:05:44.687Z"
+                  "createdAt": "2026-12-15T05:26:43.447Z"
                 }
               }
             },
@@ -303,7 +303,7 @@
                   ],
                   "label": "Detail 1: opens S-002 at Rev A",
                   "cx": 99.6,
-                  "cy": 79.4
+                  "cy": 79.2
                 },
                 "b2": {
                   "state": "ok",
@@ -313,7 +313,7 @@
                   ],
                   "label": "Detail 2: opens S-002",
                   "cx": 99.6,
-                  "cy": 129.6
+                  "cy": 129.4
                 }
               }
             },
@@ -344,13 +344,13 @@
               "detail": {
                 "box": [
                   265.3228346456693,
-                  457.5118110236221,
+                  458.07874015748035,
                   299.3385826771654,
-                  491.52755905511816
+                  492.0944881889764
                 ],
                 "expected": [
                   282.33070866141736,
-                  474.51968503937013
+                  475.0866141732284
                 ],
                 "pts": {
                   "width": 1190.5511811023623,
@@ -383,7 +383,7 @@
                   ],
                   "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
                   "cx": 99.6,
-                  "cy": 79.4
+                  "cy": 79.2
                 },
                 "b2": {
                   "state": "ok",
@@ -393,7 +393,7 @@
                   ],
                   "label": "Detail 2: opens S-002",
                   "cx": 99.6,
-                  "cy": 129.6
+                  "cy": 129.4
                 }
               }
             },
@@ -401,8 +401,8 @@
               "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
               "ok": true,
               "detail": {
-                "a": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-o",
-                "b": "Rev B | For construction 2026-11-06 | 2 sheets CURRENT No professional sign-off "
+                "a": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-o",
+                "b": "Rev B | For construction 2026-12-15 | 2 sheets CURRENT No professional sign-off "
               }
             },
             {
@@ -416,13 +416,13 @@
               "detail": {
                 "shownSheet": "S-002 - Drawing sheet 2",
                 "title": "S-002 / REV A",
-                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+                "statuses": "Saved on this device | Saved. | Opened the referenced issued revision. |  |  | This design has no linked external source files."
               }
             },
             {
               "name": "R1's card says SUPERSEDED while it is the revision being shown",
               "ok": true,
-              "detail": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+              "detail": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
             },
             {
               "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
@@ -434,7 +434,7 @@
               "ok": true,
               "detail": {
                 "sheet": "S-002 | Drawing sheet 2",
-                "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+                "statuses": "Saved on this device | Saved. | Opened the referenced sheet. |  |  | This design has no linked external source files."
               }
             }
           ],
@@ -448,15 +448,15 @@
       "kind": "the issue-set PDF exported when R2 was issued",
       "file": "runs/desktop-1280x800/issue-set-R2.pdf",
       "viewport": "desktop-1280x800",
-      "bytes": 61501,
-      "sha256": "3a81ed6c2d4645d930cc0d6e14b2d0e1d10361d9af57eb404a01791bd04cab6f"
+      "bytes": 71797,
+      "sha256": "8f519992b102c412ee89fc20508c81e5c5c83bb991db1707f119f955d74c6125"
     },
     {
       "kind": "the issue-set PDF exported when R2 was issued",
       "file": "runs/tablet-834x1112/issue-set-R2.pdf",
       "viewport": "tablet-834x1112",
-      "bytes": 61177,
-      "sha256": "d75b572f3679bcc74abf1cd071015d48c85e6fdc85feee4b46cec3fd00500c18"
+      "bytes": 71949,
+      "sha256": "755c0d3e83b474a5e27bdd3f62911bc35c6a3456b5226d985224615069096314"
     }
   ],
   "screenshots": [
@@ -467,8 +467,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 68122,
-      "sha256": "b9315a201ec58e6dc63eeb028edb40b5f9f788598366c7bb1f3516c2419a3ff4"
+      "bytes": 79238,
+      "sha256": "08369f421d0f9030e97abe501da2682864dce7a9c1715faf60e4677b93992983"
     },
     {
       "kind": "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout",
@@ -477,8 +477,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 68389,
-      "sha256": "9710e29472a3c28647cd994d0c40100394610859820ded6ae1c5fb88ec2414b8"
+      "bytes": 79479,
+      "sha256": "8beb6ff577765375cd51710df3a668e8a14d4455d4d8cdfa50f5a98a1ac16223"
     },
     {
       "kind": "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet",
@@ -487,8 +487,8 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 83055,
-      "sha256": "508c359fd2136dd162b26d824955402bc4782d1d2891796297199e38b41b9b98"
+      "bytes": 95022,
+      "sha256": "706b3c529cc081306b079b4177c1c1073b40c4a822a2e79f2ac6f04210389ba1"
     },
     {
       "kind": "A-101's paper with the two callouts before R2 is issued: Detail 1 pinned to Rev A (not SUPERSEDED), Detail 2 to the live S-002",
@@ -497,8 +497,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 96925,
-      "sha256": "45960b56da4eae77be4c104842807070fa6d504c14526a323fa4c8df837f6179"
+      "bytes": 120135,
+      "sha256": "221c50b9234c602079254aac0f68a344fd9877cab3ff4f1948559e7e59acd151"
     },
     {
       "kind": "A-101's paper after R2 is issued: Detail 1 is drawn dashed and says SUPERSEDED, Detail 2 is a plain callout",
@@ -507,8 +507,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 96882,
-      "sha256": "7b5f026c027443d8d14979977dab9ef29ea48439f77d73a4e74aceaba834a9c7"
+      "bytes": 120148,
+      "sha256": "8dc6d63e2c5d9bbdc29f097875581b68644367d4344911cb6b4b34d16f076f3e"
     },
     {
       "kind": "after the click on Detail 1: R1 of S-002 is on the paper (S-002 / REV A) with Return to live design offered, not the live sheet",
@@ -517,8 +517,8 @@
         "width": 834,
         "height": 1112
       },
-      "bytes": 104327,
-      "sha256": "6fe19b1d5ef5df60ae11cecc596ead972258733ebf8617fbd31b19ec70e9678c"
+      "bytes": 121002,
+      "sha256": "7cf74014df864b87aaa6473f47d80c3cd1dea227c413405f00bfa65b6866888c"
     }
   ],
   "browserErrors": [],
@@ -556,20 +556,20 @@
           "Rev A - For construction"
         ],
         "d1": {
-          "id": "a985b4a9-f023-40b7-b740-bac1e82e559b",
+          "id": "c1bfba62-db99-4fb8-a9ca-3a44ea33ee62",
           "label": "Detail 1",
           "fromSheetId": "legacy-sheet",
-          "toSheetId": "b7131501-75a0-44ba-b016-745578ba7a2c",
-          "toIssueId": "baaa17f7-ce7e-4458-b18a-a2383007887c",
-          "createdAt": "2026-11-06T06:04:58.872Z"
+          "toSheetId": "06d9dd55-1574-41de-86dd-ec830f6c708d",
+          "toIssueId": "b9e69a77-93e9-4668-8416-16991369b512",
+          "createdAt": "2026-12-15T05:25:53.600Z"
         },
         "d2": {
-          "id": "7877f75d-28d7-4b88-b26a-c4e752f76f04",
+          "id": "6e6bb905-0b89-43fa-b3ce-6d150e77cdda",
           "label": "Detail 2",
           "fromSheetId": "legacy-sheet",
-          "toSheetId": "b7131501-75a0-44ba-b016-745578ba7a2c",
+          "toSheetId": "06d9dd55-1574-41de-86dd-ec830f6c708d",
           "toIssueId": null,
-          "createdAt": "2026-11-06T06:05:01.137Z"
+          "createdAt": "2026-12-15T05:25:55.899Z"
         }
       }
     },
@@ -587,7 +587,7 @@
           ],
           "label": "Detail 1: opens S-002 at Rev A",
           "cx": 99.9,
-          "cy": 79.9
+          "cy": 79.8
         },
         "b2": {
           "state": "ok",
@@ -597,7 +597,7 @@
           ],
           "label": "Detail 2: opens S-002",
           "cx": 99.9,
-          "cy": 129.9
+          "cy": 129.8
         }
       }
     },
@@ -631,13 +631,13 @@
       "detail": {
         "box": [
           266.1732283464567,
-          456.66141732283467,
+          456.9448818897638,
           300.1889763779528,
-          490.6771653543307
+          490.96062992125985
         ],
         "expected": [
           283.1811023622048,
-          473.6692913385827
+          473.9527559055118
         ],
         "pts": {
           "width": 1190.5511811023623,
@@ -672,7 +672,7 @@
           ],
           "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
           "cx": 99.9,
-          "cy": 79.9
+          "cy": 79.8
         },
         "b2": {
           "state": "ok",
@@ -682,7 +682,7 @@
           ],
           "label": "Detail 2: opens S-002",
           "cx": 99.9,
-          "cy": 129.9
+          "cy": 129.8
         }
       }
     },
@@ -691,8 +691,8 @@
       "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
       "ok": true,
       "detail": {
-        "a": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-o",
-        "b": "Rev B | For construction 2026-11-06 | 2 sheets CURRENT No professional sign-off "
+        "a": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-o",
+        "b": "Rev B | For construction 2026-12-15 | 2 sheets CURRENT No professional sign-off "
       }
     },
     {
@@ -708,14 +708,14 @@
       "detail": {
         "shownSheet": "S-002 - Drawing sheet 2",
         "title": "S-002 / REV A",
-        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+        "statuses": "Saved on this device | Saved. | Opened the referenced issued revision. |  |  | This design has no linked external source files."
       }
     },
     {
       "run": "desktop-1280x800/e2e",
       "name": "R1's card says SUPERSEDED while it is the revision being shown",
       "ok": true,
-      "detail": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+      "detail": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
     },
     {
       "run": "desktop-1280x800/e2e",
@@ -729,7 +729,7 @@
       "ok": true,
       "detail": {
         "sheet": "S-002 | Drawing sheet 2",
-        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+        "statuses": "Saved on this device | Saved. | Opened the referenced sheet. |  |  | This design has no linked external source files."
       }
     },
     {
@@ -765,20 +765,20 @@
           "Rev A - For construction"
         ],
         "d1": {
-          "id": "d2f2d484-24b1-48a1-8077-dc0c62a30492",
+          "id": "e5bb0da4-7d7c-4579-8f86-79ef0fed7324",
           "label": "Detail 1",
           "fromSheetId": "legacy-sheet",
-          "toSheetId": "847c5dca-aaab-4358-86be-f770cac510c5",
-          "toIssueId": "50fcfbf1-1f7f-4804-8ab9-5337ff004b04",
-          "createdAt": "2026-11-06T06:05:42.422Z"
+          "toSheetId": "b55f70ef-a202-424e-9fa9-80fbd80acb1a",
+          "toIssueId": "0958ec0a-ec8e-4a2c-8a0c-e5d9f3cc7a68",
+          "createdAt": "2026-12-15T05:26:41.147Z"
         },
         "d2": {
-          "id": "aadf5313-da68-4d71-9db6-fb51b8a9c0ed",
+          "id": "4819b497-1896-4afc-b990-dfcf572a0d48",
           "label": "Detail 2",
           "fromSheetId": "legacy-sheet",
-          "toSheetId": "847c5dca-aaab-4358-86be-f770cac510c5",
+          "toSheetId": "b55f70ef-a202-424e-9fa9-80fbd80acb1a",
           "toIssueId": null,
-          "createdAt": "2026-11-06T06:05:44.687Z"
+          "createdAt": "2026-12-15T05:26:43.447Z"
         }
       }
     },
@@ -796,7 +796,7 @@
           ],
           "label": "Detail 1: opens S-002 at Rev A",
           "cx": 99.6,
-          "cy": 79.4
+          "cy": 79.2
         },
         "b2": {
           "state": "ok",
@@ -806,7 +806,7 @@
           ],
           "label": "Detail 2: opens S-002",
           "cx": 99.6,
-          "cy": 129.6
+          "cy": 129.4
         }
       }
     },
@@ -840,13 +840,13 @@
       "detail": {
         "box": [
           265.3228346456693,
-          457.5118110236221,
+          458.07874015748035,
           299.3385826771654,
-          491.52755905511816
+          492.0944881889764
         ],
         "expected": [
           282.33070866141736,
-          474.51968503937013
+          475.0866141732284
         ],
         "pts": {
           "width": 1190.5511811023623,
@@ -881,7 +881,7 @@
           ],
           "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
           "cx": 99.6,
-          "cy": 79.4
+          "cy": 79.2
         },
         "b2": {
           "state": "ok",
@@ -891,7 +891,7 @@
           ],
           "label": "Detail 2: opens S-002",
           "cx": 99.6,
-          "cy": 129.6
+          "cy": 129.4
         }
       }
     },
@@ -900,8 +900,8 @@
       "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
       "ok": true,
       "detail": {
-        "a": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-o",
-        "b": "Rev B | For construction 2026-11-06 | 2 sheets CURRENT No professional sign-off "
+        "a": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-o",
+        "b": "Rev B | For construction 2026-12-15 | 2 sheets CURRENT No professional sign-off "
       }
     },
     {
@@ -917,14 +917,14 @@
       "detail": {
         "shownSheet": "S-002 - Drawing sheet 2",
         "title": "S-002 / REV A",
-        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+        "statuses": "Saved on this device | Saved. | Opened the referenced issued revision. |  |  | This design has no linked external source files."
       }
     },
     {
       "run": "tablet-834x1112/e2e",
       "name": "R1's card says SUPERSEDED while it is the revision being shown",
       "ok": true,
-      "detail": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+      "detail": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
     },
     {
       "run": "tablet-834x1112/e2e",
@@ -938,7 +938,7 @@
       "ok": true,
       "detail": {
         "sheet": "S-002 | Drawing sheet 2",
-        "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+        "statuses": "Saved on this device | Saved. | Opened the referenced sheet. |  |  | This design has no linked external source files."
       }
     }
   ],
@@ -983,20 +983,20 @@
               "Rev A - For construction"
             ],
             "d1": {
-              "id": "a985b4a9-f023-40b7-b740-bac1e82e559b",
+              "id": "c1bfba62-db99-4fb8-a9ca-3a44ea33ee62",
               "label": "Detail 1",
               "fromSheetId": "legacy-sheet",
-              "toSheetId": "b7131501-75a0-44ba-b016-745578ba7a2c",
-              "toIssueId": "baaa17f7-ce7e-4458-b18a-a2383007887c",
-              "createdAt": "2026-11-06T06:04:58.872Z"
+              "toSheetId": "06d9dd55-1574-41de-86dd-ec830f6c708d",
+              "toIssueId": "b9e69a77-93e9-4668-8416-16991369b512",
+              "createdAt": "2026-12-15T05:25:53.600Z"
             },
             "d2": {
-              "id": "7877f75d-28d7-4b88-b26a-c4e752f76f04",
+              "id": "6e6bb905-0b89-43fa-b3ce-6d150e77cdda",
               "label": "Detail 2",
               "fromSheetId": "legacy-sheet",
-              "toSheetId": "b7131501-75a0-44ba-b016-745578ba7a2c",
+              "toSheetId": "06d9dd55-1574-41de-86dd-ec830f6c708d",
               "toIssueId": null,
-              "createdAt": "2026-11-06T06:05:01.137Z"
+              "createdAt": "2026-12-15T05:25:55.899Z"
             }
           }
         },
@@ -1013,7 +1013,7 @@
               ],
               "label": "Detail 1: opens S-002 at Rev A",
               "cx": 99.9,
-              "cy": 79.9
+              "cy": 79.8
             },
             "b2": {
               "state": "ok",
@@ -1023,7 +1023,7 @@
               ],
               "label": "Detail 2: opens S-002",
               "cx": 99.9,
-              "cy": 129.9
+              "cy": 129.8
             }
           }
         },
@@ -1054,13 +1054,13 @@
           "detail": {
             "box": [
               266.1732283464567,
-              456.66141732283467,
+              456.9448818897638,
               300.1889763779528,
-              490.6771653543307
+              490.96062992125985
             ],
             "expected": [
               283.1811023622048,
-              473.6692913385827
+              473.9527559055118
             ],
             "pts": {
               "width": 1190.5511811023623,
@@ -1093,7 +1093,7 @@
               ],
               "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
               "cx": 99.9,
-              "cy": 79.9
+              "cy": 79.8
             },
             "b2": {
               "state": "ok",
@@ -1103,7 +1103,7 @@
               ],
               "label": "Detail 2: opens S-002",
               "cx": 99.9,
-              "cy": 129.9
+              "cy": 129.8
             }
           }
         },
@@ -1111,8 +1111,8 @@
           "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
           "ok": true,
           "detail": {
-            "a": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-o",
-            "b": "Rev B | For construction 2026-11-06 | 2 sheets CURRENT No professional sign-off "
+            "a": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-o",
+            "b": "Rev B | For construction 2026-12-15 | 2 sheets CURRENT No professional sign-off "
           }
         },
         {
@@ -1126,13 +1126,13 @@
           "detail": {
             "shownSheet": "S-002 - Drawing sheet 2",
             "title": "S-002 / REV A",
-            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+            "statuses": "Saved on this device | Saved. | Opened the referenced issued revision. |  |  | This design has no linked external source files."
           }
         },
         {
           "name": "R1's card says SUPERSEDED while it is the revision being shown",
           "ok": true,
-          "detail": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+          "detail": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
         },
         {
           "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
@@ -1144,7 +1144,7 @@
           "ok": true,
           "detail": {
             "sheet": "S-002 | Drawing sheet 2",
-            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+            "statuses": "Saved on this device | Saved. | Opened the referenced sheet. |  |  | This design has no linked external source files."
           }
         }
       ],
@@ -1189,20 +1189,20 @@
               "Rev A - For construction"
             ],
             "d1": {
-              "id": "d2f2d484-24b1-48a1-8077-dc0c62a30492",
+              "id": "e5bb0da4-7d7c-4579-8f86-79ef0fed7324",
               "label": "Detail 1",
               "fromSheetId": "legacy-sheet",
-              "toSheetId": "847c5dca-aaab-4358-86be-f770cac510c5",
-              "toIssueId": "50fcfbf1-1f7f-4804-8ab9-5337ff004b04",
-              "createdAt": "2026-11-06T06:05:42.422Z"
+              "toSheetId": "b55f70ef-a202-424e-9fa9-80fbd80acb1a",
+              "toIssueId": "0958ec0a-ec8e-4a2c-8a0c-e5d9f3cc7a68",
+              "createdAt": "2026-12-15T05:26:41.147Z"
             },
             "d2": {
-              "id": "aadf5313-da68-4d71-9db6-fb51b8a9c0ed",
+              "id": "4819b497-1896-4afc-b990-dfcf572a0d48",
               "label": "Detail 2",
               "fromSheetId": "legacy-sheet",
-              "toSheetId": "847c5dca-aaab-4358-86be-f770cac510c5",
+              "toSheetId": "b55f70ef-a202-424e-9fa9-80fbd80acb1a",
               "toIssueId": null,
-              "createdAt": "2026-11-06T06:05:44.687Z"
+              "createdAt": "2026-12-15T05:26:43.447Z"
             }
           }
         },
@@ -1219,7 +1219,7 @@
               ],
               "label": "Detail 1: opens S-002 at Rev A",
               "cx": 99.6,
-              "cy": 79.4
+              "cy": 79.2
             },
             "b2": {
               "state": "ok",
@@ -1229,7 +1229,7 @@
               ],
               "label": "Detail 2: opens S-002",
               "cx": 99.6,
-              "cy": 129.6
+              "cy": 129.4
             }
           }
         },
@@ -1260,13 +1260,13 @@
           "detail": {
             "box": [
               265.3228346456693,
-              457.5118110236221,
+              458.07874015748035,
               299.3385826771654,
-              491.52755905511816
+              492.0944881889764
             ],
             "expected": [
               282.33070866141736,
-              474.51968503937013
+              475.0866141732284
             ],
             "pts": {
               "width": 1190.5511811023623,
@@ -1299,7 +1299,7 @@
               ],
               "label": "Detail 1: opens S-002 at Rev A (superseded; this revision has been replaced)",
               "cx": 99.6,
-              "cy": 79.4
+              "cy": 79.2
             },
             "b2": {
               "state": "ok",
@@ -1309,7 +1309,7 @@
               ],
               "label": "Detail 2: opens S-002",
               "cx": 99.6,
-              "cy": 129.6
+              "cy": 129.4
             }
           }
         },
@@ -1317,8 +1317,8 @@
           "name": "the issue history says R1 is SUPERSEDED and R2 is CURRENT",
           "ok": true,
           "detail": {
-            "a": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-o",
-            "b": "Rev B | For construction 2026-11-06 | 2 sheets CURRENT No professional sign-off "
+            "a": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-o",
+            "b": "Rev B | For construction 2026-12-15 | 2 sheets CURRENT No professional sign-off "
           }
         },
         {
@@ -1332,13 +1332,13 @@
           "detail": {
             "shownSheet": "S-002 - Drawing sheet 2",
             "title": "S-002 / REV A",
-            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced issued revision. |  | This design has no linked external source files."
+            "statuses": "Saved on this device | Saved. | Opened the referenced issued revision. |  |  | This design has no linked external source files."
           }
         },
         {
           "name": "R1's card says SUPERSEDED while it is the revision being shown",
           "ok": true,
-          "detail": "Rev A | For construction 2026-11-06 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
+          "detail": "Rev A | For construction 2026-12-15 | 2 sheets SUPERSEDED No professional sign-off recorded for this"
         },
         {
           "name": "Return to live design shows the live sheet again: A-101, no issued revision on the paper",
@@ -1350,12 +1350,12 @@
           "ok": true,
           "detail": {
             "sheet": "S-002 | Drawing sheet 2",
-            "statuses": "Saved on this device |  |  | Saved. | Opened the referenced sheet. |  | This design has no linked external source files."
+            "statuses": "Saved on this device | Saved. | Opened the referenced sheet. |  |  | This design has no linked external source files."
           }
         }
       ],
       "browserErrors": []
     }
   ],
-  "finishedAt": "2026-11-06T06:06:00.154Z"
+  "finishedAt": "2026-12-15T05:26:59.558Z"
 }

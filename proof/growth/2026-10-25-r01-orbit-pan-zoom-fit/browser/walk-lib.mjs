@@ -45,6 +45,8 @@ export async function openDrawing(page, name, mimeType, buffer, settle = 4000) {
 export async function openPlanTrace(page, repoRoot) {
   await openDrawing(page, "Synthetic-Printed-Scale-Plan.pdf", "application/pdf", readFileSync(join(repoRoot, SYNTHETIC_PDF)), 3500);
   await page.getByRole("button", { name: "Visualise", exact: true }).first().click();
+  const mvToggle = page.locator('[data-testid="model-view-menu-toggle"]').first();
+  if (await mvToggle.isVisible().catch(() => false)) await mvToggle.click().catch(() => {});
   await page.getByRole("tab", { name: "Existing building visualisation" }).click().catch(() => {});
   await page.waitForFunction(() => { const s = document.querySelector("section.live-wireframe"); return s && s.getAttribute("data-live-status") !== "running"; }, null, { timeout: 120000 });
   await page.waitForSelector("section.live-wireframe canvas", { timeout: 60000 }); await page.waitForTimeout(1800);
@@ -76,6 +78,8 @@ export async function openDesignInVisualise(page) {
 export async function openRuffles(page, repoRoot) {
   await openDrawing(page, "source.pdf", "application/pdf", readFileSync(join(repoRoot, RUFFLES_PDF)), 5000);
   await page.getByRole("button", { name: "Visualise", exact: true }).first().click(); await page.waitForTimeout(1200);
+  const mvToggle = page.locator('[data-testid="model-view-menu-toggle"]').first();
+  if (await mvToggle.isVisible().catch(() => false)) { await mvToggle.click(); await page.waitForTimeout(400); }
   await page.getByRole("tab", { name: "Existing building visualisation" }).click(); await page.waitForTimeout(1500);
   await page.getByRole("button", { name: /Prepared reconstruction/ }).click();
   await page.locator(".building-canvas canvas").first().waitFor({ timeout: 90000 }); await page.waitForTimeout(3500);

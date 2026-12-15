@@ -84,11 +84,13 @@ try {
       const mBack = await m();
       note("fit-brings-a-panned-away-model-back", `${sum(mBack)}; opened with centre ${round(m0.box.cx)},${round(m0.box.cy)}`,
         inside(mBack) && Math.abs(mBack.box.cx - m0.box.cx) <= 14 && Math.abs(mBack.box.cy - m0.box.cy) <= 14);
+      await page.locator(sel).first().click().catch(() => {}); await page.waitForTimeout(200);
       await wheelOn(page, sel, 900, { ctrl: model.wheelCtrl, times: 12 });
       const mFar = await m();
       await fitButton.click(); await page.waitForTimeout(1100);
       const mFar2 = await m();
       note("fit-brings-a-zoomed-far-out-model-back", `after zooming far out: ${sum(mFar)}; after Fit: ${sum(mFar2)}`, inside(mFar2) && area(mFar2) > area(mFar));
+      await page.locator(sel).first().click().catch(() => {}); await page.waitForTimeout(200);
       await wheelOn(page, sel, -900, { ctrl: model.wheelCtrl, times: 12 });
       const mNear = await m();
       await fitButton.click(); await page.waitForTimeout(1100);

@@ -47,6 +47,8 @@ try {
       const openComponents = async () => {
         await page.getByRole("button", { name: "Visualise", exact: true }).first().click(); await page.waitForTimeout(1200);
         await page.getByRole("button", { name: "3D viewer", exact: true }).click().catch(() => {});
+        const mvToggle = page.locator('[data-testid="model-view-menu-toggle"]').first();
+        if (await mvToggle.isVisible().catch(() => false)) { await mvToggle.click().catch(() => {}); await page.waitForTimeout(300); }
         await page.getByRole("tab", { name: "Source-linked components" }).click();
         await page.locator(SEL).first().waitFor({ timeout: 90000 }); await page.waitForTimeout(2500); await scrollCanvasIntoView(page, SEL);
       };

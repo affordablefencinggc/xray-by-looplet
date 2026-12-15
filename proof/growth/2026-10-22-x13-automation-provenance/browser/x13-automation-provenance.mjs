@@ -133,14 +133,19 @@ try {
     const page = await context.newPage(), errors = [];
     page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
     page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text()); });
+    let drawn = false;
     const { turns } = await installProvider(page, {
       decide: ({ last, jobId }) => {
-        if (!last) return call("read_workflow_route", { expectedJobId: jobId, workflow: "architecture" });
+        if (!last) return drawn ? [{ text: "The wall was drawn." }] : call("read_workflow_route", { expectedJobId: jobId, workflow: "architecture" });
+        if (last.name === "read_workflow_route" && !last.isError) return drawn ? [{ text: "The wall was drawn." }] : call("read_project_context", {});
+        if (last.name === "read_project_context" && !last.isError) return drawn ? [{ text: "The wall was drawn." }] : call("navigate_workspace", { expectedJobId: jobId, pane: "sketch" });
         if (last.name === "navigate_workspace" && !last.isError) return call("read_architect_design", { expectedJobId: jobId });
-        if (last.name === "read_architect_design" && !last.isError)
+        if (last.name === "read_architect_design" && !last.isError) {
+          if (drawn) return [{ text: "The wall was drawn." }];
           return call("draw_architect_elements", { expectedJobId: jobId, expectedRevision: last.json.project.revision,
             operations: [{ kind: "wall", levelId: last.json.project.levels[0].id, a: [0, 1000], b: [4000, 1000], ref: "provenance-wall" }] });
-        if (last.name === "draw_architect_elements") return [{ text: last.isError ? "The wall was not drawn." : "The wall was drawn." }];
+        }
+        if (last.name === "draw_architect_elements") { drawn = true; return [{ text: last.isError ? "The wall was not drawn." : "The wall was drawn." }]; }
         return null;
       },
     });

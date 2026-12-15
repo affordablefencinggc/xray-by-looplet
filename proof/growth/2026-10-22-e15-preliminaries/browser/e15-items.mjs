@@ -133,7 +133,7 @@ try {
       const amountAt = (row) => runs.find((r) => row && r.page === row.page && Math.abs(r.y - row.y) <= 1 && r.x > row.x + 100)?.text;
       const pdf = { subtotal, fixedRow, pctRow, amounts: [amountAt(subtotal), amountAt(fixedRow), amountAt(pctRow)] };
       note("the-issued-pdf-prints-each-item-indented-under-its-subtotal", JSON.stringify(pdf), !!subtotal && !!fixedRow && !!pctRow && fixedRow.x === subtotal.x + 12 && pctRow.x === subtotal.x + 12
-        && fixedRow.y < subtotal.y && pctRow.y < fixedRow.y && JSON.stringify(pdf.amounts) === JSON.stringify(["AUD 534.64", "AUD 500.00", "AUD 34.64"]) && runs.some((r) => r.text.includes("AUD 1732.09")));
+        && fixedRow.y < subtotal.y && pctRow.y < fixedRow.y && JSON.stringify(pdf.amounts) === JSON.stringify(["AUD 534.64", "AUD 500.00", "AUD 34.64"]) && runs.some((r) => /AUD 1,?732\.09/.test(r.text)));
       evidence.exports.push({ viewport: vp.name, name: download.suggestedFilename(), bytes: bytes.length, check: "items read back from the PDF with pdfjs" });
 
       // 6. Reload.

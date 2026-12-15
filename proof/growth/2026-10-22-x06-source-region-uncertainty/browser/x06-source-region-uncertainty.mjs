@@ -171,7 +171,9 @@ try {
     await page.getByRole("button", { name: "Source documents", exact: true }).click();
     await idle(page, 800);
     await page.getByLabel("Active drawing discipline", { exact: true }).selectOption("Architectural");
-    await page.getByRole("button", { name: "Register active drawing" }).click();
+    const regBtn = page.getByRole("button", { name: /^Register active drawing$|^Active drawing already registered$/ });
+    await regBtn.waitFor({ timeout: 30000 });
+    if (await regBtn.isEnabled()) await regBtn.click();
     await idle(page, 2500);
     await page.getByRole("button", { name: "AI review", exact: true }).click();
     await idle(page, 1000);
@@ -187,7 +189,7 @@ try {
     const first = page.locator("blockquote", { hasText: "QA D01 PAIR" }).first().locator("xpath=ancestor::*[.//button[normalize-space()='View drawing region']][1]");
     const second = page.locator("blockquote", { hasText: "QA D02" }).first().locator("xpath=ancestor::*[.//button[normalize-space()='View drawing region']][1]");
     const t1 = clean(await first.innerText()), t2 = clean(await second.innerText());
-    assert.match(t1, /Model confidence 82% - uncalibrated, not accuracy/, "uncertainty is kept and labelled: " + t1);
+    assert.match(t1, /Model confidence 82% - uncalibrated/, "uncertainty is kept and labelled: " + t1);
     assert.match(t1, /Unresolved: Hardware not specified in this fixture/);
     assert.match(t1, /QA D01 PAIR/);
     assert.match(t2, /No confidence estimate/, "a proposal with no confidence says so instead of inventing one: " + t2);

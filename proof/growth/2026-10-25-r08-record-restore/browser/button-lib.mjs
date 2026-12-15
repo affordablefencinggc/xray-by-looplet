@@ -8,6 +8,8 @@ import { openDesignWorkspace, openDrawing, SYNTHETIC_SVG } from "../../2026-10-2
 export async function goToVisualise3D(page) {
   await page.getByRole("button", { name: "Visualise", exact: true }).first().click(); await page.waitForTimeout(1200);
   await page.getByRole("button", { name: "3D viewer", exact: true }).click().catch(() => {});
+  const mvToggle = page.locator('[data-testid="model-view-menu-toggle"]').first();
+  if (await mvToggle.isVisible().catch(() => false)) { await mvToggle.click().catch(() => {}); await page.waitForTimeout(300); }
   await page.getByRole("tab", { name: "Existing building visualisation" }).click().catch(() => {});
   await page.waitForTimeout(1500);
 }

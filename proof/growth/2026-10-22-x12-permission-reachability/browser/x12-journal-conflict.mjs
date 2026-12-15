@@ -22,7 +22,7 @@ import { boot, call, clean, conclude, currentPacketId, designContent, eachViewpo
 const repoRoot = repoRootOf(import.meta.url), packageDir = join(import.meta.dirname, "..");
 const red = process.argv.includes("--expect-red");
 const tag = (process.argv.find((a) => a.startsWith("--tag=")) ?? "").slice(6);
-const given = (process.argv.find((a) => a.startsWith("--base=")) ?? "").slice(7);
+const given = (process.argv.find((a) => a.startsWith("--base=")) ?? "").slice(7) || (process.argv.find((a) => /^https?:\/\//.test(a)) ?? "");
 const resultPath = join(import.meta.dirname, red ? `x12-journal-conflict-red${tag ? "-" + tag : ""}.json` : "x12-journal-conflict.json");
 const evidence = makeEvidence({ schema: "xray.x12.journal-conflict/v1", baseUrl: given || `http://127.0.0.1:${PORT}/`, mode: red ? "red" : "green", repoRoot,
   sourcePaths: ["src/studio/assistant/rejectionJournal.ts", "src/studio/assistant/useAssistantChat.ts", "src/studio/assistant/ConversationView.tsx", "src/studio/assistant/chatHistory.ts", "src/studio/assistant/rejectChange.ts", "src/studio/assistant/workPacketStore.ts"] });
@@ -92,7 +92,7 @@ try {
     const world = { queue: [] };
     const { turns } = await installProvider(page, {
       decide: ({ last, jobId }) => {
-        if (last === null) return call("read_workflow_route", { expectedJobId: jobId, workflow: "architecture" });
+        if (last === null) return world.queue.length ? call("read_workflow_route", { expectedJobId: jobId, workflow: "architecture" }) : [{ text: "Applied." }];
         if (last.name === "read_architect_design" && !last.isError) { const p = world.queue.shift(); return p ? call(p.tool, p.args(last.json.project, last.json.project.revision), "fx-" + p.label + "-" + turns.length) : [{ text: "Nothing to propose." }]; }
         if (last.name === "draw_architect_elements") return [{ text: last.isError ? "Not applied." : "Applied." }];
         return null;

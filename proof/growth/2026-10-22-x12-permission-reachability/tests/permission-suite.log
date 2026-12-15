@@ -1,29 +1,32 @@
 ▶ SC-19 assistant rail containment
-  ✔ keeps a closed launcher as a bounded bottom strip in the measured right column (0.7293ms)
-  ✔ has one authoritative desktop docking rule for the open assistant (0.3061ms)
-  ✔ measures the actual architectural inspector before it can synthesize a generic seam (0.2645ms)
-  ✔ clears portaled dock geometry until the active pane has measured its own rail (0.2313ms)
-  ✔ limits the right resizer's visible focus or hover cue to a local grab handle (0.3069ms)
-  ✔ keeps mobile assistant geometry independent of desktop rail variables (0.2047ms)
-✔ SC-19 assistant rail containment (4.0213ms)
-✔ verdicts: read tools always run; edits and effectful non-edits depend on the mode and on chat grants (0.775ms)
-✔ intents are plain words from the arguments, never JSON (0.8829ms)
-✔ the prompt reads only keys a gated tool declares, and names every gated tool (0.8603ms)
-✔ the gate asks in ask mode and honours once / for-this-chat / deny / stop (59.6545ms)
-✔ a chat grant is scoped to its project, so a switch does not answer for a chat that never gave it (31.3762ms)
-✔ the rejection is recorded in the task whose tool result left the rejected design revision (1.4235ms)
-✔ a failed tool result, another tool or another revision does not match; with no matching task nothing is written (0.1669ms)
-✔ finding 7: after a compare-and-swap conflict the task is read again and the rejection is recorded on top of the other window's event (0.2871ms)
-✔ finding 7: a conflict on every attempt ends after a bounded number of tries, and says the task was found but the rejection could not be recorded (0.7236ms)
-✔ a rejection another window already recorded is not recorded twice (1.7166ms)
-✔ task records that cannot be read are not reported as 'no task' (0.3215ms)
-✔ the chat records the rejection in the task journal after the undo, keeps its own copy of the task record current, and says what happened (0.8192ms)
-✔ the receipt says where the rejection is recorded, and the saved chat keeps that (0.7068ms)
-ℹ tests 19
+  ✔ keeps a closed launcher as a bounded bottom strip in the measured right column (0.9287ms)
+  ✔ has one authoritative desktop docking rule for the open assistant (0.3021ms)
+  ✔ measures the actual architectural inspector before it can synthesize a generic seam (0.1724ms)
+  ✔ clears portaled dock geometry when disabled and prevents pane-switch flicker via currentDock (0.1394ms)
+  ✔ limits the right resizer's visible focus or hover cue to a local grab handle (0.1572ms)
+  ✔ keeps mobile assistant geometry independent of desktop rail variables (1ms)
+✔ SC-19 assistant rail containment (3.615ms)
+✔ governed dispatch checks live permission even for resumed or previously automatic sends (3.2618ms)
+✔ Stop while recording an approved intent prevents the edit reaching its handler (1.0196ms)
+✔ mode and chat changes revoke prior grants and pending requests (0.3519ms)
+✔ verdicts: read tools always run; edits and effectful non-edits depend on the mode and on chat grants (0.2129ms)
+✔ intents are plain words from the arguments, never JSON (0.5403ms)
+✔ the prompt reads only keys a gated tool declares, and names every gated tool (1.094ms)
+✔ the gate asks in ask mode and honours once / for-this-chat / deny / stop (6.1737ms)
+✔ a chat grant is scoped to its project, so a switch does not answer for a chat that never gave it (5.4527ms)
+✔ the rejection is recorded in the task whose tool result left the rejected design revision (1.7782ms)
+✔ a failed tool result, another tool or another revision does not match; with no matching task nothing is written (0.336ms)
+✔ finding 7: after a compare-and-swap conflict the task is read again and the rejection is recorded on top of the other window's event (0.5767ms)
+✔ finding 7: a conflict on every attempt ends after a bounded number of tries, and says the task was found but the rejection could not be recorded (0.6936ms)
+✔ a rejection another window already recorded is not recorded twice (1.3713ms)
+✔ task records that cannot be read are not reported as 'no task' (0.2928ms)
+✔ the chat records the rejection in the task journal after the undo, keeps its own copy of the task record current, and says what happened (0.9384ms)
+✔ the receipt says where the rejection is recorded, and the saved chat keeps that (0.8671ms)
+ℹ tests 22
 ℹ suites 1
-ℹ pass 19
+ℹ pass 22
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 665.8321
+ℹ duration_ms 1074.4501

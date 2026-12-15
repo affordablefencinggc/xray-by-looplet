@@ -34,7 +34,7 @@ try {
       const px = () => modelPixels(page, sel, { tolerance: 120 });
       const hold = async (code, ms) => { await canvas.focus(); await page.keyboard.down(code); await page.waitForTimeout(ms); await page.keyboard.up(code); await page.waitForTimeout(400); };
       const settled = async () => { await page.waitForFunction((s) => { const c = document.querySelector(s); return c && c.dataset.navigationTransition === "idle"; }, sel, { timeout: 15000 }); await page.waitForTimeout(300); };
-      const levelText = await page.locator("select").filter({ hasText: /FFL/ }).first().innerText().catch(() => "");
+      const levelText = await page.locator("select").filter({ hasText: /FFL|Elev/ }).first().innerText().catch(() => "");
       note("the-visible-floor-control-reads-ground-ffl-0", `level control text: ${clean(levelText).replace(/\s+/g, " ").trim()}`, /Ground/.test(levelText) && /0\.000/.test(levelText));
 
       // ---- Fly ----
@@ -42,7 +42,7 @@ try {
       note("opens-in-orbit", `data-navigation ${t0.nav}`, t0.nav === "orbit");
       await page.getByRole("button", { name: "Fly", exact: true }).click(); await settled();
       const fly0 = await tele();
-      note("fly-button-starts-fly", `data-navigation ${fly0.nav}, pressed ${await page.getByRole("button", { name: "Fly", exact: true }).getAttribute("aria-pressed")}`, fly0.nav === "fly" && (await page.getByRole("button", { name: "Fly", exact: true }).getAttribute("aria-pressed")) === "true");
+      note("fly-button-starts-fly", `data-navigation ${fly0.nav}, pressed ${await page.getByRole("button", { name: "Fly", exact: true, includeHidden: true }).getAttribute("aria-pressed")}`, fly0.nav === "fly" && (await page.getByRole("button", { name: "Fly", exact: true, includeHidden: true }).getAttribute("aria-pressed")) === "true");
       await shot(page, vp.name, "01-fly-started.png", "Fly started with a real click on the Fly button");
       const p0 = await px();
       await hold("KeyW", 900);

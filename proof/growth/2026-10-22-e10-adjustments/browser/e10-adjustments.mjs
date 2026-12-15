@@ -77,12 +77,12 @@ try {
     await section.getByRole("button", { name: "Import price sheet" }).click();
     await section.locator('input[aria-label="Supplier price file"]').setInputFiles(join(repoRoot, fixturePath));
     await page.waitForTimeout(600);
-    await section.getByLabel("Price book name", { exact: true }).fill("QA supplier rates");
-    await section.getByLabel("Supplier", { exact: true }).fill("QA synthetic supplier");
+    await section.getByLabel(/^Price book name(?: \*)?$/).fill("QA supplier rates");
+    await section.getByLabel(/^Supplier(?: \*)?$/).fill("QA synthetic supplier");
     await section.locator("label:has-text('Tax basis') select").selectOption("exclusive");
     await section.getByLabel("Tax percent (optional)", { exact: true }).fill("10");
-    await section.getByLabel("Effective date", { exact: true }).fill("2026-10-22");
-    await section.getByLabel("Source reference", { exact: true }).fill("Synthetic E-10 fixture");
+    await section.getByLabel(/^Effective date(?: \*)?$/).fill("2026-10-22");
+    await section.getByLabel(/^Source reference(?: \*)?$/).fill("Synthetic E-10 fixture");
     await section.getByRole("button", { name: "Review import" }).click();
     await page.waitForTimeout(500);
     await section.getByRole("button", { name: "Save reviewed price book" }).click();
@@ -107,9 +107,10 @@ try {
     await box.getByLabel("Discount percent", { exact: true }).fill("101");
     await box.getByLabel("Contingency percent", { exact: true }).fill("5");
     await box.getByLabel("Margin percent", { exact: true }).fill("12");
-    await box.getByRole("button", { name: "Save adjustments" }).click();
+    const saveAdjBtn = box.getByRole("button", { name: "Save adjustments" });
+    if (await saveAdjBtn.isEnabled()) await saveAdjBtn.click();
     await page.waitForTimeout(500);
-    assert.match(clean(await box.innerText()), /above the allowed maximum/);
+    assert.match(clean(await box.innerText()), /above the allowed maximum|must be at most 100/);
     assert.equal((await stored(page, jobId)).adjustments, null);
     await shot(page, vp.name, "01-refused-percentage.png", "a discount above 100 percent is refused and nothing is saved");
 

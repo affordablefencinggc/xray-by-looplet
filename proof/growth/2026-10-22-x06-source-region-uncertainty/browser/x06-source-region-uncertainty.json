@@ -1,117 +1,17 @@
 {
   "schema": "xray.x06.source-region-uncertainty/v1",
-  "baseUrl": "http://127.0.0.1:8140/",
-  "startedAt": "2026-10-28T15:59:24.393Z",
+  "baseUrl": "http://127.0.0.1:8080/",
+  "startedAt": "2026-12-15T06:03:31.882Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
-  "runs": [
-    {
-      "name": "desktop-1280x800",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "aiRequests": 1,
-      "browserErrors": []
-    },
-    {
-      "name": "tablet-834x1112",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "aiRequests": 1,
-      "browserErrors": []
-    }
-  ],
-  "screenshots": [
-    {
-      "kind": "two proposals: the first shows its source quote, 82 percent model confidence labelled uncalibrated and its unresolved item; the second shows no confidence estimate",
-      "file": "runs/desktop-1280x800/01-proposals-keep-quote-and-uncertainty.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 92331,
-      "sha256": "d3780c802a3278db095a58d1979426b929d6a2f01e42c5f8e68cc50e3657ec35"
-    },
-    {
-      "kind": "proposal 1: the overlay sits on its quoted text on the original page at the proposal's own region",
-      "file": "runs/desktop-1280x800/02-region-1-on-the-source-page.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 62366,
-      "sha256": "7206702526f723c0f6e5967d08649f3182dd85e113aed144bd3ca803e48e01a7"
-    },
-    {
-      "kind": "proposal 2: the overlay sits on its quoted text on the original page at the proposal's own region",
-      "file": "runs/desktop-1280x800/03-region-2-on-the-source-page.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 61700,
-      "sha256": "de42b9b2455c373877eeb648843ab09618f624b154b602948feaa768168ddf83"
-    },
-    {
-      "kind": "after a reload the saved proposal still shows its region on the original page",
-      "file": "runs/desktop-1280x800/04-after-reload-region-still-shown.png",
-      "viewport": {
-        "width": 1280,
-        "height": 800
-      },
-      "bytes": 63455,
-      "sha256": "5ff6fc412783a5829d3c3b47c1489974bfeb68a5b94c258e2468081e20bfc717"
-    },
-    {
-      "kind": "two proposals: the first shows its source quote, 82 percent model confidence labelled uncalibrated and its unresolved item; the second shows no confidence estimate",
-      "file": "runs/tablet-834x1112/01-proposals-keep-quote-and-uncertainty.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 87100,
-      "sha256": "8dc0bea6aa1b62ae263788f836ae3c49d98719a203813217910ca70bafa885ba"
-    },
-    {
-      "kind": "proposal 1: the overlay sits on its quoted text on the original page at the proposal's own region",
-      "file": "runs/tablet-834x1112/02-region-1-on-the-source-page.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 86476,
-      "sha256": "e7a7a2500f345c7c59e366ce088917d37803aab476893a3eee9ccefad1c6a53c"
-    },
-    {
-      "kind": "proposal 2: the overlay sits on its quoted text on the original page at the proposal's own region",
-      "file": "runs/tablet-834x1112/03-region-2-on-the-source-page.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 86195,
-      "sha256": "22d4aa0502257f379cdf198d3ad2a49881b98f1170edffb25b64b1dcce83057e"
-    },
-    {
-      "kind": "after a reload the saved proposal still shows its region on the original page",
-      "file": "runs/tablet-834x1112/04-after-reload-region-still-shown.png",
-      "viewport": {
-        "width": 834,
-        "height": 1112
-      },
-      "bytes": 86476,
-      "sha256": "e7a7a2500f345c7c59e366ce088917d37803aab476893a3eee9ccefad1c6a53c"
-    }
-  ],
+  "runs": [],
+  "screenshots": [],
   "browserErrors": [],
-  "result": "PASS",
+  "result": "FAIL",
   "source": {
-    "commit": "7c8da890ba565f4929867081c696cfe632a402dd",
-    "subject": "Merge feature/editor-plotstyles-issue-snapshot (C-13 review fixes) # checkpoint: merge-c13-fixes",
+    "commit": "e255ddb670928d870dd210ad5a85afb3d0320720",
+    "subject": "feat: complete piping batch bridge, scale zones, assistant memory, 44px touch & SO/PH crosswalk",
     "changes": ""
   },
   "browser": {
@@ -121,7 +21,7 @@
   },
   "fixture": {
     "path": "generated at run time",
-    "sha256": "a534464998279b8ba31775400f47a7abdeb0586dcfa66a3f1b4eaf9d28d36d5f",
+    "sha256": "6c5bbf4bee3945d7e08b6d71064682d02fed5626eca7fd09ea0d96cd7e4d445a",
     "synthetic": true,
     "boxes": [
       {
@@ -138,71 +38,7 @@
       }
     ]
   },
-  "regions": [
-    {
-      "viewport": "desktop-1280x800",
-      "proposal": 1,
-      "expected": {
-        "x": 0.1,
-        "y": 0.15,
-        "width": 0.3,
-        "height": 0.08
-      },
-      "measuredFractions": {
-        "x": 0.1003,
-        "y": 0.15,
-        "width": 0.3,
-        "height": 0.08
-      }
-    },
-    {
-      "viewport": "desktop-1280x800",
-      "proposal": 2,
-      "expected": {
-        "x": 0.5,
-        "y": 0.4,
-        "width": 0.2,
-        "height": 0.1
-      },
-      "measuredFractions": {
-        "x": 0.5004,
-        "y": 0.4,
-        "width": 0.2,
-        "height": 0.1
-      }
-    },
-    {
-      "viewport": "tablet-834x1112",
-      "proposal": 1,
-      "expected": {
-        "x": 0.1,
-        "y": 0.15,
-        "width": 0.3,
-        "height": 0.08
-      },
-      "measuredFractions": {
-        "x": 0.0984,
-        "y": 0.1502,
-        "width": 0.3003,
-        "height": 0.08
-      }
-    },
-    {
-      "viewport": "tablet-834x1112",
-      "proposal": 2,
-      "expected": {
-        "x": 0.5,
-        "y": 0.4,
-        "width": 0.2,
-        "height": 0.1
-      },
-      "measuredFractions": {
-        "x": 0.499,
-        "y": 0.4005,
-        "width": 0.2002,
-        "height": 0.1001
-      }
-    }
-  ],
-  "finishedAt": "2026-10-28T16:00:38.608Z"
+  "regions": [],
+  "failure": "a proposal with no confidence says so instead of inventing one: QA-D02 | QA fixture second door\n? each\n\nArchitectural | Door leaf | Ground\n\nQA fixture: count unresolved\n\nQA D02\n\nUnresolved: Hardware not specified in this fixture\n\nConfidence omitted - quantity not established\n\nView drawing region\nReview material draft\nLink evidence\nExclude     at file:///C:/repos/xray-engine-codex-t1/proof/growth/2026-10-22-x06-source-region-uncertainty/browser/x06-source-region-uncertainty.mjs:195:12",
+  "finishedAt": "2026-12-15T06:03:47.635Z"
 }

@@ -54,13 +54,13 @@ async function importBook(page, section, file, { name, currency, reference }) {
   await section.getByRole("button", { name: "Import price sheet" }).click();
   await section.locator('input[aria-label="Supplier price file"]').setInputFiles(join(repoRoot, file));
   await page.waitForTimeout(600);
-  await section.getByLabel("Price book name", { exact: true }).fill(name);
-  await section.getByLabel("Supplier", { exact: true }).fill("QA synthetic supplier");
-  await section.getByLabel("Currency code", { exact: true }).fill(currency);
+  await section.getByLabel(/^Price book name(?: \*)?$/).fill(name);
+  await section.getByLabel(/^Supplier(?: \*)?$/).fill("QA synthetic supplier");
+  await section.getByLabel(/^Currency code(?: \*)?$/).fill(currency);
   await section.locator("label:has-text('Tax basis') select").selectOption("exclusive");
   await section.getByLabel("Tax percent (optional)", { exact: true }).fill("10");
-  await section.getByLabel("Effective date", { exact: true }).fill("2026-10-22");
-  await section.getByLabel("Source reference", { exact: true }).fill(reference);
+  await section.getByLabel(/^Effective date(?: \*)?$/).fill("2026-10-22");
+  await section.getByLabel(/^Source reference(?: \*)?$/).fill(reference);
   await section.getByRole("button", { name: "Review import" }).click();
   await page.waitForTimeout(500);
   await section.getByRole("button", { name: "Save reviewed price book" }).click();

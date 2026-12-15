@@ -77,12 +77,12 @@ try {
     await section.getByRole("button", { name: "Import price sheet" }).click();
     await section.locator('input[aria-label="Supplier price file"]').setInputFiles(join(repoRoot, fixturePath));
     await page.waitForTimeout(600);
-    await section.getByLabel("Price book name", { exact: true }).fill("QA supplier rates");
-    await section.getByLabel("Supplier", { exact: true }).fill("QA synthetic supplier");
+    await section.getByLabel(/^Price book name(?: \*)?$/).fill("QA supplier rates");
+    await section.getByLabel(/^Supplier(?: \*)?$/).fill("QA synthetic supplier");
     await section.locator("label:has-text('Tax basis') select").selectOption("exclusive");
     await section.getByLabel("Tax percent (optional)", { exact: true }).fill("10");
-    await section.getByLabel("Effective date", { exact: true }).fill("2026-10-22");
-    await section.getByLabel("Source reference", { exact: true }).fill("Synthetic E-12 fixture");
+    await section.getByLabel(/^Effective date(?: \*)?$/).fill("2026-10-22");
+    await section.getByLabel(/^Source reference(?: \*)?$/).fill("Synthetic E-12 fixture");
     await section.getByRole("button", { name: "Review import" }).click();
     await page.waitForTimeout(500);
     await section.getByRole("button", { name: "Save reviewed price book" }).click();

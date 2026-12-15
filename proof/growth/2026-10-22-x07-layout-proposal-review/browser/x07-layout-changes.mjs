@@ -16,7 +16,7 @@ import { boot, clean, conclude, eachViewport, finish, makeEvidence, openDesignWi
 const repoRoot = repoRootOf(import.meta.url), packageDir = join(import.meta.dirname, "..");
 const red = process.argv.includes("--expect-red");
 const tag = (process.argv.find((a) => a.startsWith("--tag=")) ?? "").slice(6);
-const given = (process.argv.find((a) => a.startsWith("--base=")) ?? "").slice(7);
+const given = (process.argv.find((a) => a.startsWith("--base=")) ?? "").slice(7) || (process.argv.find((a) => /^https?:\/\//.test(a)) ?? "");
 const resultPath = join(import.meta.dirname, red ? `x07-layout-changes-red${tag ? "-" + tag : ""}.json` : "x07-layout-changes.json");
 const evidence = makeEvidence({ schema: "xray.x07.layout-changes/v1", baseUrl: given || `http://127.0.0.1:${PORT}/`, mode: red ? "red" : "green", repoRoot,
   sourcePaths: ["src/studio/architect/ArchitectAi.tsx", "src/studio/architect/layoutDiff.ts", "src/studio/architect/layoutDiff.css", "src/studio/architect/layoutAi.ts"] });

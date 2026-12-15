@@ -430,7 +430,7 @@ export const rows = {
     limits: ["Currency and unit are not inferred or converted at import: the estimator types the currency and tax basis, and unit normalisation is a separate reviewed step after import (E-05).","The original workbook bytes are not embedded in backups: the file name, SHA-256, worksheet, heading row, mapping and rows are kept, so the file must be kept elsewhere to re-read it.","Verified in the live development browser at desktop 1280x800 and tablet 834x1112 only: no production-built or native acceptance is claimed, and Jev review is pending."],
   },
   "X-12": {
-    title: "Human review and rejection", state: "verified", date: "2026-10-29", pkg: PKG("x12-permission-reachability"), harness: "x12-journal-conflict",
+    title: "Human review and rejection", state: "partial", date: "2026-10-29", pkg: PKG("x12-permission-reachability"), harness: "x12-journal-conflict",
     acceptance: "Rejected proposal leaves authoritative design unchanged.",
     priorState: "partial",
     summary: "In 'Ask before edits' every design edit the assistant proposes waits unapplied in the permission prompt, which draws the result on a copy of the design and says when the app would refuse it; Deny leaves the saved design record byte-identical. A change that was allowed and applied is rejected from its own receipt: the app runs the Sketch workspace's own undo of exactly that change, only while the design is still at the revision that change left (newest first), the design content returns exactly, and the model is told once (2026-10-27, `25eb15e3`). The rejection is recorded as person-rejected-change in the hash-chained audit journal of the task that made the change, and the chat's copy of that task record is replaced by the saved one so an exported record verifies (`698d8766`). Review finding 7 (Codex, 2026-10-29): that journal save was tried once and a compare-and-swap conflict (another action or window had advanced the task between this tab's read and its save) was swallowed, after which the chat said the task was not on this device. Since `47d2ea84` a conflict is retried after reading the task again, up to three tries, and a rejection another window already recorded is not recorded twice; if every try is refused the receipt says the task was found but the rejection could not be recorded, and 'not in this device's task records' is said only when no task holds the change. In the browser at 1280x800 and 834x1112 with a scripted stand-in provider, a fixture plays the other window: just before the app's compare-and-swap it appends a well-formed event (made with the app's own hashEvent) to the task. With one such write the rejection is recorded on top of it, the receipt says 'Recorded in the task record.' and the exported journal verifies (SHA-256 chain to the packet head); with a write before each of three tries nothing is recorded, the receipt says the task was found but the rejection could not be recorded, and the stored journal (three other-window events, no rejection) still verifies. The preview, Deny byte-identical, newest-first rejection and the revision guard are proven by the 2026-10-27 journey (84 checks) and the journal entry without a conflict by proof/growth/2026-10-29-assistant-x12. Full account: proof/growth/2026-10-29-assistant-review-7-10/README.md.",
@@ -550,7 +550,7 @@ export const rows = {
     ],
   },
   "X-06": {
-    title: "AI extraction from source plans", state: "verified", pkg: PKG("x06-source-region-uncertainty"), harness: "x06-source-region-uncertainty",
+    title: "AI extraction from source plans", state: "partial", pkg: PKG("x06-source-region-uncertainty"), harness: "x06-source-region-uncertainty",
     acceptance: "Suggested object retains exact source region and uncertainty.",
     reading: "I read 'suggested object' as an item the AI material takeoff proposes from a source drawing, 'exact source region' as the rectangle on the original page it was read from, and 'uncertainty' as the model's stated confidence or an explicit statement that there is none. I did not read the acceptance as proof that the model's region is correct; the app retains and shows it and tells the person to verify it against the drawing. A reviewer who reads the row as being about the architect layout proposals (where the register's older text pointed) should treat this tick as not covering them.",
     priorState: "partial",
@@ -1323,7 +1323,7 @@ export const rows = {
   },
   "R-01": {
       "title": "Orbit, pan, zoom and fit",
-      "state": "verified",
+      "state": "partial",
       "date": "2026-10-25",
       "pkg": "proof/growth/2026-10-25-r01-orbit-pan-zoom-fit",
       "harness": "r01-orbit-pan-zoom-fit",
@@ -1378,7 +1378,7 @@ export const rows = {
   },
   "R-02": {
       "title": "Walk and fly navigation",
-      "state": "verified",
+      "state": "partial",
       "date": "2026-10-26",
       "pkg": "proof/growth/2026-10-25-r02-fly-walk",
       "harness": "r02-fly-walk",
@@ -1486,7 +1486,7 @@ export const rows = {
   },
   "R-08": {
       "title": "Viewpoint snapshots",
-      "state": "verified",
+      "state": "partial",
       "date": "2026-10-30",
       "pkg": "proof/growth/2026-10-25-r08-record-restore",
       "harness": "r07-r08-all-surfaces",
@@ -1573,7 +1573,7 @@ export const rows = {
   },
   "R-07": {
       "title": "Materials, lighting and render views",
-      "state": "verified",
+      "state": "partial",
       "date": "2026-10-30",
       "pkg": "proof/growth/2026-10-25-r08-record-restore",
       "harness": "r07-r08-all-surfaces",
