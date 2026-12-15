@@ -393,7 +393,7 @@ const industryByCode = new Map();
 const rblCrosswalkByStage = {
   1: ["AF-02", "AF-35", "AF-36", "AF-40"], 2: ["AF-05", "AF-06", "AF-08", "AF-09", "AF-40"],
   3: ["AF-20", "AF-21"], 4: ["AF-22", "AF-26"], 5: ["AF-41", "AF-42"], 6: ["AF-23", "AF-41"],
-  7: ["AF-42"], 8: ["AF-24", "AF-43"], 9: ["AF-22", "AF-42"], 10: ["AF-24", "AF-43"],
+  7: ["AF-17", "AF-42"], 8: ["AF-24", "AF-43"], 9: ["AF-22", "AF-42"], 10: ["AF-24", "AF-43"],
   11: ["AF-44"], 12: ["AF-44"], 13: ["AF-43", "AF-44"], 14: ["AF-44"], 15: ["AF-44"], 16: ["AF-44"],
   17: ["AF-45"], 18: ["AF-45"], 19: ["AF-27", "AF-28", "AF-29", "AF-45"], 20: ["AF-46"],
   21: ["AF-46", "AF-47"], 22: ["AF-48"], 23: ["AF-49"], 24: ["AF-25", "AF-50"],
@@ -1038,7 +1038,7 @@ function topicProofContract({ id, industryCode, title, stageRefs, actionRefs, cr
 const topicDefinitions = [
   { id: "RBL.TOP.001", title: "Project rulebook, source register, and revision", stageRange: [1, 2], actions: ["RBL.ACT.001", "RBL.ACT.002"], af: ["AF-02", "AF-05", "AF-06", "AF-08", "AF-09", "AF-35", "AF-36", "AF-40"], sources: ["RBL.SRC.QG-BUILD-LAWS", "RBL.SRC.NCC-ADOPTION", "RBL.SRC.QDC"], research: "partial-official-source-review" },
   { id: "RBL.TOP.002", title: "Survey, ground model, and setout", stageRange: [3, 6], actions: ["RBL.ACT.004", "RBL.ACT.005"], af: ["AF-20", "AF-21", "AF-22", "AF-23", "AF-26", "AF-41"], sources: ["RBL.SRC.ICSM-AGRS-METADATA", "RBL.SRC.QDC", "RBL.SRC.BUILDING-REG"], research: "survey-metadata-fields-referenced; local-survey-and-planning-rules-and-survey-validation-still-research-needed" },
-  { id: "RBL.TOP.003", title: "Site establishment and excavation", stageRange: [7, 9], actions: ["RBL.ACT.007", "RBL.ACT.010"], af: ["AF-22", "AF-42"], sources: ["RBL.SRC.EXCAVATION", "RBL.SRC.EXCAVATION-LEGAL", "RBL.SRC.WHS-REGULATION"], research: "reviewed-for-Queensland-excavation-overview" },
+  { id: "RBL.TOP.003", title: "Site establishment and excavation", stageRange: [7, 9], actions: ["RBL.ACT.007", "RBL.ACT.010"], af: ["AF-17", "AF-22", "AF-42"], sources: ["RBL.SRC.EXCAVATION", "RBL.SRC.EXCAVATION-LEGAL", "RBL.SRC.WHS-REGULATION"], research: "reviewed-for-Queensland-excavation-overview" },
   { id: "RBL.TOP.004", title: "Underground services", stageRange: [8, 10], omitStageRefs: ["RBL.STG.009"], actions: ["RBL.ACT.006", "RBL.ACT.007", "RBL.ACT.010"], af: ["AF-24", "AF-43"], sources: ["RBL.SRC.EXCAVATION", "RBL.SRC.EXCAVATION-LEGAL", "RBL.SRC.WHS-ACT", "RBL.SRC.WHS-REGULATION", "RBL.SRC.ELECTRICAL-SAFETY-REG-2026", "RBL.SRC.ESO-UNDERGROUND-CABLES", "RBL.SRC.BYDA", "RBL.SRC.PLUMBING-ACT", "RBL.SRC.PLUMBING-REGULATION", "RBL.SRC.PLUMBING-CODES"], research: "reviewed-for-Queensland-statute-sharing-consideration-retention-and-regulator-guidance; asset-owner-documents-and-site-applicability-required" },
   { id: "RBL.TOP.005", title: "Footings, subgrade, reinforcement, and slab", stageRange: [11, 16], actions: ["RBL.ACT.007", "RBL.ACT.008", "RBL.ACT.009", "RBL.ACT.010"], af: ["AF-43", "AF-44"], sources: ["RBL.SRC.QG-BUILD-LAWS", "RBL.SRC.QDC", "RBL.SRC.BUILDING-REG", "RBL.SRC.INSPECTIONS", "RBL.SRC.QBCC-INSPECTIONS"], research: "partial-official-source-review" },
   { id: "RBL.TOP.006", title: "Floor systems and vertical framing", stageRange: [17, 20], actions: ["RBL.ACT.007", "RBL.ACT.008", "RBL.ACT.009", "RBL.ACT.010"], af: ["AF-27", "AF-28", "AF-29", "AF-45", "AF-46"], sources: ["RBL.SRC.QG-BUILD-LAWS", "RBL.SRC.BUILDING-REG"], research: "research-needed-for-structural-standards-and-state-specific-framing-rules" },

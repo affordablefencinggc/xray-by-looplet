@@ -5,14 +5,26 @@ import { resolve } from 'node:path';
 const addresses = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 const requiredFiles = ['schedule.csv', 'sheet.svg', 'report.json'];
 const allowedFiles = new Set([...requiredFiles, 'coordination.dxf', 'coordination.glb']);
+const requiredBatchFiles = ['report.json', 'schedule.csv'];
+const allowedBatchFiles = new Set([...requiredBatchFiles, 'delta.csv', 'coordination.dxf', 'coordination.glb']);
+const batchZoneFilePattern =
+  /^zone-(?!XR-)[a-zA-Z][a-zA-Z0-9_-]{0,19}\/(?:request\.json|report\.json|schedule\.csv|sheet\.svg|coordination\.dxf|coordination\.glb)$/;
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const isBase64 = (v: unknown): v is string =>
+  typeof v === 'string' && v.length > 0 && Buffer.from(v, 'base64').toString('base64') === v;
 const parse = (bytes: Buffer): unknown => JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
-const modules = { 'service-routing': 'xray.service_protocol', 'site-context': 'xray.site_context' } as const;
+const modules = {
+  'service-routing': 'xray.service_protocol',
+  'service-batch': 'xray.service_protocol',
+  'site-context': 'xray.site_context',
+} as const;
 type PythonJob = {
   client: keyof typeof modules;
+  args?: string[];
   maxInput: number;
   maxOutput: number;
   validRequest: (data: unknown) => boolean;
+  validFiles?: (files: unknown) => boolean;
   result: (value: Record<string, unknown>, request: unknown) => unknown;
   invalid: string;
   tooLarge: string;
@@ -34,10 +46,10 @@ function local(req: IncomingMessage, client: PythonJob['client']) {
 }
 
 // The request only supplies JSON on stdin. It cannot choose the module, working directory or environment.
-function runPython(input: Buffer, signal: AbortSignal, {client, maxOutput}: PythonJob): Promise<Buffer> {
+function runPython(input: Buffer, signal: AbortSignal, {client, args, maxOutput}: PythonJob): Promise<Buffer> {
   return new Promise((fulfil, reject) => {
     signal.throwIfAborted();
-    const child = spawn(process.platform === 'win32' ? 'python' : 'python3', ['-B', '-m', modules[client]], {
+    const child = spawn(process.platform === 'win32' ? 'python' : 'python3', ['-B', '-m', modules[client], ...(args ?? [])], {
       cwd: resolve('engine/python'), windowsHide: true, shell: false,
       env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, PYTHONNOUSERSITE: '1', PYTHONUTF8: '1' },
       stdio: ['pipe', 'pipe', 'ignore'],
@@ -68,8 +80,13 @@ function runPython(input: Buffer, signal: AbortSignal, {client, maxOutput}: Pyth
 
 function validFiles(files: unknown) {
   return record(files) && requiredFiles.every(k => Object.hasOwn(files, k)) &&
-    Object.entries(files).every(([k, v]) => allowedFiles.has(k) && typeof v === 'string' &&
-      v.length > 0 && Buffer.from(v, 'base64').toString('base64') === v);
+    Object.entries(files).every(([k, v]) => allowedFiles.has(k) && isBase64(v));
+}
+
+export function validBatchFiles(files: unknown) {
+  return record(files) && requiredBatchFiles.every(k => Object.hasOwn(files, k)) &&
+    Object.entries(files).every(([k, v]) =>
+      (allowedBatchFiles.has(k) || batchZoneFilePattern.test(k)) && isBase64(v));
 }
 
 // Both local CAD jobs have identical origin, timeout and child-process boundaries.
@@ -121,6 +138,12 @@ export function localPythonPost(job: PythonJob) {
       if (!record(value)) return badOutput();
       if (value.error === 'detail-limit' && job.detailLimit) return refuse(400, job.detailLimit);
       if (typeof value.error === 'string') return invalid();
+      if (value.ok === false && record(value.error)) {
+        if (value.error.code === 'output-too-large') return badOutput();
+        if (value.error.code === 'input-too-large') return refuse(413, job.tooLarge);
+        return invalid();
+      }
+      if (job.validFiles && !job.validFiles(value.files)) return badOutput();
       const result = job.result(value, data);
       return result ? reply(200, result) : badOutput();
     } catch {
@@ -140,10 +163,37 @@ export const serveServiceRouting = localPythonPost({
   maxOutput: 24 * 1024 * 1024,
   validRequest: data => record(data) && record(data.request) && (!('design' in data) || record(data.design)) &&
     Object.keys(data).every(k => k === 'request' || k === 'design'),
-  result: value => record(value.report) && validFiles(value.files) ? {report: value.report, files: value.files} : null,
+  validFiles,
+  result: value => record(value.report) ? {report: value.report, files: value.files} : null,
   invalid: 'Check the service routing request and design.',
   tooLarge: 'The service routing request exceeds 8 MiB.',
   busy: 'A service routing job is already running.',
   timeout: 'Service routing timed out.',
   unavailable: 'The local Python routing engine is unavailable.',
+});
+
+export const serveServiceBatch = localPythonPost({
+  client: 'service-batch',
+  args: ['--batch'],
+  maxInput: 8 * 1024 * 1024,
+  maxOutput: 24 * 1024 * 1024,
+  validRequest: data =>
+    record(data) &&
+    record(data.project) &&
+    (!('zones' in data.project) || (Array.isArray(data.project.zones) && data.project.zones.length <= 64)) &&
+    (!('design' in data) || data.design === null || record(data.design)) &&
+    (!('previous' in data) || data.previous === null || record(data.previous)) &&
+    Object.keys(data).every(k => k === 'project' || k === 'design' || k === 'previous'),
+  validFiles: validBatchFiles,
+  result: value =>
+    value.ok === true &&
+    value.schema === 'xray.service-batch-report/v1' &&
+    record(value.report)
+      ? { ok: true, schema: value.schema, report: value.report, files: value.files }
+      : null,
+  invalid: 'Check the service batch project, design and previous report.',
+  tooLarge: 'The service batch request exceeds 8 MiB.',
+  busy: 'A service batch job is already running.',
+  timeout: 'Service batch coordination timed out.',
+  unavailable: 'The local Python batch routing engine is unavailable.',
 });

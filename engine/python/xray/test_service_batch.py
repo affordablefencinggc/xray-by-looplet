@@ -1,17 +1,24 @@
 """Synthetic multi-zone coordination. No account, design files or network required."""
+import base64
+import contextlib
 import csv
 import hashlib
-import itertools
+import io
 import json
+import itertools
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
-from xray.service_batch import build_batch
+from xray.cli import main as cli_main
+from xray.service_batch import REPORT as BATCH_REPORT, build_batch
 from xray.service_batch_fixture import review_bytes
 from xray.service_batch_office import office
+from xray.service_protocol import MAX_BODY, respond_batch
 
 
 def check_geometry(test, report):
@@ -250,3 +257,131 @@ class ServiceBatchTests(unittest.TestCase):
             self.assertEqual(json.loads((b/"report.json").read_bytes())["comparison"]["comparableDeltaMm"], 1190)
             call(2, "service_batch", inputs/"office-B.json", "--out", a)
             self.assertEqual((a/"report.json").read_bytes(), baseline)
+
+    def test_respond_batch_returns_canonical_envelope_with_comparison_and_design(self):
+        project_a = office(1)
+        project_a["zones"] = project_a["zones"][:2]
+        raw_a = respond_batch(json.dumps({"project": project_a, "design": None, "previous": None}).encode())
+        answer_a = json.loads(raw_a)
+        self.assertTrue(answer_a["ok"])
+        self.assertEqual(answer_a["schema"], BATCH_REPORT)
+        self.assertIn("report.json", answer_a["files"])
+        self.assertIn("schedule.csv", answer_a["files"])
+        self.assertNotIn("sheet.svg", answer_a["files"])
+        self.assertNotIn("delta.csv", answer_a["files"])
+        self.assertIn("zone-Shaft/report.json", answer_a["files"])
+        for name, digest in answer_a["report"]["sha256"].items():
+            self.assertEqual(hashlib.sha256(base64.b64decode(answer_a["files"][name])).hexdigest(), digest)
+
+        project_b = office(2)
+        project_b["zones"] = project_b["zones"][:2]
+        project_b["zones"][1]["request"]["services"][0]["start"][1] += 150
+        raw_b = respond_batch(json.dumps({
+            "project": project_b,
+            "previous": json.loads(base64.b64decode(answer_a["files"]["report.json"])),
+        }).encode())
+        answer_b = json.loads(raw_b)
+        self.assertTrue(answer_b["ok"])
+        self.assertEqual(answer_b["schema"], BATCH_REPORT)
+        self.assertIn("delta.csv", answer_b["files"])
+        self.assertEqual(answer_b["report"]["comparison"]["revision"], 1)
+
+    def test_respond_batch_fails_closed_on_invalid_and_oversize_inputs(self):
+        for payload, expected_code in [
+            (b"{", "invalid-json"),
+            (b'{"project":{},"project":{}}', "invalid-request"),
+            (b"[]", "invalid-request"),
+            (b'{"project":{},"extra":1}', "invalid-request"),
+            (b'{"project":null}', "invalid-request"),
+            (b'{"project":{},"design":[]}', "invalid-request"),
+            (b'{"project":{},"previous":[]}', "invalid-request"),
+            (b'{"project":{"schema":"xray.service-batch/v1","id":"B","revision":1,"units":"mm","zones":[]}}', "invalid-request"),
+            (b" " * (MAX_BODY + 1), "input-too-large"),
+        ]:
+            reply = json.loads(respond_batch(payload))
+            self.assertEqual(reply["ok"], False, payload[:40])
+            self.assertEqual(set(reply["error"]), {"code", "message"})
+            self.assertEqual(reply["error"]["code"], expected_code)
+
+        project = office(1)
+        project["zones"] = project["zones"][:2]
+        too_small_limit = json.loads(respond_batch(json.dumps({"project": project}).encode(), max_output=64))
+        self.assertEqual(too_small_limit["ok"], False)
+        self.assertEqual(too_small_limit["error"]["code"], "output-too-large")
+
+    def test_service_protocol_batch_module_and_cli_subcommands(self):
+        root = Path(__file__).resolve().parents[1]
+        project = office(1)
+        project["zones"] = project["zones"][:2]
+        payload = json.dumps({"project": project}).encode()
+
+        proc = subprocess.run(
+            [sys.executable, "-B", "-m", "xray.service_protocol", "--batch"],
+            cwd=root, input=payload, capture_output=True, timeout=25,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        parsed = json.loads(proc.stdout)
+        self.assertTrue(parsed["ok"])
+        self.assertEqual(parsed["schema"], BATCH_REPORT)
+
+        bad_proc = subprocess.run(
+            [sys.executable, "-B", "-m", "xray.service_protocol", "--batch"],
+            cwd=root, input=b"{bad", capture_output=True, timeout=25,
+        )
+        self.assertEqual(bad_proc.returncode, 0)
+        self.assertEqual(json.loads(bad_proc.stdout)["ok"], False)
+
+        bad_args_proc = subprocess.run(
+            [sys.executable, "-B", "-m", "xray.service_protocol", "--unknown"],
+            cwd=root, input=b"{}", capture_output=True, timeout=25,
+        )
+        self.assertEqual(bad_args_proc.returncode, 2)
+        self.assertEqual(json.loads(bad_args_proc.stdout)["ok"], False)
+
+        with tempfile.TemporaryDirectory(dir=root) as tmp:
+            directory = Path(tmp)
+            proj_a = directory / "a.json"
+            proj_b = directory / "b.json"
+            design_path = directory / "design.json"
+            out_a = directory / "out-a"
+            out_b = directory / "out-b"
+            p_a = office(1)
+            p_b = office(2)
+            for z in p_a["zones"]:
+                z["request"]["design"] = {"id": "D", "revision": 1}
+            design = {"schema": "xray.architect/v1", "id": "D", "revision": 1, "units": "mm",
+                      "levels": [{"id": "ground", "elevation": 0}]}
+            proj_a.write_text(json.dumps(p_a), encoding="utf-8")
+            proj_b.write_text(json.dumps(p_b), encoding="utf-8")
+            design_path.write_text(json.dumps(design), encoding="utf-8")
+
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                self.assertEqual(cli_main([
+                    "coordinate-batch", "--project", str(proj_a), "--design", str(design_path), "--out", str(out_a),
+                ]), 0)
+                self.assertEqual(cli_main([
+                    "coordinate-batch", "--project", str(proj_b), "--compare", str(out_a / "report.json"), "--out", str(out_b),
+                ]), 3)
+                self.assertEqual(cli_main([
+                    "coordinate-batch", "--project", str(proj_b), "--out", str(out_a),
+                ]), 2)
+            self.assertEqual(json.loads((out_b / "report.json").read_text())["comparison"]["comparableDeltaMm"], 1190)
+
+            bad_stderr = io.StringIO()
+            with contextlib.redirect_stderr(bad_stderr), self.assertRaises(SystemExit) as raised:
+                cli_main(["coordinate-batch", "--project", "/secret/private/path.json", "--bogus"])
+            self.assertEqual(raised.exception.code, 2)
+            self.assertNotIn("secret", bad_stderr.getvalue())
+
+            single_request = json.dumps({"request": project["zones"][0]["request"]}).encode()
+            for cli_args, stdin_bytes, check_key in [
+                (["service-protocol"], single_request, "report"),
+                (["service-protocol", "--batch"], payload, "ok"),
+            ]:
+                out_buf = io.BytesIO()
+                stdin_mock = SimpleNamespace(buffer=io.BytesIO(stdin_bytes))
+                stdout_mock = SimpleNamespace(buffer=out_buf)
+                with patch("sys.stdin", stdin_mock), patch("sys.stdout", stdout_mock):
+                    self.assertEqual(cli_main(cli_args), 0)
+                self.assertIn(check_key, json.loads(out_buf.getvalue()))

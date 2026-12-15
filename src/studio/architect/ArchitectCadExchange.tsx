@@ -3,6 +3,7 @@ import { useStudio } from "../store";
 import { exportDxf, importDxf } from "./exchange";
 import { exportIfc } from "./ifc";
 import { formatIfcImportSummary, ifcToArchitectProject, parseIfc } from "../formats/ifcImport.ts";
+import { sha256HexFromFile, tagArchitectProjectWithIfcSource } from "../formats/ifcMaterialBridge.ts";
 import { logExport } from "../exportLogBrowser";
 import type { ArchitectProject } from "./model";
 import { CAD_LIMIT, convertCad, getCadStatus, type CadStatus } from "./cadTransport";
@@ -498,7 +499,12 @@ export function ArchitectCadExchange({
               const text = await file.text();
               assertOperationCurrent(scope, signal);
               const parsed = parseIfc(text);
-              const importedProject = ifcToArchitectProject(parsed, snapshot.id);
+              const sha256 = await sha256HexFromFile(file);
+              assertOperationCurrent(scope, signal);
+              const importedProject = tagArchitectProjectWithIfcSource(
+                ifcToArchitectProject(parsed, snapshot.id),
+                { fileName: file.name, sha256 },
+              );
               const warnings = [
                 formatIfcImportSummary(parsed, file.name),
                 ...parsed.warnings,

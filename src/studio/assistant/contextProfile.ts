@@ -37,6 +37,30 @@ const LABELS: Record<ProfileSlotName, string> = {
 /** Bounds so a single slot can never dominate the pinned block or the request budget. */
 export const PROFILE_VALUE_MAX = 120;
 export const PROFILE_QUOTE_MAX = 240;
+export const PROJECT_NOTES_HEADING = "## Project memory notes";
+export const PROJECT_NOTE_MAX = 400;
+export const MAX_PROJECT_NOTES = 64;
+
+/** Sanitises editable user-curated project memory notes against Markdown/heading/sentinel injection. */
+export function sanitiseProjectNotes(notes: readonly string[] | undefined): string[] {
+  if (!Array.isArray(notes) || notes.length === 0) return [];
+  const out: string[] = [];
+  for (const raw of notes) {
+    if (typeof raw !== "string") continue;
+    const clean = sanitise(raw, PROJECT_NOTE_MAX);
+    if (!clean) continue;
+    out.push(clean);
+    if (out.length >= MAX_PROJECT_NOTES) break;
+  }
+  return out;
+}
+
+/** Renders editable project memory notes as a separate sanitised section inside the pinned block. */
+export function renderProjectNotes(notes: readonly string[] | undefined): string {
+  const clean = sanitiseProjectNotes(notes);
+  if (!clean.length) return "";
+  return [PROJECT_NOTES_HEADING, "", ...clean.map((note) => `- ${note}`)].join("\n");
+}
 
 const SLOT_NAMES: ReadonlySet<string> = new Set(PROFILE_SLOTS);
 export const isProfileSlotName = (name: string): name is ProfileSlotName => SLOT_NAMES.has(name);

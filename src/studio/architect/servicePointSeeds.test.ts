@@ -1,0 +1,177 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { emptyProject, newWall } from "./model.ts";
+import { buildHouseServicesKit, type ServicePoint } from "./servicePoints.ts";
+import { routingSpecSchema, serviceRoutingBody } from "./serviceRouting.ts";
+import { seedFromDesignServices, servicePointsToRoutingSpec } from "./servicePointSeeds.ts";
+
+const ID_RE = /^(?!XR-)[a-zA-Z][a-zA-Z0-9_-]{0,19}$/;
+
+function houseProject() {
+  const project = emptyProject("house-seed-test");
+  const levelId = project.levels[0].id;
+  project.walls.push(
+    newWall(project, levelId, [0, 0], [12000, 0]),
+    newWall(project, levelId, [12000, 0], [12000, 9000]),
+    newWall(project, levelId, [12000, 9000], [0, 9000]),
+    newWall(project, levelId, [0, 9000], [0, 0]),
+  );
+  project.slabs.push({
+    id: "slab-1",
+    revision: 1,
+    levelId,
+    name: "Ground slab",
+    points: [[0, 0], [12000, 0], [12000, 9000], [0, 9000]],
+    thickness: 120,
+    offset: 0,
+    material: "Concrete",
+  });
+  project.roofs.push({
+    id: "roof-1",
+    revision: 1,
+    levelId,
+    name: "Main roof",
+    points: [[0, 0], [12000, 0], [12000, 9000], [0, 9000]],
+    offset: 2700,
+    eaves: 450,
+    fasciaHeight: 140,
+    fasciaThickness: 20,
+    gutterEnabled: true,
+    gutterWidth: 125,
+    gutterDepth: 90,
+    gutterThickness: 1.2,
+    edges: [
+      { pitch: 22.5, gable: false },
+      { pitch: 22.5, gable: true },
+      { pitch: 22.5, gable: false },
+      { pitch: 22.5, gable: true },
+    ],
+  });
+  return project;
+}
+
+test("handles a project with zero service points via a valid fallback route", () => {
+  const project = emptyProject("seed-empty");
+  const result = seedFromDesignServices(project);
+  assert.equal(result.servicePointCount, 0);
+  assert.equal(result.usedFallback, true);
+  assert.equal(result.seededRouteCount, 1);
+  assert.equal(result.spec.schema, "xray.services/v1");
+  assert.equal(result.spec.units, "mm");
+  assert.ok(routingSpecSchema.parse(result.spec));
+  const body = serviceRoutingBody(result.spec, project);
+  assert.ok("design" in body.request);
+  assert.equal(body.request.design.id, project.id);
+});
+
+test("pairs single service points of each major discipline inside building bounds", () => {
+  const types: ServicePoint["type"][] = [
+    "downpipe",
+    "stormwater-outlet",
+    "hot-water-unit",
+    "garden-tap",
+    "gas-meter",
+    "meter-box",
+    "ac-condenser",
+  ];
+  for (const type of types) {
+    const project = houseProject();
+    project.servicePoints = [{
+      id: `sp-${type}`,
+      revision: 1,
+      levelId: project.levels[0].id,
+      type,
+      tag: type.slice(0, 6).toUpperCase(),
+      name: `Single ${type}`,
+      hostKind: "wall",
+      hostId: project.walls[0].id,
+      offsetMm: 3500,
+      heightMm: 600,
+      side: "outside",
+    }];
+    const res = seedFromDesignServices(project);
+    assert.equal(res.usedFallback, false);
+    assert.equal(res.servicePointCount, 1);
+    assert.equal(res.seededRouteCount, 1);
+    const route = res.spec.services[0];
+    assert.match(route.id, ID_RE);
+    assert.notDeepEqual(route.start, route.end);
+    for (let axis = 0; axis < 3; axis++) {
+      assert.ok(route.start[axis] >= res.spec.bounds[0][axis] && route.start[axis] <= res.spec.bounds[1][axis]);
+      assert.ok(route.end[axis] >= res.spec.bounds[0][axis] && route.end[axis] <= res.spec.bounds[1][axis]);
+    }
+    assert.ok(serviceRoutingBody(res.spec, project));
+  }
+});
+
+test("builds deterministic paired multi-discipline routes from house services kit", () => {
+  const project = houseProject();
+  let seq = 1;
+  project.servicePoints = buildHouseServicesKit(project, { makeId: () => `sp-${seq++}` });
+  const a = seedFromDesignServices(project);
+  const b = seedFromDesignServices(project);
+  assert.deepEqual(a, b);
+  assert.equal(a.usedFallback, false);
+  assert.ok(a.seededRouteCount >= 8);
+  assert.ok(a.spec.services.some((s) => s.trade === "plumbing"));
+  assert.ok(a.spec.services.some((s) => s.trade === "electrical"));
+  assert.ok(a.spec.services.some((s) => s.trade === "hvac"));
+  assert.ok(serviceRoutingBody(a.spec, project));
+  // Terminals must not collide across routes
+  const seenCoords = new Set<string>();
+  for (const s of a.spec.services) {
+    assert.match(s.id, ID_RE);
+    assert.notDeepEqual(s.start, s.end);
+    for (const pt of [s.start, s.end]) {
+      const key = pt.join(",");
+      assert.equal(seenCoords.has(key), false, `Duplicate terminal coordinate ${key}`);
+      seenCoords.add(key);
+    }
+  }
+});
+
+test("sanitizes reserved XR- tags, duplicate IDs, fractional/out-of-range coordinates, and caps at 32 routes", () => {
+  const project = houseProject();
+  const levelId = project.levels[0].id;
+  const wallId = project.walls[0].id;
+  const points: ServicePoint[] = [];
+  for (let i = 0; i < 40; i++) {
+    points.push({
+      id: `dp-${i}`,
+      revision: 1,
+      levelId,
+      type: "downpipe",
+      tag: i === 0 ? "XR-BAD" : i === 1 ? "123 invalid!!" : "DP1",
+      name: `Downpipe ${i}`,
+      hostKind: "free",
+      point: [i === 0 ? 50_000_000.75 : 500.4 + i * 350.6, i === 1 ? NaN : -500.25, ].map((v) => v) as [number, number],
+      heightMm: i === 2 ? Infinity : 2700.9,
+      side: "outside",
+    });
+  }
+  points[1].hostKind = "wall";
+  points[1].hostId = wallId;
+  points[1].point = undefined;
+  points[1].offsetMm = 1234.56;
+
+  project.servicePoints = points;
+  const res = seedFromDesignServices(project);
+  assert.equal(res.seededRouteCount, 32);
+  assert.equal(res.truncatedCount, 8);
+  const spec = servicePointsToRoutingSpec(project);
+  assert.equal(spec.services.length, 32);
+
+  const ids = new Set<string>();
+  for (const s of spec.services) {
+    assert.match(s.id, ID_RE);
+    assert.equal(ids.has(s.id.toUpperCase()), false);
+    ids.add(s.id.toUpperCase());
+    for (const pt of [s.start, s.end, s.size, spec.bounds[0], spec.bounds[1]]) {
+      for (const n of pt) {
+        assert.ok(Number.isInteger(n), `Expected integer mm, got ${n}`);
+        assert.ok(n >= -10_000_000 && n <= 10_000_000, `Out of range mm: ${n}`);
+      }
+    }
+  }
+  assert.ok(serviceRoutingBody(spec, project));
+});

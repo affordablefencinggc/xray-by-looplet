@@ -1,8 +1,9 @@
 import type { AssistantContent, AssistantPart } from './contract.ts';
+import { CONTEXT_BYTES_FULL, CONTEXT_LIMIT_TOKENS, measureContext } from './contextBudget.ts';
 
 /**
  * Transcript compactor: trims a provider transcript that is approaching the caps in
- * contextBudget.ts (36 contents / 300k tokens / 10 MB) without ever emitting a transcript
+ * contextBudget.ts (36 contents / 300k tokens / 7.5 MiB) without ever emitting a transcript
  * the contract or the conversation loop would reject.
  *
  * The compactor is fail-open. Every reduction is checked against a postcondition before it
@@ -10,8 +11,12 @@ import type { AssistantContent, AssistantPart } from './contract.ts';
  * compacted:false, because a truncated-but-invalid transcript is worse than a full one.
  */
 
-/** Below this many contents a chat is cheap and compaction is skipped entirely. */
+/** Below this many contents a chat is cheap and compaction is skipped unless token/byte caps trigger. */
 export const DEFAULT_TRIGGER_AT = 18;
+/** Auto-compact at 70% of the token and byte ceilings so long tool/file payloads trim before hitting 100%. */
+export const COMPACT_THRESHOLD_RATIO = 0.7;
+export const DEFAULT_TOKEN_TRIGGER_AT = Math.floor(COMPACT_THRESHOLD_RATIO * CONTEXT_LIMIT_TOKENS);
+export const DEFAULT_BYTE_TRIGGER_AT = Math.floor(COMPACT_THRESHOLD_RATIO * CONTEXT_BYTES_FULL);
 /** Number of user-text messages retained by default. */
 export const DEFAULT_KEEP_USER_MESSAGES = 3;
 /** Hard ceiling on retained entries; sits under contextBudget.ts CONTEXT_CONTENTS_FULL (36). */
@@ -28,6 +33,8 @@ export type CompactOptions = {
   keepUserMessages?: number;
   maxEntries?: number;
   triggerAt?: number;
+  triggerAtTokens?: number;
+  triggerAtBytes?: number;
 };
 
 export type CompactResult = {
@@ -132,15 +139,24 @@ function checkResult(result: readonly AssistantContent[]): string {
  */
 export function compactTranscript(contents: AssistantContent[], options: CompactOptions = {}): CompactResult {
   const triggerAt = options.triggerAt ?? DEFAULT_TRIGGER_AT;
+  const triggerAtTokens = options.triggerAtTokens ?? DEFAULT_TOKEN_TRIGGER_AT;
+  const triggerAtBytes = options.triggerAtBytes ?? DEFAULT_BYTE_TRIGGER_AT;
   const keepUserMessages = options.keepUserMessages ?? DEFAULT_KEEP_USER_MESSAGES;
   const maxEntries = options.maxEntries ?? DEFAULT_MAX_ENTRIES;
 
   const unchanged = (reason: string): CompactResult =>
     ({ contents, compacted: false, droppedEntries: 0, droppedImages: 0, carriedCallIds: [], reason });
 
-  // Rule 1. Short chats pay nothing: the same array reference is returned, so update() in
-  // useAssistantChat.ts:22 skips its re-measure (it compares array identity).
-  if (contents.length < triggerAt) return unchanged(`below the ${triggerAt}-entry trigger`);
+  // Rule 1. Short, low-usage chats pay nothing: the same array reference is returned, so update()
+  // in useAssistantChat.ts skips its re-measure (it compares array identity).
+  const initialMeasure = measureContext(contents);
+  if (
+    contents.length < triggerAt &&
+    initialMeasure.tokens < triggerAtTokens &&
+    initialMeasure.bytes < triggerAtBytes
+  ) {
+    return unchanged(`below the ${triggerAt}-entry, ${triggerAtTokens}-token, and ${triggerAtBytes}-byte triggers`);
+  }
 
   // Rule 2. Nothing at or after the last checkpoint receipt may be dropped.
   const checkpoint = lastCheckpointIndex(contents);
@@ -175,6 +191,17 @@ export function compactTranscript(contents: AssistantContent[], options: Compact
   if (cut === 0 && checkpoint >= 0) {
     for (let index = Math.min(targetStart, scanEnd) - 1; index > 0; index--) {
       if (isCutPoint(working[index])) { cut = index; break; }
+    }
+  }
+  // If tokens or bytes still exceed the 70% ceilings (e.g., fewer than 18 entries with a large earlier turn),
+  // advance the cut to later legal cut points while staying at or before the checkpoint and keeping the final turn.
+  const currentEstimate = measureContext(working.slice(cut));
+  if (currentEstimate.tokens >= triggerAtTokens || currentEstimate.bytes >= triggerAtBytes) {
+    for (let index = cut + 1; index < scanEnd; index++) {
+      if (!isCutPoint(working[index])) continue;
+      cut = index;
+      const nextEstimate = measureContext(working.slice(cut));
+      if (nextEstimate.tokens < triggerAtTokens && nextEstimate.bytes < triggerAtBytes) break;
     }
   }
 

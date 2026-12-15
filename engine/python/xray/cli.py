@@ -69,6 +69,13 @@ def _build_parser() -> argparse.ArgumentParser:
     coord.add_argument("request", help="xray.services/v1 JSON in millimetres")
     coord.add_argument("--design", help="optional xray.architect/v1 JSON matching the request")
     coord.add_argument("--out", required=True, help="new output directory")
+    coord_batch = sub.add_parser("coordinate-batch", help="coordinate ordered local service zones on a shared XYZ millimetre datum")
+    coord_batch.add_argument("--project", required=True, metavar="PATH", help="xray.service-batch/v1 JSON in millimetres")
+    coord_batch.add_argument("--design", default=None, metavar="PATH", help="optional xray.architect/v1 JSON matching the project")
+    coord_batch.add_argument("--compare", default=None, metavar="PATH", help="optional earlier batch report.json for the same project")
+    coord_batch.add_argument("--out", required=True, metavar="DIR", help="new output directory")
+    proto_p = sub.add_parser("service-protocol", help="evaluate one bounded service-routing or batch JSON request on stdin")
+    proto_p.add_argument("--batch", action="store_true", help="handle a multi-zone xray.service-batch/v1 request")
     run_p = sub.add_parser("run", help="run a takeoff on a plan PDF")
     run_p.add_argument("pdf", help="path to the plan PDF")
     run_p.add_argument("--out", default=None, metavar="DIR",
@@ -133,6 +140,21 @@ def main(argv=None) -> int:
     if args.cmd == "coordinate":
         from xray.services import run
         return run(args.request, args.out, args.design)
+    if args.cmd == "coordinate-batch":
+        from xray.service_batch import main as run_batch
+        batch_argv = [args.project, "--out", args.out]
+        if args.design is not None:
+            batch_argv.extend(["--design", args.design])
+        if args.compare is not None:
+            batch_argv.extend(["--compare", args.compare])
+        return run_batch(batch_argv)
+    if args.cmd == "service-protocol":
+        from xray.service_batch import MAX_OUTPUT as BATCH_CLI_MAX_OUTPUT
+        from xray.service_protocol import MAX_BODY, respond, respond_batch
+        raw = sys.stdin.buffer.read(MAX_BODY + 1)
+        output = respond_batch(raw, max_output=BATCH_CLI_MAX_OUTPUT) if args.batch else respond(raw)
+        sys.stdout.buffer.write(output)
+        return 0
     if args.cmd == "contract-status":
         from xray.bom_protocol import ProtocolError, contract_status
         try:

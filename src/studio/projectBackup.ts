@@ -19,6 +19,7 @@ import { validateBackedUpModelIssues } from "./modelIssues.ts";
 import { validateBackedUpFederation } from "./modelFederation.ts";
 import { validateBackedUpPresentScenes } from "./presentMode.ts";
 import { validateBackedUpCollaborationPins } from "./collaborationPins.ts";
+import { validateBackedUpScaleZones } from "./scaleZones.ts";
 
 export const BACKUP_FORMAT = "xray.workspace-backup/v4";
 export const BACKUP_PREVIOUS_FORMAT = "xray.workspace-backup/v3";
@@ -186,6 +187,10 @@ export async function validateProjectBackup(input: unknown): Promise<ProjectBack
   if (value.format !== BACKUP_FORMAT && value.records.collaborationPins !== undefined)
     throw Error("Approval tags require backup format v4.");
   await validateBackupRecords(value.records, value.job.id);
+  validateBackedUpScaleZones(value.job.calibrations, value.job.documents);
+  for (const workspace of Object.values(value.job.documentWorkspaces ?? {})) {
+    validateBackedUpScaleZones(workspace.calibrations, value.job.documents);
+  }
   if (value.records.modelViews !== null && value.records.modelViews !== undefined)
     backedUpModelViewRecords(value.records.modelViews, value.job);
   validateJobSheetMetadata(value.records.sheetMetadata ?? null, value.job);

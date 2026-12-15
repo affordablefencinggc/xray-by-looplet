@@ -102,6 +102,21 @@ import {
 } from "./calibration.ts";
 import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
 import {
+  createCalibratedScaleZone,
+  createNtsScaleZone,
+  ntsBlockedMessage,
+  pointInScaleZoneBox,
+  normalizePointInBounds,
+  resolveMeasurementScaleZone,
+  validPageBounds,
+  type CalibratedScaleZone,
+  type MeasurementZoneBinding,
+  type NtsScaleZone,
+  type PageBounds,
+  type ScaleZone,
+  type ScaleZoneBox,
+} from "./scaleZones.ts";
+import {
   applyTraceCommand,
   createEditableRun,
   migrateTraceState,
@@ -174,6 +189,8 @@ export type Markup = {
   unit: string;
   sheet: number;
   points: { x: number; y: number }[];
+  zoneId?: string;
+  calibrationRevision?: number;
 };
 
 export type Trade = { id: string; name: string; note: string };
@@ -206,7 +223,9 @@ export type StoreTraceCommand =
   /** Several runs, gates and annotations were removed in one step. */
   | { type: "remove-many"; ids: string[] }
   /** T-14: takeoff items or their assignments changed (one item, or a bulk edit); the trace is untouched. */
-  | { type: "takeoff-change"; summary: string };
+  | { type: "takeoff-change"; summary: string }
+  /** #249: per-view scale zone or NTS zone added/removed on a sheet. */
+  | { type: "scale-zone-change"; summary: string };
 
 export type AnnotationSnapshot = NonNullable<FencingJob["annotations"]>;
 
@@ -216,6 +235,8 @@ export type TraceHistoryEntry = {
   next: TraceState;
   /** The source annotations before and after, for entries that changed any. */
   annotations?: { previous: AnnotationSnapshot; next: AnnotationSnapshot };
+  /** #249: sheet calibrations before and after scale zone or zone-bound measurement edits. */
+  calibrations?: { previous: Calibration[]; next: Calibration[] };
   /** Takeoff assignments that pointed at items this step removed, put back when it is undone. */
   assignments?: TakeoffAssignment[];
   /** T-14: every takeoff item and assignment before and after a takeoff change, so undo puts back exactly what the step changed. */
@@ -383,6 +404,26 @@ type StudioState = {
   currentCalibration: Calibration;
   calibrationCapture: CalibrationCapture | null;
   calibrationError: string | null;
+  sourcePageBounds: Record<string, PageBounds>;
+  setSourcePageBounds: (sheet: number, bounds: PageBounds) => void;
+  addScaleZone: (input: {
+    label: string;
+    box: ScaleZoneBox;
+    metresPerUnit: number;
+    evidenceKind: "two-point" | "printed-scale";
+    evidence: string;
+    knownDistanceM?: number | null;
+    points?: [CalibrationPoint, CalibrationPoint] | null;
+    printedDenominator?: number | null;
+    sheet?: number;
+  }) => CalibratedScaleZone | null;
+  addNtsScaleZone: (input: {
+    label: string;
+    box: ScaleZoneBox;
+    reason?: string;
+    sheet?: number;
+  }) => NtsScaleZone | null;
+  removeScaleZone: (zoneId: string, sheet?: number) => boolean;
   tool: Tool;
   pending: { x: number; y: number }[];
   markups: Markup[];
@@ -869,12 +910,134 @@ function unlockedCalibrationWithCandidates(
   });
 }
 
+function pageBoundsKey(documentId: string | null | undefined, sheet: number, rotation: Calibration["pageRotationDeg"]): string {
+  return `${documentId ?? "none"}:${sheet}:${rotation}`;
+}
+
+function pageBoundsForSheet(
+  state: Pick<StudioState, "job" | "sourcePageBounds">,
+  sheet: number,
+  calibration: Calibration,
+): PageBounds | null {
+  const activeDoc = state.job.documents.find((doc) => doc.id === state.job.activeDocumentId);
+  const stored = state.sourcePageBounds[pageBoundsKey(activeDoc?.id, sheet, calibration.pageRotationDeg)];
+  if (validPageBounds(stored)) return stored;
+  if (activeDoc?.cadView?.widthPt && activeDoc?.cadView?.heightPt) {
+    return { x: 0, y: 0, width: activeDoc.cadView.widthPt, height: activeDoc.cadView.heightPt };
+  }
+  return null;
+}
+
+function zoneEffectiveCalibration(calibration: Calibration, zone: CalibratedScaleZone): Calibration {
+  return {
+    ...withoutAxisScales(calibration),
+    coordinateSpace: "source-page-v1",
+    metresPerUnit: zone.metresPerUnit,
+    source: zone.evidenceKind === "two-point" ? "manual" : "declared",
+    confidence: 1,
+    locked: true,
+    knownDistanceM: zone.knownDistanceM,
+    points: zone.points,
+    inputDistance: null,
+    selectedCandidateId: null,
+    conflict: null,
+  };
+}
+
+function calibratedZoneForEntity(
+  calibration: Calibration,
+  entityType: MeasurementZoneBinding["entityType"],
+  entityId: string,
+): CalibratedScaleZone | null {
+  const binding = calibration.measurementZoneBindings?.find(
+    (entry) => entry.entityType === entityType && entry.entityId === entityId,
+  );
+  if (!binding) return null;
+  const zone = calibration.scaleZones?.find(
+    (candidate): candidate is CalibratedScaleZone =>
+      candidate.kind === "calibrated" && candidate.id === binding.zoneId,
+  );
+  return zone ?? null;
+}
+
+function withMeasurementZoneBindings(
+  job: FencingJob,
+  sheet: number,
+  additions: readonly MeasurementZoneBinding[],
+): FencingJob {
+  if (!additions.length) return job;
+  const calibration = activeCalibration(job, sheet);
+  const keys = new Set(additions.map((entry) => `${entry.entityType}:${entry.entityId}`));
+  const retained = (calibration.measurementZoneBindings ?? []).filter(
+    (entry) => !keys.has(`${entry.entityType}:${entry.entityId}`),
+  );
+  const nextCal = calibrationSchema.parse({
+    ...calibration,
+    measurementZoneBindings: [...retained, ...additions],
+  });
+  return replaceCalibration(job, nextCal);
+}
+
+function resolveSheetPointsZone(
+  state: Pick<StudioState, "job" | "sourcePageBounds">,
+  sheet: number,
+  calibration: Calibration,
+  points: readonly CalibrationPoint[],
+) {
+  const activeDoc = state.job.documents.find((doc) => doc.id === state.job.activeDocumentId);
+  const documentPoints = points.map((pt) => canvasPointToDocument(pt, calibration.transform));
+  return resolveMeasurementScaleZone({
+    points: documentPoints,
+    zones: calibration.scaleZones,
+    sheet,
+    documentId: activeDoc?.id ?? "",
+    sourceSha256: activeDoc?.sha256 ?? "",
+    pageRotationDeg: calibration.pageRotationDeg,
+    bounds: pageBoundsForSheet(state, sheet, calibration),
+  });
+}
+
 function calibrationFailure(message: string): Pick<StudioState, "calibrationError" | "pending"> {
   return { calibrationError: message, pending: [] };
 }
 
 function traceStateFromJob(job: FencingJob): TraceState {
-  return migrateTraceState(job.runs, job.gates, job.calibrations);
+  const hasZoneBoundRuns = job.runs.some((run) => {
+    const cal = getCalibrationForSheet(job.calibrations, run.sheet);
+    return Boolean(cal && calibratedZoneForEntity(cal, "run", run.id));
+  });
+  if (!hasZoneBoundRuns) {
+    return migrateTraceState(job.runs, job.gates, job.calibrations);
+  }
+  const unboundRuns = job.runs.filter((run) => {
+    const cal = getCalibrationForSheet(job.calibrations, run.sheet);
+    return !cal || !calibratedZoneForEntity(cal, "run", run.id);
+  });
+  const unboundIds = new Set(unboundRuns.map((run) => run.id));
+  const baseTrace = migrateTraceState(
+    unboundRuns,
+    job.gates.filter((gate) => !gate.runId || unboundIds.has(gate.runId)),
+    job.calibrations,
+  );
+  const zoneRuns: TraceState["runs"] = [];
+  const zoneGates: TraceState["gates"] = [];
+  for (const run of job.runs) {
+    if (unboundIds.has(run.id)) continue;
+    const cal = getCalibrationForSheet(job.calibrations, run.sheet)!;
+    const zone = calibratedZoneForEntity(cal, "run", run.id)!;
+    const effCal = zoneEffectiveCalibration(cal, zone);
+    const subTrace = migrateTraceState(
+      [run],
+      job.gates.filter((gate) => gate.runId === run.id),
+      [effCal],
+    );
+    zoneRuns.push(...subTrace.runs);
+    zoneGates.push(...subTrace.gates);
+  }
+  return {
+    runs: job.runs.map((r) => [...baseTrace.runs, ...zoneRuns].find((entry) => entry.id === r.id)!),
+    gates: job.gates.map((g) => [...baseTrace.gates, ...zoneGates].find((entry) => entry.id === g.id)!),
+  };
 }
 
 function markupsWithTrace(existing: readonly Markup[], trace: TraceState): Markup[] {
@@ -1074,7 +1237,7 @@ function applyHistoryEntry(
   const other = side === "previous" ? "next" : "previous";
   let job = state.job;
   let trace = traceStateFromJob(job);
-  if (entry.command.type !== "annotation-change" && entry.command.type !== "takeoff-change") {
+  if (entry.command.type !== "annotation-change" && entry.command.type !== "takeoff-change" && entry.command.type !== "scale-zone-change") {
     const target: TraceState = {
       runs: mergeById(trace.runs, entry[other].runs, entry[side].runs, "run"),
       gates: mergeById(trace.gates, entry[other].gates, entry[side].gates, "gate"),
@@ -1087,6 +1250,12 @@ function applyHistoryEntry(
       action: "update",
       summary: `${verb} a trace change.`,
     });
+  }
+  if (entry.calibrations) {
+    job = appendJobRevision(
+      { ...job, calibrations: entry.calibrations[side] },
+      { entityType: "job", entityId: job.id, action: "update", summary: `${verb} a scale zone change.` },
+    );
   }
   if (entry.takeoff) {
     let merged: TakeoffSnapshot;
@@ -1122,8 +1291,10 @@ function applyHistoryEntry(
   const ids = new Set(job.annotations?.map((item) => item.id) ?? []);
   const live = new Set<string>([...trace.runs.map((r) => r.id), ...trace.gates.map((g) => g.id), ...ids]);
   const note = `${verb}: ${(entry.summary ?? "a change").replace(/\.$/, "")}${entry.sheet !== undefined && !/sheet \d/.test(entry.summary ?? "") ? ` (sheet ${entry.sheet + 1})` : ""}.`;
+  const restoredCal = activeCalibration(job, state.sheet);
   return {
     job,
+    ...(entry.calibrations ? { currentCalibration: restoredCal, scaleM: scaleForCalibration(restoredCal) } : {}),
     markups: markupsFromJob(job),
     ...repairedSelection(state, trace),
     selectedAreaId: state.selectedAreaId && ids.has(state.selectedAreaId) ? state.selectedAreaId : null,
@@ -1244,17 +1415,32 @@ function assertCalibrationCanChange(job: FencingJob, sheet: number) {
 }
 
 function markupsFromJob(job: FencingJob): Markup[] {
+  const bindingFor = (sheet: number, entityType: MeasurementZoneBinding["entityType"], entityId: string) =>
+    getCalibrationForSheet(job.calibrations, sheet)?.measurementZoneBindings?.find(
+      (entry) => entry.entityType === entityType && entry.entityId === entityId,
+    );
   return [
-    ...(job.annotations ?? []),
-    ...job.runs.map((run) => ({
-      id: run.id,
-      kind: "length" as const,
-      label: run.label,
-      value: run.lengthM,
-      unit: "m",
-      sheet: run.sheet,
-      points: run.points,
-    })),
+    ...(job.annotations ?? []).map((annotation) => {
+      const entityType: MeasurementZoneBinding["entityType"] =
+        annotation.kind === "area" ? "area" : annotation.kind === "marker" ? "marker" : "sketch";
+      const binding = bindingFor(annotation.sheet, entityType, annotation.id);
+      return binding
+        ? { ...annotation, zoneId: binding.zoneId, calibrationRevision: binding.calibrationRevision }
+        : annotation;
+    }),
+    ...job.runs.map((run) => {
+      const binding = bindingFor(run.sheet, "run", run.id);
+      return {
+        id: run.id,
+        kind: "length" as const,
+        label: run.label,
+        value: run.lengthM,
+        unit: "m",
+        sheet: run.sheet,
+        points: run.points,
+        ...(binding ? { zoneId: binding.zoneId, calibrationRevision: binding.calibrationRevision } : {}),
+      };
+    }),
     ...job.gates.map((gate) => ({
       id: gate.id,
       kind: "count" as const,
@@ -1561,6 +1747,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   currentCalibration: initialJob.calibrations[0],
   calibrationCapture: null,
   calibrationError: null,
+  sourcePageBounds: {},
   tool: "none",
   pending: [],
   markups: [],
@@ -1732,6 +1919,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const calibration = activeCalibration(state.job, sheet);
       if (calibration.locked || calibration.candidates.length > 0 || calibrationHasGeometry(state.job, sheet))
         throw Error("Page orientation is locked once calibration or measurements exist. Remove that evidence before rotating the page.");
+      if ((calibration.scaleZones?.length ?? 0) > 0)
+        throw Error("Page orientation is locked once scale zones exist. Remove those scale zones before rotating the page.");
       const next = calibrationSchema.parse({
         ...calibration,
         pageRotationDeg: rotatePageRotationDeg(calibration.pageRotationDeg, direction),
@@ -1791,6 +1980,182 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
   setHeight: (h) => set({ height: h }),
   setScale: () =>
     set(calibrationFailure("Use a verified calibration candidate and lock it before measuring.")),
+  setSourcePageBounds: (sheet, bounds) => {
+    if (!Number.isInteger(sheet) || sheet < 0 || !validPageBounds(bounds)) return;
+    const state = get();
+    const calibration = activeCalibration(state.job, sheet);
+    const activeDoc = state.job.documents.find((doc) => doc.id === state.job.activeDocumentId);
+    const key = pageBoundsKey(activeDoc?.id, sheet, calibration.pageRotationDeg);
+    const existing = state.sourcePageBounds[key];
+    if (
+      existing &&
+      existing.x === bounds.x &&
+      existing.y === bounds.y &&
+      existing.width === bounds.width &&
+      existing.height === bounds.height
+    ) {
+      return;
+    }
+    set({ sourcePageBounds: { ...state.sourcePageBounds, [key]: bounds } });
+  },
+  addScaleZone: (input) => {
+    try {
+      const state = get();
+      const sheet = input.sheet ?? state.sheet;
+      const loadedRef = assertLoadedSourceMatches(state, "adding a per-view scale zone");
+      const activeDoc = state.job.documents.find((doc) => doc.id === state.job.activeDocumentId);
+      if (!activeDoc || activeDoc.source === "sample" || !activeDoc.sha256 || !loadedRef) {
+        throw new Error("Open a verified source drawing before adding a per-view scale zone.");
+      }
+      if (hasLegacySourceEvidence(state.job, sheet)) {
+        throw new Error("Legacy source coordinates are preserved read-only. Export the current manifest in Proof first.");
+      }
+      const prior = activeCalibration(state.job, sheet);
+      const nextRev = (prior.calibrationRevision ?? 1) + 1;
+      const zone = createCalibratedScaleZone({
+        id: createId("zone"),
+        label: input.label,
+        sheet,
+        documentId: loadedRef.documentId,
+        sourceSha256: loadedRef.sourceSha256,
+        pageRotationDeg: prior.pageRotationDeg,
+        box: input.box,
+        metresPerUnit: input.metresPerUnit,
+        evidenceKind: input.evidenceKind,
+        evidence: input.evidence,
+        knownDistanceM: input.knownDistanceM ?? null,
+        points: input.points ?? null,
+        printedDenominator: input.printedDenominator ?? null,
+        calibrationRevision: nextRev,
+      });
+      const nextCal = calibrationSchema.parse({
+        ...prior,
+        coordinateSpace: "source-page-v1",
+        calibrationRevision: nextRev,
+        scaleZones: [...(prior.scaleZones ?? []), zone],
+      });
+      const nextJob = revisedCalibration(
+        state.job,
+        nextCal,
+        `Added calibrated scale zone "${zone.label}" on sheet ${sheet + 1}.`,
+      );
+      const history: TraceHistoryEntry = {
+        command: { type: "scale-zone-change", summary: `Added scale zone "${zone.label}".` },
+        previous: traceStateFromJob(state.job),
+        next: traceStateFromJob(nextJob),
+        calibrations: { previous: state.job.calibrations, next: nextJob.calibrations },
+        summary: `Added scale zone "${zone.label}"`,
+        sheet,
+      };
+      set({
+        job: nextJob,
+        ...(state.sheet === sheet ? { currentCalibration: nextCal } : {}),
+        calibrationError: null,
+        traceError: null,
+        traceUndoStack: boundedHistory([...state.traceUndoStack, history]),
+        traceRedoStack: [],
+      });
+      return zone;
+    } catch (error) {
+      set(calibrationFailure(error instanceof Error ? error.message : String(error)));
+      return null;
+    }
+  },
+  addNtsScaleZone: (input) => {
+    try {
+      const state = get();
+      const sheet = input.sheet ?? state.sheet;
+      const loadedRef = assertLoadedSourceMatches(state, "marking a Not to Scale (NTS) zone");
+      const activeDoc = state.job.documents.find((doc) => doc.id === state.job.activeDocumentId);
+      if (!activeDoc || activeDoc.source === "sample" || !activeDoc.sha256 || !loadedRef) {
+        throw new Error("Open a verified source drawing before marking a Not to Scale (NTS) zone.");
+      }
+      const prior = activeCalibration(state.job, sheet);
+      const nextRev = (prior.calibrationRevision ?? 1) + 1;
+      const zone = createNtsScaleZone({
+        id: createId("nts"),
+        label: input.label,
+        sheet,
+        documentId: loadedRef.documentId,
+        sourceSha256: loadedRef.sourceSha256,
+        pageRotationDeg: prior.pageRotationDeg,
+        box: input.box,
+        reason: input.reason,
+        calibrationRevision: nextRev,
+      });
+      const nextCal = calibrationSchema.parse({
+        ...prior,
+        coordinateSpace: prior.coordinateSpace ?? "source-page-v1",
+        calibrationRevision: nextRev,
+        scaleZones: [...(prior.scaleZones ?? []), zone],
+      });
+      const nextJob = revisedCalibration(
+        state.job,
+        nextCal,
+        `Marked Not to Scale (NTS) zone "${zone.label}" on sheet ${sheet + 1}.`,
+      );
+      const history: TraceHistoryEntry = {
+        command: { type: "scale-zone-change", summary: `Marked NTS zone "${zone.label}".` },
+        previous: traceStateFromJob(state.job),
+        next: traceStateFromJob(nextJob),
+        calibrations: { previous: state.job.calibrations, next: nextJob.calibrations },
+        summary: `Marked NTS zone "${zone.label}"`,
+        sheet,
+      };
+      set({
+        job: nextJob,
+        ...(state.sheet === sheet ? { currentCalibration: nextCal } : {}),
+        calibrationError: null,
+        traceError: null,
+        traceUndoStack: boundedHistory([...state.traceUndoStack, history]),
+        traceRedoStack: [],
+      });
+      return zone;
+    } catch (error) {
+      set(calibrationFailure(error instanceof Error ? error.message : String(error)));
+      return null;
+    }
+  },
+  removeScaleZone: (zoneId, targetSheet) => {
+    try {
+      const state = get();
+      const sheet = targetSheet ?? state.sheet;
+      const prior = activeCalibration(state.job, sheet);
+      const existing = (prior.scaleZones ?? []).find((z) => z.id === zoneId);
+      if (!existing) return false;
+      const nextRev = (prior.calibrationRevision ?? 1) + 1;
+      const nextCal = calibrationSchema.parse({
+        ...prior,
+        calibrationRevision: nextRev,
+        scaleZones: (prior.scaleZones ?? []).filter((z) => z.id !== zoneId),
+      });
+      const nextJob = revisedCalibration(
+        state.job,
+        nextCal,
+        `Removed scale zone "${existing.label}" on sheet ${sheet + 1}.`,
+      );
+      const history: TraceHistoryEntry = {
+        command: { type: "scale-zone-change", summary: `Removed scale zone "${existing.label}".` },
+        previous: traceStateFromJob(state.job),
+        next: traceStateFromJob(nextJob),
+        calibrations: { previous: state.job.calibrations, next: nextJob.calibrations },
+        summary: `Removed scale zone "${existing.label}"`,
+        sheet,
+      };
+      set({
+        job: nextJob,
+        ...(state.sheet === sheet ? { currentCalibration: nextCal } : {}),
+        calibrationError: null,
+        traceError: null,
+        traceUndoStack: boundedHistory([...state.traceUndoStack, history]),
+        traceRedoStack: [],
+      });
+      return true;
+    } catch (error) {
+      set(calibrationFailure(error instanceof Error ? error.message : String(error)));
+      return false;
+    }
+  },
   applyPrintedSheetScale: (denominator, evidence, expectedRevision, recoveryKey) => {
     try {
       const state = get();
@@ -2534,6 +2899,18 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     const calibration = activeCalibration(job, sheet);
+    const activeDoc = job.documents.find((doc) => doc.id === job.activeDocumentId);
+    const hasCalibratedZone = Boolean(
+      activeDoc?.sha256 &&
+        calibration.scaleZones?.some(
+          (zone) =>
+            zone.kind === "calibrated" &&
+            zone.sheet === sheet &&
+            zone.documentId === activeDoc.id &&
+            zone.sourceSha256 === activeDoc.sha256 &&
+            zone.pageRotationDeg === calibration.pageRotationDeg,
+        ),
+    );
     const needsLockedCalibration = tool === "length" || tool === "area" || tool === "sketch" || tool === "marker" || isShapeTool(tool);
     if (needsLockedCalibration) {
       try {
@@ -2542,8 +2919,21 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         set(calibrationFailure((error as Error).message));
         return;
       }
+      if (calibration.scaleZones?.length && activeDoc?.sha256) {
+        try {
+          const pointResolution = resolveSheetPointsZone(state, sheet, calibration, [p]);
+          if (pointResolution.status === "nts-blocked") {
+            set({ ...calibrationFailure(pointResolution.message), traceError: pointResolution.message });
+            return;
+          }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          set({ ...calibrationFailure(message), traceError: message });
+          return;
+        }
+      }
     }
-    if ((tool === "length" || tool === "area" || tool === "sketch" || tool === "marker" || isShapeTool(tool)) && !calibration.locked) {
+    if ((tool === "length" || tool === "area" || tool === "sketch" || tool === "marker" || isShapeTool(tool)) && !calibration.locked && !hasCalibratedZone) {
       set(
         calibrationFailure(
           "Lock a verified calibration for this sheet before drawing metric measurements.",
@@ -2601,7 +2991,24 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         return;
       }
     }
-    if ((tool === "length" || tool === "area" || tool === "sketch" || isShapeTool(tool)) && !calibration.locked) {
+    let resolvedZone: CalibratedScaleZone | null = null;
+    if (needsLockedCalibration && pending.length > 0 && calibration.scaleZones?.length) {
+      try {
+        const resolution = resolveSheetPointsZone(state, sheet, calibration, pending);
+        if (resolution.status === "nts-blocked" || resolution.status === "ambiguity-blocked") {
+          set({ ...calibrationFailure(resolution.message), traceError: resolution.message });
+          return;
+        }
+        if (resolution.status === "calibrated-zone") {
+          resolvedZone = resolution.zone;
+        }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        set({ ...calibrationFailure(message), traceError: message });
+        return;
+      }
+    }
+    if (needsLockedCalibration && !calibration.locked && !resolvedZone) {
       set(
         calibrationFailure(
           "Lock a verified calibration for this sheet before drawing metric measurements.",
@@ -2609,18 +3016,43 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       );
       return;
     }
+    const effectiveCalibration = resolvedZone ? zoneEffectiveCalibration(calibration, resolvedZone) : calibration;
+    const zoneProps = resolvedZone
+      ? { zoneId: resolvedZone.id, calibrationRevision: resolvedZone.calibrationRevision }
+      : {};
     if (isShapeTool(tool)) {
       if (pending.length < SHAPE_CLICKS[tool]) return;
       try {
-        const built = shapeMarkup(tool, pending.slice(0, SHAPE_CLICKS[tool]), calibration, sheet);
+        const built = shapeMarkup(tool, pending.slice(0, SHAPE_CLICKS[tool]), effectiveCalibration, sheet);
         if ("error" in built) {
           set({ pending: [], traceError: built.error });
           return;
         }
-        const nextJob = appendSourceMarkup(job, built.markup);
+        const taggedMarkup: Markup = { ...built.markup, ...zoneProps };
+        let nextJob = appendSourceMarkup(job, taggedMarkup);
+        if (resolvedZone) {
+          const bindings: MeasurementZoneBinding[] = taggedMarkup.kind === "area"
+            ? [
+                { entityType: "area", entityId: taggedMarkup.id, zoneId: resolvedZone.id, calibrationRevision: resolvedZone.calibrationRevision },
+                { entityType: "perimeter", entityId: taggedMarkup.id, zoneId: resolvedZone.id, calibrationRevision: resolvedZone.calibrationRevision },
+              ]
+            : taggedMarkup.kind === "sketch"
+              ? [{ entityType: "sketch", entityId: taggedMarkup.id, zoneId: resolvedZone.id, calibrationRevision: resolvedZone.calibrationRevision }]
+              : [];
+          nextJob = withMeasurementZoneBindings(nextJob, sheet, bindings);
+        }
+        const historyPatch = annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Drew ${taggedMarkup.label}.` });
+        if (resolvedZone && historyPatch.traceUndoStack.length) {
+          const last = historyPatch.traceUndoStack.at(-1)!;
+          historyPatch.traceUndoStack = [...historyPatch.traceUndoStack.slice(0, -1), { ...last, calibrations: { previous: job.calibrations, next: nextJob.calibrations } }];
+        }
         set({
-          pending: [], markups: [...markups, built.markup], job: nextJob, traceError: null,
-          ...annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Drew ${built.markup.label}.` }),
+          pending: [],
+          markups: [...markups, taggedMarkup],
+          job: nextJob,
+          ...(resolvedZone ? { currentCalibration: activeCalibration(nextJob, sheet) } : {}),
+          traceError: null,
+          ...historyPatch,
         });
       } catch (error) {
         set({ pending: [], traceError: error instanceof Error ? error.message : String(error) });
@@ -2646,21 +3078,32 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
             review: createReviewDecision(),
             quantityOrigin: origin,
           },
-          calibration,
+          effectiveCalibration,
           previous.gates,
         );
         const next = { ...previous, runs: [...previous.runs, run] };
         set((state) => {
-          const created = revisedTraceJob(state.job, next, {
+          let created = revisedTraceJob(state.job, next, {
             entityType: "run",
             entityId: id,
             action: "create",
             summary: `Created ${run.label}.`,
           });
-          const history = historyEntryFor({ type: "create-run", runId: id }, state.job, created, false);
+          if (resolvedZone) {
+            created = withMeasurementZoneBindings(created, sheet, [
+              { entityType: "run", entityId: id, zoneId: resolvedZone.id, calibrationRevision: resolvedZone.calibrationRevision },
+            ]);
+          }
+          const baseHistory = historyEntryFor({ type: "create-run", runId: id }, state.job, created, false);
+          const history: TraceHistoryEntry = resolvedZone
+            ? { ...baseHistory, calibrations: { previous: state.job.calibrations, next: created.calibrations } }
+            : baseHistory;
           return {
           job: created,
-          markups: markupsWithTrace(state.markups, next),
+          ...(resolvedZone ? { currentCalibration: activeCalibration(created, sheet) } : {}),
+          markups: markupsWithTrace(state.markups, next).map((m) =>
+            m.id === id ? { ...m, ...zoneProps } : m,
+          ),
           pending: [],
           selectedRunId: id,
           selectedVertexIndex: null,
@@ -2694,28 +3137,44 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       }
       // Same document-space step runs use, so a non-identity transform cannot make
       // an area and a run on the same sheet disagree.
-      const documentPoints = pending.map((point) => canvasPointToDocument(point, calibration.transform));
+      const documentPoints = pending.map((point) => canvasPointToDocument(point, effectiveCalibration.transform));
       const markup: Markup = {
         id: uid(),
         kind: "area",
         label: "Area",
-        value: areaM2(polyArea(documentPoints), calibration),
+        value: areaM2(polyArea(documentPoints), effectiveCalibration),
         unit: "m\u00b2",
         sheet,
         points: pending,
+        ...zoneProps,
       };
-      const nextJob = appendSourceMarkup(job, markup);
+      let nextJob = appendSourceMarkup(job, markup);
+      if (resolvedZone) {
+        nextJob = withMeasurementZoneBindings(nextJob, sheet, [
+          { entityType: "area", entityId: markup.id, zoneId: resolvedZone.id, calibrationRevision: resolvedZone.calibrationRevision },
+          { entityType: "perimeter", entityId: markup.id, zoneId: resolvedZone.id, calibrationRevision: resolvedZone.calibrationRevision },
+        ]);
+      }
+      const historyPatch = annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Drew ${markup.label}.` });
+      if (resolvedZone && historyPatch.traceUndoStack.length) {
+        const last = historyPatch.traceUndoStack.at(-1)!;
+        historyPatch.traceUndoStack = [...historyPatch.traceUndoStack.slice(0, -1), { ...last, calibrations: { previous: job.calibrations, next: nextJob.calibrations } }];
+      }
       set({
-        pending: [], markups: [...markups, markup], job: nextJob,
-        ...annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Drew ${markup.label}.` }),
+        pending: [],
+        markups: [...markups, markup],
+        job: nextJob,
+        ...(resolvedZone ? { currentCalibration: activeCalibration(nextJob, sheet) } : {}),
+        traceError: null,
+        ...historyPatch,
       });
       return;
     }
     if (tool === "sketch" && pending.length >= 2) {
-      const documentPoints = pending.map((point) => canvasPointToDocument(point, calibration.transform));
+      const documentPoints = pending.map((point) => canvasPointToDocument(point, effectiveCalibration.transform));
       const metres = documentPoints
         .slice(1)
-        .reduce((acc, pt, i) => acc + documentLengthM(documentPoints[i], pt, calibration), 0);
+        .reduce((acc, pt, i) => acc + documentLengthM(documentPoints[i], pt, effectiveCalibration), 0);
       const markup: Markup = {
         id: uid(),
         kind: "sketch",
@@ -2724,11 +3183,26 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         unit: "m",
         sheet,
         points: pending,
+        ...zoneProps,
       };
-      const nextJob = appendSourceMarkup(job, markup);
+      let nextJob = appendSourceMarkup(job, markup);
+      if (resolvedZone) {
+        nextJob = withMeasurementZoneBindings(nextJob, sheet, [
+          { entityType: "sketch", entityId: markup.id, zoneId: resolvedZone.id, calibrationRevision: resolvedZone.calibrationRevision },
+        ]);
+      }
+      const historyPatch = annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Drew ${markup.label}.` });
+      if (resolvedZone && historyPatch.traceUndoStack.length) {
+        const last = historyPatch.traceUndoStack.at(-1)!;
+        historyPatch.traceUndoStack = [...historyPatch.traceUndoStack.slice(0, -1), { ...last, calibrations: { previous: job.calibrations, next: nextJob.calibrations } }];
+      }
       set({
-        pending: [], markups: [...markups, markup], job: nextJob,
-        ...annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Drew ${markup.label}.` }),
+        pending: [],
+        markups: [...markups, markup],
+        job: nextJob,
+        ...(resolvedZone ? { currentCalibration: activeCalibration(nextJob, sheet) } : {}),
+        traceError: null,
+        ...historyPatch,
       });
     }
   },
@@ -2738,7 +3212,8 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     const area = state.job.annotations?.find((item) => item.id === areaId && item.kind === "area" && item.sheet === state.sheet && item.documentId === state.job.activeDocumentId);
     if (!area) { set({ traceError: "Open the sheet that holds this area before adding a deduction." }); return; }
     if (!area.measurement) { set({ traceError: "Classify the area as a room area or roof plane before adding a deduction." }); return; }
-    if (!state.currentCalibration.locked) { set({ traceError: "Lock the scale for this sheet before drawing a deduction." }); return; }
+    const zoneBound = calibratedZoneForEntity(state.currentCalibration, "area", areaId);
+    if (!state.currentCalibration.locked && !zoneBound) { set({ traceError: "Lock the scale for this sheet before drawing a deduction." }); return; }
     set({ selectedAreaId: areaId, selectedRunId: null, selectedGateId: null, tool: "area", pending: [], deductionAreaId: areaId, traceError: null });
   },
   cancelAreaDeduction: () => set({ deductionAreaId: null, tool: "none", pending: [] }),

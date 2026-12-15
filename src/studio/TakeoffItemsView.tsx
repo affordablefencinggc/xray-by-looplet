@@ -21,6 +21,7 @@ import type { BulkAssignPreview, BulkClassifyRow, MeasurementRef } from "./takeo
 import type { GroupBreakdown, GroupField, ReclassifyChange, ReclassifyPreview } from "./takeoffTrades.ts";
 import type { ItemAreaBasis } from "./takeoffAreaBasis.ts";
 import type { PrintedAreaComparison } from "./drawingTitleBlockAudit.ts";
+import type { ScaleZone } from "./scaleZones.ts";
 
 /** T-06 words; kept here (not imported) so this view stays free of the takeoff rules, as its render test compiles it alone. */
 const GROUP_NOUN: Record<GroupField, string> = { trade: "trade", workPackage: "work package" };
@@ -152,6 +153,8 @@ export type TakeoffItemsViewProps = {
   areaBases?: ReadonlyMap<string, ItemAreaBasis>;
   /** #209: printed drawing-sheet area comparison for floor, deck or roof area items. Optional so older callers still render. */
   printedAreaChecks?: ReadonlyMap<string, PrintedAreaComparison>;
+  /** #249: per-view scale zones & NTS zones per sheet, optional for standalone callers. */
+  scaleZones?: ReadonlyMap<number, readonly ScaleZone[]>;
   groupNames?: { trade: readonly string[]; workPackage: readonly string[] };
   previewReclassify?: (itemIds: string[], change: ReclassifyChange) => ReclassifyPreview;
   onReclassify?: (itemIds: string[], change: ReclassifyChange) => boolean;
@@ -574,6 +577,10 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                   const origin = measurement.quantityOrigin ?? "unrecorded";
                   const partLinks = modelPartAssociations.get(`${measurement.entityType}:${measurement.entityId}`) ?? [];
                   const lineage = calibrationLineages.get(measurement.sheet);
+                  const zoned = measurement as TakeoffMeasurement & { zoneId?: string; zoneLabel?: string; calibrationRevision?: number };
+                  const sheetZones = props.scaleZones?.get(measurement.sheet) ?? [];
+                  const matchedZone = zoned.zoneId ? sheetZones.find((z) => z.id === zoned.zoneId) : undefined;
+                  const sheetHasNts = sheetZones.some((z) => z.kind === "nts");
                   const overlap = takeoffOverlapDisposition(totals, measurement);
                   const overlapStatus: Record<TakeoffOverlapDisposition, string> = {
                     clear: "",
@@ -602,6 +609,15 @@ export function TakeoffItemsView(props: TakeoffItemsViewProps) {
                           {lineage.sourceSha256 ? <small>SHA-256 · {lineage.sourceSha256.slice(0, 12)}…</small> : null}
                           {lineage.measurementIssue ? <small className="takeoff-warning">{lineage.measurementIssue}</small> : null}
                         </> : <span className="takeoff-muted">Lineage unavailable</span>}
+                        {(zoned.zoneId || zoned.calibrationRevision !== undefined) ? (
+                          <small data-testid="takeoff-zone-lineage">
+                            Zone · {matchedZone?.label ?? zoned.zoneLabel ?? zoned.zoneId}
+                            {zoned.calibrationRevision !== undefined ? ` · cal rev ${zoned.calibrationRevision}` : ""}
+                          </small>
+                        ) : null}
+                        {sheetHasNts ? (
+                          <small className="takeoff-warning">NTS zone active on sheet {measurement.sheet + 1}</small>
+                        ) : null}
                       </td>
                       <td className="takeoff-number">
                         {measurement.quantity === null

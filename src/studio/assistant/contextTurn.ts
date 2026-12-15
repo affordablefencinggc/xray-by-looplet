@@ -17,7 +17,7 @@ import type { AssistantContent, AssistantPart } from "./contract.ts";
 import { compactTranscript, type CompactOptions, type CompactResult } from "./compactTranscript.ts";
 import { buildPinnedPair, upsertPinnedPair } from "./pinnedContext.ts";
 import { renderDigest, type ContextLogEntry } from "./contextLog.ts";
-import { emptyProfile, isProfileSlotName, renderProfile, sanitise, PROFILE_SLOTS, PROFILE_VALUE_MAX, PROFILE_QUOTE_MAX, type ContextProfile, type ProfileSlotName } from "./contextProfile.ts";
+import { emptyProfile, isProfileSlotName, renderProfile, renderProjectNotes, sanitise, sanitiseProjectNotes, PROFILE_SLOTS, PROFILE_VALUE_MAX, PROFILE_QUOTE_MAX, type ContextProfile, type ProfileSlotName } from "./contextProfile.ts";
 
 /**
  * Name carried by the marker receipt that re-seeds the replay guard. conversation.ts:17-19 builds
@@ -93,12 +93,18 @@ export function chooseBase(contents: AssistantContent[], options?: CompactOption
 
 /** The two async reads the pinned pair needs. Either may reject; neither may stop the send. */
 export type ContextReaders = {
-  readProfile: (jobId: string) => Promise<{ notes: string[] } | null>;
+  readProfile: (jobId: string) => Promise<{ notes: string[]; projectNotes?: string[] } | null>;
   readLog: (jobId: string) => Promise<ContextLogEntry[]>;
 };
 
 /** What the readers produced, with any failure recorded rather than thrown. */
-export type CarriedContext = { profile: ContextProfile; entries: ContextLogEntry[]; failed: boolean; reason: string };
+export type CarriedContext = {
+  profile: ContextProfile;
+  projectNotes?: string[];
+  entries: ContextLogEntry[];
+  failed: boolean;
+  reason: string;
+};
 
 /** Separator between a slot name and its value in a stored profile note. */
 const NOTE_SEPARATOR = ": ";
@@ -158,12 +164,22 @@ export async function readCarriedContext(jobId: string, readers: ContextReaders)
   const [profileResult, logResult] = await Promise.allSettled([readers.readProfile(jobId), readers.readLog(jobId)]);
   const reasons: string[] = [];
   let profile = emptyProfile();
+  let projectNotes: string[] = [];
   let entries: ContextLogEntry[] = [];
-  if (profileResult.status === "fulfilled") profile = profileFromNotes(profileResult.value?.notes);
+  if (profileResult.status === "fulfilled") {
+    profile = profileFromNotes(profileResult.value?.notes);
+    projectNotes = sanitiseProjectNotes(profileResult.value?.projectNotes);
+  }
   else reasons.push(profileResult.reason instanceof Error ? profileResult.reason.message : "The context profile could not be read.");
   if (logResult.status === "fulfilled") entries = Array.isArray(logResult.value) ? logResult.value : [];
   else reasons.push(logResult.reason instanceof Error ? logResult.reason.message : "The context log could not be read.");
-  return { profile, entries, failed: reasons.length > 0, reason: reasons.join(" ") };
+  return {
+    profile,
+    ...(projectNotes.length ? { projectNotes } : {}),
+    entries,
+    failed: reasons.length > 0,
+    reason: reasons.join(" "),
+  };
 }
 
 /**
@@ -175,6 +191,7 @@ export async function readCarriedContext(jobId: string, readers: ContextReaders)
 export function shouldPin(carried: CarriedContext, carriedCallIds: readonly string[]): boolean {
   if (carriedCallIds.length > 0) return true;
   if (carried.entries.length > 0) return true;
+  if (renderProjectNotes(carried.projectNotes).length > 0) return true;
   return renderProfile(carried.profile).length > 0;
 }
 
@@ -212,7 +229,10 @@ export function assembleTurn(input: AssembleInput): AssembledTurn {
     const base = input.base.slice();
     return { contents: [...base, input.today], pinned: false, base, droppedCallIds: 0 };
   }
-  const pair = buildPinnedPair(renderProfile(input.carried.profile), renderDigest(input.carried.entries, input.digestLimit));
+  const profileSection = [renderProfile(input.carried.profile), renderProjectNotes(input.carried.projectNotes)]
+    .filter(Boolean)
+    .join("\n\n");
+  const pair = buildPinnedPair(profileSection, renderDigest(input.carried.entries, input.digestLimit));
   const markers = carriedCallParts(callIds);
   // The markers ride on the pinned user entry rather than a third content, so the pair stays the
   // fixed two-entry overhead pinnedContext.ts promises against the 38-content guard in

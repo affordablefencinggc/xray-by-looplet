@@ -126,3 +126,32 @@ test("#34: owned studio CSS files enforce font-size >= 12px and >= 44px touch ta
     assert.match(src, /@media \(max-width: 900px\), \(pointer: coarse\)[\s\S]*min-height:\s*44px/, `${path} enforces 44px touch targets on tablet/phone/coarse`);
   }
 });
+
+test("M3: styles.css, liveAssistant.css, and assistantPanel.css enforce 44px touch targets under (max-width: 900px), (pointer: coarse) and unclipped phone banners", () => {
+  for (const path of ["../styles.css", "./liveAssistant.css", "./assistantPanel.css"]) {
+    const src = css(path);
+    assert.match(
+      src,
+      /@media \(max-width: 900px\), \(pointer: coarse\)[\s\S]*min-height:\s*44px[\s\S]*min-width:\s*44px/,
+      `${path} enforces 44px touch targets on tablet/phone/coarse`,
+    );
+  }
+  const liveCss = css("./liveAssistant.css");
+  for (const bannerClass of [".assistant-context-banner", ".assistant-resume-banner", ".assistant-server-banner"]) {
+    assert.ok(liveCss.includes(bannerClass), `${bannerClass} exists in liveAssistant.css`);
+  }
+  assert.match(liveCss, /\.assistant-context-banner[\s\S]*flex-wrap:\s*wrap/);
+  assert.match(liveCss, /\.assistant-context-banner[\s\S]*overflow-wrap:\s*anywhere/);
+  assert.match(liveCss, /\.assistant-resume-banner,\s*\.assistant-server-banner[\s\S]*flex-wrap:\s*wrap[\s\S]*overflow-wrap:\s*anywhere/);
+  for (const path of ["./liveAssistant.css", "./assistantPanel.css"]) {
+    const src = css(path);
+    for (const [index, line] of src.split(/\r?\n/).entries()) {
+      for (const decl of line.matchAll(/(?:font-size\s*:|font\s*:[^;]*\b(?:clamp\([^)]*\)|\d+(?:\.\d+)?px))[^;]*/gi)) {
+        for (const match of decl[0].matchAll(/\b(\d+(?:\.\d+)?)px\b/g)) {
+          const size = Number(match[1]);
+          assert.ok(size >= 12, `${path}:${index + 1} has sub-12px font rule: ${line.trim()}`);
+        }
+      }
+    }
+  }
+});

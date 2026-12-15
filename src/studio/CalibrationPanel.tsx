@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Calibration, CalibrationCandidate, CalibrationInputUnit } from "./calibration";
+import type { ScaleZone } from "./scaleZones";
 import type { CalibrationLineage } from "./calibrationRevision.ts";
 import { parseFeetAndInches, useUnitSystem } from "./units";
 import { axisLockOffer } from "./calibrationAxes";
@@ -24,6 +25,8 @@ export type CalibrationPanelProps = {
   onUnlockAndClearSheet?: () => void;
   /** T-02: lock separate scales across and down from the two references that conflict. Without it, nothing of this is offered. */
   onLockAxes?: (candidateIds: [string, string]) => void;
+  /** #249: optional handler to remove a per-view scale or NTS zone from this sheet. */
+  onRemoveScaleZone?: (zoneId: string) => void;
   disabled?: boolean;
   compatibilityBlocked?: boolean;
   error?: string | null;
@@ -100,6 +103,7 @@ export function CalibrationPanel({
   onUnlock,
   onUnlockAndClearSheet,
   onLockAxes,
+  onRemoveScaleZone,
   disabled = false,
   compatibilityBlocked = false,
   error = null,
@@ -342,6 +346,39 @@ export function CalibrationPanel({
       )}
 
       {axes ? <p className="calibration-stretched-note" data-stretched-sheet-note="true">Takeoff lengths, areas and perimeters on this sheet use both scales. The automatic plan trace and the fencing bill of materials take one scale, so they are not given this sheet. A circle or arc drawn here has no single diameter or radius.</p> : null}
+
+      {(calibration?.scaleZones?.length ?? 0) > 0 ? (
+        <section className="calibration-zones" aria-label="Per-view scale zones" data-testid="calibration-scale-zones">
+          <strong>Per-view scale zones ({calibration!.scaleZones!.length})</strong>
+          <ul>
+            {calibration!.scaleZones!.map((zone: ScaleZone) => (
+              <li key={zone.id} data-scale-zone-kind={zone.kind}>
+                <span>
+                  <strong>{zone.label}</strong>{" "}
+                  <span>
+                    {zone.kind === "nts"
+                      ? `Not to scale (NTS) · ${zone.reason}`
+                      : `Calibrated · 1 unit = ${formatScale(zone.metresPerUnit)} m`}
+                  </span>{" "}
+                  <small>
+                    Box ({zone.box.x0.toFixed(2)}, {zone.box.y0.toFixed(2)})–({zone.box.x1.toFixed(2)}, {zone.box.y1.toFixed(2)}) · rev {zone.calibrationRevision}
+                  </small>
+                </span>
+                {onRemoveScaleZone ? (
+                  <button
+                    type="button"
+                    className="pill"
+                    disabled={disabled}
+                    onClick={() => onRemoveScaleZone(zone.id)}
+                  >
+                    Remove
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <footer className="calibration-footer">
         {calibration?.locked ? (

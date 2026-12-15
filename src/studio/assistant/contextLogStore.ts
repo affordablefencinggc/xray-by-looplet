@@ -36,6 +36,8 @@ const profileSchema = z.object({
   updatedAt: z.string().datetime({ offset: true }),
   /** Durable facts about how this project is worked on. Kept short; the digest carries the rest. */
   notes: z.array(z.string().min(1).max(400)).max(64),
+  /** Editable user-curated project memory notes shown in "What X-Ray remembers". */
+  projectNotes: z.array(z.string().min(1).max(400)).max(64).optional(),
 }).strict();
 export type ContextProfile = z.infer<typeof profileSchema>;
 

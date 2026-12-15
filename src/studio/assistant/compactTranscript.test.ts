@@ -1,7 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  CHECKPOINT_MARKER, DEFAULT_MAX_ENTRIES, DEFAULT_TRIGGER_AT, compactTranscript, isCutPoint } from "./compactTranscript.ts";
+  CHECKPOINT_MARKER,
+  DEFAULT_BYTE_TRIGGER_AT,
+  DEFAULT_MAX_ENTRIES,
+  DEFAULT_TOKEN_TRIGGER_AT,
+  DEFAULT_TRIGGER_AT,
+  compactTranscript,
+  isCutPoint,
+} from "./compactTranscript.ts";
+import { CONTEXT_BYTES_FULL, CONTEXT_LIMIT_TOKENS, measureContext } from "./contextBudget.ts";
 import type { AssistantContent } from "./contract.ts";
 
 const image = { mimeType: "image/png" as const, data: "iVBORw0KGgo=" };
@@ -189,4 +197,40 @@ test("a checkpoint before the retained tail still allows compaction of the entri
   assert.equal(result.compacted, true, `expected compaction, got: ${result.reason}`);
   assert.ok(result.contents.length < contents.length, "nothing was dropped");
   assert.equal(result.contents.at(-1)?.role, "user");
+});
+
+test("auto-compaction triggers at >= 70% of token or byte ceiling even under 18 entries (#243)", () => {
+  assert.equal(DEFAULT_TOKEN_TRIGGER_AT, Math.floor(0.7 * CONTEXT_LIMIT_TOKENS));
+  assert.equal(DEFAULT_BYTE_TRIGGER_AT, Math.floor(0.7 * CONTEXT_BYTES_FULL));
+
+  // Token-heavy transcript with only 6 entries (< 18): 210,000+ tokens in early turns
+  const tokenHeavy: AssistantContent[] = [
+    userText("a".repeat(860_000)),
+    modelCall("t0"),
+    toolReceipt("t0"),
+    userText("follow-up question"),
+    modelCall("t1"),
+    toolReceipt("t1"),
+  ];
+  assert.ok(tokenHeavy.length < DEFAULT_TRIGGER_AT);
+  assert.ok(measureContext(tokenHeavy).tokens >= DEFAULT_TOKEN_TRIGGER_AT);
+  const tokenResult = compactTranscript(tokenHeavy);
+  assert.equal(tokenResult.compacted, true);
+  assert.notEqual(tokenResult.contents, tokenHeavy);
+  assert.ok(tokenResult.contents.length < tokenHeavy.length);
+  assert.deepEqual(tokenResult.carriedCallIds, ["t0"]);
+
+  // Byte-heavy transcript using triggerAtBytes threshold below 18 entries
+  const byteHeavy: AssistantContent[] = [
+    userText("b".repeat(1200)),
+    modelCall("b0"),
+    toolReceipt("b0"),
+    userText("short latest request"),
+  ];
+  const byteResult = compactTranscript(byteHeavy, {
+    triggerAtTokens: 999_999,
+    triggerAtBytes: 1000,
+  });
+  assert.equal(byteResult.compacted, true);
+  assert.deepEqual(byteResult.carriedCallIds, ["b0"]);
 });

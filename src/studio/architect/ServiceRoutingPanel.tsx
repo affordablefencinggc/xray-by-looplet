@@ -5,7 +5,16 @@ import { SavedRouteSet, RouteComparison } from "./ServiceStudyView";
 import { OfficeCoordination } from "./OfficeCoordination";
 import example from "../../../engine/fixtures/cad/service-room.json";
 import type { ArchitectProject } from "./model.ts";
-import { parseServiceRoutingResult, routingDownloads, serviceRoutingBody, serviceTrades, type RoutingSpec } from "./serviceRouting.ts";
+import {
+  type RoutingSpec,
+  UNSUPPORTED_SERVICE_ROUTING_MESSAGE,
+  parseServiceRoutingResult,
+  requestServiceRouting,
+  routingDownloads,
+  serviceRoutingBody,
+  serviceTrades,
+} from "./serviceRouting.ts";
+import { seedFromDesignServices } from "./servicePointSeeds.ts";
 import { ServiceRoutingModel } from "./ServiceRoutingModel";
 import "./serviceRouting.css";
 
@@ -14,7 +23,6 @@ const starter: RoutingSpec = {
   bounds: [[0, 0, 2200], [5000, 3500, 3000]], obstacles: [],
   services: [{ id: "D-01", trade: "hvac", start: [250, 1750, 2600], end: [4750, 1750, 2600], size: [300, 300, 240] }],
 };
-const unsupported = "Routing needs the local X-Ray server and Python engine. This host cannot calculate routes.";
 type Result = ReturnType<typeof parseServiceRoutingResult>;
 
 function StudyRun({ spec, project, book, current, apply }: {
@@ -40,25 +48,15 @@ function StudyRun({ spec, project, book, current, apply }: {
     setCandidate(null);
     setReview(false);
     try {
-      const body = serviceRoutingBody(spec, project);
-      if (location.protocol !== "http:" || !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) throw Error(unsupported);
-      const response = await fetch("/api/service-routing", {
-        method: "POST", mode: "same-origin", redirect: "error", cache: "no-store", signal: controller.signal,
-        headers: { "Content-Type": "application/json", "X-Xray-Client": "service-routing" },
-        body: JSON.stringify(body),
-      }).catch(() => { throw Error(unsupported); });
-      if (!response.headers.get("content-type")?.includes("application/json")) throw Error(unsupported);
-      const data = await response.json();
+      const parsed = await requestServiceRouting(spec, project, { signal: controller.signal });
       if (controller.signal.aborted) return;
-      if (!response.ok) throw Error(typeof data?.error === "string" ? data.error : unsupported);
-      const parsed = parseServiceRoutingResult(data);
       if (project && parsed.report.status === "routed") {
         const draft = createServiceStudy(project, spec, parsed.report);
         setCandidate(draft);
       }
       setResult(parsed);
     } catch (e) {
-      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : unsupported);
+      if (!controller.signal.aborted) setError(e instanceof Error ? e.message : UNSUPPORTED_SERVICE_ROUTING_MESSAGE);
     } finally {
       pending.current = null;
       // A hidden React tree can retain state after its effects disconnect.
@@ -152,12 +150,33 @@ export function ServiceRoutingPanel({ project, book, current, viewInDesign, comm
     return prefix + n;
   }
   const move = (i: number, to: number) => change(d => { d.services.splice(to, 0, d.services.splice(i, 1)[0]); });
+  const seedFromDesign = () => {
+    setNotice("");
+    setProblem("");
+    if (!(project.servicePoints?.length)) {
+      setProblem("This design has no placed service points yet. Place downpipes, taps, meter boxes, or plant in Design first, or edit the draft routes manually.");
+      return;
+    }
+    try {
+      const seeded = seedFromDesignServices(project);
+      setLiveSpec(seeded.spec);
+      setVersion(v => v + 1);
+      setNotice(seeded.summary);
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : "Could not seed routes from the design service points.");
+    }
+  };
   return <section className="sr-panel" data-service-routing="" onKeyDown={event => event.stopPropagation()} aria-label="Service routing inputs and results">
     <div className="sr-content">
       <div className="sr-actions">
         <button type="button" aria-pressed={!office && !sample} onClick={() => { setOffice(false); setSample(false); }}>Current design</button>
         <button type="button" aria-pressed={!office && sample} onClick={() => { setOffice(false); setSample(true); }}>Study example</button>
         <button type="button" aria-pressed={office} onClick={() => setOffice(true)}>8-storey office</button>
+        {!office && !sample && (
+          <button type="button" onClick={seedFromDesign}>
+            Seed from design services
+          </button>
+        )}
       </div>
       {office ? <OfficeCoordination /> : <>
       {!sample && notice && <p role="status">{notice}</p>}

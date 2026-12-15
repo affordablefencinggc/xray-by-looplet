@@ -157,11 +157,15 @@ async function runWorker() {
   server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url ?? "/", `http://${request.headers.host ?? `${host}:${port}`}`);
-      if (request.url === "/api/service-routing") {
+      if (url.pathname === "/api/service-routing") {
         const { serveServiceRouting } = await import("../src/lib/serviceRoutingHttp.server.ts");
         return await serveServiceRouting(request, response);
       }
-      if (request.url === "/api/site-context") {
+      if (url.pathname === "/api/service-batch") {
+        const { serveServiceBatch } = await import("../src/lib/serviceRoutingHttp.server.ts");
+        return await serveServiceBatch(request, response);
+      }
+      if (url.pathname === "/api/site-context") {
         const { serveSiteContext } = await import("../src/lib/siteContextHttp.server.ts");
         return await serveSiteContext(request, response);
       }

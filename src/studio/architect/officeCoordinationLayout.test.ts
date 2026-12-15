@@ -28,4 +28,14 @@ test("office coordination stacks the 3D split view at full width above the Revis
   assert.match(coordTsx, /name="Revision A"/);
   assert.match(coordTsx, /name="Revision B"/);
   assert.match(viewportTsx, /NYC · Bruno_53/);
+
+  // Live Python batch execution, Rev A -> Rev B comparison, parity badges, and offline fallback remain wired.
+  assert.match(coordTsx, /office-review\.json/);
+  assert.match(coordTsx, /requestServiceBatch/);
+  assert.match(coordTsx, /Run live in Python \(\/api\/service-batch\)/);
+  assert.match(coordTsx, /Compare Rev A → Rev B/);
+  assert.match(coordTsx, /data-live-parity/);
+  assert.match(coordTsx, /delta\.csv/);
+  assert.match(coordTsx, /schedule\.csv/);
+  assert.match(coordTsx, /L07-E\/F1/);
 });

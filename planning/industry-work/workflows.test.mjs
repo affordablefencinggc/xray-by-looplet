@@ -486,3 +486,24 @@ test("workflow source does not read customer/project documents or store user pro
   assert.equal(registry.invariants.noCustomerDocumentsOrSampleProjectsIncluded, true);
   assert.equal(registry.invariants.displayEstimatesNeverDriveMeasuredTakeoff, true);
 });
+
+test("SO-01..SO-05 and PH-01..PH-03 are explicitly linked in topics, stages, and matching industry profiles", () => {
+  const topicLinks = new Set(
+    registry.topics.flatMap((topic) =>
+      topic.exactAZLinks.flatMap((link) => [...link.directRequirements, ...link.relatedRequirements]),
+    ),
+  );
+  for (const id of ["SO-01", "SO-02", "SO-03", "SO-04", "SO-05", "PH-01", "PH-02", "PH-03"]) {
+    assert.ok(topicLinks.has(id), `${id} is linked in workflow topic exactAZLinks`);
+  }
+  const top3Links = new Set(
+    topicById.get("RBL.TOP.003").exactAZLinks.flatMap((l) => [...l.directRequirements, ...l.relatedRequirements]),
+  );
+  for (const id of ["PH-01", "PH-02", "PH-03"]) {
+    assert.ok(top3Links.has(id), `RBL.TOP.003 covers ${id}`);
+  }
+  const soCodes = registry.industries.filter((p) => p.azCategoryRefs.includes("SO")).map((p) => p.code).sort();
+  const phCodes = registry.industries.filter((p) => p.azCategoryRefs.includes("PH")).map((p) => p.code).sort();
+  assert.deepEqual(soCodes, ["FGB", "FTF", "JKF", "MTR", "RBL", "ROC"]);
+  assert.deepEqual(phCodes, ["DRH", "HCO", "RAR", "RBL", "RWC"]);
+});

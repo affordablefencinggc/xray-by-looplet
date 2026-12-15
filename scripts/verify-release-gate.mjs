@@ -320,12 +320,23 @@ async function main() {
   let previewHandle = null;
 
   try {
-    // 1. Python tests
+    // 1a. Python tests (facade & landscape studies)
     steps.push(
       runCommandStep(
-        "1. Python tests (xray.test_facade_study, xray.test_study_landscape)",
+        "1a. Python tests (xray.test_facade_study, xray.test_study_landscape)",
         pythonCmd,
         ["-B", "-m", "unittest", "-v", "xray.test_facade_study", "xray.test_study_landscape"],
+        { env: { PYTHONPATH: path.join(REPO_ROOT, "engine", "python") } },
+      ),
+    );
+    if (!steps.at(-1).ok) throw new Error(`Gate failed at ${steps.at(-1).name}`);
+
+    // 1b. Full Python discovery (including all test_service*.py suites)
+    steps.push(
+      runCommandStep(
+        "1b. Python full test discovery (engine/python/xray)",
+        pythonCmd,
+        ["-B", "-m", "unittest", "discover", "-s", "engine/python/xray", "-t", "engine/python", "-p", "test_*.py"],
         { env: { PYTHONPATH: path.join(REPO_ROOT, "engine", "python") } },
       ),
     );

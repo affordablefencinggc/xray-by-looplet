@@ -1038,6 +1038,34 @@
   }
 }
 
+@media (max-width: 900px), (pointer: coarse) {
+  button:not(.takeoff-choose):not(.connection-marker):not(.assistant-hover-copy):not(.assistant-id-chip):not(.project-tab-close):not(.assistant-corner),
+  [role="button"],
+  input[type="button"],
+  input[type="submit"],
+  select,
+  summary,
+  .pill,
+  .pill-dark,
+  .button,
+  .calibration-action,
+  .takeoff-source-link,
+  .source-ingest-action {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .integrity-notice {
+    flex-wrap: wrap;
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .integrity-notice > span {
+    min-width: 0;
+    flex: 1 1 180px;
+  }
+}
+
 /* Stacked measurement panes must retain the inspector's content height. */
 @media (max-width: 940px) {
   .measure-workspace { align-content: start; grid-auto-rows: max-content; }

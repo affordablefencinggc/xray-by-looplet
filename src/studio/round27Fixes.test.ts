@@ -74,9 +74,12 @@ test("#260: the design check says a transferred design is read as transferred ou
   assert.match(panel, /pier footing slab/);
   // the sentence for a hand-drawn design is unchanged
   assert.match(panel, /it does not check imported models, solids or verify building-code compliance/);
-  // The Visualise import already carried the marker; the Drawings dropzone import now does too.
+  // The Visualise import and Drawings dropzone import already carried the marker; Design -> Import IFC now does too.
   assert.match(read("./engine.ts"), /tagArchitectProjectWithIfcSource\(ifcToArchitectProject\(parsed, projectId\)/);
   assert.match(read("./formats/UniversalModelImportPanel.tsx"), /tagArchitectProjectWithIfcSource\(baseProject/);
+  const cadExchange = read("./architect/ArchitectCadExchange.tsx");
+  assert.match(cadExchange, /sha256HexFromFile\(file\)/);
+  assert.match(cadExchange, /tagArchitectProjectWithIfcSource\(\s*ifcToArchitectProject\(parsed,\s*snapshot\.id\)/);
 });
 
 test("#260 / #257: the overview counts the same saved geometry findings the panel renders, including IndexedDB transfers", () => {

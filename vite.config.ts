@@ -190,11 +190,23 @@ export default defineConfig(({ command, isPreview }) => ({
       apply: "serve",
       configureServer(server) {
         server.middlewares.use(async (request, response, next) => {
-          if (request.url !== "/api/service-routing" && request.url !== "/api/site-context") return next();
+          const pathOnly = (request.url ?? "").split("?", 1)[0] ?? "";
+          if (
+            pathOnly !== "/api/service-routing" &&
+            pathOnly !== "/api/service-batch" &&
+            pathOnly !== "/api/site-context"
+          ) {
+            return next();
+          }
           try {
-            if (request.url === "/api/site-context") {
+            if (pathOnly === "/api/site-context") {
               const { serveSiteContext } = await import("./src/lib/siteContextHttp.server.ts");
               await serveSiteContext(request, response);
+              return;
+            }
+            if (pathOnly === "/api/service-batch") {
+              const { serveServiceBatch } = await import("./src/lib/serviceRoutingHttp.server.ts");
+              await serveServiceBatch(request, response);
               return;
             }
             const { serveServiceRouting } = await import("./src/lib/serviceRoutingHttp.server.ts");

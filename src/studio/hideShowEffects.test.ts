@@ -468,6 +468,7 @@ const CLEANUP_ONLY: Record<string, { count: number; reason: string }> = {
   "src/studio/StudyViewer.tsx": { count: 1, reason: "clears any pending parameter-regeneration debounce timer and aborts any in-flight /api/facade-study request on unmount" },
   "src/studio/TakeoffTransferPanel.tsx": { count: 1, reason: "ends a file read still under way exactly as Cancel import does, and tells the parent it is no longer busy (tested)" },
   "src/studio/WorkspaceRails.tsx": { count: 2, reason: "cancels a pending resize frame and clears portaled root assistant-rail CSS/attributes on shell unmount" },
+  "src/studio/architect/OfficeCoordination.tsx": { count: 1, reason: "aborts any in-flight /api/service-batch preview request on unmount; resets busy state cleanly without storing project records." },
   "src/studio/architect/ServiceRoutingPanel.tsx": { count: 1, reason: "aborts the old routing preview on cleanup. Its finally handler releases the controller and busy flag even when a hidden tree retains state. Each new run creates a fresh controller." },
   "src/studio/architect/useDesignConfirmation.tsx": { count: 1, reason: "answers an open question no and closes its dialog, so no dialog is left whose Confirm resolves nothing (tested)" },
   "src/studio/assistant/AssistantFiles.tsx": { count: 1, reason: "cancels reads and downloads under way; the listing effect sets up again on show and operations started later are current (tested)" },

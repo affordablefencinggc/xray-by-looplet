@@ -38,6 +38,7 @@ const MAX_PLAN_BATCH_BYTES: u64 = 1000 * 1024 * 1024;
 const MAX_BOM_REQUEST_BYTES: usize = 1_048_576;
 const MAX_CAD_VIEW_BYTES: usize = 30 * 1024 * 1024;
 const MAX_CAD_VIEW_BASE64_BYTES: usize = MAX_CAD_VIEW_BYTES.div_ceil(3) * 4;
+const MAX_SERVICE_ROUTING_REQUEST_BYTES: usize = 8 * 1024 * 1024;
 const CAD_VIEW_LIMITS: TransportLimits = TransportLimits {
     max_request_bytes: 42 * 1024 * 1024,
     max_stdout_bytes: 64 * 1024,
@@ -97,6 +98,37 @@ impl BomTransportEnvelope {
             ok: false,
             request_id,
             error,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ServiceRoutingError {
+    code: &'static str,
+    safe_message: &'static str,
+}
+
+#[derive(Debug, Serialize, PartialEq)]
+#[serde(untagged)]
+enum ServiceRoutingEnvelope {
+    #[allow(dead_code)]
+    Success {
+        ok: bool,
+        mode: String,
+        response: Value,
+    },
+    Failure {
+        ok: bool,
+        error: ServiceRoutingError,
+    },
+}
+
+impl ServiceRoutingEnvelope {
+    fn failure(code: &'static str, safe_message: &'static str) -> Self {
+        Self::Failure {
+            ok: false,
+            error: ServiceRoutingError { code, safe_message },
         }
     }
 }
@@ -710,6 +742,53 @@ fn bom_status_envelope(status: &Value) -> Value {
     })
 }
 
+fn run_service_routing_with(
+    engine: &dyn xray_engine_host::CommandFactory,
+    mode: &str,
+    request_json: &str,
+) -> ServiceRoutingEnvelope {
+    if !matches!(mode, "service-routing" | "service-batch") {
+        return ServiceRoutingEnvelope::failure(
+            "unsupported-contract",
+            "Unsupported service routing mode.",
+        );
+    }
+    if request_json.len() > MAX_SERVICE_ROUTING_REQUEST_BYTES {
+        return ServiceRoutingEnvelope::failure(
+            "unsupported-contract",
+            "The service routing request exceeds the 8 MiB desktop limit.",
+        );
+    }
+    if engine.status_command().is_err() {
+        return ServiceRoutingEnvelope::failure(
+            "engine-unavailable",
+            "The local service routing engine is unavailable on desktop.",
+        );
+    }
+    if !serde_json::from_str::<Value>(request_json).is_ok_and(|value| value.is_object()) {
+        return ServiceRoutingEnvelope::failure(
+            "unsupported-contract",
+            "The service routing request is invalid.",
+        );
+    }
+    // Bundled desktop sidecars currently expose only job-to-bom, read-view, and
+    // contract-status; fail closed until service-protocol is bundled.
+    ServiceRoutingEnvelope::failure(
+        "unsupported-contract",
+        "The bundled desktop engine does not support service-protocol.",
+    )
+}
+
+#[tauri::command]
+fn xray_run_service_routing(
+    app: AppHandle,
+    mode: String,
+    request_json: String,
+) -> ServiceRoutingEnvelope {
+    let engine = Arc::clone(app.state::<Arc<bundled_engine::SelectedEngine>>().inner());
+    run_service_routing_with(engine.as_ref(), &mode, &request_json)
+}
+
 fn plan_kind(path: &Path) -> Result<(&'static str, &'static str), String> {
     let extension = path
         .extension()
@@ -1006,6 +1085,7 @@ pub fn run() {
             xray_cancel_bom,
             xray_read_cad_view,
             xray_cancel_cad_view,
+            xray_run_service_routing,
             xray_import_plan,
             xray_import_plans
         ])
@@ -1854,5 +1934,65 @@ mod tests {
                 "rulesets": [{"id":"fencing-v1","version":1}]
             })
         );
+    }
+
+    #[test]
+    fn service_routing_ipc_fails_closed_when_engine_is_unbundled() {
+        let engine = bundled_engine::SelectedEngine::new(None, None, None);
+        for (mode, request_json) in [
+            ("service-routing", r#"{"request":{}}"#),
+            ("service-batch", r#"{"project":{}}"#),
+        ] {
+            let encoded = serde_json::to_value(run_service_routing_with(&engine, mode, request_json))
+                .expect("serialize unbundled service routing envelope");
+            assert_eq!(encoded["ok"], false);
+            assert_eq!(encoded["error"]["code"], "engine-unavailable");
+            assert!(encoded["error"]["safeMessage"].is_string());
+            let lower = encoded.to_string().to_ascii_lowercase();
+            assert!(!lower.contains("c:\\"));
+            assert!(!lower.contains("/users/"));
+        }
+    }
+
+    #[test]
+    fn service_routing_ipc_fails_closed_for_bundled_sidecar_lacking_contract_and_invalid_mode() {
+        let root = test_dir("service-routing-bundled");
+        let exe = root.join("xray-engine.exe");
+        write(&exe, b"test executable identity only; never launched").expect("write sidecar");
+        let engine = bundled_engine::SelectedEngine::new(
+            Some(exe.into_os_string()),
+            None,
+            None,
+        );
+        for (mode, request_json) in [
+            ("service-routing", r#"{"request":{}}"#),
+            ("service-batch", r#"{"project":{}}"#),
+            ("invalid-mode", r#"{"request":{}}"#),
+            ("", r#"{}"#),
+        ] {
+            let encoded = serde_json::to_value(run_service_routing_with(&engine, mode, request_json))
+                .expect("serialize unsupported contract envelope");
+            assert_eq!(encoded["ok"], false);
+            assert_eq!(encoded["error"]["code"], "unsupported-contract");
+            assert!(encoded["error"]["safeMessage"].is_string());
+        }
+        let invalid_unbundled = serde_json::to_value(run_service_routing_with(
+            &bundled_engine::SelectedEngine::new(None, None, None),
+            "bad-mode",
+            r#"{}"#,
+        ))
+        .expect("serialize invalid mode envelope");
+        assert_eq!(invalid_unbundled["ok"], false);
+        assert_eq!(invalid_unbundled["error"]["code"], "unsupported-contract");
+
+        let oversized = serde_json::to_value(run_service_routing_with(
+            &engine,
+            "service-batch",
+            &" ".repeat(MAX_SERVICE_ROUTING_REQUEST_BYTES + 1),
+        ))
+        .expect("serialize oversized request envelope");
+        assert_eq!(oversized["ok"], false);
+        assert_eq!(oversized["error"]["code"], "unsupported-contract");
+        remove_dir_all(root).expect("remove test directory");
     }
 }

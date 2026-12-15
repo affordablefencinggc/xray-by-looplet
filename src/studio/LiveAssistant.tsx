@@ -70,6 +70,7 @@ import {
 import { callAssistantTool, getAssistantMcp, useAssistantConnection } from "./assistant/session";
 import { useAssistantChat } from "./assistant/useAssistantChat";
 import { WorkPacketPanel } from "./assistant/WorkPacketPanel";
+import { MemoryCard } from "./assistant/MemoryCard";
 import { ConversationView } from "./assistant/ConversationView";
 import { useAssistantPanel } from "./assistant/useAssistantPanel";
 import { ASSISTANT_SKILLS, getAssistantSkillsForTrade } from "./assistant/skills";
@@ -1255,6 +1256,7 @@ export function LiveAssistant() {
                   </span>
                   <button type="button" onClick={() => openDrawer("history")} disabled={chat.loadingHistory || chat.busy} aria-label="Open chat history">History</button>
                 </div>
+                <MemoryCard jobId={jobId} disabled={chat.busy || switching || projectActivityBusy} />
                 {chat.loadingHistory && <p role="status">Restoring saved conversations…</p>}
                 <ConversationView
                   startedAt={chat.startedAt}

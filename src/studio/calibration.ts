@@ -1,5 +1,14 @@
 import { z } from "zod";
 import { axisLockOffer, solveAxisScales } from "./calibrationAxes.ts";
+import {
+  measurementZoneBindingSchema,
+  scaleZoneSchema,
+  type MeasurementZoneBinding,
+  type ScaleZone,
+  type ScaleZoneBox,
+} from "./scaleZones.ts";
+
+export type { MeasurementZoneBinding, ScaleZone, ScaleZoneBox };
 
 const finiteNumber = z.number().finite();
 
@@ -105,6 +114,12 @@ export const calibrationSchema = z.object({
     y: z.number().positive().finite(),
     candidateIds: z.tuple([z.string().min(1), z.string().min(1)]),
   }).strict().optional(),
+  /** Incremented whenever per-view scale zones or sheet scale evidence change (#249). */
+  calibrationRevision: z.number().int().positive().optional(),
+  /** Per-view scale zones and Not-To-Scale (NTS) regions on this sheet (#249). */
+  scaleZones: z.array(scaleZoneSchema).max(200).optional(),
+  /** Audit bindings linking sheet measurements to the calibrated scale zone and revision they used. */
+  measurementZoneBindings: z.array(measurementZoneBindingSchema).max(20000).optional(),
 }).superRefine((calibration, context) => {
   const ids = calibration.candidates.map((candidate) => candidate.id);
   if (new Set(ids).size !== ids.length) {
@@ -148,6 +163,22 @@ export const calibrationSchema = z.object({
     }
     if (!calibration.selectedCandidateId) {
       context.addIssue({ code: "custom", message: "A locked calibration must identify its selected candidate." });
+    }
+  }
+  if (calibration.scaleZones?.length) {
+    const zoneIds = new Set<string>();
+    for (let index = 0; index < calibration.scaleZones.length; index += 1) {
+      const zone = calibration.scaleZones[index]!;
+      if (zoneIds.has(zone.id)) {
+        context.addIssue({ code: "custom", path: ["scaleZones", index, "id"], message: `Duplicate scale zone ID: ${zone.id}.` });
+      }
+      zoneIds.add(zone.id);
+      if (zone.sheet !== calibration.sheet) {
+        context.addIssue({ code: "custom", path: ["scaleZones", index, "sheet"], message: `Scale zone ${zone.label} must belong to sheet ${calibration.sheet}.` });
+      }
+      if (zone.pageRotationDeg !== calibration.pageRotationDeg) {
+        context.addIssue({ code: "custom", path: ["scaleZones", index, "pageRotationDeg"], message: `Scale zone ${zone.label} must match the active page orientation (${calibration.pageRotationDeg}°).` });
+      }
     }
   }
 });

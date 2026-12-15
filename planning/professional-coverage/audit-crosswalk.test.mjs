@@ -30,7 +30,7 @@ test("audit crosswalk covers every generated audit reference exactly once", () =
   assert.equal(result.strengths, 5);
   assert.equal(result.references, 110);
   assert.equal(result.directLinks, 72);
-  assert.equal(result.relatedLinks, 360);
+  assert.equal(result.relatedLinks, 372);
   assert.equal(result.directExtensionLinks, 0);
   assert.equal(result.relatedExtensionLinks, 3);
   assert.equal(result.uncoveredGaps, 66);
@@ -65,6 +65,10 @@ test("every audit note separates direct matches, related scope, and uncovered ac
     assert.ok(finding.uncovered.every((gap) => gap.trim().length > 0), finding.id);
   }
   assert.equal(auditCrosswalk.some((finding) => finding.requirements.includes("D-01")), false);
+  const mappedRequirements = new Set(auditCrosswalk.flatMap((finding) => finding.requirements));
+  for (const id of ["SO-01", "SO-02", "SO-03", "SO-04", "SO-05", "PH-01", "PH-02", "PH-03"]) {
+    assert.ok(mappedRequirements.has(id), `${id} is explicitly linked in auditCrosswalk`);
+  }
 });
 
 test("audit references are grouped by their actual acceptance scope", () => {
@@ -374,7 +378,7 @@ test("report explains direct, related, and uncovered audit scope separately", ()
   assert.ok(reportHtml.includes("swipe or scroll the mapping table sideways"));
   assert.ok(reportHtml.includes('aria-label="Full app audit to A–Z crosswalk"'));
   assert.ok(reportHtml.includes("72 direct A–Z links"));
-  assert.ok(reportHtml.includes("360 related A–Z links"));
+  assert.ok(reportHtml.includes("372 related A–Z links"));
   assert.ok(reportHtml.includes("0 direct extension links"));
   assert.ok(reportHtml.includes("3 related extension links"));
   assert.ok(reportHtml.includes("66 uncovered acceptance gaps"));

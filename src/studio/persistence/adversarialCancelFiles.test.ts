@@ -70,6 +70,8 @@ const OPERATIONS: Operation[] = [
 // Files that mention a signal but start nothing the person owns: views, downloads, previews, server-only routes. Each is a dropped late result, never a write.
 const VIEW_ONLY: Record<string, string> = {
   "studio/architect/ServiceRoutingPanel.tsx": "the abort signal covers the preview fetch only. It cannot commit a route. A complete response followed by a separate review and explicit project save is required.",
+  "studio/architect/OfficeCoordination.tsx": "the abort signal covers the read-only live /api/service-batch comparison preview only; writes nothing to project records",
+  "studio/architect/serviceRouting.ts": "forwards optional AbortSignal during read-only local Python /api/service-routing and /api/service-batch preview requests; writes nothing to project records",
   "lib/serviceRoutingHttp.server.ts": "local Python calculation uses bounded stdin and stdout only, writes no project or files on cancellation",
   "studio/StudyViewer.tsx": "renders a local study still in memory. Cancellation or unmount suppresses the download and no project data is written",
   "studio/SourceBuildingViewer.tsx": "fetches the building bytes for display; a late result is dropped",
