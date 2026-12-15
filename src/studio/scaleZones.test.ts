@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { beforeEach, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   calibrationSchema,
+  createScaleCalibrationCandidate,
   createUnverifiedCalibration,
+  lockCalibration,
 } from "./calibration.ts";
 import { createDefaultJob, parseFencingJob, type FencingJob } from "./domain.ts";
 import {
@@ -15,7 +20,9 @@ import {
 import { saveFencingJob, loadFencingJob } from "./persistence.ts";
 import { captureProjectBackup, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
 import { inspectPlanBytes } from "./documents.ts";
+import { changeSourceArea } from "./sourceAreaChanges.ts";
 import { useStudio } from "./store.ts";
+import { listTakeoffMeasurements } from "./takeoffItems.ts";
 import { verifiedPlanRuntime } from "./testPlanRuntime.ts";
 
 const SHA_A = "a".repeat(64);
@@ -59,6 +66,9 @@ function resetStore(job = createMultiScaleJob()) {
     traceRedoStack: [],
     tool: "none",
     sourcePageBounds: {},
+    persistenceHydrated: true,
+    persistenceRecoveryBlocked: false,
+    projectWriteStale: false,
   });
 }
 
@@ -334,6 +344,250 @@ describe("store scale zone persistence, undo/redo, and NTS guard (#249)", () => 
     assert.throws(
       () => validateBackedUpScaleZones(bad.job.calibrations, bad.job.documents),
       /does not match a verified source drawing/,
+    );
+  });
+
+  it("recalculates run, area, perimeter, sketch, and marker inside a calibrated zone via listTakeoffMeasurements on an unlocked sheet and on a differently locked sheet", () => {
+    const store = useStudio.getState();
+    store.setSourcePageBounds(0, BOUNDS);
+
+    const calZone = store.addScaleZone({
+      label: "Detail 1:50",
+      box: { x0: 0, y0: 0, x1: 0.45, y1: 1 },
+      metresPerUnit: 0.02,
+      evidenceKind: "printed-scale",
+      printedDenominator: 50,
+      evidence: "Detail printed 1:50",
+    });
+    assert.ok(calZone);
+
+    // 1. Run (100 units * 0.02 = 2.0 m)
+    useStudio.getState().setTool("length");
+    useStudio.getState().addPoint({ x: 100, y: 100 });
+    useStudio.getState().addPoint({ x: 200, y: 100 });
+    useStudio.getState().commitPending();
+
+    // 2. Area + Perimeter (100x100 at 0.02 -> 4.0 m2 area, 8.0 m perimeter)
+    useStudio.getState().setTool("area");
+    useStudio.getState().addPoint({ x: 100, y: 200 });
+    useStudio.getState().addPoint({ x: 200, y: 200 });
+    useStudio.getState().addPoint({ x: 200, y: 300 });
+    useStudio.getState().addPoint({ x: 100, y: 300 });
+    useStudio.getState().commitPending();
+    const areaAnnotation = useStudio.getState().job.annotations!.find((a) => a.kind === "area")!;
+    const areaClassified = useStudio.getState().updateSourceArea(areaAnnotation.id, areaAnnotation.measurement?.revision ?? 0, {
+      kind: "basis",
+      label: "Room Area",
+      measurement: { entityType: "room-area", roofSlope: null, holes: [], revision: areaAnnotation.measurement?.revision ?? 0 },
+    });
+    assert.equal(areaClassified, true);
+
+    // 3. Sketch (150 units * 0.02 = 3.0 m)
+    useStudio.getState().setTool("sketch");
+    useStudio.getState().addPoint({ x: 100, y: 350 });
+    useStudio.getState().addPoint({ x: 250, y: 350 });
+    useStudio.getState().commitPending();
+
+    // 4. Marker (inside calibrated zone on unlocked sheet)
+    useStudio.getState().setTool("marker");
+    useStudio.getState().addPoint({ x: 150, y: 400 });
+
+    let state = useStudio.getState();
+    assert.equal(state.calibrationError, null);
+    assert.equal(state.traceError, null);
+
+    const assertAllZoneMeasurements = (job: FencingJob) => {
+      const measurements = listTakeoffMeasurements(job, { sourceReady: true });
+      const byType = (t: string) => measurements.find((m) => m.entityType === t);
+
+      const runM = byType("run");
+      assert.ok(runM && Math.abs((runM.quantity ?? 0) - 2.0) < 1e-9, `run=${runM?.quantity} reason=${runM?.reason}`);
+      assert.equal(runM.reason, null);
+      assert.equal(runM.zoneId, calZone!.id);
+      assert.equal(runM.zoneLabel, calZone!.label);
+      assert.equal(runM.calibrationRevision, calZone!.calibrationRevision);
+
+      const areaM = byType("area");
+      assert.ok(areaM && Math.abs((areaM.quantity ?? 0) - 4.0) < 1e-9, `area=${areaM?.quantity} reason=${areaM?.reason}`);
+      assert.equal(areaM.reason, null);
+      assert.equal(areaM.zoneId, calZone!.id);
+      assert.equal(areaM.zoneLabel, calZone!.label);
+      assert.equal(areaM.calibrationRevision, calZone!.calibrationRevision);
+
+      const perimeterM = byType("perimeter");
+      assert.ok(perimeterM && Math.abs((perimeterM.quantity ?? 0) - 8.0) < 1e-9, `perim=${perimeterM?.quantity} reason=${perimeterM?.reason}`);
+      assert.equal(perimeterM.reason, null);
+      assert.equal(perimeterM.zoneId, calZone!.id);
+      assert.equal(perimeterM.zoneLabel, calZone!.label);
+      assert.equal(perimeterM.calibrationRevision, calZone!.calibrationRevision);
+
+      const sketchM = byType("sketch");
+      assert.ok(sketchM && Math.abs((sketchM.quantity ?? 0) - 3.0) < 1e-9, `sketch=${sketchM?.quantity} reason=${sketchM?.reason}`);
+      assert.equal(sketchM.reason, null);
+      assert.equal(sketchM.zoneId, calZone!.id);
+      assert.equal(sketchM.zoneLabel, calZone!.label);
+      assert.equal(sketchM.calibrationRevision, calZone!.calibrationRevision);
+
+      const markerM = byType("marker");
+      assert.equal(markerM?.quantity, 1, `marker reason=${markerM?.reason}`);
+      assert.equal(markerM?.reason, null);
+      assert.equal(markerM?.zoneId, calZone!.id);
+      assert.equal(markerM?.zoneLabel, calZone!.label);
+      assert.equal(markerM?.calibrationRevision, calZone!.calibrationRevision);
+    };
+
+    // Sheet unlocked -> all 5 zone-bound measurements still succeed with exact zone quantities + lineage
+    assertAllZoneMeasurements(state.job);
+
+    // Lock the sheet at a DIFFERENT scale (0.05 m/unit vs zone's 0.02 m/unit)
+    const sheetCandidate = createScaleCalibrationCandidate({
+      id: "sheet-1-20",
+      source: "declared",
+      metresPerUnit: 0.05,
+      confidence: 1,
+      pageRotationDeg: 0,
+      provenance: {
+        documentId: "doc-multi",
+        sourceSha256: SHA_A,
+        method: "printed-scale",
+        evidence: "Sheet printed 1:20 at 0.05",
+      },
+    });
+    const lockedSheetCal = lockCalibration({
+      ...state.job.calibrations[0]!,
+      candidates: [sheetCandidate],
+      selectedCandidateId: sheetCandidate.id,
+    }, sheetCandidate.id);
+    const diffScaleJob: FencingJob = {
+      ...state.job,
+      calibrations: [lockedSheetCal, state.job.calibrations[1]!],
+    };
+    useStudio.setState({ job: diffScaleJob, currentCalibration: lockedSheetCal });
+
+    // Zone-bound measurements must still use zone scale (0.02), never fail stored-length check against 0.05
+    assertAllZoneMeasurements(useStudio.getState().job);
+  });
+
+  it("supports executeTraceCommand (move-vertex and split-run) on zone-bound runs on an unlocked sheet while preserving zone metadata", () => {
+    const store = useStudio.getState();
+    store.setSourcePageBounds(0, BOUNDS);
+    const calZone = store.addScaleZone({
+      label: "Zone A",
+      box: { x0: 0, y0: 0, x1: 0.5, y1: 1 },
+      metresPerUnit: 0.02,
+      evidenceKind: "printed-scale",
+      printedDenominator: 50,
+      evidence: "1:50",
+    })!;
+
+    useStudio.getState().setTool("length");
+    useStudio.getState().addPoint({ x: 100, y: 100 });
+    useStudio.getState().addPoint({ x: 200, y: 100 });
+    useStudio.getState().addPoint({ x: 300, y: 100 });
+    useStudio.getState().commitPending();
+
+    let run = useStudio.getState().job.runs[0]!;
+    assert.ok(Math.abs(run.lengthM - 4.0) < 1e-9);
+
+    // Move vertex via executeTraceCommand while sheet calibration is unlocked
+    useStudio.getState().moveRunVertex(run.id, 2, { x: 400, y: 100 });
+    let state = useStudio.getState();
+    assert.equal(state.traceError, null);
+    run = state.job.runs[0]!;
+    assert.ok(Math.abs(run.lengthM - 6.0) < 1e-9, `Expected 6.0 m after extending to x=400, got ${run.lengthM}`);
+    let markup = state.markups.find((m) => m.id === run.id);
+    assert.equal(markup?.zoneId, calZone.id);
+    assert.equal(markup?.calibrationRevision, calZone.calibrationRevision);
+
+    // Split run at interior vertex 1 -> both halves inherit zone binding + markup lineage
+    useStudio.getState().executeTraceCommand({
+      type: "split-run",
+      runId: run.id,
+      expectedRevision: run.revision!,
+      vertexIndex: 1,
+      newRunIds: ["run-split-a", "run-split-b"],
+    });
+    state = useStudio.getState();
+    assert.equal(state.traceError, null);
+    const splitA = state.job.runs.find((r) => r.id === "run-split-a")!;
+    const splitB = state.job.runs.find((r) => r.id === "run-split-b")!;
+    assert.ok(Math.abs(splitA.lengthM - 2.0) < 1e-9);
+    assert.ok(Math.abs(splitB.lengthM - 4.0) < 1e-9);
+    assert.equal(state.markups.find((m) => m.id === "run-split-a")?.zoneId, calZone.id);
+    assert.equal(state.markups.find((m) => m.id === "run-split-b")?.zoneId, calZone.id);
+
+    const splitTakeoff = listTakeoffMeasurements(state.job, { sourceReady: true });
+    assert.ok(Math.abs((splitTakeoff.find((m) => m.entityId === "run-split-a")?.quantity ?? 0) - 2.0) < 1e-9);
+    assert.ok(Math.abs((splitTakeoff.find((m) => m.entityId === "run-split-b")?.quantity ?? 0) - 4.0) < 1e-9);
+  });
+
+  it("wires CalibrationPanel onRemoveScaleZone in Studio.tsx and TakeoffItemsView scaleZones in TakeoffItemsPanel.tsx", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const studioSrc = readFileSync(join(here, "Studio.tsx"), "utf8");
+    const takeoffPanelSrc = readFileSync(join(here, "TakeoffItemsPanel.tsx"), "utf8");
+    assert.match(studioSrc, /<CalibrationPanel[\s\S]*?onRemoveScaleZone=\{/);
+    assert.match(takeoffPanelSrc, /<TakeoffItemsView[\s\S]*?scaleZones=\{scaleZones\}/);
+  });
+
+  it("allows changeSourceArea on a zone-bound area on an unlocked sheet and fails closed outside calibrated zones", () => {
+    const store = useStudio.getState();
+    store.setSourcePageBounds(0, BOUNDS);
+    store.addScaleZone({
+      label: "Detail 1:50",
+      box: { x0: 0, y0: 0, x1: 0.45, y1: 1 },
+      metresPerUnit: 0.02,
+      evidenceKind: "printed-scale",
+      printedDenominator: 50,
+      evidence: "1:50",
+    });
+
+    // Draw zone-bound area on unlocked sheet -> changeSourceArea classifies it cleanly with zone area cache
+    useStudio.getState().setTool("area");
+    useStudio.getState().addPoint({ x: 100, y: 100 });
+    useStudio.getState().addPoint({ x: 200, y: 100 });
+    useStudio.getState().addPoint({ x: 200, y: 200 });
+    useStudio.getState().addPoint({ x: 100, y: 200 });
+    useStudio.getState().commitPending();
+
+    const jobWithZoneArea = useStudio.getState().job;
+    const zoneArea = jobWithZoneArea.annotations!.find((a) => a.kind === "area")!;
+    const expectedRev = zoneArea.measurement?.revision ?? 0;
+    const updated = changeSourceArea(jobWithZoneArea, zoneArea.id, expectedRev, {
+      kind: "basis",
+      label: "Detail Slab",
+      measurement: { entityType: "room-area", roofSlope: null, holes: [], revision: expectedRev },
+    });
+    const updatedArea = updated.annotations!.find((a) => a.id === zoneArea.id)!;
+    assert.equal(updatedArea.label, "Detail Slab");
+    assert.equal(updatedArea.measurement?.entityType, "room-area");
+    assert.ok(Math.abs(updatedArea.value - 4.0) < 1e-9, `Expected zone area 4.0 m2, got ${updatedArea.value}`);
+
+    // Unbound area on unlocked sheet -> MUST fail closed
+    const unboundJob: FencingJob = {
+      ...updated,
+      annotations: [
+        ...(updated.annotations ?? []),
+        {
+          id: "unbound-area-1",
+          kind: "area",
+          label: "Outside Area",
+          value: 0,
+          unit: "m²",
+          sheet: 0,
+          coordinateSpace: "source-page-v1",
+          documentId: "doc-multi",
+          sourceSha256: SHA_A,
+          points: [{ x: 600, y: 600 }, { x: 700, y: 600 }, { x: 700, y: 700 }, { x: 600, y: 700 }],
+        },
+      ],
+    };
+    assert.throws(
+      () => changeSourceArea(unboundJob, "unbound-area-1", 0, {
+        kind: "basis",
+        label: "Outside Slab",
+        measurement: { entityType: "room-area", roofSlope: null, holes: [], revision: 0 },
+      }),
+      /Lock the source-page calibration before editing this area/,
     );
   });
 });

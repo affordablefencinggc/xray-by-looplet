@@ -145,14 +145,50 @@ async function openEngineering3D(page) {
     await expandTools.click();
   }
   await clickClean(page.locator('nav[aria-label="Workspace tools"] button:text-is("3D viewer")'));
-  await clickClean(page.locator('button[data-engineering-studio-tab="true"]'));
+  const demoGateBtn = page.locator('button[data-testid="open-demo-folder-btn"]').first();
+  if (await demoGateBtn.isVisible().catch(() => false)) {
+    await demoGateBtn.click();
+  } else if ((await page.locator('button[data-engineering-studio-tab="true"]').count()) === 0) {
+    const demoTab = page.locator('button[data-testid="demo-folder-tab"]').first();
+    if (await demoTab.isVisible().catch(() => false)) {
+      await demoTab.click();
+    } else {
+      const phoneMenu = page.locator('button[data-testid="phone-header-menu-toggle"]').first();
+      if (await phoneMenu.isVisible().catch(() => false)) {
+        await phoneMenu.click();
+        await page.waitForTimeout(200);
+      }
+      if (await demoTab.isVisible().catch(() => false)) {
+        await demoTab.click();
+      } else {
+        await page.locator("header.studio-header button.project-menu-trigger").first().click();
+        await page.locator('button[data-testid="project-menu-open-demo-folder"]').first().click();
+      }
+    }
+  }
+  const engTab = page.locator('button[data-engineering-studio-tab="true"]').first();
+  if (!(await engTab.isVisible().catch(() => false))) {
+    const menuToggle = page.locator('button[data-testid="model-view-menu-toggle"]').first();
+    if (await menuToggle.isVisible().catch(() => false)) {
+      await menuToggle.click();
+    }
+  }
+  await clickClean(engTab);
   await page.locator('[data-engineering-studio-3d="true"]').waitFor({ state: "visible", timeout: 20_000 });
 }
 
 async function openDisciplineHub(page) {
   const settingsAside = page.locator('aside.workspace-settings[aria-label="Settings"]');
   if (!(await settingsAside.isVisible().catch(() => false))) {
-    await clickClean(page.locator('.studio-header-actions button:text-is("Settings")'));
+    const settingsBtn = page.locator('.studio-header-actions button:text-is("Settings")').first();
+    if (!(await settingsBtn.isVisible().catch(() => false))) {
+      const phoneMenu = page.locator('button[data-testid="phone-header-menu-toggle"]').first();
+      if (await phoneMenu.isVisible().catch(() => false)) {
+        await phoneMenu.click();
+        await page.waitForTimeout(200);
+      }
+    }
+    await clickClean(settingsBtn);
     await settingsAside.waitFor({ state: "visible", timeout: 15_000 });
   }
   await clickClean(

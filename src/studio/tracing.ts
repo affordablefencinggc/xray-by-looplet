@@ -1,6 +1,77 @@
 import type { Calibration, CalibrationPoint } from "./calibration.ts";
-import { canvasPointToDocument, documentLengthM, documentPointToCanvas, getCalibrationForSheet, measureCanvasDistanceM } from "./calibration.ts";
+import { canvasPointToDocument, documentLengthM, documentPointToCanvas, getCalibrationForSheet, measureCanvasDistanceM, withoutAxisScales } from "./calibration.ts";
 import type { FenceRun, GateRecord, QuantityOrigin, ReviewDecision, RunSpecification } from "./domain.ts";
+import type { CalibratedScaleZone, MeasurementZoneBinding } from "./scaleZones.ts";
+
+export function calibratedZoneForEntity(
+  calibration: Calibration,
+  entityType: MeasurementZoneBinding["entityType"],
+  entityId: string,
+): CalibratedScaleZone | null {
+  const binding = calibration.measurementZoneBindings?.find(
+    (entry) => entry.entityType === entityType && entry.entityId === entityId,
+  );
+  if (!binding) return null;
+  const zone = calibration.scaleZones?.find(
+    (candidate): candidate is CalibratedScaleZone =>
+      candidate.kind === "calibrated" && candidate.id === binding.zoneId,
+  );
+  return zone ?? null;
+}
+
+export function zoneEffectiveCalibration(calibration: Calibration, zone: CalibratedScaleZone): Calibration {
+  return {
+    ...withoutAxisScales(calibration),
+    coordinateSpace: "source-page-v1",
+    metresPerUnit: zone.metresPerUnit,
+    source: zone.evidenceKind === "two-point" ? "manual" : "declared",
+    confidence: 1,
+    locked: true,
+    knownDistanceM: zone.knownDistanceM,
+    points: zone.points,
+    inputDistance: null,
+    selectedCandidateId: null,
+    conflict: null,
+  };
+}
+
+export function zoneBoundCalibrationIssue(
+  calibration: Calibration,
+  zone: CalibratedScaleZone,
+  expected: { sheet: number; documentId: string; sourceSha256: string },
+): string | null {
+  if (
+    calibration.sheet !== expected.sheet ||
+    zone.sheet !== expected.sheet ||
+    zone.documentId !== expected.documentId ||
+    zone.sourceSha256 !== expected.sourceSha256
+  ) {
+    return "Lock a source-bound calibration or calibrated zone tied to the active source drawing before using this measurement.";
+  }
+  if (zone.pageRotationDeg !== calibration.pageRotationDeg) {
+    return "The calibrated scale zone belongs to a different page orientation.";
+  }
+  if (!zone.locked || !Number.isFinite(zone.metresPerUnit) || zone.metresPerUnit <= 0) {
+    return "The calibrated scale zone is no longer locked with a valid positive scale.";
+  }
+  return null;
+}
+
+export function calibrationForEntity(
+  calibrations: readonly Calibration[],
+  sheet: number,
+  entityType: MeasurementZoneBinding["entityType"],
+  entityId: string,
+): { sheetCalibration: Calibration | undefined; zone: CalibratedScaleZone | null; effectiveCalibration: Calibration | undefined } {
+  const sheetCalibration = getCalibrationForSheet(calibrations, sheet);
+  if (!sheetCalibration) return { sheetCalibration: undefined, zone: null, effectiveCalibration: undefined };
+  const zone = calibratedZoneForEntity(sheetCalibration, entityType, entityId);
+  return {
+    sheetCalibration,
+    zone,
+    effectiveCalibration: zone ? zoneEffectiveCalibration(sheetCalibration, zone) : sheetCalibration,
+  };
+}
 
 const GEOMETRY_EPSILON_M = 1e-9;
 const TOPOLOGY_EPSILON_M = 1e-6;
@@ -115,11 +186,11 @@ export function migrateTraceState(
     if (!gate.runId) return { ...gate, revision: gate.revision ?? 1, segmentIndex: null, segmentT: null };
     const run = runs.find((entry) => entry.id === gate.runId);
     if (!run) throw new Error(`Gate ${gate.id} references missing run ${gate.runId}.`);
-    return placeGateOnRun({ ...gate, revision: gate.revision ?? 1 }, run, requireCalibration(calibrations, run.sheet));
+    return placeGateOnRun({ ...gate, revision: gate.revision ?? 1 }, run, requireCalibrationForRun(calibrations, run));
   });
   const editableRuns = runs.map((run) => createEditableRun(
     { ...run, revision: run.revision ?? 1 },
-    requireCalibration(calibrations, run.sheet),
+    requireCalibrationForRun(calibrations, run),
     placedGates,
   ));
   const state = { runs: editableRuns, gates: placedGates };
@@ -159,7 +230,7 @@ export function applyTraceCommand(
     case "insert-vertex":
     case "remove-vertex": {
       const run = requireRun(state, command.runId, command.expectedRevision);
-      const calibration = requireCalibration(calibrations, run.sheet);
+      const calibration = requireCalibrationForRun(calibrations, run);
       const points = [...run.points];
       if (command.type === "move-vertex") {
         assertVertexIndex(run, command.vertexIndex);
@@ -194,7 +265,7 @@ export function applyTraceCommand(
       if (command.vertexIndex <= 0 || command.vertexIndex >= run.points.length - 1) throw new Error("A run can only split at an internal vertex.");
       if (command.newRunIds[0] === command.newRunIds[1]) throw new Error("Split run IDs must be distinct.");
       assertAvailableRunIds(state.runs.filter((entry) => entry.id !== run.id), command.newRunIds);
-      const calibration = requireCalibration(calibrations, run.sheet);
+      const calibration = requireCalibrationForRun(calibrations, run);
       const leftBase: FenceRun = {
         ...run, id: command.newRunIds[0], revision: 1,
         label: command.labels?.[0] ?? `${run.label} A`, points: run.points.slice(0, command.vertexIndex + 1),
@@ -237,7 +308,12 @@ export function applyTraceCommand(
         throw new Error("Merged runs must have compatible specifications.");
       }
       assertAvailableRunIds(state.runs.filter((entry) => entry.id !== first.id && entry.id !== second.id), [command.mergedRunId]);
-      const calibration = requireCalibration(calibrations, first.sheet);
+      const firstZone = calibrationForEntity(calibrations, first.sheet, "run", first.id).zone;
+      const secondZone = calibrationForEntity(calibrations, second.sheet, "run", second.id).zone;
+      if ((firstZone?.id ?? null) !== (secondZone?.id ?? null)) {
+        throw new Error("Merged runs must belong to the same calibration or scale zone.");
+      }
+      const calibration = requireCalibrationForRun(calibrations, first);
       const firstPoints = command.firstEndpoint === "end" ? [...first.points] : [...first.points].reverse();
       const secondPoints = command.secondEndpoint === "start" ? [...second.points] : [...second.points].reverse();
       if (measureCanvasDistanceM(firstPoints.at(-1)!, secondPoints[0], calibration, first.sheet) > TOPOLOGY_EPSILON_M) {
@@ -276,7 +352,7 @@ export function applyTraceCommand(
     case "place-gate": {
       const run = state.runs.find((entry) => entry.id === command.runId);
       if (!run) throw new Error(`Unknown fence run: ${command.runId}`);
-      const calibration = requireCalibration(calibrations, run.sheet);
+      const calibration = requireCalibrationForRun(calibrations, run);
       const existing = state.gates.find((entry) => entry.id === command.gate.id);
       if (JSON.stringify(command.gate.sourceRef ?? null) !== JSON.stringify(run.sourceRef ?? null)) {
         throw new Error(`Gate ${command.gate.id} must use the same source drawing revision as run ${run.id}.`);
@@ -291,7 +367,7 @@ export function applyTraceCommand(
       const impactedRunIds = new Set([run.id, ...(existing?.runId && existing.runId !== run.id ? [existing.runId] : [])]);
       const runs = state.runs.map((entry) => {
         if (!impactedRunIds.has(entry.id)) return entry;
-        const entryCalibration = requireCalibration(calibrations, entry.sheet);
+        const entryCalibration = requireCalibrationForRun(calibrations, entry);
         return createEditableRun({ ...entry, revision: entry.revision + 1, review: invalidateReview(entry.review) }, entryCalibration, gates);
       });
       next = { runs, gates };
@@ -308,7 +384,7 @@ export function applyTraceCommand(
       } else {
         const run = state.runs.find((entry) => entry.id === gate.runId);
         if (!run) throw new Error(`Gate ${gate.id} references missing run ${gate.runId}.`);
-        const calibration = requireCalibration(calibrations, run.sheet);
+        const calibration = requireCalibrationForRun(calibrations, run);
         const changedRun = createEditableRun({ ...run, revision: run.revision + 1, review: invalidateReview(run.review) }, calibration, gates);
         next = { runs: replaceById(state.runs, changedRun), gates };
         affectedRunIds = [run.id];
@@ -330,7 +406,7 @@ export function validateTraceTopology(state: TraceState, calibrations: readonly 
   for (const id of duplicateRuns) issues.push({ code: "duplicate-run", message: `Duplicate fence run ID: ${id}.`, entityId: id });
   for (const id of duplicateGates) issues.push({ code: "duplicate-gate", message: `Duplicate gate ID: ${id}.`, entityId: id });
   for (const run of state.runs) {
-    const calibration = getCalibrationForSheet(calibrations, run.sheet);
+    const calibration = calibrationForRun(calibrations, run);
     if (!calibration?.locked) {
       issues.push({ code: "calibration", message: `Run ${run.id} requires a locked calibration for sheet ${run.sheet}.`, entityId: run.id });
       continue;
@@ -364,7 +440,7 @@ export function validateTraceTopology(state: TraceState, calibrations: readonly 
       continue;
     }
     const expected = interpolate(run.points[gate.segmentIndex], run.points[gate.segmentIndex + 1], gate.segmentT);
-    const calibration = getCalibrationForSheet(calibrations, run.sheet);
+    const calibration = calibrationForRun(calibrations, run);
     if (calibration?.locked && measureCanvasDistanceM(expected, gate.point, calibration, run.sheet) > TOPOLOGY_EPSILON_M) {
       issues.push({ code: "gate-placement", message: `Gate ${gate.id} is not on its declared segment.`, entityId: gate.id });
     }
@@ -372,9 +448,13 @@ export function validateTraceTopology(state: TraceState, calibrations: readonly 
   return issues;
 }
 
-function requireCalibration(calibrations: readonly Calibration[], sheet: number): Calibration {
-  const calibration = getCalibrationForSheet(calibrations, sheet);
-  if (!calibration?.locked) throw new Error(`Sheet ${sheet} requires a locked calibration.`);
+function calibrationForRun(calibrations: readonly Calibration[], run: Pick<FenceRun, "id" | "sheet">): Calibration | undefined {
+  return calibrationForEntity(calibrations, run.sheet, "run", run.id).effectiveCalibration;
+}
+
+function requireCalibrationForRun(calibrations: readonly Calibration[], run: Pick<FenceRun, "id" | "sheet">): Calibration {
+  const calibration = calibrationForRun(calibrations, run);
+  if (!calibration?.locked) throw new Error(`Sheet ${run.sheet} requires a locked calibration.`);
   return calibration;
 }
 

@@ -118,8 +118,11 @@ import {
 } from "./scaleZones.ts";
 import {
   applyTraceCommand,
+  calibratedZoneForEntity,
   createEditableRun,
   migrateTraceState,
+  zoneBoundCalibrationIssue,
+  zoneEffectiveCalibration,
   type TraceCommand,
   type TraceState,
 } from "./tracing.ts";
@@ -831,8 +834,11 @@ function assertSourceCoordinateAuthority(job: FencingJob, sheet: number) {
 function assertTraceChangeAuthority(
   state: Pick<StudioState, "job" | "activePlanProjectId" | "activePlanBinary" | "assetReadiness">,
   next: TraceState,
+  calibrationsOverride?: readonly Calibration[],
 ) {
   const { job } = state;
+  const activeDocument = job.documents.find((document) => document.id === job.activeDocumentId);
+  const calibrations = calibrationsOverride ?? job.calibrations;
   // Commands/history can target another page. Validate every changed, inserted
   // or removed entity's actual page, including both sides of a reassociation.
   for (const kind of ["runs", "gates"] as const) {
@@ -851,7 +857,20 @@ function assertTraceChangeAuthority(
         assertSourceCoordinateAuthority(job, incoming.sheet);
         assertMeasurementSourceBinding(job, incoming.sourceRef, incoming.label);
         if (kind === "runs") {
-          assertCalibrationSourceBinding(state, incoming.sheet, activeCalibration(job, incoming.sheet));
+          const sheetCal = getCalibrationForSheet(calibrations, incoming.sheet) ?? activeCalibration(job, incoming.sheet);
+          const zone = calibratedZoneForEntity(sheetCal, "run", incoming.id);
+          if (zone) {
+            if (activeDocument && activeDocument.source !== "sample" && activeDocument.sha256) {
+              const issue = zoneBoundCalibrationIssue(sheetCal, zone, {
+                sheet: incoming.sheet,
+                documentId: activeDocument.id,
+                sourceSha256: activeDocument.sha256,
+              });
+              if (issue) throw new Error(issue);
+            }
+          } else {
+            assertCalibrationSourceBinding(state, incoming.sheet, sheetCal);
+          }
         }
       }
     }
@@ -928,38 +947,6 @@ function pageBoundsForSheet(
   return null;
 }
 
-function zoneEffectiveCalibration(calibration: Calibration, zone: CalibratedScaleZone): Calibration {
-  return {
-    ...withoutAxisScales(calibration),
-    coordinateSpace: "source-page-v1",
-    metresPerUnit: zone.metresPerUnit,
-    source: zone.evidenceKind === "two-point" ? "manual" : "declared",
-    confidence: 1,
-    locked: true,
-    knownDistanceM: zone.knownDistanceM,
-    points: zone.points,
-    inputDistance: null,
-    selectedCandidateId: null,
-    conflict: null,
-  };
-}
-
-function calibratedZoneForEntity(
-  calibration: Calibration,
-  entityType: MeasurementZoneBinding["entityType"],
-  entityId: string,
-): CalibratedScaleZone | null {
-  const binding = calibration.measurementZoneBindings?.find(
-    (entry) => entry.entityType === entityType && entry.entityId === entityId,
-  );
-  if (!binding) return null;
-  const zone = calibration.scaleZones?.find(
-    (candidate): candidate is CalibratedScaleZone =>
-      candidate.kind === "calibrated" && candidate.id === binding.zoneId,
-  );
-  return zone ?? null;
-}
-
 function withMeasurementZoneBindings(
   job: FencingJob,
   sheet: number,
@@ -1002,46 +989,29 @@ function calibrationFailure(message: string): Pick<StudioState, "calibrationErro
 }
 
 function traceStateFromJob(job: FencingJob): TraceState {
-  const hasZoneBoundRuns = job.runs.some((run) => {
-    const cal = getCalibrationForSheet(job.calibrations, run.sheet);
-    return Boolean(cal && calibratedZoneForEntity(cal, "run", run.id));
-  });
-  if (!hasZoneBoundRuns) {
-    return migrateTraceState(job.runs, job.gates, job.calibrations);
-  }
-  const unboundRuns = job.runs.filter((run) => {
-    const cal = getCalibrationForSheet(job.calibrations, run.sheet);
-    return !cal || !calibratedZoneForEntity(cal, "run", run.id);
-  });
-  const unboundIds = new Set(unboundRuns.map((run) => run.id));
-  const baseTrace = migrateTraceState(
-    unboundRuns,
-    job.gates.filter((gate) => !gate.runId || unboundIds.has(gate.runId)),
-    job.calibrations,
-  );
-  const zoneRuns: TraceState["runs"] = [];
-  const zoneGates: TraceState["gates"] = [];
-  for (const run of job.runs) {
-    if (unboundIds.has(run.id)) continue;
-    const cal = getCalibrationForSheet(job.calibrations, run.sheet)!;
-    const zone = calibratedZoneForEntity(cal, "run", run.id)!;
-    const effCal = zoneEffectiveCalibration(cal, zone);
-    const subTrace = migrateTraceState(
-      [run],
-      job.gates.filter((gate) => gate.runId === run.id),
-      [effCal],
-    );
-    zoneRuns.push(...subTrace.runs);
-    zoneGates.push(...subTrace.gates);
-  }
-  return {
-    runs: job.runs.map((r) => [...baseTrace.runs, ...zoneRuns].find((entry) => entry.id === r.id)!),
-    gates: job.gates.map((g) => [...baseTrace.gates, ...zoneGates].find((entry) => entry.id === g.id)!),
-  };
+  return migrateTraceState(job.runs, job.gates, job.calibrations);
 }
 
-function markupsWithTrace(existing: readonly Markup[], trace: TraceState): Markup[] {
+function markupsWithTrace(
+  existing: readonly Markup[],
+  trace: TraceState,
+  calibrations?: readonly Calibration[],
+): Markup[] {
   const nonTrace = existing.filter((markup) => markup.kind !== "length" && markup.kind !== "count");
+  const zoneMetaFor = (runId: string, sheet: number) => {
+    const binding = calibrations
+      ? getCalibrationForSheet(calibrations, sheet)?.measurementZoneBindings?.find(
+          (entry) => entry.entityType === "run" && entry.entityId === runId,
+        )
+      : undefined;
+    if (binding) return { zoneId: binding.zoneId, calibrationRevision: binding.calibrationRevision };
+    const previous = existing.find((entry) => entry.kind === "length" && entry.id === runId);
+    if (!previous) return {};
+    return {
+      ...(previous.zoneId ? { zoneId: previous.zoneId } : {}),
+      ...(previous.calibrationRevision !== undefined ? { calibrationRevision: previous.calibrationRevision } : {}),
+    };
+  };
   return [
     ...nonTrace,
     ...trace.runs.map((run) => ({
@@ -1052,6 +1022,7 @@ function markupsWithTrace(existing: readonly Markup[], trace: TraceState): Marku
       unit: "m",
       sheet: run.sheet,
       points: run.points,
+      ...zoneMetaFor(run.id, run.sheet),
     })),
     ...trace.gates.map((gate) => ({
       id: gate.id,
@@ -1242,7 +1213,7 @@ function applyHistoryEntry(
       runs: mergeById(trace.runs, entry[other].runs, entry[side].runs, "run"),
       gates: mergeById(trace.gates, entry[other].gates, entry[side].gates, "gate"),
     };
-    assertTraceChangeAuthority(state, target);
+    assertTraceChangeAuthority(state, target, entry.calibrations?.[side]);
     trace = target;
     job = revisedTraceJob(job, trace, {
       entityType: "job",
@@ -2912,6 +2883,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         ),
     );
     const needsLockedCalibration = tool === "length" || tool === "area" || tool === "sketch" || tool === "marker" || isShapeTool(tool);
+    let resolvedPointZone: CalibratedScaleZone | null = null;
     if (needsLockedCalibration) {
       try {
         assertCalibrationSourceBinding(state, sheet, calibration);
@@ -2922,9 +2894,12 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       if (calibration.scaleZones?.length && activeDoc?.sha256) {
         try {
           const pointResolution = resolveSheetPointsZone(state, sheet, calibration, [p]);
-          if (pointResolution.status === "nts-blocked") {
+          if (pointResolution.status === "nts-blocked" || pointResolution.status === "ambiguity-blocked") {
             set({ ...calibrationFailure(pointResolution.message), traceError: pointResolution.message });
             return;
+          }
+          if (pointResolution.status === "calibrated-zone") {
+            resolvedPointZone = pointResolution.zone;
           }
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
@@ -2942,6 +2917,14 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       return;
     }
     if (tool === "marker") {
+      if (!calibration.locked && !resolvedPointZone) {
+        set(
+          calibrationFailure(
+            "Lock a verified calibration for this sheet before placing measurements outside a calibrated zone.",
+          ),
+        );
+        return;
+      }
       // A double click must not count one thing twice.
       const duplicate = markups.some(
         (markup) => markup.kind === "marker" && markup.sheet === sheet &&
@@ -2955,14 +2938,30 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
         const used = markup.kind === "marker" ? Number(/(\d+)$/.exec(markup.label)?.[1] ?? 0) : 0;
         return Math.max(highest, used);
       }, 0) + 1;
+      const zoneProps = resolvedPointZone
+        ? { zoneId: resolvedPointZone.id, calibrationRevision: resolvedPointZone.calibrationRevision }
+        : {};
       const markup: Markup = {
         id: uid(), kind: "marker", label: `Mark ${String(number).padStart(2, "0")}`,
         value: 1, unit: "ea", sheet, points: [p],
+        ...zoneProps,
       };
-      const nextJob = appendSourceMarkup(job, markup);
+      let nextJob = appendSourceMarkup(job, markup);
+      if (resolvedPointZone) {
+        nextJob = withMeasurementZoneBindings(nextJob, sheet, [
+          { entityType: "marker", entityId: markup.id, zoneId: resolvedPointZone.id, calibrationRevision: resolvedPointZone.calibrationRevision },
+        ]);
+      }
+      const historyPatch = annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Placed ${markup.label}.` });
+      if (resolvedPointZone && historyPatch.traceUndoStack.length) {
+        const last = historyPatch.traceUndoStack.at(-1)!;
+        historyPatch.traceUndoStack = [...historyPatch.traceUndoStack.slice(0, -1), { ...last, calibrations: { previous: job.calibrations, next: nextJob.calibrations } }];
+      }
       set({
-        markups: [...markups, markup], job: nextJob, traceError: null,
-        ...annotationHistory(get().traceUndoStack, job, nextJob, { type: "annotation-change", summary: `Placed ${markup.label}.` }),
+        markups: [...markups, markup], job: nextJob,
+        ...(resolvedPointZone ? { currentCalibration: activeCalibration(nextJob, sheet) } : {}),
+        traceError: null,
+        ...historyPatch,
       });
       return;
     }
@@ -3101,7 +3100,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
           return {
           job: created,
           ...(resolvedZone ? { currentCalibration: activeCalibration(created, sheet) } : {}),
-          markups: markupsWithTrace(state.markups, next).map((m) =>
+          markups: markupsWithTrace(state.markups, next, created.calibrations).map((m) =>
             m.id === id ? { ...m, ...zoneProps } : m,
           ),
           pending: [],
@@ -3275,13 +3274,90 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
     try {
       const state = get();
       const previous = traceStateFromJob(state.job);
-      const result = applyTraceCommand(previous, command, state.job.calibrations);
-      assertTraceChangeAuthority(state, result.next);
-      const revised = revisedTraceJob(state.job, result.next, traceRevisionDescriptor(state.job, command));
-      const history = historyEntryFor(command, state.job, revised, false);
+      let commandCalibrations = state.job.calibrations;
+      let finalCalibrations = state.job.calibrations;
+      if (command.type === "split-run") {
+        const targetRun = state.job.runs.find((entry) => entry.id === command.runId);
+        if (targetRun) {
+          const sheetCal = activeCalibration(state.job, targetRun.sheet);
+          const zone = calibratedZoneForEntity(sheetCal, "run", targetRun.id);
+          if (zone) {
+            const existingBindings = sheetCal.measurementZoneBindings ?? [];
+            const addedBindings = [
+              { entityType: "run" as const, entityId: command.newRunIds[0], zoneId: zone.id, calibrationRevision: zone.calibrationRevision },
+              { entityType: "run" as const, entityId: command.newRunIds[1], zoneId: zone.id, calibrationRevision: zone.calibrationRevision },
+            ];
+            const forCommand = calibrationSchema.parse({
+              ...sheetCal,
+              measurementZoneBindings: [
+                ...existingBindings.filter(
+                  (entry) => !(entry.entityType === "run" && (entry.entityId === command.newRunIds[0] || entry.entityId === command.newRunIds[1])),
+                ),
+                ...addedBindings,
+              ],
+            });
+            const forFinal = calibrationSchema.parse({
+              ...sheetCal,
+              measurementZoneBindings: [
+                ...existingBindings.filter(
+                  (entry) => !(entry.entityType === "run" && (entry.entityId === targetRun.id || entry.entityId === command.newRunIds[0] || entry.entityId === command.newRunIds[1])),
+                ),
+                ...addedBindings,
+              ],
+            });
+            commandCalibrations = replaceCalibration(state.job, forCommand).calibrations;
+            finalCalibrations = replaceCalibration(state.job, forFinal).calibrations;
+          }
+        }
+      } else if (command.type === "merge-runs") {
+        const firstRun = state.job.runs.find((entry) => entry.id === command.firstRunId);
+        const secondRun = state.job.runs.find((entry) => entry.id === command.secondRunId);
+        if (firstRun && secondRun && firstRun.sheet === secondRun.sheet) {
+          const sheetCal = activeCalibration(state.job, firstRun.sheet);
+          const firstZone = calibratedZoneForEntity(sheetCal, "run", firstRun.id);
+          const secondZone = calibratedZoneForEntity(sheetCal, "run", secondRun.id);
+          if ((firstZone?.id ?? null) !== (secondZone?.id ?? null)) {
+            throw new Error("Merged runs must belong to the same calibration or scale zone.");
+          }
+          if (firstZone) {
+            const existingBindings = sheetCal.measurementZoneBindings ?? [];
+            const mergedBinding = { entityType: "run" as const, entityId: command.mergedRunId, zoneId: firstZone.id, calibrationRevision: firstZone.calibrationRevision };
+            const forCommand = calibrationSchema.parse({
+              ...sheetCal,
+              measurementZoneBindings: [
+                ...existingBindings.filter(
+                  (entry) => !(entry.entityType === "run" && entry.entityId === command.mergedRunId),
+                ),
+                mergedBinding,
+              ],
+            });
+            const forFinal = calibrationSchema.parse({
+              ...sheetCal,
+              measurementZoneBindings: [
+                ...existingBindings.filter(
+                  (entry) => !(entry.entityType === "run" && (entry.entityId === firstRun.id || entry.entityId === secondRun.id || entry.entityId === command.mergedRunId)),
+                ),
+                mergedBinding,
+              ],
+            });
+            commandCalibrations = replaceCalibration(state.job, forCommand).calibrations;
+            finalCalibrations = replaceCalibration(state.job, forFinal).calibrations;
+          }
+        }
+      }
+      const result = applyTraceCommand(previous, command, commandCalibrations);
+      assertTraceChangeAuthority(state, result.next, finalCalibrations);
+      const revisedBase = revisedTraceJob(state.job, result.next, traceRevisionDescriptor(state.job, command));
+      const calibrationsChanged = finalCalibrations !== state.job.calibrations;
+      const revised = calibrationsChanged ? { ...revisedBase, calibrations: finalCalibrations } : revisedBase;
+      const baseHistory = historyEntryFor(command, state.job, revised, false);
+      const history: TraceHistoryEntry = calibrationsChanged
+        ? { ...baseHistory, calibrations: { previous: state.job.calibrations, next: revised.calibrations } }
+        : baseHistory;
       set({
         job: revised,
-        markups: markupsWithTrace(state.markups, result.next),
+        ...(calibrationsChanged ? { currentCalibration: activeCalibration(revised, state.sheet) } : {}),
+        markups: markupsWithTrace(state.markups, result.next, revised.calibrations),
         ...repairedSelection(state, result.next),
         traceError: null,
         traceUndoStack: boundedHistory([...state.traceUndoStack, history]),
@@ -3472,7 +3548,7 @@ const studioInstance = browserSingleton('xray.studio.store.v1', () => create<Stu
       const history = historyEntryFor({ type: "remove-run", runId, expectedRevision: run.revision }, state.job, removed, false);
       set({
         job: removed,
-        markups: markupsWithTrace(state.markups, next),
+        markups: markupsWithTrace(state.markups, next, removed.calibrations),
         ...repairedSelection(state, next),
         traceError: null,
         traceUndoStack: boundedHistory([...state.traceUndoStack, history]),

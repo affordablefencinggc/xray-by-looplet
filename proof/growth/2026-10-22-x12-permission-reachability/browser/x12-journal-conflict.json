@@ -1,14 +1,14 @@
 {
   "schema": "xray.x12.journal-conflict/v1",
-  "baseUrl": "http://127.0.0.1:8080/",
+  "baseUrl": "http://127.0.0.1:8133/",
   "mode": "green",
-  "startedAt": "2026-12-15T05:55:28.602Z",
+  "startedAt": "2026-12-15T07:01:41.914Z",
   "host": "Daniels",
   "node": "v24.19.0",
   "fixtures": {},
   "source": {
-    "commit": "e255ddb670928d870dd210ad5a85afb3d0320720",
-    "subject": "feat: complete piping batch bridge, scale zones, assistant memory, 44px touch & SO/PH crosswalk",
+    "commit": "f63a47d468040971fd9b5eafa7e73bc444a247e2",
+    "subject": "fix(architect): stabilize registerArchitectController effect to prevent update-depth loop",
     "changes": ""
   },
   "runs": [
@@ -59,8 +59,62 @@
             },
             {
               "id": "no-unexpected-browser-errors",
-              "pass": false,
-              "text": "console: Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render. | console: Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render."
+              "pass": true,
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "walks": [
+        {
+          "name": "tablet-834x1112",
+          "viewport": {
+            "name": "tablet-834x1112",
+            "width": 834,
+            "height": 1112
+          },
+          "steps": [
+            {
+              "id": "a-the-design-content-is-back-exactly",
+              "pass": true,
+              "text": "content equal: true"
+            },
+            {
+              "id": "a-the-receipt-says-it-is-recorded-in-the-task-record",
+              "pass": true,
+              "text": "Rejected by you. The design is back to what it was before this change (design revision 4). Recorded in the task record."
+            },
+            {
+              "id": "a-the-other-window-wrote-first-and-the-rejection-is-on-top-of-it",
+              "pass": true,
+              "text": "{\"armedAt\":29,\"written\":1,\"last\":[\"task-checkpoint\",\"task-checkpoint\",\"person-rejected-change\"],\"other\":[30],\"rejection\":[31]}"
+            },
+            {
+              "id": "a-the-exported-journal-verifies-to-the-packet-head",
+              "pass": true,
+              "text": "{\"ok\":true,\"events\":31,\"sequence\":31}"
+            },
+            {
+              "id": "b-the-receipt-says-the-task-was-found-but-the-rejection-could-not-be-recorded",
+              "pass": true,
+              "text": "Rejected by you. The design is back to what it was before this change (design revision 6). The task that made it was found, but the rejection could not be recorded in its task record (it kept changing in another action or window); the rejection is recorded in this chat."
+            },
+            {
+              "id": "b-three-tries-were-refused-and-nothing-was-recorded",
+              "pass": true,
+              "text": "{\"armedAt\":29,\"written\":3,\"other\":[30,31,32],\"rejections\":0,\"chain\":{\"ok\":true,\"events\":32,\"sequence\":32}}"
+            },
+            {
+              "id": "no-unexpected-browser-errors",
+              "pass": true,
+              "text": ""
             }
           ]
         }
@@ -86,13 +140,33 @@
         "width": 1280,
         "height": 800
       },
-      "bytes": 193219,
-      "sha256": "588050cbe51ce11d7931e2bb085de807c1278f8c5538b5fbeeeff89b4c1dbd02"
+      "bytes": 193212,
+      "sha256": "56dfc1eaf9a57ae353da144d08714c49c2342759a0ee817a1eacbda8e1ac402a"
+    },
+    {
+      "kind": "the receipt after a rejection whose first save met another window's write: recorded in the task record",
+      "file": "runs/tablet-834x1112/01-recorded-after-one-conflict.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 179728,
+      "sha256": "b12412a9dcde196c56fe56f833b64bb8724344191363d5550ae2310e55fb5877"
+    },
+    {
+      "kind": "the receipt after a rejection whose every save met another window's write: the task was found, the rejection could not be recorded",
+      "file": "runs/tablet-834x1112/02-found-but-not-recorded.png",
+      "viewport": {
+        "width": 834,
+        "height": 1112
+      },
+      "bytes": 176573,
+      "sha256": "5db67215d4969b0a63ec9c705eb5b42a92343f07ffbd6a060eb6fd86d2e1ced9"
     }
   ],
   "browserErrors": [],
   "checks": [],
-  "result": "FAIL",
+  "result": "PASS",
   "browser": {
     "channel": "chromium",
     "headless": true,
@@ -140,12 +214,56 @@
         },
         {
           "id": "no-unexpected-browser-errors",
-          "pass": false,
-          "text": "console: Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render. | console: Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render."
+          "pass": true,
+          "text": ""
+        }
+      ]
+    },
+    {
+      "name": "tablet-834x1112",
+      "viewport": {
+        "name": "tablet-834x1112",
+        "width": 834,
+        "height": 1112
+      },
+      "steps": [
+        {
+          "id": "a-the-design-content-is-back-exactly",
+          "pass": true,
+          "text": "content equal: true"
+        },
+        {
+          "id": "a-the-receipt-says-it-is-recorded-in-the-task-record",
+          "pass": true,
+          "text": "Rejected by you. The design is back to what it was before this change (design revision 4). Recorded in the task record."
+        },
+        {
+          "id": "a-the-other-window-wrote-first-and-the-rejection-is-on-top-of-it",
+          "pass": true,
+          "text": "{\"armedAt\":29,\"written\":1,\"last\":[\"task-checkpoint\",\"task-checkpoint\",\"person-rejected-change\"],\"other\":[30],\"rejection\":[31]}"
+        },
+        {
+          "id": "a-the-exported-journal-verifies-to-the-packet-head",
+          "pass": true,
+          "text": "{\"ok\":true,\"events\":31,\"sequence\":31}"
+        },
+        {
+          "id": "b-the-receipt-says-the-task-was-found-but-the-rejection-could-not-be-recorded",
+          "pass": true,
+          "text": "Rejected by you. The design is back to what it was before this change (design revision 6). The task that made it was found, but the rejection could not be recorded in its task record (it kept changing in another action or window); the rejection is recorded in this chat."
+        },
+        {
+          "id": "b-three-tries-were-refused-and-nothing-was-recorded",
+          "pass": true,
+          "text": "{\"armedAt\":29,\"written\":3,\"other\":[30,31,32],\"rejections\":0,\"chain\":{\"ok\":true,\"events\":32,\"sequence\":32}}"
+        },
+        {
+          "id": "no-unexpected-browser-errors",
+          "pass": true,
+          "text": ""
         }
       ]
     }
   ],
-  "failure": "desktop-1280x800: no-unexpected-browser-errors: console: Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render. | console: Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies",
-  "finishedAt": "2026-12-15T05:56:00.909Z"
+  "finishedAt": "2026-12-15T07:03:21.591Z"
 }

@@ -175,7 +175,34 @@ async function openStructural3D(page) {
     await viewerBtn.scrollIntoViewIfNeeded();
     await viewerBtn.click();
   }
+  const demoGateBtn = page.locator('button[data-testid="open-demo-folder-btn"]').first();
+  if (await demoGateBtn.isVisible().catch(() => false)) {
+    await demoGateBtn.click();
+  } else if ((await page.locator('button[data-engineering-studio-tab="true"]').count()) === 0) {
+    const demoTab = page.locator('button[data-testid="demo-folder-tab"]').first();
+    if (await demoTab.isVisible().catch(() => false)) {
+      await demoTab.click();
+    } else {
+      const phoneMenu = page.locator('button[data-testid="phone-header-menu-toggle"]').first();
+      if (await phoneMenu.isVisible().catch(() => false)) {
+        await phoneMenu.click();
+        await page.waitForTimeout(200);
+      }
+      if (await demoTab.isVisible().catch(() => false)) {
+        await demoTab.click();
+      } else {
+        await page.locator("header.studio-header button.project-menu-trigger").first().click();
+        await page.locator('button[data-testid="project-menu-open-demo-folder"]').first().click();
+      }
+    }
+  }
   const engTab = page.locator('button[data-engineering-studio-tab="true"]').first();
+  if (!(await engTab.isVisible().catch(() => false))) {
+    const menuToggle = page.locator('button[data-testid="model-view-menu-toggle"]').first();
+    if (await menuToggle.isVisible().catch(() => false)) {
+      await menuToggle.click();
+    }
+  }
   await engTab.waitFor({ state: "visible", timeout: 20_000 });
   await engTab.scrollIntoViewIfNeeded();
   await engTab.click();

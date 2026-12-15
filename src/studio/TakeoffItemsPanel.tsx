@@ -25,6 +25,7 @@ import { previewBulkAssignCounted } from "./takeoffBulkCounted.ts";
 import { groupBreakdown, groupNames, previewReclassify } from "./takeoffTrades.ts";
 import type { TakeoffCsvClassification } from "./takeoffItems.ts";
 import type { TakeoffItem } from "./domain.ts";
+import type { ScaleZone } from "./scaleZones.ts";
 import { calibrationLineageForSheet, sourceDrawingRevisionContext } from "./calibrationRevision.ts";
 import { EXPORT_LOGGED_EVENT, EXPORT_NOT_LOGGED_EVENT, EXPORT_NOT_LOGGED_NOTE, logExport } from "./exportLogBrowser.ts";
 import {
@@ -170,6 +171,13 @@ export function TakeoffItemsPanel() {
     [...new Set(measurements.map((measurement) => measurement.sheet))]
       .map((sheet) => [sheet, calibrationLineageForSheet(job, sheet)] as const),
   ), [job, measurements]);
+  const scaleZones = useMemo(() => {
+    const map = new Map<number, readonly ScaleZone[]>();
+    for (const cal of job.calibrations) {
+      if (cal.scaleZones?.length) map.set(cal.sheet, cal.scaleZones);
+    }
+    return map;
+  }, [job.calibrations]);
   const drawingName = document?.name ?? job.name;
   const activeSource = useMemo<ActiveSourceIdentity>(() => ({
     projectId: activePlanProjectId,
@@ -389,6 +397,7 @@ export function TakeoffItemsPanel() {
       totals={totals}
       measurements={measurements}
       calibrationLineages={calibrationLineages}
+      scaleZones={scaleZones}
       sourceLinks={sourceLinks}
       modelParts={sourceModel?.parts ?? []}
       sourceModel={sourceModel}

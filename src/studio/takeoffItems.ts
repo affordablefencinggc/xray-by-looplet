@@ -1,6 +1,7 @@
 import { sha256 } from "@noble/hashes/sha2.js";
 import { getCalibrationForSheet, sourceBoundCalibrationIssue } from "./calibration.ts";
 import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
+import type { CalibratedScaleZone, MeasurementZoneBinding } from "./scaleZones.ts";
 import { sourceDrawingRevisionStatus } from "./sourceDrawingRevisionStatus.ts";
 import { AREA_DUPLICATE_SHARE, MARKER_DUPLICATE_DISTANCE, takeoffOverlapDisposition } from "./takeoffOverlapReview.ts";
 import { coverShare, needsClip, prepareArea, type PreparedArea } from "./takeoffAreaOverlap.ts";
@@ -18,7 +19,7 @@ import {
 } from "./domain.ts";
 import { measureSourceArea, measureSourcePerimeter, type SourceAreaBasis } from "./sourceAreaMeasurement.ts";
 import { tableCsv, type Table } from "./tabular.ts";
-import { calculatePolylineDistanceM, calculateRunLengths, type RunLengthSummary } from "./tracing.ts";
+import { calculatePolylineDistanceM, calculateRunLengths, calibratedZoneForEntity, zoneBoundCalibrationIssue, zoneEffectiveCalibration, type RunLengthSummary } from "./tracing.ts";
 
 /**
  * Named takeoff items and the totals they give.
@@ -70,6 +71,10 @@ export type TakeoffMeasurement = {
   itemId: string | null;
   /** Set on an area: what its quantity is (plan area, sloped roof surface, or not established). */
   areaBasis?: TakeoffAreaBasis;
+  /** Set when this measurement was calibrated inside a per-view ScaleZone (#249). */
+  zoneId?: string;
+  zoneLabel?: string;
+  calibrationRevision?: number;
 };
 
 export type TakeoffOverlapEntityType = "run" | "sketch" | "marker" | "area";
@@ -147,12 +152,19 @@ function reasonFrom(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
+function zoneFieldsFor(zone: CalibratedScaleZone | null): Pick<TakeoffMeasurement, "zoneId" | "zoneLabel" | "calibrationRevision"> {
+  return zone
+    ? { zoneId: zone.id, zoneLabel: zone.label, calibrationRevision: zone.calibrationRevision }
+    : {};
+}
+
 /** Source and scale evidence, independent of whether this issue is current. */
 function sourceEvidenceIssue(
   job: FencingJob,
   sheet: number,
   sourceRef?: { documentId: string; sourceSha256: string } | null,
   sourceReady = false,
+  zoneEntity?: { entityType: MeasurementZoneBinding["entityType"]; entityId: string },
 ): string | null {
   const document = job.documents.find((entry) => entry.id === job.activeDocumentId);
   if (!document) return "Select an active source drawing before using this measurement.";
@@ -169,6 +181,12 @@ function sourceEvidenceIssue(
     return "This measurement is on a page outside the active source drawing.";
   }
   const calibration = getCalibrationForSheet(job.calibrations, sheet);
+  if (zoneEntity && calibration) {
+    const zone = calibratedZoneForEntity(calibration, zoneEntity.entityType, zoneEntity.entityId);
+    if (zone) {
+      return zoneBoundCalibrationIssue(calibration, zone, { sheet, documentId: document.id, sourceSha256: document.sha256 });
+    }
+  }
   return sourceBoundCalibrationIssue(calibration, { sheet, documentId: document.id, sourceSha256: document.sha256 });
 }
 
@@ -191,7 +209,10 @@ function annotationSourceIssue(job: FencingJob, annotation: SourceAnnotationReco
   if (document.pageCount !== null && annotation.sheet >= document.pageCount) {
     return "This measurement is on a page outside the active source drawing.";
   }
-  return sourceDrawingRevisionContext(job).issue ?? sourceEvidenceIssue(job, annotation.sheet, undefined, sourceReady);
+  const entityType: MeasurementZoneBinding["entityType"] =
+    annotation.kind === "area" ? "area" : annotation.kind === "marker" ? "marker" : "sketch";
+  return sourceDrawingRevisionContext(job).issue ??
+    sourceEvidenceIssue(job, annotation.sheet, undefined, sourceReady, { entityType, entityId: annotation.id });
 }
 
 /** A non-current source may also be unlinked or under review. Only show history for
@@ -282,12 +303,16 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
   const showHistory = options.sourceReady && revision.status === "not-current" &&
     isVerifiedPredecessor(job, activeDocuments[0].id);
   for (const run of job.runs) {
-    const evidenceIssue = sourceEvidenceIssue(job, run.sheet, run.sourceRef ?? null, options.sourceReady) ?? linkedGateIssue(job, run);
+    const sheetCalibration = getCalibrationForSheet(job.calibrations, run.sheet);
+    const zone = sheetCalibration ? calibratedZoneForEntity(sheetCalibration, "run", run.id) : null;
+    const evidenceIssue =
+      sourceEvidenceIssue(job, run.sheet, run.sourceRef ?? null, options.sourceReady, { entityType: "run", entityId: run.id }) ??
+      linkedGateIssue(job, run);
     let quantity: number | null = null;
     let historicalRun: RunLengthSummary | undefined;
     let reason = evidenceIssue ?? revision.issue;
     if (!evidenceIssue && (!revision.issue || showHistory)) {
-      const calibration = getCalibrationForSheet(job.calibrations, run.sheet);
+      const calibration = sheetCalibration ? (zone ? zoneEffectiveCalibration(sheetCalibration, zone) : sheetCalibration) : null;
       if (!calibration) {
         reason = "Lock a calibration for this sheet to measure the run.";
       } else {
@@ -325,6 +350,7 @@ export function listTakeoffMeasurements(job: FencingJob, options: { sourceReady:
       quantity: quantity !== null && Number.isFinite(quantity) ? quantity : null,
       reason: reason ?? (quantity !== null && Number.isFinite(quantity) ? null : "This run has no measured length."),
       itemId: itemFor("run", run.id),
+      ...zoneFieldsFor(zone),
     });
   }
 
@@ -379,8 +405,10 @@ function measureAnnotation(
 ): TakeoffMeasurement[] {
   // An angle is a reading, not a quantity: nothing is taken off from it.
   if (annotation.kind === "angle") return [];
+  const sheetCalibration = getCalibrationForSheet(job.calibrations, annotation.sheet);
   if (annotation.kind === "marker") {
     // A marker is one placed point. It counts only when placed on verified source coordinates.
+    const zone = sheetCalibration ? calibratedZoneForEntity(sheetCalibration, "marker", annotation.id) : null;
     const issue = annotationSourceIssue(job, annotation, sourceReady);
     const verified = !issue && annotation.coordinateSpace === "source-page-v1" && annotation.sourceSha256 !== null;
     return [{
@@ -389,9 +417,18 @@ function measureAnnotation(
       quantity: verified ? 1 : null,
       reason: verified ? null : issue ?? "This marker was placed before its drawing's coordinates were verified.",
       itemId: itemFor("marker", annotation.id),
+      ...zoneFieldsFor(zone),
     }];
   }
   if (annotation.kind === "area") {
+    const areaZone = sheetCalibration
+      ? (calibratedZoneForEntity(sheetCalibration, "area", annotation.id)
+          ?? calibratedZoneForEntity(sheetCalibration, "perimeter", annotation.id))
+      : null;
+    const perimeterZone = sheetCalibration
+      ? (calibratedZoneForEntity(sheetCalibration, "perimeter", annotation.id)
+          ?? calibratedZoneForEntity(sheetCalibration, "area", annotation.id))
+      : null;
     const result = measureSourceArea(job, annotation, sourceReady);
     const edge = measureSourcePerimeter(job, annotation, sourceReady);
     const name = annotation.label || "Area";
@@ -402,24 +439,28 @@ function measureAnnotation(
         quantity: result.value, reason: result.value === null ? result.reason : null,
         areaBasis: { basis: result.basis, projectedAreaM2: result.projectedAreaM2, pitchDegrees: result.pitchDegrees, formula: result.formula },
         itemId: itemFor("area", annotation.id),
+        ...zoneFieldsFor(areaZone),
       },
       {
         entityType: "perimeter", entityId: annotation.id, label: `${name} perimeter`, sheet: annotation.sheet,
         kind: "length", unit: "m", quantityOrigin: recordedOrigin(annotation),
         quantity: edge.value, reason: edge.value === null ? edge.reason : null,
         itemId: itemFor("perimeter", annotation.id),
+        ...zoneFieldsFor(perimeterZone),
       },
     ];
   }
-  // A sketch trace: recompute from its points on the sheet's locked calibration.
+  // A sketch trace: recompute from its points on the sheet's or bound zone's locked calibration.
+  const zone = sheetCalibration ? calibratedZoneForEntity(sheetCalibration, "sketch", annotation.id) : null;
   const base = {
     entityType: "sketch" as const, entityId: annotation.id, label: annotation.label || "Manual trace",
     sheet: annotation.sheet, kind: "length" as const, unit: "m" as const, itemId: itemFor("sketch", annotation.id),
     quantityOrigin: recordedOrigin(annotation),
+    ...zoneFieldsFor(zone),
   };
   const authorityIssue = annotationSourceIssue(job, annotation, sourceReady);
   if (authorityIssue) return [{ ...base, quantity: null, reason: authorityIssue }];
-  const calibration = getCalibrationForSheet(job.calibrations, annotation.sheet);
+  const calibration = sheetCalibration ? (zone ? zoneEffectiveCalibration(sheetCalibration, zone) : sheetCalibration) : null;
   if (!calibration) return [{ ...base, quantity: null, reason: "Lock a calibration for this sheet to measure the trace." }];
   try {
     return [{ ...base, quantity: calculatePolylineDistanceM(annotation.points, calibration), reason: null }];

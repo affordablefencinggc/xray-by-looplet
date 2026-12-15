@@ -1,5 +1,7 @@
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { emptyProject, newWall } from "../architect/model.ts";
 import {
   ASSISTANT_POINTER_STORAGE_KEY,
@@ -287,5 +289,13 @@ describe("Live Assistant on-screen mouse pointer", () => {
     assert.equal(editScript.steps.length, 2);
     assert.match(editScript.steps[0]!.label, /Edit Wall · Arc 850 mm/);
     assert.match(editScript.steps[1]!.label, /Window W-LA · Coastal Smoked Low-E · Monument Black/);
+  });
+
+  it("avoids 60fps setState-inside-useEffect loops in AssistantPointerOverlay", () => {
+    const src = readFileSync(resolve(import.meta.dirname, "AssistantPointerOverlay.tsx"), "utf8");
+    assert.doesNotMatch(src, /setCoords\(/);
+    assert.match(src, /samePointerHalo/);
+    assert.match(src, /samePointerCoords/);
+    assert.match(src, /const onResize = \(\) => setViewportWidth\(window\.innerWidth\)/);
   });
 });

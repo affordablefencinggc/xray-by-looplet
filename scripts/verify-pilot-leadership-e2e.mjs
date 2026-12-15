@@ -161,16 +161,16 @@ async function main() {
     await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 60_000 });
 
     // =========================================================================
-    // 1. Scale Zones & NTS Guard UI (Takeoff -> Drawings -> Measure)
+    // 1. Scale Zones & NTS Guard UI (Drawings -> Takeoff -> Measure)
     // =========================================================================
     console.log("  [1/6] Scale Zones & NTS Guard UI");
-    await clickMainWorkflow(page, "Takeoff");
-    await clickWorkspaceTool(page, "Drawings");
+    await clickMainWorkflow(page, "Drawings");
     const fileInput = page.locator('[data-testid="drawings-file-input"]');
     await fileInput.waitFor({ state: "attached", timeout: 20_000 });
     await fileInput.setInputFiles(PDF_FIXTURE);
     await page.locator(".pane-heading-row h1").waitFor({ state: "visible", timeout: 30_000 });
 
+    await clickMainWorkflow(page, "Takeoff");
     await clickWorkspaceTool(page, "Measure");
     const printedRatioInput = page.locator('input[aria-label="Printed scale denominator"]');
     await printedRatioInput.waitFor({ state: "visible", timeout: 25_000 });
@@ -332,10 +332,12 @@ async function main() {
     // 6. Live Assistant Editable Memory Card (Add -> Edit -> Reload -> Delete)
     // =========================================================================
     console.log("  [6/6] Live Assistant Editable Memory Card");
-    const launcher = page.locator("button.live-assistant-launcher");
-    await launcher.waitFor({ state: "visible", timeout: 15_000 });
-    await launcher.click();
     const memoryCard = page.locator('[data-testid="assistant-memory-card"]');
+    if (!(await memoryCard.isVisible().catch(() => false))) {
+      const launcher = page.locator("button.live-assistant-launcher, button.rail-assistant-toggle").first();
+      await launcher.waitFor({ state: "visible", timeout: 15_000 });
+      await launcher.click();
+    }
     await memoryCard.waitFor({ state: "visible", timeout: 15_000 });
     if (!(await memoryCard.evaluate((el) => el.hasAttribute("open")))) {
       await memoryCard.locator("summary").click();
@@ -352,8 +354,10 @@ async function main() {
     // Reload and confirm MemoryCard persistence scoped to jobId
     await page.reload({ waitUntil: "domcontentloaded", timeout: 90_000 });
     await page.waitForSelector('[data-hydration-status="ready"]', { timeout: 60_000 });
-    await page.locator("button.live-assistant-launcher").click();
     const memoryAfterReload = page.locator('[data-testid="assistant-memory-card"]');
+    if (!(await memoryAfterReload.isVisible().catch(() => false))) {
+      await page.locator("button.live-assistant-launcher, button.rail-assistant-toggle").first().click();
+    }
     await memoryAfterReload.waitFor({ state: "visible", timeout: 15_000 });
     if (!(await memoryAfterReload.evaluate((el) => el.hasAttribute("open")))) {
       await memoryAfterReload.locator("summary").click();

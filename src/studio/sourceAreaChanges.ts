@@ -1,6 +1,7 @@
 import { sourceAnnotationSchema, sourceAreaMeasurementSchema, type FencingJob, type SourceAreaMeasurement } from "./domain.ts";
 import { appendJobRevision } from "./evidenceCommands.ts";
 import { measureSourceArea } from "./sourceAreaMeasurement.ts";
+import { calibratedZoneForEntity, zoneBoundCalibrationIssue } from "./tracing.ts";
 
 export type SourceAreaChange =
   | { kind: "basis"; label: string; measurement: SourceAreaMeasurement }
@@ -21,9 +22,23 @@ export function changeSourceArea(job: FencingJob, id: string, expectedRevision: 
   if (!document?.sha256 || document.source === "sample" || annotation.documentId !== document.id ||
     annotation.sourceSha256 !== document.sha256 || annotation.coordinateSpace !== "source-page-v1")
     throw Error("The area must match the original source drawing and its revision before editing.");
-  const calibration = job.calibrations.find(item => item.sheet === annotation.sheet);
-  if (!calibration?.locked || calibration.coordinateSpace !== "source-page-v1")
+  const sheetCalibration = job.calibrations.find(item => item.sheet === annotation.sheet);
+  const zone = sheetCalibration
+    ? (calibratedZoneForEntity(sheetCalibration, "area", id) ?? calibratedZoneForEntity(sheetCalibration, "perimeter", id))
+    : null;
+  if (sheetCalibration && zone) {
+    if (sheetCalibration.coordinateSpace !== "source-page-v1") {
+      throw Error("Lock the source-page calibration before editing this area.");
+    }
+    const zoneIssue = zoneBoundCalibrationIssue(sheetCalibration, zone, {
+      sheet: annotation.sheet,
+      documentId: document.id,
+      sourceSha256: document.sha256,
+    });
+    if (zoneIssue) throw Error(zoneIssue);
+  } else if (!sheetCalibration?.locked || sheetCalibration.coordinateSpace !== "source-page-v1") {
     throw Error("Lock the source-page calibration before editing this area.");
+  }
   let next = structuredClone(annotation);
   if (change.kind === "basis") {
     next.label = change.label.trim();

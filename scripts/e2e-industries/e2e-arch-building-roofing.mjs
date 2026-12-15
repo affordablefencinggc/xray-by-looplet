@@ -127,11 +127,56 @@ async function openSettings(page) {
       .locator("header.studio-header button.pill")
       .filter({ hasText: /^\s*Settings\s*$/ })
       .first();
+    if (!(await btn.isVisible().catch(() => false))) {
+      const phoneMenu = page.locator('button[data-testid="phone-header-menu-toggle"]').first();
+      if (await phoneMenu.isVisible().catch(() => false)) {
+        await phoneMenu.click();
+        await page.waitForTimeout(200);
+      }
+    }
     await btn.scrollIntoViewIfNeeded();
     await btn.click({ timeout: 15_000 });
     await aside.waitFor({ state: "visible", timeout: 15_000 });
   }
   return aside;
+}
+
+async function openEngineering3DFromViewer(page) {
+  await clickMainWorkflow(page, "Visualise");
+  await clickWorkspaceTool(page, "3D viewer");
+  const demoGateBtn = page.locator('button[data-testid="open-demo-folder-btn"]').first();
+  if (await demoGateBtn.isVisible().catch(() => false)) {
+    await demoGateBtn.click();
+  } else if ((await page.locator('button[data-engineering-studio-tab="true"]').count()) === 0) {
+    const demoTab = page.locator('button[data-testid="demo-folder-tab"]').first();
+    if (await demoTab.isVisible().catch(() => false)) {
+      await demoTab.click();
+    } else {
+      const phoneMenu = page.locator('button[data-testid="phone-header-menu-toggle"]').first();
+      if (await phoneMenu.isVisible().catch(() => false)) {
+        await phoneMenu.click();
+        await page.waitForTimeout(200);
+      }
+      if (await demoTab.isVisible().catch(() => false)) {
+        await demoTab.click();
+      } else {
+        await page.locator("header.studio-header button.project-menu-trigger").first().click();
+        await page.locator('button[data-testid="project-menu-open-demo-folder"]').first().click();
+      }
+    }
+  }
+  const engTab = page.locator('button[data-engineering-studio-tab="true"]').first();
+  if (!(await engTab.isVisible().catch(() => false))) {
+    const menuToggle = page.locator('button[data-testid="model-view-menu-toggle"]').first();
+    if (await menuToggle.isVisible().catch(() => false)) {
+      await menuToggle.click();
+    }
+  }
+  await engTab.waitFor({ state: "visible", timeout: 15_000 });
+  await engTab.click();
+  const engStudio = page.locator('[data-engineering-studio-3d="true"]');
+  await engStudio.waitFor({ state: "visible", timeout: 15_000 });
+  return engStudio;
 }
 
 async function closeSettings(page) {
@@ -411,7 +456,7 @@ async function runDesktopSuite(browser, report) {
     );
 
     // Insert hosted window at midpoint (2000, 8000)
-    await toolbar.locator("button", { hasText: /^Window$/ }).click();
+    await toolbar.locator('button[data-tool="window"]').click();
     await exactInput.fill("2000,8000");
     await exactInput.press("Enter");
     await page.waitForFunction(
@@ -980,14 +1025,7 @@ async function runDesktopSuite(browser, report) {
   // =========================================================================
 
   await step("ROOF-01", "Roof Plumber", "Engineering 3D → Roofs 3D & Framing: 3D modes, Topspan 40 battens ≤ 900mm, 450mm+ overhang, pitch & Detail B-B", async () => {
-    await clickMainWorkflow(page, "Visualise");
-    await clickWorkspaceTool(page, "3D viewer");
-    const engTab = page.locator('button[data-engineering-studio-tab="true"]');
-    await engTab.waitFor({ state: "visible", timeout: 15_000 });
-    await engTab.click();
-
-    const engStudio = page.locator('[data-engineering-studio-3d="true"]');
-    await engStudio.waitFor({ state: "visible", timeout: 15_000 });
+    const engStudio = await openEngineering3DFromViewer(page);
     const roofsTab = engStudio.locator('button[data-engineering-discipline="roofs"]');
     await roofsTab.click();
     assert((await roofsTab.getAttribute("aria-selected")) === "true", "Roofs 3D & Framing tab not selected");
@@ -1578,11 +1616,7 @@ async function runPhoneSuite(browser, report) {
   });
 
   await step("PHONE-02", "Roof Plumber", "Phone 390x844: Engineering 3D Roofs (modes + Topspan 40 + Detail B-B) zero-overflow check", async () => {
-    await clickMainWorkflow(page, "Visualise");
-    await clickWorkspaceTool(page, "3D viewer");
-    await page.locator('button[data-engineering-studio-tab="true"]').click();
-    const engStudio = page.locator('[data-engineering-studio-3d="true"]');
-    await engStudio.waitFor({ state: "visible", timeout: 15_000 });
+    const engStudio = await openEngineering3DFromViewer(page);
     await engStudio.locator('button[data-engineering-discipline="roofs"]').click();
 
     const viewport = engStudio.locator('[data-roof-3d-viewport="true"]');

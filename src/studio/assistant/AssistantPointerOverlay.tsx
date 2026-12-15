@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Eye, EyeOff, MousePointer2 } from "lucide-react";
 import {
@@ -12,6 +12,24 @@ import {
 import "./assistantPointer.css";
 
 type Box = { left: number; top: number; width: number; height: number };
+export type PointerCoords = { x: number; y: number; flipX: boolean; flipY: boolean };
+export type PointerHalo = { box: Box; isButton: boolean };
+
+export function samePointerCoords(a: PointerCoords, b: PointerCoords): boolean {
+  return a.x === b.x && a.y === b.y && a.flipX === b.flipX && a.flipY === b.flipY;
+}
+
+export function samePointerHalo(a: PointerHalo | null, b: PointerHalo | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.isButton === b.isButton &&
+    Math.round(a.box.left) === Math.round(b.box.left) &&
+    Math.round(a.box.top) === Math.round(b.box.top) &&
+    Math.round(a.box.width) === Math.round(b.box.width) &&
+    Math.round(a.box.height) === Math.round(b.box.height)
+  );
+}
 
 function usableBox(el: Element | null | undefined, minSize = 20): Box | null {
   if (!el) return null;
@@ -257,18 +275,28 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
   const toggleVisible = useAssistantPointer((s) => s.toggleVisible);
 
   const [stepIndex, setStepIndex] = useState(0);
-  const [coords, setCoords] = useState<{ x: number; y: number; flipX: boolean; flipY: boolean }>({
+  const cursorRef = useRef<HTMLDivElement | null>(null);
+  const coordsRef = useRef<PointerCoords>({
     x: 420,
     y: 280,
     flipX: false,
     flipY: false,
   });
-  const [halo, setHalo] = useState<{ box: Box; isButton: boolean } | null>(null);
+  const [halo, setHalo] = useState<PointerHalo | null>(null);
   const [viewportWidth, setViewportWidth] = useState(() => (typeof window === "undefined" ? 1280 : window.innerWidth));
+
+  // Track viewport width only on real resize events (never inside the 60fps drafting effect).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onResize = () => setViewportWidth(window.innerWidth);
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   // Reset waypoint index whenever a new action starts.
   useEffect(() => {
-    setStepIndex(0);
+    setStepIndex((prev) => (prev === 0 ? prev : 0));
   }, [actionNonce]);
 
   // Only step through explicit tool waypoints (never wander aimlessly while thinking).
@@ -283,9 +311,24 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
   // Recompute exact screen coordinates whenever live drafting state, target, waypoint, or viewport changes.
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const applyCoords = (next: PointerCoords) => {
+      if (samePointerCoords(coordsRef.current, next)) return;
+      coordsRef.current = next;
+      const el = cursorRef.current;
+      if (el) {
+        el.style.transform = `translate3d(${next.x}px, ${next.y}px, 0)`;
+        el.classList.toggle("is-flip-x", next.flipX);
+        el.classList.toggle("is-flip-y", next.flipY);
+      }
+    };
+    const applyHalo = (next: PointerHalo | null) => {
+      setHalo((prev) => (samePointerHalo(prev, next) ? prev : next));
+    };
     const update = () => {
-      setViewportWidth(window.innerWidth);
-      if (!active || !visible) return;
+      if (!active || !visible) {
+        applyHalo(null);
+        return;
+      }
 
       // Priority 1: Live stroke-by-stroke CAD drafting choreography (exact toolbar button or exact SVG CTM coordinate).
       if (drafting) {
@@ -294,16 +337,16 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
           if (toolBox) {
             const cx = toolBox.left + toolBox.width * 0.5;
             const cy = toolBox.top + toolBox.height * 0.55;
-            setCoords(clampPointerPosition(cx, cy, window.innerWidth, window.innerHeight));
-            setHalo({ box: toolBox, isButton: true });
+            applyCoords(clampPointerPosition(cx, cy, window.innerWidth, window.innerHeight));
+            applyHalo({ box: toolBox, isButton: true });
             return;
           }
         }
         if (drafting.worldCursor) {
           const mapped = projectPlanPointToScreen(drafting.worldCursor);
           if (mapped) {
-            setCoords(clampPointerPosition(mapped.x, mapped.y, window.innerWidth, window.innerHeight));
-            setHalo(null);
+            applyCoords(clampPointerPosition(mapped.x, mapped.y, window.innerWidth, window.innerHeight));
+            applyHalo(null);
             return;
           }
         }
@@ -312,8 +355,8 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
       // Priority 2: Calmly dock next to the Live Assistant panel while waiting for the model (no left-to-right drift!).
       if (phase === "thinking") {
         const dock = resolveThinkingDock();
-        setCoords(clampPointerPosition(dock.x, dock.y, window.innerWidth, window.innerHeight));
-        setHalo(null);
+        applyCoords(clampPointerPosition(dock.x, dock.y, window.innerWidth, window.innerHeight));
+        applyHalo(null);
         return;
       }
 
@@ -323,8 +366,8 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
         if (actionBtn) {
           const cx = actionBtn.left + actionBtn.width * 0.5;
           const cy = actionBtn.top + actionBtn.height * 0.54;
-          setCoords(clampPointerPosition(cx, cy, window.innerWidth, window.innerHeight));
-          setHalo({ box: actionBtn, isButton: true });
+          applyCoords(clampPointerPosition(cx, cy, window.innerWidth, window.innerHeight));
+          applyHalo({ box: actionBtn, isButton: true });
           return;
         }
       }
@@ -333,8 +376,8 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
       const { box, showHalo } = resolveTargetBox(target, targetPane);
       const pt = waypoints[stepIndex % Math.max(1, waypoints.length)] ?? { x: 0.5, y: 0.5 };
       const raw = pointInBox(box, pt);
-      setCoords(clampPointerPosition(raw.x, raw.y, window.innerWidth, window.innerHeight));
-      setHalo(phase === "tool" && showHalo ? { box, isButton: false } : null);
+      applyCoords(clampPointerPosition(raw.x, raw.y, window.innerWidth, window.innerHeight));
+      applyHalo(phase === "tool" && showHalo ? { box, isButton: false } : null);
     };
     update();
     window.addEventListener("resize", update);
@@ -371,14 +414,15 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
             />
           )}
           <div
-            className={`assistant-pointer-cursor is-${phase}${cursorModeClass}${clicking ? " is-clicking" : ""}${coords.flipX ? " is-flip-x" : ""}${coords.flipY ? " is-flip-y" : ""}`}
+            ref={cursorRef}
+            className={`assistant-pointer-cursor is-${phase}${cursorModeClass}${clicking ? " is-clicking" : ""}${coordsRef.current.flipX ? " is-flip-x" : ""}${coordsRef.current.flipY ? " is-flip-y" : ""}`}
             data-testid="assistant-pointer-cursor"
             data-phase={phase}
             data-target={target}
             data-clicking={clicking ? "true" : "false"}
             data-drafting-tool={drafting?.activeTool ?? ""}
             data-drafting-tracking={drafting?.tracking ? "true" : "false"}
-            style={{ transform: `translate3d(${coords.x}px, ${coords.y}px, 0)` }}
+            style={{ transform: `translate3d(${coordsRef.current.x}px, ${coordsRef.current.y}px, 0)` }}
           >
             {clickNonce > 0 && <span key={clickNonce} className="assistant-pointer-ripple" />}
             <svg

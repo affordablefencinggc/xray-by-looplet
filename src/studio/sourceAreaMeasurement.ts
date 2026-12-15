@@ -1,6 +1,7 @@
 import { axisScalesOf, calibrationSchema, canvasPointToDocument, sourceBoundCalibrationIssue } from "./calibration.ts";
 import { sourceDrawingRevisionContext } from "./calibrationRevision.ts";
 import { sourceAnnotationSchema, type FencingJob, type SourceAreaMeasurement } from "./domain.ts";
+import { calibratedZoneForEntity, zoneBoundCalibrationIssue, zoneEffectiveCalibration } from "./tracing.ts";
 
 type Point = { x: number; y: number };
 type SourceAnnotation = NonNullable<FencingJob["annotations"]>[number];
@@ -119,13 +120,25 @@ function prepareArea(job: FencingJob, annotation: SourceAnnotation, sourceReady:
   const calibrations = job.calibrations.filter(entry => entry.sheet === current.sheet);
   const parsedCalibration = calibrationSchema.safeParse(calibrations.length === 1 ? calibrations[0] : null);
   if (!parsedCalibration.success) return fail("Lock one valid source-bound calibration for this area's sheet.");
-  const calibration = parsedCalibration.data;
-  const calibrationIssue = sourceBoundCalibrationIssue(calibration, {
-    sheet: current.sheet,
-    documentId: document.id,
-    sourceSha256: document.sha256,
-  });
+  const sheetCalibration = parsedCalibration.data;
+  const zone = needClassification
+    ? (calibratedZoneForEntity(sheetCalibration, "area", current.id)
+        ?? calibratedZoneForEntity(sheetCalibration, "perimeter", current.id))
+    : (calibratedZoneForEntity(sheetCalibration, "perimeter", current.id)
+        ?? calibratedZoneForEntity(sheetCalibration, "area", current.id));
+  const calibrationIssue = zone
+    ? zoneBoundCalibrationIssue(sheetCalibration, zone, {
+        sheet: current.sheet,
+        documentId: document.id,
+        sourceSha256: document.sha256,
+      })
+    : sourceBoundCalibrationIssue(sheetCalibration, {
+        sheet: current.sheet,
+        documentId: document.id,
+        sourceSha256: document.sha256,
+      });
   if (calibrationIssue) return fail(calibrationIssue);
+  const calibration = zone ? zoneEffectiveCalibration(sheetCalibration, zone) : sheetCalibration;
   // Quadratic topology validation is deliberately bounded; no truncated ring
   // or simplified approximation can become a verified quantity.
   const rings = [current.points, ...(measurement?.holes ?? [])];

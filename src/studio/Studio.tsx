@@ -1866,6 +1866,7 @@ function MeasureInspector({ selectedRun, sourceReady = false, legacyReadOnly = f
         onUnlock={s.unlockCurrentCalibration}
         onUnlockAndClearSheet={s.unlockAndClearSheetMeasurements}
         onLockAxes={s.lockCalibrationAxes}
+        onRemoveScaleZone={(zoneId) => { s.removeScaleZone(zoneId); }}
         error={s.calibrationError}
       />
       <PrintedScaleAction part="apply" />
