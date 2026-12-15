@@ -28,6 +28,7 @@ import {
   obstacleAt,
   riser,
   trades,
+  type OfficePhaseLike,
   type Trade,
 } from "./officeScene.ts";
 import { serviceTrades } from "./serviceRouting.ts";
@@ -40,9 +41,16 @@ const floors = [8, 7, 6, 5, 4, 3, 2, 1];
 const toMm = (n: number) => n.toLocaleString("en-AU") + " mm";
 const orbitHelp =
   "Drag to orbit, right-drag to pan, scroll or pinch to zoom. Arrow keys rotate, + and − zoom, Home resets.";
-type Props = { level: number; select: (n: number) => void; children: ReactNode };
+type Props = {
+  level: number;
+  select: (n: number) => void;
+  phase?: OfficePhaseLike;
+  revisionLabel?: string;
+  sourceLabel?: string;
+  children: ReactNode;
+};
 
-export function OfficeViewport({ level, select, children }: Props) {
+export function OfficeViewport({ level, select, phase, revisionLabel = "Rev B", sourceLabel, children }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const tower = useRef<HTMLDivElement>(null);
   const floor = useRef<HTMLDivElement>(null);
@@ -148,8 +156,8 @@ export function OfficeViewport({ level, select, children }: Props) {
     };
   }, [select, failed]);
   useEffect(() => {
-    scene.current?.update({ level, shell, focus, dusk, furnished, walk });
-  }, [level, shell, focus, select, mode, large, wide, dusk, furnished, walk, labels]);
+    scene.current?.update({ level, shell, focus, dusk, furnished, walk, phase });
+  }, [level, shell, focus, select, mode, large, wide, dusk, furnished, walk, labels, phase]);
   if (!surface || failed)
     return (
       <div className="ov-fallback">
@@ -159,7 +167,7 @@ export function OfficeViewport({ level, select, children }: Props) {
     );
 
   const toggle = (id: Trade) => setFocus((t) => (t === id ? null : id));
-  const active = levelRuns(level).find((r) => r.trade === focus);
+  const active = levelRuns(level, phase).find((r) => r.trade === focus);
   const view = walk ? "floor" : mode === "auto" && !wide ? "tower" : mode;
   const walkButton = (
     <button
@@ -193,7 +201,7 @@ export function OfficeViewport({ level, select, children }: Props) {
       <span>Labels</span>
     </button>
   );
-  const obstacle = obstacleAt(level);
+  const obstacle = obstacleAt(level, phase);
   const issue = !obstacle ? "" : obstacle.id.endsWith("Beam") ? "Beam" : "Blocked";
   return (
     <div className="ov-panel">
@@ -248,7 +256,7 @@ export function OfficeViewport({ level, select, children }: Props) {
             <span className="ov-hint">
               <Building2 size={18} /> Office study <i>/</i> Building services <i>/</i>{" "}
               <b>Level {String(level).padStart(2, "0")}</b>
-              <em>Rev B</em>
+              <em>{revisionLabel}{sourceLabel ? ` · ${sourceLabel}` : ""}</em>
             </span>
             <div className="ov-tools">
               <button
@@ -306,7 +314,7 @@ export function OfficeViewport({ level, select, children }: Props) {
           <div className="ov-scene">
             <canvas aria-hidden="true" ref={canvas} />
             {!walk && view !== "tower" && (
-              <ServiceCards level={level} focus={focus} toggle={toggle} />
+              <ServiceCards level={level} focus={focus} toggle={toggle} phase={phase} />
             )}
             <div
               ref={tower}
@@ -348,7 +356,7 @@ export function OfficeViewport({ level, select, children }: Props) {
                   </button>
                 )
               ) : labels ? (
-                <Leaders level={level} focus={focus} toggle={toggle} />
+                <Leaders level={level} focus={focus} toggle={toggle} phase={phase} />
               ) : active && active.lengthMm !== null ? (
                 <span data-route="" style={{ borderColor: trades[active.trade as Trade] }}>
                   {active.id} · {toMm(active.lengthMm)}

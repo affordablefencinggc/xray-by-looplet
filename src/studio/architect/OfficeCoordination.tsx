@@ -28,10 +28,22 @@ const draw = (points: number[][], transform: (p: number[]) => string) => points.
 const coord = ([x, y]: number[]) => x + "," + y;
 const iso = ([x, y, z]: number[]) => [155 + (x - y) * .012, 438 + (x + y) * .0046 - z * .0139].join(",");
 
-function Building({ level, select, phase }: { level: number; select: (n: number) => void; phase: Phase }) {
+function Building({
+  level,
+  select,
+  phase,
+  revisionLabel,
+  sourceLabel,
+}: {
+  level: number;
+  select: (n: number) => void;
+  phase: Phase;
+  revisionLabel: string;
+  sourceLabel: string;
+}) {
   const changes = (phase as typeof baselineAfter).comparison?.changes.filter(r => r.change !== "unchanged") ?? baselineAfter.comparison.changes.filter(r => r.change !== "unchanged");
   const activeRiser = phase.services.find(s => s.zone === "Shaft") ?? riser;
-  return <OfficeViewport level={level} select={select}>
+  return <OfficeViewport level={level} select={select} phase={phase} revisionLabel={revisionLabel} sourceLabel={sourceLabel}>
     <svg viewBox="0 0 344 548" role="img" aria-label="Eight floor plates, coordinated paths and a continuous riser">
       {levels.slice().reverse().map(n => {
         const selected = n === level, floor = (n - 1) * 3600;
@@ -104,6 +116,7 @@ function countCsvRows(csvText: string): number {
 
 export function OfficeCoordination() {
   const [level, setLevel] = useState(4);
+  const [revView, setRevView] = useState<"A" | "B">("B");
   const [live, setLive] = useState<LiveBatchState | null>(null);
   const [busy, setBusy] = useState<"run" | "compare" | null>(null);
   const [showCompareSummary, setShowCompareSummary] = useState(false);
@@ -117,6 +130,7 @@ export function OfficeCoordination() {
 
   const before: Phase = live?.rev1.report ?? baselineBefore;
   const after: Phase = live?.rev2.report ?? baselineAfter;
+  const displayedPhase: Phase = revView === "A" ? before : after;
   const comparison = ("comparison" in after && after.comparison) ? after.comparison : baselineAfter.comparison;
   const changes = comparison.changes.filter(r => r.change !== "unchanged");
   const diff = changes.find(s => s.label.startsWith(label(level)));
@@ -169,58 +183,80 @@ export function OfficeCoordination() {
     }
   }
 
-  return <section className="of-study" data-office-level={level} data-office-source={live ? "live" : "baseline"} aria-label="Synthetic office revision review">
+  return <section className="of-study" data-office-level={level} data-office-source={live ? "live" : "baseline"} data-office-rev={revView} aria-label="Synthetic office revision review">
     <div className="of-intro">
       <div><strong>Office coordination</strong><span>Eight storeys · 17 zones · {live ? "Live Python (/api/service-batch)" : "Precomputed in Python"}</span></div>
       <div><b>{before.routedCount} / {before.services.length}</b><span>Revision A routed</span></div>
       <div><b>{after.routedCount} / {after.services.length}</b><span>Revision B routed</span></div>
       <div><b>+{mm(comparison.comparableDeltaMm)}</b><span>{comparison.comparableCount} comparable routes</span></div>
     </div>
+    <div className="sr-actions" role="group" aria-label="Live Python batch controls" style={{ padding: "8px 0 4px" }}>
+      <button
+        type="button"
+        className="sr-calculate"
+        disabled={busy !== null}
+        onClick={() => { void executeBatch("run"); }}
+      >
+        {busy === "run" ? "Running Python batch…" : "Run live in Python (/api/service-batch)"}
+      </button>
+      <button
+        type="button"
+        disabled={busy !== null}
+        onClick={() => { void executeBatch("compare"); }}
+      >
+        {busy === "compare" ? "Comparing Rev A → Rev B…" : "Compare Rev A → Rev B"}
+      </button>
+      <button
+        type="button"
+        aria-pressed={revView === "A"}
+        data-testid="office-view-rev-a"
+        onClick={() => setRevView("A")}
+      >
+        3D: Rev A ({before.routedCount}/{before.services.length})
+      </button>
+      <button
+        type="button"
+        aria-pressed={revView === "B"}
+        data-testid="office-view-rev-b"
+        onClick={() => setRevView("B")}
+      >
+        3D: Rev B ({after.routedCount}/{after.services.length})
+      </button>
+      {live && (
+        <button
+          type="button"
+          disabled={busy !== null}
+          onClick={() => {
+            setLive(null);
+            setShowCompareSummary(false);
+            setNotice("Switched back to the precomputed Python baseline.");
+            setFallbackMessage("");
+          }}
+        >
+          Use precomputed baseline
+        </button>
+      )}
+    </div>
+    {live && (
+      <div className="sr-actions" data-live-parity={live.parityMatches ? "verified" : "diverged"} aria-label="Live batch parity badges">
+        <span>{live.parityMatches ? "Parity verified · Matches precomputed baseline" : "Live output differs from baseline"}</span>
+        <span>Rev A {live.rev1.report.routedCount}/{live.rev1.report.services.length} routed</span>
+        <span>Rev B {live.rev2.report.routedCount}/{live.rev2.report.services.length} routed</span>
+        <span>Blocked: {live.rev2.report.blocked.join(", ") || "None"}</span>
+        <span>Δ +{mm(live.rev2.report.comparison?.comparableDeltaMm ?? 0)}</span>
+      </div>
+    )}
+    {notice && <p role="status">{notice}</p>}
+    {fallbackMessage && <p role="alert">{fallbackMessage}</p>}
     <div className="of-main">
-      <Building level={level} select={setLevel} phase={after} />
+      <Building
+        level={level}
+        select={setLevel}
+        phase={displayedPhase}
+        revisionLabel={revView === "A" ? "Rev A" : "Rev B"}
+        sourceLabel={live ? "Live Python" : "Precomputed"}
+      />
       <div className="of-detail">
-        <div className="sr-actions" role="group" aria-label="Live Python batch controls">
-          <button
-            type="button"
-            className="sr-calculate"
-            disabled={busy !== null}
-            onClick={() => { void executeBatch("run"); }}
-          >
-            {busy === "run" ? "Running Python batch…" : "Run live in Python (/api/service-batch)"}
-          </button>
-          <button
-            type="button"
-            disabled={busy !== null}
-            onClick={() => { void executeBatch("compare"); }}
-          >
-            {busy === "compare" ? "Comparing Rev A → Rev B…" : "Compare Rev A → Rev B"}
-          </button>
-          {live && (
-            <button
-              type="button"
-              disabled={busy !== null}
-              onClick={() => {
-                setLive(null);
-                setShowCompareSummary(false);
-                setNotice("Switched back to the precomputed Python baseline.");
-                setFallbackMessage("");
-              }}
-            >
-              Use precomputed baseline
-            </button>
-          )}
-        </div>
-        {live && (
-          <div className="sr-actions" data-live-parity={live.parityMatches ? "verified" : "diverged"} aria-label="Live batch parity badges">
-            <span>{live.parityMatches ? "Parity verified · Matches precomputed baseline" : "Live output differs from baseline"}</span>
-            <span>Rev A {live.rev1.report.routedCount}/{live.rev1.report.services.length} routed</span>
-            <span>Rev B {live.rev2.report.routedCount}/{live.rev2.report.services.length} routed</span>
-            <span>Blocked: {live.rev2.report.blocked.join(", ") || "None"}</span>
-            <span>Δ +{mm(live.rev2.report.comparison?.comparableDeltaMm ?? 0)}</span>
-          </div>
-        )}
-        {notice && <p role="status">{notice}</p>}
-        {fallbackMessage && <p role="alert">{fallbackMessage}</p>}
         {live && showCompareSummary && (
           <div className="sr-comparison" data-live-batch-summary="">
             <strong>Live Rev A → Rev B batch outputs</strong>

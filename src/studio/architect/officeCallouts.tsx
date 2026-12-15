@@ -10,10 +10,10 @@ import {
   ArrowUpFromLine,
   CheckCheck,
 } from "lucide-react";
-import { trades, levelRuns, riser, obstacleAt, type Trade } from "./officeScene.ts";
+import { trades, levelRuns, riserFor, obstacleAt, type OfficePhaseLike, type Trade } from "./officeScene.ts";
 import { serviceTrades } from "./serviceRouting.ts";
 
-type Props = { level: number; focus: Trade | null; toggle: (t: Trade) => void };
+type Props = { level: number; focus: Trade | null; toggle: (t: Trade) => void; phase?: OfficePhaseLike };
 const icons = { hvac: Fan, electrical: Zap, plumbing: Droplet, fire: Flame };
 const hues = {
   hvac: "#19aeff",
@@ -28,17 +28,20 @@ const metric = (mm: number) =>
   (mm / 1000).toLocaleString("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
 type Row = ReturnType<typeof levelRuns>[number];
 
-export function ServiceCards({ level, focus, toggle }: Props) {
-  const rows = levelRuns(level);
+export function ServiceCards({ level, focus, toggle, phase }: Props) {
+  const rows = levelRuns(level, phase);
+  const activeRiser = riserFor(phase);
+  const obs = obstacleAt(level, phase);
   return (
-    <div className="on-cards" role="group" aria-label="Revision B service routes">
+    <div className="on-cards" role="group" aria-label="Revision service routes">
       {(Object.keys(trades) as Trade[]).map((trade) => {
         const Icon = icons[trade],
-          r = rows.find((a) => a.trade === trade)!;
+          r = rows.find((a) => a.trade === trade);
+        if (!r) return null;
         const ok = r.status === "routed";
         const status = !ok
           ? "Terminal blocked"
-          : trade === "hvac" && obstacleAt(level)?.id.endsWith("Beam")
+          : trade === "hvac" && obs?.id.endsWith("Beam")
             ? "Rerouted"
             : "Routed";
         return (
@@ -75,7 +78,7 @@ export function ServiceCards({ level, focus, toggle }: Props) {
         <span className="on-stats">
           <span>Riser</span>
           <strong>
-            {metric(riser.lengthMm!)}
+            {metric(activeRiser.lengthMm!)}
             <small> m</small>
           </strong>
           <em>Reservation</em>
@@ -98,9 +101,9 @@ export function ServiceCards({ level, focus, toggle }: Props) {
 }
 
 // Fractions on real legs, in model coordinates. A blocked leg falls back to its start terminal.
-function anchor(row: Row) {
+function anchor(row: Row): number[] {
   const path = "points" in row && row.points;
-  if (!path) return row.start;
+  if (!path || path.length < 2) return row.start ?? [0, 0, 0];
   const i = Math.floor(path.length / 2);
   const t =
     row.trade === "hvac"
@@ -113,9 +116,10 @@ function anchor(row: Row) {
   return path[i - 1].map((v, k) => v + t * (path[i][k] - v));
 }
 
-export function Leaders({ level, focus, toggle }: Props) {
-  const rows = levelRuns(level);
-  const obstruction = obstacleAt(level);
+export function Leaders({ level, focus, toggle, phase }: Props) {
+  const rows = levelRuns(level, phase);
+  const activeRiser = riserFor(phase);
+  const obstruction = obstacleAt(level, phase);
   const beam = obstruction?.id.endsWith("Beam");
   const items = rows
     .filter((r) => !focus || r.trade === focus)
@@ -139,13 +143,13 @@ export function Leaders({ level, focus, toggle }: Props) {
     value: string;
     note: string;
   }> = items;
-  if (!focus)
+  if (!focus && activeRiser.start)
     tags.push({
       id: "shaft",
-      title: "Riser · " + riser.id,
+      title: "Riser · " + activeRiser.id,
       Icon: ArrowUpFromLine,
-      position: [riser.start[0], riser.start[1], (level - 1) * 3600 + 1650],
-      value: metric(riser.lengthMm!) + " m",
+      position: [activeRiser.start[0], activeRiser.start[1], (level - 1) * 3600 + 1650],
+      value: metric(activeRiser.lengthMm ?? 0) + " m",
       note: "Reservation",
     });
   if (obstruction && beam && (!focus || focus === "hvac")) {

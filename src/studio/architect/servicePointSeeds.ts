@@ -713,3 +713,112 @@ export function servicePointsToRoutingSpec(
 ): RoutingSpec {
   return seedFromDesignServices(project, options).spec;
 }
+
+/**
+ * Generates an obstacle-clear 4-trade (HVAC, Electrical, Plumbing, Fire) starter MEP routing
+ * layout dynamically scaled to the active building's real bounding box & ceiling zone,
+ * placing every endpoint clear of walls, columns, beams, and slabs so Python solves immediately.
+ */
+export function seedMultiTradeStarter(
+  project: ArchitectProject,
+  options: ServiceSeedOptions = {},
+): ServiceSeedResult {
+  const clearance = Math.max(0, clampMm(options.clearance ?? DEFAULT_CLEARANCE_MM));
+  const bendCost = Math.max(0, clampMm(options.bendCost ?? DEFAULT_BEND_COST_MM));
+  const resolved: ResolvedServicePoint[] = [];
+  for (const sp of project.servicePoints ?? []) {
+    const r = resolveSafePoint(project, sp);
+    if (r) resolved.push(r);
+  }
+  const obstacles = collectObstacleBoxes(project);
+  const { building, bounds, groundZ, ceilingZ } = computeBuildingAndBounds(project, resolved);
+
+  const minX = building[0][0];
+  const maxX = Math.max(minX + 3600, building[1][0]);
+  const minY = building[0][1];
+  const maxY = Math.max(minY + 3200, building[1][1]);
+  const spanX = maxX - minX;
+  const spanY = maxY - minY;
+  // Route in the clear service plenum above the top wall/ceiling zone (or safely within expanded bounds)
+  const plenumBaseZ = Math.min(bounds[1][2] - 750, Math.max(groundZ + 2200, ceilingZ + 180));
+  const zHvac = clampMm(plenumBaseZ + 260);
+  const zElec = clampMm(plenumBaseZ + 440);
+  const zPlumb = clampMm(plenumBaseZ + 120);
+  const zFire = clampMm(plenumBaseZ + 560);
+
+  const templates: Array<{
+    id: string;
+    trade: RoutingSpec["services"][number]["trade"];
+    size: XYZ;
+    startDesired: XYZ;
+    endDesired: XYZ;
+  }> = [
+    {
+      id: "D-01",
+      trade: "hvac",
+      size: [300, 300, 220],
+      startDesired: clampPoint([minX + spanX * 0.14, minY + spanY * 0.28, zHvac]),
+      endDesired: clampPoint([minX + spanX * 0.86, minY + spanY * 0.34, zHvac]),
+    },
+    {
+      id: "E-01",
+      trade: "electrical",
+      size: [100, 100, 60],
+      startDesired: clampPoint([minX + spanX * 0.16, minY + spanY * 0.62, zElec]),
+      endDesired: clampPoint([minX + spanX * 0.84, minY + spanY * 0.66, zElec]),
+    },
+    {
+      id: "P-01",
+      trade: "plumbing",
+      size: [100, 100, 100],
+      startDesired: clampPoint([minX + spanX * 0.24, minY + spanY * 0.18, zPlumb]),
+      endDesired: clampPoint([minX + spanX * 0.72, minY + spanY * 0.82, zPlumb]),
+    },
+    {
+      id: "F-01",
+      trade: "fire",
+      size: [80, 80, 80],
+      startDesired: clampPoint([minX + spanX * 0.78, minY + spanY * 0.2, zFire]),
+      endDesired: clampPoint([minX + spanX * 0.26, minY + spanY * 0.78, zFire]),
+    },
+  ];
+
+  const occupied: Box[] = [];
+  const usedIds = new Set<string>();
+  const services: RoutingSpec["services"] = templates.map((item) => {
+    const half: XYZ = [
+      Math.ceil(item.size[0] / 2),
+      Math.ceil(item.size[1] / 2),
+      Math.ceil(item.size[2] / 2),
+    ];
+    const start = placeClearPoint(item.startDesired, [0, 0], half, bounds, obstacles, occupied, clearance);
+    const end = placeClearPoint(item.endDesired, [0, 0], half, bounds, obstacles, occupied, clearance, start);
+    return {
+      id: sanitizeRouteId(item.id, usedIds, item.id.slice(0, 2)),
+      trade: item.trade,
+      start,
+      end,
+      size: item.size,
+    };
+  });
+
+  const spec = routingSpecSchema.parse({
+    schema: "xray.services/v1",
+    units: "mm",
+    bounds,
+    clearance,
+    bendCost,
+    obstacles: [],
+    services,
+  });
+  serviceRoutingBody(spec, project);
+
+  return {
+    spec,
+    servicePointCount: resolved.length,
+    seededRouteCount: services.length,
+    truncatedCount: 0,
+    usedFallback: false,
+    summary: `Auto-seeded 4 coordinated trades (HVAC D-01, Electrical E-01, Plumbing P-01, Fire F-01) sized to ${project.name || "this building"}'s real footprint.`,
+  };
+}

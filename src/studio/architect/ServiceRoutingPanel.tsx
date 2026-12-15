@@ -14,8 +14,9 @@ import {
   serviceRoutingBody,
   serviceTrades,
 } from "./serviceRouting.ts";
-import { seedFromDesignServices } from "./servicePointSeeds.ts";
+import { seedFromDesignServices, seedMultiTradeStarter } from "./servicePointSeeds.ts";
 import { ServiceRoutingModel } from "./ServiceRoutingModel";
+import { DesignCoordinationViewport } from "./DesignCoordinationViewport";
 import "./serviceRouting.css";
 
 const starter: RoutingSpec = {
@@ -25,26 +26,45 @@ const starter: RoutingSpec = {
 };
 type Result = ReturnType<typeof parseServiceRoutingResult>;
 
-function StudyRun({ spec, project, book, current, apply }: {
+function StudyRun({ spec, project, book, current, apply, externalResult, externalBusy, onRun }: {
   spec: RoutingSpec; project?: ArchitectProject; book?: ServiceBook; current: boolean;
   apply: (change: ServiceChange) => void;
+  externalResult?: Result;
+  externalBusy?: boolean;
+  onRun?: () => void;
 }) {
   const [candidate, setCandidate] = useState<SavedStudy | null>(null);
   const [review, setReview] = useState(false);
-  const [result, setResult] = useState<Result>();
+  const [localResult, setLocalResult] = useState<Result>();
   const [model, setModel] = useState(false);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [localBusy, setLocalBusy] = useState(false);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => () => { pending.current?.abort(); }, []);
+  const result = externalResult ?? localResult;
+  const busy = externalBusy ?? localBusy;
+
+  useEffect(() => {
+    if (project && externalResult && externalResult.report.status === "routed") {
+      setCandidate(createServiceStudy(project, spec, externalResult.report));
+    } else if (!externalResult) {
+      setCandidate(null);
+      setReview(false);
+    }
+  }, [externalResult, project, spec]);
+
   async function run() {
-    if (busy || pending.current) return;
+    if (onRun) {
+      onRun();
+      return;
+    }
+    if (localBusy || pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
-    setBusy(true);
+    setLocalBusy(true);
     setModel(false);
     setError("");
-    setResult(undefined);
+    setLocalResult(undefined);
     setCandidate(null);
     setReview(false);
     try {
@@ -54,14 +74,14 @@ function StudyRun({ spec, project, book, current, apply }: {
         const draft = createServiceStudy(project, spec, parsed.report);
         setCandidate(draft);
       }
-      setResult(parsed);
+      setLocalResult(parsed);
     } catch (e) {
       if (!controller.signal.aborted) setError(e instanceof Error ? e.message : UNSUPPORTED_SERVICE_ROUTING_MESSAGE);
     } finally {
       pending.current = null;
       // A hidden React tree can retain state after its effects disconnect.
       // Release its busy flag even when the preview request was cancelled.
-      setBusy(false);
+      setLocalBusy(false);
     }
   }
   return <>
@@ -119,7 +139,38 @@ export function ServiceRoutingPanel({ project, book, current, viewInDesign, comm
   const [liveSpec, setLiveSpec] = useState(book?.current?.spec ?? book?.copiedInputs ?? starter);
   const [sampleSpec, setSampleSpec] = useState(example as RoutingSpec);
   const [version, setVersion] = useState(0);
+  const [liveResult, setLiveResult] = useState<Result | null>(null);
+  const [baselineResult, setBaselineResult] = useState<Result | null>(null);
+  const [liveBusy, setLiveBusy] = useState(false);
+  const livePending = useRef<AbortController | null>(null);
+  useEffect(() => () => { livePending.current?.abort(); }, []);
   const spec = sample ? sampleSpec : liveSpec;
+  const runLivePython = async (overrideSpec?: RoutingSpec) => {
+    const activeSpec = overrideSpec ?? liveSpec;
+    if (liveBusy || livePending.current) return;
+    const controller = new AbortController();
+    livePending.current = controller;
+    setLiveBusy(true);
+    setProblem("");
+    setNotice("Running local Python A* service router against building obstacles…");
+    try {
+      const parsed = await requestServiceRouting(activeSpec, project, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      setLiveResult(parsed);
+      const routed = parsed.report.services.filter(r => r.status === "routed").length;
+      setNotice(
+        `Live Python routed ${routed}/${parsed.report.services.length} service${parsed.report.services.length === 1 ? "" : "s"} (${(parsed.report.routedLengthMm ?? 0).toLocaleString("en-AU")} mm total, ${parsed.report.blocked.length} blocked).`,
+      );
+    } catch (e) {
+      if (!controller.signal.aborted) {
+        setProblem(e instanceof Error ? e.message : UNSUPPORTED_SERVICE_ROUTING_MESSAGE);
+        setNotice("");
+      }
+    } finally {
+      livePending.current = null;
+      setLiveBusy(false);
+    }
+  };
   const apply = (action: ServiceChange) => {
     setNotice("");
     setProblem("");
@@ -127,6 +178,7 @@ export function ServiceRoutingPanel({ project, book, current, viewInDesign, comm
       commit(action);
       const restored = action.kind === "accept" ? action.study : action.kind === "remove" ? null : book?.alternate;
       setLiveSpec(restored?.spec ?? book?.copiedInputs ?? starter);
+      setLiveResult(null);
       setVersion(v => v + 1);
       setNotice(({ accept: "Routes saved to this project.", undo: "Route edit undone.", redo: "Route edit redone.", remove: "Saved route set removed." })[action.kind]);
     } catch (e) { setProblem(e instanceof Error ? e.message : "Routes could not be saved."); }
@@ -136,7 +188,12 @@ export function ServiceRoutingPanel({ project, book, current, viewInDesign, comm
     setProblem("");
     const next = structuredClone(spec);
     edit(next);
-    (sample ? setSampleSpec : setLiveSpec)(next);
+    if (sample) {
+      setSampleSpec(next);
+    } else {
+      setLiveSpec(next);
+      setLiveResult(null);
+    }
     setVersion(v => v + 1);
   };
   const field = (name: string, n: number, update: (value: number) => void) =>
@@ -154,16 +211,31 @@ export function ServiceRoutingPanel({ project, book, current, viewInDesign, comm
     setNotice("");
     setProblem("");
     if (!(project.servicePoints?.length)) {
-      setProblem("This design has no placed service points yet. Place downpipes, taps, meter boxes, or plant in Design first, or edit the draft routes manually.");
+      setProblem("This design has no placed service points yet. Place downpipes, taps, meter boxes, or plant in Design first, or click Auto-seed 4 trades.");
       return;
     }
     try {
       const seeded = seedFromDesignServices(project);
       setLiveSpec(seeded.spec);
+      setLiveResult(null);
       setVersion(v => v + 1);
       setNotice(seeded.summary);
     } catch (e) {
       setProblem(e instanceof Error ? e.message : "Could not seed routes from the design service points.");
+    }
+  };
+  const seedFourTradesAndRoute = () => {
+    setNotice("");
+    setProblem("");
+    try {
+      const seeded = seedMultiTradeStarter(project);
+      setLiveSpec(seeded.spec);
+      setLiveResult(null);
+      setVersion(v => v + 1);
+      setNotice(seeded.summary);
+      void runLivePython(seeded.spec);
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : "Could not auto-seed 4-trade routes for this building.");
     }
   };
   return <section className="sr-panel" data-service-routing="" onKeyDown={event => event.stopPropagation()} aria-label="Service routing inputs and results">
@@ -179,11 +251,33 @@ export function ServiceRoutingPanel({ project, book, current, viewInDesign, comm
         )}
       </div>
       {office ? <OfficeCoordination /> : <>
+      {!sample && (
+        <DesignCoordinationViewport
+          project={project}
+          spec={liveSpec}
+          result={liveResult}
+          baselineResult={baselineResult}
+          busy={liveBusy}
+          onRunPython={() => { void runLivePython(); }}
+          onSeedDesign={seedFromDesign}
+          onSeedStarterFourTrades={seedFourTradesAndRoute}
+          onSnapshotBaseline={() => {
+            if (liveResult) {
+              setBaselineResult(liveResult);
+              setNotice("Pinned current live Python routes as Rev A baseline. Edit routes or building geometry and re-run to compare Rev A → B.");
+            }
+          }}
+          onClearBaseline={() => {
+            setBaselineResult(null);
+            setNotice("Cleared Rev A comparison baseline.");
+          }}
+        />
+      )}
       {!sample && notice && <p role="status">{notice}</p>}
       {!sample && problem && <p role="alert">{problem}</p>}
       {!sample && book && <SavedRouteSet key={JSON.stringify([book.current?.contentSha256, book.next, project.revision])} book={book} current={current}
         apply={apply} viewInDesign={viewInDesign} restore={() => {
-          if (book.current) { setLiveSpec(book.current.spec); setVersion(n => n + 1); setProblem(""); setNotice("Saved route inputs reloaded."); }
+          if (book.current) { setLiveSpec(book.current.spec); setLiveResult(null); setVersion(n => n + 1); setProblem(""); setNotice("Saved route inputs reloaded."); }
         }} />}
       <p>{sample ? "Synthetic room. This study is separate from your design and sends no project data."
         : `Current design · revision ${project.revision}. Check the draft values. The local engine reads the design and uses boxes around walls, columns, beams and slabs.`}</p>
@@ -248,8 +342,17 @@ export function ServiceRoutingPanel({ project, book, current, viewInDesign, comm
         })}>Add obstacle</button>
       </details>
       {/* Changes unmount the old response and its pending work before it can publish stale files. */}
-      <StudyRun key={JSON.stringify([sample, version, project.id, project.revision, book?.current?.contentSha256, book?.next])}
-        spec={spec} project={sample ? undefined : project} book={sample ? undefined : book} current={current} apply={apply} />
+      <StudyRun
+        key={JSON.stringify([sample, version, project.id, project.revision, book?.current?.contentSha256, book?.next])}
+        spec={spec}
+        project={sample ? undefined : project}
+        book={sample ? undefined : book}
+        current={current}
+        apply={apply}
+        externalResult={sample ? undefined : (liveResult ?? undefined)}
+        externalBusy={sample ? undefined : liveBusy}
+        onRun={sample ? undefined : () => { void runLivePython(); }}
+      />
       </>}
     </div>
   </section>;

@@ -8,6 +8,26 @@ import study from "../../../engine/fixtures/cad/office-review.json";
 import { createLighting, studioFloor } from "./officeLighting.ts";
 
 const phase = study.after;
+export type OfficePhaseLike = {
+  services: ReadonlyArray<{
+    id: string;
+    zone: string;
+    label: string;
+    trade: string | null;
+    status: string;
+    lengthMm: number | null;
+    bends?: number | null;
+    size?: number[];
+    start?: number[];
+    end?: number[];
+    points?: number[][] | null;
+    nearestPrevious?: { id?: string; gapMm?: number | null } | null;
+  }>;
+  obstacles: ReadonlyArray<{
+    id: string;
+    box: number[][];
+  }>;
+};
 export const trades = {
   hvac: "#168bff",
   electrical: "#ffb318",
@@ -16,16 +36,19 @@ export const trades = {
 };
 export type Trade = keyof typeof trades;
 export const riser = phase.services.find((r) => r.zone === "Shaft")!;
+export const riserFor = (activePhase: OfficePhaseLike = phase) =>
+  activePhase.services.find((r) => r.zone === "Shaft") ?? riser;
 export const levelName = (n: number) => "L" + String(n).padStart(2, "0");
-export const levelRuns = (n: number) =>
-  phase.services.filter((s) => s.zone.startsWith(levelName(n) + "-"));
-export const obstacleAt = (n: number) => phase.obstacles.find((o) => o.id.startsWith(levelName(n)));
+export const levelRuns = (n: number, activePhase: OfficePhaseLike = phase) =>
+  activePhase.services.filter((s) => s.zone.startsWith(levelName(n) + "-"));
+export const obstacleAt = (n: number, activePhase: OfficePhaseLike = phase) =>
+  activePhase.obstacles.find((o) => o.id.startsWith(levelName(n)));
 const storeys = phase.zones.filter((z) => z.id.endsWith("-W"));
 const [width, depth, height] = phase.bounds[1].map((n) => n / 1000);
 const rise = height / storeys.length;
 const centre = (level: number) =>
   new T.Vector3(width / 2, level ? (level - 0.5) * rise : height / 2, depth / 2);
-const point = ([x, y, z]: number[]) => new T.Vector3(x, z, y).multiplyScalar(0.001);
+const point = ([x, y, z]: readonly number[]) => new T.Vector3(x, z, y).multiplyScalar(0.001);
 export type Display = {
   level: number;
   shell: boolean;
@@ -33,6 +56,7 @@ export type Display = {
   dusk: boolean;
   furnished: boolean;
   walk: boolean;
+  phase?: OfficePhaseLike;
 };
 
 // Batch recurring pieces so orbiting does not submit a draw call per rail, fin or coupling.
@@ -144,9 +168,16 @@ function cutaway(box: T.BoxGeometry, metal: T.Material) {
   return { shell: group, finish: finish.material, interior, glass };
 }
 
-function services(level: number, box: T.BoxGeometry, pipe: T.CylinderGeometry, metal: T.Material) {
+function services(
+  level: number,
+  box: T.BoxGeometry,
+  pipe: T.CylinderGeometry,
+  metal: T.Material,
+  activePhase: OfficePhaseLike = phase,
+) {
   const group = new T.Group();
   const base = (level - 1) * rise;
+  const activeRiser = riserFor(activePhase);
   const addBatch = (trade: string, blocks: Parts, tubes: Parts) => {
     const runs = new T.Group();
     runs.name = trade;
@@ -154,14 +185,16 @@ function services(level: number, box: T.BoxGeometry, pipe: T.CylinderGeometry, m
     tubes.bind(runs, pipe, metal);
     group.add(runs);
   };
-  for (const row of [...levelRuns(level), riser]) {
+  for (const row of [...levelRuns(level, activePhase), activeRiser]) {
     const blocks = new Parts(),
       tubes = new Parts();
-    const colour = trades[row.trade as Trade];
-    const route = row === riser ? "riser" : row.trade;
+    const tradeKey = (row.trade ?? "plumbing") as Trade;
+    const colour = trades[tradeKey] ?? trades.plumbing;
+    const route = row === activeRiser ? "riser" : tradeKey;
     if (!("points" in row) || !row.points) {
       // Mark the two terminals. There is deliberately no inferred connecting line.
       for (const terminal of [row.start, row.end]) {
+        if (!terminal) continue;
         const { x, y, z } = point(terminal);
         tubes.add(colour, x, y, z, 0.24, 0.08, 0.24);
         tubes.add("#461f2a", x, y + 0.044, z, 0.15, 0.016, 0.15);
@@ -171,7 +204,7 @@ function services(level: number, box: T.BoxGeometry, pipe: T.CylinderGeometry, m
         const a = point(row.points[i - 1]),
           b = point(row.points[i]);
         // Partition the single shaft reservation at floor boundaries without adding connectors.
-        if (row === riser) {
+        if (row === activeRiser) {
           a.y = Math.max(base, a.y);
           b.y = Math.min(base + rise, b.y);
         }
@@ -180,8 +213,8 @@ function services(level: number, box: T.BoxGeometry, pipe: T.CylinderGeometry, m
           dir = delta.normalize();
         const axis = dir.x ? 0 : dir.z ? 2 : 1;
         const { x, y, z } = a.clone().lerp(b, 0.5);
-        const [w, h, d] = point(row.size).toArray();
-        const duct = row.trade === "hvac" || row.trade === "electrical";
+        const [w, h, d] = point(row.size ?? [100, 100, 100]).toArray();
+        const duct = tradeKey === "hvac" || tradeKey === "electrical";
         const tint = new T.Color(colour);
         const light = "#" + tint.clone().lerp(new T.Color(0xffffff), 0.35).getHexString();
         const dark = "#" + tint.multiplyScalar(0.36).getHexString();
@@ -204,7 +237,7 @@ function services(level: number, box: T.BoxGeometry, pipe: T.CylinderGeometry, m
         }
         const count = Math.max(1, Math.ceil(length / (row.trade === "electrical" ? 0.6 : 1.28)));
         for (let j = 0; j <= count; j++) {
-          if (row === riser && (j === 0 || j === count)) continue;
+          if (row === activeRiser && (j === 0 || j === count)) continue;
           const p = a.clone().lerp(b, j / count);
           if (duct) {
             blocks.add(
@@ -237,7 +270,7 @@ function services(level: number, box: T.BoxGeometry, pipe: T.CylinderGeometry, m
   for (const {
     box: [lo, hi],
     id,
-  } of phase.obstacles.filter((o) => o.id.startsWith(levelName(level)))) {
+  } of activePhase.obstacles.filter((o) => o.id.startsWith(levelName(level)))) {
     const a = point(lo),
       b = point(hi),
       dim = b.clone().sub(a),
@@ -770,6 +803,20 @@ export function createOfficeScene(
       const dy = (next.level - state.level) * rise;
       detail.camera.position.y += dy;
       detail.controls.target.y += dy;
+      const prevPhase = state.phase ?? phase;
+      const nextPhase = next.phase ?? phase;
+      if (nextPhase !== prevPhase) {
+        plates.forEach((plate, i) => {
+          scene.remove(plate.routes);
+          plate.routes.traverse((obj) => {
+            if (obj instanceof T.InstancedMesh) obj.dispose();
+          });
+          const rebuilt = services(i + 1, box, pipe, cobalt, nextPhase);
+          plate.routes = rebuilt;
+          scene.add(rebuilt);
+        });
+        regenerate = true;
+      }
       if (
         next.level !== state.level ||
         next.furnished !== state.furnished ||

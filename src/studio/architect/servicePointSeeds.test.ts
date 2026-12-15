@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { emptyProject, newWall } from "./model.ts";
 import { buildHouseServicesKit, type ServicePoint } from "./servicePoints.ts";
 import { routingSpecSchema, serviceRoutingBody } from "./serviceRouting.ts";
-import { seedFromDesignServices, servicePointsToRoutingSpec } from "./servicePointSeeds.ts";
+import { seedFromDesignServices, seedMultiTradeStarter, servicePointsToRoutingSpec } from "./servicePointSeeds.ts";
 
 const ID_RE = /^(?!XR-)[a-zA-Z][a-zA-Z0-9_-]{0,19}$/;
 
@@ -174,4 +174,15 @@ test("sanitizes reserved XR- tags, duplicate IDs, fractional/out-of-range coordi
     }
   }
   assert.ok(serviceRoutingBody(spec, project));
+});
+
+test("seedMultiTradeStarter generates 4 obstacle-clear coordinated trades sized to any real building", () => {
+  const project = houseProject();
+  const res = seedMultiTradeStarter(project);
+  assert.equal(res.seededRouteCount, 4);
+  assert.equal(res.usedFallback, false);
+  const trades = new Set(res.spec.services.map((s) => s.trade));
+  assert.deepEqual([...trades].sort(), ["electrical", "fire", "hvac", "plumbing"]);
+  assert.ok(routingSpecSchema.parse(res.spec));
+  assert.ok(serviceRoutingBody(res.spec, project));
 });
