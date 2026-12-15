@@ -57,6 +57,7 @@ export type DraftingToolName =
 export type DraftingStep =
   | {
       entityId: string;
+      levelId: string;
       tool: DraftingToolName;
       label: string;
       kind: "stroke";
@@ -66,6 +67,7 @@ export type DraftingStep =
     }
   | {
       entityId: string;
+      levelId: string;
       tool: DraftingToolName;
       label: string;
       kind: "polygon";
@@ -73,6 +75,7 @@ export type DraftingStep =
     }
   | {
       entityId: string;
+      levelId: string;
       tool: DraftingToolName;
       label: string;
       kind: "point";
@@ -359,217 +362,267 @@ export function buildDraftingScript(
   for (const ci of project.circles) if (wanted.has(ci.id)) bump(ci.levelId);
   for (const pl of project.polylines ?? []) if (wanted.has(pl.id)) bump(pl.levelId);
 
-  let targetLevel = fallbackLevel;
-  if ((levelCounts.get(fallbackLevel) ?? 0) === 0 && levelCounts.size > 0) {
-    let topCount = -1;
-    for (const [lvl, count] of levelCounts) {
-      if (count > topCount) {
-        topCount = count;
-        targetLevel = lvl;
-      }
+  const orderedLevels: string[] = [];
+  if (levelCounts.size > 0) {
+    const byElevation = project.levels
+      .filter((lvl) => (levelCounts.get(lvl.id) ?? 0) > 0)
+      .sort((a, b) => a.elevation - b.elevation)
+      .map((lvl) => lvl.id);
+    for (const id of byElevation) orderedLevels.push(id);
+    for (const id of levelCounts.keys()) {
+      if (!orderedLevels.includes(id)) orderedLevels.push(id);
     }
+  } else {
+    orderedLevels.push(fallbackLevel);
   }
+  const targetLevel = orderedLevels[0] ?? fallbackLevel;
 
   const allSteps: DraftingStep[] = [];
 
-  // 1. Walls (chained corner-to-corner)
-  const levelWalls = project.walls.filter((w) => w.levelId === targetLevel && wanted.has(w.id));
-  const levelWallById = new Map(levelWalls.map((w) => [w.id, w]));
-  for (const w of orderWallChain(levelWalls)) {
-    const srcWall = levelWallById.get(w.id);
-    const bulge = srcWall?.bulgeMm && Math.abs(srcWall.bulgeMm) >= 5 ? Math.round(Math.abs(srcWall.bulgeMm)) : 0;
-    const prefix = mode === "edit" ? "Edit Wall" : "Wall";
-    const wallLabel = bulge > 0 ? `${prefix} · Arc ${formatMm(bulge)}` : `${prefix} · ${formatMm(w.lengthMm)}`;
-    allSteps.push({
-      entityId: w.id,
-      tool: "wall",
-      label: wallLabel,
-      kind: "stroke",
-      from: [w.from[0], w.from[1]],
-      to: [w.to[0], w.to[1]],
-      lengthMm: w.lengthMm,
-    });
-  }
+  for (const currentLevel of orderedLevels) {
+    // 1. Walls (chained corner-to-corner)
+    const levelWalls = project.walls.filter((w) => w.levelId === currentLevel && wanted.has(w.id));
+    const levelWallById = new Map(levelWalls.map((w) => [w.id, w]));
+    for (const w of orderWallChain(levelWalls)) {
+      const srcWall = levelWallById.get(w.id);
+      const bulge = srcWall?.bulgeMm && Math.abs(srcWall.bulgeMm) >= 5 ? Math.round(Math.abs(srcWall.bulgeMm)) : 0;
+      const prefix = mode === "edit" ? "Edit Wall" : "Wall";
+      const wallLabel = bulge > 0 ? `${prefix} · Arc ${formatMm(bulge)}` : `${prefix} · ${formatMm(w.lengthMm)}`;
+      allSteps.push({
+        entityId: w.id,
+        levelId: currentLevel,
+        tool: "wall",
+        label: wallLabel,
+        kind: "stroke",
+        from: [w.from[0], w.from[1]],
+        to: [w.to[0], w.to[1]],
+        lengthMm: w.lengthMm,
+      });
+    }
 
-  // 2. Slabs / decks
-  for (const s of project.slabs) {
-    if (s.levelId !== targetLevel || !wanted.has(s.id) || s.points.length < 3) continue;
-    allSteps.push({
-      entityId: s.id,
-      tool: "slab",
-      label: `Slab · ${s.name}`,
-      kind: "polygon",
-      points: s.points.map((pt) => [pt[0], pt[1]] as Point),
-    });
-  }
+    // 2. Slabs / decks
+    for (const s of project.slabs) {
+      if (s.levelId !== currentLevel || !wanted.has(s.id) || s.points.length < 3) continue;
+      allSteps.push({
+        entityId: s.id,
+        levelId: currentLevel,
+        tool: "slab",
+        label: `Slab · ${s.name}`,
+        kind: "polygon",
+        points: s.points.map((pt) => [pt[0], pt[1]] as Point),
+      });
+    }
 
-  // 3. Columns & Beams
-  for (const c of project.columns ?? []) {
-    if (c.levelId !== targetLevel || !wanted.has(c.id)) continue;
-    allSteps.push({
-      entityId: c.id,
-      tool: "column",
-      label: `Column · ${c.name}`,
-      kind: "point",
-      at: [c.center[0], c.center[1]],
-    });
-  }
-  for (const b of project.beams ?? []) {
-    if (b.levelId !== targetLevel || !wanted.has(b.id)) continue;
-    const len = ptDist(b.a, b.b);
-    allSteps.push({
-      entityId: b.id,
-      tool: "beam",
-      label: `Beam · ${formatMm(len)}`,
-      kind: "stroke",
-      from: [b.a[0], b.a[1]],
-      to: [b.b[0], b.b[1]],
-      lengthMm: len,
-    });
-  }
+    // 3. Columns & Beams
+    for (const c of project.columns ?? []) {
+      if (c.levelId !== currentLevel || !wanted.has(c.id)) continue;
+      allSteps.push({
+        entityId: c.id,
+        levelId: currentLevel,
+        tool: "column",
+        label: `Column · ${c.name}`,
+        kind: "point",
+        at: [c.center[0], c.center[1]],
+      });
+    }
+    for (const b of project.beams ?? []) {
+      if (b.levelId !== currentLevel || !wanted.has(b.id)) continue;
+      const len = ptDist(b.a, b.b);
+      allSteps.push({
+        entityId: b.id,
+        levelId: currentLevel,
+        tool: "beam",
+        label: `Beam · ${formatMm(len)}`,
+        kind: "stroke",
+        from: [b.a[0], b.a[1]],
+        to: [b.b[0], b.b[1]],
+        lengthMm: len,
+      });
+    }
 
-  // 4. Doors then Windows (exact midpoint along host wall!)
-  const openingsOnLevel = project.openings
-    .filter((op) => {
-      if (!wanted.has(op.id)) return false;
+    // 4. Doors then Windows (exact midpoint along host wall!)
+    const openingsOnLevel = project.openings
+      .filter((op) => {
+        if (!wanted.has(op.id)) return false;
+        const host = wallById.get(op.wallId);
+        return Boolean(host && host.levelId === currentLevel);
+      })
+      .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "door" ? -1 : 1));
+
+    for (const op of openingsOnLevel) {
       const host = wallById.get(op.wallId);
-      return Boolean(host && host.levelId === targetLevel);
-    })
-    .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "door" ? -1 : 1));
-
-  for (const op of openingsOnLevel) {
-    const host = wallById.get(op.wallId);
-    if (!host) continue;
-    const dx = host.b[0] - host.a[0];
-    const dy = host.b[1] - host.a[1];
-    const len = Math.hypot(dx, dy);
-    if (len < 1) continue;
-    const t = Math.max(0.02, Math.min(0.98, (op.offset + op.width / 2) / len));
-    const at: Point = [host.a[0] + dx * t, host.a[1] + dy * t];
-    const isWindow = op.kind === "window";
-    const finishNotes: string[] = [];
-    if (op.glassStyle) {
-      finishNotes.push(getGlassStyle(op.glassStyle).label);
+      if (!host) continue;
+      const dx = host.b[0] - host.a[0];
+      const dy = host.b[1] - host.a[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 1) continue;
+      const t = Math.max(0.02, Math.min(0.98, (op.offset + op.width / 2) / len));
+      const at: Point = [host.a[0] + dx * t, host.a[1] + dy * t];
+      const isWindow = op.kind === "window";
+      const finishNotes: string[] = [];
+      if (op.glassStyle) {
+        finishNotes.push(getGlassStyle(op.glassStyle).label);
+      }
+      if (op.frameFinish) {
+        finishNotes.push(getFrameFinish(op.frameFinish).label);
+      }
+      if (op.privacyScreen && op.privacyScreen !== "none") {
+        const scr = PRIVACY_SCREENS.find((s) => s.id === op.privacyScreen);
+        if (scr) finishNotes.push(scr.label);
+      }
+      const baseNoun = isWindow ? "Window" : "Door";
+      const opLabel =
+        mode === "edit" && finishNotes.length > 0
+          ? `${baseNoun} ${op.tag} · ${finishNotes.slice(0, 2).join(" · ")}`
+          : `${mode === "edit" ? "Edit " : ""}${baseNoun} ${op.tag} · ${formatMm(op.width)}`;
+      allSteps.push({
+        entityId: op.id,
+        levelId: currentLevel,
+        tool: isWindow ? "window" : "door",
+        label: opLabel,
+        kind: "point",
+        at,
+      });
     }
-    if (op.frameFinish) {
-      finishNotes.push(getFrameFinish(op.frameFinish).label);
+
+    // 5. Stairs & Balustrades
+    for (const st of project.stairs ?? []) {
+      if (st.levelId !== currentLevel || !wanted.has(st.id)) continue;
+      allSteps.push({
+        entityId: st.id,
+        levelId: currentLevel,
+        tool: "stair",
+        label: `Stair · ${st.name}`,
+        kind: "point",
+        at: [st.origin[0], st.origin[1]],
+      });
     }
-    if (op.privacyScreen && op.privacyScreen !== "none") {
-      const scr = PRIVACY_SCREENS.find((s) => s.id === op.privacyScreen);
-      if (scr) finishNotes.push(scr.label);
+    for (const bal of project.balustrades ?? []) {
+      if (bal.levelId !== currentLevel || !wanted.has(bal.id)) continue;
+      const len = ptDist(bal.a, bal.b);
+      allSteps.push({
+        entityId: bal.id,
+        levelId: currentLevel,
+        tool: "balustrade",
+        label: `Balustrade · ${formatMm(len)}`,
+        kind: "stroke",
+        from: [bal.a[0], bal.a[1]],
+        to: [bal.b[0], bal.b[1]],
+        lengthMm: len,
+      });
     }
-    const baseNoun = isWindow ? "Window" : "Door";
-    const opLabel =
-      mode === "edit" && finishNotes.length > 0
-        ? `${baseNoun} ${op.tag} · ${finishNotes.slice(0, 2).join(" · ")}`
-        : `${mode === "edit" ? "Edit " : ""}${baseNoun} ${op.tag} · ${formatMm(op.width)}`;
-    allSteps.push({
-      entityId: op.id,
-      tool: isWindow ? "window" : "door",
-      label: opLabel,
-      kind: "point",
-      at,
-    });
-  }
 
-  // 5. Stairs & Balustrades
-  for (const st of project.stairs ?? []) {
-    if (st.levelId !== targetLevel || !wanted.has(st.id)) continue;
-    allSteps.push({
-      entityId: st.id,
-      tool: "stair",
-      label: `Stair · ${st.name}`,
-      kind: "point",
-      at: [st.origin[0], st.origin[1]],
-    });
-  }
-  for (const bal of project.balustrades ?? []) {
-    if (bal.levelId !== targetLevel || !wanted.has(bal.id)) continue;
-    const len = ptDist(bal.a, bal.b);
-    allSteps.push({
-      entityId: bal.id,
-      tool: "balustrade",
-      label: `Balustrade · ${formatMm(len)}`,
-      kind: "stroke",
-      from: [bal.a[0], bal.a[1]],
-      to: [bal.b[0], bal.b[1]],
-      lengthMm: len,
-    });
-  }
+    // 6. Roofs & Skylights
+    for (const r of project.roofs) {
+      if (r.levelId !== currentLevel || !wanted.has(r.id) || r.points.length < 3) continue;
+      allSteps.push({
+        entityId: r.id,
+        levelId: currentLevel,
+        tool: "roof",
+        label: `Roof · ${r.name}`,
+        kind: "polygon",
+        points: r.points.map((pt) => [pt[0], pt[1]] as Point),
+      });
+    }
+    for (const sk of project.skylights ?? []) {
+      if (sk.levelId !== currentLevel || !wanted.has(sk.id)) continue;
+      allSteps.push({
+        entityId: sk.id,
+        levelId: currentLevel,
+        tool: "skylight",
+        label: `Skylight ${sk.tag}`,
+        kind: "point",
+        at: [sk.center[0], sk.center[1]],
+      });
+    }
 
-  // 6. Roofs & Skylights
-  for (const r of project.roofs) {
-    if (r.levelId !== targetLevel || !wanted.has(r.id) || r.points.length < 3) continue;
-    allSteps.push({
-      entityId: r.id,
-      tool: "roof",
-      label: `Roof · ${r.name}`,
-      kind: "polygon",
-      points: r.points.map((pt) => [pt[0], pt[1]] as Point),
-    });
-  }
-  for (const sk of project.skylights ?? []) {
-    if (sk.levelId !== targetLevel || !wanted.has(sk.id)) continue;
-    allSteps.push({
-      entityId: sk.id,
-      tool: "skylight",
-      label: `Skylight ${sk.tag}`,
-      kind: "point",
-      at: [sk.center[0], sk.center[1]],
-    });
-  }
+    // 7. Room tags
+    for (const rt of project.roomTags) {
+      if (rt.levelId !== currentLevel || !wanted.has(rt.id)) continue;
+      allSteps.push({
+        entityId: rt.id,
+        levelId: currentLevel,
+        tool: "room",
+        label: `Room · ${rt.name}`,
+        kind: "point",
+        at: [rt.point[0], rt.point[1]],
+      });
+    }
 
-  // 7. Room tags
-  for (const rt of project.roomTags) {
-    if (rt.levelId !== targetLevel || !wanted.has(rt.id)) continue;
-    allSteps.push({
-      entityId: rt.id,
-      tool: "room",
-      label: `Room · ${rt.name}`,
-      kind: "point",
-      at: [rt.point[0], rt.point[1]],
-    });
-  }
-
-  // 8. Reference lines, circles & polylines
-  for (const ln of project.lines) {
-    if (ln.levelId !== targetLevel || !wanted.has(ln.id)) continue;
-    const len = ptDist(ln.a, ln.b);
-    allSteps.push({
-      entityId: ln.id,
-      tool: "line",
-      label: `Line · ${formatMm(len)}`,
-      kind: "stroke",
-      from: [ln.a[0], ln.a[1]],
-      to: [ln.b[0], ln.b[1]],
-      lengthMm: len,
-    });
-  }
-  for (const ci of project.circles) {
-    if (ci.levelId !== targetLevel || !wanted.has(ci.id)) continue;
-    allSteps.push({
-      entityId: ci.id,
-      tool: "circle",
-      label: `Circle · R${Math.round(ci.radius)} mm`,
-      kind: "point",
-      at: [ci.center[0], ci.center[1]],
-    });
-  }
-  for (const pl of project.polylines ?? []) {
-    if (pl.levelId !== targetLevel || !wanted.has(pl.id) || pl.points.length < 2) continue;
-    allSteps.push({
-      entityId: pl.id,
-      tool: "polyline",
-      label: "Polyline",
-      kind: "polygon",
-      points: pl.points.map((pt) => [pt[0], pt[1]] as Point),
-    });
+    // 8. Reference lines, circles & polylines
+    for (const ln of project.lines) {
+      if (ln.levelId !== currentLevel || !wanted.has(ln.id)) continue;
+      const len = ptDist(ln.a, ln.b);
+      allSteps.push({
+        entityId: ln.id,
+        levelId: currentLevel,
+        tool: "line",
+        label: `Line · ${formatMm(len)}`,
+        kind: "stroke",
+        from: [ln.a[0], ln.a[1]],
+        to: [ln.b[0], ln.b[1]],
+        lengthMm: len,
+      });
+    }
+    for (const ci of project.circles) {
+      if (ci.levelId !== currentLevel || !wanted.has(ci.id)) continue;
+      allSteps.push({
+        entityId: ci.id,
+        levelId: currentLevel,
+        tool: "circle",
+        label: `Circle · R${Math.round(ci.radius)} mm`,
+        kind: "point",
+        at: [ci.center[0], ci.center[1]],
+      });
+    }
+    for (const pl of project.polylines ?? []) {
+      if (pl.levelId !== currentLevel || !wanted.has(pl.id) || pl.points.length < 2) continue;
+      allSteps.push({
+        entityId: pl.id,
+        levelId: currentLevel,
+        tool: "polyline",
+        label: "Polyline",
+        kind: "polygon",
+        points: pl.points.map((pt) => [pt[0], pt[1]] as Point),
+      });
+    }
   }
 
   const steps = allSteps.slice(0, MAX_ANIMATED_DRAFTING_STEPS);
   const tailIds = allSteps.slice(MAX_ANIMATED_DRAFTING_STEPS).map((s) => s.entityId);
 
   return { levelId: targetLevel, mode, steps, tailIds };
+}
+
+/**
+ * Produces a read-only visual projection of the ArchitectProject with not-yet-drawn
+ * entity IDs filtered out so BOTH the 2D plan and live 3D viewer construct wall-by-wall
+ * and storey-by-storey in lockstep with the assistant's on-screen mouse cursor.
+ */
+export function filterProjectForDrafting(
+  project: ArchitectProject,
+  hiddenIds: ReadonlySet<string> | null | undefined,
+): ArchitectProject {
+  if (!hiddenIds || hiddenIds.size === 0) return project;
+  const keep = <T extends { id: string }>(items: T[]) => items.filter((item) => !hiddenIds.has(item.id));
+  const walls = keep(project.walls);
+  const visibleWallIds = new Set(walls.map((w) => w.id));
+  return {
+    ...project,
+    walls,
+    openings: project.openings.filter((op) => !hiddenIds.has(op.id) && visibleWallIds.has(op.wallId)),
+    slabs: keep(project.slabs),
+    roofs: keep(project.roofs),
+    columns: project.columns ? keep(project.columns) : project.columns,
+    beams: project.beams ? keep(project.beams) : project.beams,
+    stairs: project.stairs ? keep(project.stairs) : project.stairs,
+    balustrades: project.balustrades ? keep(project.balustrades) : project.balustrades,
+    skylights: project.skylights ? keep(project.skylights) : project.skylights,
+    roomTags: keep(project.roomTags),
+    lines: keep(project.lines),
+    circles: keep(project.circles),
+    polylines: project.polylines ? keep(project.polylines) : project.polylines,
+  };
 }
 
 /**
@@ -1231,6 +1284,11 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
           if (u >= 0.96 && lastClickedSegment !== segIdx) {
             lastClickedSegment = segIdx;
             shouldClick = true;
+            if (lastRevealedStep < seg.stepIndex) {
+              lastRevealedStep = seg.stepIndex;
+              hidden.delete(seg.step.entityId);
+              revealedNow = true;
+            }
           }
         } else if (seg.kind === "draw-polygon") {
           const pts = seg.step.points;
@@ -1249,6 +1307,11 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
           if (u >= 0.96 && lastClickedSegment !== segIdx) {
             lastClickedSegment = segIdx;
             shouldClick = true;
+            if (lastRevealedStep < seg.stepIndex) {
+              lastRevealedStep = seg.stepIndex;
+              hidden.delete(seg.step.entityId);
+              revealedNow = true;
+            }
           }
         } else {
           worldCursor = seg.step.at;
@@ -1270,7 +1333,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
           clicking: shouldClick,
           clickNonce: shouldClick ? prev.clickNonce + 1 : prev.clickNonce,
           drafting: {
-            levelId: script.levelId,
+            levelId: seg.step.levelId || script.levelId,
             activeTool: seg.step.tool,
             toolbarClickTool,
             worldCursor,

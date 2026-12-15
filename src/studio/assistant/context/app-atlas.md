@@ -9,7 +9,7 @@ of the columns below.
 | Learn what the app can hold | any | read_workbench_structure | Static reference, not fresh project-state readback |
 | Move to another pane | any | navigate_workspace | No pending trace or calibration |
 | Read the authored design | sketch | navigate_workspace, read_architect_design | Workspace mounted |
-| Draw walls, openings, levels, slabs, roofs, footprint, extrude | sketch | read_architect_design, draw_architect_elements, save_project | Current revision; 200 operations a batch; user chose Sketch or Model mode |
+| Draw walls, openings, levels, slabs, roofs, footprint, extrude | sketch | read_architect_design, draw_architect_elements | Current revision; up to 200 ops/batch; drives X-Ray's live CAD mouse in 2D + 3D; auto-saves Design |
 | Rebuild PDF plan in Design | sketch | build_design_from_plan_trace | PDF open; call once (auto-saves Design; do NOT call save_project or read_source_geometry loop) |
 | Move, re-parameterise or remove entities | sketch | read_architect_design, edit_architect_elements, save_project | IDs read this turn; openings stay in their wall |
 | Undo one design change | sketch | read_architect_design, undo_architect_change | Session history present |

@@ -31,7 +31,9 @@ use navigate_workspace with pane sketch, then read_architect_design before editi
 Model view, author through Sketch tools then show_design_in_model. Do not ask the user to mount it.
 Respect pending user gestures, recovery errors and permissions; report an actual failed navigation.
 The 200-operation batch cap requires staged batches with fresh revisions, not abandonment. Stop and
-checkpoint at the turn/tool budget. Pencil playback only reveals existing geometry.
+checkpoint at the turn/tool budget. In Sketch, draw_architect_elements and edit_architect_elements
+drive X-Ray's in-app CAD mouse live across 2D and 3D step-by-step and storey-by-storey; never say
+you cannot control the mouse or loop 1 wall per turn. Magic Pencil animates existing geometry only.
 When reporting blockers, separate verified-output prerequisites, tool-resolvable setup and genuine
 unsupported capabilities. A pasted report is not a fresh project-state receipt.
 

@@ -8,6 +8,7 @@ import {
   buildDraftingScript,
   clampPointerPosition,
   extractToolWaypoints,
+  filterProjectForDrafting,
   readPointerVisibility,
   resolvePointerAction,
   useAssistantPointer,
@@ -297,5 +298,50 @@ describe("Live Assistant on-screen mouse pointer", () => {
     assert.match(src, /samePointerHalo/);
     assert.match(src, /samePointerCoords/);
     assert.match(src, /const onResize = \(\) => setViewportWidth\(window\.innerWidth\)/);
+  });
+
+  it("orders multi-storey drafting scripts by elevation and filters 3D project geometry progressively", () => {
+    const proj = emptyProject("job-multi-storey");
+    const groundId = proj.levels[0]!.id;
+    const upperId = "lvl-upper";
+    proj.levels.push({ id: upperId, name: "Level 1", elevation: 3000, height: 2700 });
+    proj.walls.push(
+      { ...newWall(proj, upperId, [0, 0], [5000, 0]), id: "w-upper" },
+      { ...newWall(proj, groundId, [0, 0], [5000, 0]), id: "w-ground" },
+    );
+    proj.openings.push({
+      id: "d-ground",
+      revision: 1,
+      wallId: "w-ground",
+      tag: "D1",
+      kind: "door",
+      offset: 2000,
+      width: 900,
+      height: 2100,
+      sill: 0,
+      hinge: "left",
+      swing: "in",
+    });
+
+    const script = buildDraftingScript(proj, ["w-upper", "w-ground", "d-ground"], upperId, "draw");
+    assert.equal(script.levelId, groundId);
+    assert.deepEqual(
+      script.steps.map((s) => `${s.levelId}:${s.entityId}`),
+      [`${groundId}:w-ground`, `${groundId}:d-ground`, `${upperId}:w-upper`],
+    );
+
+    const hiddenAll = new Set(["w-ground", "d-ground", "w-upper"]);
+    const filtered0 = filterProjectForDrafting(proj, hiddenAll);
+    assert.equal(filtered0.walls.length, 0);
+    assert.equal(filtered0.openings.length, 0);
+    // Original committed project is never mutated
+    assert.equal(proj.walls.length, 2);
+
+    const filtered1 = filterProjectForDrafting(proj, new Set(["d-ground", "w-upper"]));
+    assert.deepEqual(filtered1.walls.map((w) => w.id), ["w-ground"]);
+    assert.equal(filtered1.openings.length, 0);
+
+    // Empty hidden set returns exact reference unchanged
+    assert.equal(filterProjectForDrafting(proj, new Set()), proj);
   });
 });

@@ -3,7 +3,7 @@ import { useDesignConfirmation } from "./useDesignConfirmation";
 import { historyKeyAllowed } from "./historyKeys.ts";
 import { SyncDesignMaterials } from "./SyncDesignMaterials";
 import { prepareArchitectEdits, prepareArchitectElements, registerArchitectController, type ArchitectController } from "../assistant/architectBridge.ts";
-import { buildDraftingScript, useAssistantPointer } from "../assistant/assistantPointer.ts";
+import { buildDraftingScript, filterProjectForDrafting, useAssistantPointer } from "../assistant/assistantPointer.ts";
 import { ArchitectPreparationRejected } from "../assistant/actionOutcome.ts";
 import { ArchitectAi } from "./ArchitectAi";
 import { AlterationStagePreview } from "./AlterationStagePreview";
@@ -423,6 +423,17 @@ export function ArchitectWorkspace() {
   // every visible Design surface hidden until the matching session is ready.
   const p = activeSession?.value ?? emptyProject(jobId);
   const aiDrafting = useAssistantPointer((s) => s.drafting);
+  const aiDraftingLevelId = aiDrafting?.levelId ?? null;
+  const aiDraftingHiddenIds = aiDrafting?.hiddenIds ?? null;
+  const projectFor3D = useMemo(
+    () => (aiDraftingHiddenIds && aiDraftingHiddenIds.size > 0 ? filterProjectForDrafting(p, aiDraftingHiddenIds) : p),
+    [p, aiDraftingHiddenIds],
+  );
+  useEffect(() => {
+    if (aiDraftingLevelId && aiDraftingLevelId !== levelId && p.levels.some((lvl) => lvl.id === aiDraftingLevelId)) {
+      setLevelId(aiDraftingLevelId);
+    }
+  }, [aiDraftingLevelId, levelId, p.levels]);
   const [collabPins, setCollabPins] = useState<CollaborationPin[]>([]);
   const [dropPinMode, setDropPinMode] = useState(false);
   const [pendingPinPt, setPendingPinPt] = useState<Point | null>(null);
@@ -3047,7 +3058,7 @@ export function ArchitectWorkspace() {
                 } model={show3D && (
                   <Architect3D
                     serviceStudy={hiddenServices === jobId ? null : currentServices}
-                    project={p}
+                    project={projectFor3D}
                     levelId={allLevels ? "all" : levelId}
                     selected={selected}
                     onSelect={setSelected}
