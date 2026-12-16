@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookMarked, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { readContextProfile, writeContextProfile, type ContextProfile as StoredContextProfile } from "./contextLogStore";
 import { MAX_PROJECT_NOTES, PROJECT_NOTE_MAX, sanitiseProjectNotes } from "./contextProfile";
+import { appendProjectNote, createProjectNotesWriter, type ProjectNotesChange } from "./projectNotesWriter";
 import { safeErrorText } from "../../lib/credentialShapes";
 
 export type MemoryCardProps = {
@@ -23,6 +24,22 @@ export function MemoryCard({ jobId, disabled = false }: MemoryCardProps) {
   const [editingText, setEditingText] = useState("");
   const activeJobRef = useRef(jobId);
   activeJobRef.current = jobId;
+  const profileRef = useRef<StoredContextProfile | null>(null);
+  profileRef.current = profile;
+  const pendingSaves = useRef(0);
+  // One writer per project: each change is saved after the one before it, starting from what that one saved.
+  const writeNotes = useMemo(() => createProjectNotesWriter<StoredContextProfile>({
+    read: async () => (await readContextProfile(jobId).catch(() => profileRef.current))?.projectNotes,
+    write: async (clean) => {
+      const existing = await readContextProfile(jobId).catch(() => profileRef.current);
+      return writeContextProfile({
+        jobId,
+        updatedAt: new Date().toISOString(),
+        notes: existing?.notes ?? profileRef.current?.notes ?? [],
+        ...(clean.length > 0 ? { projectNotes: clean } : {}),
+      });
+    },
+  }), [jobId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -55,44 +72,41 @@ export function MemoryCard({ jobId, disabled = false }: MemoryCardProps) {
   const slotNotes = profile?.notes ?? [];
   const busy = disabled || loading || saving;
 
-  async function persistProjectNotes(nextNotes: string[]) {
+  /** Saves one change to the notes. Changes made while an earlier one is still saving wait for it instead of being lost. */
+  async function persistProjectNotes(change: ProjectNotesChange): Promise<boolean> {
     const ownerJob = jobId;
-    if (!ownerJob || activeJobRef.current !== ownerJob) return;
+    if (!ownerJob || activeJobRef.current !== ownerJob) return false;
+    pendingSaves.current += 1;
     setSaving(true);
     setError(null);
     try {
-      const clean = sanitiseProjectNotes(nextNotes);
-      const existing = await readContextProfile(ownerJob).catch(() => profile);
-      if (activeJobRef.current !== ownerJob) return;
-      const saved = await writeContextProfile({
-        jobId: ownerJob,
-        updatedAt: new Date().toISOString(),
-        notes: existing?.notes ?? profile?.notes ?? [],
-        ...(clean.length > 0 ? { projectNotes: clean } : {}),
-      });
-      if (activeJobRef.current !== ownerJob) return;
-      setProfile(saved);
+      const saved = await writeNotes(change);
+      if (activeJobRef.current === ownerJob) setProfile(saved);
+      return true;
     } catch (err) {
       if (activeJobRef.current === ownerJob) {
         setError(err instanceof Error ? err.message : "Could not save project memory.");
       }
+      return false;
     } finally {
-      if (activeJobRef.current === ownerJob) setSaving(false);
+      pendingSaves.current -= 1;
+      if (activeJobRef.current === ownerJob && pendingSaves.current === 0) setSaving(false);
     }
   }
 
   async function handleAdd() {
     const clean = sanitiseProjectNotes([draft]);
     if (!clean.length || projectNotes.length >= MAX_PROJECT_NOTES) return;
-    await persistProjectNotes([...projectNotes, clean[0]!]);
-    if (activeJobRef.current === jobId) setDraft("");
+    // The box is cleared at once so the next note can be typed while this one saves; if the save fails the words come back.
+    setDraft("");
+    const ok = await persistProjectNotes(appendProjectNote(clean[0]!));
+    if (!ok && activeJobRef.current === jobId) setDraft((current) => current || clean[0]!);
   }
 
   async function handleSaveEdit(index: number) {
     const clean = sanitiseProjectNotes([editingText]);
     if (!clean.length) return;
-    const next = projectNotes.map((note, idx) => (idx === index ? clean[0]! : note));
-    await persistProjectNotes(next);
+    await persistProjectNotes((saved) => saved.map((note, idx) => (idx === index ? clean[0]! : note)));
     if (activeJobRef.current === jobId) {
       setEditingIndex(null);
       setEditingText("");
@@ -100,8 +114,7 @@ export function MemoryCard({ jobId, disabled = false }: MemoryCardProps) {
   }
 
   async function handleDelete(index: number) {
-    const next = projectNotes.filter((_, idx) => idx !== index);
-    await persistProjectNotes(next);
+    await persistProjectNotes((saved) => saved.filter((_, idx) => idx !== index));
     if (activeJobRef.current === jobId && editingIndex === index) {
       setEditingIndex(null);
       setEditingText("");
@@ -109,7 +122,7 @@ export function MemoryCard({ jobId, disabled = false }: MemoryCardProps) {
   }
 
   async function handleClearAll() {
-    await persistProjectNotes([]);
+    await persistProjectNotes(() => []);
     if (activeJobRef.current === jobId) {
       setEditingIndex(null);
       setEditingText("");
@@ -152,7 +165,7 @@ export function MemoryCard({ jobId, disabled = false }: MemoryCardProps) {
             type="text"
             data-testid="memory-note-input"
             maxLength={PROJECT_NOTE_MAX}
-            disabled={busy || projectNotes.length >= MAX_PROJECT_NOTES}
+            disabled={disabled || loading || projectNotes.length >= MAX_PROJECT_NOTES}
             placeholder="e.g. Colorbond Monument 1800mm boundary"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -167,7 +180,7 @@ export function MemoryCard({ jobId, disabled = false }: MemoryCardProps) {
             type="button"
             className="assistant-pill"
             data-testid="memory-note-add"
-            disabled={busy || !sanitiseProjectNotes([draft]).length || projectNotes.length >= MAX_PROJECT_NOTES}
+            disabled={disabled || loading || !sanitiseProjectNotes([draft]).length || projectNotes.length >= MAX_PROJECT_NOTES}
             onClick={() => void handleAdd()}
           >
             <Plus size={14} aria-hidden="true" />

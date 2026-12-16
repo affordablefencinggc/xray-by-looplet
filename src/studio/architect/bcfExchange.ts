@@ -479,6 +479,28 @@ export function saveBcfIssueStore(projectId: string, store: BcfIssueStore, stora
   storage.setItem(bcfIssueStorageKey(projectId), serialized);
 }
 
+/**
+ * A project backup carries the BCF topic store as the exact text saved on this device. It is checked first: a store that is
+ * damaged, too large or saved for another project is refused in words, so a backup never carries or restores it silently.
+ */
+export function validateBackedUpBcfIssues(raw: string | null | undefined, projectId: string): BcfIssueStore | null {
+  if (raw == null) return null;
+  if (raw.length > MAX_STORE_CHARS) fail("Backed-up BCF topics exceed the supported project-store size.");
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); }
+  catch { return fail("Backed-up BCF topics are not valid JSON."); }
+  const record = asRecord(parsed, "Backed-up BCF topics");
+  if (record.projectId !== projectId) fail("Backed-up BCF topics belong to a different project.");
+  return validateStore(record, projectId);
+}
+
+/** The project's saved BCF topic store for a backup: the stored text unchanged once it is valid, or null when there is none. */
+export function storedBcfIssuesForBackup(projectId: string, storage: Pick<Storage, "getItem">): string | null {
+  const raw = storage.getItem(bcfIssueStorageKey(projectId));
+  validateBackedUpBcfIssues(raw, projectId);
+  return raw;
+}
+
 export function loadBcfIssues(projectId: string, storage: StorageLike) {
   return loadBcfIssueStore(projectId, storage).issues;
 }

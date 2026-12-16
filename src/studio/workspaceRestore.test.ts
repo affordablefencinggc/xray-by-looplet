@@ -11,6 +11,8 @@ import { modelViewRecordKey } from "./modelViewSnapshot.ts";
 import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { createModelIssue, modelIssueArchive, modelIssueStorageKey } from "./modelIssues.ts";
 import { createFederationRecord, federationStorageKey } from "./modelFederation.ts";
+import { bcfIssueStorageKey, createBcfIssue, saveBcfIssues } from "./architect/bcfExchange.ts";
+import { demonstration } from "./architect/model.ts";
 import { inspectPlanBytes } from "./documents.ts";
 import { encodeBackupBytes } from "./projectBackup.ts";
 import { priceBookKey } from "./pricing/priceBooks.ts";
@@ -243,6 +245,29 @@ test("planner restores the saved model alignment, clears it for an explicit none
   const omitted = structuredClone(backup); delete omitted.records.modelFederation;
   assert.equal((await planRestoreMutations(omitted, false, read)).some(item => item.key === key), false, "an omitted record leaves the current alignment untouched");
   const foreign = structuredClone(backup); foreign.records.modelFederation = JSON.stringify({ ...record, projectId: "another-project" });
+  await assert.rejects(planRestoreMutations(foreign, false, read), /different project/);
+});
+
+test("planner restores BCF design-review topics, clears them for an explicit none, and preserves them for packages that omitted the record", async () => {
+  const target = createDefaultJob(), current = { ...target, revision: target.revision + 1 }, store = new Map<string, string>();
+  const project = demonstration(target.id), key = bcfIssueStorageKey(target.id);
+  const issue = createBcfIssue(project, { guid: "9a21d0bf-80ef-4c56-9c5a-12aebfd2c0b2", viewpointGuid: "43c11d32-76c8-4788-b8e1-1d7f403c20b2",
+    title: "Synthetic hold", description: "Synthetic test topic.", topicType: "Issue", topicStatus: "Open", createdAt: "2026-12-16T05:20:00.000Z", createdBy: "X-Ray reviewer", componentRefs: [] });
+  saveBcfIssues(target.id, [issue], { getItem: k => store.get(k) ?? null, setItem: (k, v) => { store.set(k, v); } });
+  const saved = store.get(key)!;
+  const backup: ProjectBackup = { format: BACKUP_FORMAT, createdAt: new Date().toISOString(), name: "BCF", job: target, records: { ...emptyBackupRecords(), bcfIssues: saved }, assets: [] };
+  const read = async (_storage: string, address: string) => address === FENCING_JOB_STORAGE_KEY ? JSON.stringify(current) : address === key ? "previous topics" : null;
+  const mutations = await planRestoreMutations(backup, false, read);
+  assert.equal(mutations.find(item => item.key === key)?.before, "previous topics");
+  assert.equal(mutations.find(item => item.key === key)?.after, saved);
+  const operation: RestoreOperation = { ...harness().saved(), phase: "prepared", backup: JSON.stringify(backup),
+    plan: { mutations, recoveryBackupId: crypto.randomUUID(), targetId: target.id, targetName: target.name } };
+  await validateRestorePlan(operation, backup);
+  const none = structuredClone(backup); none.records.bcfIssues = null;
+  assert.equal((await planRestoreMutations(none, false, read)).find(item => item.key === key)?.after, null, "an explicit none clears the saved topics");
+  const omitted = structuredClone(backup); delete omitted.records.bcfIssues;
+  assert.equal((await planRestoreMutations(omitted, false, read)).some(item => item.key === key), false, "an omitted record leaves the current topics untouched");
+  const foreign = structuredClone(backup); foreign.records.bcfIssues = saved.replace(JSON.stringify(target.id), JSON.stringify("another-project"));
   await assert.rejects(planRestoreMutations(foreign, false, read), /different project/);
 });
 

@@ -37,6 +37,11 @@
 }
 .workspace-readonly-error { color: #fecaca; font-size: 12px; }
 .workspace-readonly-body { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; overflow: hidden; }
+/* The workbench is a full-screen column (h-dvh). Under the read-only banner it must take only the height left, or its bottom
+   (the Diagnostics bar, and the last rows of every screen) is cut off and the closed Live assistant launcher covers content.
+   This rule used to live only in sourceBuilding.css, which loads with the 3D viewer, so every other screen was cut. */
+.workspace-readonly-body > .workspace-rails { flex: 1 1 0; min-height: 0; }
+.workspace-readonly-body .workbench { max-height: 100%; min-height: 0; }
 .workspace-readonly-body [data-readonly-disabled="true"] {
   opacity: 0.45 !important;
   cursor: not-allowed !important;

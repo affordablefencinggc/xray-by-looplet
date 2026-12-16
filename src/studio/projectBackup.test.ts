@@ -14,6 +14,8 @@ import { emptyPriceBookLibrary } from "./pricing/priceBooks.ts";
 import { BACKUP_EXCLUSIONS, BACKUP_FORMAT, backupContents, backupImportProblem, backupDigest, captureProjectBackup, decodeBackupBytes, emptyBackupRecords, parseProjectBackup, validateProjectBackup, type BackupCapturePort } from "./projectBackup.ts";
 import { addModelIssueComment, createModelIssue, filterModelIssues, modelIssueArchive, modelIssueStorageKey, modelIssuesCsv, parseModelIssueArchive, readModelIssues, writeModelIssues } from "./modelIssues.ts";
 import { createFederationRecord } from "./modelFederation.ts";
+import { bcfIssueStorageKey, createBcfIssue, saveBcfIssues, storedBcfIssuesForBackup } from "./architect/bcfExchange.ts";
+import { ifcGlobalId } from "./architect/ifc.ts";
 import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { browserRestorePorts } from "./workspaceRestoreStorage.ts";
 import {
@@ -47,6 +49,15 @@ async function fixture() {
     photo: async (projectId, id) => id === photo.content.id ? { ...photo.content, projectId } : null };
   const value = await captureProjectBackup(job, "Tender issue A", port);
   return { value, job, records, port, first, second, photo };
+}
+/** A synthetic BCF topic store exactly as the Design review panel saves it for a project. */
+function syntheticBcfStore(projectId: string): string {
+  const project = demonstration(projectId), wall = project.walls[0]!, storage = new Map<string, string>();
+  const issue = createBcfIssue(project, { guid: "9a21d0bf-80ef-4c56-9c5a-12aebfd2c0b1", viewpointGuid: "43c11d32-76c8-4788-b8e1-1d7f403c20b1",
+    title: "Synthetic engineering hold", description: "Synthetic test topic.", topicType: "Issue", topicStatus: "Open",
+    createdAt: "2026-12-16T05:20:00.000Z", createdBy: "X-Ray reviewer", componentRefs: [{ ifcGuid: ifcGlobalId(wall.id), elementId: wall.id, label: wall.name }] });
+  saveBcfIssues(projectId, [issue], { getItem: key => storage.get(key) ?? null, setItem: (key, value) => { storage.set(key, value); } });
+  return storage.get(bcfIssueStorageKey(projectId))!;
 }
 function recordedView(projectId: string, documentId: string, sourceSha256: string, annotation = "Check the north corner") {
   return JSON.stringify({
@@ -93,6 +104,24 @@ describe("portable main workspace backups", () => {
     wrongProject.records.modelFederation = JSON.stringify({ ...record, projectId: "another-project" });
     await assert.rejects(validateProjectBackup(wrongProject), /different project/);
     const damaged = structuredClone(value); damaged.records.modelFederation = "{not json";
+    await assert.rejects(validateProjectBackup(damaged), /not valid JSON/);
+  });
+  it("carries BCF design-review topics: optional in v4, refused in older formats, another project's or a damaged store", async () => {
+    const { value } = await fixture();
+    const raw = syntheticBcfStore(value.job.id);
+    assert.equal(storedBcfIssuesForBackup(value.job.id, { getItem: key => key === bcfIssueStorageKey(value.job.id) ? raw : null }), raw, "the stored text is carried unchanged");
+    assert.equal(storedBcfIssuesForBackup(value.job.id, { getItem: () => null }), null);
+    value.records.bcfIssues = raw;
+    assert.deepEqual(await parseProjectBackup(JSON.stringify(value)), value);
+    assert.ok(backupContents(value).records.includes("bcfIssues"));
+    const earlierV4 = structuredClone(value); delete earlierV4.records.bcfIssues;
+    assert.deepEqual(await parseProjectBackup(JSON.stringify(earlierV4)), earlierV4, "a v4 package written before BCF topics were backed up stays valid");
+    const v3 = structuredClone(value); v3.format = "xray.workspace-backup/v3"; delete v3.records.modelIssues; delete v3.records.modelFederation;
+    await assert.rejects(validateProjectBackup(v3), /BCF design-review topics require backup format v4/);
+    const wrongProject = structuredClone(value); wrongProject.records.bcfIssues = syntheticBcfStore("another-project");
+    await assert.rejects(validateProjectBackup(wrongProject), /different project/);
+    assert.throws(() => storedBcfIssuesForBackup(value.job.id, { getItem: () => syntheticBcfStore("another-project") }), /different project/, "a backup never carries another project's topics");
+    const damaged = structuredClone(value); damaged.records.bcfIssues = "{not json";
     await assert.rejects(validateProjectBackup(damaged), /not valid JSON/);
   });
   it("captures only validated recorded views bound to the backed-up project's current document hashes", async () => {

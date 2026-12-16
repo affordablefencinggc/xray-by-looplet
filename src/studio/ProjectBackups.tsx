@@ -28,7 +28,8 @@ const labels: Record<keyof BackupRecords, string> = { architecture: "Architectur
   sheetMetadata: "Source sheet names, order and archive state", priceBooks: "Supplier price books and priced worksheet",
   industryDrafts: "Industry drafts", modelViews: "Recorded model views (camera, selection and note)", modelIssues: "3D model issues and comment threads",
   presentScenes: "Present Mode saved camera scenes and sun presets",
-  collaborationPins: "Mid-drawing 2D/3D approval tags and staff/client review threads" };
+  collaborationPins: "Mid-drawing 2D/3D approval tags and staff/client review threads",
+  bcfIssues: "BCF design-review topics, comments and viewpoints" };
 const size = (bytes: number) => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 type BackupPreview = { projectId: string; value: ProjectBackup; imported: boolean; label: string };
 function problem(error: unknown) {

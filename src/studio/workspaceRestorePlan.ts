@@ -17,6 +17,7 @@ import { modelIssueStorageKey, validateBackedUpModelIssues } from "./modelIssues
 import { federationStorageKey, validateBackedUpFederation } from "./modelFederation.ts";
 import { validateBackedUpPresentScenes } from "./presentMode.ts";
 import { validateBackedUpCollaborationPins } from "./collaborationPins.ts";
+import { bcfIssueStorageKey, validateBackedUpBcfIssues } from "./architect/bcfExchange.ts";
 import type { RestoreMutation, RestoreOperation } from "./workspaceRestore.ts";
 
 type RestoreRead = (storage: RestoreMutation["storage"], key: string) => Promise<string | null>;
@@ -67,6 +68,10 @@ async function deriveRestoreMutations(backup: ProjectBackup, includeRates: boole
   if (backup.records.modelFederation !== undefined) {
     validateBackedUpFederation(backup.records.modelFederation, target.id);
     await add("local", federationStorageKey(target.id), "Saved model alignment", backup.records.modelFederation);
+  }
+  if (backup.records.bcfIssues !== undefined) {
+    validateBackedUpBcfIssues(backup.records.bcfIssues, target.id);
+    await add("local", bcfIssueStorageKey(target.id), "BCF design-review topics", backup.records.bcfIssues);
   }
   // An omitted record belongs to an older package: preserve, never infer deletion.
   if (backup.records.industryDrafts !== undefined) {

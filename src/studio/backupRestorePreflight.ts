@@ -17,6 +17,7 @@ import { backedUpModelViewRecords, backupDigest, backupPhotos, emptyBackupRecord
 import { modelViewRecordKey, parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { modelIssueStorageKey } from "./modelIssues.ts";
 import { federationStorageKey } from "./modelFederation.ts";
+import { bcfIssueStorageKey } from "./architect/bcfExchange.ts";
 import { PRESENT_SCENES_DB, PRESENT_SCENES_STORE } from "./presentMode.ts";
 import { COLLAB_PINS_DB, COLLAB_PINS_STORE } from "./collaborationPins.ts";
 import { readArchitectRawForBackup } from "./architect/architectIdb.ts";
@@ -82,6 +83,7 @@ export async function assessBackupRestore(
       ["industryDrafts", "Industry drafts", industryDraftKey(job.id)],
       ["modelIssues", "Model review issues", modelIssueStorageKey(job.id)],
       ["modelFederation", "Saved model alignment", federationStorageKey(job.id)],
+      ["bcfIssues", "BCF design-review topics", bcfIssueStorageKey(job.id)],
     ];
     for (const [record, label, key] of keys) put({ id: local(key), label, storage: "localStorage", key, scope, record, owner: job,
       policy: !incoming ? "preserve" : target.records[record] === undefined ? "unsupported" : "compare", next: incoming ? target.records[record] : undefined });
@@ -131,6 +133,7 @@ export async function assessBackupRestore(
   if (target.records.modelViews === undefined) warnings.push("This package did not capture recorded model views. Existing views are unsupported by this package and will be preserved.");
   if (target.records.modelIssues === undefined) warnings.push("This package did not capture model review issues. Existing issues are unsupported by this package and will be preserved.");
   if (target.records.modelFederation === undefined) warnings.push("This package did not capture the saved model alignment. An existing alignment is unsupported by this package and will be preserved.");
+  if (target.records.bcfIssues === undefined) warnings.push("This package did not capture BCF design-review topics. Existing topics are unsupported by this package and will be preserved.");
   warnings.push("Only supported per-project stores and source identities listed here are inspected. Separate construction-runtime jobs, viewer preferences and unknown/orphaned source records are outside this package.");
 
   const originals = new Map<string, { kind: "plan" | "photo"; id: string; name: string; incoming: boolean; expected: string | null;

@@ -822,6 +822,15 @@
   .measure-workspace { grid-template-columns: minmax(520px, 1fr) 300px; }
 }
 
+/* Checks stacks by the width it is given, not by the window's width. With the Live assistant docked beside it on a 1440 px
+   screen it got about 756 px, and the Design geometry check column was squeezed beside an overview that was mostly empty. */
+.workspace-central-content:has(> .review-workspace) { container: review-checks / inline-size; }
+@container review-checks (max-width: 900px) {
+  .review-workspace { grid-template-columns: minmax(0, 1fr); }
+  .review-workspace .review-blockers,
+  .review-workspace .review-decisions { min-height: auto; }
+  .review-workspace .review-blockers { border-right: 0; border-bottom: 1px solid var(--color-line); }
+}
 @media (min-width: 761px) and (max-width: 940px) {
   .studio-layout { grid-template-columns: minmax(0, 1fr) !important; }
   .studio-right-rail { display: none; }
