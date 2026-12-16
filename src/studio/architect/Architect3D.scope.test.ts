@@ -27,6 +27,7 @@ function exportedFunctionText(path: string, name: string): string {
 
 const helperNames = [
   "createArchitect3DScope",
+  "architect3DGeometrySignature",
   "architect3DScopedStateForProject",
   "architect3DScopeIsCurrent",
   "navigateArchitect3DInScope",
@@ -42,6 +43,7 @@ writeFileSync(
     [
       ...helperNames.map((name) => exportedFunctionText(componentPath, name)),
       "exports.createArchitect3DScope = createArchitect3DScope;",
+      "exports.architect3DGeometrySignature = architect3DGeometrySignature;",
       "exports.architect3DScopedStateForProject = architect3DScopedStateForProject;",
       "exports.architect3DScopeIsCurrent = architect3DScopeIsCurrent;",
       "exports.navigateArchitect3DInScope = navigateArchitect3DInScope;",
@@ -52,11 +54,27 @@ writeFileSync(
 );
 
 type Project = { id: string; revision: number };
+type GeometryProject = {
+  levels: Array<{ id: string; elevation: number; height: number }>;
+  walls: Array<{ id: string }>;
+  slabs: Array<{ id: string }>;
+  openings: Array<{ id: string }>;
+  roofs: Array<{ id: string }>;
+  stairs?: Array<{ id: string }>;
+  columns?: Array<{ id: string }>;
+  beams?: Array<{ id: string }>;
+  balustrades?: Array<{ id: string }>;
+  skylights?: Array<{ id: string }>;
+  servicePoints?: Array<{ id: string }>;
+  footings?: Array<{ id: string }>;
+  trusses?: Array<{ id: string }>;
+};
 type Scope = { projectId: string; revision: number; generation: number };
 type Scoped<T> = { projectId: string; value: T };
 type Harness = {
   architectWalkPoint(point: { x: number; y: number; z: number }, floor: string | undefined, normalY: number, ray: { x: number; z: number }): { x: number; z: number; elevation: number; level: string; yaw: number } | null;
   createArchitect3DScope(project: Project, generation: number): Scope;
+  architect3DGeometrySignature(project: GeometryProject): string;
   architect3DScopedStateForProject<T extends { projectId: string }>(
     value: T | null,
     projectId: string,
@@ -309,4 +327,36 @@ test("R-04: Architect3D applies lifecycle visibility filters and publishes visib
   assert.match(source, /m\.visible = visibleEntityIds\.has\(id\)/);
   assert.match(source, /candidate\.object\.visible/);
   assert.match(source, /dataset\.visibleObjectIds/);
+});
+
+test("Architect3D fullSig includes geometry fingerprint so progressive drafting on the same revision never stays blank", () => {
+  const emptyFiltered: GeometryProject = {
+    levels: [{ id: "lvl-0", elevation: 0, height: 2700 }],
+    walls: [],
+    slabs: [],
+    openings: [],
+    roofs: [],
+  };
+  const step1Wall: GeometryProject = {
+    ...emptyFiltered,
+    walls: [{ id: "w-1" }],
+  };
+  const step2Full: GeometryProject = {
+    ...step1Wall,
+    walls: [{ id: "w-1" }, { id: "w-2" }],
+    slabs: [{ id: "s-1" }],
+    roofs: [{ id: "r-1" }],
+  };
+  const sig0 = harness.architect3DGeometrySignature(emptyFiltered);
+  const sig1 = harness.architect3DGeometrySignature(step1Wall);
+  const sig2 = harness.architect3DGeometrySignature(step2Full);
+  assert.notEqual(sig0, sig1, "revealing the first wall must change the 3D geometry signature");
+  assert.notEqual(sig1, sig2, "revealing remaining walls, slabs, and roof must change the 3D geometry signature");
+  assert.equal(
+    harness.architect3DGeometrySignature({ ...step2Full }),
+    sig2,
+    "unchanged geometry keeps the same signature so secondary hydration still short-circuits",
+  );
+  assert.match(source, /const geomSig = architect3DGeometrySignature\(p\);/);
+  assert.match(source, /const fullSig = `\$\{p\.id\}\|\$\{p\.revision\}\|\$\{geomSig\}\|/);
 });

@@ -169,6 +169,46 @@ export function createArchitect3DScope(
   return { projectId: project.id, revision: project.revision, generation };
 }
 
+/**
+ * Lightweight geometry fingerprint so filtered views of the same revision (such as
+ * progressive Live Assistant drafting via filterProjectForDrafting) never collide in
+ * Architect3D's duplicate-update guard while secondary UI hydration still short-circuits.
+ */
+export function architect3DGeometrySignature(
+  p: Pick<
+    ArchitectProject,
+    | "levels"
+    | "walls"
+    | "slabs"
+    | "openings"
+    | "roofs"
+    | "stairs"
+    | "columns"
+    | "beams"
+    | "balustrades"
+    | "skylights"
+    | "servicePoints"
+    | "footings"
+    | "trusses"
+  >,
+): string {
+  return [
+    p.levels.map((x) => `${x.id}:${x.elevation}:${x.height}`).join(","),
+    p.walls.map((x) => x.id).join(","),
+    p.slabs.map((x) => x.id).join(","),
+    p.openings.map((x) => x.id).join(","),
+    p.roofs.map((x) => x.id).join(","),
+    (p.stairs ?? []).map((x) => x.id).join(","),
+    (p.columns ?? []).map((x) => x.id).join(","),
+    (p.beams ?? []).map((x) => x.id).join(","),
+    (p.balustrades ?? []).map((x) => x.id).join(","),
+    (p.skylights ?? []).map((x) => x.id).join(","),
+    (p.servicePoints ?? []).map((x) => x.id).join(","),
+    (p.footings ?? []).map((x) => x.id).join(","),
+    (p.trusses ?? []).map((x) => x.id).join(","),
+  ].join(";");
+}
+
 /** Never render a project-local 3D control state in a different project. */
 export function architect3DScopedStateForProject<T extends { projectId: string }>(
   value: T | null,
@@ -739,7 +779,8 @@ export function Architect3D({
       const clipping = threeSectionPlanes(section);
       const visKey = JSON.stringify(visibility);
       const secKey = sectionData.length ? JSON.stringify(section) : "none";
-      const fullSig = `${p.id}|${p.revision}|${l}|${s ?? ""}|${roofs ? 1 : 0}|${showLifecycleColors ? 1 : 0}|${visKey}|${secKey}|${study ? JSON.stringify(study.routes) : ""}`;
+      const geomSig = architect3DGeometrySignature(p);
+      const fullSig = `${p.id}|${p.revision}|${geomSig}|${l}|${s ?? ""}|${roofs ? 1 : 0}|${showLifecycleColors ? 1 : 0}|${visKey}|${secKey}|${study ? JSON.stringify(study.routes) : ""}`;
       // Skip duplicate rebuilds fired on the same project revision by secondary state hydration effects.
       if (fullSig === lastUpdateSig && priorSceneScope?.projectId === scope.projectId) {
         invalidate();
