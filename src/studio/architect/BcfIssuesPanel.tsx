@@ -290,24 +290,39 @@ function IssueDetail({ issue, onAddComment, comment, setComment, disabled }: {
     issue.attachments.find((item) => /\.png$/i.test(item.path));
   return (
     <article className="bcf-detail" aria-label={`BCF topic ${issue.title}`}>
-      <h3>{issue.title}</h3>
-      <p className="bcf-topic-status">{issue.topicType} · {issue.topicStatus}</p>
-      {snapshot && (
-        <figure className="bcf-snapshot">
-          <img src={`data:image/png;base64,${snapshot.base64}`} alt={`Viewpoint snapshot for ${issue.title}`} style={{ maxWidth: 240, height: "auto", border: "1px solid var(--color-line)" }} />
-        </figure>
+      <div className="bcf-detail-head">
+        <h3>{issue.title}</h3>
+        <p className="bcf-topic-status">{issue.topicType} · {issue.topicStatus}</p>
+      </div>
+      {(snapshot || issue.description) && (
+        <div className={`bcf-detail-hero${snapshot ? "" : " no-snapshot"}`}>
+          {snapshot && (
+            <figure className="bcf-snapshot">
+              <img src={`data:image/png;base64,${snapshot.base64}`} alt={`Viewpoint snapshot for ${issue.title}`} />
+              <figcaption>3D Viewpoint Snapshot</figcaption>
+            </figure>
+          )}
+          {issue.description && <p className="bcf-description">{issue.description}</p>}
+        </div>
       )}
-      {issue.description && <p className="bcf-description">{issue.description}</p>}
       <h4>Referenced IFC parts</h4>
       {issue.componentRefs.length ? (
         <ul className="bcf-reference-list">
-          {issue.componentRefs.map((reference) => <li key={reference.ifcGuid}>{reference.label} <code>{reference.ifcGuid}</code>{reference.elementId ? " · linked to this design" : " · not present in this design"}</li>)}
+          {issue.componentRefs.map((reference) => <li key={reference.ifcGuid}><span>{reference.label}</span> <code>{reference.ifcGuid}</code><span>{reference.elementId ? "· linked to this design" : "· not present in this design"}</span></li>)}
         </ul>
       ) : <p className="bcf-empty">No IFC parts are linked to this topic.</p>}
       <h4>Discussion</h4>
       {issue.comments.length ? (
         <ol className="bcf-comments">
-          {issue.comments.map((entry) => <li key={entry.guid}><b>{entry.author}</b><time dateTime={entry.date}>{new Date(entry.date).toISOString().slice(0, 16).replace("T", " ")} UTC</time><p>{entry.text}</p></li>)}
+          {issue.comments.map((entry) => (
+            <li key={entry.guid}>
+              <div className="bcf-comment-meta">
+                <b>{entry.author}</b>
+                <time dateTime={entry.date}>{new Date(entry.date).toISOString().slice(0, 16).replace("T", " ")} UTC</time>
+              </div>
+              <p>{entry.text}</p>
+            </li>
+          ))}
         </ol>
       ) : <p className="bcf-empty">No comments in this topic yet.</p>}
       <form className="bcf-comment-form" onSubmit={onAddComment}>
