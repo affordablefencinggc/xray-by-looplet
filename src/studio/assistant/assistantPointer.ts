@@ -1350,7 +1350,7 @@ function pushFeedEntry(
     return [...prev];
   }
   const marked = prev.map((entry) => (entry.status === "active" ? { ...entry, status: "done" as const } : entry));
-  return [...marked, { id: ++feedSeq, label: clean, coords, status: "active" as const }].slice(-6);
+  return [...marked, { id: ++feedSeq, label: clean, coords, status: "active" as const }].slice(-12);
 }
 
 function scheduleDoneSettle() {
@@ -1558,7 +1558,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
     },
 
     waitForDraftingPlayback: async (cancel) => {
-      if (!get().drafting || draftingRafId === null || !get().visible || cancel?.aborted) {
+      if (!get().drafting || draftingRaf === null || !get().visible || cancel?.aborted) {
         return;
       }
       await new Promise<void>((resolve) => {

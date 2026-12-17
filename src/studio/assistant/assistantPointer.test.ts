@@ -427,20 +427,22 @@ describe("Live Assistant on-screen mouse pointer", () => {
 
     assert.equal(buildFormPreMountPlan("read_project_context"), null);
 
-    // Verify translucent CAD scope reticle + live coordinate HUD + side dot-point feed contracts
+    // Verify translucent CAD scope reticle + NO floating cursor pill + unified growing bottom-left dock
     const overlaySrc = readFileSync(resolve(import.meta.dirname, "AssistantPointerOverlay.tsx"), "utf8");
     assert.match(overlaySrc, /assistant-pointer-crosshair/);
     assert.match(overlaySrc, /is-active-scope/);
-    assert.match(overlaySrc, /assistant-pointer-coords/);
-    assert.match(overlaySrc, /assistant-pointer-feed/);
+    assert.match(overlaySrc, /assistant-pointer-dock/);
+    assert.match(overlaySrc, /assistant-pointer-feed-list/);
+    assert.doesNotMatch(overlaySrc, /assistant-pointer-tag/);
 
     const api = useAssistantPointer.getState();
     api.startTurn("ChatGPT");
-    api.notifyToolStart("update_site_survey", { lotPlan: "Lot 412 RP214890" });
-    api.notifyToolStart("draw_architect_elements", { operations: [{ kind: "wall" }] });
+    for (let i = 0; i < 10; i++) {
+      api.notifyToolStart(i % 2 === 0 ? "update_site_survey" : "draw_architect_elements", { lotPlan: `Step ${i}` });
+    }
     const feed = useAssistantPointer.getState().actionFeed;
-    assert.equal(feed.length, 2);
+    assert.equal(feed.length, 10, "Unified dock grows taller up to 12 items when multiple actions happen");
     assert.equal(feed[0]?.status, "done");
-    assert.equal(feed[1]?.status, "active");
+    assert.equal(feed[9]?.status, "active");
   });
 });

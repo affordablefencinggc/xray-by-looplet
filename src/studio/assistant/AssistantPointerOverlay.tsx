@@ -99,9 +99,13 @@ function projectPlanPointToScreen(worldPt: readonly [number, number]): { x: numb
   if (!ctm) return null;
   const mapped = new DOMPoint(worldPt[0], worldPt[1]).matrixTransform(ctm);
   if (!Number.isFinite(mapped.x) || !Number.isFinite(mapped.y)) return null;
-  // Clamp gently inside the visible SVG frame so the cursor arrow stays over the plan canvas.
-  const x = Math.max(rect.left + 8, Math.min(rect.right - 8, mapped.x));
-  const y = Math.max(rect.top + 8, Math.min(rect.bottom - 8, mapped.y));
+  // Clamp strictly inside the visible 2D SVG canvas above the bottom status bar so the CAD scope never leaks off-canvas.
+  const maxY = Math.min(rect.bottom, window.innerHeight - 64) - 18;
+  const minY = Math.max(rect.top, 0) + 18;
+  const maxX = Math.min(rect.right, window.innerWidth) - 18;
+  const minX = Math.max(rect.left, 0) + 18;
+  const x = Math.max(minX, Math.min(maxX, mapped.x));
+  const y = Math.max(minY, Math.min(Math.max(minY, maxY), mapped.y));
   return { x, y };
 }
 
@@ -522,48 +526,54 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
                 />
               </svg>
             )}
-            <div className={`assistant-pointer-tag${isCadCrosshair ? " is-cad-hud" : ""}`}>
-              <span className="assistant-pointer-dot" />
-              <span className="assistant-pointer-provider">{providerLabel}</span>
-              {cadCoordText && <span className="assistant-pointer-coords">{cadCoordText}</span>}
-              <span className="assistant-pointer-label">{label || "Working…"}</span>
-              {formAction?.typing && <span className="assistant-pointer-typing-caret" aria-hidden="true" />}
-            </div>
           </div>
-          {actionFeed.length > 0 && viewportWidth >= 768 && (
-            <aside className="assistant-pointer-feed" data-testid="assistant-pointer-feed" aria-hidden="true">
-              <div className="assistant-pointer-feed-head">
-                <span className="assistant-pointer-dot" />
-                <span>{providerLabel} · Live actions</span>
-              </div>
-              <ul className="assistant-pointer-feed-list">
-                {actionFeed.map((item) => (
-                  <li key={item.id} className={`assistant-pointer-feed-item is-${item.status}`}>
-                    <span className="assistant-pointer-feed-bullet" />
-                    <span className="assistant-pointer-feed-text">{item.label}</span>
-                    {item.coords && <span className="assistant-pointer-feed-coords">{item.coords}</span>}
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          )}
         </div>
       )}
       {showQuickPill && (
-        <button
-          type="button"
-          className={`assistant-pointer-quick-pill${visible ? "" : " is-hidden"}`}
-          data-testid="assistant-pointer-quick-toggle"
-          aria-pressed={visible}
-          aria-label={visible ? "Hide assistant mouse" : "Show assistant mouse"}
-          title={visible ? "Hide the live assistant's on-screen mouse" : "Show the live assistant's on-screen mouse"}
-          onClick={toggleVisible}
+        <aside
+          className={`assistant-pointer-dock${visible ? "" : " is-hidden"}`}
+          data-testid="assistant-pointer-feed"
+          aria-label="Live assistant actions"
         >
-          <span className="assistant-pointer-quick-pill-dot" aria-hidden="true" />
-          <MousePointer2 size={13} aria-hidden="true" />
-          <span>{visible ? "Hide AI mouse" : "Show AI mouse"}</span>
-          {visible ? <EyeOff size={13} aria-hidden="true" /> : <Eye size={13} aria-hidden="true" />}
-        </button>
+          <div className="assistant-pointer-dock-head">
+            <span className="assistant-pointer-dock-title">
+              <span className="assistant-pointer-quick-pill-dot" aria-hidden="true" />
+              <MousePointer2 size={12} aria-hidden="true" />
+              <span>{visible ? `${providerLabel} · Live actions` : "AI mouse hidden"}</span>
+            </span>
+            <button
+              type="button"
+              className="assistant-pointer-dock-toggle"
+              data-testid="assistant-pointer-quick-toggle"
+              aria-pressed={visible}
+              aria-label={visible ? "Hide assistant mouse" : "Show assistant mouse"}
+              title={visible ? "Hide the live assistant's on-screen mouse" : "Show the live assistant's on-screen mouse"}
+              onClick={toggleVisible}
+            >
+              <span>{visible ? "Hide" : "Show"}</span>
+              {visible ? <EyeOff size={12} aria-hidden="true" /> : <Eye size={12} aria-hidden="true" />}
+            </button>
+          </div>
+          {visible && (actionFeed.length > 0 || label) && (
+            <ul className="assistant-pointer-feed-list">
+              {(actionFeed.length > 0
+                ? actionFeed
+                : [{ id: 0, label: label || "Working…", coords: cadCoordText ?? undefined, status: "active" as const }]
+              ).map((item, idx, list) => {
+                const isLatestActive = item.status === "active" && idx === list.length - 1;
+                const displayCoords = item.coords ?? (isLatestActive ? cadCoordText ?? undefined : undefined);
+                return (
+                  <li key={item.id} className={`assistant-pointer-feed-item is-${item.status}`}>
+                    <span className="assistant-pointer-feed-bullet" />
+                    <span className="assistant-pointer-feed-text">{item.label}</span>
+                    {displayCoords && <span className="assistant-pointer-feed-coords">{displayCoords}</span>}
+                    {isLatestActive && formAction?.typing && <span className="assistant-pointer-typing-caret" aria-hidden="true" />}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </aside>
       )}
     </>,
     document.body,
