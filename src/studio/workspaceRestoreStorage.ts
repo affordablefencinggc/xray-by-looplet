@@ -9,6 +9,7 @@ import { createBrowserPhotoStore } from "./evidence.ts";
 import { MATERIALS_DB, restoreMaterialDatabase } from "./projectMaterialsPersistence.ts";
 import { PRESENT_SCENES_DB, PRESENT_SCENES_STORE, readRawPresentScenes } from "./presentMode.ts";
 import { COLLAB_PINS_DB, COLLAB_PINS_STORE, readRawProjectPins } from "./collaborationPins.ts";
+import { compareWriteRawProjectMemory, readRawProjectMemory } from "./assistant/contextLogStore.ts";
 import { MAX_LOCAL_MIRROR_CHARS, readArchitectRawForBackup, syncRestoredArchitectToIdb } from "./architect/architectIdb.ts";
 import { readModuleRecordAsync, syncRestoredModuleToIdb } from "./persistence/moduleIdbCache.ts";
 
@@ -116,6 +117,7 @@ function browserReadPorts() {
     },
     readPresentScenes: readRawPresentScenes,
     readCollaborationPins: readRawProjectPins,
+    readProjectMemory: readRawProjectMemory,
     plan: (projectId: string, revision: ProjectBackup["job"]["documents"][number]) => plans.get(projectId, revision),
     photo: (projectId: string, id: string, expected: ProjectBackup["job"]["photos"][number]) => photos.get(projectId, id, expected) };
 }
@@ -131,6 +133,9 @@ async function readRecord(storage: RestoreMutation["storage"], key: string): Pro
       return await readArchitectRawForBackup(projectId);
     }
     return localStorage.getItem(key);
+  }
+  if (storage === "projectMemory") {
+    return readRawProjectMemory(key);
   }
   const [database, storeName, label] = storage === "presentScenes"
     ? [PRESENT_SCENES_DB, PRESENT_SCENES_STORE, "Present Mode scenes"]
@@ -180,6 +185,7 @@ export async function compareWriteLocalRestore(item: RestoreMutation, expected: 
 }
 async function compareWrite(item: RestoreMutation, expected: string | null, value: string | null) {
   if (item.storage === "local") return compareWriteLocalRestore(item, expected, value);
+  if (item.storage === "projectMemory") return compareWriteRawProjectMemory(item.key, expected, value);
   const [database, storeName, label] = item.storage === "presentScenes"
     ? [PRESENT_SCENES_DB, PRESENT_SCENES_STORE, "Present Mode scenes"]
     : item.storage === "collaborationPins"

@@ -7,6 +7,7 @@ import { createBrowserPhotoStore } from "./evidence";
 import { restoreMaterialDatabase } from "./projectMaterialsPersistence";
 import { readRawPresentScenes } from "./presentMode";
 import { readRawProjectPins } from "./collaborationPins";
+import { readRawProjectMemory } from "./assistant/contextLogStore";
 import { useStudio } from "./store";
 import "./backupRestoreReview.css";
 import { stageWorkspaceRestore } from "./workspaceRestoreStorage";
@@ -39,6 +40,7 @@ export function BackupRestoreReview({ backup }: { backup: ProjectBackup }) {
         },
         readPresentScenes: readRawPresentScenes,
         readCollaborationPins: readRawProjectPins,
+        readProjectMemory: readRawProjectMemory,
         plan: (projectId, revision) => plans.get(projectId, revision), photo: (projectId, id, expected) => photos.get(projectId, id, expected),
       }, { restoreReferenceRates: includeRates, expectedFingerprint: fresh ? undefined : review?.fingerprint });
       if (ticket === generation.current) setReview(next);

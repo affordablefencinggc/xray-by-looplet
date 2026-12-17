@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const WORKSPACE_ACCESS_LOCK = "xray:editing-workspace:v1";
-const mutationSchema = z.object({ storage: z.enum(["local", "materials", "presentScenes", "collaborationPins"]), key: z.string().min(1), label: z.string(), before: z.string().nullable(), after: z.string().nullable() }).strict();
+const mutationSchema = z.object({ storage: z.enum(["local", "materials", "presentScenes", "collaborationPins", "projectMemory"]), key: z.string().min(1), label: z.string(), before: z.string().nullable(), after: z.string().nullable() }).strict();
 export type RestoreMutation = z.infer<typeof mutationSchema>;
 export const restoreOperationSchema = z.object({
   schema: z.literal("xray.restore/v1"), id: z.string().uuid(), revision: z.number().int().positive(),

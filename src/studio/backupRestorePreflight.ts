@@ -18,6 +18,8 @@ import { modelViewRecordKey, parseStoredModelViewRecord } from "./modelViewSnaps
 import { modelIssueStorageKey } from "./modelIssues.ts";
 import { federationStorageKey } from "./modelFederation.ts";
 import { bcfIssueStorageKey } from "./architect/bcfExchange.ts";
+import { siteSurveyStorageKey } from "./architect/siteSurvey.ts";
+import { CONTEXT_LOG_DATABASE, PROFILE_STORE } from "./assistant/contextLogStore.ts";
 import { PRESENT_SCENES_DB, PRESENT_SCENES_STORE } from "./presentMode.ts";
 import { COLLAB_PINS_DB, COLLAB_PINS_STORE } from "./collaborationPins.ts";
 import { readArchitectRawForBackup } from "./architect/architectIdb.ts";
@@ -29,6 +31,7 @@ export type BackupRestoreReadPorts = {
   readMaterials(jobId: string): Promise<string | null>;
   readPresentScenes?(jobId: string): Promise<string | null>;
   readCollaborationPins?(jobId: string): Promise<string | null>;
+  readProjectMemory?(jobId: string): Promise<string | null>;
   plan(projectId: string, expectedDocumentRevision: DocumentRevision): Promise<ProjectStoredPlanContent | null>;
   photo(projectId: string, id: string, expected: FencingJob["photos"][number]): Promise<StoredPhotoContent | null>;
 };
@@ -84,6 +87,7 @@ export async function assessBackupRestore(
       ["modelIssues", "Model review issues", modelIssueStorageKey(job.id)],
       ["modelFederation", "Saved model alignment", federationStorageKey(job.id)],
       ["bcfIssues", "BCF design-review topics", bcfIssueStorageKey(job.id)],
+      ["siteSurvey", "Site survey & covenant rules", siteSurveyStorageKey(job.id)],
     ];
     for (const [record, label, key] of keys) put({ id: local(key), label, storage: "localStorage", key, scope, record, owner: job,
       policy: !incoming ? "preserve" : target.records[record] === undefined ? "unsupported" : "compare", next: incoming ? target.records[record] : undefined });
@@ -93,6 +97,8 @@ export async function assessBackupRestore(
       scope, record: "presentScenes", owner: job, policy: !incoming ? "preserve" : target.records.presentScenes === undefined ? "unsupported" : "compare", next: incoming ? target.records.presentScenes : undefined });
     put({ id: `collaborationPins:${job.id}`, label: "2D/3D approval tags", storage: "IndexedDB", database: COLLAB_PINS_DB, store: COLLAB_PINS_STORE, key: job.id,
       scope, record: "collaborationPins", owner: job, policy: !incoming ? "preserve" : target.records.collaborationPins === undefined ? "unsupported" : "compare", next: incoming ? target.records.collaborationPins : undefined });
+    put({ id: `projectMemory:${job.id}`, label: "Project memory notes", storage: "IndexedDB", database: CONTEXT_LOG_DATABASE, store: PROFILE_STORE, key: job.id,
+      scope, record: "projectMemory", owner: job, policy: !incoming ? "preserve" : target.records.projectMemory === undefined ? "unsupported" : "compare", next: incoming ? target.records.projectMemory : undefined });
     for (const doc of job.documents) {
       const identity = sheetSourceIdentity(job.id, doc);
       if (!identity) continue;
@@ -134,6 +140,8 @@ export async function assessBackupRestore(
   if (target.records.modelIssues === undefined) warnings.push("This package did not capture model review issues. Existing issues are unsupported by this package and will be preserved.");
   if (target.records.modelFederation === undefined) warnings.push("This package did not capture the saved model alignment. An existing alignment is unsupported by this package and will be preserved.");
   if (target.records.bcfIssues === undefined) warnings.push("This package did not capture BCF design-review topics. Existing topics are unsupported by this package and will be preserved.");
+  if (target.records.siteSurvey === undefined) warnings.push("This package did not capture site survey boundaries or covenant rules. Existing survey data is unsupported by this package and will be preserved.");
+  if (target.records.projectMemory === undefined) warnings.push("This package did not capture project memory notes. Existing project memory is unsupported by this package and will be preserved.");
   warnings.push("Only supported per-project stores and source identities listed here are inspected. Separate construction-runtime jobs, viewer preferences and unknown/orphaned source records are outside this package.");
 
   const originals = new Map<string, { kind: "plan" | "photo"; id: string; name: string; incoming: boolean; expected: string | null;
@@ -165,7 +173,9 @@ export async function assessBackupRestore(
             ? await (ports.readPresentScenes?.(entry.key) ?? Promise.resolve(null))
             : entry.record === "collaborationPins"
               ? await (ports.readCollaborationPins?.(entry.key) ?? Promise.resolve(null))
-              : await ports.readMaterials(entry.key);
+              : entry.record === "projectMemory"
+                ? await (ports.readProjectMemory?.(entry.key) ?? Promise.resolve(null))
+                : await ports.readMaterials(entry.key);
         if (value === null && entry.storage === "localStorage" && typeof indexedDB !== "undefined" && indexedDB !== null) {
           if (entry.record === "priceBooks") {
             value = await readModuleRecordAsync(entry.key, null);

@@ -15,6 +15,8 @@ import { BACKUP_EXCLUSIONS, BACKUP_FORMAT, backupContents, backupImportProblem, 
 import { addModelIssueComment, createModelIssue, filterModelIssues, modelIssueArchive, modelIssueStorageKey, modelIssuesCsv, parseModelIssueArchive, readModelIssues, writeModelIssues } from "./modelIssues.ts";
 import { createFederationRecord } from "./modelFederation.ts";
 import { bcfIssueStorageKey, createBcfIssue, saveBcfIssues, storedBcfIssuesForBackup } from "./architect/bcfExchange.ts";
+import { createLot412BenchmarkDraft, siteSurveyStorageKey, storedSiteSurveyForBackup } from "./architect/siteSurvey.ts";
+import { validateBackedUpProjectMemory } from "./assistant/contextLogStore.ts";
 import { ifcGlobalId } from "./architect/ifc.ts";
 import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { browserRestorePorts } from "./workspaceRestoreStorage.ts";
@@ -123,6 +125,46 @@ describe("portable main workspace backups", () => {
     assert.throws(() => storedBcfIssuesForBackup(value.job.id, { getItem: () => syntheticBcfStore("another-project") }), /different project/, "a backup never carries another project's topics");
     const damaged = structuredClone(value); damaged.records.bcfIssues = "{not json";
     await assert.rejects(validateProjectBackup(damaged), /not valid JSON/);
+  });
+  it("carries siteSurvey and projectMemory: optional in v4, refused in older formats, another project's or damaged", async () => {
+    const { value } = await fixture();
+    const surveyRaw = JSON.stringify(createLot412BenchmarkDraft(value.job.id));
+    const memoryRaw = JSON.stringify({
+      jobId: value.job.id,
+      updatedAt: "2026-12-17T06:00:00.000Z",
+      notes: ["Lot 412 RP214890"],
+      projectNotes: ["35% max site cover (284.20 m²)", "6.4 m Tallowwood TPZ zero-works"],
+    });
+    assert.equal(storedSiteSurveyForBackup(value.job.id, { getItem: key => key === siteSurveyStorageKey(value.job.id) ? surveyRaw : null }), surveyRaw);
+    assert.equal(validateBackedUpProjectMemory(memoryRaw, value.job.id)?.projectNotes?.length, 2);
+    value.records.siteSurvey = surveyRaw;
+    value.records.projectMemory = memoryRaw;
+    assert.deepEqual(await parseProjectBackup(JSON.stringify(value)), value);
+    assert.ok(backupContents(value).records.includes("siteSurvey"));
+    assert.ok(backupContents(value).records.includes("projectMemory"));
+
+    const earlierV4 = structuredClone(value);
+    delete earlierV4.records.siteSurvey;
+    delete earlierV4.records.projectMemory;
+    assert.deepEqual(await parseProjectBackup(JSON.stringify(earlierV4)), earlierV4, "earlier v4 backups remain valid");
+
+    const v3Survey = structuredClone(value);
+    v3Survey.format = "xray.workspace-backup/v3";
+    delete v3Survey.records.modelIssues; delete v3Survey.records.modelFederation; delete v3Survey.records.projectMemory;
+    await assert.rejects(validateProjectBackup(v3Survey), /Site survey boundaries and covenant rules require backup format v4/);
+
+    const v3Mem = structuredClone(value);
+    v3Mem.format = "xray.workspace-backup/v3";
+    delete v3Mem.records.modelIssues; delete v3Mem.records.modelFederation; delete v3Mem.records.siteSurvey;
+    await assert.rejects(validateProjectBackup(v3Mem), /Project memory notes require backup format v4/);
+
+    const wrongSurvey = structuredClone(value);
+    wrongSurvey.records.siteSurvey = JSON.stringify(createLot412BenchmarkDraft("another-project"));
+    await assert.rejects(validateProjectBackup(wrongSurvey), /different project/);
+
+    const wrongMem = structuredClone(value);
+    wrongMem.records.projectMemory = memoryRaw.replace(JSON.stringify(value.job.id), JSON.stringify("another-project"));
+    await assert.rejects(validateProjectBackup(wrongMem), /different project/);
   });
   it("captures only validated recorded views bound to the backed-up project's current document hashes", async () => {
     const { value, first } = await fixture();

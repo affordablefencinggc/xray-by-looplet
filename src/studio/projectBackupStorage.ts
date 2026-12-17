@@ -19,6 +19,8 @@ import { storedFederationForBackup } from "./modelFederation.ts";
 import { readRawPresentScenes, validateBackedUpPresentScenes } from "./presentMode.ts";
 import { readRawProjectPins, validateBackedUpCollaborationPins } from "./collaborationPins.ts";
 import { storedBcfIssuesForBackup } from "./architect/bcfExchange.ts";
+import { storedSiteSurveyForBackup } from "./architect/siteSurvey.ts";
+import { readRawProjectMemory, validateBackedUpProjectMemory } from "./assistant/contextLogStore.ts";
 
 export const BACKUP_DATABASE = "xray-workspace-backups-v1";
 const summarySchema = z.object({
@@ -69,6 +71,8 @@ export async function readBackupRecords(jobId: string, job: FencingJob): Promise
   validateBackedUpPresentScenes(presentScenes, jobId);
   const collaborationPins = await readRawProjectPins(jobId);
   validateBackedUpCollaborationPins(collaborationPins, jobId);
+  const projectMemory = await readRawProjectMemory(jobId);
+  validateBackedUpProjectMemory(projectMemory, jobId);
   return {
     architecture: await readArchitectRawForBackup(jobId),
     bom: localStorage.getItem(bomStorageKey(jobId)),
@@ -86,6 +90,8 @@ export async function readBackupRecords(jobId: string, job: FencingJob): Promise
     presentScenes,
     collaborationPins,
     bcfIssues: storedBcfIssuesForBackup(jobId, localStorage),
+    siteSurvey: storedSiteSurveyForBackup(jobId, localStorage),
+    projectMemory,
   };
 }
 function openDatabase(): Promise<IDBDatabase> {

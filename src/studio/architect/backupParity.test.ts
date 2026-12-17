@@ -396,13 +396,15 @@ describe("Slice 8: Architect Phase 1 element parity & clean-device full backup/r
     assert.equal(review.rows.find((r) => r.id === `presentScenes:${job.id}`)?.action, "add");
     assert.equal(review.rows.find((r) => r.id === `collaborationPins:${job.id}`)?.action, "add");
 
-    const storeByType = (storage: "local" | "materials" | "presentScenes" | "collaborationPins") =>
+    const memoryStore = new Map<string, string>();
+    const storeByType = (storage: "local" | "materials" | "presentScenes" | "collaborationPins" | "projectMemory") =>
       storage === "local" ? localStore
         : storage === "materials" ? materialsStore
           : storage === "presentScenes" ? scenesStore
-            : pinsStore;
+            : storage === "collaborationPins" ? pinsStore
+              : memoryStore;
 
-    const read = async (storage: "local" | "materials" | "presentScenes" | "collaborationPins", key: string) =>
+    const read = async (storage: "local" | "materials" | "presentScenes" | "collaborationPins" | "projectMemory", key: string) =>
       storeByType(storage).get(key) ?? null;
 
     const mutations = await planRestoreMutations(unpacked.backup, false, read);

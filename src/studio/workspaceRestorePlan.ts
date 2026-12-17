@@ -18,6 +18,8 @@ import { federationStorageKey, validateBackedUpFederation } from "./modelFederat
 import { validateBackedUpPresentScenes } from "./presentMode.ts";
 import { validateBackedUpCollaborationPins } from "./collaborationPins.ts";
 import { bcfIssueStorageKey, validateBackedUpBcfIssues } from "./architect/bcfExchange.ts";
+import { siteSurveyStorageKey, validateBackedUpSiteSurvey } from "./architect/siteSurvey.ts";
+import { validateBackedUpProjectMemory } from "./assistant/contextLogStore.ts";
 import type { RestoreMutation, RestoreOperation } from "./workspaceRestore.ts";
 
 type RestoreRead = (storage: RestoreMutation["storage"], key: string) => Promise<string | null>;
@@ -73,6 +75,10 @@ async function deriveRestoreMutations(backup: ProjectBackup, includeRates: boole
     validateBackedUpBcfIssues(backup.records.bcfIssues, target.id);
     await add("local", bcfIssueStorageKey(target.id), "BCF design-review topics", backup.records.bcfIssues);
   }
+  if (backup.records.siteSurvey !== undefined) {
+    validateBackedUpSiteSurvey(backup.records.siteSurvey, target.id);
+    await add("local", siteSurveyStorageKey(target.id), "Site survey & covenant rules", backup.records.siteSurvey);
+  }
   // An omitted record belongs to an older package: preserve, never infer deletion.
   if (backup.records.industryDrafts !== undefined) {
     const draft = backup.records.industryDrafts === null
@@ -91,6 +97,10 @@ async function deriveRestoreMutations(backup: ProjectBackup, includeRates: boole
   if (backup.records.collaborationPins !== undefined) {
     validateBackedUpCollaborationPins(backup.records.collaborationPins, target.id);
     await add("collaborationPins", target.id, "2D/3D approval tags", backup.records.collaborationPins);
+  }
+  if (backup.records.projectMemory !== undefined) {
+    validateBackedUpProjectMemory(backup.records.projectMemory, target.id);
+    await add("projectMemory", target.id, "Project memory notes", backup.records.projectMemory);
   }
   if (backup.records.sheetMetadata !== undefined) {
     const sheets = new Map(validateJobSheetMetadata(backup.records.sheetMetadata, target).map(v => [sheetLifecycleStorageKey(v.identity), JSON.stringify(v)]));

@@ -163,3 +163,66 @@ export async function writeContextProfile(profile: ContextProfile): Promise<Cont
     result(next);
   });
 }
+
+const MAX_PROJECT_MEMORY_BACKUP_CHARS = 512 * 1024;
+
+/** Validate a backed-up project memory profile JSON string against the target project identity. */
+export function validateBackedUpProjectMemory(raw: string | null | undefined, projectId: string): ContextProfile | null {
+  if (raw == null) return null;
+  if (raw.length > MAX_PROJECT_MEMORY_BACKUP_CHARS) {
+    throw Error("Backed-up project memory exceeds the supported project-store size.");
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw Error("Backed-up project memory is not valid JSON.");
+  }
+  const checked = profileSchema.safeParse(parsed);
+  if (!checked.success) {
+    throw Error("Backed-up project memory is invalid or damaged.");
+  }
+  if (checked.data.jobId !== projectId) {
+    throw Error("Backed-up project memory belongs to a different project.");
+  }
+  return checked.data;
+}
+
+/** Read one project's memory profile as canonical JSON for backup/restore comparison, or null when absent. */
+export async function readRawProjectMemory(jobId: string): Promise<string | null> {
+  const available = factory ?? (globalThis as { indexedDB?: IDBFactory }).indexedDB ?? null;
+  if (!available) return null;
+  const profile = await readContextProfile(jobId);
+  return profile ? JSON.stringify(profile) : null;
+}
+
+/** Compare-and-swap restore write for one project's memory profile in IndexedDB. */
+export async function compareWriteRawProjectMemory(
+  jobId: string,
+  expected: string | null,
+  value: string | null,
+): Promise<void> {
+  const nextProfile = value === null ? null : validateBackedUpProjectMemory(value, jobId);
+  await transact<void>("readwrite", (tx, result, fail) => {
+    const store = tx.objectStore(PROFILE_STORE);
+    const req = store.get(jobId);
+    req.onsuccess = () => {
+      let currentRaw: string | null = null;
+      if (req.result !== undefined) {
+        try {
+          currentRaw = JSON.stringify(profileSchema.parse(req.result));
+        } catch {
+          fail(Error("Project memory storage is unreadable."));
+          return;
+        }
+      }
+      if (currentRaw !== expected) {
+        fail(Error("Project memory changed before restoration."));
+        return;
+      }
+      if (nextProfile === null) store.delete(jobId);
+      else store.put(nextProfile);
+      result();
+    };
+  });
+}

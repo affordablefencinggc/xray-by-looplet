@@ -9,6 +9,7 @@ import { ArchitectAi } from "./ArchitectAi";
 import { AlterationStagePreview } from "./AlterationStagePreview";
 import { ArchitectSheets } from "./ArchitectSheets";
 import { BcfIssuesPanel } from "./BcfIssuesPanel";
+import { SiteSurveyPanel } from "./SiteSurveyPanel";
 import { tableCsv, type Table } from "../tabular";
 import { designQuantitiesTable, openingScheduleTable } from "./designTables";
 import { ArchitectCadExchange } from "./ArchitectCadExchange";
@@ -266,7 +267,7 @@ export function ArchitectWorkspace() {
     [noteDraft, setNoteDraft] = useState<NoteDraft>({ text: "", height: "" }),
     [levelId, setLevelId] = useState(""),
     [view, setView] = useState<View>("plan"),
-    [panel, setPanel] = useState<"draw" | "services" | "schedule" | "materials" | "sheets" | "bcf" | "ai">("draw"),
+    [panel, setPanel] = useState<"draw" | "site" | "services" | "schedule" | "materials" | "sheets" | "bcf" | "ai">("draw"),
     [show3D, setShow3D] = useState(true),
     [showRoof, setShowRoof] = useState(true),
     [templatesOpen, setTemplatesOpen] = useState(false),
@@ -619,6 +620,7 @@ export function ArchitectWorkspace() {
       const target = (ev as CustomEvent<{ target?: string }>).detail?.target;
       if (target === "drawing-pdf") setPanel("sheets");
       else if (target === "bcf") setPanel("bcf");
+      else if (target === "site") setPanel("site");
       else if (target === "dxf" || target === "ifc") {
         setPanel("draw");
         requestAnimationFrame(() => {
@@ -1890,10 +1892,12 @@ export function ArchitectWorkspace() {
         </div>
       )}
       <nav className="arch-tabs" aria-label="Architectural views">
-        {(["draw", "services", "schedule", "materials", "sheets", "bcf", "ai"] as const).map((tab) => (
+        {(["draw", "site", "services", "schedule", "materials", "sheets", "bcf", "ai"] as const).map((tab) => (
           <button key={tab} aria-pressed={panel === tab} onClick={() => setPanel(tab)}>
             {tab === "draw"
               ? "Drawing studio"
+              : tab === "site"
+                ? "Site & survey"
               : tab === "services" ? "Coordinate services"
               : tab === "schedule"
                 ? "Door & window schedule"
@@ -3949,6 +3953,7 @@ export function ArchitectWorkspace() {
           </section>
         </div>
       )}
+      {panel === "site" && <SiteSurveyPanel project={p} onOpenChecks={() => useStudio.getState().setPane("review")} />}
       {panel === "ai" && <ArchitectAi project={p} levelId={levelId} onChange={commit} />}
       {panel === "sheets" && <ArchitectSheets project={p} onChange={commit} onError={setError} disabled={!ready || session.blocked} />}
       {panel === "bcf" && <BcfIssuesPanel project={p} selectedElementIds={selection} />}

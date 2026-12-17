@@ -12,6 +12,7 @@ import { parseStoredModelViewRecord } from "./modelViewSnapshot.ts";
 import { createModelIssue, modelIssueArchive, modelIssueStorageKey } from "./modelIssues.ts";
 import { createFederationRecord, federationStorageKey } from "./modelFederation.ts";
 import { bcfIssueStorageKey, createBcfIssue, saveBcfIssues } from "./architect/bcfExchange.ts";
+import { createLot412BenchmarkDraft, siteSurveyStorageKey } from "./architect/siteSurvey.ts";
 import { demonstration } from "./architect/model.ts";
 import { inspectPlanBytes } from "./documents.ts";
 import { encodeBackupBytes } from "./projectBackup.ts";
@@ -269,6 +270,59 @@ test("planner restores BCF design-review topics, clears them for an explicit non
   assert.equal((await planRestoreMutations(omitted, false, read)).some(item => item.key === key), false, "an omitted record leaves the current topics untouched");
   const foreign = structuredClone(backup); foreign.records.bcfIssues = saved.replace(JSON.stringify(target.id), JSON.stringify("another-project"));
   await assert.rejects(planRestoreMutations(foreign, false, read), /different project/);
+});
+
+test("planner restores siteSurvey and projectMemory, clears explicit none, and preserves omitted older packages", async () => {
+  const current = createDefaultJob(), target = createDefaultJob();
+  const surveyKey = siteSurveyStorageKey(target.id);
+  const surveyRaw = JSON.stringify(createLot412BenchmarkDraft(target.id));
+  const memoryRaw = JSON.stringify({
+    jobId: target.id,
+    updatedAt: "2026-12-17T06:00:00.000Z",
+    notes: [],
+    projectNotes: ["BAL-29 AS 3959", "Class P bored piers"],
+  });
+  const backup: ProjectBackup = {
+    format: BACKUP_FORMAT,
+    createdAt: new Date().toISOString(),
+    name: "Survey + Memory",
+    job: target,
+    records: { ...emptyBackupRecords(), siteSurvey: surveyRaw, projectMemory: memoryRaw },
+    assets: [],
+  };
+  const read = async (storage: string, address: string) =>
+    storage === "local" && address === FENCING_JOB_STORAGE_KEY
+      ? JSON.stringify(current)
+      : storage === "local" && address === surveyKey
+        ? "previous survey"
+        : storage === "projectMemory" && address === target.id
+          ? "previous memory"
+          : null;
+  const mutations = await planRestoreMutations(backup, false, read);
+  assert.equal(mutations.find(item => item.storage === "local" && item.key === surveyKey)?.after, surveyRaw);
+  assert.equal(mutations.find(item => item.storage === "projectMemory" && item.key === target.id)?.after, memoryRaw);
+
+  const operation: RestoreOperation = {
+    ...harness().saved(),
+    phase: "prepared",
+    backup: JSON.stringify(backup),
+    plan: { mutations, recoveryBackupId: crypto.randomUUID(), targetId: target.id, targetName: target.name },
+  };
+  await validateRestorePlan(operation, backup);
+
+  const none = structuredClone(backup);
+  none.records.siteSurvey = null;
+  none.records.projectMemory = null;
+  const noneMuts = await planRestoreMutations(none, false, read);
+  assert.equal(noneMuts.find(item => item.key === surveyKey)?.after, null);
+  assert.equal(noneMuts.find(item => item.storage === "projectMemory" && item.key === target.id)?.after, null);
+
+  const omitted = structuredClone(backup);
+  delete omitted.records.siteSurvey;
+  delete omitted.records.projectMemory;
+  const omittedMuts = await planRestoreMutations(omitted, false, read);
+  assert.equal(omittedMuts.some(item => item.key === surveyKey), false);
+  assert.equal(omittedMuts.some(item => item.storage === "projectMemory"), false);
 });
 
 test("industry restore distinguishes missing snapshots from explicit absence and exact saved inputs", async () => {

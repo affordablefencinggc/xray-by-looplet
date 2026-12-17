@@ -10,6 +10,8 @@ import { InformationRequirementsPanel } from "./InformationRequirementsPanel";
 import { auditPdfTitleBlocks, detectJurisdictionFromTexts, type DrawingSetAuditResult } from "./drawingTitleBlockAudit";
 import { checkServicePoints } from "./architect/servicePoints";
 import { checkStructuralElements } from "./architect/structuralElements";
+import { loadSiteSurvey, SITE_SURVEY_CHANGED_EVENT, type SiteSurvey } from "./architect/siteSurvey";
+import { evaluateSiteCompliance } from "./architect/siteComplianceCheck";
 import {
   evaluateScopeChecklist,
   loadScopeChecklistState,
@@ -61,6 +63,13 @@ export function ModelCheckPanel({
   const [state, setState] = useState<State>({ kind: "none" });
   const [scopeState, setScopeState] = useState<PersistedScopeState>(() => loadScopeChecklistState(projectId));
   const [scopeTick, setScopeTick] = useState(0);
+  const [siteSurvey, setSiteSurvey] = useState<SiteSurvey | null>(() => {
+    try {
+      return typeof window !== "undefined" ? loadSiteSurvey(projectId, window.localStorage) : null;
+    } catch {
+      return null;
+    }
+  });
   const [jurisdiction, setJurisdiction] = useState<AuStateOrNz>(() => readProjectNccSelection(projectId).jurisdiction);
   const [referenceDateIso, setReferenceDateIso] = useState<string>(() => readProjectNccSelection(projectId).referenceDateIso);
   const [drawingAudit, setDrawingAudit] = useState<DrawingSetAuditResult | null>(null);
@@ -72,14 +81,30 @@ export function ModelCheckPanel({
     setReferenceDateIso(saved.referenceDateIso);
     setDismissedStateProposal(null);
     setScopeState(loadScopeChecklistState(projectId));
+    try {
+      setSiteSurvey(loadSiteSurvey(projectId, window.localStorage));
+    } catch {
+      setSiteSurvey(null);
+    }
   }, [projectId]);
   useEffect(() => {
     const onScope = () => {
       setScopeState(loadScopeChecklistState(projectId));
       setScopeTick((n) => n + 1);
     };
+    const onSiteSurvey = () => {
+      try {
+        setSiteSurvey(loadSiteSurvey(projectId, window.localStorage));
+      } catch {
+        setSiteSurvey(null);
+      }
+    };
     window.addEventListener("xray:scope-checklist-changed", onScope);
-    return () => window.removeEventListener("xray:scope-checklist-changed", onScope);
+    window.addEventListener(SITE_SURVEY_CHANGED_EVENT, onSiteSurvey);
+    return () => {
+      window.removeEventListener("xray:scope-checklist-changed", onScope);
+      window.removeEventListener(SITE_SURVEY_CHANGED_EVENT, onSiteSurvey);
+    };
   }, [projectId]);
 
   useEffect(() => {
@@ -95,6 +120,10 @@ export function ModelCheckPanel({
   const pierSlabCount = checkedDesign ? checkedDesign.slabs.filter(isPierFootingSlab).length : 0;
   const otherSlabCount = (checkedDesign?.slabs.length ?? 0) - pierSlabCount;
   const serviceChecks = useMemo(() => (checkedDesign ? checkServicePoints(checkedDesign) : []), [checkedDesign]);
+  const siteCompliance = useMemo(
+    () => (siteSurvey ? evaluateSiteCompliance(siteSurvey, checkedDesign) : null),
+    [siteSurvey, checkedDesign],
+  );
   const structuralChecks = useMemo(
     () =>
       checkedDesign
@@ -106,12 +135,12 @@ export function ModelCheckPanel({
   );
   useEffect(() => {
     onOtherIssueCounts?.({
-      geometry: state.kind === "checked" ? state.issues.length : state.kind === "blocked" ? Math.max(1, state.findings.length) : 0,
+      geometry: (state.kind === "checked" ? state.issues.length : state.kind === "blocked" ? Math.max(1, state.findings.length) : 0) + (siteCompliance?.findings.length ?? 0),
       services: serviceChecks.length,
       structural: structuralChecks.length,
       informationRequirements: informationFindings,
     });
-  }, [state, serviceChecks, structuralChecks, informationFindings, onOtherIssueCounts]);
+  }, [state, serviceChecks, structuralChecks, informationFindings, siteCompliance, onOtherIssueCounts]);
 
   // #181 & #182: Audit every sheet of the active PDF for title-block area contradictions and state/jurisdiction
   useEffect(() => {
@@ -370,6 +399,90 @@ export function ModelCheckPanel({
           </div>
         )}
       </>}
+      {/* Site Survey, Site-Cover (with Eave Projection), TPZ, Easement & Covenant Gate */}
+      <div
+        data-testid="site-covenant-gate-card"
+        style={{
+          marginTop: "14px",
+          padding: "12px 14px",
+          borderRadius: "8px",
+          border: "1px solid var(--color-line, #d4cbb8)",
+          background: "var(--color-context-surface, #faf8f3)",
+          fontSize: "13px",
+        }}
+      >
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "8px" }}>
+          <div>
+            <strong>Site survey, site-cover &amp; covenant gate</strong>
+            {siteCompliance && (
+              <span
+                data-testid="site-covenant-gate-status"
+                style={{
+                  marginLeft: "8px",
+                  padding: "2px 8px",
+                  borderRadius: "999px",
+                  fontSize: "11.5px",
+                  fontWeight: 700,
+                  border: "1px solid var(--color-line, #d4cbb8)",
+                  background: siteCompliance.overallStatus === "fail" ? "#fdf4f3" : siteCompliance.overallStatus === "hold" ? "#fffbeb" : "var(--color-paper, #f2ede3)",
+                  color: siteCompliance.overallStatus === "fail" ? "#8f352f" : siteCompliance.overallStatus === "hold" ? "#8a641f" : "var(--color-ink, #1c1812)",
+                }}
+              >
+                {siteCompliance.overallStatus === "pass"
+                  ? "PASS · Signed & Clear"
+                  : siteCompliance.overallStatus === "hold"
+                    ? "HOLD · Survey unsigned"
+                    : `FAIL · ${siteCompliance.findings.length} finding(s)`}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            className="pill"
+            data-testid="open-site-survey-from-checks"
+            onClick={() => {
+              useStudio.getState().setPane("sketch");
+              requestAnimationFrame(() => {
+                window.dispatchEvent(new CustomEvent("xray-focus-export", { detail: { target: "site" } }));
+              });
+            }}
+          >
+            Open Site &amp; survey
+          </button>
+        </div>
+        {!siteCompliance ? (
+          <p style={{ margin: 0, color: "var(--color-muted, #433c32)" }}>
+            No site survey recorded for this project yet. Open <strong>Design → Site &amp; survey</strong> to enter
+            registered lot bearings, 1 m AHD contours, site-cover % cap, TPZ exclusions, and service easements.
+          </p>
+        ) : (
+          <>
+            <p style={{ margin: "0 0 8px", color: "var(--color-muted, #433c32)" }}>
+              <strong>{siteCompliance.lotPlan}</strong> · Lot {siteCompliance.lotAreaM2.toFixed(2)} m² · Cover{" "}
+              <strong>{siteCompliance.effectiveCoverM2.toFixed(2)} m² ({siteCompliance.siteCoverPct.toFixed(1)}%)</strong>{" "}
+              vs {siteCompliance.maxSiteCoverPct}% cap ({siteCompliance.maxAllowedCoverM2.toFixed(2)} m²) · Height{" "}
+              {siteCompliance.maxBuildingHeightM.toFixed(2)} m / {siteCompliance.maxAllowedHeightM.toFixed(2)} m
+            </p>
+            {siteCompliance.findings.length > 0 ? (
+              <ul style={{ margin: 0, paddingLeft: "18px", display: "grid", gap: "5px" }}>
+                {siteCompliance.findings.map((f) => (
+                  <li
+                    key={f.id}
+                    data-site-finding={f.id}
+                    style={{ color: f.severity === "fail" ? "#8f352f" : "#8a641f" }}
+                  >
+                    <strong>{f.title}:</strong> {f.detail}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p style={{ margin: 0, color: "var(--color-ink, #1c1812)" }}>
+                All surveyed boundary, site-cover, height, TPZ, easement and setback gates pass.
+              </p>
+            )}
+          </>
+        )}
+      </div>
       {/* S1: Trade-by-trade Scope Completeness Checklist (gates Quote PDF when active) */}
       {(() => {
         void scopeTick;
