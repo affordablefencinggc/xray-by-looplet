@@ -275,11 +275,13 @@ export function SiteSurveyPanel({ project, onOpenChecks }: Props) {
           </small>
         </div>
         <div className="site-metric">
-          <span>Contours (RL AHD)</span>
+          <span>Contours &amp; NGL height</span>
           <strong>
-            {compliance.contourSummary.count > 0
-              ? `${compliance.contourSummary.fallM.toFixed(2)} m fall`
-              : "None"}
+            {compliance.maxHeightAboveNglM !== null
+              ? `${compliance.maxHeightAboveNglM.toFixed(2)} m / ${survey.maxBuildingHeightM.toFixed(1)} m`
+              : compliance.contourSummary.count > 0
+                ? `${compliance.contourSummary.fallM.toFixed(2)} m fall`
+                : "None"}
           </strong>
           <small>
             {compliance.contourSummary.count > 0
@@ -834,6 +836,37 @@ export function SiteSurveyPanel({ project, onOpenChecks }: Props) {
                 </table>
               </div>
             )}
+          </section>
+
+          <section className="site-card" data-testid="site-clause-matrix">
+            <h3>NCC / QLD Statutory &amp; Covenant Clause Matrix</h3>
+            <p className="site-help">Reference aid only — does not verify statutory compliance or replace RPEQ / Building Certifier sign-off.</p>
+            <div className="site-table-wrap">
+              <table className="site-table">
+                <thead>
+                  <tr>
+                    <th>Clause / Standard</th>
+                    <th>Requirement</th>
+                    <th>Measured</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {compliance.clauseMatrix.map((row) => (
+                    <tr key={row.id}>
+                      <td><strong>{row.clause}</strong></td>
+                      <td>{row.requirement}</td>
+                      <td>{row.measured}</td>
+                      <td>
+                        <span className={`site-status-pill is-${row.status}`}>
+                          {row.status.toUpperCase()}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         </div>
       </div>

@@ -495,13 +495,13 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
                 xmlns="http://www.w3.org/2000/svg"
                 aria-hidden="true"
               >
-                <circle cx="0" cy="0" r="19" stroke="#d97706" strokeWidth="1.25" strokeDasharray="4 3" opacity="0.72" />
+                <circle cx="0" cy="0" r="19" stroke="#0078d4" strokeWidth="1.35" strokeDasharray="4 3" opacity="0.82" />
                 <line x1="-26" y1="0" x2="-6" y2="0" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
                 <line x1="6" y1="0" x2="26" y2="0" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
                 <line x1="0" y1="-26" x2="0" y2="-6" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
                 <line x1="0" y1="6" x2="0" y2="26" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
-                <rect x="-5" y="-5" width="10" height="10" rx="1" fill="rgba(217, 119, 6, 0.14)" stroke="#d97706" strokeWidth="1.7" />
-                <circle cx="0" cy="0" r="1.5" fill="#d97706" />
+                <rect x="-5" y="-5" width="10" height="10" rx="1" fill="rgba(0, 120, 212, 0.16)" stroke="#0078d4" strokeWidth="1.75" />
+                <circle cx="0" cy="0" r="1.5" fill="#0078d4" />
               </svg>
             ) : (
               <svg
@@ -513,15 +513,15 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
                 <path
                   d="M4.2 2.8L20.4 10.6L13.1 12.9L10.3 20.1L4.2 2.8Z"
                   fill="#1a1815"
-                  stroke="#ffffff"
-                  strokeWidth="2.4"
+                  stroke="#0078d4"
+                  strokeWidth="3.2"
                   strokeLinejoin="round"
                 />
                 <path
                   d="M4.2 2.8L20.4 10.6L13.1 12.9L10.3 20.1L4.2 2.8Z"
                   fill="#1a1815"
-                  stroke="#f59e0b"
-                  strokeWidth="1.2"
+                  stroke="#ffffff"
+                  strokeWidth="1.3"
                   strokeLinejoin="round"
                 />
               </svg>

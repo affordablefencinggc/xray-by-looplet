@@ -157,7 +157,136 @@ function collectObstacleBoxes(project: ArchitectProject): Box[] {
     pushBox([Math.min(...xs), Math.min(...ys), low], [Math.max(...xs), Math.max(...ys), high]);
   }
 
+  for (const footing of project.footings ?? []) {
+    if (footing.lifecycle?.status === "demolished") continue;
+    const box = footingToBox(footing, levels.get(footing.levelId) ?? 0);
+    if (box) boxes.push(box);
+  }
+
+  for (const truss of project.trusses ?? []) {
+    if (truss.lifecycle?.status === "demolished") continue;
+    const box = trussToBox(truss, levels.get(truss.levelId) ?? 0);
+    if (box) boxes.push(box);
+  }
+
   return boxes;
+}
+
+function footingToBox(
+  footing: NonNullable<ArchitectProject["footings"]>[number],
+  levelZ: number,
+): Box | null {
+  const depthDown = Math.max(50, finiteOr(footing.heightMm, 600));
+  const w = Math.max(50, finiteOr(footing.widthMm, 450));
+  const d = Math.max(50, finiteOr(footing.depthMm, w));
+  if (footing.center) {
+    const cx = finiteOr(footing.center[0]);
+    const cy = finiteOr(footing.center[1]);
+    const a = clampPoint([cx - w / 2, cy - d / 2, levelZ - depthDown]);
+    const b = clampPoint([cx + w / 2, cy + d / 2, levelZ]);
+    return a[0] < b[0] && a[1] < b[1] && a[2] < b[2] ? [a, b] : null;
+  }
+  if (footing.a && footing.b) {
+    const half = w / 2;
+    const minX = Math.min(finiteOr(footing.a[0]), finiteOr(footing.b[0])) - half;
+    const maxX = Math.max(finiteOr(footing.a[0]), finiteOr(footing.b[0])) + half;
+    const minY = Math.min(finiteOr(footing.a[1]), finiteOr(footing.b[1])) - half;
+    const maxY = Math.max(finiteOr(footing.a[1]), finiteOr(footing.b[1])) + half;
+    const a = clampPoint([minX, minY, levelZ - depthDown]);
+    const b = clampPoint([maxX, maxY, levelZ]);
+    return a[0] < b[0] && a[1] < b[1] && a[2] < b[2] ? [a, b] : null;
+  }
+  return null;
+}
+
+function trussToBox(
+  truss: NonNullable<ArchitectProject["trusses"]>[number],
+  levelZ: number,
+): Box | null {
+  const ax = finiteOr(truss.a[0]);
+  const ay = finiteOr(truss.a[1]);
+  const bx = finiteOr(truss.b[0]);
+  const by = finiteOr(truss.b[1]);
+  const span = Math.hypot(bx - ax, by - ay);
+  const pitchRad = (Math.max(1, Math.min(60, finiteOr(truss.pitchDeg, 22.5))) * Math.PI) / 180;
+  const rise = Math.max(250, (span / 2) * Math.tan(pitchRad));
+  const baseZ = levelZ + finiteOr(truss.elevationMm, 2700);
+  const halfThick = 45;
+  const a = clampPoint([Math.min(ax, bx) - halfThick, Math.min(ay, by) - halfThick, baseZ]);
+  const b = clampPoint([Math.max(ax, bx) + halfThick, Math.max(ay, by) + halfThick, baseZ + rise]);
+  return a[0] < b[0] && a[1] < b[1] && a[2] < b[2] ? [a, b] : null;
+}
+
+function servicePointToBox(r: ResolvedServicePoint): Box | null {
+  const hw = Math.max(50, finiteOr(r.widthMm, 300) / 2);
+  const hd = Math.max(50, finiteOr(r.depthMm, 250) / 2);
+  const h = Math.max(100, finiteOr(r.meshHeightMm, 400));
+  const cx = finiteOr(r.position[0]);
+  const cy = finiteOr(r.position[1]);
+  const z0 = finiteOr(r.baseZMm, 0);
+  const a = clampPoint([cx - hw, cy - hd, z0]);
+  const b = clampPoint([cx + hw, cy + hd, z0 + h]);
+  return a[0] < b[0] && a[1] < b[1] && a[2] < b[2] ? [a, b] : null;
+}
+
+/**
+ * Collects structural footings, roof trusses, and major equipment service points as named routing
+ * obstacles inside `bounds` (excluding any box that would clip a route's own terminal clearance box).
+ */
+function collectNamedRoutingObstacles(
+  project: ArchitectProject,
+  resolved: readonly ResolvedServicePoint[],
+  bounds: Box,
+  occupiedTerminals: readonly Box[],
+  clearance: number,
+  usedIds: Set<string>,
+): RoutingSpec["obstacles"] {
+  const levels = new Map(project.levels.map((l) => [l.id, finiteOr(l.elevation, 0)]));
+  const out: RoutingSpec["obstacles"] = [];
+  const MAX_OBSTACLES = 256;
+
+  const tryAdd = (preferredId: string, prefix: string, rawBox: Box | null) => {
+    if (!rawBox || out.length >= MAX_OBSTACLES) return;
+    const lo: XYZ = [
+      Math.max(bounds[0][0], rawBox[0][0]),
+      Math.max(bounds[0][1], rawBox[0][1]),
+      Math.max(bounds[0][2], rawBox[0][2]),
+    ];
+    const hi: XYZ = [
+      Math.min(bounds[1][0], rawBox[1][0]),
+      Math.min(bounds[1][1], rawBox[1][1]),
+      Math.min(bounds[1][2], rawBox[1][2]),
+    ];
+    if (!(lo[0] < hi[0] && lo[1] < hi[1] && lo[2] < hi[2])) return;
+    const clipped: Box = [lo, hi];
+    for (const term of occupiedTerminals) {
+      if (boxGap(clipped, term) < clearance) return;
+    }
+    out.push({ id: sanitizeRouteId(preferredId, usedIds, prefix), box: clipped });
+  };
+
+  for (const footing of project.footings ?? []) {
+    if (footing.lifecycle?.status === "demolished") continue;
+    tryAdd(`FTG-${footing.tag || footing.id}`, "FTG-", footingToBox(footing, levels.get(footing.levelId) ?? 0));
+  }
+  for (const truss of project.trusses ?? []) {
+    if (truss.lifecycle?.status === "demolished") continue;
+    tryAdd(`TRS-${truss.tag || truss.id}`, "TRS-", trussToBox(truss, levels.get(truss.levelId) ?? 0));
+  }
+  const equipmentTypes = new Set<ServicePoint["type"]>([
+    "rainwater-tank",
+    "hot-water-unit",
+    "ac-condenser",
+    "meter-box",
+    "switchboard",
+    "solar-inverter",
+    "gas-meter",
+  ]);
+  for (const r of resolved) {
+    if (!equipmentTypes.has(r.sp.type)) continue;
+    tryAdd(`EQ-${r.sp.tag || r.sp.id}`, "EQ-", servicePointToBox(r));
+  }
+  return out;
 }
 
 function computeBuildingAndBounds(project: ArchitectProject, resolved: readonly ResolvedServicePoint[]): {
@@ -677,13 +806,14 @@ export function seedFromDesignServices(
     };
   });
 
+  const namedObstacles = collectNamedRoutingObstacles(project, resolved, bounds, occupied, clearance, usedIds);
   const spec = routingSpecSchema.parse({
     schema: "xray.services/v1",
     units: "mm",
     bounds,
     clearance,
     bendCost,
-    obstacles: [],
+    obstacles: namedObstacles,
     services,
   });
 
@@ -802,13 +932,14 @@ export function seedMultiTradeStarter(
     };
   });
 
+  const namedObstacles = collectNamedRoutingObstacles(project, resolved, bounds, occupied, clearance, usedIds);
   const spec = routingSpecSchema.parse({
     schema: "xray.services/v1",
     units: "mm",
     bounds,
     clearance,
     bendCost,
-    obstacles: [],
+    obstacles: namedObstacles,
     services,
   });
   serviceRoutingBody(spec, project);
@@ -819,6 +950,6 @@ export function seedMultiTradeStarter(
     seededRouteCount: services.length,
     truncatedCount: 0,
     usedFallback: false,
-    summary: `Auto-seeded 4 coordinated trades (HVAC D-01, Electrical E-01, Plumbing P-01, Fire F-01) sized to ${project.name || "this building"}'s real footprint.`,
+    summary: `Auto-seeded 4 coordinated trades (HVAC D-01, Electrical E-01, Plumbing P-01, Fire F-01) sized to ${project.name || "this building"}'s real footprint${namedObstacles.length ? ` with ${namedObstacles.length} structural/equipment obstacle(s)` : ""}.`,
   };
 }

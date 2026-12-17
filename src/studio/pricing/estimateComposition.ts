@@ -1,4 +1,4 @@
-import { adjustMinor, type EstimateAdjustments } from "./estimateAdjustments.ts";
+import { adjustMinor, isPassThroughGroupExcluded, type EstimateAdjustments } from "./estimateAdjustments.ts";
 import { conversionFor, convertMinor } from "./currencyConversion.ts";
 import { escalatedWorksheet } from "./estimateEscalation.ts";
 import { priceBookLibrarySchema, type PriceBookLibrary } from "./priceBooks.ts";
@@ -116,7 +116,9 @@ export function composeEstimate(library: PriceBookLibrary, targetCurrency: strin
 function buildGroup(entry: Merged, a: EstimateAdjustments): ComposedGroup {
   const base = entry.components.reduce((s, c) => s + BigInt(c.convertedBaseMinor), 0n), escalated = entry.components.reduce((s, c) => s + BigInt(c.escalatedMinor), 0n);
   const converted = entry.components.reduce((s, c) => s + BigInt(c.convertedMinor), 0n);
-  const step = adjustMinor(converted, a), tax = taxOn(step.net, entry.taxPercent, entry.taxBasis), total = step.net + (tax ?? 0n), d = entry.decimals;
+  const passThroughExcluded = isPassThroughGroupExcluded(entry, a);
+  const eff = passThroughExcluded ? NO_ADJUSTMENTS : a;
+  const step = adjustMinor(converted, eff), tax = taxOn(step.net, entry.taxPercent, entry.taxBasis), total = step.net + (tax ?? 0n), d = entry.decimals;
   const prelim = entry.components.filter(c => c.preliminary).reduce((s, c) => s + BigInt(c.convertedMinor), 0n);
   const taxText = tax === null ? (entry.taxBasis === "inclusive" ? " (tax included, none added)" : " (tax basis not stated)") : ` + tax ${entry.taxPercent}% (${format(tax, d)})`;
   return { currency: entry.currency, taxBasis: entry.taxBasis, taxPercent: entry.taxPercent, decimals: d, count: entry.count, components: entry.components,
@@ -124,8 +126,10 @@ function buildGroup(entry: Merged, a: EstimateAdjustments): ComposedGroup {
     discountMinor: Number(step.discount), afterDiscountMinor: Number(step.afterDiscount), contingencyMinor: Number(step.contingency), afterContingencyMinor: Number(step.afterContingency),
     marginMinor: Number(step.margin), netMinor: Number(step.net), taxMinor: Number(tax ?? 0n), totalMinor: Number(total),
     base: format(base, d), net: format(step.net, d), tax: tax === null ? null : format(tax, d), total: format(total, d),
-    discountPercent: a.discountPercent, contingencyPercent: a.contingencyPercent, marginPercent: a.marginPercent, conversions: entry.conversions, order: COMPOSITION_ORDER,
-    formula: `${format(base, d)} before escalation -> ${format(converted, d)} after escalation${entry.conversions.length ? " and conversion" : ""}${prelim > 0n ? ` (includes preliminaries ${format(prelim, d)}, not escalated)` : ""} - discount ${a.discountPercent}% (${format(step.discount, d)}) + contingency ${a.contingencyPercent}% (${format(step.contingency, d)}) + margin ${a.marginPercent}% (${format(step.margin, d)}) = ${format(step.net, d)}${taxText} = ${format(total, d)}` };
+    discountPercent: eff.discountPercent, contingencyPercent: eff.contingencyPercent, marginPercent: eff.marginPercent, conversions: entry.conversions, order: COMPOSITION_ORDER,
+    formula: passThroughExcluded
+      ? `${format(base, d)} before escalation -> ${format(converted, d)} after escalation${entry.conversions.length ? " and conversion" : ""} (0% GST-free pass-through excluded from adjustments) = ${format(step.net, d)}${taxText} = ${format(total, d)}`
+      : `${format(base, d)} before escalation -> ${format(converted, d)} after escalation${entry.conversions.length ? " and conversion" : ""}${prelim > 0n ? ` (includes preliminaries ${format(prelim, d)}, not escalated)` : ""} - discount ${eff.discountPercent}% (${format(step.discount, d)}) + contingency ${eff.contingencyPercent}% (${format(step.contingency, d)}) + margin ${eff.marginPercent}% (${format(step.margin, d)}) = ${format(step.net, d)}${taxText} = ${format(total, d)}` };
 }
 
 /**

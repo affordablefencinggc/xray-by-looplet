@@ -375,7 +375,7 @@ export function resolveServicePoint(p: ArchitectProject, sp: ServicePoint): Reso
 
 export type ServiceClashFinding = {
   id: string;
-  kind: "opening-clash" | "door-swing-clash" | "gutter-without-downpipe";
+  kind: "opening-clash" | "door-swing-clash" | "gutter-without-downpipe" | "footing-clash";
   severity: "warning" | "error";
   servicePointId?: string;
   otherElementId?: string;
@@ -461,6 +461,41 @@ export function checkServicePoints(p: ArchitectProject): ServiceClashFinding[] {
           otherElementId: roof.id,
           message: `${roof.name} gutter edge ${i + 1} (${(edgeLenMm / 1000).toFixed(2)} m) has no downpipe — confirm catchment and local rainfall sizing under AS/NZS 3500.3:2021 (Australia; reference aid only, does not verify compliance).`,
         });
+      }
+    }
+  }
+
+  // 3. Clash checks: ground/sub-slab service points vs structural footings & bored piers
+  const activeFootings = (p.footings ?? []).filter((f) => f.lifecycle?.status !== "demolished");
+  if (activeFootings.length > 0) {
+    for (const r of resolved) {
+      // Only check ground-mounted or low-mounted fixtures (<= 300 mm above level FFL) against footing envelopes
+      if (r.sp.heightMm > 300 && r.sp.type !== "downpipe" && r.sp.type !== "stormwater-outlet") continue;
+      const [sx, sy] = r.position;
+      const spRadius = Math.max(r.widthMm, r.depthMm) / 2;
+      for (const f of activeFootings) {
+        if (f.levelId !== r.sp.levelId) continue;
+        let overlaps = false;
+        if (f.center) {
+          const fRadius = Math.max(f.widthMm, f.depthMm) / 2;
+          overlaps = Math.hypot(sx - f.center[0], sy - f.center[1]) < spRadius + fRadius - 10;
+        } else if (f.a && f.b) {
+          const vx = f.b[0] - f.a[0], vy = f.b[1] - f.a[1];
+          const l2 = vx * vx + vy * vy || 1;
+          const t = Math.max(0, Math.min(1, ((sx - f.a[0]) * vx + (sy - f.a[1]) * vy) / l2));
+          const px = f.a[0] + t * vx, py = f.a[1] + t * vy;
+          overlaps = Math.hypot(sx - px, sy - py) < spRadius + f.widthMm / 2 - 10;
+        }
+        if (overlaps) {
+          findings.push({
+            id: `footing-clash:${r.sp.id}:${f.id}`,
+            kind: "footing-clash",
+            severity: "error",
+            servicePointId: r.sp.id,
+            otherElementId: f.id,
+            message: `${r.sp.tag} (${r.sp.name}) overlaps structural footing ${f.tag} (${f.name}). Relocate service penetration or coordinate sleeve with RPEQ structural engineer.`,
+          });
+        }
       }
     }
   }

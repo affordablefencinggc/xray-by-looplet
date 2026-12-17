@@ -16,6 +16,14 @@ export type SiteComplianceFinding = {
   detail: string;
 };
 
+export type SiteComplianceClause = {
+  id: string;
+  clause: string;
+  requirement: string;
+  measured: string;
+  status: "pass" | "hold" | "fail" | "info";
+};
+
 export type SiteComplianceReport = {
   lotPlan: string;
   surveySigned: boolean;
@@ -31,6 +39,10 @@ export type SiteComplianceReport = {
   /** Minimum eave perimeter (m) needed to shave excess cover with a 450 mm eave trim, or null when compliant. */
   minTrimPerimeterFor450MmEaveM: number | null;
   maxBuildingHeightM: number;
+  /** Worst-case building height above interpolated Natural Ground Level (NGL) across footprint contours, or null when < 2 contours exist. */
+  maxHeightAboveNglM: number | null;
+  /** Interpolated NGL range under the authored building footprint (RL AHD m), or null when < 2 contours or no footprint. */
+  footprintNglRangeM: { minRlM: number; maxRlM: number; fflDatumRlM: number; fallUnderFootprintM: number } | null;
   maxAllowedHeightM: number;
   contourSummary: ReturnType<typeof summarizeContours>;
   tpzViolations: number;
@@ -39,7 +51,29 @@ export type SiteComplianceReport = {
   setbackViolations: number;
   overallStatus: "pass" | "hold" | "fail";
   findings: SiteComplianceFinding[];
+  clauseMatrix: SiteComplianceClause[];
 };
+
+/** Inverse-distance weighted Natural Ground Level (RL AHD m) interpolation from survey contour spot levels. */
+export function interpolateNglAhdM(
+  pt: Point,
+  contours: readonly SiteSurvey["contours"][number][],
+): number | null {
+  if (contours.length === 0) return null;
+  if (contours.length === 1) return contours[0]!.rlAhdM;
+  let num = 0;
+  let den = 0;
+  for (const c of contours) {
+    const dx = pt[0] - c.xMm;
+    const dy = pt[1] - c.yMm;
+    const distSq = dx * dx + dy * dy;
+    if (distSq < 1) return c.rlAhdM;
+    const w = 1 / distSq;
+    num += w * c.rlAhdM;
+    den += w;
+  }
+  return den > 0 ? Math.round((num / den) * 1000) / 1000 : null;
+}
 
 function pointInPolygon(pt: Point, poly: readonly Point[]): boolean {
   if (poly.length < 3) return false;
@@ -273,14 +307,43 @@ export function evaluateSiteCompliance(
     });
   }
 
-  // 3. Building height cap
-  if (bldg.maxHeightM > survey.maxBuildingHeightM + 0.01) {
+  // 3. Building height cap (evaluated above interpolated Natural Ground Level when contours are present)
+  let footprintNglRangeM: SiteComplianceReport["footprintNglRangeM"] = null;
+  let maxHeightAboveNglM: number | null = null;
+  if (survey.contours.length >= 2 && bldg.points.length > 0 && bldg.maxHeightM > 0) {
+    let minRl = Number.POSITIVE_INFINITY;
+    let maxRl = Number.NEGATIVE_INFINITY;
+    for (const p of bldg.points) {
+      const rl = interpolateNglAhdM(p.pt, survey.contours);
+      if (rl !== null) {
+        if (rl < minRl) minRl = rl;
+        if (rl > maxRl) maxRl = rl;
+      }
+    }
+    if (Number.isFinite(minRl) && Number.isFinite(maxRl)) {
+      const fallUnderFootprintM = Math.round((maxRl - minRl) * 100) / 100;
+      const fflDatumRlM = Math.round(((minRl + maxRl) / 2) * 100) / 100;
+      footprintNglRangeM = {
+        minRlM: Math.round(minRl * 100) / 100,
+        maxRlM: Math.round(maxRl * 100) / 100,
+        fflDatumRlM,
+        fallUnderFootprintM,
+      };
+      // Worst-case vertical height above sloped NGL occurs over the downslope edge of the footprint
+      maxHeightAboveNglM = Math.round((bldg.maxHeightM + Math.max(0, fflDatumRlM - minRl)) * 100) / 100;
+    }
+  }
+  const governingHeightM = maxHeightAboveNglM !== null ? Math.max(bldg.maxHeightM, maxHeightAboveNglM) : bldg.maxHeightM;
+  if (governingHeightM > survey.maxBuildingHeightM + 0.01) {
     findings.push({
       id: "building-height-exceeded",
       category: "height",
       severity: "fail",
-      title: `Building height ${bldg.maxHeightM.toFixed(2)} m exceeds ${survey.maxBuildingHeightM.toFixed(2)} m cap`,
-      detail: `Top of authored model reaches ${bldg.maxHeightM.toFixed(2)} m above FFL 0.000 (limit: ${survey.maxBuildingHeightM.toFixed(2)} m).`,
+      title: `Building height ${governingHeightM.toFixed(2)} m${maxHeightAboveNglM !== null ? " above NGL" : ""} exceeds ${survey.maxBuildingHeightM.toFixed(2)} m cap`,
+      detail:
+        maxHeightAboveNglM !== null && footprintNglRangeM
+          ? `Authored model reaches ${bldg.maxHeightM.toFixed(2)} m above FFL (datum RL ${footprintNglRangeM.fflDatumRlM.toFixed(2)} m AHD) and ${maxHeightAboveNglM.toFixed(2)} m above interpolated Natural Ground Level at the downslope footprint corner (RL ${footprintNglRangeM.minRlM.toFixed(2)} m AHD; ${footprintNglRangeM.fallUnderFootprintM.toFixed(2)} m fall under footprint; cap ${survey.maxBuildingHeightM.toFixed(2)} m).`
+          : `Top of authored model reaches ${bldg.maxHeightM.toFixed(2)} m above FFL 0.000 (limit: ${survey.maxBuildingHeightM.toFixed(2)} m).`,
     });
   }
 
@@ -391,6 +454,68 @@ export function evaluateSiteCompliance(
   const hasHold = findings.some((f) => f.severity === "hold");
   const overallStatus = hasFail ? "fail" : hasHold ? "hold" : "pass";
 
+  const clauseMatrix: SiteComplianceClause[] = [
+    {
+      id: "clause-survey-h1",
+      clause: "GDA2020 / RP Survey (Gate H1)",
+      requirement: "Registered closed boundary (<= 50 mm misclose) + signed surveyor ref",
+      measured: boundary.verticesMm.length >= 3
+        ? `${boundary.areaM2.toFixed(2)} m² · misclose ${boundary.miscloseMm} mm · ${survey.surveySigned ? `Signed (${survey.surveyorRef || "ref recorded"})` : "UNSIGNED"}`
+        : "Boundary missing",
+      status: boundary.verticesMm.length < 3 || !survey.surveySigned ? "hold" : boundary.miscloseMm > 50 ? "fail" : "pass",
+    },
+    {
+      id: "clause-site-cover",
+      clause: "City Plan / Covenant Site Cover",
+      requirement: `<= ${survey.maxSiteCoverPct}% (${maxAllowedCoverM2.toFixed(2)} m²)${survey.eaveIncludedInSiteCover ? " inc. eaves" : ""}`,
+      measured: boundary.areaM2 > 0 ? `${siteCoverPct.toFixed(1)}% (${effectiveCoverM2.toFixed(2)} m²)` : "Awaiting lot area",
+      status: boundary.areaM2 <= 0 ? "hold" : effectiveCoverM2 > maxAllowedCoverM2 + 0.001 ? "fail" : "pass",
+    },
+    {
+      id: "clause-ngl-height",
+      clause: "QDC / City Plan Max Height (NGL)",
+      requirement: `<= ${survey.maxBuildingHeightM.toFixed(2)} m above Natural Ground Level`,
+      measured: maxHeightAboveNglM !== null && footprintNglRangeM
+        ? `${maxHeightAboveNglM.toFixed(2)} m above NGL (${bldg.maxHeightM.toFixed(2)} m above FFL; RL ${footprintNglRangeM.minRlM.toFixed(1)}–${footprintNglRangeM.maxRlM.toFixed(1)} m)`
+        : survey.contours.length >= 2 && bldg.maxHeightM <= 0
+          ? `No building authored yet (contours RL ${contourSummary.minRlM}–${contourSummary.maxRlM} m ready)`
+          : `${bldg.maxHeightM.toFixed(2)} m above FFL (add >= 2 contours for NGL check)`,
+      status: governingHeightM > survey.maxBuildingHeightM + 0.01 ? "fail" : survey.contours.length < 2 ? "info" : "pass",
+    },
+    {
+      id: "clause-as4970-tpz",
+      clause: "AS 4970-2009 Tree Protection Zone",
+      requirement: survey.tpzZones.length ? `Zero works inside ${survey.tpzZones.length} mapped TPZ(s)` : "No TPZ zones mapped",
+      measured: tpzViolations === 0 ? "0 encroachments" : `${tpzViolations} encroaching element(s)`,
+      status: tpzViolations > 0 ? "fail" : "pass",
+    },
+    {
+      id: "clause-easement",
+      clause: "Utility / Authority Easement",
+      requirement: survey.easements.length ? `Zero overlap with ${survey.easements.length} mapped easement(s)` : "No easements mapped",
+      measured: easementViolations === 0 ? "0 overlaps" : `${easementViolations} overlapping element(s)`,
+      status: easementViolations > 0 ? "fail" : "pass",
+    },
+    {
+      id: "clause-qdc-setbacks",
+      clause: "QDC MP1.2 Boundary & Setbacks",
+      requirement: `Front ${(survey.frontSetbackMm / 1000).toFixed(1)} m / Rear ${(survey.rearSetbackMm / 1000).toFixed(1)} m / Side ${(survey.sideSetbackMm / 1000).toFixed(1)} m`,
+      measured: boundaryViolations > 0
+        ? `${boundaryViolations} outside boundary`
+        : setbackViolations > 0
+          ? `${setbackViolations} inside min setback`
+          : "Within surveyed envelope",
+      status: boundaryViolations > 0 || setbackViolations > 0 ? "fail" : "pass",
+    },
+    {
+      id: "clause-overlays-geotech",
+      clause: "AS 3959 Bushfire / AS 2870 Geotech",
+      requirement: "Overlay & site classification declared for RPEQ / certifier",
+      measured: [survey.bushfireOverlay, survey.landslideOverlay, survey.siteClass].filter(Boolean).join(" · ") || "Not declared",
+      status: survey.bushfireOverlay || survey.siteClass ? "pass" : "info",
+    },
+  ];
+
   return {
     lotPlan: survey.lotPlan || "Unnamed parcel",
     surveySigned: survey.surveySigned,
@@ -405,6 +530,8 @@ export function evaluateSiteCompliance(
     excessCoverM2,
     minTrimPerimeterFor450MmEaveM,
     maxBuildingHeightM: bldg.maxHeightM,
+    maxHeightAboveNglM,
+    footprintNglRangeM,
     maxAllowedHeightM: survey.maxBuildingHeightM,
     contourSummary,
     tpzViolations,
@@ -413,5 +540,6 @@ export function evaluateSiteCompliance(
     setbackViolations,
     overallStatus,
     findings,
+    clauseMatrix,
   };
 }

@@ -16,7 +16,7 @@ import { SourceEvidenceDrawer } from "./SourceEvidenceDrawer.tsx";
 import { consumePendingQuoteTraceToEstimate, subscribeQuoteTraceToEstimate } from "./revisionQuoteDiff.ts";
 import { addPricedLine, appendPriceBookRevision, editPriceBook, isRateStale, parsePriceCsv, previewPriceRows, priceBookError,
   priceCsvTemplate, priceImportSchema, priceLineAmount, priceRevisionCsv, pricedWorksheetCsv, pricedWorksheetTable, pricedWorksheetTotals, rateAgeDays, readBrowserPriceBooks, removePricedLine,
-  resolvePricedLine, resolveProjectTaxSetting, savePriceBooks, setProjectTaxSetting, STALE_RATE_DAYS, suggestPriceMapping, priceBookKey, priceConditionsText, PRICE_CSV_LIMIT,
+  resolvePricedLine, resolveProjectTaxSetting, savePriceBooks, setProjectTaxSetting, setSavedQuoteDetails, STALE_RATE_DAYS, suggestPriceMapping, priceBookKey, priceConditionsText, PRICE_CSV_LIMIT,
   type CsvTable, type PriceBook, type PriceBookLibrary, type PriceBookSession, type PriceImport, type PriceMapping, type ProjectTaxMode } from "./priceBooks.ts";
 import { QuoteTemplatesSection } from "./QuoteTemplatesSection.tsx";
 import { overrideAssemblyLineQuantity } from "./quoteTemplates.ts";
@@ -504,12 +504,38 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   const note = (message: string, error = false) => { setHere({ message, error }); notify(message); };
   // A refusal that appears below the fold is brought just into view, so a click that did nothing visible always explains itself.
   useEffect(() => { hereRef.current?.scrollIntoView({ block: "nearest" }); }, [here]);
-  const [from, setFrom] = useState(() => { try { return localStorage.getItem(QUOTE_FROM_KEY) ?? ""; } catch { return ""; } });
-  const [abn, setAbn] = useState(() => { try { return localStorage.getItem("xray:quote-abn:v1") ?? ""; } catch { return ""; } });
-  const [licenceNumber, setLicenceNumber] = useState(() => { try { return localStorage.getItem("xray:quote-licence:v1") ?? ""; } catch { return ""; } });
-  const [customer, setCustomer] = useState(""), [siteAddress, setSiteAddress] = useState(""), [validDays, setValidDays] = useState("30"), [validDaysError, setValidDaysError] = useState(""), [notes, setNotes] = useState("");
-  const lastValidDays = useRef("30");
-  const [reference, setReference] = useState(() => `Q-${localDate().replaceAll("-", "")}`), [working, setWorking] = useState(false);
+  const savedDetails = library.quoteDetails;
+  const [from, setFrom] = useState(() => {
+    if (savedDetails?.from) return savedDetails.from;
+    try { return localStorage.getItem(QUOTE_FROM_KEY) ?? ""; } catch { return ""; }
+  });
+  const [abn, setAbn] = useState(() => {
+    if (savedDetails?.abn) return savedDetails.abn;
+    try { return localStorage.getItem("xray:quote-abn:v1") ?? ""; } catch { return ""; }
+  });
+  const [licenceNumber, setLicenceNumber] = useState(() => {
+    if (savedDetails?.licenceNumber) return savedDetails.licenceNumber;
+    try { return localStorage.getItem("xray:quote-licence:v1") ?? ""; } catch { return ""; }
+  });
+  const [customer, setCustomer] = useState(() => savedDetails?.customer ?? ""), [siteAddress, setSiteAddress] = useState(() => savedDetails?.siteAddress ?? ""), [validDays, setValidDays] = useState(() => String(savedDetails?.validDays ?? 30)), [validDaysError, setValidDaysError] = useState(""), [notes, setNotes] = useState(() => savedDetails?.notes ?? "");
+  const lastValidDays = useRef(String(savedDetails?.validDays ?? 30));
+  const [reference, setReference] = useState(() => savedDetails?.reference || `Q-${localDate().replaceAll("-", "")}`), [working, setWorking] = useState(false);
+  const lastPersistedDetailsRef = useRef<string>(JSON.stringify(savedDetails ?? null));
+  useEffect(() => {
+    if (!library.quoteDetails) return;
+    const incoming = JSON.stringify(library.quoteDetails);
+    if (incoming === lastPersistedDetailsRef.current) return;
+    lastPersistedDetailsRef.current = incoming;
+    setFrom(library.quoteDetails.from);
+    setAbn(library.quoteDetails.abn ?? "");
+    setLicenceNumber(library.quoteDetails.licenceNumber ?? "");
+    setCustomer(library.quoteDetails.customer);
+    setSiteAddress(library.quoteDetails.siteAddress);
+    setReference(library.quoteDetails.reference);
+    setValidDays(String(library.quoteDetails.validDays));
+    lastValidDays.current = String(library.quoteDetails.validDays);
+    setNotes(library.quoteDetails.notes);
+  }, [library.quoteDetails]);
   const quoteWorkAbort = useRef<AbortController | null>(null);
   useEffect(() => {
     quoteWorkAbort.current?.abort();
@@ -651,6 +677,42 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     const url = URL.createObjectURL(new Blob([file.bytes.slice().buffer], { type: file.mime }));
     const link = document.createElement("a"); link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  async function persistQuoteDetailsIfChanged() {
+    const days = Number(validDays);
+    if (!Number.isInteger(days) || days < 1 || days > 365) return;
+    const candidate = {
+      from: from.trim(),
+      ...(abn.trim() ? { abn: abn.trim() } : {}),
+      ...(licenceNumber.trim() ? { licenceNumber: licenceNumber.trim() } : {}),
+      customer: customer.trim(),
+      siteAddress: siteAddress.trim(),
+      reference: reference.trim(),
+      validDays: days,
+      notes: notes.trim(),
+    };
+    if (!candidate.from && !candidate.customer && !candidate.siteAddress && !candidate.notes) return;
+    const prev = library.quoteDetails;
+    if (
+      prev &&
+      prev.from === candidate.from &&
+      (prev.abn ?? "") === (candidate.abn ?? "") &&
+      (prev.licenceNumber ?? "") === (candidate.licenceNumber ?? "") &&
+      prev.customer === candidate.customer &&
+      prev.siteAddress === candidate.siteAddress &&
+      prev.reference === candidate.reference &&
+      prev.validDays === candidate.validDays &&
+      prev.notes === candidate.notes
+    ) {
+      return;
+    }
+    try {
+      const nextLib = setSavedQuoteDetails(library, candidate);
+      lastPersistedDetailsRef.current = JSON.stringify(nextLib.quoteDetails ?? null);
+      await onSave(nextLib, "Quote header details saved to project.");
+    } catch {
+      /* ignore transient validation error during partial edit */
+    }
+  }
   async function prepareFiles(snapshot?: QuoteDraft) {
     const draft = snapshot ?? buildQuoteDraft(library, details, register, new Date(), takeoffOffers);
     try {
@@ -662,6 +724,9 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     const files = quoteHandoverFiles(draft, await quoteDraftPdf(draft, snapshot ? null : composeEstimate(library, sealCurrency || null)));
     if (!snapshot && currentSignature.current !== signature) throw Error("The worksheet or quote details changed. Prepare the updated quote again.");
     setLastDraft(draft);
+    if (!snapshot) {
+      void persistQuoteDetailsIfChanged();
+    }
     return { draft, files };
   }
   async function run(action: "pdf" | "package" | "folder" | "share", snapshot?: QuoteDraft) {
@@ -694,7 +759,10 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     finally { setWorking(false); }
   }
   function reviewForIssue() {
-    try { setReview({ signature, quote: buildQuoteDraft(library, details, register, new Date(), takeoffOffers) }); }
+    try {
+      setReview({ signature, quote: buildQuoteDraft(library, details, register, new Date(), takeoffOffers) });
+      void persistQuoteDetailsIfChanged();
+    }
     catch (error) { note(priceBookError(error), true); }
   }
   async function markIssued() {
@@ -860,7 +928,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   <details className="price-review" aria-label="Draft quote"><summary>Prepare a draft quote PDF</summary>
     {units === "imperial" && <p className="price-help" data-quote-units>The quote lists quantities and rates as saved, in metric (m, m2, m3).</p>}
     <p className="price-help">Uses the current priced worksheet. Review the quote before marking it as issued. An issued quote keeps a frozen copy of its quantities, rates and details; use a new reference for a revision.</p>
-    <div className="price-fields">
+    <div className="price-fields" onBlur={(e) => { if (e.currentTarget.contains(e.relatedTarget as Node | null)) return; if (!disabled && !working) void persistQuoteDetailsIfChanged(); }}>
       <label>Your business<input aria-label="Quote from" maxLength={200} value={from} onChange={e => setFrom(e.target.value)} placeholder="Business name shown on the quote" /></label>
       <label>ABN (optional)<input aria-label="Quote ABN" maxLength={40} value={abn} onChange={e => setAbn(e.target.value)} placeholder="e.g. 12 345 678 901" /></label>
       <label>Builder / trade licence (optional)<input aria-label="Quote licence number" maxLength={60} value={licenceNumber} onChange={e => setLicenceNumber(e.target.value)} placeholder="e.g. QBCC 1234567" /></label>
@@ -956,16 +1024,40 @@ function UnifiedCurrencyBreakdown({ groups, defaultTaxPercent }: { groups: reado
     const forCurrency = groups.filter(g => g.currency === currency);
     const maxDec = Math.max(2, ...forCurrency.map(g => g.decimals));
     const scale = (minor: number, fromDec: number) => BigInt(minor) * 10n ** BigInt(maxDec - fromDec);
+    let sumLinesEx = 0n, sumPrelimsEx = 0n, sumEscEx = 0n, sumDiscEx = 0n, sumContEx = 0n, sumMarginEx = 0n;
     let sumEx = 0n, sumGst = 0n, sumInc = 0n;
     const nonZeroRates = new Set<number>();
+    let discountPct = "", contingencyPct = "", marginPct = "";
+    let hasPassThroughExcluded = false;
     for (const g of forCurrency) {
+      const gPrelim = BigInt(g.preliminariesMinor ?? 0);
+      const gMeasured = BigInt(g.baseMinor) - gPrelim;
+      const gEsc = BigInt(g.convertedMinor) - BigInt(g.baseMinor);
+      if (g.discountMinor > 0 && !discountPct && g.discountPercent !== "0") discountPct = g.discountPercent;
+      if (g.contingencyMinor > 0 && !contingencyPct && g.contingencyPercent !== "0") contingencyPct = g.contingencyPercent;
+      if (g.marginMinor > 0 && !marginPct && g.marginPercent !== "0") marginPct = g.marginPercent;
+      if (g.taxBasis === "exclusive" && g.taxPercent === 0 && g.discountMinor === 0 && g.contingencyMinor === 0 && g.marginMinor === 0 && forCurrency.some(o => o.discountMinor > 0 || o.contingencyMinor > 0 || o.marginMinor > 0)) {
+        hasPassThroughExcluded = true;
+      }
       if (g.taxBasis === "inclusive") {
         const inc = scale(g.totalMinor, g.decimals);
         const rate = g.taxPercent ?? defaultTaxPercent;
         if (rate > 0) nonZeroRates.add(rate);
         const pScaled = BigInt(Math.round(rate * 1_000_000));
         const denom = 100_000_000n + pScaled;
-        const ex = rate > 0 ? (inc * 100_000_000n + denom / 2n) / denom : inc;
+        const toEx = (v: bigint) => (rate > 0 ? (v * 100_000_000n + denom / 2n) / denom : v);
+        const sBase = toEx(scale(Number(gMeasured), g.decimals));
+        const sAfterPrelim = toEx(scale(g.baseMinor, g.decimals));
+        const sAfterEsc = toEx(scale(g.convertedMinor, g.decimals));
+        const sAfterDisc = toEx(scale(g.afterDiscountMinor, g.decimals));
+        const sAfterCont = toEx(scale(g.afterContingencyMinor, g.decimals));
+        const ex = toEx(inc);
+        sumLinesEx += sBase;
+        sumPrelimsEx += sAfterPrelim - sBase;
+        sumEscEx += sAfterEsc - sAfterPrelim;
+        sumDiscEx += sAfterEsc - sAfterDisc;
+        sumContEx += sAfterCont - sAfterDisc;
+        sumMarginEx += ex - sAfterCont;
         sumEx += ex;
         sumGst += inc - ex;
         sumInc += inc;
@@ -975,6 +1067,12 @@ function UnifiedCurrencyBreakdown({ groups, defaultTaxPercent }: { groups: reado
         const pScaled = BigInt(Math.round(rate * 1_000_000));
         const gst = rate > 0 ? (ex * pScaled + 50_000_000n) / 100_000_000n : 0n;
         if (rate > 0 && gst > 0n) nonZeroRates.add(rate);
+        sumLinesEx += scale(Number(gMeasured), g.decimals);
+        sumPrelimsEx += scale(Number(gPrelim), g.decimals);
+        sumEscEx += scale(Number(gEsc), g.decimals);
+        sumDiscEx += scale(g.discountMinor, g.decimals);
+        sumContEx += scale(g.contingencyMinor, g.decimals);
+        sumMarginEx += scale(g.marginMinor, g.decimals);
         sumEx += ex;
         sumGst += gst;
         sumInc += ex + gst;
@@ -983,15 +1081,29 @@ function UnifiedCurrencyBreakdown({ groups, defaultTaxPercent }: { groups: reado
         const gst = scale(g.taxMinor, g.decimals);
         const inc = scale(g.totalMinor, g.decimals);
         if (g.taxBasis === "exclusive" && (g.taxPercent ?? 0) > 0 && gst > 0n) nonZeroRates.add(g.taxPercent!);
+        sumLinesEx += scale(Number(gMeasured), g.decimals);
+        sumPrelimsEx += scale(Number(gPrelim), g.decimals);
+        sumEscEx += scale(Number(gEsc), g.decimals);
+        sumDiscEx += scale(g.discountMinor, g.decimals);
+        sumContEx += scale(g.contingencyMinor, g.decimals);
+        sumMarginEx += scale(g.marginMinor, g.decimals);
         sumEx += ex;
         sumGst += gst;
         sumInc += inc;
       }
     }
     const rateLabel = sumGst === 0n && nonZeroRates.size === 0 ? "0%" : nonZeroRates.size === 1 ? `${[...nonZeroRates][0]}%` : "mixed rates";
+    const hasExtras = sumPrelimsEx !== 0n || sumEscEx !== 0n || sumDiscEx !== 0n || sumContEx !== 0n || sumMarginEx !== 0n;
+    const passNote = hasPassThroughExcluded ? " (excl. 0% pass-through)" : "";
     return <div className="price-table-wrap" key={currency} aria-label={`Estimate breakdown ${currency}`}><table>
       <thead><tr><th>Unified estimate breakdown ({currency})</th><th>Amount</th></tr></thead>
       <tbody>
+        {hasExtras && <tr data-row-kind="subtotal"><td>Lines subtotal ({currency === "AUD" ? "ex GST" : "ex tax"})</td><td>{currency} {fmt(sumLinesEx, maxDec)}</td></tr>}
+        {sumPrelimsEx !== 0n && <tr data-row-kind="subtotal"><td>Preliminaries and site allowances</td><td>{currency} +{fmt(sumPrelimsEx, maxDec)}</td></tr>}
+        {sumEscEx !== 0n && <tr data-row-kind="escalation"><td>Escalation</td><td>{currency} +{fmt(sumEscEx, maxDec)}</td></tr>}
+        {sumDiscEx !== 0n && <tr data-row-kind="discount"><td>Discount{discountPct ? ` ${discountPct}%` : ""}{passNote}</td><td>{currency} -{fmt(sumDiscEx, maxDec)}</td></tr>}
+        {sumContEx !== 0n && <tr data-row-kind="contingency"><td>Contingency{contingencyPct ? ` ${contingencyPct}%` : ""}{passNote}</td><td>{currency} +{fmt(sumContEx, maxDec)}</td></tr>}
+        {sumMarginEx !== 0n && <tr data-row-kind="margin"><td>Margin{marginPct ? ` ${marginPct}%` : ""}{passNote}</td><td>{currency} +{fmt(sumMarginEx, maxDec)}</td></tr>}
         <tr><td>Subtotal ({currency === "AUD" ? "ex GST" : "ex tax"})</td><td>{currency} {fmt(sumEx, maxDec)}</td></tr>
         <tr><td>{currency === "AUD" ? `GST (${rateLabel})` : `Tax (${rateLabel})`}</td><td>{currency} {fmt(sumGst, maxDec)}</td></tr>
         <tr data-row-kind="total"><td><strong>Total ({currency === "AUD" ? "inc GST" : "inc tax"})</strong></td><td><strong>{currency} {fmt(sumInc, maxDec)}</strong></td></tr>

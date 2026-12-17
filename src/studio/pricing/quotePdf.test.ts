@@ -485,3 +485,75 @@ test("#219: PriceBookPanel marks required import fields and explains missing req
   assert.match(panel, /data-testid="review-import-missing"/);
   assert.match(panel, /Required before review:/);
 });
+
+test("JEV-COM-01: mixed-tax composed PDF itemizes discount/contingency/margin, excludes 0% pass-through fees from markup, and reconciles to exact cent", async () => {
+  const { setEstimateAdjustments } = await import("./estimateAdjustments.ts");
+  const { composeEstimate, verifyComposedGroup } = await import("./estimateComposition.ts");
+  const bTaxed = "00000000-0000-4000-8000-000000000601";
+  const bFree = "00000000-0000-4000-8000-000000000602";
+  const mk = (taxPercent: number, desc: string, rate: number): PriceImport => ({
+    metadata: { supplier: "Commercial Audit Supplier", currency: "AUD", amountDecimals: 2, taxBasis: "exclusive", taxPercent, effectiveDate: "2026-12-17", sourceReference: "JEV-COM" },
+    source: { ...rates.source, sha256: "b".repeat(64) },
+    rows: [{ sourceLine: 2, stockCode: `JEV-${taxPercent}`, description: desc, unit: "ea", rate }],
+  });
+  let lib = emptyPriceBookLibrary("job-jev-com");
+  lib = appendPriceBookRevision(lib, mk(10, "Superstructure works", 562723.5), "Works", null, () => bTaxed, now);
+  lib = appendPriceBookRevision(lib, mk(0, "Council & QLeave statutory fees", 6450), "Statutory", null, () => bFree, now);
+  lib = addPricedLine(lib, bTaxed, 1, 2, "1", makeId, now);
+  lib = addPricedLine(lib, bFree, 1, 2, "1", makeId, now);
+  lib = setEstimateAdjustments(lib, {
+    discountPercent: "2",
+    contingencyPercent: "5",
+    marginPercent: "11.5",
+    note: "Builder margin; statutory pass-through fees excluded",
+    excludeZeroTaxFromAdjustments: true,
+  });
+
+  const composed = composeEstimate(lib, null);
+  assert.equal(composed.groups.length, 2);
+  assert.ok(composed.groups.every(verifyComposedGroup), "every composed group verifies independently");
+  const freeGroup = composed.groups.find((g) => g.taxPercent === 0)!;
+  const taxedGroup = composed.groups.find((g) => g.taxPercent === 10)!;
+  assert.equal(freeGroup.discountMinor, 0, "0% statutory pass-through fee has 0 discount");
+  assert.equal(freeGroup.contingencyMinor, 0, "0% statutory pass-through fee has 0 contingency");
+  assert.equal(freeGroup.marginMinor, 0, "0% statutory pass-through fee has 0 margin");
+  assert.equal(freeGroup.net, "6450.00", "0% statutory pass-through fee stays exact $6,450.00");
+  assert.equal(freeGroup.tax, "0.00");
+  assert.ok(taxedGroup.marginMinor > 0, "10% group receives builder margin");
+
+  // Check exact cent reconciliation between itemized rows and subtotal
+  const expectedNetMinor =
+    (taxedGroup.baseMinor + freeGroup.baseMinor) -
+    taxedGroup.discountMinor +
+    taxedGroup.contingencyMinor +
+    taxedGroup.marginMinor;
+  assert.equal(expectedNetMinor, taxedGroup.netMinor + freeGroup.netMinor);
+
+  const draft = buildQuoteDraft(lib, details, null, new Date(now));
+  const text = await quoteText(await quoteDraftPdf(draft, composed));
+  assert.match(text, /Lines subtotal \(ex GST\)\s+AUD 569,173\.50/);
+  assert.match(text, /Discount 2% \(excl\. 0% pass-through\)/);
+  assert.match(text, /Contingency 5% \(excl\. 0% pass-through\)/);
+  assert.match(text, /Margin 11\.5% \(excl\. 0% pass-through\)/);
+  assert.match(text, /Discount, contingency and margin adjustments are itemized in the estimate breakdown above/);
+  assert.doesNotMatch(text, /No waste, delivery, labour, margin or site conditions are added unless listed above/);
+});
+
+test("JEV-COM-02: saved quote header details round-trip cleanly through PriceBookLibrary JSON for v4 backup restore", async () => {
+  const { setSavedQuoteDetails } = await import("./priceBooks.ts");
+  const base = priced();
+  const withHeader = setSavedQuoteDetails(base, {
+    from: "Affordable Constructions Pty Ltd",
+    abn: "12 345 678 901",
+    licenceNumber: "QBCC 1512345",
+    customer: "Lot 412 Currumbin Owner",
+    siteAddress: "Lot 412 RP214890, Currumbin QLD 4223",
+    reference: "Q-C1-LOT412-REV1",
+    validDays: 30,
+    notes: "Includes Class P bored piers and BAL-29 compliance.",
+  });
+  const roundTripped = parsePriceBookLibrary(JSON.stringify(withHeader), withHeader.jobId);
+  assert.deepEqual(roundTripped.quoteDetails, withHeader.quoteDetails);
+  assert.equal(roundTripped.quoteDetails?.customer, "Lot 412 Currumbin Owner");
+  assert.equal(roundTripped.quoteDetails?.reference, "Q-C1-LOT412-REV1");
+});

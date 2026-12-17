@@ -116,7 +116,19 @@ export const reviewedConversionSchema = z.object({ id: z.string().uuid(), from: 
 /** E-10: user-supplied estimate adjustments applied to worksheet totals in a fixed order: discount, then contingency, then margin. */
 const adjustmentPercent = (max: number) => z.string().regex(/^(?:0|[1-9]\d{0,3})(?:\.\d{1,6})?$/, "Enter a percentage with up to six decimal places.").refine(v => Number(v) <= max, "Percentage is above the allowed maximum.");
 export const estimateAdjustmentsSchema = z.object({ discountPercent: adjustmentPercent(100), contingencyPercent: adjustmentPercent(1000), marginPercent: adjustmentPercent(1000),
-  note: z.string().trim().max(500) }).strict();
+  note: z.string().trim().max(500), excludeZeroTaxFromAdjustments: z.boolean().optional() }).strict();
+/** Saved draft quote header details so business/customer/reference survive reload and v4 project backups. */
+export const savedQuoteDetailsSchema = z.object({
+  from: z.string().max(200),
+  abn: z.string().max(40).optional(),
+  licenceNumber: z.string().max(60).optional(),
+  customer: z.string().max(200),
+  siteAddress: z.string().max(300),
+  reference: z.string().max(60),
+  validDays: z.number().int().min(1).max(365),
+  notes: z.string().max(2000),
+}).strict();
+export type SavedQuoteDetails = z.infer<typeof savedQuoteDetailsSchema>;
 /** E-12: a reviewed escalation factor. It binds its source, effective date and reviewer; it only ever raises a rate. */
 export const reviewedEscalationSchema = z.object({ id: z.string().uuid(), label: z.string().trim().min(1).max(120), percent: adjustmentPercent(1000),
   bookId: z.string().uuid().nullable(), ratesDatedOnOrBefore: date, effectiveDate: date, source: z.string().trim().min(1).max(500),
@@ -227,6 +239,8 @@ export const priceBookLibrarySchema = z.object({
   /** #96: project-level tax mode (defaults to "au-gst-10" when omitted). */
   taxMode: projectTaxModeSchema.optional(),
   customTaxPercent: z.number().finite().min(0).max(100).optional(),
+  /** Saved draft quote header details (business, customer, site, reference, validity, notes) carried in v4 project backups. */
+  quoteDetails: savedQuoteDetailsSchema.optional(),
 }).strict().superRefine((v, ctx) => {
   if (v.procurement) for (const message of procurementIssues(v.procurement, (bookId, bookRevision, sourceLine) =>
     v.books.find(b => b.id === bookId)?.revisions.find(r => r.revision === bookRevision)?.rows.find(row => row.sourceLine === sourceLine))) ctx.addIssue({ code: "custom", message });
@@ -561,6 +575,21 @@ export function pricedWorksheetTable(library: PriceBookLibrary): Table {
     return values.map((value, index) => numberColumns.has(index) ? exportedNumber(value) : String(value ?? ""));
   });
   return { columns, rows };
+}
+
+export function setSavedQuoteDetails(library: PriceBookLibrary, details: SavedQuoteDetails): PriceBookLibrary {
+  const current = priceBookLibrarySchema.parse(library);
+  const parsed = savedQuoteDetailsSchema.parse({
+    from: details.from,
+    ...(details.abn?.trim() ? { abn: details.abn.trim() } : {}),
+    ...(details.licenceNumber?.trim() ? { licenceNumber: details.licenceNumber.trim() } : {}),
+    customer: details.customer,
+    siteAddress: details.siteAddress,
+    reference: details.reference,
+    validDays: details.validDays,
+    notes: details.notes,
+  });
+  return priceBookLibrarySchema.parse({ ...current, revision: current.revision + 1, quoteDetails: parsed });
 }
 
 export function pricedWorksheetCsv(library: PriceBookLibrary) {

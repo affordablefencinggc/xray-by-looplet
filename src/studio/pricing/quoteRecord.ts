@@ -3,7 +3,7 @@ import { deliveryRecordSchema } from "../industries/deliveryRecord.ts";
 import type { ComposedGroup } from "./estimateComposition.ts";
 
 /** Structural copies of the frozen sets. Importing the library-derived types here would make the library type circular. */
-export type FrozenAdjustments = { discountPercent: string; contingencyPercent: string; marginPercent: string; note: string };
+export type FrozenAdjustments = { discountPercent: string; contingencyPercent: string; marginPercent: string; note: string; excludeZeroTaxFromAdjustments?: boolean };
 export type FrozenEscalation = { id: string; label: string; percent: string; bookId: string | null; ratesDatedOnOrBefore: string; effectiveDate: string; source: string; reviewedBy: string; reviewedAt: string };
 export type FrozenConversion = { id: string; from: string; to: string; rate: string; toDecimals: number; source: string; effectiveDate: string; reviewedBy: string; reviewedAt: string };
 

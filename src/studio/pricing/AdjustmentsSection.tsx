@@ -9,7 +9,7 @@ const taxText = (basis: string, percent: number | null) => `${basis === "exclusi
 export function AdjustmentsSection({ library, disabled, onSave }: { library: PriceBookLibrary; disabled: boolean; onSave: (next: PriceBookLibrary, message: string) => Promise<boolean> }) {
   const saved = library.adjustments;
   const [discount, setDiscount] = useState(saved?.discountPercent ?? ""), [contingency, setContingency] = useState(saved?.contingencyPercent ?? "");
-  const [margin, setMargin] = useState(saved?.marginPercent ?? ""), [note, setNote] = useState(saved?.note ?? ""), [error, setError] = useState("");
+  const [margin, setMargin] = useState(saved?.marginPercent ?? ""), [note, setNote] = useState(saved?.note ?? ""), [excludeZeroTax, setExcludeZeroTax] = useState(Boolean(saved?.excludeZeroTaxFromAdjustments)), [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ discount?: string; contingency?: string; margin?: string }>({});
   const lastValid = useRef({
     discount: saved?.discountPercent ?? "",
@@ -21,6 +21,7 @@ export function AdjustmentsSection({ library, disabled, onSave }: { library: Pri
     setContingency(saved?.contingencyPercent ?? "");
     setMargin(saved?.marginPercent ?? "");
     setNote(saved?.note ?? "");
+    setExcludeZeroTax(Boolean(saved?.excludeZeroTaxFromAdjustments));
     setFieldErrors({});
     lastValid.current = {
       discount: saved?.discountPercent ?? "",
@@ -30,7 +31,7 @@ export function AdjustmentsSection({ library, disabled, onSave }: { library: Pri
   }, [saved]);
   const groups = useMemo(() => { try { return adjustWorksheetTotals(library); } catch { return []; } }, [library]);
   if (!library.worksheet.length) return null;
-  const dirty = discount !== (saved?.discountPercent ?? "") || contingency !== (saved?.contingencyPercent ?? "") || margin !== (saved?.marginPercent ?? "") || note !== (saved?.note ?? "");
+  const dirty = discount !== (saved?.discountPercent ?? "") || contingency !== (saved?.contingencyPercent ?? "") || margin !== (saved?.marginPercent ?? "") || note !== (saved?.note ?? "") || excludeZeroTax !== Boolean(saved?.excludeZeroTaxFromAdjustments);
   const guardBlur = (key: "discount" | "contingency" | "margin", raw: string, max: number, label: string, setter: (v: string) => void) => {
     if (!raw.trim()) {
       lastValid.current[key] = "";
@@ -51,7 +52,7 @@ export function AdjustmentsSection({ library, disabled, onSave }: { library: Pri
     const mCheck = guardNumericInput(margin, { mode: "nonnegative", max: 1000, label: "Margin %", unit: "%" });
     const firstProblem = (!dCheck.ok ? dCheck.error : null) ?? (!cCheck.ok ? cCheck.error : null) ?? (!mCheck.ok ? mCheck.error : null);
     if (firstProblem) { setError(firstProblem); return; }
-    try { void onSave(setEstimateAdjustments(library, { discountPercent: discount.trim(), contingencyPercent: contingency.trim(), marginPercent: margin.trim(), note }), "Discount, contingency and margin saved.").then(ok => { if (ok) setError(""); }); }
+    try { void onSave(setEstimateAdjustments(library, { discountPercent: discount.trim(), contingencyPercent: contingency.trim(), marginPercent: margin.trim(), note, ...(excludeZeroTax ? { excludeZeroTaxFromAdjustments: true } : {}) }), "Discount, contingency and margin saved.").then(ok => { if (ok) setError(""); }); }
     catch (e) { setError(priceBookError(e)); }
   };
   return <div className="price-review" aria-label="Discount, contingency and margin">
@@ -66,6 +67,17 @@ export function AdjustmentsSection({ library, disabled, onSave }: { library: Pri
       <p role="alert" className="price-warning">{fieldErrors.discount ?? fieldErrors.contingency ?? fieldErrors.margin}</p>
     )}
     <label>Reason or basis for these percentages<input aria-label="Adjustment basis" value={note} maxLength={500} onChange={e => setNote(e.target.value)} /></label>
+    <label style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "6px" }}>
+      <input
+        type="checkbox"
+        aria-label="Exclude 0% GST-free pass-through fees from adjustments"
+        data-testid="adjustments-exclude-zero-tax"
+        checked={excludeZeroTax}
+        disabled={disabled}
+        onChange={e => setExcludeZeroTax(e.target.checked)}
+      />
+      <span>Exclude 0% GST-free pass-through fees (council, QLeave, statutory) from discount, contingency &amp; margin</span>
+    </label>
     <div className="price-actions"><button className="pill primary" disabled={disabled || !dirty || discount.trim() === "" || contingency.trim() === "" || margin.trim() === ""} onClick={save}>Save adjustments</button></div>
     {saved && groups.map((g, i) => <p key={i}><strong>{g.currency} {g.total}</strong> | {taxText(g.taxBasis, g.taxPercent)} | {g.count} line{g.count === 1 ? "" : "s"}{verifyAdjustedTotal(g) ? "" : " | DOES NOT RECONCILE"}<br /><span className="price-help">{g.formula}</span></p>)}
     {!saved && <p className="price-help">No adjustments saved. Worksheet subtotals above are unadjusted.</p>}

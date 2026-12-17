@@ -424,6 +424,7 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
   const totalsRule = !breakdown || breakdownUsesUnifiedTaxSummary ? ruleOver(10) : 8;
   y -= 4; ensure(20); page.drawLine({ start: { x: PAGE.margin, y: y + totalsRule }, end: { x: PAGE.margin + width, y: y + totalsRule }, thickness: 0.7, color: grey });
 
+  let hasItemizedAdjustmentsInBreakdown = false;
   if (!breakdown) {
     for (const total of draft.totals) {
       const hasTax = total.taxAmount !== null && total.totalWithTax !== null;
@@ -453,17 +454,58 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
       const scaleGroup = (minor: number, fromDec: number) => BigInt(minor) * 10n ** BigInt(maxDec - fromDec);
       const hasUnspecified = groupsForCurrency.some(g => g.taxBasis === "unspecified");
 
+      let sumLinesEx = 0n;
+      let sumPrelimsEx = 0n;
+      let sumEscalationEx = 0n;
+      let sumDiscountEx = 0n;
+      let sumContingencyEx = 0n;
+      let sumMarginEx = 0n;
       let sumEx = 0n;
       let sumGst = 0n;
       let sumInc = 0n;
       const nonZeroRates = new Set<number>();
+      let discountPctLabel = "";
+      let contingencyPctLabel = "";
+      let marginPctLabel = "";
+      let hasPassThroughExcluded = false;
 
       for (const g of groupsForCurrency) {
+        const gPrelim = BigInt(g.preliminariesMinor ?? 0);
+        const gMeasuredBase = BigInt(g.baseMinor) - gPrelim;
+        const gEscalation = BigInt(g.convertedMinor) - BigInt(g.baseMinor);
+        const gDiscount = BigInt(g.discountMinor);
+        const gContingency = BigInt(g.contingencyMinor);
+        const gMargin = BigInt(g.marginMinor);
+        if (gDiscount > 0n && !discountPctLabel && g.discountPercent !== "0") discountPctLabel = g.discountPercent;
+        if (gContingency > 0n && !contingencyPctLabel && g.contingencyPercent !== "0") contingencyPctLabel = g.contingencyPercent;
+        if (gMargin > 0n && !marginPctLabel && g.marginPercent !== "0") marginPctLabel = g.marginPercent;
+        if (g.taxBasis === "exclusive" && g.taxPercent === 0 && gDiscount === 0n && gContingency === 0n && gMargin === 0n && groupsForCurrency.some(o => o.discountMinor > 0 || o.contingencyMinor > 0 || o.marginMinor > 0)) {
+          hasPassThroughExcluded = true;
+        }
+
         if (g.taxBasis === "inclusive") {
-          const inc = scaleGroup(g.totalMinor, g.decimals);
           const rate = g.taxPercent ?? draft.taxPercent ?? 10;
+          const incBase = scaleGroup(Number(gMeasuredBase), g.decimals);
+          const incAfterPrelim = scaleGroup(g.baseMinor, g.decimals);
+          const incAfterEsc = scaleGroup(g.convertedMinor, g.decimals);
+          const incAfterDisc = scaleGroup(g.afterDiscountMinor, g.decimals);
+          const incAfterCont = scaleGroup(g.afterContingencyMinor, g.decimals);
+          const inc = scaleGroup(g.totalMinor, g.decimals);
+
+          const sBase = splitInclusiveTax(incBase, rate).exMinor;
+          const sAfterPrelim = splitInclusiveTax(incAfterPrelim, rate).exMinor;
+          const sAfterEsc = splitInclusiveTax(incAfterEsc, rate).exMinor;
+          const sAfterDisc = splitInclusiveTax(incAfterDisc, rate).exMinor;
+          const sAfterCont = splitInclusiveTax(incAfterCont, rate).exMinor;
           const split = splitInclusiveTax(inc, rate);
           if (rate > 0 && split.gstMinor > 0n) nonZeroRates.add(rate);
+
+          sumLinesEx += sBase;
+          sumPrelimsEx += sAfterPrelim - sBase;
+          sumEscalationEx += sAfterEsc - sAfterPrelim;
+          sumDiscountEx += sAfterEsc - sAfterDisc;
+          sumContingencyEx += sAfterCont - sAfterDisc;
+          sumMarginEx += split.exMinor - sAfterCont;
           sumEx += split.exMinor;
           sumGst += split.gstMinor;
           sumInc += inc;
@@ -472,6 +514,12 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
           const rate = draft.taxPercent ?? 10;
           const gst = calcExclusiveTax(ex, rate);
           if (rate > 0 && gst > 0n) nonZeroRates.add(rate);
+          sumLinesEx += scaleGroup(Number(gMeasuredBase), g.decimals);
+          sumPrelimsEx += scaleGroup(Number(gPrelim), g.decimals);
+          sumEscalationEx += scaleGroup(Number(gEscalation), g.decimals);
+          sumDiscountEx += scaleGroup(Number(gDiscount), g.decimals);
+          sumContingencyEx += scaleGroup(Number(gContingency), g.decimals);
+          sumMarginEx += scaleGroup(Number(gMargin), g.decimals);
           sumEx += ex;
           sumGst += gst;
           sumInc += ex + gst;
@@ -482,10 +530,62 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
           if (g.taxBasis === "exclusive" && (g.taxPercent ?? 0) > 0 && gst > 0n) {
             nonZeroRates.add(g.taxPercent!);
           }
+          sumLinesEx += scaleGroup(Number(gMeasuredBase), g.decimals);
+          sumPrelimsEx += scaleGroup(Number(gPrelim), g.decimals);
+          sumEscalationEx += scaleGroup(Number(gEscalation), g.decimals);
+          sumDiscountEx += scaleGroup(Number(gDiscount), g.decimals);
+          sumContingencyEx += scaleGroup(Number(gContingency), g.decimals);
+          sumMarginEx += scaleGroup(Number(gMargin), g.decimals);
           sumEx += ex;
           sumGst += gst;
           sumInc += inc;
         }
+      }
+
+      const hasAdjustmentsOrExtras =
+        sumPrelimsEx !== 0n || sumEscalationEx !== 0n || sumDiscountEx !== 0n || sumContingencyEx !== 0n || sumMarginEx !== 0n;
+      if (sumDiscountEx !== 0n || sumContingencyEx !== 0n || sumMarginEx !== 0n) {
+        hasItemizedAdjustmentsInBreakdown = true;
+      }
+
+      if (hasAdjustmentsOrExtras) {
+        const subX = PAGE.margin;
+        const passNote = hasPassThroughExcluded ? " (excl. 0% pass-through)" : "";
+        ensure(14);
+        text(currency === "AUD" ? "Lines subtotal (ex GST)" : "Lines subtotal (ex tax)", subX, 9);
+        text(`${currency} ${formatMoney(formatMinor(sumLinesEx, maxDec))}`, cols[4].x, 9);
+        y -= 13;
+        if (sumPrelimsEx !== 0n) {
+          ensure(14);
+          text("Preliminaries and site allowances", subX, 9);
+          text(`${currency} +${formatMoney(formatMinor(sumPrelimsEx, maxDec))}`, cols[4].x, 9);
+          y -= 13;
+        }
+        if (sumEscalationEx !== 0n) {
+          ensure(14);
+          text("Escalation", subX, 9);
+          text(`${currency} +${formatMoney(formatMinor(sumEscalationEx, maxDec))}`, cols[4].x, 9);
+          y -= 13;
+        }
+        if (sumDiscountEx !== 0n) {
+          ensure(14);
+          text(`Discount${discountPctLabel ? ` ${discountPctLabel}%` : ""}${passNote}`, subX, 9);
+          text(`${currency} -${formatMoney(formatMinor(sumDiscountEx, maxDec))}`, cols[4].x, 9);
+          y -= 13;
+        }
+        if (sumContingencyEx !== 0n) {
+          ensure(14);
+          text(`Contingency${contingencyPctLabel ? ` ${contingencyPctLabel}%` : ""}${passNote}`, subX, 9);
+          text(`${currency} +${formatMoney(formatMinor(sumContingencyEx, maxDec))}`, cols[4].x, 9);
+          y -= 13;
+        }
+        if (sumMarginEx !== 0n) {
+          ensure(14);
+          text(`Margin${marginPctLabel ? ` ${marginPctLabel}%` : ""}${passNote}`, subX, 9);
+          text(`${currency} +${formatMoney(formatMinor(sumMarginEx, maxDec))}`, cols[4].x, 9);
+          y -= 13;
+        }
+        y -= 2;
       }
 
       if (hasUnspecified) {
@@ -576,9 +676,11 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
   para(`Price library revision: ${draft.pricingBasis.libraryRevision}`, 8, regular, grey);
   for (const line of draft.provenance) para(`- ${line}`, 8, regular, grey);
   if (draft.wasteNotes?.length) {
-    para(`- Waste allowance included: ${draft.wasteNotes.join("; ")}. No delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval.`, 8, regular, grey);
+    para(`- Waste allowance included: ${draft.wasteNotes.join("; ")}. ${hasItemizedAdjustmentsInBreakdown ? "Discount, contingency and margin adjustments are itemized in the estimate breakdown above; no other unstated delivery, labour or site conditions are added." : "No delivery, labour, margin or site conditions are added unless listed above."} Quantities require site verification. This quote is not an engineering or compliance approval.`, 8, regular, grey);
   } else {
-    para("- No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval.", 8, regular, grey);
+    para(hasItemizedAdjustmentsInBreakdown
+      ? "- Discount, contingency and margin adjustments are itemized in the estimate breakdown above; no other unstated waste, delivery, labour or site conditions are added. Quantities require site verification. This quote is not an engineering or compliance approval."
+      : "- No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval.", 8, regular, grey);
   }
   if (draft.issue || draft.seal) {
     y -= 6; para("Record details (for your files; not needed to read the quote)", 8, bold, grey);

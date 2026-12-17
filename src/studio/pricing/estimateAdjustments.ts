@@ -35,20 +35,34 @@ export function adjustMinor(base: bigint, a: { discountPercent: string; continge
   return { discount, afterDiscount, contingency, afterContingency, margin, net: afterContingency + margin };
 }
 
+const ZERO_ADJ = { discountPercent: "0", contingencyPercent: "0", marginPercent: "0" } as const;
+
+/** Whether a 0% GST-free pass-through group (e.g. statutory/council/QLeave fees) is excluded from builder adjustments. */
+export function isPassThroughGroupExcluded(
+  group: { taxBasis: string; taxPercent: number | null },
+  adjustments: EstimateAdjustments,
+): boolean {
+  return Boolean(adjustments.excludeZeroTaxFromAdjustments && group.taxBasis === "exclusive" && group.taxPercent === 0);
+}
+
 export function adjustWorksheetTotals(library: PriceBookLibrary): AdjustedGroup[] {
   const current = priceBookLibrarySchema.parse(library);
   const a = current.adjustments ?? { discountPercent: "0", contingencyPercent: "0", marginPercent: "0", note: "" };
   return pricedWorksheetTotals(current).map(group => {
+    const excluded = isPassThroughGroupExcluded(group, a);
+    const eff = excluded ? ZERO_ADJ : a;
     const base = BigInt(group.amount.replace(".", ""));
-    const discount = floorMul(base, percent(a.discountPercent)), afterDiscount = base - discount;
-    const contingency = ceilMul(afterDiscount, percent(a.contingencyPercent)), afterContingency = afterDiscount + contingency;
-    const margin = ceilMul(afterContingency, percent(a.marginPercent)), total = afterContingency + margin;
+    const discount = floorMul(base, percent(eff.discountPercent)), afterDiscount = base - discount;
+    const contingency = ceilMul(afterDiscount, percent(eff.contingencyPercent)), afterContingency = afterDiscount + contingency;
+    const margin = ceilMul(afterContingency, percent(eff.marginPercent)), total = afterContingency + margin;
     return { currency: group.currency, taxBasis: group.taxBasis, taxPercent: group.taxPercent, decimals: group.decimals, count: group.count,
       baseMinor: Number(base), discountMinor: Number(discount), afterDiscountMinor: Number(afterDiscount), contingencyMinor: Number(contingency),
       afterContingencyMinor: Number(afterContingency), marginMinor: Number(margin), totalMinor: Number(total),
       base: group.amount, total: format(total, group.decimals), order: ADJUSTMENT_ORDER,
-      discountPercent: a.discountPercent, contingencyPercent: a.contingencyPercent, marginPercent: a.marginPercent,
-      formula: `${format(base, group.decimals)} - discount ${a.discountPercent}% (${format(discount, group.decimals)}) + contingency ${a.contingencyPercent}% of ${format(afterDiscount, group.decimals)} (${format(contingency, group.decimals)}) + margin ${a.marginPercent}% of ${format(afterContingency, group.decimals)} (${format(margin, group.decimals)}) = ${format(total, group.decimals)}` };
+      discountPercent: eff.discountPercent, contingencyPercent: eff.contingencyPercent, marginPercent: eff.marginPercent,
+      formula: excluded
+        ? `${format(base, group.decimals)} (0% GST-free pass-through excluded from discount, contingency and margin) = ${format(total, group.decimals)}`
+        : `${format(base, group.decimals)} - discount ${eff.discountPercent}% (${format(discount, group.decimals)}) + contingency ${eff.contingencyPercent}% of ${format(afterDiscount, group.decimals)} (${format(contingency, group.decimals)}) + margin ${eff.marginPercent}% of ${format(afterContingency, group.decimals)} (${format(margin, group.decimals)}) = ${format(total, group.decimals)}` };
   });
 }
 

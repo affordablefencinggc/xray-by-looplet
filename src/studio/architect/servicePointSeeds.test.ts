@@ -186,3 +186,67 @@ test("seedMultiTradeStarter generates 4 obstacle-clear coordinated trades sized 
   assert.ok(routingSpecSchema.parse(res.spec));
   assert.ok(serviceRoutingBody(res.spec, project));
 });
+
+test("JEV-MEP-01: exports footings, roof trusses, and equipment as routing obstacles and catches footing-service clashes", async () => {
+  const { checkServicePoints } = await import("./servicePoints.ts");
+  const project = houseProject();
+  const levelId = project.levels[0].id;
+  project.footings = [
+    {
+      id: "ftg-1",
+      revision: 1,
+      levelId,
+      tag: "BP1",
+      name: "Bored pier 450 dia",
+      kind: "pier-footing",
+      center: [3000, 3000],
+      shape: "round",
+      widthMm: 450,
+      depthMm: 450,
+      heightMm: 2200,
+    },
+  ];
+  project.trusses = [
+    {
+      id: "trs-1",
+      revision: 1,
+      levelId,
+      tag: "T1",
+      name: "Fink truss @ 600",
+      kind: "fink",
+      a: [0, 4500],
+      b: [12000, 4500],
+      pitchDeg: 22.5,
+      overhangMm: 450,
+      spacingMm: 600,
+      elevationMm: 2700,
+    },
+  ];
+  let seq = 1;
+  project.servicePoints = buildHouseServicesKit(project, { includeGas: false, makeId: () => `sp-${seq++}` });
+  assert.equal(project.servicePoints.some((s) => s.type === "gas-meter"), false, "all-electric kit omits gas-meter");
+
+  project.servicePoints.push({
+    id: "sp-clash-sw",
+    revision: 1,
+    levelId,
+    type: "stormwater-outlet",
+    tag: "SW9",
+    name: "Stormwater pit over pier",
+    hostKind: "free",
+    point: [3050, 3000],
+    heightMm: 0,
+  });
+  const clashes = checkServicePoints(project);
+  assert.ok(clashes.some((c) => c.kind === "footing-clash" && c.otherElementId === "ftg-1"), "detects service-footing clash");
+
+  const seeded = seedFromDesignServices(project);
+  assert.ok(seeded.spec.obstacles.some((o) => o.id.startsWith("FTG-")), "footing exported as named routing obstacle");
+  assert.ok(seeded.spec.obstacles.some((o) => o.id.startsWith("TRS-")), "roof truss exported as named routing obstacle");
+  assert.ok(serviceRoutingBody(seeded.spec, project), "spec with structural obstacles passes full schema & uniqueness check");
+
+  const starter = seedMultiTradeStarter(project);
+  assert.ok(starter.spec.obstacles.some((o) => o.id.startsWith("FTG-")), "starter exports footing obstacles");
+  assert.ok(starter.spec.obstacles.some((o) => o.id.startsWith("TRS-")), "starter exports roof truss obstacles");
+  assert.ok(starter.spec.obstacles.some((o) => o.id.startsWith("EQ-")), "starter exports equipment service-point obstacles");
+});

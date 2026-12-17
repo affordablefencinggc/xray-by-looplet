@@ -148,3 +148,19 @@ test("site survey storage and backup validation round-trip cleanly and reject wr
   assert.equal(validateBackedUpSiteSurvey(null, "proj-a"), null);
   assert.equal(createEmptySiteSurvey("proj-a").projectId, "proj-a");
 });
+
+test("JEV-STAT-01: NGL-based height gate catches sloped-site over-height and populates 7-clause NCC/QLD matrix", async () => {
+  const { interpolateNglAhdM } = await import("./siteComplianceCheck.ts");
+  const survey = { ...createLot412BenchmarkDraft("proj-c1-ngl"), surveySigned: true, surveyorRef: "Cadastral Cert #412" };
+  const midRl = interpolateNglAhdM([10150, 20000], survey.contours);
+  assert.ok(midRl !== null && midRl > 20.5 && midRl < 21.1, `interpolated mid-lot RL expected ~20.8 m, got ${midRl}`);
+
+  // 8.2 m above FFL fits <= 9.0 m on flat ground, but on Lot 412's 6 m sloped fall it exceeds 9.0 m above NGL!
+  const tallSloped = projectWithBox("proj-c1-ngl", 2000, 6500, 14000, 22500, { wallHeightMm: 6000, roofEavesMm: 450, roofPitchDeg: 22 });
+  const report = evaluateSiteCompliance(survey, tallSloped);
+  assert.ok(report.maxBuildingHeightM < 9.0, `height above FFL is ${report.maxBuildingHeightM} m < 9.0 m`);
+  assert.ok(report.maxHeightAboveNglM !== null && report.maxHeightAboveNglM > 9.0, `height above NGL ${report.maxHeightAboveNglM} m exceeds 9.0 m cap`);
+  assert.ok(report.findings.some((f) => f.id === "building-height-exceeded" && /above NGL/i.test(f.title)));
+  assert.equal(report.clauseMatrix.length, 7);
+  assert.equal(report.clauseMatrix.find((c) => c.id === "clause-ngl-height")?.status, "fail");
+});
