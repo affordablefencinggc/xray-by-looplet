@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Eye, EyeOff, MousePointer2 } from "lucide-react";
+import { drawScopeReticle } from "../precisionScope";
 import {
   clampPointerPosition,
   useAssistantPointer,
@@ -14,6 +15,40 @@ import "./assistantPointer.css";
 type Box = { left: number; top: number; width: number; height: number };
 export type PointerCoords = { x: number; y: number; flipX: boolean; flipY: boolean };
 export type PointerHalo = { box: Box; isButton: boolean; isFormField?: boolean; isTyping?: boolean };
+
+function AssistantPrecisionScope({ active }: { active: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const diameter = 168;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pixels = Math.round(diameter * dpr);
+    canvas.width = pixels;
+    canvas.height = pixels;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, diameter, diameter);
+    // Subtle translucent lens glass tint so drawing geometry underneath stays readable
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(diameter / 2, diameter / 2, diameter / 2 - 4, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(0, 120, 212, 0.05)";
+    ctx.fill();
+    ctx.restore();
+    // Use X-Ray's canonical three-post precision scope reticle (left, right, bottom tapered posts + clear upper field)
+    drawScopeReticle(ctx, diameter, 4, "#20262d", "#0078d4");
+  }, []);
+  return (
+    <canvas
+      ref={canvasRef}
+      className={`assistant-pointer-crosshair${active ? " is-active-scope" : ""}`}
+      data-plan-scope="true"
+      data-reticle="three-post"
+      aria-hidden="true"
+    />
+  );
+}
 
 export function samePointerCoords(a: PointerCoords, b: PointerCoords): boolean {
   return a.x === b.x && a.y === b.y && a.flipX === b.flipX && a.flipY === b.flipY;
@@ -488,21 +523,7 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
           >
             {clickNonce > 0 && <span key={clickNonce} className="assistant-pointer-ripple" />}
             {isCadCrosshair ? (
-              <svg
-                className={`assistant-pointer-crosshair${drafting?.tracking ? " is-active-scope" : ""}`}
-                viewBox="-28 -28 56 56"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <circle cx="0" cy="0" r="19" stroke="#0078d4" strokeWidth="1.35" strokeDasharray="4 3" opacity="0.82" />
-                <line x1="-26" y1="0" x2="-6" y2="0" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
-                <line x1="6" y1="0" x2="26" y2="0" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
-                <line x1="0" y1="-26" x2="0" y2="-6" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
-                <line x1="0" y1="6" x2="0" y2="26" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
-                <rect x="-5" y="-5" width="10" height="10" rx="1" fill="rgba(0, 120, 212, 0.16)" stroke="#0078d4" strokeWidth="1.75" />
-                <circle cx="0" cy="0" r="1.5" fill="#0078d4" />
-              </svg>
+              <AssistantPrecisionScope active={Boolean(drafting?.tracking)} />
             ) : (
               <svg
                 className="assistant-pointer-arrow"
