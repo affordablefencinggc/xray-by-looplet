@@ -5,7 +5,7 @@
 .assistant-pointer-layer {
   position: fixed;
   inset: 0;
-  z-index: 78;
+  z-index: 2147483600;
   pointer-events: none;
   overflow: hidden;
 }
@@ -123,6 +123,126 @@
 
 .assistant-pointer-cursor.is-done {
   opacity: 0.72;
+}
+
+/* Precision CAD scope crosshair + translucent fade while actively drawing */
+.assistant-pointer-crosshair {
+  position: absolute;
+  top: -28px;
+  left: -28px;
+  width: 56px;
+  height: 56px;
+  display: block;
+  opacity: 0.78;
+  transition: opacity 220ms ease;
+  filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.85));
+}
+
+.assistant-pointer-crosshair.is-active-scope {
+  opacity: 0.62;
+  animation: assistant-pointer-scope-fade 1.4s ease-in-out infinite;
+}
+
+@keyframes assistant-pointer-scope-fade {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 0.52; }
+}
+
+.assistant-pointer-tag.is-cad-hud {
+  top: 18px;
+  left: 20px;
+  max-width: 310px;
+  border-radius: 6px;
+  padding: 4px 9px 4px 7px;
+  border: 1px solid rgba(217, 119, 6, 0.68);
+  background: rgba(24, 21, 17, 0.88);
+}
+
+.assistant-pointer-coords {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #fde68a;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+
+/* Live dot-point action feed running cleanly down the left side */
+.assistant-pointer-feed {
+  position: fixed;
+  left: 14px;
+  bottom: 88px;
+  width: 268px;
+  max-width: calc(100vw - 28px);
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(217, 119, 6, 0.38);
+  background: rgba(26, 24, 21, 0.86);
+  color: #f6f2ea;
+  box-shadow: 0 8px 22px rgba(15, 12, 8, 0.24);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.assistant-pointer-feed-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fbbf24;
+  margin-bottom: 6px;
+}
+
+.assistant-pointer-feed-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.assistant-pointer-feed-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: #f6f2ea;
+}
+
+.assistant-pointer-feed-item.is-done {
+  opacity: 0.62;
+}
+
+.assistant-pointer-feed-bullet {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: #f59e0b;
+}
+
+.assistant-pointer-feed-item.is-done .assistant-pointer-feed-bullet {
+  background: #5fa07e;
+}
+
+.assistant-pointer-feed-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+
+.assistant-pointer-feed-coords {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  color: #fde68a;
+  flex-shrink: 0;
 }
 
 .assistant-pointer-arrow {
@@ -254,7 +374,7 @@
   position: fixed;
   left: 12px;
   bottom: 46px;
-  z-index: 82;
+  z-index: 2147483601;
   display: inline-flex;
   align-items: center;
   gap: 7px;

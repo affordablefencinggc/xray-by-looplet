@@ -122,6 +122,13 @@ export type FormPointerStep = {
   durationMs?: number;
 };
 
+export type PointerFeedEntry = {
+  id: number;
+  label: string;
+  coords?: string;
+  status: "active" | "done";
+};
+
 export type ActiveFormAction = {
   selector: string;
   kind: FormInteractionKind;
@@ -152,6 +159,8 @@ export type AssistantPointerState = {
   drafting: ActiveDraftingState | null;
   /** Active form-field glide/click/typing choreography targeting a concrete DOM form control. */
   formAction: ActiveFormAction | null;
+  /** Compact running dot-point action feed shown along the side while the AI works. */
+  actionFeed: PointerFeedEntry[];
   /** Set when the LLM finishes its turn while live drafting animation is still concluding. */
   finishPending: boolean;
   setVisible: (visible: boolean) => void;
@@ -863,6 +872,58 @@ export function resolvePointerAction(toolName: string, args?: Record<string, unk
   return { label, target, targetPane, preClickTool, waypoints };
 }
 
+export type FormPreMountPlan = {
+  pane: string | null;
+  subTabLabels: readonly string[];
+  openDetailsSelector?: string;
+  scrollSelector?: string;
+};
+
+/**
+ * Deterministic UI pre-mount plan so the AI mouse visibly clicks the target pane,
+ * sub-tab (e.g. Site & survey, BCF issues, Priced worksheet) and disclosure BEFORE
+ * running field-by-field form choreography — guaranteeing visible mouse movement
+ * from ANY starting screen in X-Ray.
+ */
+export function buildFormPreMountPlan(toolName: string): FormPreMountPlan | null {
+  switch (toolName) {
+    case "update_site_survey":
+      return {
+        pane: "sketch",
+        subTabLabels: ["Architectural workspace", "Site & survey"],
+        scrollSelector: ".site-survey-panel",
+      };
+    case "create_bcf_issue":
+      return {
+        pane: "sketch",
+        subTabLabels: ["Architectural workspace", "BCF issues"],
+        scrollSelector: ".bcf-panel",
+      };
+    case "add_priced_line":
+      return {
+        pane: "cost",
+        subTabLabels: ["Priced worksheet"],
+        openDetailsSelector: "details.price-typed-details",
+        scrollSelector: "details.price-typed-details",
+      };
+    case "update_scope_checklist":
+      return {
+        pane: "review",
+        subTabLabels: [],
+        scrollSelector: ".scope-checklist",
+      };
+    case "add_project_memory_note":
+      return {
+        pane: null,
+        subTabLabels: [],
+        openDetailsSelector: "details.memory-card",
+        scrollSelector: 'input[placeholder*="Colorbond Monument"], .memory-card',
+      };
+    default:
+      return null;
+  }
+}
+
 export function buildFormStepsForTool(
   toolName: string,
   args?: Record<string, unknown>,
@@ -1276,22 +1337,39 @@ function easeInOutQuad(u: number): number {
   return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
 }
 
+let feedSeq = 0;
+function pushFeedEntry(
+  prev: readonly PointerFeedEntry[],
+  label: string,
+  coords?: string,
+): PointerFeedEntry[] {
+  const clean = label.trim();
+  if (!clean) return [...prev];
+  const last = prev[prev.length - 1];
+  if (last && last.label === clean && last.coords === coords && last.status === "active") {
+    return [...prev];
+  }
+  const marked = prev.map((entry) => (entry.status === "active" ? { ...entry, status: "done" as const } : entry));
+  return [...marked, { id: ++feedSeq, label: clean, coords, status: "active" as const }].slice(-6);
+}
+
 function scheduleDoneSettle() {
   clearSettleTimer();
-  useAssistantPointer.setState({
+  useAssistantPointer.setState((state) => ({
     active: true,
     phase: "done",
     toolName: null,
     label: "Done",
     drafting: null,
     formAction: null,
+    actionFeed: state.actionFeed.map((e) => ({ ...e, status: "done" as const })),
     finishPending: false,
-  });
+  }));
   settleTimer = setTimeout(() => {
     settleTimer = null;
     useAssistantPointer.setState((state) =>
       state.phase === "done"
-        ? { active: false, phase: "idle", toolName: null, label: "", targetPane: null, drafting: null, formAction: null, finishPending: false }
+        ? { active: false, phase: "idle", toolName: null, label: "", targetPane: null, drafting: null, formAction: null, actionFeed: [], finishPending: false }
         : state,
     );
   }, 1200);
@@ -1314,6 +1392,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
     actionNonce: 0,
     drafting: null,
     formAction: null,
+    actionFeed: [],
     finishPending: false,
 
     setVisible: (visible) => {
@@ -1349,6 +1428,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         clicking: false,
         drafting: null,
         formAction: null,
+        actionFeed: [],
         finishPending: false,
         actionNonce: state.actionNonce + 1,
       }));
@@ -1370,6 +1450,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         clicking: false,
         drafting: null,
         formAction: null,
+        actionFeed: pushFeedEntry(state.actionFeed, plan.label),
         finishPending: false,
         clickNonce: state.clickNonce + 1,
         actionNonce: state.actionNonce + 1,
@@ -1426,6 +1507,13 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
       for (let i = 0; i < steps.length; i += 1) {
         if (cancel?.aborted || !get().visible) break;
         const step = steps[i]!;
+        // Scroll the real DOM control into center view so the user ALWAYS sees the AI mouse move onto it.
+        if (typeof document !== "undefined") {
+          try {
+            const el = document.querySelector<HTMLElement>(step.selector);
+            el?.scrollIntoView?.({ block: "center", inline: "nearest", behavior: "smooth" });
+          } catch { /* ignore invalid selector */ }
+        }
         // 1. Glide smoothly onto the exact form input/select/checkbox/button
         set((prev) => ({
           active: true,
@@ -1433,6 +1521,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
           label: step.label,
           clicking: false,
           actionNonce: prev.actionNonce + 1,
+          actionFeed: pushFeedEntry(prev.actionFeed, step.label, step.valuePreview),
           formAction: {
             selector: step.selector,
             kind: step.kind,
@@ -1469,7 +1558,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
     },
 
     waitForDraftingPlayback: async (cancel) => {
-      if (!get().drafting || !get().visible || !shouldChoreographInBrowser() || cancel?.aborted) {
+      if (!get().drafting || draftingRafId === null || !get().visible || cancel?.aborted) {
         return;
       }
       await new Promise<void>((resolve) => {
@@ -1505,7 +1594,86 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
       // In Node tests, when pointer is hidden, or under reduced motion: zero delay.
       if (!get().visible || !shouldChoreographInBrowser()) return;
 
-      // If this tool targets live form controls mounted on screen, glide field-by-field (click -> type -> submit)!
+      // If this tool targets live form controls, visibly click the target pane / sub-tab / disclosure FIRST
+      // so the real form inputs are mounted on screen before field-by-field choreography runs!
+      const preMount = buildFormPreMountPlan(toolName);
+      if (preMount && typeof document !== "undefined") {
+        // A. Click the workflow navigation tab if the target pane is not currently active
+        if (preMount.pane) {
+          const tabLabel = workflowTabForPane(preMount.pane);
+          if (tabLabel) {
+            const navBtn = Array.from(document.querySelectorAll<HTMLButtonElement>(".workflow-nav button"))
+              .find((btn) => (btn.textContent || "").trim().toLowerCase() === tabLabel.toLowerCase());
+            if (navBtn && navBtn.getAttribute("aria-current") !== "page" && !navBtn.classList.contains("active")) {
+              set((prev) => ({
+                active: true,
+                phase: "tool",
+                target: "nav-tab",
+                targetPane: preMount.pane,
+                label: `Opening ${tabLabel}`,
+                clicking: false,
+                actionNonce: prev.actionNonce + 1,
+              }));
+              await waitCancellable(240, cancel);
+              if (cancel?.aborted || !get().visible) return;
+              set((prev) => ({ clicking: true, clickNonce: prev.clickNonce + 1 }));
+              navBtn.click();
+              await waitCancellable(140, cancel);
+              set({ clicking: false });
+              await waitCancellable(220, cancel);
+            }
+          }
+        }
+        // B. Click any required inner sub-tab (e.g. Architectural workspace -> Site & survey / BCF issues / Priced worksheet)
+        for (const subLabel of preMount.subTabLabels) {
+          if (cancel?.aborted || !get().visible) return;
+          const lower = subLabel.toLowerCase();
+          const btn = Array.from(document.querySelectorAll<HTMLButtonElement>("button, [role='tab']"))
+            .find((b) => {
+              const txt = (b.textContent || "").trim().toLowerCase();
+              return txt === lower || txt.startsWith(`${lower} (`);
+            });
+          if (btn && btn.getAttribute("aria-selected") !== "true" && btn.getAttribute("aria-pressed") !== "true") {
+            btn.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+            const subSelector = `button[data-ai-subtab="${lower.replace(/[^a-z0-9]+/g, "-")}"]`;
+            btn.setAttribute("data-ai-subtab", lower.replace(/[^a-z0-9]+/g, "-"));
+            set((prev) => ({
+              active: true,
+              phase: "tool",
+              label: `Opening ${subLabel}`,
+              clicking: false,
+              actionNonce: prev.actionNonce + 1,
+              formAction: { selector: subSelector, kind: "click", label: `Opening ${subLabel}`, typing: false, stepIndex: 0, totalSteps: 1 },
+            }));
+            await waitCancellable(220, cancel);
+            if (cancel?.aborted || !get().visible) return;
+            set((prev) => ({ clicking: true, clickNonce: prev.clickNonce + 1 }));
+            btn.click();
+            await waitCancellable(130, cancel);
+            set({ clicking: false, formAction: null });
+            await waitCancellable(220, cancel);
+          }
+        }
+        // C. Open target <details> disclosure if collapsed (e.g. typed-rate form or memory card)
+        if (preMount.openDetailsSelector) {
+          try {
+            const det = document.querySelector<HTMLDetailsElement>(preMount.openDetailsSelector);
+            if (det && !det.open) {
+              det.open = true;
+              await waitCancellable(120, cancel);
+            }
+          } catch { /* ignore */ }
+        }
+        // D. Scroll target panel into view cleanly
+        if (preMount.scrollSelector) {
+          try {
+            document.querySelector<HTMLElement>(preMount.scrollSelector)?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+            await waitCancellable(140, cancel);
+          } catch { /* ignore */ }
+        }
+      }
+
+      // Now that the live form controls are mounted on screen, glide field-by-field (click -> type -> submit)!
       const formSteps = buildFormStepsForTool(toolName, args);
       if (formSteps.length > 0 && typeof document !== "undefined") {
         const mountedSteps = formSteps.filter((step) => {
@@ -1825,6 +1993,8 @@ export type XrayAiPointerBridge = {
   start: (providerLabel?: string) => void;
   focusField: (selector: string, kind: FormInteractionKind, label: string, valuePreview?: string) => void;
   runFormSequence: (steps: readonly FormPointerStep[]) => Promise<void>;
+  choreographTool: (toolName: string, args?: Record<string, unknown>) => Promise<void>;
+  previewCadCrosshair: (worldMm: readonly [number, number], tool?: DraftingToolName, label?: string) => void;
   clearField: () => void;
   done: () => void;
 };
@@ -1835,6 +2005,34 @@ if (typeof window !== "undefined") {
     focusField: (selector, kind, label, valuePreview) =>
       useAssistantPointer.getState().focusFormField({ selector, kind, label, valuePreview }),
     runFormSequence: (steps) => useAssistantPointer.getState().choreographFormSequence(steps),
+    choreographTool: (toolName, args) => useAssistantPointer.getState().choreographToolPreAction(toolName, args),
+    previewCadCrosshair: (worldMm, tool = "wall", label = "Drawing wall") =>
+      useAssistantPointer.setState((prev) => ({
+        active: true,
+        visible: true,
+        phase: "tool",
+        target: "design-2d",
+        label,
+        actionNonce: prev.actionNonce + 1,
+        actionFeed: pushFeedEntry(
+          prev.actionFeed,
+          label,
+          `${Math.round(worldMm[0]).toLocaleString("en-US")} · ${Math.round(worldMm[1]).toLocaleString("en-US")} mm`,
+        ),
+        drafting: {
+          levelId: "preview",
+          activeTool: tool,
+          toolbarClickTool: null,
+          worldCursor: [worldMm[0], worldMm[1]],
+          tracking: true,
+          activeStroke: null,
+          activePolygon: null,
+          activePoint: { at: [worldMm[0], worldMm[1]], label },
+          hiddenIds: new Set<string>(),
+          stepIndex: 0,
+          totalSteps: 1,
+        },
+      })),
     clearField: () => useAssistantPointer.getState().clearFormAction(),
     done: () => useAssistantPointer.getState().finishTurn(false),
   };

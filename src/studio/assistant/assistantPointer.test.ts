@@ -6,6 +6,7 @@ import { emptyProject, newWall } from "../architect/model.ts";
 import {
   ASSISTANT_POINTER_STORAGE_KEY,
   buildDraftingScript,
+  buildFormPreMountPlan,
   buildFormStepsForTool,
   clampPointerPosition,
   extractToolWaypoints,
@@ -402,5 +403,44 @@ describe("Live Assistant on-screen mouse pointer", () => {
     assert.match(overlaySrc, /data-form-kind/);
     assert.match(overlaySrc, /data-form-typing/);
     assert.doesNotMatch(overlaySrc, /setCoords\(/);
+  });
+
+  it("pre-mount plans guarantee the AI mouse opens target pane, sub-tabs and disclosures before form filling from any screen", () => {
+    const survey = buildFormPreMountPlan("update_site_survey");
+    assert.deepEqual(survey?.pane, "sketch");
+    assert.deepEqual(survey?.subTabLabels, ["Architectural workspace", "Site & survey"]);
+
+    const bcf = buildFormPreMountPlan("create_bcf_issue");
+    assert.deepEqual(bcf?.pane, "sketch");
+    assert.deepEqual(bcf?.subTabLabels, ["Architectural workspace", "BCF issues"]);
+
+    const price = buildFormPreMountPlan("add_priced_line");
+    assert.deepEqual(price?.pane, "cost");
+    assert.deepEqual(price?.subTabLabels, ["Priced worksheet"]);
+    assert.equal(price?.openDetailsSelector, "details.price-typed-details");
+
+    const scope = buildFormPreMountPlan("update_scope_checklist");
+    assert.deepEqual(scope?.pane, "review");
+
+    const mem = buildFormPreMountPlan("add_project_memory_note");
+    assert.equal(mem?.openDetailsSelector, "details.memory-card");
+
+    assert.equal(buildFormPreMountPlan("read_project_context"), null);
+
+    // Verify translucent CAD scope reticle + live coordinate HUD + side dot-point feed contracts
+    const overlaySrc = readFileSync(resolve(import.meta.dirname, "AssistantPointerOverlay.tsx"), "utf8");
+    assert.match(overlaySrc, /assistant-pointer-crosshair/);
+    assert.match(overlaySrc, /is-active-scope/);
+    assert.match(overlaySrc, /assistant-pointer-coords/);
+    assert.match(overlaySrc, /assistant-pointer-feed/);
+
+    const api = useAssistantPointer.getState();
+    api.startTurn("ChatGPT");
+    api.notifyToolStart("update_site_survey", { lotPlan: "Lot 412 RP214890" });
+    api.notifyToolStart("draw_architect_elements", { operations: [{ kind: "wall" }] });
+    const feed = useAssistantPointer.getState().actionFeed;
+    assert.equal(feed.length, 2);
+    assert.equal(feed[0]?.status, "done");
+    assert.equal(feed[1]?.status, "active");
   });
 });

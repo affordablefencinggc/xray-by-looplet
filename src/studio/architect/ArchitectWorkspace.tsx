@@ -10,6 +10,12 @@ import { AlterationStagePreview } from "./AlterationStagePreview";
 import { ArchitectSheets } from "./ArchitectSheets";
 import { BcfIssuesPanel } from "./BcfIssuesPanel";
 import { SiteSurveyPanel } from "./SiteSurveyPanel";
+import {
+  SITE_SURVEY_CHANGED_EVENT,
+  effectiveBoundaryPolygon,
+  loadSiteSurvey,
+  type SiteSurvey,
+} from "./siteSurvey.ts";
 import { tableCsv, type Table } from "../tabular";
 import { designQuantitiesTable, openingScheduleTable } from "./designTables";
 import { ArchitectCadExchange } from "./ArchitectCadExchange";
@@ -251,9 +257,19 @@ export function architectSessionForJob<T extends { value: { id: string } }>(
 
 export function ArchitectWorkspace() {
   const { confirmDesign, confirmation } = useDesignConfirmation();
-  const jobId = useStudio((s) => s.job.id),
-    projectName = useStudio((s) => s.job.name),
-    [session, setSession] = useState<ArchitectSession>(() => ({
+  const jobId = useStudio((s) => s.job.id);
+  const projectName = useStudio((s) => s.job.name);
+  const [siteSurvey, setSiteSurvey] = useState<SiteSurvey | null>(() =>
+    typeof window !== "undefined" ? loadSiteSurvey(jobId, window.localStorage) : null,
+  );
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const reloadSurvey = () => setSiteSurvey(loadSiteSurvey(jobId, window.localStorage));
+    reloadSurvey();
+    window.addEventListener(SITE_SURVEY_CHANGED_EVENT, reloadSurvey);
+    return () => window.removeEventListener(SITE_SURVEY_CHANGED_EVENT, reloadSurvey);
+  }, [jobId]);
+  const [session, setSession] = useState<ArchitectSession>(() => ({
       value: emptyProject(jobId),
       raw: null,
       blocked: true,
@@ -2986,6 +3002,90 @@ export function ArchitectWorkspace() {
                               <text x={bubbleAt[0]} y={bubbleAt[1] + 50} textAnchor="middle" fontSize="165" fontWeight="700" fill="#26343d">
                                 A
                               </text>
+                            </g>
+                          );
+                        })}
+                      </g>
+                    );
+                  })()}
+                  {siteSurvey && (() => {
+                    const poly = effectiveBoundaryPolygon(siteSurvey);
+                    const hasBoundary = poly.verticesMm.length >= 3;
+                    const boundaryPts = poly.verticesMm.map(([x, y]) => `${x},${y}`).join(" ");
+                    const minX = hasBoundary ? Math.min(...poly.verticesMm.map(([x]) => x)) : 0;
+                    const minY = hasBoundary ? Math.min(...poly.verticesMm.map(([, y]) => y)) : 0;
+                    return (
+                      <g className="arch-semantic-callouts" data-testid="arch-semantic-callouts" pointerEvents="none">
+                        {hasBoundary && (
+                          <g>
+                            <polygon
+                              points={boundaryPts}
+                              fill="rgba(45, 90, 76, 0.03)"
+                              stroke="#2d5a4c"
+                              strokeWidth="45"
+                              strokeDasharray="240 160"
+                            />
+                            <g transform={`translate(${minX + 180}, ${minY - 340})`}>
+                              <rect
+                                x="0"
+                                y="0"
+                                width={Math.max(2400, ((siteSurvey.lotPlan || "Lot Boundary").length + 14) * 105)}
+                                height="300"
+                                rx="60"
+                                fill={siteSurvey.surveySigned ? "#2d5a4c" : "#b45309"}
+                                fillOpacity="0.92"
+                              />
+                              <text x="110" y="205" fontSize="155" fontWeight="700" fill="#faf7f2">
+                                {`${siteSurvey.lotPlan || "Lot Boundary"} · ${siteSurvey.surveySigned ? "Signed" : "Gate H1 Hold"}`}
+                              </text>
+                            </g>
+                          </g>
+                        )}
+                        {siteSurvey.tpzZones.map((tpz) => {
+                          const labelText = `TPZ ${(tpz.radiusMm / 1000).toFixed(1)}m Zero Works · ${tpz.label}`;
+                          const pillW = Math.max(2200, labelText.length * 92);
+                          return (
+                            <g key={tpz.id} data-callout-kind="tpz">
+                              <circle
+                                cx={tpz.centerMm[0]}
+                                cy={tpz.centerMm[1]}
+                                r={tpz.radiusMm}
+                                fill="rgba(45, 90, 76, 0.07)"
+                                stroke="#2d5a4c"
+                                strokeWidth="42"
+                                strokeDasharray="220 140"
+                              />
+                              <g transform={`translate(${tpz.centerMm[0] - pillW / 2}, ${tpz.centerMm[1] - tpz.radiusMm - 320})`}>
+                                <rect x="0" y="0" width={pillW} height="280" rx="56" fill="#2d5a4c" fillOpacity="0.92" />
+                                <text x="100" y="192" fontSize="145" fontWeight="700" fill="#faf7f2">
+                                  {labelText}
+                                </text>
+                              </g>
+                            </g>
+                          );
+                        })}
+                        {siteSurvey.easements.map((easement) => {
+                          if (easement.polygonMm.length < 3) return null;
+                          const pts = easement.polygonMm.map(([x, y]) => `${x},${y}`).join(" ");
+                          const ex = Math.min(...easement.polygonMm.map(([x]) => x));
+                          const ey = Math.min(...easement.polygonMm.map(([, y]) => y));
+                          const labelText = `${easement.authority ? `${easement.authority} ` : ""}${easement.label} · Zero Works`;
+                          const pillW = Math.max(2200, labelText.length * 92);
+                          return (
+                            <g key={easement.id} data-callout-kind="easement">
+                              <polygon
+                                points={pts}
+                                fill="rgba(180, 83, 9, 0.08)"
+                                stroke="#b45309"
+                                strokeWidth="42"
+                                strokeDasharray="200 130"
+                              />
+                              <g transform={`translate(${ex + 160}, ${ey - 320})`}>
+                                <rect x="0" y="0" width={pillW} height="280" rx="56" fill="#9a3412" fillOpacity="0.92" />
+                                <text x="100" y="192" fontSize="145" fontWeight="700" fill="#faf7f2">
+                                  {labelText}
+                                </text>
+                              </g>
                             </g>
                           );
                         })}

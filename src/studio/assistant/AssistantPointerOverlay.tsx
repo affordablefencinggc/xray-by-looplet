@@ -297,6 +297,7 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
   const actionNonce = useAssistantPointer((s) => s.actionNonce);
   const drafting = useAssistantPointer((s) => s.drafting);
   const formAction = useAssistantPointer((s) => s.formAction);
+  const actionFeed = useAssistantPointer((s) => s.actionFeed);
   const toggleVisible = useAssistantPointer((s) => s.toggleVisible);
 
   const [stepIndex, setStepIndex] = useState(0);
@@ -437,10 +438,16 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
 
   // Show the floating quick-hide pill when working with the panel collapsed, or on wide desktop screens.
   const showQuickPill = !panelOpen || viewportWidth >= 960;
+  const isCadCrosshair = Boolean(drafting?.worldCursor && !drafting.toolbarClickTool);
+  const cadCoordText = isCadCrosshair && drafting?.worldCursor
+    ? `${Math.round(drafting.worldCursor[0]).toLocaleString("en-US")} · ${Math.round(drafting.worldCursor[1]).toLocaleString("en-US")} mm`
+    : null;
   const cursorModeClass = drafting
     ? drafting.tracking
-      ? " is-tracking"
-      : " is-drafting-glide"
+      ? " is-tracking is-cad-crosshair"
+      : isCadCrosshair
+        ? " is-drafting-glide is-cad-crosshair"
+        : " is-drafting-glide"
     : formAction
       ? " is-form-glide"
       : "";
@@ -469,39 +476,77 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
             data-clicking={clicking ? "true" : "false"}
             data-drafting-tool={drafting?.activeTool ?? ""}
             data-drafting-tracking={drafting?.tracking ? "true" : "false"}
+            data-cad-crosshair={isCadCrosshair ? "true" : "false"}
+            data-cad-coords={cadCoordText ?? ""}
             data-form-kind={formAction?.kind ?? ""}
             data-form-typing={formAction?.typing ? "true" : "false"}
             style={{ transform: `translate3d(${coordsRef.current.x}px, ${coordsRef.current.y}px, 0)` }}
           >
             {clickNonce > 0 && <span key={clickNonce} className="assistant-pointer-ripple" />}
-            <svg
-              className="assistant-pointer-arrow"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M4.2 2.8L20.4 10.6L13.1 12.9L10.3 20.1L4.2 2.8Z"
-                fill="#1a1815"
-                stroke="#ffffff"
-                strokeWidth="2.4"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M4.2 2.8L20.4 10.6L13.1 12.9L10.3 20.1L4.2 2.8Z"
-                fill="#1a1815"
-                stroke="#f59e0b"
-                strokeWidth="1.2"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <div className="assistant-pointer-tag">
+            {isCadCrosshair ? (
+              <svg
+                className={`assistant-pointer-crosshair${drafting?.tracking ? " is-active-scope" : ""}`}
+                viewBox="-28 -28 56 56"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <circle cx="0" cy="0" r="19" stroke="#d97706" strokeWidth="1.25" strokeDasharray="4 3" opacity="0.72" />
+                <line x1="-26" y1="0" x2="-6" y2="0" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
+                <line x1="6" y1="0" x2="26" y2="0" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
+                <line x1="0" y1="-26" x2="0" y2="-6" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
+                <line x1="0" y1="6" x2="0" y2="26" stroke="#1a1815" strokeWidth="1.4" opacity="0.78" />
+                <rect x="-5" y="-5" width="10" height="10" rx="1" fill="rgba(217, 119, 6, 0.14)" stroke="#d97706" strokeWidth="1.7" />
+                <circle cx="0" cy="0" r="1.5" fill="#d97706" />
+              </svg>
+            ) : (
+              <svg
+                className="assistant-pointer-arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M4.2 2.8L20.4 10.6L13.1 12.9L10.3 20.1L4.2 2.8Z"
+                  fill="#1a1815"
+                  stroke="#ffffff"
+                  strokeWidth="2.4"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M4.2 2.8L20.4 10.6L13.1 12.9L10.3 20.1L4.2 2.8Z"
+                  fill="#1a1815"
+                  stroke="#f59e0b"
+                  strokeWidth="1.2"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            )}
+            <div className={`assistant-pointer-tag${isCadCrosshair ? " is-cad-hud" : ""}`}>
               <span className="assistant-pointer-dot" />
               <span className="assistant-pointer-provider">{providerLabel}</span>
+              {cadCoordText && <span className="assistant-pointer-coords">{cadCoordText}</span>}
               <span className="assistant-pointer-label">{label || "Working…"}</span>
               {formAction?.typing && <span className="assistant-pointer-typing-caret" aria-hidden="true" />}
             </div>
           </div>
+          {actionFeed.length > 0 && viewportWidth >= 768 && (
+            <aside className="assistant-pointer-feed" data-testid="assistant-pointer-feed" aria-hidden="true">
+              <div className="assistant-pointer-feed-head">
+                <span className="assistant-pointer-dot" />
+                <span>{providerLabel} · Live actions</span>
+              </div>
+              <ul className="assistant-pointer-feed-list">
+                {actionFeed.map((item) => (
+                  <li key={item.id} className={`assistant-pointer-feed-item is-${item.status}`}>
+                    <span className="assistant-pointer-feed-bullet" />
+                    <span className="assistant-pointer-feed-text">{item.label}</span>
+                    {item.coords && <span className="assistant-pointer-feed-coords">{item.coords}</span>}
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
         </div>
       )}
       {showQuickPill && (
