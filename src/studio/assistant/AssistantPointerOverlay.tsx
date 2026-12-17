@@ -29,15 +29,15 @@ function AssistantPrecisionScope({ active }: { active: boolean }) {
     canvas.height = pixels;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, diameter, diameter);
-    // Subtle translucent lens glass tint so drawing geometry underneath stays readable
+    // Subtle neutral glass tint — zero blue inside the scope
     ctx.save();
     ctx.beginPath();
     ctx.arc(diameter / 2, diameter / 2, diameter / 2 - 4, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(0, 120, 212, 0.05)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
     ctx.fill();
     ctx.restore();
-    // Use X-Ray's canonical three-post precision scope reticle (left, right, bottom tapered posts + clear upper field)
-    drawScopeReticle(ctx, diameter, 4, "#20262d", "#0078d4");
+    // Canonical three-post reticle: blue outer rim (#0078d4), thin charcoal/neutral inner posts (zero blue inside)
+    drawScopeReticle(ctx, diameter, 4, "#20262d", "#0078d4", "#eef1f3");
   }, []);
   return (
     <canvas
@@ -477,7 +477,8 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
 
   // Show the floating quick-hide pill when working with the panel collapsed, or on wide desktop screens.
   const showQuickPill = !panelOpen || viewportWidth >= 960;
-  const isCadCrosshair = Boolean(drafting?.worldCursor && !drafting.toolbarClickTool);
+  const has2dCanvas = Boolean(document.querySelector("svg.architect-plan"));
+  const isCadCrosshair = Boolean(drafting?.worldCursor && !drafting.toolbarClickTool && phase !== "done" && has2dCanvas);
   const cadCoordText = isCadCrosshair && drafting?.worldCursor
     ? `${Math.round(drafting.worldCursor[0]).toLocaleString("en-US")} · ${Math.round(drafting.worldCursor[1]).toLocaleString("en-US")} mm`
     : null;

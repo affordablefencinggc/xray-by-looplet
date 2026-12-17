@@ -135,11 +135,12 @@ export function drawScopeReticle(
   zoom: number,
   ink = "#20262d",
   rim = "#eef1f3",
+  innerRim = "#eef1f3",
 ) {
   const r = diameter / 2;
   ctx.save();
   ctx.strokeStyle = ink;
-  ctx.lineWidth = 5;
+  ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.arc(r, r, r - 3, 0, Math.PI * 2);
   ctx.stroke();
@@ -153,15 +154,15 @@ export function drawScopeReticle(
     ctx.translate(r, r);
     ctx.rotate(angle);
     ctx.beginPath();
-    ctx.moveTo(-r + 4, -4);
-    ctx.lineTo(-22, -4);
-    ctx.lineTo(-5, 0);
-    ctx.lineTo(-22, 4);
-    ctx.lineTo(-r + 4, 4);
+    ctx.moveTo(-r + 4, -1.5);
+    ctx.lineTo(-18, -1.5);
+    ctx.lineTo(-4, 0);
+    ctx.lineTo(-18, 1.5);
+    ctx.lineTo(-r + 4, 1.5);
     ctx.closePath();
     ctx.fillStyle = ink;
-    ctx.strokeStyle = rim;
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = innerRim;
+    ctx.lineWidth = 0.8;
     ctx.fill();
     ctx.stroke();
     ctx.restore();
@@ -169,17 +170,17 @@ export function drawScopeReticle(
   post(0);
   post(Math.PI);
   post(-Math.PI / 2);
-  ctx.fillStyle = rim;
+  ctx.fillStyle = innerRim;
   ctx.beginPath();
-  ctx.arc(r, r, 2.1, 0, Math.PI * 2);
+  ctx.arc(r, r, 1.8, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = ink;
   ctx.beginPath();
-  ctx.arc(r, r, 0.8, 0, Math.PI * 2);
+  ctx.arc(r, r, 0.9, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = ink;
   ctx.fillRect(r - 33, diameter - 32, 66, 19);
-  ctx.fillStyle = rim;
+  ctx.fillStyle = innerRim;
   ctx.font = "600 11px sans-serif";
   ctx.textAlign = "center";
   ctx.fillText(`${Number(zoom.toFixed(2))}\u00d7 SCOPE`, r, diameter - 18);

@@ -1954,10 +1954,13 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         });
         return;
       }
-      if (get().drafting) {
+      if (get().drafting && draftingRaf !== null) {
         // Let the active stroke-by-stroke drafting choreography finish cleanly, then settle to "Done".
         set({ finishPending: true });
         return;
+      }
+      if (get().drafting) {
+        set({ drafting: null });
       }
       scheduleDoneSettle();
     },
