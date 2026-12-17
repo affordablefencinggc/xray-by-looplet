@@ -586,6 +586,7 @@ export async function syncRestoredArchitectToIdb(projectId: string, raw: string 
       updatedAt: new Date().toISOString(),
     });
     await idbDelete(STORE_HISTORY, projectId);
+    setCachedArchitectSession({ value, raw, blocked: false, error: null });
   });
 }
 

@@ -1,7 +1,7 @@
 import "./modelCheck.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useStudio } from "./store";
-import { loadArchitectSyncPreferred, subscribeCachedArchitect } from "./architect/architectIdb";
+import { loadArchitectFromIdb, loadArchitectSyncPreferred, subscribeCachedArchitect } from "./architect/architectIdb";
 import { checkModel, explainRefusedDesign, type ModelIssue, type RefusalFinding } from "./architect/modelCheck";
 import { isPierFootingSlab } from "./architect/ifc";
 import { parseIfcSourceModelTag } from "./formats/ifcMaterialBridge";
@@ -178,8 +178,10 @@ export function ModelCheckPanel({
     writeProjectNccSelection(projectId, { jurisdiction, referenceDateIso: normalized });
   };
   useEffect(() => {
+    let active = true;
     last.current = undefined;
     const read = () => {
+      if (!active) return;
       try {
         const session = loadArchitectSyncPreferred(projectId);
         const sig = session.blocked ? `blocked:${session.error ?? ""}` : session.raw;
@@ -193,8 +195,10 @@ export function ModelCheckPanel({
     };
     read();
     const unsub = subscribeCachedArchitect((changedId) => { if (changedId === projectId) read(); });
+    void loadArchitectFromIdb(projectId).then(() => { if (active) read(); }).catch(() => undefined);
     const timer = window.setInterval(read, 2000);
     return () => {
+      active = false;
       unsub();
       window.clearInterval(timer);
     };

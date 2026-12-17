@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, it } from "node:test";
 import {
   clearCachedArchitectSession,
@@ -10,8 +11,9 @@ import {
   migrateAllLegacyArchitectKeysToIdb,
   readArchitectRawForBackup,
   saveArchitectPrimary,
+  subscribeCachedArchitect,
 } from "./architectIdb.ts";
-import { emptyProject, revise, validateProject } from "./model.ts";
+import { demonstration, emptyProject, revise, validateProject } from "./model.ts";
 import { architectKey, loadArchitect } from "./persistence.ts";
 import { architectHistoryKey, encodeArchitectHistoryDiff } from "./history.ts";
 import {
@@ -620,5 +622,55 @@ describe("architectIdb & moduleIdbCache (#2)", () => {
       archNextRaw,
     );
     assert.equal((await loadArchitectFromIdb(projectId)).value.name, "Restored Offloaded Design");
+  });
+
+  it("hydrates restored architectural designs from IndexedDB into ModelCheckPanel & Studio even after startup migration clears localStorage", async () => {
+    const { storage } = installBrowserEnv();
+    const projectId = "restored-checks-hydration";
+    const base = demonstration(projectId);
+    const restored = revise(base, {
+      ...structuredClone(base),
+      name: "Lot 412 Restored House",
+    });
+    const restoredRaw = JSON.stringify(restored);
+    const expectedWalls = restored.walls.length;
+    assert.ok(expectedWalls >= 4);
+
+    // 1. Simulate clean-profile restore writing the architectural design
+    await compareWriteLocalRestore(
+      { storage: "local", key: architectKey(projectId), label: "Architectural design", before: null, after: restoredRaw },
+      null,
+      restoredRaw,
+    );
+    assert.equal(loadArchitectSyncPreferred(projectId).value.walls.length, expectedWalls);
+
+    // 2. Simulate full reload + Studio startup migration clearing the duplicate localStorage key
+    clearCachedArchitectSession(projectId);
+    const mig = await migrateAllLegacyArchitectKeysToIdb(storage);
+    assert.equal(mig.removedStaleDuplicates, 1);
+    assert.equal(storage.getItem(architectKey(projectId)), null);
+
+    // Without loadArchitectFromIdb, a sync-only reader sees an empty design!
+    assert.equal(loadArchitectSyncPreferred(projectId).raw, null);
+
+    // 3. Subscribing + hydrating via loadArchitectFromIdb (the ModelCheckPanel & Studio pattern) restores live access
+    const notified: string[] = [];
+    const unsub = subscribeCachedArchitect((id) => notified.push(id));
+    try {
+      const hydrated = await loadArchitectFromIdb(projectId);
+      assert.equal(hydrated.blocked, false);
+      assert.equal(hydrated.value.walls.length, expectedWalls);
+      assert.equal(hydrated.value.name, "Lot 412 Restored House");
+      assert.ok(notified.includes(projectId));
+      assert.equal(loadArchitectSyncPreferred(projectId).value.walls.length, expectedWalls);
+    } finally {
+      unsub();
+    }
+
+    // 4. Static regression contract: both ModelCheckPanel and Studio must hydrate active projects from IndexedDB
+    const modelCheckSrc = readFileSync(new URL("../ModelCheckPanel.tsx", import.meta.url), "utf8");
+    const studioSrc = readFileSync(new URL("../Studio.tsx", import.meta.url), "utf8");
+    assert.match(modelCheckSrc, /loadArchitectFromIdb\s*\(\s*projectId\s*\)/);
+    assert.match(studioSrc, /loadArchitectFromIdb\s*\(/);
   });
 });

@@ -61,7 +61,7 @@ import { WorkspaceDiagnostics } from "./WorkspaceDiagnostics.tsx";
 import { ProjectPlanSwitcher } from "./ProjectPlanSwitcher";
 import { ProjectLibrary } from "./ProjectLibrary";
 import { ProjectBackups } from "./ProjectBackups";
-import { migrateAllLegacyArchitectKeysToIdb } from "./architect/architectIdb";
+import { loadArchitectFromIdb, migrateAllLegacyArchitectKeysToIdb } from "./architect/architectIdb";
 import { guardNumericInput } from "./numericInputGuard";
 import { ProjectDetails } from "./ProjectDetails";
 import { SourceDrawingRegister } from "./SourceDrawingRegister";
@@ -403,10 +403,15 @@ function StudioContent() {
   const archivedSheetCount = sheetOrganisation?.pages.filter(page => page.archived).length ?? 0;
   const sourceTakeoffActive = s.pane === "components" && (activeDocument?.sha256 === ALTITUDE_SHA || activeDocument?.sha256 === CONNECTION_SOURCE.sha256);
   const scopedPlan = activePlanForCurrentProject(s);
-  useEffect(() => { invalidateModelViews(s.job.id, scopedPlan?.documentId, scopedPlan?.sha256); }, [s.job.id, scopedPlan?.documentId, scopedPlan?.sha256]);
+  useEffect(() => {
+    invalidateModelViews(s.job.id, scopedPlan?.documentId, scopedPlan?.sha256);
+    void loadArchitectFromIdb(s.job.id).catch(() => undefined);
+  }, [s.job.id, scopedPlan?.documentId, scopedPlan?.sha256]);
 
   useEffect(() => {
-    void migrateAllLegacyArchitectKeysToIdb();
+    void migrateAllLegacyArchitectKeysToIdb().then(() => {
+      void loadArchitectFromIdb(useStudio.getState().job.id).catch(() => undefined);
+    });
   }, []);
 
   useEffect(() => {
