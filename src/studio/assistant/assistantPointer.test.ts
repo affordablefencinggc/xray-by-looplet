@@ -6,6 +6,7 @@ import { emptyProject, newWall } from "../architect/model.ts";
 import {
   ASSISTANT_POINTER_STORAGE_KEY,
   buildDraftingScript,
+  buildFormStepsForTool,
   clampPointerPosition,
   extractToolWaypoints,
   filterProjectForDrafting,
@@ -343,5 +344,63 @@ describe("Live Assistant on-screen mouse pointer", () => {
 
     // Empty hidden set returns exact reference unchanged
     assert.equal(filterProjectForDrafting(proj, new Set()), proj);
+  });
+
+  it("choreographs field-by-field AI mouse form filling across calibration, pricing, checks, renders and backups", () => {
+    const calSteps = buildFormStepsForTool("calibrate_source_sheet", { knownDistance: 20.3, unit: "m" });
+    assert.equal(calSteps.length, 3);
+    assert.deepEqual(
+      calSteps.map((s) => s.kind),
+      ["type", "select", "submit"],
+    );
+    assert.match(calSteps[0]!.label, /20\.3/);
+
+    const priceSteps = buildFormStepsForTool("import_price_book", { supplier: "Bunnings Trade GC" });
+    assert.equal(priceSteps.length, 3);
+    assert.equal(priceSteps[0]!.kind, "type");
+    assert.equal(priceSteps[2]!.kind, "submit");
+
+    const backupSteps = buildFormStepsForTool("capture_project_backup", { label: "Lot 412 Rev 1" });
+    assert.equal(backupSteps.length, 2);
+    assert.equal(backupSteps[0]!.kind, "type");
+    assert.equal(backupSteps[1]!.kind, "submit");
+
+    // Non-form tools return empty list
+    assert.deepEqual(buildFormStepsForTool("read_project_context"), []);
+
+    // Imperative focusFormField + clearFormAction + cleanup on hide/finish
+    const api = useAssistantPointer.getState();
+    api.startTurn("ChatGPT");
+    api.focusFormField({
+      selector: 'input[aria-label="Quote from"]',
+      kind: "type",
+      label: "Typing business: Coastal Build QLD",
+      valuePreview: "Coastal Build QLD",
+    }, 0, 4);
+
+    let st = useAssistantPointer.getState();
+    assert.equal(st.active, true);
+    assert.equal(st.phase, "tool");
+    assert.equal(st.formAction?.kind, "type");
+    assert.equal(st.formAction?.typing, true);
+    assert.equal(st.formAction?.selector, 'input[aria-label="Quote from"]');
+    assert.equal(st.formAction?.totalSteps, 4);
+
+    api.clearFormAction();
+    assert.equal(useAssistantPointer.getState().formAction, null);
+
+    // Hiding the pointer clears active form focus cleanly
+    api.focusFormField({ selector: 'button.primary', kind: "submit", label: "Saving quote" });
+    assert.ok(useAssistantPointer.getState().formAction);
+    api.setVisible(false);
+    assert.equal(useAssistantPointer.getState().formAction, null);
+
+    // Overlay contract: renders form-field halo, typing caret, and data attributes without setCoords loops
+    const overlaySrc = readFileSync(resolve(import.meta.dirname, "AssistantPointerOverlay.tsx"), "utf8");
+    assert.match(overlaySrc, /is-form-field/);
+    assert.match(overlaySrc, /assistant-pointer-typing-caret/);
+    assert.match(overlaySrc, /data-form-kind/);
+    assert.match(overlaySrc, /data-form-typing/);
+    assert.doesNotMatch(overlaySrc, /setCoords\(/);
   });
 });

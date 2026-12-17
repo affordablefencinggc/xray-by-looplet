@@ -111,6 +111,27 @@ export type ActiveDraftingState = {
   totalSteps: number;
 };
 
+export type FormInteractionKind = "click" | "type" | "select" | "check" | "submit";
+
+export type FormPointerStep = {
+  /** CSS selector (comma-separated fallbacks supported) for the real form control on screen. */
+  selector: string;
+  kind: FormInteractionKind;
+  label: string;
+  valuePreview?: string;
+  durationMs?: number;
+};
+
+export type ActiveFormAction = {
+  selector: string;
+  kind: FormInteractionKind;
+  label: string;
+  valuePreview?: string;
+  typing: boolean;
+  stepIndex: number;
+  totalSteps: number;
+};
+
 export type AssistantPointerState = {
   /** User preference: true by default so the live assistant mouse is always visible while working unless hidden. */
   visible: boolean;
@@ -129,6 +150,8 @@ export type AssistantPointerState = {
   actionNonce: number;
   /** Live stroke-by-stroke CAD drafting playback, null when idle or cancelled. */
   drafting: ActiveDraftingState | null;
+  /** Active form-field glide/click/typing choreography targeting a concrete DOM form control. */
+  formAction: ActiveFormAction | null;
   /** Set when the LLM finishes its turn while live drafting animation is still concluding. */
   finishPending: boolean;
   setVisible: (visible: boolean) => void;
@@ -136,6 +159,12 @@ export type AssistantPointerState = {
   startTurn: (providerLabel?: string) => void;
   notifyToolStart: (toolName: string, args?: Record<string, unknown>) => void;
   notifyToolEnd: (toolName: string, failed?: boolean) => void;
+  focusFormField: (step: FormPointerStep, stepIndex?: number, totalSteps?: number) => void;
+  clearFormAction: () => void;
+  choreographFormSequence: (
+    steps: readonly FormPointerStep[],
+    cancel?: PointerCancelToken,
+  ) => Promise<void>;
   choreographToolPreAction: (
     toolName: string,
     args?: Record<string, unknown>,
@@ -829,6 +858,164 @@ export function resolvePointerAction(toolName: string, args?: Record<string, unk
   return { label, target, targetPane, preClickTool, waypoints };
 }
 
+export function buildFormStepsForTool(
+  toolName: string,
+  args?: Record<string, unknown>,
+): FormPointerStep[] {
+  const str = (v: unknown, max = 28): string | undefined => {
+    if (typeof v !== "string" && typeof v !== "number") return undefined;
+    const s = String(v).trim();
+    if (!s) return undefined;
+    return s.length > max ? `${s.slice(0, max - 1)}…` : s;
+  };
+
+  switch (toolName) {
+    case "calibrate_source_sheet": {
+      const dist = str(args?.knownDistance ?? args?.distance ?? args?.lengthM ?? args?.scaleDenominator);
+      const unit = str(args?.unit);
+      const steps: FormPointerStep[] = [
+        {
+          selector: '.calibration-panel input[type="text"], .calibration-panel input[inputmode="decimal"], .calibration-panel input',
+          kind: "type",
+          label: dist ? `Entering distance: ${dist}` : "Entering known distance",
+          valuePreview: dist,
+        },
+      ];
+      if (unit) {
+        steps.push({
+          selector: ".calibration-panel select",
+          kind: "select",
+          label: `Selecting unit: ${unit}`,
+          valuePreview: unit,
+        });
+      }
+      steps.push({
+        selector: '.calibration-panel button.primary, .calibration-panel button[type="submit"], .calibration-panel button',
+        kind: "submit",
+        label: "Locking sheet scale",
+      });
+      return steps;
+    }
+    case "import_price_book": {
+      const supplier = str(args?.supplier ?? args?.name);
+      return [
+        {
+          selector: 'input[aria-label*="Supplier"], input[placeholder*="Supplier"], .price-books input[type="text"]',
+          kind: "type",
+          label: supplier ? `Entering supplier: ${supplier}` : "Filling price book details",
+          valuePreview: supplier,
+        },
+        {
+          selector: 'select[aria-label*="tax" i], select[aria-label*="Tax" i], [data-testid="project-tax-mode"]',
+          kind: "select",
+          label: "Setting tax basis",
+        },
+        {
+          selector: '.price-books button.primary, .price-actions button.primary',
+          kind: "submit",
+          label: "Saving price book",
+        },
+      ];
+    }
+    case "manage_source_sheet": {
+      const name = str(args?.name ?? args?.label ?? args?.group);
+      return [
+        {
+          selector: 'details.drawing-sheet-manager input[type="text"], details.drawing-sheet-manager input, .sheet-manager input',
+          kind: "type",
+          label: name ? `Updating sheet: ${name}` : "Updating sheet register",
+          valuePreview: name,
+        },
+        {
+          selector: 'details.drawing-sheet-manager button.primary, details.drawing-sheet-manager button',
+          kind: "submit",
+          label: "Applying sheet change",
+        },
+      ];
+    }
+    case "review_takeoff_item": {
+      const note = str(args?.label ?? args?.description ?? args?.status);
+      return [
+        {
+          selector: '[data-tour-id="quantities-panel"] input, [data-tour-id="quantities-panel"] select, .takeoff-panel input',
+          kind: "type",
+          label: note ? `Updating takeoff: ${note}` : "Updating takeoff item",
+          valuePreview: note,
+        },
+        {
+          selector: '[data-tour-id="quantities-panel"] button.primary, .takeoff-panel button.primary',
+          kind: "submit",
+          label: "Saving takeoff review",
+        },
+      ];
+    }
+    case "calculate_draft_roof_area":
+    case "calculate_draft_roof_sheet_coverage":
+    case "calculate_draft_duct_wrap":
+    case "calculate_draft_duct_material":
+    case "classify_draft_quantities":
+    case "calculate_draft_plumbing": {
+      return [
+        {
+          selector: '[data-tour-id="industry-worksheets"] input, [data-tour-id="industry-worksheets"] select, .industry-worksheet input',
+          kind: "type",
+          label: "Filling worksheet inputs",
+        },
+        {
+          selector: '[data-tour-id="industry-worksheets"] button.primary, .industry-worksheet button.primary',
+          kind: "submit",
+          label: "Calculating worksheet",
+        },
+      ];
+    }
+    case "search_standards_library": {
+      const q = str(args?.query ?? args?.jurisdiction ?? args?.code);
+      return [
+        {
+          selector: 'select[aria-label="Design check jurisdiction reference"], .model-check select, .model-check input',
+          kind: "select",
+          label: q ? `Checking standards: ${q}` : "Selecting code jurisdiction",
+          valuePreview: q,
+        },
+      ];
+    }
+    case "generate_render_visualisation": {
+      const prompt = str(args?.prompt ?? args?.style, 26);
+      return [
+        {
+          selector: '[data-tour-id="render-studio"] textarea, [data-tour-id="render-studio"] input[type="text"]',
+          kind: "type",
+          label: prompt ? `Typing brief: ${prompt}` : "Entering render brief",
+          valuePreview: prompt,
+        },
+        {
+          selector: '[data-tour-id="render-studio"] button.primary',
+          kind: "submit",
+          label: "Starting render",
+        },
+      ];
+    }
+    case "capture_project_backup": {
+      const label = str(args?.label ?? args?.name);
+      return [
+        {
+          selector: 'dialog[open] input[type="text"], .backup-panel input[type="text"]',
+          kind: "type",
+          label: label ? `Naming backup: ${label}` : "Naming backup snapshot",
+          valuePreview: label,
+        },
+        {
+          selector: 'dialog[open] button.primary, .backup-panel button.primary',
+          kind: "submit",
+          label: "Saving workspace backup",
+        },
+      ];
+    }
+    default:
+      return [];
+  }
+}
+
 export function clampPointerPosition(
   x: number,
   y: number,
@@ -974,13 +1161,14 @@ function scheduleDoneSettle() {
     toolName: null,
     label: "Done",
     drafting: null,
+    formAction: null,
     finishPending: false,
   });
   settleTimer = setTimeout(() => {
     settleTimer = null;
     useAssistantPointer.setState((state) =>
       state.phase === "done"
-        ? { active: false, phase: "idle", toolName: null, label: "", targetPane: null, drafting: null, finishPending: false }
+        ? { active: false, phase: "idle", toolName: null, label: "", targetPane: null, drafting: null, formAction: null, finishPending: false }
         : state,
     );
   }, 1200);
@@ -1002,6 +1190,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
     clickNonce: 0,
     actionNonce: 0,
     drafting: null,
+    formAction: null,
     finishPending: false,
 
     setVisible: (visible) => {
@@ -1009,7 +1198,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
       if (!visible) {
         stopDraftingRaf();
         const hadFinishPending = get().finishPending;
-        set({ visible: false, clicking: false, preClickTool: null, drafting: null, finishPending: false });
+        set({ visible: false, clicking: false, preClickTool: null, drafting: null, formAction: null, finishPending: false });
         if (hadFinishPending) scheduleDoneSettle();
         return;
       }
@@ -1036,6 +1225,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         waypoints: defaultWaypointsForTarget("workspace"),
         clicking: false,
         drafting: null,
+        formAction: null,
         finishPending: false,
         actionNonce: state.actionNonce + 1,
       }));
@@ -1056,6 +1246,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         waypoints: plan.waypoints,
         clicking: false,
         drafting: null,
+        formAction: null,
         finishPending: false,
         clickNonce: state.clickNonce + 1,
         actionNonce: state.actionNonce + 1,
@@ -1073,10 +1264,85 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
           toolName: null,
           preClickTool: null,
           clicking: false,
+          formAction: null,
           label: failed ? "Reviewing next step…" : "Thinking…",
           clickNonce: failed ? state.clickNonce : state.clickNonce + 1,
         };
       });
+    },
+
+    focusFormField: (step, stepIndex = 0, totalSteps = 1) => {
+      clearSettleTimer();
+      set((prev) => ({
+        active: true,
+        phase: "tool",
+        label: step.label,
+        clicking: step.kind === "click" || step.kind === "check" || step.kind === "submit",
+        clickNonce: prev.clickNonce + 1,
+        actionNonce: prev.actionNonce + 1,
+        formAction: {
+          selector: step.selector,
+          kind: step.kind,
+          label: step.label,
+          valuePreview: step.valuePreview,
+          typing: step.kind === "type",
+          stepIndex,
+          totalSteps: Math.max(1, totalSteps),
+        },
+      }));
+    },
+
+    clearFormAction: () => {
+      set((prev) => (prev.formAction ? { formAction: null, clicking: false } : prev));
+    },
+
+    choreographFormSequence: async (steps, cancel) => {
+      if (!steps.length || !get().visible || !shouldChoreographInBrowser() || cancel?.aborted) {
+        return;
+      }
+      for (let i = 0; i < steps.length; i += 1) {
+        if (cancel?.aborted || !get().visible) break;
+        const step = steps[i]!;
+        // 1. Glide smoothly onto the exact form input/select/checkbox/button
+        set((prev) => ({
+          active: true,
+          phase: "tool",
+          label: step.label,
+          clicking: false,
+          actionNonce: prev.actionNonce + 1,
+          formAction: {
+            selector: step.selector,
+            kind: step.kind,
+            label: step.label,
+            valuePreview: step.valuePreview,
+            typing: false,
+            stepIndex: i,
+            totalSteps: steps.length,
+          },
+        }));
+        await waitCancellable(220, cancel);
+        if (cancel?.aborted || !get().visible) break;
+
+        // 2. Click press + expanding amber ripple on the control
+        set((prev) => ({
+          clicking: true,
+          clickNonce: prev.clickNonce + 1,
+          formAction: prev.formAction ? { ...prev.formAction, typing: step.kind === "type" } : null,
+        }));
+        await waitCancellable(130, cancel);
+        if (cancel?.aborted || !get().visible) break;
+
+        // 3. Release click; if typing/selecting, hold brief readable typing beat with pulsing field halo
+        set((prev) => ({
+          clicking: false,
+          formAction: prev.formAction ? { ...prev.formAction, typing: step.kind === "type" } : null,
+        }));
+        const holdMs = step.durationMs ?? (step.kind === "type" ? 260 : step.kind === "submit" ? 160 : 140);
+        await waitCancellable(holdMs, cancel);
+      }
+      if (!cancel?.aborted) {
+        set((prev) => (prev.formAction ? { formAction: null, clicking: false } : prev));
+      }
     },
 
     waitForDraftingPlayback: async (cancel) => {
@@ -1115,6 +1381,22 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
 
       // In Node tests, when pointer is hidden, or under reduced motion: zero delay.
       if (!get().visible || !shouldChoreographInBrowser()) return;
+
+      // If this tool targets live form controls mounted on screen, glide field-by-field (click -> type -> submit)!
+      const formSteps = buildFormStepsForTool(toolName, args);
+      if (formSteps.length > 0 && typeof document !== "undefined") {
+        const mountedSteps = formSteps.filter((step) => {
+          try {
+            return document.querySelector(step.selector) !== null;
+          } catch {
+            return false;
+          }
+        });
+        if (mountedSteps.length > 0) {
+          await get().choreographFormSequence(mountedSteps, cancel);
+          return;
+        }
+      }
 
       // 1. Let the cursor glide smoothly onto the real target tab/button/control.
       await waitCancellable(310, cancel);
@@ -1376,6 +1658,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
           preClickTool: null,
           clicking: false,
           drafting: null,
+          formAction: null,
           finishPending: false,
         });
         return;
@@ -1402,6 +1685,7 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
         waypoints: defaultWaypointsForTarget("workspace"),
         clicking: false,
         drafting: null,
+        formAction: null,
         finishPending: false,
       });
     },
@@ -1409,3 +1693,26 @@ const singleton = browserSingleton("xray.assistant-pointer.v1", () =>
 );
 
 export const useAssistantPointer = singleton.value;
+
+/**
+ * Browser-side bridge allowing form-filling macros, live assistant tools, and desktop QA flows
+ * to visibly glide, click, and type with X-Ray's amber AI mouse cursor on every form field.
+ */
+export type XrayAiPointerBridge = {
+  start: (providerLabel?: string) => void;
+  focusField: (selector: string, kind: FormInteractionKind, label: string, valuePreview?: string) => void;
+  runFormSequence: (steps: readonly FormPointerStep[]) => Promise<void>;
+  clearField: () => void;
+  done: () => void;
+};
+
+if (typeof window !== "undefined") {
+  (window as unknown as { __xrayAiPointer?: XrayAiPointerBridge }).__xrayAiPointer = {
+    start: (providerLabel = "Assistant") => useAssistantPointer.getState().startTurn(providerLabel),
+    focusField: (selector, kind, label, valuePreview) =>
+      useAssistantPointer.getState().focusFormField({ selector, kind, label, valuePreview }),
+    runFormSequence: (steps) => useAssistantPointer.getState().choreographFormSequence(steps),
+    clearField: () => useAssistantPointer.getState().clearFormAction(),
+    done: () => useAssistantPointer.getState().finishTurn(false),
+  };
+}

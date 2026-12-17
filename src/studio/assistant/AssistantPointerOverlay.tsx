@@ -13,7 +13,7 @@ import "./assistantPointer.css";
 
 type Box = { left: number; top: number; width: number; height: number };
 export type PointerCoords = { x: number; y: number; flipX: boolean; flipY: boolean };
-export type PointerHalo = { box: Box; isButton: boolean };
+export type PointerHalo = { box: Box; isButton: boolean; isFormField?: boolean; isTyping?: boolean };
 
 export function samePointerCoords(a: PointerCoords, b: PointerCoords): boolean {
   return a.x === b.x && a.y === b.y && a.flipX === b.flipX && a.flipY === b.flipY;
@@ -24,6 +24,8 @@ export function samePointerHalo(a: PointerHalo | null, b: PointerHalo | null): b
   if (!a || !b) return false;
   return (
     a.isButton === b.isButton &&
+    Boolean(a.isFormField) === Boolean(b.isFormField) &&
+    Boolean(a.isTyping) === Boolean(b.isTyping) &&
     Math.round(a.box.left) === Math.round(b.box.left) &&
     Math.round(a.box.top) === Math.round(b.box.top) &&
     Math.round(a.box.width) === Math.round(b.box.width) &&
@@ -59,6 +61,28 @@ function findNavTabBox(pane: string | null): Box | null {
     if (box) return box;
   }
   return firstUsable([".workflow-nav .workflow-main-tabs", ".workflow-nav"], 24);
+}
+
+function findFormControlBox(selector: string): Box | null {
+  try {
+    const nodes = document.querySelectorAll(selector);
+    for (const node of nodes) {
+      if (node instanceof HTMLElement) {
+        const style = window.getComputedStyle(node);
+        if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") continue;
+      }
+      const raw = node.getBoundingClientRect();
+      if (raw.width < 12 || raw.height < 12) continue;
+      if (raw.bottom <= 0 || raw.top >= window.innerHeight) {
+        node.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+      }
+      const box = usableBox(node, 12);
+      if (box) return box;
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 function findArchitectToolBox(tool: DraftingToolName): Box | null {
@@ -272,6 +296,7 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
   const clickNonce = useAssistantPointer((s) => s.clickNonce);
   const actionNonce = useAssistantPointer((s) => s.actionNonce);
   const drafting = useAssistantPointer((s) => s.drafting);
+  const formAction = useAssistantPointer((s) => s.formAction);
   const toggleVisible = useAssistantPointer((s) => s.toggleVisible);
 
   const [stepIndex, setStepIndex] = useState(0);
@@ -352,6 +377,26 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
         }
       }
 
+      // Priority 1.5: Active form-field glide/click/typing choreography (exact input, select, checkbox, textarea, or submit button).
+      if (formAction) {
+        const fieldBox = findFormControlBox(formAction.selector);
+        if (fieldBox) {
+          const isTextEntry = formAction.kind === "type";
+          const cx = isTextEntry
+            ? fieldBox.left + Math.min(34, fieldBox.width * 0.22)
+            : fieldBox.left + fieldBox.width * 0.5;
+          const cy = fieldBox.top + fieldBox.height * 0.54;
+          applyCoords(clampPointerPosition(cx, cy, window.innerWidth, window.innerHeight));
+          applyHalo({
+            box: fieldBox,
+            isButton: formAction.kind === "click" || formAction.kind === "submit",
+            isFormField: true,
+            isTyping: formAction.typing,
+          });
+          return;
+        }
+      }
+
       // Priority 2: Calmly dock next to the Live Assistant panel while waiting for the model (no left-to-right drift!).
       if (phase === "thinking") {
         const dock = resolveThinkingDock();
@@ -386,7 +431,7 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };
-  }, [active, visible, phase, toolName, target, targetPane, preClickTool, waypoints, stepIndex, actionNonce, drafting]);
+  }, [active, visible, phase, toolName, target, targetPane, preClickTool, waypoints, stepIndex, actionNonce, drafting, formAction]);
 
   if (typeof document === "undefined" || !active) return null;
 
@@ -396,7 +441,9 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
     ? drafting.tracking
       ? " is-tracking"
       : " is-drafting-glide"
-    : "";
+    : formAction
+      ? " is-form-glide"
+      : "";
 
   return createPortal(
     <>
@@ -404,7 +451,7 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
         <div className="assistant-pointer-layer" aria-hidden="true" data-testid="assistant-pointer-layer">
           {halo && (
             <div
-              className={`assistant-pointer-spotlight${halo.isButton ? " is-tool-button" : ""}${clicking ? " is-clicking" : ""}`}
+              className={`assistant-pointer-spotlight${halo.isButton ? " is-tool-button" : ""}${halo.isFormField ? " is-form-field" : ""}${halo.isTyping ? " is-typing" : ""}${clicking ? " is-clicking" : ""}`}
               data-testid="assistant-pointer-spotlight"
               style={{
                 transform: `translate3d(${Math.round(halo.box.left)}px, ${Math.round(halo.box.top)}px, 0)`,
@@ -415,13 +462,15 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
           )}
           <div
             ref={cursorRef}
-            className={`assistant-pointer-cursor is-${phase}${cursorModeClass}${clicking ? " is-clicking" : ""}${coordsRef.current.flipX ? " is-flip-x" : ""}${coordsRef.current.flipY ? " is-flip-y" : ""}`}
+            className={`assistant-pointer-cursor is-${phase}${cursorModeClass}${clicking ? " is-clicking" : ""}${formAction?.typing ? " is-typing" : ""}${coordsRef.current.flipX ? " is-flip-x" : ""}${coordsRef.current.flipY ? " is-flip-y" : ""}`}
             data-testid="assistant-pointer-cursor"
             data-phase={phase}
             data-target={target}
             data-clicking={clicking ? "true" : "false"}
             data-drafting-tool={drafting?.activeTool ?? ""}
             data-drafting-tracking={drafting?.tracking ? "true" : "false"}
+            data-form-kind={formAction?.kind ?? ""}
+            data-form-typing={formAction?.typing ? "true" : "false"}
             style={{ transform: `translate3d(${coordsRef.current.x}px, ${coordsRef.current.y}px, 0)` }}
           >
             {clickNonce > 0 && <span key={clickNonce} className="assistant-pointer-ripple" />}
@@ -450,6 +499,7 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
               <span className="assistant-pointer-dot" />
               <span className="assistant-pointer-provider">{providerLabel}</span>
               <span className="assistant-pointer-label">{label || "Working…"}</span>
+              {formAction?.typing && <span className="assistant-pointer-typing-caret" aria-hidden="true" />}
             </div>
           </div>
         </div>
