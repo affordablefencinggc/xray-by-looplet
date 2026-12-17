@@ -37,18 +37,23 @@ function downloadBcf(bytes: Uint8Array, name: string) {
 
 function captureBcfCanvasSnapshotBase64(): string | undefined {
   if (typeof document === "undefined") return undefined;
+  // Only capture a visible architectural 3D canvas — never fall back to unrelated/hidden canvases.
   const candidates = Array.from(
-    document.querySelectorAll<HTMLCanvasElement>('canvas[aria-label*="3D"], .building-canvas canvas, canvas'),
+    document.querySelectorAll<HTMLCanvasElement>(
+      'canvas[aria-label="Live architectural 3D model"], .building-canvas canvas',
+    ),
   );
   for (const canvas of candidates) {
     if (canvas.width <= 0 || canvas.height <= 0) continue;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
     try {
       const dataUrl = canvas.toDataURL("image/png");
       if (dataUrl.startsWith("data:image/png;base64,") && dataUrl.length > 64) {
         return dataUrl;
       }
     } catch {
-      // ignore tainted or uncapturable canvas and fall back cleanly
+      // ignore tainted or uncapturable canvas and fall back cleanly to warm-paper architectural plan snapshot
     }
   }
   return undefined;
@@ -299,7 +304,7 @@ function IssueDetail({ issue, onAddComment, comment, setComment, disabled }: {
           {snapshot && (
             <figure className="bcf-snapshot">
               <img src={`data:image/png;base64,${snapshot.base64}`} alt={`Viewpoint snapshot for ${issue.title}`} />
-              <figcaption>3D Viewpoint Snapshot</figcaption>
+              <figcaption>Viewpoint Snapshot</figcaption>
             </figure>
           )}
           {issue.description && <p className="bcf-description">{issue.description}</p>}
