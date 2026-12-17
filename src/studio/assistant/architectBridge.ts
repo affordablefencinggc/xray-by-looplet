@@ -34,6 +34,8 @@ const opening = {
   centered: z.boolean().optional(),
   widthMm: positive, heightMm: positive,
   tag: z.string().trim().min(1).max(30), typeMark: z.string().trim().min(1).max(30).optional(),
+  panelCount: z.number().int().min(0).max(12).optional(),
+  glazed: z.boolean().optional(),
   hinge: z.enum(["left", "right"]), swing: z.enum(["in", "out"]),
   glassStyle: openingGlassStyle.optional(),
   frameFinish: openingFrameFinish.optional(),
@@ -42,6 +44,9 @@ const opening = {
 const pitch = z.number().min(0).max(89.9);
 const eaves = z.number().min(0).max(3000);
 const gableEdges = z.array(z.number().int().nonnegative().max(199)).max(200);
+const columnShape = z.enum(["square", "round", "steel-shs", "steel-uc"]);
+const balustradeStyle = z.enum(["glass", "baluster", "wire", "solid"]);
+const skylightKind = z.enum(["skylight-pitched", "skylight-flat", "roof-window", "sunroof-louvre"]);
 export const architectOperationSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("wall"), ...reference, levelId: id, a: point, b: point, heightMm: positive.optional(), thicknessMm: positive.optional(), bulgeMm: z.number().finite().min(-50000).max(50000).optional(), name: name.optional(), templateWallId: id.optional(), attachTopToRoof: z.boolean().optional() }).strict(),
   z.object({ kind: z.literal("door"), ...opening, openingType: doorOpeningType.optional() }).strict(),
@@ -54,7 +59,26 @@ export const architectOperationSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("stair"), ...reference, levelId: id, toLevelId: id, origin: point,
     widthMm: positive, lengthMm: positive, angleDeg: coordinate.optional(), cutUpperSlab: z.boolean().optional(),
-    layout: z.literal("straight").optional(), name: name.optional(),
+    layout: z.enum(["straight", "L", "U"]).optional(), name: name.optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal("column"), ...reference, levelId: id, center: point,
+    shape: columnShape.optional(), widthMm: positive.optional(), depthMm: positive.optional(),
+    heightMm: positive.optional(), material: z.string().trim().max(100).optional(), name: name.optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal("beam"), ...reference, levelId: id, a: point, b: point,
+    elevationMm: coordinate.optional(), widthMm: positive.optional(), depthMm: positive.optional(),
+    material: z.string().trim().max(100).optional(), name: name.optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal("balustrade"), ...reference, levelId: id, a: point, b: point,
+    heightMm: positive.optional(), style: balustradeStyle.optional(), offsetMm: coordinate.optional(), name: name.optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal("skylight"), ...reference, levelId: id, roofRef: id.optional(), center: point,
+    widthMm: positive, lengthMm: positive, skylightKind: skylightKind.optional(),
+    angleDeg: coordinate.optional(), operable: z.boolean().optional(), tag: z.string().trim().min(1).max(30).optional(),
   }).strict(),
   z.object({ kind: z.literal("roof"), ...reference, levelId: id, points: polygon, offsetMm: coordinate.optional(), eavesMm: eaves.optional(), pitchDeg: pitch.optional(), gableEdges: gableEdges.optional(), name: name.optional() }).strict(),
   /** Closed wall loop around a polygon on one level; one wall per edge. */
@@ -283,6 +307,8 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
       draft.openings.push({ id: entityId, revision: 1, kind: operation.kind, wallId, tag: operation.tag,
         ...(operation.typeMark ? { typeMark: operation.typeMark } : {}),
         ...(operation.openingType ? { openingType: operation.openingType } : {}),
+        ...(operation.panelCount !== undefined ? { panelCount: operation.panelCount } : {}),
+        ...(operation.glazed !== undefined ? { glazed: operation.glazed } : {}),
         ...(operation.glassStyle ? { glassStyle: operation.glassStyle } : {}),
         ...(operation.frameFinish ? { frameFinish: operation.frameFinish } : {}),
         ...(operation.privacyScreen && operation.privacyScreen !== "none" ? { privacyScreen: operation.privacyScreen } : {}),
@@ -305,20 +331,73 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
     } else if (operation.kind === "stair") {
       const lower = level(operation.levelId), upper = level(operation.toLevelId);
       const riseMm = upper.elevation - lower.elevation;
-      if (riseMm <= 0) throw Error("A straight stair needs a destination higher than its starting level.");
+      if (riseMm <= 0) throw Error("A stair needs a destination higher than its starting level.");
       const riserCount = Math.max(2, Math.round(riseMm / 180));
-      if (riserCount > 60) throw Error("The rise exceeds the 60-riser limit for one straight stair.");
+      if (riserCount > 60) throw Error("The rise exceeds the 60-riser limit for one stair.");
       // Keep the requested footprint. Lengthening it automatically could cut a different slab area.
       const goingMm = Math.round(operation.lengthMm / (riserCount - 1) * 10) / 10;
       entityId = makeId();
       const stairs = draft.stairs ??= [];
       stairs.push({
         id: entityId, revision: 1, name: operation.name ?? `Stair ${stairs.length + 1}`,
-        levelId: lower.id, toLevelId: upper.id, layout: "straight", origin: operation.origin,
+        levelId: lower.id, toLevelId: upper.id, layout: operation.layout ?? "straight", origin: operation.origin,
         width: operation.widthMm, length: operation.lengthMm, angleDeg: operation.angleDeg ?? 0,
         riseMm, riserCount, goingMm, cutUpperSlab: operation.cutUpperSlab ?? true,
       });
       if (goingMm < NCC_MIN_STAIR_GOING_MM) notices.push(`Stair ${entityId} has a ${goingMm} mm going. Review its length before relying on this layout.`);
+    } else if (operation.kind === "column") {
+      const host = level(operation.levelId);
+      const widthMm = operation.widthMm ?? 200;
+      const shape = operation.shape ?? "square";
+      const depthMm = shape === "round" ? widthMm : (operation.depthMm ?? widthMm);
+      const heightMm = operation.heightMm ?? host.height;
+      entityId = makeId();
+      const columns = draft.columns ??= [];
+      columns.push({
+        id: entityId, revision: 1, levelId: host.id,
+        name: operation.name ?? `Column ${columns.length + 1}`,
+        center: operation.center, shape, widthMm, depthMm, heightMm,
+        material: operation.material ?? (shape.startsWith("steel") ? "Galvanised steel" : "Reinforced concrete"),
+      });
+    } else if (operation.kind === "beam") {
+      const host = level(operation.levelId);
+      const widthMm = operation.widthMm ?? 200;
+      const depthMm = operation.depthMm ?? 300;
+      const elevationMm = operation.elevationMm ?? Math.max(0, host.height - depthMm);
+      entityId = makeId();
+      const beams = draft.beams ??= [];
+      beams.push({
+        id: entityId, revision: 1, levelId: host.id,
+        name: operation.name ?? `Beam ${beams.length + 1}`,
+        a: operation.a, b: operation.b, elevationMm, widthMm, depthMm,
+        material: operation.material ?? "Structural steel",
+      });
+    } else if (operation.kind === "balustrade") {
+      const host = level(operation.levelId);
+      entityId = makeId();
+      const balustrades = draft.balustrades ??= [];
+      balustrades.push({
+        id: entityId, revision: 1, levelId: host.id,
+        name: operation.name ?? `Balustrade ${balustrades.length + 1}`,
+        a: operation.a, b: operation.b,
+        heightMm: operation.heightMm ?? 1050,
+        style: operation.style ?? "glass",
+        ...(operation.offsetMm !== undefined ? { offsetMm: operation.offsetMm } : {}),
+      });
+    } else if (operation.kind === "skylight") {
+      const host = level(operation.levelId);
+      const roofId = operation.roofRef ? (refs.get(operation.roofRef) ?? operation.roofRef) : undefined;
+      entityId = makeId();
+      const skylights = draft.skylights ??= [];
+      skylights.push({
+        id: entityId, revision: 1, levelId: host.id,
+        ...(roofId ? { roofId } : {}),
+        tag: operation.tag ?? `SK${String(skylights.length + 1).padStart(2, "0")}`,
+        kind: operation.skylightKind ?? "skylight-pitched",
+        center: operation.center, width: operation.widthMm, length: operation.lengthMm,
+        ...(operation.angleDeg !== undefined ? { angleDeg: operation.angleDeg } : {}),
+        ...(operation.operable !== undefined ? { operable: operation.operable } : {}),
+      });
     } else if (operation.kind === "roof") {
       const host = level(operation.levelId);
       entityId = addRoof(host.id, operation.points, operation.offsetMm ?? host.height, operation.eavesMm ?? DEFAULT_EAVES_MM, operation.pitchDeg ?? DEFAULT_PITCH_DEG, operation.gableEdges ?? [], operation.name ?? `${host.name} roof`).id;
@@ -440,12 +519,21 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
         removed.push({ kind: "level", id: operation.id });
         continue;
       }
-      const stairIndex = draft.stairs?.findIndex(stair => stair.id === operation.id) ?? -1;
-      if (draft.stairs && stairIndex >= 0) {
-        draft.stairs.splice(stairIndex, 1);
-        removed.push({ kind: "stair", id: operation.id });
-        continue;
+      const optionalLists: Array<readonly [keyof Pick<ArchitectProject, "stairs" | "columns" | "beams" | "balustrades" | "skylights">, string]> = [
+        ["stairs", "stair"], ["columns", "column"], ["beams", "beam"], ["balustrades", "balustrade"], ["skylights", "skylight"],
+      ];
+      let removedOptional = false;
+      for (const [listKey, kindLabel] of optionalLists) {
+        const arr = draft[listKey];
+        const idx = arr?.findIndex(item => item.id === operation.id) ?? -1;
+        if (arr && idx >= 0) {
+          arr.splice(idx, 1);
+          removed.push({ kind: kindLabel, id: operation.id });
+          removedOptional = true;
+          break;
+        }
       }
+      if (removedOptional) continue;
       const key = ENTITY_LISTS.find(list => draft[list].some(item => item.id === operation.id));
       if (!key) throw missing(operation.id);
       removed.push({ kind: ENTITY_KIND[key], id: operation.id });

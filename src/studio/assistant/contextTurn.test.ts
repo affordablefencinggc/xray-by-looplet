@@ -270,7 +270,11 @@ test("no turn the gate admits can overshoot the content cap once it is assembled
   // send path applies to that same array must also say 'full'. A gate reading anything narrower —
   // the stored transcript, the compacted base — reports a laxer level and lets the turn through to
   // the > 38 refusal in conversation.ts:23.
-  for (const rounds of [16, 17]) {
+  const nearFullRounds = [
+    Math.floor((CONTEXT_CONTENTS_FULL - 4) / 2),
+    Math.floor((CONTEXT_CONTENTS_FULL - 2) / 2),
+  ];
+  for (const rounds of nearFullRounds) {
     const stored = uncompactable(rounds);
     const chosen = chooseBase(stored);
     assert.equal(chosen.compaction.compacted, false, "the fixture has no legal cut point");

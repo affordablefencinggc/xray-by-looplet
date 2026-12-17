@@ -19,8 +19,8 @@ export const DEFAULT_TOKEN_TRIGGER_AT = Math.floor(COMPACT_THRESHOLD_RATIO * CON
 export const DEFAULT_BYTE_TRIGGER_AT = Math.floor(COMPACT_THRESHOLD_RATIO * CONTEXT_BYTES_FULL);
 /** Number of user-text messages retained by default. */
 export const DEFAULT_KEEP_USER_MESSAGES = 3;
-/** Hard ceiling on retained entries; sits under contextBudget.ts CONTEXT_CONTENTS_FULL (36). */
-export const DEFAULT_MAX_ENTRIES = 30;
+/** Hard ceiling on retained entries; sits under contextBudget.ts CONTEXT_CONTENTS_FULL (120). */
+export const DEFAULT_MAX_ENTRIES = 90;
 
 /**
  * Marker written by conversation.ts:41 when a round is interrupted: every outstanding call is

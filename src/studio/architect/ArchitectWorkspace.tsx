@@ -1567,7 +1567,7 @@ export function ArchitectWorkspace() {
         useAssistantPointer.getState().startDraftingPlayback(drawScript);
       }
       return { projectId: savedDraw.id, designRevision: savedDraw.revision, saved: true, readbackVerified: true,
-        created: prepared.created, notices: prepared.notices, counts: { walls: savedDraw.walls.length, openings: savedDraw.openings.length, lines: savedDraw.lines.length, roomTags: savedDraw.roomTags.length } };
+        created: prepared.created, notices: prepared.notices, counts: { walls: savedDraw.walls.length, openings: savedDraw.openings.length, slabs: savedDraw.slabs.length, roofs: savedDraw.roofs.length, stairs: savedDraw.stairs?.length ?? 0, columns: savedDraw.columns?.length ?? 0, beams: savedDraw.beams?.length ?? 0, balustrades: savedDraw.balustrades?.length ?? 0, skylights: savedDraw.skylights?.length ?? 0, lines: savedDraw.lines.length, roomTags: savedDraw.roomTags.length } };
     },
     edit(args) {
       const current = sessionRef.current;

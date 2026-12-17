@@ -12,9 +12,9 @@ import { describeToolReceipt, plainToolNames } from "./toolReceipt.ts";
 export const CONTEXT_LIMIT_TOKENS = 300_000;
 export const CONTEXT_WARN_TOKENS = 240_000;
 export const IMAGE_TOKENS = 1_000;
-/** Provider caps the guard must fire before: 40 contents (conversation.ts stops at > 38) and ~8-12 MB request limits. */
-export const CONTEXT_CONTENTS_FULL = 36;
-export const CONTEXT_CONTENTS_WARN = 30;
+/** Entry budget below contract.ts ASSISTANT_LIMITS.contents (2048): large enough for multi-turn architectural builds without locking out after 1-2 tool-heavy turns, while compactTranscript trims older entries automatically. */
+export const CONTEXT_CONTENTS_FULL = 120;
+export const CONTEXT_CONTENTS_WARN = 96;
 export const CONTEXT_BYTES_FULL = 7.5 * 1024 * 1024;
 export const CONTEXT_BYTES_WARN = 5.5 * 1024 * 1024;
 export const HANDOVER_MAX_CHARS = 6_000;

@@ -141,6 +141,11 @@ const ref = { type: "string", minLength: 1, maxLength: 80 };
 const glassStyleSchema = { enum: ["coastal-smoked", "crystal-low-iron", "sky-mirror", "warm-bronze", "twilight-glow"] };
 const frameFinishSchema = { enum: ["monument-black", "brushed-bronze", "gunmetal", "spotted-gum", "surfmist-white"] };
 const privacyScreenSchema = { enum: ["none", "vertical-black-battens", "vertical-timber-battens"] };
+const doorOpeningTypeSchema = { enum: ["hinged", "double", "sliding", "stacker", "cavity-slider", "bifold", "garage-sectional", "cased-opening"], description: "Door mechanism. Use garage-sectional for garage doors, stacker/sliding/bifold/double for wide openings (>1200 mm) so single-leaf hinge warnings never trigger." };
+const windowOpeningTypeSchema = { enum: ["sliding-window", "awning", "casement", "fixed", "louvre", "bifold-window"] };
+const columnShapeSchema = { enum: ["square", "round", "steel-shs", "steel-uc"] };
+const balustradeStyleSchema = { enum: ["glass", "baluster", "wire", "solid"] };
+const skylightKindSchema = { enum: ["skylight-pitched", "skylight-flat", "roof-window", "sunroof-louvre"] };
 const opening = {
   ref, wallRef: id,
   offsetMm: { ...num, description: "Distance in mm from wall start point a to the OPENING CENTRE along the wall (same as manual placement: spans offsetMm - widthMm/2 to offsetMm + widthMm/2). To centre on a wall, pass centered: true or offsetMm = wallLength / 2." },
@@ -149,6 +154,9 @@ const opening = {
   centered: { type: "boolean", description: "Set true to centre this opening dead-middle on its host wall (centre = wallLength / 2)." },
   widthMm: positive, heightMm: positive,
   tag: { type: "string", minLength: 1, maxLength: 30 },
+  typeMark: { type: "string", minLength: 1, maxLength: 30 },
+  panelCount: { type: "integer", minimum: 0, maximum: 12 },
+  glazed: { type: "boolean" },
   hinge: { enum: ["left", "right"] }, swing: { enum: ["in", "out"] },
   glassStyle: glassStyleSchema, frameFinish: frameFinishSchema, privacyScreen: privacyScreenSchema,
 };
@@ -160,14 +168,18 @@ const pitchDeg = { type: "number", minimum: 0, maximum: 89.9 }, eavesMm = { type
 const gableEdges = { type: "array", items: { type: "integer", minimum: 0, maximum: 199 }, maxItems: 200 };
 const operations = {
   type: "array", minItems: 1, maxItems: ARCHITECT_BATCH_LIMIT, items: { oneOf: [
-    objectSchema({ kind: { const: "wall" }, ref, levelId: id, a: point, b: point, heightMm: positive, thicknessMm: positive, bulgeMm: { type: "number", minimum: -50000, maximum: 50000 }, name, templateWallId: id }, ["kind", "levelId", "a", "b"]),
-    objectSchema({ kind: { const: "door" }, ...opening }, ["kind", "wallRef", "widthMm", "heightMm", "tag", "hinge", "swing"]),
-    objectSchema({ kind: { const: "window" }, ...opening, sillMm: { type: "number", minimum: 0, maximum: 1e6 } }, ["kind", "wallRef", "widthMm", "heightMm", "sillMm", "tag", "hinge", "swing"]),
+    objectSchema({ kind: { const: "wall" }, ref, levelId: id, a: point, b: point, heightMm: positive, thicknessMm: positive, bulgeMm: { type: "number", minimum: -50000, maximum: 50000 }, name, templateWallId: id, attachTopToRoof: { type: "boolean" } }, ["kind", "levelId", "a", "b"]),
+    objectSchema({ kind: { const: "door" }, ...opening, openingType: doorOpeningTypeSchema }, ["kind", "wallRef", "widthMm", "heightMm", "tag", "hinge", "swing"]),
+    objectSchema({ kind: { const: "window" }, ...opening, openingType: windowOpeningTypeSchema, sillMm: { type: "number", minimum: 0, maximum: 1e6 } }, ["kind", "wallRef", "widthMm", "heightMm", "sillMm", "tag", "hinge", "swing"]),
     objectSchema({ kind: { const: "line" }, ref, levelId: id, a: point, b: point }, ["kind", "levelId", "a", "b"]),
     objectSchema({ kind: { const: "room" }, ref, levelId: id, point, name: { type: "string", minLength: 1, maxLength: 100 } }, ["kind", "levelId", "point", "name"]),
     objectSchema({ kind: { const: "level" }, ref, name: { type: "string", minLength: 1, maxLength: 100 }, elevationMm: num, heightMm: positive }, ["kind", "name", "elevationMm", "heightMm"]),
     objectSchema({ kind: { const: "slab" }, ref, levelId: id, points: polygon, thicknessMm: positive, offsetMm: num, name, material: { type: "string", maxLength: 100 } }, ["kind", "levelId", "points", "thicknessMm"]),
-    objectSchema({ kind: { const: "stair" }, ref, levelId: id, toLevelId: id, origin: point, widthMm: positive, lengthMm: positive, angleDeg: num, cutUpperSlab: { type: "boolean" }, layout: { const: "straight" }, name }, ["kind", "levelId", "toLevelId", "origin", "widthMm", "lengthMm"]),
+    objectSchema({ kind: { const: "stair" }, ref, levelId: id, toLevelId: id, origin: point, widthMm: positive, lengthMm: positive, angleDeg: num, cutUpperSlab: { type: "boolean" }, layout: { enum: ["straight", "L", "U"] }, name }, ["kind", "levelId", "toLevelId", "origin", "widthMm", "lengthMm"]),
+    objectSchema({ kind: { const: "column" }, ref, levelId: id, center: point, shape: columnShapeSchema, widthMm: positive, depthMm: positive, heightMm: positive, material: { type: "string", maxLength: 100 }, name }, ["kind", "levelId", "center"]),
+    objectSchema({ kind: { const: "beam" }, ref, levelId: id, a: point, b: point, elevationMm: num, widthMm: positive, depthMm: positive, material: { type: "string", maxLength: 100 }, name }, ["kind", "levelId", "a", "b"]),
+    objectSchema({ kind: { const: "balustrade" }, ref, levelId: id, a: point, b: point, heightMm: positive, style: balustradeStyleSchema, offsetMm: num, name }, ["kind", "levelId", "a", "b"]),
+    objectSchema({ kind: { const: "skylight" }, ref, levelId: id, roofRef: id, center: point, widthMm: positive, lengthMm: positive, skylightKind: skylightKindSchema, angleDeg: num, operable: { type: "boolean" }, tag: { type: "string", minLength: 1, maxLength: 30 } }, ["kind", "levelId", "center", "widthMm", "lengthMm"]),
     objectSchema({ kind: { const: "roof" }, ref, levelId: id, points: polygon, offsetMm: num, eavesMm, pitchDeg, gableEdges, name }, ["kind", "levelId", "points"]),
     objectSchema({ kind: { const: "footprint" }, levelId: id, points: polygon, heightMm: positive, name, templateWallId: id }, ["kind", "levelId", "points"]),
     objectSchema({ kind: { const: "extrude" }, points: polygon, storeys: { type: "integer", minimum: 1, maximum: 100 }, storeyHeightMm: positive, baseLevelId: id, levelNamePrefix: { type: "string", minLength: 1, maxLength: 60 }, slabs: { type: "boolean" },
@@ -607,7 +619,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       }
       return text(raw);
     }),
-    tool("draw_architect_elements", "Append 1-200 validated operations to the active design in millimetres: walls, hosted doors/windows (NOTE: offsetMm is measured from wall start a to the OPENING CENTRE, matching manual placement; pass centered: true or centerOffsetMm for explicit centre placement, or startEdgeOffsetMm for start edge; always check the returned placement.centerMm & placement.isCentered before claiming an opening is centred), reference lines, room labels, new levels (storeys), slabs, roofs, straight stairs, a footprint (closed wall loop on one level) or an extrude (footprint repeated over N storeys with new levels, optional slabs and a top roof) — this is how a multi-storey wireframe is drawn; it renders in the workspace's live 3D model. LIVE ON-SCREEN MOUSE: X-Ray automatically drives the visible assistant mouse cursor for every operation in your batch, clicking real CAD toolbar buttons and tracing walls, slabs, roofs, doors and windows stroke-by-stroke at 60 fps on the 2D Sketch plan. Never tell the user you cannot control the mouse, and never loop drawing 1 wall per turn or re-reading every wall between steps — submit a complete room, storey or building batch in one call (using refs for hosted openings) so the user watches the cursor draft continuously corner-to-corner. Use kind stair with lower levelId, higher toLevelId, origin [x,y] at the lower corner, widthMm and lengthMm. angleDeg points uphill from +X toward +Y, default 0. Rise follows the levels. cutUpperSlab defaults true for the overlapping footprint. Author a separate landing as a slab. wallRef/levelId/toLevelId may refer to an existing ID or an earlier operation ref. The whole batch validates and saves once; existing geometry and sheets remain intact. No deletions or moves. Unspecified wall assembly uses the unpriced default and is reported for review.", objectSchema({ ...bound, operations }), async input => {
+    tool("draw_architect_elements", "Append 1-200 validated operations to the active design in millimetres: walls, hosted doors/windows (with openingType such as garage-sectional, stacker, sliding, double, bifold, cased-opening, awning, fixed, louvre — always use non-hinged openingType for doors > 1200 mm wide; offsetMm is measured from wall start a to the OPENING CENTRE; pass centered: true or centerOffsetMm for explicit centre placement, or startEdgeOffsetMm for start edge), structural columns (square/round/steel-shs/steel-uc), structural beams, balcony/stair balustrades (glass/baluster/wire/solid), skylights, reference lines, room labels, new levels (storeys), slabs, roofs, stairs (straight/L/U), a footprint (closed wall loop on one level) or an extrude (footprint repeated over N storeys with new levels, optional slabs and a top roof). LIVE ON-SCREEN MOUSE: X-Ray automatically drives the visible assistant mouse cursor for every operation in your batch, clicking real CAD toolbar buttons and tracing walls, columns, beams, balustrades, slabs, roofs, doors and windows stroke-by-stroke at 60 fps on the 2D Sketch plan. Never tell the user you cannot control the mouse, and never loop drawing 1 wall per turn or re-reading every wall between steps — submit a complete room, storey or building batch in one call (using refs for hosted openings) so the user watches the cursor draft continuously corner-to-corner. Use kind stair with lower levelId, higher toLevelId, origin [x,y] at the lower corner, widthMm and lengthMm; angleDeg points uphill from +X toward +Y (default 0); rise follows the levels; cutUpperSlab defaults true. wallRef/levelId/toLevelId/roofRef may refer to an existing ID or an earlier operation ref. The whole batch validates and saves once; existing geometry and sheets remain intact. No deletions or moves.", objectSchema({ ...bound, operations }), async input => {
       const args = architectDrawSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
       return text(await port.architect("draw", args));
     }),

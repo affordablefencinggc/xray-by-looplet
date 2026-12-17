@@ -54,15 +54,15 @@ test("meter text reads as a percentage with a token tooltip", () => {
   assert.equal(meter.state.level, "ok");
 });
 
-test("the live meter explains 67% as 24 transcript entries, including grouped tool calls and results", () => {
-  const contents: AssistantContent[] = Array.from({ length: 22 }, () => ({ role: "user", parts: [{ text: "Hi" }] }));
+test("the live meter explains 67% as 80 transcript entries, including grouped tool calls and results", () => {
+  const contents: AssistantContent[] = Array.from({ length: 78 }, () => ({ role: "user", parts: [{ text: "Hi" }] }));
   const call = { functionCall: { name: "read_project_context", args: {} } };
   contents.push({ role: "model", parts: [call, call] },
     { role: "user", parts: [{ functionResponse: { name: "read_project_context", response: { text: "private receipt" } } }] });
   const estimate = measureContext(contents);
   const meter = describeChatContext(estimate.tokens, estimate, contents);
-  assert.equal(meter.label, "Context 67% · 24/36 entries");
-  assert.match(meter.title, /24 of 36 entries/);
+  assert.equal(meter.label, "Context 67% · 80/120 entries");
+  assert.match(meter.title, /80 of 120 entries/);
   assert.match(meter.title, /2 entries include tool calls or results/);
   assert.match(meter.title, /7.5 MiB/);
   assert.match(meter.title, /300,000 tokens/);
@@ -72,9 +72,9 @@ test("the live meter explains 67% as 24 transcript entries, including grouped to
 
 test("meter warnings name the actual guard, including when a different limit has the highest percentage", () => {
   const meter = (tokens: number, count: number, bytes: number) => describeChatContext(tokens, { tokens, count, bytes }, []);
-  assert.match(meter(10, 30, 0).notice!, /30\/36 entries/);
-  assert.match(meter(10, 36, 0).notice!, /36\/36 entries/);
-  assert.doesNotMatch(meter(10, 36, 0).notice! + CONTEXT_FULL_MESSAGE, /token/i);
+  assert.match(meter(10, 96, 0).notice!, /96\/120 entries/);
+  assert.match(meter(10, 120, 0).notice!, /120\/120 entries/);
+  assert.doesNotMatch(meter(10, 120, 0).notice! + CONTEXT_FULL_MESSAGE, /token/i);
   const large = meter(1000, 1, CONTEXT_BYTES_FULL);
   assert.match(large.label, /Context 100%.*7.5.*MiB/);
   assert.match(large.notice!, /MiB/);
