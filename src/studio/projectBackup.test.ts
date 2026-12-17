@@ -559,6 +559,32 @@ it("captures industry drafts, validates project identity and retains omitted leg
   assert.equal(Object.hasOwn((await parseProjectBackup(JSON.stringify(backup))).records, "industryDrafts"), false);
 });
 
+it("captures scopeChecklist N/A decisions in v4 backups, rejects malformed payloads, and preserves omitted legacy records", async () => {
+  const { job, records, port } = await fixture();
+  const scopeRaw = JSON.stringify({
+    jobType: "house",
+    overrides: {
+      gas: { status: "na", note: "All-electric house", updatedAt: "2026-12-17T00:00:00.000Z" },
+      solar: { status: "na", note: "Client supplied post-handover", updatedAt: "2026-12-17T00:00:00.000Z" },
+    },
+  });
+  records.scopeChecklist = scopeRaw;
+  const backup = await captureProjectBackup(job, "Scope checklist backup", port);
+  assert.equal(backup.records.scopeChecklist, scopeRaw);
+  assert.equal((await parseProjectBackup(JSON.stringify(backup))).records.scopeChecklist, scopeRaw);
+
+  const bad = structuredClone(backup);
+  bad.records.scopeChecklist = JSON.stringify({ jobType: "invalid-type", overrides: {} });
+  await assert.rejects(validateProjectBackup(bad), /invalid jobType/i);
+
+  const badOverride = structuredClone(backup);
+  badOverride.records.scopeChecklist = JSON.stringify({ jobType: "house", overrides: { gas: { status: "priced" } } });
+  await assert.rejects(validateProjectBackup(badOverride), /invalid/i);
+
+  delete backup.records.scopeChecklist;
+  assert.equal(Object.hasOwn((await parseProjectBackup(JSON.stringify(backup))).records, "scopeChecklist"), false);
+});
+
 // B-09: a backup restored into a fresh profile was measured in a real browser (proof/growth/2026-10-29-b09-complete-restore). Every record
 // family the sender had and the recipient did not get is listed here with the words the Backups screen must use for it, so the
 // "Not included" list cannot again leave out something a backup does not carry.

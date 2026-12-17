@@ -325,6 +325,48 @@ test("planner restores siteSurvey and projectMemory, clears explicit none, and p
   assert.equal(omittedMuts.some(item => item.storage === "projectMemory"), false);
 });
 
+test("workspace restore plans and validates scopeChecklist N/A trade overrides across fresh profiles", async () => {
+  const { scopeChecklistStorageKey } = await import("./scopeChecklist.ts");
+  const target = createDefaultJob();
+  const scopeKey = scopeChecklistStorageKey(target.id);
+  const incoming = JSON.stringify({
+    jobType: "house",
+    overrides: {
+      gas: { status: "na", note: "All-electric site", updatedAt: "2026-12-17T00:00:00.000Z" },
+      fencing: { status: "na", note: "Existing boundary fence", updatedAt: "2026-12-17T00:00:00.000Z" },
+    },
+  });
+  const backup: ProjectBackup = {
+    format: BACKUP_FORMAT,
+    createdAt: new Date().toISOString(),
+    name: "Scope checklist restore",
+    job: target,
+    records: { ...emptyBackupRecords(), scopeChecklist: incoming },
+    assets: [],
+  };
+  const read = async (_storage: string, key: string) =>
+    key === FENCING_JOB_STORAGE_KEY ? JSON.stringify(target) : null;
+
+  const mutations = await planRestoreMutations(backup, false, read);
+  const scopeMut = mutations.find(m => m.key === scopeKey);
+  assert.ok(scopeMut, "Expected scopeChecklist restore mutation");
+  assert.equal(scopeMut!.before, null);
+  assert.equal(scopeMut!.after, incoming);
+
+  const operation: RestoreOperation = {
+    ...harness().saved(),
+    phase: "prepared",
+    backup: JSON.stringify(backup),
+    plan: { mutations, recoveryBackupId: crypto.randomUUID(), targetId: target.id, targetName: target.name },
+  };
+  await validateRestorePlan(operation, backup);
+
+  const omitted = structuredClone(backup);
+  delete omitted.records.scopeChecklist;
+  const omittedMuts = await planRestoreMutations(omitted, false, read);
+  assert.equal(omittedMuts.some(m => m.key === scopeKey), false);
+});
+
 test("industry restore distinguishes missing snapshots from explicit absence and exact saved inputs", async () => {
   const job = createDefaultJob(), key = `xray.industry-drafts.v1:${job.id}`;
   const incoming = JSON.stringify({ format: "xray.industry-drafts/1", projectId: job.id, revision: 1, drafts: {} });

@@ -63,6 +63,8 @@ import {
   updateScopeChecklistToolSchema,
   updateSiteSurveySchema,
 } from "./formTools.ts";
+import { getToolContract } from "./toolRegistry.ts";
+import { evaluateProjectGates } from "./gateEngine.ts";
 
 export type AppToolResult = { content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }>; isError?: boolean; _meta?: Record<string, unknown> };
 export type AppTool = { name: string; description: string; inputSchema: { type: "object"; [key: string]: unknown }; execute(args: unknown): Promise<AppToolResult> };
@@ -113,6 +115,14 @@ const designedModelSchema = z.object({ expectedJobId: idSchema, expectedRevision
 const text = (value: unknown): AppToolResult => ({ content: [{ type: "text", text: JSON.stringify(value) }] });
 const objectSchema = (properties: Record<string, unknown>, required = Object.keys(properties)): AppTool["inputSchema"] => ({ type: "object", properties, required, additionalProperties: false });
 const id = { type: "string", minLength: 1, maxLength: 100 }, num = { type: "number", minimum: -1e6, maximum: 1e6 }, positive = { type: "number", exclusiveMinimum: 0, maximum: 1e6 };
+function ensureFormPane(state: AppState, toolName: string): void {
+  const contract = getToolContract(toolName);
+  if (!contract?.autoOpenPaneOnWrite || !contract.pane) return;
+  if (state.pane === contract.pane) return;
+  if (state.pending?.length || state.calibrationCapture) return;
+  state.setPane(contract.pane);
+}
+
 function activeDraftsmanScope(state: AppState): DraftsmanScopeExpectation {
   const source = state.activePlanProjectId === state.job.id ? state.activePlanBinary : null;
   return {
@@ -1143,8 +1153,29 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       },
     ),
     tool(
+      "read_gate_status",
+      "Evaluate X-Ray's live server-side project readiness gates (G0 Identity, G1 Site & Survey, G2 Statutory Constraints & Holds, G3 Geometry & Scale, G4 Commercial Scope & Pricing, G5 Lossless Backup Parity) straight from persisted project stores, returning exact blockers and legal next tools.",
+      objectSchema({ expectedJobId: id }, ["expectedJobId"]),
+      async input => {
+        const parsed = z.object({ expectedJobId: idSchema }).strict().parse(input);
+        const state = await port.getState();
+        checkProject(state, parsed.expectedJobId);
+        const vector = evaluateProjectGates({
+          projectId: state.job.id,
+          projectRevision: state.job.revision,
+          persistenceHydrated: state.persistenceHydrated,
+          persistenceRecoveryBlocked: state.persistenceRecoveryBlocked,
+          persistenceError: state.persistenceError,
+          job: state.job,
+          storage: port.storage as Storage | undefined,
+          priceBooksSession: port.priceBooks ? port.priceBooks(state.job.id) : undefined,
+        });
+        return text(vector);
+      },
+    ),
+    tool(
       "update_site_survey",
-      "Fill or update the Site & Survey form for the active project (lot/plan, address, council, datum, surveyor sign-off reference, overlays, setbacks, height & site-cover caps, or load the Lot 412 benchmark draft). Drives X-Ray's live AI mouse across the Site & Survey form fields and updates Checks live. Never set surveySigned true unless the user explicitly supplied verified surveyor sign-off.",
+      "Fill or update the Site & Survey form for the active project (lot/plan, address, council, datum, surveyor sign-off reference, overlays, setbacks, height & site-cover caps, or load the Lot 412 benchmark draft). Auto-opens the target pane, drives X-Ray's live AI mouse across the Site & Survey form fields and updates Checks live. Never set surveySigned true unless the user explicitly supplied verified surveyor sign-off.",
       objectSchema(
         {
           expectedJobId: id,
@@ -1172,6 +1203,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         const parsed = updateSiteSurveySchema.parse(input);
         const state = await port.getState();
         checkProject(state, parsed.expectedJobId);
+        ensureFormPane(state, "update_site_survey");
         const result = executeUpdateSiteSurvey(state.job.id, parsed, port.storage as Storage | undefined);
         checkProject(await port.getState(), parsed.expectedJobId);
         return text(result);
@@ -1179,7 +1211,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
     ),
     tool(
       "create_bcf_issue",
-      "Create a BCF 2.1 coordination issue or engineering hold on the active project, linked to the project's IFC model with a viewpoint snapshot. Drives X-Ray's live AI mouse across the BCF Issues form and travels inside v4 workspace backups.",
+      "Create a BCF 2.1 coordination issue or engineering hold on the active project, linked to the project's IFC model with a viewpoint snapshot. Auto-opens the target pane, drives X-Ray's live AI mouse across the BCF Issues form and travels inside v4 workspace backups.",
       objectSchema(
         {
           expectedJobId: id,
@@ -1196,6 +1228,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         const parsed = createBcfIssueToolSchema.parse(input);
         const state = await port.getState();
         checkProject(state, parsed.expectedJobId);
+        ensureFormPane(state, "create_bcf_issue");
         const result = executeCreateBcfIssue(state.job.id, parsed, { storage: port.storage as Storage | undefined });
         checkProject(await port.getState(), parsed.expectedJobId);
         return text(result);
@@ -1203,7 +1236,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
     ),
     tool(
       "add_priced_line",
-      "Add a typed priced line to the active project's Estimate worksheet (description, quantity, unit, rate, currency, and explicit GST/tax basis including 0% GST-free lines). Drives X-Ray's live AI mouse across the Estimate form. Adds draft lines only; never issues or sends a quote externally.",
+      "Add a typed priced line to the active project's Estimate worksheet (description, quantity, unit, rate, currency, and explicit GST/tax basis including 0% GST-free lines). Auto-opens Estimate, drives X-Ray's live AI mouse across the Estimate form. Adds draft lines only; never issues or sends a quote externally.",
       objectSchema(
         {
           expectedJobId: id,
@@ -1221,6 +1254,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         const parsed = addPricedLineToolSchema.parse(input);
         const state = await port.getState();
         checkProject(state, parsed.expectedJobId);
+        ensureFormPane(state, "add_priced_line");
         const result = await executeAddPricedLine(state.job.id, parsed, {
           readSession: port.priceBooks,
           notifyChanged: port.priceBooksChanged,
@@ -1231,7 +1265,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
     ),
     tool(
       "update_scope_checklist",
-      "Update the Checks Scope Completeness Checklist for the active project: select job type (house, fitout, fence, none) and mark applicable trades N/A with an explicit reason (or clear N/A overrides). Drives X-Ray's live AI mouse across Checks controls.",
+      "Update the Checks Scope Completeness Checklist for the active project: select job type (house, fitout, fence, none) and mark applicable trades N/A with an explicit reason (or clear N/A overrides). Auto-opens Checks and drives X-Ray's live AI mouse across Checks controls.",
       objectSchema(
         {
           expectedJobId: id,
@@ -1255,6 +1289,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         const parsed = updateScopeChecklistToolSchema.parse(input);
         const state = await port.getState();
         checkProject(state, parsed.expectedJobId);
+        ensureFormPane(state, "update_scope_checklist");
         const result = executeUpdateScopeChecklist(state.job.id, parsed, port.storage as Storage | undefined);
         checkProject(await port.getState(), parsed.expectedJobId);
         return text(result);

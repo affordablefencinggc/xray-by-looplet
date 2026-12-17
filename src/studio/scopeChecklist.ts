@@ -67,6 +67,54 @@ export type PersistedScopeState = {
 
 const SCOPE_STORAGE_PREFIX = "xray:scope-checklist:v1:";
 
+export function scopeChecklistStorageKey(projectId: string): string {
+  return `${SCOPE_STORAGE_PREFIX}${projectId}`;
+}
+
+export function storedScopeChecklistForBackup(projectId: string, storage?: Storage): string | null {
+  const store = storage ?? (typeof localStorage !== "undefined" ? localStorage : undefined);
+  if (!store || !projectId) return null;
+  const raw = store.getItem(scopeChecklistStorageKey(projectId));
+  if (raw === null) return null;
+  validateBackedUpScopeChecklist(raw);
+  return raw;
+}
+
+export function validateBackedUpScopeChecklist(raw: string | null | undefined): void {
+  if (raw === null || raw === undefined) return;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw Error("Scope checklist record is not valid JSON.");
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw Error("Scope checklist record must be a JSON object.");
+  }
+  const rec = parsed as Record<string, unknown>;
+  if (rec.jobType !== "none" && rec.jobType !== "house" && rec.jobType !== "fitout" && rec.jobType !== "fence") {
+    throw Error("Scope checklist record has an invalid jobType.");
+  }
+  if (!rec.overrides || typeof rec.overrides !== "object" || Array.isArray(rec.overrides)) {
+    throw Error("Scope checklist record must include an overrides map.");
+  }
+  for (const [key, val] of Object.entries(rec.overrides as Record<string, unknown>)) {
+    if (key === "__proto__" || key === "constructor" || key === "prototype") {
+      throw Error("Scope checklist record contains a forbidden override key.");
+    }
+    if (!val || typeof val !== "object" || Array.isArray(val) || (val as Record<string, unknown>).status !== "na") {
+      throw Error(`Scope checklist override "${key}" is invalid.`);
+    }
+    const ov = val as Record<string, unknown>;
+    if (ov.note !== undefined && typeof ov.note !== "string") {
+      throw Error(`Scope checklist override "${key}" has a non-string note.`);
+    }
+    if (ov.updatedAt !== undefined && typeof ov.updatedAt !== "string") {
+      throw Error(`Scope checklist override "${key}" has a non-string timestamp.`);
+    }
+  }
+}
+
 export function loadScopeChecklistState(projectId: string, storage?: Storage): PersistedScopeState {
   const store = storage ?? (typeof localStorage !== "undefined" ? localStorage : undefined);
   if (!store || !projectId) {

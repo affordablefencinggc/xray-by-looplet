@@ -158,6 +158,7 @@ test("SDK-free tools expose strict schemas; project context reports real recover
     'calculate_draft_plumbing',
     'calculate_draft_roof_sheet_coverage', 'calculate_draft_duct_wrap',
     'set_present_mode', 'set_street_effects',
+    'read_gate_status',
     'update_site_survey', 'create_bcf_issue', 'add_priced_line', 'update_scope_checklist', 'add_project_memory_note',
   ]);
   for (const tool of f.tools) { assert.equal(tool.inputSchema.type, "object"); assert.equal(tool.inputSchema.additionalProperties, false); }

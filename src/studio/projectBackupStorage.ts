@@ -21,6 +21,7 @@ import { readRawProjectPins, validateBackedUpCollaborationPins } from "./collabo
 import { storedBcfIssuesForBackup } from "./architect/bcfExchange.ts";
 import { storedSiteSurveyForBackup } from "./architect/siteSurvey.ts";
 import { readRawProjectMemory, validateBackedUpProjectMemory } from "./assistant/contextLogStore.ts";
+import { storedScopeChecklistForBackup } from "./scopeChecklist.ts";
 
 export const BACKUP_DATABASE = "xray-workspace-backups-v1";
 const summarySchema = z.object({
@@ -92,6 +93,7 @@ export async function readBackupRecords(jobId: string, job: FencingJob): Promise
     bcfIssues: storedBcfIssuesForBackup(jobId, localStorage),
     siteSurvey: storedSiteSurveyForBackup(jobId, localStorage),
     projectMemory,
+    scopeChecklist: storedScopeChecklistForBackup(jobId, localStorage),
   };
 }
 function openDatabase(): Promise<IDBDatabase> {

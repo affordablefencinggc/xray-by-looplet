@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { isAssistantGatedTool } from "./skills.ts";
+import { buildPermissionTitles } from "./toolRegistry.ts";
 
 /**
  * Permissions the way Claude does them: a mode (ask before edits / edit freely / read only) instead of
@@ -36,33 +37,8 @@ export function permissionVerdict(toolName: string, mode: PermissionMode, grante
   return "ask";
 }
 
-/** Exported so the test can prove every tool that reaches the prompt has one, and that no row is dead. */
-export const TOOL_TITLES: Record<string, string> = {
-  draw_architect_elements: "Draw design elements",
-  edit_architect_elements: "Edit design elements",
-  build_design_from_plan_trace: "Build design from plan trace",
-  undo_architect_change: "Undo the last design change",
-  save_project: "Save the project",
-  manage_source_sheet: "Change a sheet",
-  capture_project_backup: "Save a workspace backup",
-  calibrate_source_sheet: "Calibrate a sheet",
-  trace_takeoff_run: "Trace a run",
-  review_takeoff_item: "Record a takeoff review",
-  remove_takeoff_trace: "Remove a trace",
-  import_price_book: "Import a price book",
-  export_design_file: "Export a design file",
-  update_site_survey: "Update site survey & covenant rules",
-  create_bcf_issue: "Create a BCF coordination issue",
-  add_priced_line: "Add a priced estimate line",
-  update_scope_checklist: "Update the scope checklist",
-  add_project_memory_note: "Save a project memory note",
-  // Effectful non-edits (skills.ts EFFECTFUL_TOOLS): they change what is on screen or spend a render.
-  navigate_workspace: "Move the workspace",
-  show_design_in_model: "Show the design in the 3D model",
-  hide_designed_model: "Return the Model viewer to source reconstructions",
-  control_draftsman: "Drive the drafting animation",
-  generate_render_visualisation: "Generate a render illustration",
-};
+/** Exported so the test can prove every tool that reaches the prompt has one, and that no row is dead. Derived from toolRegistry.ts. */
+export const TOOL_TITLES: Record<string, string> = buildPermissionTitles();
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 /**

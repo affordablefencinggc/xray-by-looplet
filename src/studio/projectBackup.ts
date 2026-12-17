@@ -23,6 +23,7 @@ import { validateBackedUpScaleZones } from "./scaleZones.ts";
 import { validateBackedUpBcfIssues } from "./architect/bcfExchange.ts";
 import { validateBackedUpSiteSurvey } from "./architect/siteSurvey.ts";
 import { validateBackedUpProjectMemory } from "./assistant/contextLogStore.ts";
+import { validateBackedUpScopeChecklist } from "./scopeChecklist.ts";
 
 export const BACKUP_FORMAT = "xray.workspace-backup/v4";
 export const BACKUP_PREVIOUS_FORMAT = "xray.workspace-backup/v3";
@@ -63,6 +64,8 @@ export const backupRecordsSchema = z.object({
   siteSurvey: raw.optional(),
   /** Editable per-project memory notes ("What X-Ray remembers", xray-assistant-context-v1 profile). Optional in v4. */
   projectMemory: raw.optional(),
+  /** Scope completeness checklist jobType & N/A trade overrides (xray:scope-checklist:v1:<id>). Optional in v4. */
+  scopeChecklist: raw.optional(),
 }).strict();
 export type BackupRecords = z.infer<typeof backupRecordsSchema>;
 const assetSchema = z.object({
@@ -175,6 +178,7 @@ export async function validateBackupRecords(records: BackupRecords, jobId: strin
   validateBackedUpBcfIssues(records.bcfIssues, jobId);
   validateBackedUpSiteSurvey(records.siteSurvey, jobId);
   validateBackedUpProjectMemory(records.projectMemory, jobId);
+  validateBackedUpScopeChecklist(records.scopeChecklist);
 }
 export async function validateProjectBackup(input: unknown): Promise<ProjectBackup> {
   const value = payloadSchema.parse(input);
@@ -204,6 +208,8 @@ export async function validateProjectBackup(input: unknown): Promise<ProjectBack
     throw Error("Site survey boundaries and covenant rules require backup format v4.");
   if (value.format !== BACKUP_FORMAT && value.records.projectMemory !== undefined)
     throw Error("Project memory notes require backup format v4.");
+  if (value.format !== BACKUP_FORMAT && value.records.scopeChecklist !== undefined)
+    throw Error("Scope checklist decisions require backup format v4.");
   await validateBackupRecords(value.records, value.job.id);
   validateBackedUpScaleZones(value.job.calibrations, value.job.documents);
   for (const workspace of Object.values(value.job.documentWorkspaces ?? {})) {

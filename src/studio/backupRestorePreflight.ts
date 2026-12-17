@@ -19,6 +19,7 @@ import { modelIssueStorageKey } from "./modelIssues.ts";
 import { federationStorageKey } from "./modelFederation.ts";
 import { bcfIssueStorageKey } from "./architect/bcfExchange.ts";
 import { siteSurveyStorageKey } from "./architect/siteSurvey.ts";
+import { scopeChecklistStorageKey } from "./scopeChecklist.ts";
 import { CONTEXT_LOG_DATABASE, PROFILE_STORE } from "./assistant/contextLogStore.ts";
 import { PRESENT_SCENES_DB, PRESENT_SCENES_STORE } from "./presentMode.ts";
 import { COLLAB_PINS_DB, COLLAB_PINS_STORE } from "./collaborationPins.ts";
@@ -88,6 +89,7 @@ export async function assessBackupRestore(
       ["modelFederation", "Saved model alignment", federationStorageKey(job.id)],
       ["bcfIssues", "BCF design-review topics", bcfIssueStorageKey(job.id)],
       ["siteSurvey", "Site survey & covenant rules", siteSurveyStorageKey(job.id)],
+      ["scopeChecklist", "Scope completeness checklist & N/A decisions", scopeChecklistStorageKey(job.id)],
     ];
     for (const [record, label, key] of keys) put({ id: local(key), label, storage: "localStorage", key, scope, record, owner: job,
       policy: !incoming ? "preserve" : target.records[record] === undefined ? "unsupported" : "compare", next: incoming ? target.records[record] : undefined });

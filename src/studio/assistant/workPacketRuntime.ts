@@ -17,6 +17,7 @@ import { instructionProvenance } from './provenance';
 import { useAssistantProvider } from './provider';
 import { WORK_PACKET_POLICY } from './workPacket';
 import { WORKFLOW_VERSION, emptyWorkflow, nextToolStep, recordWorkflowResult, completionStep, routingBrief, type RoutingContext } from './workflowRouting';
+import { evaluateProjectGates, evaluateToolGateEnforcement, formatGateBrief } from './gateEngine.ts';
 import { parseCompletionPreflight, completionStepForObjective, type CompletionRequirement } from './completionPreflight';
 import { addResponseUsage, boundOutputToCap, MIN_CAPPED_OUTPUT_TOKENS, reportedCapReached, utf8InputBound } from './usageCost';
 import { reconciledDesignIntent } from './pendingActionReconcile.ts';
@@ -116,6 +117,18 @@ export async function beginGovernedWork(projectId: string, objective: string, in
         prefix[0].parts.push({ text: toolsProhibited
           ? 'Tool use is prohibited for this message by the user. No tool step is required or possible; answer directly from the conversation and any receipts above.'
           : routingBrief(packet.routing!, routingContext(packet.snapshot)) });
+        if (!toolsProhibited) {
+          const liveStudio = useStudio.getState();
+          const gateVector = evaluateProjectGates({
+            projectId: packet.snapshot.projectId,
+            projectRevision: packet.snapshot.projectRevision,
+            persistenceHydrated: liveStudio.persistenceHydrated,
+            persistenceRecoveryBlocked: liveStudio.persistenceRecoveryBlocked,
+            persistenceError: liveStudio.persistenceError,
+            job: liveStudio.job,
+          });
+          prefix[0].parts.push({ text: formatGateBrief(gateVector) });
+        }
       }
       // Archive the complete current request before any reduction, including tool signatures/images.
       await awaitWorkPacketSourceScope(packet, write('model-checkpoint', { snapshot: packet.snapshot, contents: request.contents, nextAction: packet.nextAction }),
@@ -271,6 +284,23 @@ export async function beginGovernedWork(projectId: string, objective: string, in
         packet.nextAction = `${next.reason} Next tool: ${next.tool}.`;
         await write('workflow-action-deferred', { tool, next });
         return { isError: true, content: [{ type: 'text', text: JSON.stringify({ status: 'not-executed', reason: 'Workflow prerequisite missing.', requestedTool: tool, next }) }] };
+      }
+      const gateStudio = useStudio.getState();
+      const liveGates = evaluateProjectGates({
+        projectId: snapshot.projectId,
+        projectRevision: snapshot.projectRevision,
+        persistenceHydrated: gateStudio.persistenceHydrated,
+        persistenceRecoveryBlocked: gateStudio.persistenceRecoveryBlocked,
+        persistenceError: gateStudio.persistenceError,
+        job: gateStudio.job,
+      });
+      const gateRejection = evaluateToolGateEnforcement(tool, args, liveGates);
+      if (gateRejection) {
+        checkProfessionalAction(tool);
+        packet.nextAction = `${gateRejection.reason}${gateRejection.nextAllowedTools.length ? ` Next tools: ${gateRejection.nextAllowedTools.join(', ')}.` : ''}`;
+        packet.routing = { ...packet.routing!, failure: `${tool}: ${gateRejection.reason}` };
+        await write('gate-action-blocked', { tool, gateRejection });
+        return { isError: true, content: [{ type: 'text', text: JSON.stringify(gateRejection) }] };
       }
       const permission = prepareToolPermission(tool, args, signal);
       const { authorize } = permission;

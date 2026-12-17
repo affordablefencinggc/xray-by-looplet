@@ -2,6 +2,7 @@
 import { ASSISTANT_CONTEXT_BRIEF } from "./contextManual.gen.ts";
 // [SC-22 context] end
 import { filterByTrade, type TradeId } from "../industries/tradeFilter.ts";
+import { getToolNamesByKind, getViewAllowedToolNames } from "./toolRegistry.ts";
 
 export type AssistantSkill = {
   name: string;
@@ -137,38 +138,8 @@ export const ASSISTANT_SAFETY_MANUAL =
 export const ASSISTANT_OPERATING_MANUAL = `${ASSISTANT_SAFETY_MANUAL} ${ASSISTANT_CONTEXT_BRIEF}`;
 // [SC-22 context] end
 
-const VIEW_TOOLS = new Set([
-  'calculate_draft_roof_area', 'calculate_draft_duct_material', 'classify_draft_quantities',
-  'calculate_draft_roof_sheet_coverage', 'calculate_draft_duct_wrap', 'calculate_draft_plumbing',
-  "read_workflow_route",
-  "read_assistant_file",
-  "search_standards_library",
-  "read_source_geometry",
-  "prepare_source_room",
-  "read_work_packet", "read_work_packet_event",
-  "read_project_context",
-  "navigate_workspace",
-  "read_architect_design",
-  "capture_workspace_image",
-  "control_draftsman",
-  "read_draftsman_status",
-  "read_workbench_structure",
-  "read_source_building",
-  "read_source_sheets",
-  "read_takeoff_evidence",
-  "read_price_books",
-  "generate_render_visualisation",
-  "show_design_in_model",
-  "hide_designed_model",
-  "set_present_mode",
-  "set_street_effects",
-  "web_search",
-]);
-const EDIT_TOOLS = new Set([
-  "draw_architect_elements", "build_design_from_plan_trace", "undo_architect_change", "save_project", "manage_source_sheet", "capture_project_backup",
-  "edit_architect_elements", "calibrate_source_sheet", "trace_takeoff_run", "review_takeoff_item", "remove_takeoff_trace", "import_price_book", "export_design_file",
-  "update_site_survey", "create_bcf_issue", "add_priced_line", "update_scope_checklist", "add_project_memory_note",
-]);
+const VIEW_TOOLS = getViewAllowedToolNames();
+const EDIT_TOOLS = getToolNamesByKind("edit");
 /** True for tools that change project state (the edit-permission set). */
 export const isAssistantEditTool = (name: string) => EDIT_TOOLS.has(name);
 /**
@@ -176,19 +147,9 @@ export const isAssistantEditTool = (name: string) => EDIT_TOOLS.has(name);
  * viewer, or spends metered render quota. The permission mode must govern them too, so the gate
  * keys off effect rather than off EDIT_TOOLS membership alone (defects D5 and D8).
  *
- * Deliberately NOT added to EDIT_TOOLS. Edit membership feeds five readers, and the permission gate
- * is only one of them — the gate reads it through isAssistantGatedTool, below: the other four all mean
- * "writes the project record" — the context handover's state-changing list
- * (contextBudget.isStateChangingTool), the packet's pending-action refusal, the runtime's pre-flight,
- * and the `edits` alias that sets `pendingAction`. Added to the set, a pane move would enter that
- * bookkeeping and a render would be counted as a state change; nothing an effectful tool returns can
- * clear a pending action either, since isConfirmedRejection recognises only the two draw tools.
- * Declaration is not the obstacle — assistantToolAllowed tests VIEW_TOOLS first, and all five are
- * members. The class exists so the gate can widen without the record changing meaning.
+ * Derived directly from toolRegistry.ts (`kind === "effectful"`), never added to EDIT_TOOLS.
  */
-const EFFECTFUL_TOOLS = new Set([
-  "navigate_workspace", "show_design_in_model", "hide_designed_model", "control_draftsman", "generate_render_visualisation",
-]);
+const EFFECTFUL_TOOLS = getToolNamesByKind("effectful");
 /** True for tools that change live workspace state or spend provider quota without editing the project. */
 export const isAssistantEffectfulTool = (name: string) => EFFECTFUL_TOOLS.has(name);
 /** Every tool the permission mode must judge before it runs: project edits plus effectful non-edits. */

@@ -20,6 +20,7 @@ import { validateBackedUpCollaborationPins } from "./collaborationPins.ts";
 import { bcfIssueStorageKey, validateBackedUpBcfIssues } from "./architect/bcfExchange.ts";
 import { siteSurveyStorageKey, validateBackedUpSiteSurvey } from "./architect/siteSurvey.ts";
 import { validateBackedUpProjectMemory } from "./assistant/contextLogStore.ts";
+import { scopeChecklistStorageKey, validateBackedUpScopeChecklist } from "./scopeChecklist.ts";
 import type { RestoreMutation, RestoreOperation } from "./workspaceRestore.ts";
 
 type RestoreRead = (storage: RestoreMutation["storage"], key: string) => Promise<string | null>;
@@ -78,6 +79,10 @@ async function deriveRestoreMutations(backup: ProjectBackup, includeRates: boole
   if (backup.records.siteSurvey !== undefined) {
     validateBackedUpSiteSurvey(backup.records.siteSurvey, target.id);
     await add("local", siteSurveyStorageKey(target.id), "Site survey & covenant rules", backup.records.siteSurvey);
+  }
+  if (backup.records.scopeChecklist !== undefined) {
+    validateBackedUpScopeChecklist(backup.records.scopeChecklist);
+    await add("local", scopeChecklistStorageKey(target.id), "Scope completeness checklist", backup.records.scopeChecklist);
   }
   // An omitted record belongs to an older package: preserve, never infer deletion.
   if (backup.records.industryDrafts !== undefined) {

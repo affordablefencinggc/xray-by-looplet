@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ToolResult } from './conversation.ts';
+import { getToolContract } from './toolRegistry.ts';
 
 export const WORKFLOW_VERSION = 'xray.workflow/1';
 export const workflowNames = ['discussion', 'inspect', 'architecture', 'takeoff', 'render', 'export'] as const;
@@ -26,6 +27,7 @@ const stamp = z.string();
 export const workflowStateSchema = z.object({
   version: z.literal(WORKFLOW_VERSION), selected: z.enum(workflowNames).nullable(),
   context: stamp.nullable(), designRead: stamp.nullable(), sheetsRead: stamp.nullable(), evidenceRead: stamp.nullable(),
+  priceBooksRead: stamp.nullable().optional(),
   mounted: stamp.nullable(), sceneSha256: z.string().nullable(), captured: stamp.nullable(), captureView: z.string().nullable(),
   designChanged: z.boolean(), evidenceChanged: z.boolean(), mutationCount: z.number().int().nonnegative(),
   rendered: z.boolean(), exported: z.boolean(),
@@ -63,7 +65,7 @@ const DRAFT_CALCULATIONS = new Set(['calculate_draft_roof_area', 'calculate_draf
  * requirement is lifted. The same applies to reading price books, draftsman telemetry and a source
  * building: all are inspection, and any edit they precede is still gated on its own terms.
  */
-const UNBOUND_READS = new Set(['read_project_context', 'read_workbench_structure', 'read_work_packet', 'read_work_packet_event', 'web_search',
+const UNBOUND_READS = new Set(['read_project_context', 'read_gate_status', 'read_workbench_structure', 'read_work_packet', 'read_work_packet_event', 'web_search',
   'calculate_draft_roof_area', 'calculate_draft_duct_material', 'classify_draft_quantities',
   'calculate_draft_roof_sheet_coverage', 'calculate_draft_duct_wrap', 'calculate_draft_plumbing',
   'read_assistant_file', 'read_price_books', 'read_draftsman_status', 'read_source_building']);
@@ -91,6 +93,10 @@ export function nextToolStep(s: WorkflowState, tool: string, args: Record<string
   }
   if (TAKEOFF_EDITS.has(tool) && s.evidenceRead !== evidenceKey(c) && s.evidenceRead !== evidenceKey(c, args.sheet)) {
     return { tool: 'read_takeoff_evidence', args: { ...bound(c), ...(typeof args.sheet === 'number' ? { sheet: args.sheet } : {}) }, reason: 'Inspect current target-sheet calibration and traces. This does not replace calibration/authority checks in the actual tool.' };
+  }
+  const contract = getToolContract(tool);
+  if (contract?.requiredReads?.includes('read_price_books') && s.priceBooksRead !== contextKey(c)) {
+    return { tool: 'read_price_books', args: bound(c), reason: 'Read current price books and worksheet lines before adding or importing priced rates.' };
   }
   if (tool === 'generate_render_visualisation' && (s.captured !== captureKey(c) || s.captureView !== args.view)) {
     return { tool: 'capture_workspace_image', args: { ...bound(c), target: args.view }, reason: 'Inspect actual current-view pixels before requesting an AI illustration.' };
@@ -144,6 +150,18 @@ export function recordWorkflowResult(s: WorkflowState, tool: string, args: Recor
   if (tool === 'read_takeoff_evidence' && contextKey(before) === contextKey(after)) {
     next.evidenceRead = evidenceKey(after, args.sheet);
     if (args.sheet === undefined) next.evidenceChanged = false;
+  }
+  if (tool === 'read_price_books' && contextKey(before) === contextKey(after)) {
+    next.priceBooksRead = contextKey(after);
+  }
+  if (tool === 'add_priced_line' || tool === 'import_price_book') {
+    next.mutationCount++;
+    next.priceBooksRead = contextKey(after);
+    next.failure = null;
+  }
+  if (tool === 'update_site_survey' || tool === 'create_bcf_issue' || tool === 'update_scope_checklist' || tool === 'add_project_memory_note') {
+    next.mutationCount++;
+    next.failure = null;
   }
   if (ARCHITECT_EDITS.has(tool)) {
     // #240: The assistant's own verified save receipt confirms the resulting designRevision and IDs,

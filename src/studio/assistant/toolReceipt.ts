@@ -4,108 +4,16 @@
  * Unknown shapes fall back to the tool's title alone — never to the raw text.
  */
 import { isRawFailureText } from "../plainFailureText.ts";
-const TITLES: Record<string, string> = {
-  calculate_draft_roof_area: "Calculated draft roof areas",
-  calculate_draft_roof_sheet_coverage: "Calculated draft roof sheet coverage",
-  calculate_draft_duct_wrap: "Calculated draft duct wrap",
-  calculate_draft_duct_material: "Calculated draft duct material",
-  classify_draft_quantities: "Classified draft quantities",
-  calculate_draft_plumbing: "Calculated draft plumbing",
-  read_project_context: "Read the project context",
-  read_source_geometry: "Read PDF coordinates with the local engine",
-  prepare_source_room: "Prepared a source-aligned room overlay",
-  search_standards_library: "Searched Australian NCC (per-PDF edition) and housing references",
-  navigate_workspace: "Opened a workspace pane",
-  read_architect_design: "Read the architectural design",
-  draw_architect_elements: "Drew design elements",
-  build_design_from_plan_trace: "Built design from plan trace",
-  edit_architect_elements: "Edited design elements",
-  undo_architect_change: "Undid the last design change",
-  capture_workspace_image: "Captured the 3D view",
-  save_project: "Saved the project",
-  control_draftsman: "Controlled the Magic Pencil",
-  read_draftsman_status: "Read the Magic Pencil status",
-  read_workbench_structure: "Read how X-Ray is organised",
-  read_source_building: "Read the source building",
-  read_source_sheets: "Read the sheet register",
-  manage_source_sheet: "Organised a sheet",
-  read_takeoff_evidence: "Read the takeoff evidence",
-  read_price_books: "Read the price books",
-  capture_project_backup: "Saved a workspace backup",
-  calibrate_source_sheet: "Calibrated a sheet",
-  trace_takeoff_run: "Traced a run",
-  review_takeoff_item: "Reviewed a takeoff item",
-  remove_takeoff_trace: "Removed a trace",
-  import_price_book: "Imported a price book",
-  export_design_file: "Exported a design file",
-  update_site_survey: "Updated site survey & covenant rules",
-  create_bcf_issue: "Created a BCF coordination issue",
-  add_priced_line: "Added a priced estimate line",
-  update_scope_checklist: "Updated the scope checklist",
-  add_project_memory_note: "Saved a project memory note",
-  generate_render_visualisation: "Generated a real-life view",
-  show_design_in_model: "Put the design into the 3D model viewer",
-  hide_designed_model: "Returned the model viewer to its source building",
-  web_search: "Searched the web",
-  read_workflow_route: "Read the workflow route",
-  read_work_packet: "Read the task record",
-  read_work_packet_event: "Read the task history",
-  read_assistant_file: "Read an attached file",
-};
+import { buildReceiptDictionaries } from "./toolRegistry.ts";
+
+const REGISTRY_RECEIPTS = buildReceiptDictionaries();
+const TITLES: Record<string, string> = REGISTRY_RECEIPTS.titles;
 
 /**
  * What a row that has not completed (running, refused or failed) says: the action attempted, never the done title, so a refused
- * row cannot read as done. A tool the permission prompt names uses the prompt's own words (permissions.ts TOOL_TITLES; the test
- * holds the two equal).
+ * row cannot read as done. Derived from toolRegistry.ts so prompt and attempt titles stay identical.
  */
-const ATTEMPTS: Record<string, string> = {
-  calculate_draft_roof_area: "Calculate draft roof areas",
-  calculate_draft_roof_sheet_coverage: "Calculate draft roof sheet coverage",
-  calculate_draft_duct_wrap: "Calculate draft duct wrap",
-  calculate_draft_duct_material: "Calculate draft duct material",
-  classify_draft_quantities: "Classify draft quantities",
-  calculate_draft_plumbing: "Calculate draft plumbing",
-  read_project_context: "Read the project context",
-  read_source_geometry: "Read PDF coordinates with the local engine",
-  prepare_source_room: "Prepare a source-aligned room overlay",
-  search_standards_library: "Search Australian NCC (per-PDF edition) and housing references",
-  navigate_workspace: "Move the workspace",
-  read_architect_design: "Read the architectural design",
-  draw_architect_elements: "Draw design elements",
-  build_design_from_plan_trace: "Build design from plan trace",
-  edit_architect_elements: "Edit design elements",
-  undo_architect_change: "Undo the last design change",
-  capture_workspace_image: "Capture the 3D view",
-  save_project: "Save the project",
-  control_draftsman: "Drive the drafting animation",
-  read_draftsman_status: "Read the Magic Pencil status",
-  read_workbench_structure: "Read how X-Ray is organised",
-  read_source_building: "Read the source building",
-  read_source_sheets: "Read the sheet register",
-  manage_source_sheet: "Change a sheet",
-  read_takeoff_evidence: "Read the takeoff evidence",
-  read_price_books: "Read the price books",
-  capture_project_backup: "Save a workspace backup",
-  calibrate_source_sheet: "Calibrate a sheet",
-  trace_takeoff_run: "Trace a run",
-  review_takeoff_item: "Record a takeoff review",
-  remove_takeoff_trace: "Remove a trace",
-  import_price_book: "Import a price book",
-  export_design_file: "Export a design file",
-  update_site_survey: "Update site survey & covenant rules",
-  create_bcf_issue: "Create a BCF coordination issue",
-  add_priced_line: "Add a priced estimate line",
-  update_scope_checklist: "Update the scope checklist",
-  add_project_memory_note: "Save a project memory note",
-  generate_render_visualisation: "Generate a render illustration",
-  show_design_in_model: "Show the design in the 3D model",
-  hide_designed_model: "Return the Model viewer to source reconstructions",
-  web_search: "Search the web",
-  read_workflow_route: "Read the workflow route",
-  read_work_packet: "Read the task record",
-  read_work_packet_event: "Read the task history",
-  read_assistant_file: "Read an attached file",
-};
+const ATTEMPTS: Record<string, string> = REGISTRY_RECEIPTS.attempts;
 
 export type ToolReceiptView = { title: string; status: "running" | "done" | "failed"; summary: string; detail: string | null };
 
@@ -117,29 +25,7 @@ const humanise = (name: string) => name.replace(/_/g, " ").replace(/^\w/, c => c
  * `toolNames` is the turn's declared vocabulary; the built-in list covers the app's own tools for text
  * written outside a turn (a handover note, a saved thread).
  */
-const PROSE_NAMES: Readonly<Record<string, string>> = {
-  draw_architect_elements: "drawing design elements",
-  edit_architect_elements: "editing design elements",
-  undo_architect_change: "undoing the last design change",
-  build_design_from_plan_trace: "building the design from the traced plan",
-  read_architect_design: "reading the architectural design",
-  navigate_workspace: "opening a workspace pane",
-  save_project: "saving the project",
-  read_work_packet: "reading the task record",
-  read_work_packet_event: "reading the task history",
-  read_assistant_file: "reading an attached file",
-  read_source_geometry: "reading PDF coordinates",
-  read_project_context: "reading the project context",
-  capture_workspace_image: "capturing the 3D view",
-  show_design_in_model: "showing the design in the 3D model viewer",
-  calibrate_source_sheet: "calibrating a sheet",
-  trace_takeoff_run: "tracing a run",
-  update_site_survey: "updating the site survey and covenant rules",
-  create_bcf_issue: "creating a BCF coordination issue",
-  add_priced_line: "adding a priced estimate line",
-  update_scope_checklist: "updating the scope checklist",
-  add_project_memory_note: "saving a project memory note",
-};
+const PROSE_NAMES: Readonly<Record<string, string>> = REGISTRY_RECEIPTS.proseNames;
 const BUILT_IN_TOOL_NAMES: readonly string[] = Object.keys(TITLES);
 const TOOL_NAME_GRAMMAR = /^[A-Za-z_][A-Za-z0-9_.:-]{0,63}$/;
 export function plainToolNames(text: string, toolNames: Iterable<string> = BUILT_IN_TOOL_NAMES): string {
@@ -365,6 +251,13 @@ export function summariseReceipt(toolName: string, text: string): string {
   if (str("pane")) parts.push(`pane ${str("pane")}`);
   if (str("projectName")) parts.push(`project "${str("projectName")}"`);
   if (num("projectRevision") !== null) parts.push(`revision ${num("projectRevision")}`);
+  if (toolName === "read_gate_status" && num("passedCount") !== null && num("totalGates") !== null) {
+    parts.push(`${num("passedCount")}/${num("totalGates")} gates passed`);
+    const blocking = arr("blockingGates");
+    const holds = arr("holdGates");
+    if (blocking && blocking.length > 0) parts.push(`${blocking.length} blocked`);
+    if (holds && holds.length > 0) parts.push(`${holds.length} on hold`);
+  }
   if (arr("levels")) parts.push(plural(arr("levels")!.length, "level"));
   if (arr("walls")) parts.push(plural(arr("walls")!.length, "wall"));
   if (arr("sheets")) parts.push(plural(arr("sheets")!.length, "sheet"));
@@ -394,6 +287,12 @@ export function summariseReceipt(toolName: string, text: string): string {
  * JSON. The next step is named by its human title so the sentence matches the rest of the chat.
  */
 function describeRefusal(r: Record<string, unknown>): string {
+  if (r.status === "blocked-by-gate") {
+    const reason = typeof r.reason === "string" ? r.reason.replace(/\.$/, "") : "Blocked by a project readiness gate";
+    const allowed = Array.isArray(r.nextAllowedTools) ? r.nextAllowedTools.filter((t): t is string => typeof t === "string") : [];
+    const nextStep = allowed.length > 0 ? (ATTEMPTS[allowed[0]!] ?? humanise(allowed[0]!)) : null;
+    return nextStep ? `Blocked by project gate: ${reason}. Next step: ${nextStep.toLowerCase()}.` : `Blocked by project gate: ${reason}.`;
+  }
   if (r.status === "not-executed" && r.requestedTool === "read_architect_design" &&
       object(r.next) && r.next.tool === "navigate_workspace" && object(r.next.args) && r.next.args.pane === "sketch") {
     return "Not run. Open Design, then read the architectural design again.";

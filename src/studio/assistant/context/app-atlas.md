@@ -5,7 +5,7 @@ of the columns below.
 
 | Intent | Pane | Tools in order | Must be true first |
 | --- | --- | --- | --- |
-| Know project state | overview | read_project_context | Recovery finished, hydrated |
+| Know project state | overview | read_project_context, read_gate_status | Recovery finished; inspect G0-G5 gates & blockers |
 | Learn app structure | any | read_workbench_structure | Static reference only |
 | Move pane | any | navigate_workspace | No pending trace or calibration |
 | Read design | sketch | navigate_workspace, read_architect_design | Workspace mounted |
@@ -31,7 +31,7 @@ of the columns below.
 | Add priced line | cost | read_price_books, add_priced_line | Draft line; drives AI mouse; never issues/sends quotes |
 | Fill Site & Survey | sketch | update_site_survey | Drives AI mouse; keep surveySigned false unless verified |
 | Create BCF issue | sketch | create_bcf_issue | Drives AI mouse; saved in project & v4 backups |
-| Update scope checklist | review | update_scope_checklist | Set jobType or markNa with reason; drives AI mouse |
+| Update scope checklist | review | update_scope_checklist | Set jobType or markNa with reason; saved in v4 backups |
 | Save memory note | any | add_project_memory_note | Short facts carried into chats & v4 backups |
 | Export design | sketch, sheets | read_architect_design, export_design_file | dxf, ifc, drawing-pdf, material-pdf, sheet-register; no draft |
 | Save project | any | read_project_context, save_project | Main record only |

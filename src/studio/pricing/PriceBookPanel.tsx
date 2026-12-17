@@ -90,6 +90,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
   const lastValidQuantity = useRef("");
   const [evidenceLineId, setEvidenceLineId] = useState<string | null>(null);
   const [highlightedLineId, setHighlightedLineId] = useState<string | null>(null);
+  const [typedRateOpen, setTypedRateOpen] = useState(true);
   const input = useRef<HTMLInputElement>(null), generation = useRef(0), currentJob = useRef(jobId); currentJob.current = jobId;
   const workbookRead = useRef<AbortController | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -354,7 +355,7 @@ export function PriceBookPanel({ jobId, onSessionChange, bom: materialBom = null
     </>}
     {tab === "worksheet" && <>
       <section className="price-lines" aria-label="Priced lines">
-      <details className="price-typed-details" open={!value?.worksheet.length}><summary>Price a line with your own rate</summary>
+      <details className="price-typed-details" open={typedRateOpen} onToggle={e => setTypedRateOpen(e.currentTarget.open)}><summary>Price a line with your own rate</summary>
         <TypedRateForm key={jobId} jobId={jobId} disabled={!!disabled} currency={typedCurrency} offers={takeoffOffers ?? []} onAdd={addTypedLine} /></details>
       {rate && rate.rate !== null && revision && book && <div className="price-review"><h3>Review priced line</h3><p><strong>{rate.description}</strong> · {rate.stockCode || "No stock code"}</p><p>{shownUnit ? <>{shownRate(rate.rate, rate.unit)} {revision.metadata.currency} / {shownUnit} (saved as {quoteRate(rate.rate)} / {rate.unit})</> : <>{quoteRate(rate.rate)} {revision.metadata.currency} / {rate.unit}</>} · {taxLabel(revision.metadata.taxBasis)} · {book.name} revision {revision.revision}</p>
         {book.revisions.length > revision.revision && <p>A newer revision exists. This line will use the older revision you selected.</p>}

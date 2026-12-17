@@ -225,6 +225,7 @@ test("the plumbing receipt shows the calculation and its headline, and refuses a
 // 2026-10-29 (X-14 review): a refused or failed row kept the done title ("Imported a price book") beside its red "not executed"
 // sentence, so the row read as done. A row that has not completed says what was attempted, in the permission prompt's words.
 import { TOOL_TITLES } from "./permissions.ts";
+import { buildReceiptDictionaries } from "./toolRegistry.ts";
 import { readFileSync } from "node:fs";
 test("a refused row says what was attempted, not that it was done; a completed row keeps the done title", () => {
   const refused = describeToolReceipt({ toolName: "import_price_book", failed: true, text: "Same price book import already done; not executed. This exact list was saved at price book library revision 1 and the library has not changed since." });
@@ -243,8 +244,9 @@ test("every tool with a done title has an attempt title, and a tool the permissi
   for (const [name, words] of Object.entries(TOOL_TITLES))
     assert.equal(describeToolReceipt({ toolName: name, failed: true, text: "Refused." }).title, words, name);
   assert.equal(describeToolReceipt({ toolName: "future_tool", failed: true, text: "Refused." }).title, "Future tool");
-  const source = readFileSync(new URL("./toolReceipt.ts", import.meta.url), "utf8");
-  const keys = (map: string) => [...(source.split(`const ${map}: Record<string, string> = {`)[1] ?? "").split("\n};")[0].matchAll(/^\s+([a-z_]+):/gm)].map((m) => m[1]).sort();
-  assert.ok(keys("TITLES").length > 30);
-  assert.deepEqual(keys("ATTEMPTS"), keys("TITLES"), "a done title without an attempt title would show the done words on a refused row");
+  const { titles, attempts } = buildReceiptDictionaries();
+  const titleKeys = Object.keys(titles).sort();
+  const attemptKeys = Object.keys(attempts).sort();
+  assert.ok(titleKeys.length > 30);
+  assert.deepEqual(attemptKeys, titleKeys, "a done title without an attempt title would show the done words on a refused row");
 });
