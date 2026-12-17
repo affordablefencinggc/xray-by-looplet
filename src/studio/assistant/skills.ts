@@ -167,6 +167,7 @@ const VIEW_TOOLS = new Set([
 const EDIT_TOOLS = new Set([
   "draw_architect_elements", "build_design_from_plan_trace", "undo_architect_change", "save_project", "manage_source_sheet", "capture_project_backup",
   "edit_architect_elements", "calibrate_source_sheet", "trace_takeoff_run", "review_takeoff_item", "remove_takeoff_trace", "import_price_book", "export_design_file",
+  "update_site_survey", "create_bcf_issue", "add_priced_line", "update_scope_checklist", "add_project_memory_note",
 ]);
 /** True for tools that change project state (the edit-permission set). */
 export const isAssistantEditTool = (name: string) => EDIT_TOOLS.has(name);

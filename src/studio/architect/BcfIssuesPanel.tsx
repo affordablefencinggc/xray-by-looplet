@@ -15,6 +15,7 @@ import { applyBcfChange, BCF_KEPT_OTHERS, type BcfChange, type BcfSave } from ".
 import { plainStorageMessage } from "../../lib/storageFailure.ts";
 import { bcfReport, exchangeLossSummary } from "./exchangeReports.ts";
 import { ExchangeReportDetails } from "./ExchangeReportDetails";
+import { BCF_ISSUES_CHANGED_EVENT } from "../assistant/formTools";
 import "./bcfIssuesPanel.css";
 
 type Props = {
@@ -75,19 +76,28 @@ export function BcfIssuesPanel({ project, selectedElementIds }: Props) {
     upload = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    try {
-      setStore(loadBcfIssueStore(project.id, window.localStorage));
-      setLoadFailed(false);
-      setError("");
-    } catch (caught) {
-      setStore({ issues: [], rootFiles: [] });
-      setLoadFailed(true);
-      setError(`${safeMessage(caught)} Nothing was replaced.`);
-    }
+    const reload = () => {
+      try {
+        setStore(loadBcfIssueStore(project.id, window.localStorage));
+        setLoadFailed(false);
+        setError("");
+      } catch (caught) {
+        setStore({ issues: [], rootFiles: [] });
+        setLoadFailed(true);
+        setError(`${safeMessage(caught)} Nothing was replaced.`);
+      }
+    };
+    reload();
     setSelectedParts(selectedElementIds);
     setActiveGuid("");
     setNotice("");
     setKeptOthers(false);
+    const onChanged = (event: Event) => {
+      const detail = (event as CustomEvent<{ projectId?: string }>).detail;
+      if (!detail?.projectId || detail.projectId === project.id) reload();
+    };
+    window.addEventListener(BCF_ISSUES_CHANGED_EVENT, onChanged);
+    return () => window.removeEventListener(BCF_ISSUES_CHANGED_EVENT, onChanged);
   }, [project.id, selectedElementIds]);
 
   const components = useMemo(

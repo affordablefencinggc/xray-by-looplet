@@ -51,6 +51,18 @@ import * as roofSheetTool from '../industries/roofing/sheetCoverageTool.ts';
 import * as ductWrapTool from '../industries/hvac/ductWrapTool.ts';
 import * as quantityDraftTool from '../industries/quantity-surveying/assistantTool.ts';
 import * as plumbingDraftTool from '../industries/plumbing/assistantTool.ts';
+import {
+  addPricedLineToolSchema,
+  addProjectMemoryNoteToolSchema,
+  createBcfIssueToolSchema,
+  executeAddPricedLine,
+  executeAddProjectMemoryNote,
+  executeCreateBcfIssue,
+  executeUpdateScopeChecklist,
+  executeUpdateSiteSurvey,
+  updateScopeChecklistToolSchema,
+  updateSiteSurveySchema,
+} from "./formTools.ts";
 
 export type AppToolResult = { content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }>; isError?: boolean; _meta?: Record<string, unknown> };
 export type AppTool = { name: string; description: string; inputSchema: { type: "object"; [key: string]: unknown }; execute(args: unknown): Promise<AppToolResult> };
@@ -1127,6 +1139,144 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         }
         const result = await port.setStreetEffects(scope, parsed);
         checkProject(await port.getState(), expectedJobId);
+        return text(result);
+      },
+    ),
+    tool(
+      "update_site_survey",
+      "Fill or update the Site & Survey form for the active project (lot/plan, address, council, datum, surveyor sign-off reference, overlays, setbacks, height & site-cover caps, or load the Lot 412 benchmark draft). Drives X-Ray's live AI mouse across the Site & Survey form fields and updates Checks live. Never set surveySigned true unless the user explicitly supplied verified surveyor sign-off.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          loadPreset: { enum: ["lot412-draft"] },
+          lotPlan: { type: "string", maxLength: 120 },
+          address: { type: "string", maxLength: 240 },
+          council: { type: "string", maxLength: 160 },
+          datum: { type: "string", maxLength: 120 },
+          surveyorRef: { type: "string", maxLength: 160 },
+          surveySigned: { type: "boolean" },
+          bushfireOverlay: { type: "string", maxLength: 120 },
+          landslideOverlay: { type: "string", maxLength: 160 },
+          siteClass: { type: "string", maxLength: 160 },
+          maxSiteCoverPct: { type: "number", minimum: 1, maximum: 100 },
+          eaveIncludedInSiteCover: { type: "boolean" },
+          maxBuildingHeightM: { type: "number", minimum: 1, maximum: 300 },
+          frontSetbackMm: { type: "number", minimum: 0, maximum: 100000 },
+          rearSetbackMm: { type: "number", minimum: 0, maximum: 100000 },
+          sideSetbackMm: { type: "number", minimum: 0, maximum: 100000 },
+          notes: { type: "string", maxLength: 4000 },
+        },
+        ["expectedJobId"],
+      ),
+      async input => {
+        const parsed = updateSiteSurveySchema.parse(input);
+        const state = await port.getState();
+        checkProject(state, parsed.expectedJobId);
+        const result = executeUpdateSiteSurvey(state.job.id, parsed, port.storage as Storage | undefined);
+        checkProject(await port.getState(), parsed.expectedJobId);
+        return text(result);
+      },
+    ),
+    tool(
+      "create_bcf_issue",
+      "Create a BCF 2.1 coordination issue or engineering hold on the active project, linked to the project's IFC model with a viewpoint snapshot. Drives X-Ray's live AI mouse across the BCF Issues form and travels inside v4 workspace backups.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          title: { type: "string", minLength: 1, maxLength: 255 },
+          description: { type: "string", maxLength: 4000 },
+          topicType: { enum: ["Issue", "Clash", "Request", "Remark"] },
+          topicStatus: { enum: ["Open", "In Progress", "Resolved", "Closed"] },
+          author: { type: "string", minLength: 1, maxLength: 120 },
+          comment: { type: "string", minLength: 1, maxLength: 4000 },
+        },
+        ["expectedJobId", "title"],
+      ),
+      async input => {
+        const parsed = createBcfIssueToolSchema.parse(input);
+        const state = await port.getState();
+        checkProject(state, parsed.expectedJobId);
+        const result = executeCreateBcfIssue(state.job.id, parsed, { storage: port.storage as Storage | undefined });
+        checkProject(await port.getState(), parsed.expectedJobId);
+        return text(result);
+      },
+    ),
+    tool(
+      "add_priced_line",
+      "Add a typed priced line to the active project's Estimate worksheet (description, quantity, unit, rate, currency, and explicit GST/tax basis including 0% GST-free lines). Drives X-Ray's live AI mouse across the Estimate form. Adds draft lines only; never issues or sends a quote externally.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          description: { type: "string", minLength: 1, maxLength: 400 },
+          quantity: { oneOf: [{ type: "string" }, { type: "number" }] },
+          unit: { type: "string", minLength: 1, maxLength: 40 },
+          rate: { oneOf: [{ type: "string" }, { type: "number" }] },
+          taxBasis: { enum: ["exclusive", "inclusive", "unspecified"] },
+          taxPercent: { oneOf: [{ type: "string" }, { type: "number" }, { type: "null" }] },
+          currency: { type: "string", pattern: "^[A-Z]{3}$" },
+        },
+        ["expectedJobId", "description", "quantity", "unit", "rate"],
+      ),
+      async input => {
+        const parsed = addPricedLineToolSchema.parse(input);
+        const state = await port.getState();
+        checkProject(state, parsed.expectedJobId);
+        const result = await executeAddPricedLine(state.job.id, parsed, {
+          readSession: port.priceBooks,
+          notifyChanged: port.priceBooksChanged,
+        });
+        checkProject(await port.getState(), parsed.expectedJobId);
+        return text(result);
+      },
+    ),
+    tool(
+      "update_scope_checklist",
+      "Update the Checks Scope Completeness Checklist for the active project: select job type (house, fitout, fence, none) and mark applicable trades N/A with an explicit reason (or clear N/A overrides). Drives X-Ray's live AI mouse across Checks controls.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          jobType: { enum: ["none", "house", "fitout", "fence"] },
+          markNa: {
+            type: "array",
+            maxItems: 30,
+            items: objectSchema(
+              {
+                tradeKey: { type: "string", minLength: 1, maxLength: 60 },
+                note: { type: "string", maxLength: 300 },
+              },
+              ["tradeKey"],
+            ),
+          },
+          clearNa: { type: "array", maxItems: 30, items: { type: "string", minLength: 1, maxLength: 60 } },
+        },
+        ["expectedJobId"],
+      ),
+      async input => {
+        const parsed = updateScopeChecklistToolSchema.parse(input);
+        const state = await port.getState();
+        checkProject(state, parsed.expectedJobId);
+        const result = executeUpdateScopeChecklist(state.job.id, parsed, port.storage as Storage | undefined);
+        checkProject(await port.getState(), parsed.expectedJobId);
+        return text(result);
+      },
+    ),
+    tool(
+      "add_project_memory_note",
+      "Record one or more short factual project memory notes in 'What X-Ray remembers' for the active project (carried into future chats and v4 workspace backups). Drives X-Ray's live AI mouse to the Project Memory input.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          note: { type: "string", minLength: 1, maxLength: 400 },
+          notes: { type: "array", minItems: 1, maxItems: 64, items: { type: "string", minLength: 1, maxLength: 400 } },
+        },
+        ["expectedJobId"],
+      ),
+      async input => {
+        const parsed = addProjectMemoryNoteToolSchema.parse(input);
+        const state = await port.getState();
+        checkProject(state, parsed.expectedJobId);
+        const result = await executeAddProjectMemoryNote(state.job.id, parsed);
+        checkProject(await port.getState(), parsed.expectedJobId);
         return text(result);
       },
     ),

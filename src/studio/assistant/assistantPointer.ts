@@ -238,6 +238,11 @@ const TOOL_TARGETS: Readonly<Record<string, { target: PointerTargetKind; verb: s
   read_takeoff_evidence: { target: "takeoff", verb: "Reading takeoff evidence" },
   read_price_books: { target: "estimate", verb: "Reading price books" },
   import_price_book: { target: "estimate", verb: "Importing price book" },
+  add_priced_line: { target: "estimate", verb: "Adding priced estimate line" },
+  update_site_survey: { target: "design-2d", verb: "Updating site survey" },
+  create_bcf_issue: { target: "design-2d", verb: "Creating BCF issue" },
+  update_scope_checklist: { target: "checks", verb: "Updating scope checklist" },
+  add_project_memory_note: { target: "workspace", verb: "Saving project memory" },
   calculate_draft_roof_area: { target: "estimate", verb: "Calculating roof areas" },
   calculate_draft_roof_sheet_coverage: { target: "estimate", verb: "Calculating roof sheet coverage" },
   calculate_draft_duct_wrap: { target: "estimate", verb: "Calculating duct wrap" },
@@ -1008,6 +1013,124 @@ export function buildFormStepsForTool(
           selector: 'dialog[open] button.primary, .backup-panel button.primary',
           kind: "submit",
           label: "Saving workspace backup",
+        },
+      ];
+    }
+    case "update_site_survey": {
+      const lot = str(args?.lotPlan ?? args?.address);
+      const refVal = str(args?.surveyorRef);
+      const steps: FormPointerStep[] = [];
+      if (args?.loadPreset) {
+        steps.push({
+          selector: '.site-survey-panel button',
+          kind: "click",
+          label: "Loading Lot 412 survey draft",
+        });
+      }
+      steps.push({
+        selector: '.site-survey-panel input:not([type="checkbox"])',
+        kind: "type",
+        label: lot ? `Typing lot: ${lot}` : refVal ? `Typing surveyor ref: ${refVal}` : "Filling site survey fields",
+        valuePreview: lot ?? refVal,
+      });
+      if (args?.surveySigned !== undefined) {
+        steps.push({
+          selector: '.site-survey-panel input[type="checkbox"]',
+          kind: "check",
+          label: args.surveySigned ? "Confirming signed survey" : "Marking survey unsigned",
+        });
+      }
+      return steps;
+    }
+    case "create_bcf_issue": {
+      const title = str(args?.title, 24);
+      const desc = str(args?.description, 24);
+      return [
+        {
+          selector: 'input[aria-label="BCF topic title"], .bcf-panel input:not([type="checkbox"])',
+          kind: "type",
+          label: title ? `Typing BCF title: ${title}` : "Typing BCF topic title",
+          valuePreview: title,
+        },
+        {
+          selector: 'textarea[aria-label="BCF topic description"], .bcf-panel textarea',
+          kind: "type",
+          label: desc ? `Typing notes: ${desc}` : "Typing BCF description",
+          valuePreview: desc,
+        },
+        {
+          selector: '.bcf-panel input[type="checkbox"]',
+          kind: "check",
+          label: "Linking IFC model part",
+        },
+        {
+          selector: '.bcf-panel .bcf-create-btn, .bcf-panel button',
+          kind: "submit",
+          label: "Creating BCF issue",
+        },
+      ];
+    }
+    case "add_priced_line": {
+      const desc = str(args?.description, 22);
+      const rate = str(args?.rate);
+      const qty = str(args?.quantity);
+      const gst = str(args?.taxPercent);
+      return [
+        {
+          selector: 'details.price-typed-details input[placeholder*="Walls"], details.price-typed-details input',
+          kind: "type",
+          label: desc ? `Typing item: ${desc}` : "Typing estimate line",
+          valuePreview: desc,
+        },
+        {
+          selector: 'details.price-typed-details input[placeholder*="22.13"]',
+          kind: "type",
+          label: qty ? `Entering quantity: ${qty}` : "Entering quantity",
+          valuePreview: qty,
+        },
+        {
+          selector: 'details.price-typed-details input[placeholder*="85.00"]',
+          kind: "type",
+          label: rate ? `Entering rate: ${rate}` : "Entering unit rate",
+          valuePreview: rate,
+        },
+        {
+          selector: 'details.price-typed-details input[placeholder*="10"], details.price-typed-details select',
+          kind: gst ? "type" : "select",
+          label: gst ? `Setting GST ${gst}%` : "Selecting tax basis",
+          valuePreview: gst,
+        },
+        {
+          selector: 'details.price-typed-details button[type="submit"]',
+          kind: "submit",
+          label: "Adding priced line",
+        },
+      ];
+    }
+    case "update_scope_checklist": {
+      const jt = str(args?.jobType);
+      return [
+        {
+          selector: '.scope-checklist select, select[aria-label*="Job type" i], .model-check select',
+          kind: "select",
+          label: jt ? `Selecting job type: ${jt}` : "Updating scope checklist",
+          valuePreview: jt,
+        },
+        {
+          selector: '.scope-checklist button, .model-check button',
+          kind: "click",
+          label: "Updating trade scope status",
+        },
+      ];
+    }
+    case "add_project_memory_note": {
+      const note = str(args?.note ?? (Array.isArray(args?.notes) ? args.notes[0] : undefined), 24);
+      return [
+        {
+          selector: 'input[placeholder*="Colorbond Monument"], .memory-card input',
+          kind: "type",
+          label: note ? `Saving memory: ${note}` : "Saving project memory note",
+          valuePreview: note,
         },
       ];
     }

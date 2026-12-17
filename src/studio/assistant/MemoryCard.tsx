@@ -3,6 +3,7 @@ import { BookMarked, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { readContextProfile, writeContextProfile, type ContextProfile as StoredContextProfile } from "./contextLogStore";
 import { MAX_PROJECT_NOTES, PROJECT_NOTE_MAX, sanitiseProjectNotes } from "./contextProfile";
 import { appendProjectNote, createProjectNotesWriter, type ProjectNotesChange } from "./projectNotesWriter";
+import { PROJECT_MEMORY_CHANGED_EVENT } from "./formTools";
 import { safeErrorText } from "../../lib/credentialShapes";
 
 export type MemoryCardProps = {
@@ -50,21 +51,30 @@ export function MemoryCard({ jobId, disabled = false }: MemoryCardProps) {
     setEditingText("");
     setProfile(null);
 
-    readContextProfile(jobId)
-      .then((loaded) => {
-        if (cancelled || activeJobRef.current !== jobId) return;
-        setProfile(loaded);
-      })
-      .catch((err) => {
-        if (cancelled || activeJobRef.current !== jobId) return;
-        setError(err instanceof Error ? err.message : "Could not load project memory.");
-      })
-      .finally(() => {
-        if (!cancelled && activeJobRef.current === jobId) setLoading(false);
-      });
+    const load = () => {
+      readContextProfile(jobId)
+        .then((loaded) => {
+          if (cancelled || activeJobRef.current !== jobId) return;
+          setProfile(loaded);
+        })
+        .catch((err) => {
+          if (cancelled || activeJobRef.current !== jobId) return;
+          setError(err instanceof Error ? err.message : "Could not load project memory.");
+        })
+        .finally(() => {
+          if (!cancelled && activeJobRef.current === jobId) setLoading(false);
+        });
+    };
+    load();
+    const onChanged = (event: Event) => {
+      const detail = (event as CustomEvent<{ projectId?: string }>).detail;
+      if (!detail?.projectId || detail.projectId === jobId) load();
+    };
+    window.addEventListener(PROJECT_MEMORY_CHANGED_EVENT, onChanged);
 
     return () => {
       cancelled = true;
+      window.removeEventListener(PROJECT_MEMORY_CHANGED_EVENT, onChanged);
     };
   }, [jobId]);
 
