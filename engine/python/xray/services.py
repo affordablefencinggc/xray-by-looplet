@@ -126,8 +126,11 @@ def _design_boxes(design):
                 yield hit
 
     seen = set()
-    for category in ("walls", "columns", "beams", "slabs"):
+    for category in ("walls", "columns", "beams", "slabs", "footings", "trusses"):
         for part in design.get(category, []):
+            lifecycle = part.get("lifecycle")
+            if isinstance(lifecycle, dict) and lifecycle.get("status") == "demolished":
+                continue
             source = part["id"]
             _require(isinstance(source, str) and 0 < len(source) <= 150 and source not in seen,
                      "Missing or duplicate source element ID.")
@@ -154,6 +157,33 @@ def _design_boxes(design):
                     # Both 3D viewers draw a circle from width. IFC uses an ellipse.
                     ry = max(rx, ry)
                 low, high = z, z + _number(part["heightMm"], .001)
+            elif category == "footings":
+                depth_down = _number(part.get("heightMm", 600), .001)
+                width = _number(part.get("widthMm", 450), .001)
+                depth = _number(part.get("depthMm", width), .001)
+                if part.get("center") is not None:
+                    points = [_xy(part["center"])]
+                    rx, ry = width / 2, depth / 2
+                    if part.get("shape") == "round" or part.get("kind") == "pier-footing":
+                        ry = max(rx, ry)
+                elif part.get("a") is not None and part.get("b") is not None:
+                    points = [_xy(part["a"]), _xy(part["b"])]
+                    rx = ry = width / 2
+                else:
+                    raise ValueError("Footing needs either center or a/b endpoints.")
+                low, high = z - depth_down, z
+            elif category == "trusses":
+                a, b = _xy(part["a"]), _xy(part["b"])
+                span = math.dist(a, b)
+                _require(span >= 1, "A truss must be at least 1 mm long.")
+                pitch_deg = max(1.0, min(60.0, float(_number(part.get("pitchDeg", 22.5), 0))))
+                pitch_rad = math.radians(pitch_deg)
+                rise = span * math.tan(pitch_rad) if part.get("kind") == "skillion" else (span / 2.0) * math.tan(pitch_rad)
+                rise = max(250.0, rise)
+                base_z = z + _number(part.get("elevationMm", 2700))
+                points = [a, b]
+                rx = ry = 45.0
+                low, high = base_z, base_z + rise
             else:
                 if category == "walls":
                     _require(not part.get("attachTopToRoof"), "Roof-attached walls need explicit geometry for coordination.")
@@ -367,10 +397,10 @@ def build(spec, design, digest, design_digest, basis):
         raise ValueError("Missing or invalid service, obstacle or design fields.") from exc
     report.update(inputSha256=digest, designSha256=design_digest, hashBasis=basis, design=spec.get("design"))
     if design is not None:
-        imported = {"levels", "walls", "columns", "beams", "slabs"}
+        imported = {"levels", "walls", "columns", "beams", "slabs", "footings", "trusses"}
         report["unmodelledLists"] = {k: len(v) for k, v in design.items()
                                      if isinstance(v, list) and v and k not in imported}
-        report["scope"] += (" Only wall, slab, column and beam bounding boxes within clearance are included."
+        report["scope"] += (" Only wall, slab, column, beam, footing and roof truss bounding boxes within clearance are included."
                             " Openings are solid. Other elements including roofs and stairs are excluded.")
     files = {"schedule.csv": _schedule(report["services"]),
              "sheet.svg": export_sheet(items, report["bounds"], report["blocked"])}

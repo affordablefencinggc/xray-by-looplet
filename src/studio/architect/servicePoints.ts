@@ -473,8 +473,17 @@ export function checkServicePoints(p: ArchitectProject): ServiceClashFinding[] {
       if (r.sp.heightMm > 300 && r.sp.type !== "downpipe" && r.sp.type !== "stormwater-outlet") continue;
       const [sx, sy] = r.position;
       const spRadius = Math.max(r.widthMm, r.depthMm) / 2;
+      const isExteriorSurfaceMount =
+        (r.sp.hostKind === "wall" && r.sp.side !== "inside") || r.sp.hostKind === "roof-edge";
       for (const f of activeFootings) {
         if (f.levelId !== r.sp.levelId) continue;
+        // Exterior wall- or eave-mounted surface fixtures (downpipes, HWU, AC condensers) sit
+        // outside the wall face above FFL/apron rather than penetrating the perimeter slab edge beam.
+        // Still check them strictly against bored piers, pad footings, and strip footings, and still
+        // check sub-ground pits (stormwater-outlet) and free-standing fixtures against every footing.
+        if (isExteriorSurfaceMount && f.kind === "edge-beam" && r.sp.type !== "stormwater-outlet") {
+          continue;
+        }
         let overlaps = false;
         if (f.center) {
           const fRadius = Math.max(f.widthMm, f.depthMm) / 2;

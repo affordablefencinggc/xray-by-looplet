@@ -536,6 +536,7 @@ test("JEV-COM-01: mixed-tax composed PDF itemizes discount/contingency/margin, e
   assert.match(text, /Contingency 5% \(excl\. 0% pass-through\)/);
   assert.match(text, /Margin 11\.5% \(excl\. 0% pass-through\)/);
   assert.match(text, /Discount, contingency and margin adjustments are itemized in the estimate breakdown above/);
+  assert.match(text, /adjustments round conservatively to the cent \(discount down; contingency and margin up\), and GST rounds half-up on taxable lines only/);
   assert.doesNotMatch(text, /No waste, delivery, labour, margin or site conditions are added unless listed above/);
 });
 

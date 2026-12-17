@@ -676,10 +676,10 @@ export async function quoteDraftPdf(draft: QuoteDraft, estimate: ComposedEstimat
   para(`Price library revision: ${draft.pricingBasis.libraryRevision}`, 8, regular, grey);
   for (const line of draft.provenance) para(`- ${line}`, 8, regular, grey);
   if (draft.wasteNotes?.length) {
-    para(`- Waste allowance included: ${draft.wasteNotes.join("; ")}. ${hasItemizedAdjustmentsInBreakdown ? "Discount, contingency and margin adjustments are itemized in the estimate breakdown above; no other unstated delivery, labour or site conditions are added." : "No delivery, labour, margin or site conditions are added unless listed above."} Quantities require site verification. This quote is not an engineering or compliance approval.`, 8, regular, grey);
+    para(`- Waste allowance included: ${draft.wasteNotes.join("; ")}. ${hasItemizedAdjustmentsInBreakdown ? "Discount, contingency and margin adjustments are itemized in the estimate breakdown above; adjustments round conservatively to the cent (discount down; contingency and margin up), and GST rounds half-up on taxable lines only; no other unstated delivery, labour or site conditions are added." : "No delivery, labour, margin or site conditions are added unless listed above."} Quantities require site verification. This quote is not an engineering or compliance approval.`, 8, regular, grey);
   } else {
     para(hasItemizedAdjustmentsInBreakdown
-      ? "- Discount, contingency and margin adjustments are itemized in the estimate breakdown above; no other unstated waste, delivery, labour or site conditions are added. Quantities require site verification. This quote is not an engineering or compliance approval."
+      ? "- Discount, contingency and margin adjustments are itemized in the estimate breakdown above; adjustments round conservatively to the cent (discount down; contingency and margin up), and GST rounds half-up on taxable lines only; no other unstated waste, delivery, labour or site conditions are added. Quantities require site verification. This quote is not an engineering or compliance approval."
       : "- No waste, delivery, labour, margin or site conditions are added unless listed above. Quantities require site verification. This quote is not an engineering or compliance approval.", 8, regular, grey);
   }
   if (draft.issue || draft.seal) {

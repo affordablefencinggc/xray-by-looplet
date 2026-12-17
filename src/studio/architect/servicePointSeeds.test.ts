@@ -205,6 +205,32 @@ test("JEV-MEP-01: exports footings, roof trusses, and equipment as routing obsta
       depthMm: 450,
       heightMm: 2200,
     },
+    {
+      id: "ftg-eb-1",
+      revision: 1,
+      levelId,
+      tag: "EB1",
+      name: "Perimeter edge beam",
+      kind: "edge-beam",
+      a: [0, 0],
+      b: [12000, 0],
+      widthMm: 350,
+      depthMm: 350,
+      heightMm: 500,
+    },
+    {
+      id: "ftg-eb-2",
+      revision: 1,
+      levelId,
+      tag: "EB2",
+      name: "Perimeter edge beam east",
+      kind: "edge-beam",
+      a: [12000, 0],
+      b: [12000, 9000],
+      widthMm: 350,
+      depthMm: 350,
+      heightMm: 500,
+    },
   ];
   project.trusses = [
     {
@@ -225,6 +251,10 @@ test("JEV-MEP-01: exports footings, roof trusses, and equipment as routing obsta
   let seq = 1;
   project.servicePoints = buildHouseServicesKit(project, { includeGas: false, makeId: () => `sp-${seq++}` });
   assert.equal(project.servicePoints.some((s) => s.type === "gas-meter"), false, "all-electric kit omits gas-meter");
+
+  // Exterior wall/eave-mounted fixtures (DP, HWU, AC) must NOT false-clash with perimeter edge beams
+  const cleanClashes = checkServicePoints(project).filter((c) => c.kind === "footing-clash");
+  assert.equal(cleanClashes.length, 0, "exterior surface-mounted kit has zero false edge-beam clashes");
 
   project.servicePoints.push({
     id: "sp-clash-sw",
