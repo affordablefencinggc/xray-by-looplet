@@ -106,3 +106,11 @@ test("the screen smoke gate is a step of the web audit job, after the browser in
   assert.match(wrapper, /--strictPort/, "the wrapper never binds a different port than the one it was told");
   assert.match(wrapper, /process\.exit\(status\)/);
 });
+
+test("desktop entry wraps Studio in WorkspaceStartup, CadSheetProvider, and LineworkProvider so backup restores execute on reload", async () => {
+  const desktop = await readFile(new URL("src/desktop.tsx", root), "utf8");
+  assert.match(desktop, /<WorkspaceStartup>/);
+  assert.match(desktop, /<CadSheetProvider>/);
+  assert.match(desktop, /<LineworkProvider\s*\/>/);
+  assert.match(desktop, /<Studio\s*\/>/);
+});

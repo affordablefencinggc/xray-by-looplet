@@ -11,6 +11,9 @@ import { PreviewHostBridge } from "./components/preview-host-bridge";
 import { AuthProvider } from "./lib/auth/provider";
 import { AppErrorComponent } from "./lib/error-component";
 import { Studio } from "./studio/Studio";
+import { WorkspaceStartup } from "./studio/WorkspaceStartup";
+import { CadSheetProvider } from "./studio/CadSheetProvider";
+import { LineworkProvider } from "./studio/LineworkProvider";
 import { ProjectFloorLab } from "./studio/ProjectFloorLab";
 import "./styles.css";
 
@@ -24,10 +27,20 @@ const rootRoute = createRootRoute({
     </>
   ),
 });
+function DesktopHome() {
+  return (
+    <WorkspaceStartup>
+      <CadSheetProvider>
+        <LineworkProvider />
+        <Studio />
+      </CadSheetProvider>
+    </WorkspaceStartup>
+  );
+}
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  component: Studio,
+  component: DesktopHome,
 });
 const router = createRouter({
   routeTree: rootRoute.addChildren([indexRoute, createRoute({
