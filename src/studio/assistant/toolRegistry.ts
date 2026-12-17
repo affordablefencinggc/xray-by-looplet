@@ -70,6 +70,15 @@ export const GOVERNED_TOOL_CONTRACTS: readonly GovernedToolContract[] = [
     proseName: "checking the project readiness gates",
   },
   {
+    name: "switch_stage",
+    stage: "core",
+    kind: "read",
+    pane: null,
+    doneTitle: "Switched active workflow stage",
+    attemptTitle: "Switch active workflow stage",
+    proseName: "switching the active workflow stage",
+  },
+  {
     name: "read_project_context",
     stage: "core",
     kind: "read",

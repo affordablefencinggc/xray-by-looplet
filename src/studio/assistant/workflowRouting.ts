@@ -65,7 +65,7 @@ const DRAFT_CALCULATIONS = new Set(['calculate_draft_roof_area', 'calculate_draf
  * requirement is lifted. The same applies to reading price books, draftsman telemetry and a source
  * building: all are inspection, and any edit they precede is still gated on its own terms.
  */
-const UNBOUND_READS = new Set(['read_project_context', 'read_gate_status', 'read_workbench_structure', 'read_work_packet', 'read_work_packet_event', 'web_search',
+const UNBOUND_READS = new Set(['read_project_context', 'read_gate_status', 'switch_stage', 'read_workbench_structure', 'read_work_packet', 'read_work_packet_event', 'web_search',
   'calculate_draft_roof_area', 'calculate_draft_duct_material', 'classify_draft_quantities',
   'calculate_draft_roof_sheet_coverage', 'calculate_draft_duct_wrap', 'calculate_draft_plumbing',
   'read_assistant_file', 'read_price_books', 'read_draftsman_status', 'read_source_building']);

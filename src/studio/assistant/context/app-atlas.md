@@ -5,7 +5,7 @@ of the columns below.
 
 | Intent | Pane | Tools in order | Must be true first |
 | --- | --- | --- | --- |
-| Know project state | overview | read_project_context, read_gate_status | Recovery finished; inspect G0-G5 gates & blockers |
+| Know project state | overview | read_project_context, read_gate_status, switch_stage | Check G0-G5 gates; focus active stage |
 | Learn app structure | any | read_workbench_structure | Static reference only |
 | Move pane | any | navigate_workspace | No pending trace or calibration |
 | Read design | sketch | navigate_workspace, read_architect_design | Workspace mounted |

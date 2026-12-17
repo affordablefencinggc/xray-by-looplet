@@ -36,6 +36,7 @@ from xray.wireframe import build_scene, roundtrip_check
 
 from server.needle_router import propose_action
 from server.quote_lines import build_quote_draft
+from server.mcp_control_plane import CONTROL_PLANE
 
 mcp = FastMCP("xray-by-looplet")
 
@@ -88,9 +89,77 @@ def _cached_takeoff(pdf_path: str) -> dict:
 
 
 @mcp.tool()
+def bind_project_session(
+    project_id: str,
+    project_revision: StrictInt = 1,
+    strict_gates: bool = True,
+    survey_signed: bool = False,
+    open_engineering_holds: StrictInt = 0,
+    unresolved_scope_count: StrictInt = 0,
+    locked_calibrations: StrictInt = 0,
+    authored_walls: StrictInt = 0,
+    recovery_blocked: bool = False,
+) -> dict:
+    """Bind this external MCP connection to a governed X-Ray project session,
+    enabling G0-G5 readiness gates, stage scoping, revision checks, and audit logging."""
+    return CONTROL_PLANE.bind_session(
+        project_id=project_id,
+        project_revision=project_revision,
+        strict_gates=strict_gates,
+        survey_signed=survey_signed,
+        open_engineering_holds=open_engineering_holds,
+        unresolved_scope_count=unresolved_scope_count,
+        locked_calibrations=locked_calibrations,
+        authored_walls=authored_walls,
+        recovery_blocked=recovery_blocked,
+    )
+
+
+@mcp.tool()
+def update_session_gates(
+    expected_revision: StrictInt | None = None,
+    survey_signed: bool | None = None,
+    open_engineering_holds: StrictInt | None = None,
+    unresolved_scope_count: StrictInt | None = None,
+    locked_calibrations: StrictInt | None = None,
+    authored_walls: StrictInt | None = None,
+    recovery_blocked: bool | None = None,
+) -> dict:
+    """Update governed session gate inputs (advances projectRevision atomically)."""
+    return CONTROL_PLANE.update_gates(
+        expected_revision=expected_revision,
+        survey_signed=survey_signed,
+        open_engineering_holds=open_engineering_holds,
+        unresolved_scope_count=unresolved_scope_count,
+        locked_calibrations=locked_calibrations,
+        authored_walls=authored_walls,
+        recovery_blocked=recovery_blocked,
+    )
+
+
+@mcp.tool()
+def read_gate_status() -> dict:
+    """Return the live G0-G5 readiness gate vector for the bound external MCP session."""
+    return CONTROL_PLANE.evaluate_gates()
+
+
+@mcp.tool()
+def switch_stage(stage: str) -> dict:
+    """Switch active external MCP workflow stage (all, core, site, design, takeoff, coord, cost, handover)."""
+    return CONTROL_PLANE.switch_stage(stage)
+
+
+@mcp.tool()
+def read_audit_journal(limit: StrictInt = 25) -> dict:
+    """Inspect the tamper-evident SHA-256 hash-chained audit journal of MCP calls."""
+    return CONTROL_PLANE.journal.snapshot(limit=limit)
+
+
+@mcp.tool()
 def engine_info() -> dict:
     """Return the engine name and version."""
-    return {"engine": ENGINE_NAME, "version": __version__, "host": "mcp"}
+    CONTROL_PLANE.check_and_record("engine_info", {})
+    return {"engine": ENGINE_NAME, "version": __version__, "host": "mcp", "controlPlane": "xray.gates/1"}
 
 
 @mcp.tool()
@@ -98,32 +167,41 @@ def list_disciplines() -> list:
     """List the trade disciplines the engine can measure — one entry per pack:
     {id, label, audience, pack, detect_summary}. Lets a client present X-Ray to
     engineers, architects, draftsmen and builders without running a takeoff."""
+    CONTROL_PLANE.check_and_record("list_disciplines", {})
     return _list_disciplines()
 
 
 @mcp.tool()
-def run_takeoff(pdf_path: str) -> dict:
+def run_takeoff(pdf_path: str, expected_revision: StrictInt | None = None) -> dict:
     """Run a full takeoff on a plan PDF. Returns the structured takeoff result:
     entities, verification checks, and quantities with formulas, trust tiers
     (reconciled / single-source / needs-human) and evidence."""
+    CONTROL_PLANE.check_and_record("run_takeoff", {"pdf_path": pdf_path}, expected_revision=expected_revision)
     return engine.run(pdf_path)
 
 
 @mcp.tool()
-def quote_draft(pdf_path: str) -> dict:
+def quote_draft(pdf_path: str, expected_revision: StrictInt | None = None) -> dict:
     """Run a takeoff and map it to draft quote lines — the Looplet-ready
     envelope: quote_lines (with basis, tier, review_required), flags, summary.
     rate/amount are left null for a downstream pricing step to fill."""
+    CONTROL_PLANE.check_and_record("quote_draft", {"pdf_path": pdf_path}, expected_revision=expected_revision)
     return build_quote_draft(engine.run(pdf_path))
 
 
 @mcp.tool()
 def run_takeoff_calibrated(pdf_path: str, page: StrictInt,
                            p0: list[StrictFloat | StrictInt], p1: list[StrictFloat | StrictInt],
-                           known_mm: StrictFloat | StrictInt) -> dict:
+                           known_mm: StrictFloat | StrictInt,
+                           expected_revision: StrictInt | None = None) -> dict:
     """Run a takeoff with a manual scale calibration on one page: two points in
     PDF coordinates ([x, y] each) and the real-world distance between them (mm).
     The calibrated scale overrides auto-detection for that page."""
+    CONTROL_PLANE.check_and_record(
+        "run_takeoff_calibrated",
+        {"pdf_path": pdf_path, "page": page, "known_mm": known_mm},
+        expected_revision=expected_revision,
+    )
     if (type(page) is not int or page < 0 or len(p0) != 2 or len(p1) != 2
             or any(isinstance(v, bool) or not isinstance(v, (int,float)) or not math.isfinite(v) or abs(v)>1e9 for v in [*p0,*p1,known_mm])
             or known_mm <= 0 or p0 == p1):
@@ -143,9 +221,14 @@ def run_takeoff_calibrated(pdf_path: str, page: StrictInt,
 
 
 @mcp.tool()
-def marked_pdf(pdf_path: str, out_path: str) -> dict:
+def marked_pdf(pdf_path: str, out_path: str, expected_revision: StrictInt | None = None) -> dict:
     """Run a takeoff and write a marked-up PDF (standard annotations + embedded
     takeoff.json) to out_path. Returns the path and quantity count."""
+    CONTROL_PLANE.check_and_record(
+        "marked_pdf",
+        {"pdf_path": pdf_path, "out_path": out_path},
+        expected_revision=expected_revision,
+    )
     target = Path(out_path)
     if (not target.is_absolute() or target.suffix.lower() != ".pdf"
             or target.exists() or target.is_symlink() or not target.parent.is_dir()
@@ -175,9 +258,10 @@ def marked_pdf(pdf_path: str, out_path: str) -> dict:
 
 
 @mcp.tool()
-def wireframe_scene(pdf_path: str, height: float | None = None) -> dict:
+def wireframe_scene(pdf_path: str, height: float | None = None, expected_revision: StrictInt | None = None) -> dict:
     """Run a takeoff and extrude it into a 3D wireframe scene (presentation only;
     height is assumed unless supplied — never a quantity)."""
+    CONTROL_PLANE.check_and_record("wireframe_scene", {"pdf_path": pdf_path, "height": height}, expected_revision=expected_revision)
     tk = _cached_takeoff(pdf_path)
     scene = build_scene(tk, default_height=height)
     check = roundtrip_check(scene, tk)
@@ -185,22 +269,24 @@ def wireframe_scene(pdf_path: str, height: float | None = None) -> dict:
 
 
 @mcp.tool()
-def solid_scene(pdf_path: str, height: float | None = None) -> dict:
+def solid_scene(pdf_path: str, height: float | None = None, expected_revision: StrictInt | None = None) -> dict:
     """Return source-linked CAD/IFC component boxes for display only.
 
     Assumed heights are presentation metadata and never alter takeoff quantities.
     """
+    CONTROL_PLANE.check_and_record("solid_scene", {"pdf_path": pdf_path, "height": height}, expected_revision=expected_revision)
     takeoff = _cached_takeoff(pdf_path)
     return build_presentation_model(takeoff, default_height=height)
 
 
 @mcp.tool()
-def needle_assist(query: str, pdf_path: str) -> dict:
+def needle_assist(query: str, pdf_path: str, expected_revision: StrictInt | None = None) -> dict:
     """Ask local Needle to propose one supported X-Ray operation.
 
     This tool returns a suggestion only. Call run_takeoff, quote_draft, or
     solid_scene separately to execute an operation.
     """
+    CONTROL_PLANE.check_and_record("needle_assist", {"query": query, "pdf_path": pdf_path}, expected_revision=expected_revision)
     return propose_action(query, pdf_path)
 
 

@@ -172,7 +172,10 @@ export async function runConversation(options: {
   executedChanges?: readonly ExecutedChange[];
   currentRevision?: (state: GuardedState) => number | null;
   execution?: ExecutionBudget;
-  contents: AssistantContent[]; declarations: AssistantDeclaration[]; signal: AbortSignal;
+  contents: AssistantContent[]; declarations: AssistantDeclaration[];
+  /** Optional dynamic provider called each round so stage switches (`switch_stage`) refresh tool declarations live. */
+  getDeclarations?: () => AssistantDeclaration[];
+  signal: AbortSignal;
   turn: (request: AssistantRequest, signal: AbortSignal) => Promise<AssistantResponse>;
   call: (name: string, args: Record<string, unknown>, signal: AbortSignal) => Promise<ToolResult>;
   emit: (event: ChatEvent) => void; checkpoint: (contents: AssistantContent[]) => void;
@@ -225,8 +228,10 @@ export async function runConversation(options: {
     options.signal.throwIfAborted(); options.assertContext();
     const requestId = crypto.randomUUID();
     const pendingCalculator = initialCalculatorScope && !currentTurnToolOutcomes.some(outcome => outcome.name === initialCalculatorScope.toolName && outcome.invoked);
-    const declarations = focusedRetry?.declarations ?? (pendingCalculator ? initialCalculatorScope.declarations : options.declarations);
+    const liveDeclarations = options.getDeclarations ? options.getDeclarations() : options.declarations;
+    const declarations = focusedRetry?.declarations ?? (pendingCalculator ? initialCalculatorScope.declarations : liveDeclarations);
     const modelNames = new Set(declarations.map(tool => tool.name));
+    for (const tool of liveDeclarations) names.add(tool.name);
     focusedRetry = null;
     const baseProviderContents = omitWithheldCandidates || pendingCalculator ? providerContentsWithoutWithheldText(contents) : contents;
     // #239: Mid-turn image payload guard — if multi-step captures push the request over 5 MB or 220k tokens,

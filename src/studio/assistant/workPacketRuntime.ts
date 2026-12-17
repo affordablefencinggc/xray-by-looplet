@@ -18,6 +18,8 @@ import { useAssistantProvider } from './provider';
 import { WORK_PACKET_POLICY } from './workPacket';
 import { WORKFLOW_VERSION, emptyWorkflow, nextToolStep, recordWorkflowResult, completionStep, routingBrief, type RoutingContext } from './workflowRouting';
 import { evaluateProjectGates, evaluateToolGateEnforcement, formatGateBrief } from './gateEngine.ts';
+import { formatStageBrief } from './stageRouter.ts';
+import { useAssistantConnection } from './session.ts';
 import { parseCompletionPreflight, completionStepForObjective, type CompletionRequirement } from './completionPreflight';
 import { addResponseUsage, boundOutputToCap, MIN_CAPPED_OUTPUT_TOKENS, reportedCapReached, utf8InputBound } from './usageCost';
 import { reconciledDesignIntent } from './pendingActionReconcile.ts';
@@ -128,6 +130,7 @@ export async function beginGovernedWork(projectId: string, objective: string, in
             job: liveStudio.job,
           });
           prefix[0].parts.push({ text: formatGateBrief(gateVector) });
+          prefix[0].parts.push({ text: formatStageBrief(useAssistantConnection.getState().stage) });
         }
       }
       // Archive the complete current request before any reduction, including tool signatures/images.

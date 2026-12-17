@@ -1,9 +1,10 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { CallToolRequestSchema, ListToolsRequestSchema, type Tool, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolRequestSchema, ListToolsRequestSchema, ToolListChangedNotificationSchema, type Tool, type CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { checkProfessionalAction } from './workPacket.ts';
 import type { GateRejectionPacket } from './gateEngine.ts';
+import { checkStageToolScope, filterToolsForStage, type ActiveToolStage } from './stageRouter.ts';
 
 export type AssistantTool = {
   name: string;
@@ -13,21 +14,38 @@ export type AssistantTool = {
 };
 
 export type AppMcpOptions = {
+  /** Initial active workflow stage ("all" exposes every tool; focused stages expose core + stage tools). */
+  initialStage?: ActiveToolStage;
   /** Optional server-side domain gate evaluator checked inside CallToolRequestSchema before execution. */
   evaluateGate?: (toolName: string, args: Record<string, unknown>) => GateRejectionPacket | null | Promise<GateRejectionPacket | null>;
+  /** Called whenever MCP `notifications/tools/list_changed` refreshes the client tool list. */
+  onToolsChanged?: (tools: Tool[], stage: ActiveToolStage) => void;
 };
 
-/** Genuine MCP initialization, discovery and execution, without a network listener. */
+/** Genuine MCP initialization, discovery, dynamic stage scoping (`listChanged`) and execution, without a network listener. */
 export async function connectAppMcp(tools: readonly AssistantTool[], options: AppMcpOptions = {}) {
   const names = new Set(tools.map(tool => tool.name));
   if (names.size !== tools.length) throw Error('Duplicate MCP tool names.');
-  const server = new Server({ name: 'xray-workspace', version: '1.0.0' }, { capabilities: { tools: {} } });
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema } as Tool)) }));
+  let currentStage: ActiveToolStage = options.initialStage ?? 'all';
+  let listChangedCount = 0;
+
+  const server = new Server(
+    { name: 'xray-workspace', version: '1.0.0' },
+    { capabilities: { tools: { listChanged: true } } },
+  );
+  server.setRequestHandler(ListToolsRequestSchema, async () => {
+    const visible = filterToolsForStage(tools, currentStage);
+    return { tools: visible.map(({ name, description, inputSchema }) => ({ name, description, inputSchema } as Tool)) };
+  });
   server.setRequestHandler(CallToolRequestSchema, async request => {
     const tool = tools.find(item => item.name === request.params.name);
     if (!tool) throw Error(`Unknown X-Ray tool: ${request.params.name}`);
     try {
       checkProfessionalAction(tool.name);
+      const stageMismatch = checkStageToolScope(tool.name, currentStage);
+      if (stageMismatch) {
+        return { isError: true, content: [{ type: 'text' as const, text: JSON.stringify(stageMismatch) }] } as CallToolResult;
+      }
       const rawArgs = (request.params.arguments && typeof request.params.arguments === 'object' && !Array.isArray(request.params.arguments))
         ? (request.params.arguments as Record<string, unknown>)
         : {};
@@ -43,10 +61,30 @@ export async function connectAppMcp(tools: readonly AssistantTool[], options: Ap
   });
   const client = new Client({ name: 'xray-live-assistant', version: '1.0.0' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const handle = {
+    client,
+    tools: [] as Tool[],
+    getStage: () => currentStage,
+    getListChangedCount: () => listChangedCount,
+    setStage: async (nextStage: ActiveToolStage): Promise<Tool[]> => {
+      if (nextStage === currentStage) return handle.tools;
+      currentStage = nextStage;
+      await server.sendToolListChanged();
+      const refreshed = await client.listTools();
+      handle.tools = refreshed.tools;
+      options.onToolsChanged?.(refreshed.tools, currentStage);
+      return refreshed.tools;
+    },
+    close: async () => { await client.close(); await server.close(); },
+  };
+  client.setNotificationHandler(ToolListChangedNotificationSchema, async () => {
+    listChangedCount++;
+  });
   try {
     await server.connect(serverTransport);
     await client.connect(clientTransport);
     const discovered = await client.listTools();
-    return { client, tools: discovered.tools, close: async () => { await client.close(); await server.close(); } };
+    handle.tools = discovered.tools;
+    return handle;
   } catch (error) { await client.close(); await server.close(); throw error; }
 }

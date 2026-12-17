@@ -5,10 +5,28 @@ import type { ToolResult } from './conversation';
 import { assistantToolAllowed } from './skills';
 import { checkProfessionalAction } from './workPacket';
 import { providerSupportsTool, providerToolError, useAssistantProvider, type AssistantProvider } from './provider';
-export const useAssistantConnection = create<{ connected: boolean; names: string[]; error: string | null }>(() => ({ connected: false, names: [], error: null }));
+import type { ActiveToolStage } from './stageRouter';
+
+export const useAssistantConnection = create<{ connected: boolean; names: string[]; stage: ActiveToolStage; error: string | null }>(() => ({
+  connected: false,
+  names: [],
+  stage: 'all',
+  error: null,
+}));
 let connection: ReturnType<typeof connectAppMcp> | undefined;
 let activeSignal: AbortSignal | undefined;
 let activeProvider: AssistantProvider | undefined;
+
+export async function setAssistantStage(stage: ActiveToolStage): Promise<void> {
+  if (!connection) {
+    useAssistantConnection.setState({ stage });
+    return;
+  }
+  const session = await connection;
+  const tools = await session.setStage(stage);
+  useAssistantConnection.setState({ stage: session.getStage(), names: tools.map(tool => tool.name) });
+}
+
 export async function getAssistantMcp() {
   if (!connection) {
     connection = (async () => {
@@ -23,9 +41,14 @@ export async function getAssistantMcp() {
           return { content: [{ type: 'text', text: JSON.stringify({ answer: response.content.parts.filter(p => !p.thought).map(p => p.text || '').join('\n'), sources: response.sources }) }] };
         },
       };
-      const session = await connectAppMcp([...appTools, webSearch]);
+      const session = await connectAppMcp([...appTools, webSearch], {
+        initialStage: useAssistantConnection.getState().stage,
+        onToolsChanged: (tools, stage) => {
+          useAssistantConnection.setState({ stage, names: tools.map(tool => tool.name) });
+        },
+      });
       session.client.onclose = () => { useAssistantConnection.setState({ connected: false }); connection = undefined; };
-      useAssistantConnection.setState({ connected: true, names: session.tools.map(tool => tool.name), error: null });
+      useAssistantConnection.setState({ connected: true, stage: session.getStage(), names: session.tools.map(tool => tool.name), error: null });
       return session;
     })().catch(error => { connection = undefined; useAssistantConnection.setState({ connected: false, names: [], error: error instanceof Error ? error.message : 'MCP connection failed.' }); throw error; });
   }

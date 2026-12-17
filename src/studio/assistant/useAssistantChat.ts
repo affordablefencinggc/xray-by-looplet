@@ -343,9 +343,16 @@ export function useAssistantChat(jobId: string) {
       const session = await getAssistantMcp();
       // #261: the tool identifiers this turn can name, so a reply the person reads says the step in words.
       const declaredToolNames = session.tools.map(tool => tool.name);
+      const buildDeclarations = () =>
+        noTools
+          ? []
+          : session.tools
+              .filter(tool => assistantToolAllowed(tool.name, editsDeclared) && providerSupportsTool(provider, tool.name))
+              .map(tool => ({ name: tool.name, description: tool.description || tool.name, parametersJsonSchema: tool.inputSchema }));
       await runConversation({
         contents, knownCallIds: known.callIds, executedChanges: known.changes, currentRevision: state => liveRevision(jobId, state), signal: controller.signal, execution: readExecutionBudget(localStorage),
-        declarations: noTools ? [] : session.tools.filter(tool => assistantToolAllowed(tool.name, editsDeclared) && providerSupportsTool(provider, tool.name)).map(tool => ({ name: tool.name, description: tool.description || tool.name, parametersJsonSchema: tool.inputSchema })),
+        declarations: buildDeclarations(),
+        getDeclarations: buildDeclarations,
         turn: async (request, signal) => {
           // X-11: the provider's own reported tokens for this task are checked against the operator's cap before every further request.
           await governed!.assertReportedCap(readReportedTokenCap(localStorage));

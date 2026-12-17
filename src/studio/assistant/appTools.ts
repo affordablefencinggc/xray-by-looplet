@@ -65,6 +65,7 @@ import {
 } from "./formTools.ts";
 import { getToolContract } from "./toolRegistry.ts";
 import { evaluateProjectGates } from "./gateEngine.ts";
+import { ACTIVE_TOOL_STAGES, evaluateStageTransition, type ActiveToolStage } from "./stageRouter.ts";
 
 export type AppToolResult = { content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }>; isError?: boolean; _meta?: Record<string, unknown> };
 export type AppTool = { name: string; description: string; inputSchema: { type: "object"; [key: string]: unknown }; execute(args: unknown): Promise<AppToolResult> };
@@ -106,6 +107,9 @@ export type AppToolPort = {
   /** Model mode: mounts a designed scene in the Model viewer (null returns it to the catalog). Session state only; never written to the project. */
   mountDesignedModel?(scene: SourceBuilding | null, expectedScope?: DesignedBuildingScope): void | Promise<void>;
   setModelDisplay?(expectedJobId: string, designRevision: number, mode: "solid" | "wireframe", sceneSha256: string): Promise<void>;
+  /** Optional progressive stage router hooks wired by the MCP session. */
+  getStage?(): ActiveToolStage;
+  setStage?(stage: ActiveToolStage): Promise<void> | void;
 };
 const idSchema = z.string().min(1).max(100);
 const emptySchema = z.object({}).strict();
@@ -1174,6 +1178,41 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       },
     ),
     tool(
+      "switch_stage",
+      "Switch the active MCP workflow stage (all, core, site, design, takeoff, coord, cost, handover) to focus exposed tools via notifications/tools/list_changed and return the stage brief, exposed tools, and any live G0-G5 gate warnings.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          stage: { enum: [...ACTIVE_TOOL_STAGES] },
+        },
+        ["expectedJobId", "stage"],
+      ),
+      async input => {
+        const parsed = z
+          .object({
+            expectedJobId: idSchema,
+            stage: z.enum(ACTIVE_TOOL_STAGES as [ActiveToolStage, ...ActiveToolStage[]]),
+          })
+          .strict()
+          .parse(input);
+        const state = await port.getState();
+        checkProject(state, parsed.expectedJobId);
+        const previousStage = port.getStage?.() ?? "all";
+        await port.setStage?.(parsed.stage);
+        const vector = evaluateProjectGates({
+          projectId: state.job.id,
+          projectRevision: state.job.revision,
+          persistenceHydrated: state.persistenceHydrated,
+          persistenceRecoveryBlocked: state.persistenceRecoveryBlocked,
+          persistenceError: state.persistenceError,
+          job: state.job,
+          storage: port.storage as Storage | undefined,
+          priceBooksSession: port.priceBooks ? port.priceBooks(state.job.id) : undefined,
+        });
+        return text(evaluateStageTransition(previousStage, parsed.stage, vector));
+      },
+    ),
+    tool(
       "update_site_survey",
       "Fill or update the Site & Survey form for the active project (lot/plan, address, council, datum, surveyor sign-off reference, overlays, setbacks, height & site-cover caps, or load the Lot 412 benchmark draft). Auto-opens the target pane, drives X-Ray's live AI mouse across the Site & Survey form fields and updates Checks live. Never set surveySigned true unless the user explicitly supplied verified surveyor sign-off.",
       objectSchema(
@@ -1332,6 +1371,7 @@ export async function captureBrowserBackup(name: string): Promise<BackupSummary>
 }
 
 let studioModule: typeof import("../store.ts") | null = null;
+let currentBrowserStage: ActiveToolStage = "all";
 /** Catalogued scenes load once from their JSON; the designed model is read from the studio store while it is mounted. */
 export async function readCatalogSourceBuilding(query: SourceBuildingQuery, designedScene?: () => SourceBuilding | null | Promise<SourceBuilding | null>): Promise<unknown> {
   const { expectedJobId: _job, ...rest } = query;
@@ -1435,4 +1475,13 @@ export const appTools: AppTool[] = createAppTools({
   sheetChanged: key => { void import("../useSheetLifecycle.ts").then(module => module.notifySheetLifecycleChanged(key)); },
   priceBooks: jobId => readBrowserPriceBooks(jobId),
   backup: captureBrowserBackup,
+  getStage: () => {
+    // Dynamic import avoids circular top-level dependency with session.ts.
+    return currentBrowserStage;
+  },
+  setStage: async stage => {
+    currentBrowserStage = stage;
+    const mod = await import("./session.ts");
+    await mod.setAssistantStage(stage);
+  },
 });
