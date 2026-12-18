@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Eye, EyeOff, MousePointer2 } from "lucide-react";
 import { drawScopeReticle } from "../precisionScope";
 import {
   clampPointerPosition,
@@ -36,8 +35,8 @@ function AssistantPrecisionScope({ active }: { active: boolean }) {
     ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
     ctx.fill();
     ctx.restore();
-    // Canonical three-post reticle: blue outer rim (#0078d4), thin charcoal/neutral inner posts (zero blue inside)
-    drawScopeReticle(ctx, diameter, 4, "#20262d", "#0078d4", "#eef1f3");
+    // Canonical three-post reticle: charcoal ink + neutral silver rim (zero blue on or around the scope)
+    drawScopeReticle(ctx, diameter, 4, "#20262d", "#eef1f3", "#eef1f3");
   }, []);
   return (
     <canvas
@@ -320,13 +319,11 @@ function pointInBox(box: Box, pt: PointerPoint) {
  * working: clicks real workspace tabs & Architect CAD toolbar buttons and tracks
  * exact SVG world-mm drafting strokes at 60 fps, with a Hide/Show toggle pill.
  */
-export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
+export function AssistantPointerOverlay({ panelOpen: _panelOpen }: { panelOpen: boolean }) {
   const visible = useAssistantPointer((s) => s.visible);
   const active = useAssistantPointer((s) => s.active);
   const phase = useAssistantPointer((s) => s.phase);
-  const providerLabel = useAssistantPointer((s) => s.providerLabel);
   const toolName = useAssistantPointer((s) => s.toolName);
-  const label = useAssistantPointer((s) => s.label);
   const target = useAssistantPointer((s) => s.target);
   const targetPane = useAssistantPointer((s) => s.targetPane);
   const preClickTool = useAssistantPointer((s) => s.preClickTool);
@@ -336,8 +333,6 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
   const actionNonce = useAssistantPointer((s) => s.actionNonce);
   const drafting = useAssistantPointer((s) => s.drafting);
   const formAction = useAssistantPointer((s) => s.formAction);
-  const actionFeed = useAssistantPointer((s) => s.actionFeed);
-  const toggleVisible = useAssistantPointer((s) => s.toggleVisible);
 
   const [stepIndex, setStepIndex] = useState(0);
   const cursorRef = useRef<HTMLDivElement | null>(null);
@@ -348,16 +343,6 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
     flipY: false,
   });
   const [halo, setHalo] = useState<PointerHalo | null>(null);
-  const [viewportWidth, setViewportWidth] = useState(() => (typeof window === "undefined" ? 1280 : window.innerWidth));
-
-  // Track viewport width only on real resize events (never inside the 60fps drafting effect).
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onResize = () => setViewportWidth(window.innerWidth);
-    onResize();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
 
   // Reset waypoint index whenever a new action starts.
   useEffect(() => {
@@ -473,10 +458,8 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
     };
   }, [active, visible, phase, toolName, target, targetPane, preClickTool, waypoints, stepIndex, actionNonce, drafting, formAction]);
 
-  if (typeof document === "undefined" || !active) return null;
+  if (typeof document === "undefined" || !active || !visible) return null;
 
-  // Show the floating quick-hide pill when working with the panel collapsed, or on wide desktop screens.
-  const showQuickPill = !panelOpen || viewportWidth >= 960;
   const has2dCanvas = Boolean(document.querySelector("svg.architect-plan"));
   const isCadCrosshair = Boolean(drafting?.worldCursor && !drafting.toolbarClickTool && phase !== "done" && has2dCanvas);
   const cadCoordText = isCadCrosshair && drafting?.worldCursor
@@ -493,111 +476,61 @@ export function AssistantPointerOverlay({ panelOpen }: { panelOpen: boolean }) {
       : "";
 
   return createPortal(
-    <>
-      {visible && (
-        <div className="assistant-pointer-layer" aria-hidden="true" data-testid="assistant-pointer-layer">
-          {halo && (
-            <div
-              className={`assistant-pointer-spotlight${halo.isButton ? " is-tool-button" : ""}${halo.isFormField ? " is-form-field" : ""}${halo.isTyping ? " is-typing" : ""}${clicking ? " is-clicking" : ""}`}
-              data-testid="assistant-pointer-spotlight"
-              style={{
-                transform: `translate3d(${Math.round(halo.box.left)}px, ${Math.round(halo.box.top)}px, 0)`,
-                width: `${Math.round(halo.box.width)}px`,
-                height: `${Math.round(halo.box.height)}px`,
-              }}
-            />
-          )}
-          <div
-            ref={cursorRef}
-            className={`assistant-pointer-cursor is-${phase}${cursorModeClass}${clicking ? " is-clicking" : ""}${formAction?.typing ? " is-typing" : ""}${coordsRef.current.flipX ? " is-flip-x" : ""}${coordsRef.current.flipY ? " is-flip-y" : ""}`}
-            data-testid="assistant-pointer-cursor"
-            data-phase={phase}
-            data-target={target}
-            data-clicking={clicking ? "true" : "false"}
-            data-drafting-tool={drafting?.activeTool ?? ""}
-            data-drafting-tracking={drafting?.tracking ? "true" : "false"}
-            data-cad-crosshair={isCadCrosshair ? "true" : "false"}
-            data-cad-coords={cadCoordText ?? ""}
-            data-form-kind={formAction?.kind ?? ""}
-            data-form-typing={formAction?.typing ? "true" : "false"}
-            style={{ transform: `translate3d(${coordsRef.current.x}px, ${coordsRef.current.y}px, 0)` }}
+    <div className="assistant-pointer-layer" aria-hidden="true" data-testid="assistant-pointer-layer">
+      {halo && (
+        <div
+          className={`assistant-pointer-spotlight${halo.isButton ? " is-tool-button" : ""}${halo.isFormField ? " is-form-field" : ""}${halo.isTyping ? " is-typing" : ""}${clicking ? " is-clicking" : ""}`}
+          data-testid="assistant-pointer-spotlight"
+          style={{
+            transform: `translate3d(${Math.round(halo.box.left)}px, ${Math.round(halo.box.top)}px, 0)`,
+            width: `${Math.round(halo.box.width)}px`,
+            height: `${Math.round(halo.box.height)}px`,
+          }}
+        />
+      )}
+      <div
+        ref={cursorRef}
+        className={`assistant-pointer-cursor is-${phase}${cursorModeClass}${clicking ? " is-clicking" : ""}${formAction?.typing ? " is-typing" : ""}${coordsRef.current.flipX ? " is-flip-x" : ""}${coordsRef.current.flipY ? " is-flip-y" : ""}`}
+        data-testid="assistant-pointer-cursor"
+        data-phase={phase}
+        data-target={target}
+        data-clicking={clicking ? "true" : "false"}
+        data-drafting-tool={drafting?.activeTool ?? ""}
+        data-drafting-tracking={drafting?.tracking ? "true" : "false"}
+        data-cad-crosshair={isCadCrosshair ? "true" : "false"}
+        data-cad-coords={cadCoordText ?? ""}
+        data-form-kind={formAction?.kind ?? ""}
+        data-form-typing={formAction?.typing ? "true" : "false"}
+        style={{ transform: `translate3d(${coordsRef.current.x}px, ${coordsRef.current.y}px, 0)` }}
+      >
+        {clickNonce > 0 && <span key={clickNonce} className="assistant-pointer-ripple" />}
+        {isCadCrosshair ? (
+          <AssistantPrecisionScope active={Boolean(drafting?.tracking)} />
+        ) : (
+          <svg
+            className="assistant-pointer-arrow"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
           >
-            {clickNonce > 0 && <span key={clickNonce} className="assistant-pointer-ripple" />}
-            {isCadCrosshair ? (
-              <AssistantPrecisionScope active={Boolean(drafting?.tracking)} />
-            ) : (
-              <svg
-                className="assistant-pointer-arrow"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M4.2 2.8L20.4 10.6L13.1 12.9L10.3 20.1L4.2 2.8Z"
-                  fill="#1a1815"
-                  stroke="#0078d4"
-                  strokeWidth="3.2"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M4.2 2.8L20.4 10.6L13.1 12.9L10.3 20.1L4.2 2.8Z"
-                  fill="#1a1815"
-                  stroke="#ffffff"
-                  strokeWidth="1.3"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            )}
-          </div>
-        </div>
-      )}
-      {showQuickPill && (
-        <aside
-          className={`assistant-pointer-dock${visible ? "" : " is-hidden"}`}
-          data-testid="assistant-pointer-feed"
-          aria-label="Live assistant actions"
-        >
-          <div className="assistant-pointer-dock-head">
-            <span className="assistant-pointer-dock-title">
-              <span className="assistant-pointer-quick-pill-dot" aria-hidden="true" />
-              <MousePointer2 size={12} aria-hidden="true" />
-              <span>{visible ? `${providerLabel} · Live actions` : "AI mouse hidden"}</span>
-            </span>
-            <button
-              type="button"
-              className="assistant-pointer-dock-toggle"
-              data-testid="assistant-pointer-quick-toggle"
-              aria-pressed={visible}
-              aria-label={visible ? "Hide assistant mouse" : "Show assistant mouse"}
-              title={visible ? "Hide the live assistant's on-screen mouse" : "Show the live assistant's on-screen mouse"}
-              onClick={toggleVisible}
-            >
-              <span>{visible ? "Hide" : "Show"}</span>
-              {visible ? <EyeOff size={12} aria-hidden="true" /> : <Eye size={12} aria-hidden="true" />}
-            </button>
-          </div>
-          {visible && (actionFeed.length > 0 || label) && (
-            <ul className="assistant-pointer-feed-list">
-              {(actionFeed.length > 0
-                ? actionFeed
-                : [{ id: 0, label: label || "Working…", coords: cadCoordText ?? undefined, status: "active" as const }]
-              ).map((item, idx, list) => {
-                const isLatestActive = item.status === "active" && idx === list.length - 1;
-                const displayCoords = item.coords ?? (isLatestActive ? cadCoordText ?? undefined : undefined);
-                return (
-                  <li key={item.id} className={`assistant-pointer-feed-item is-${item.status}`}>
-                    <span className="assistant-pointer-feed-bullet" />
-                    <span className="assistant-pointer-feed-text">{item.label}</span>
-                    {displayCoords && <span className="assistant-pointer-feed-coords">{displayCoords}</span>}
-                    {isLatestActive && formAction?.typing && <span className="assistant-pointer-typing-caret" aria-hidden="true" />}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </aside>
-      )}
-    </>,
+            <path
+              d="M4.2 2.8L20.4 10.6L13.1 12.9L10.3 20.1L4.2 2.8Z"
+              fill="#1a1815"
+              stroke="#0078d4"
+              strokeWidth="3.2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M4.2 2.8L20.4 10.6L13.1 12.9L10.3 20.1L4.2 2.8Z"
+              fill="#1a1815"
+              stroke="#ffffff"
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+      </div>
+    </div>,
     document.body,
   );
 }

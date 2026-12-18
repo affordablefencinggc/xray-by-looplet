@@ -297,9 +297,9 @@ describe("Live Assistant on-screen mouse pointer", () => {
   it("avoids 60fps setState-inside-useEffect loops in AssistantPointerOverlay", () => {
     const src = readFileSync(resolve(import.meta.dirname, "AssistantPointerOverlay.tsx"), "utf8");
     assert.doesNotMatch(src, /setCoords\(/);
+    assert.doesNotMatch(src, /setViewportWidth\(/);
     assert.match(src, /samePointerHalo/);
     assert.match(src, /samePointerCoords/);
-    assert.match(src, /const onResize = \(\) => setViewportWidth\(window\.innerWidth\)/);
   });
 
   it("orders multi-storey drafting scripts by elevation and filters 3D project geometry progressively", () => {
@@ -396,10 +396,10 @@ describe("Live Assistant on-screen mouse pointer", () => {
     api.setVisible(false);
     assert.equal(useAssistantPointer.getState().formAction, null);
 
-    // Overlay contract: renders form-field halo, typing caret, and data attributes without setCoords loops
+    // Overlay contract: renders form-field halo and data attributes without setCoords loops
     const overlaySrc = readFileSync(resolve(import.meta.dirname, "AssistantPointerOverlay.tsx"), "utf8");
     assert.match(overlaySrc, /is-form-field/);
-    assert.match(overlaySrc, /assistant-pointer-typing-caret/);
+    assert.match(overlaySrc, /is-typing/);
     assert.match(overlaySrc, /data-form-kind/);
     assert.match(overlaySrc, /data-form-typing/);
     assert.doesNotMatch(overlaySrc, /setCoords\(/);
@@ -427,13 +427,17 @@ describe("Live Assistant on-screen mouse pointer", () => {
 
     assert.equal(buildFormPreMountPlan("read_project_context"), null);
 
-    // Verify translucent CAD scope reticle + NO floating cursor pill + unified growing bottom-left dock
+    // Verify translucent CAD scope reticle, NO floating cursor pill, NO floating black dock,
+    // and chrome-pulsing active step + mini GPT running-legs mascot in ConversationView.tsx
     const overlaySrc = readFileSync(resolve(import.meta.dirname, "AssistantPointerOverlay.tsx"), "utf8");
+    const convoSrc = readFileSync(resolve(import.meta.dirname, "ConversationView.tsx"), "utf8");
     assert.match(overlaySrc, /assistant-pointer-crosshair/);
     assert.match(overlaySrc, /is-active-scope/);
-    assert.match(overlaySrc, /assistant-pointer-dock/);
-    assert.match(overlaySrc, /assistant-pointer-feed-list/);
+    assert.doesNotMatch(overlaySrc, /assistant-pointer-dock/);
+    assert.doesNotMatch(overlaySrc, /assistant-pointer-feed-list/);
     assert.doesNotMatch(overlaySrc, /assistant-pointer-tag/);
+    assert.match(convoSrc, /GptRunnerIcon/);
+    assert.match(convoSrc, /is-chrome-active/);
 
     const api = useAssistantPointer.getState();
     api.startTurn("ChatGPT");

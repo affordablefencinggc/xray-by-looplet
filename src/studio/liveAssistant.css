@@ -253,9 +253,18 @@ h4.assistant-heading { font-size: 13px; }
 .assistant-chat-entry.is-tool pre.assistant-tool-text { margin: 6px 0 0; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 12px; line-height: 1.45; background: var(--color-context-surface, #faf8f3); border: 1px solid var(--color-line, #d4cbb8); border-radius: 6px; max-height: 260px; overflow: auto; }
 
 /* Tool rows (plain words, no JSON) and the working indicator */
-.assistant-chat-entry.is-tool { padding: 6px 10px; }
-.assistant-tool-row { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: baseline; column-gap: 8px; row-gap: 2px; font-size: 12px; color: var(--color-muted, #6b6256); }
-.assistant-tool-icon { grid-column: 1; grid-row: 1; align-self: center; color: var(--color-muted, #6b6256); }
+.assistant-chat-entry.is-tool { padding: 6px 10px; border-radius: 8px; transition: background 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+.assistant-chat-entry.is-tool:has(.assistant-tool-row.is-running) {
+  position: relative;
+  overflow: hidden;
+  border-left: 3px solid #9aa4b2;
+  background: linear-gradient(110deg, #eceff3 0%, #fbfcfd 28%, #cfd7e0 48%, #ffffff 66%, #e7ebf0 100%);
+  background-size: 260% 100%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 1px rgba(154, 164, 178, 0.48), 0 3px 12px rgba(100, 116, 139, 0.16);
+  animation: assistant-chrome-pulse 1.55s ease-in-out infinite;
+}
+.assistant-tool-row { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 2px; font-size: 12px; color: var(--color-muted, #6b6256); }
+.assistant-tool-icon { grid-column: 1; grid-row: 1; align-self: center; justify-self: center; color: var(--color-muted, #6b6256); }
 .assistant-tool-row.is-done .assistant-tool-icon { color: #2f7a53; }
 .assistant-tool-row.is-failed .assistant-tool-icon { color: var(--color-danger, #8f352f); }
 .assistant-tool-title { grid-column: 2; grid-row: 1; font-weight: 600; color: var(--assistant-ink, #1c1812); min-width: 0; white-space: normal; overflow-wrap: break-word; }
@@ -265,9 +274,48 @@ h4.assistant-heading { font-size: 13px; }
 .assistant-context-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.4; margin-bottom: 6px; border: 1px solid #d9b673; background: #fff8e6; color: #5c3d00; overflow-wrap: anywhere; }
 .assistant-context-banner.is-full { border-color: #d9827e; background: #fff0ef; color: #7a1f1c; }
 .assistant-context-banner > span { flex: 1 1 140px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-.assistant-working { display: inline-flex; align-items: center; gap: 6px; color: var(--color-muted, #6b6256); font-size: 12px; }
+.assistant-working-row.is-chrome-active {
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #eceff3 0%, #fbfcfd 30%, #d3dbe4 50%, #ffffff 70%, #e7ebf0 100%);
+  background-size: 260% 100%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(154, 164, 178, 0.45);
+  animation: assistant-chrome-pulse 1.55s ease-in-out infinite;
+}
+.assistant-working { display: inline-flex; align-items: center; gap: 7px; color: var(--color-muted, #6b6256); font-size: 12px; }
 .is-spinning { animation: assistant-spin 900ms linear infinite; }
 @keyframes assistant-spin { to { transform: rotate(360deg); } }
+@keyframes assistant-chrome-pulse {
+  0% { background-position: 100% 50%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 1px rgba(154, 164, 178, 0.42), 0 2px 8px rgba(100, 116, 139, 0.12); }
+  50% { background-position: 0% 50%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(118, 132, 150, 0.72), 0 4px 16px rgba(100, 116, 139, 0.24); }
+  100% { background-position: 100% 50%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 1px rgba(154, 164, 178, 0.42), 0 2px 8px rgba(100, 116, 139, 0.12); }
+}
+
+/* Mini Perfect-Planner GPT running-legs mascot: runs on active step, legs stop while thinking */
+.gpt-runner-icon { flex: 0 0 auto; display: inline-block; overflow: visible; }
+.gpt-runner-left-leg, .gpt-runner-right-leg { transform-box: view-box; }
+.gpt-runner-left-leg { transform-origin: 91px 158px; }
+.gpt-runner-right-leg { transform-origin: 165px 158px; }
+.gpt-runner-body { transform-box: view-box; transform-origin: 128px 104px; }
+.gpt-runner-icon.is-running .gpt-runner-left-leg { animation: gpt-runner-left-step 0.34s ease-in-out infinite; }
+.gpt-runner-icon.is-running .gpt-runner-right-leg { animation: gpt-runner-right-step 0.34s ease-in-out infinite; }
+.gpt-runner-icon.is-running .gpt-runner-body { animation: gpt-runner-body-stride 0.34s ease-in-out infinite alternate; }
+.gpt-runner-icon.is-running .gpt-runner-speed-lines { animation: gpt-runner-speed 0.34s linear infinite; }
+.gpt-runner-icon.is-thinking .gpt-runner-left-leg,
+.gpt-runner-icon.is-thinking .gpt-runner-right-leg,
+.gpt-runner-icon.is-thinking .gpt-runner-body { animation: none; transform: none; }
+@keyframes gpt-runner-left-step { 0%, 100% { transform: rotate(29deg); } 50% { transform: rotate(-29deg); } }
+@keyframes gpt-runner-right-step { 0%, 100% { transform: rotate(-29deg); } 50% { transform: rotate(29deg); } }
+@keyframes gpt-runner-body-stride { from { transform: translate(3px, 0) rotate(8deg); } to { transform: translate(6px, -6px) rotate(8deg); } }
+@keyframes gpt-runner-speed { to { stroke-dashoffset: -34; } }
+@media (prefers-reduced-motion: reduce) {
+  .assistant-chat-entry.is-tool:has(.assistant-tool-row.is-running),
+  .assistant-working-row.is-chrome-active,
+  .gpt-runner-icon.is-running .gpt-runner-left-leg,
+  .gpt-runner-icon.is-running .gpt-runner-right-leg,
+  .gpt-runner-icon.is-running .gpt-runner-body,
+  .gpt-runner-icon.is-running .gpt-runner-speed-lines { animation: none !important; }
+}
 .assistant-block-action::after { content: attr(data-label); }
 .assistant-chat-entry.is-handover .assistant-reply { font-size: 12px; color: var(--color-muted, #6b6256); }
 
