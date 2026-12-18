@@ -21,7 +21,8 @@ function AssistantPrecisionScope({ active }: { active: boolean }) {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    const diameter = 168;
+    // Draw at 156 logical px and display at 112 CSS px so rim, posts, and badge scale down cleanly together
+    const diameter = 156;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const pixels = Math.round(diameter * dpr);
     canvas.width = pixels;
@@ -32,7 +33,7 @@ function AssistantPrecisionScope({ active }: { active: boolean }) {
     ctx.save();
     ctx.beginPath();
     ctx.arc(diameter / 2, diameter / 2, diameter / 2 - 4, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
     ctx.fill();
     ctx.restore();
     // Canonical three-post reticle: charcoal ink + neutral silver rim (zero blue on or around the scope)

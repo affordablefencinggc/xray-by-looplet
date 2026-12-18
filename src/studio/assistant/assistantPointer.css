@@ -126,28 +126,28 @@
   opacity: 0.72;
 }
 
-/* X-Ray canonical three-post Precision Scope (from precisionScope.ts) with gentle translucent fade while drawing */
+/* X-Ray canonical three-post Precision Scope (from precisionScope.ts) — compact & softly translucent while drawing */
 .assistant-pointer-crosshair {
   position: absolute;
-  top: -84px;
-  left: -84px;
-  width: 168px;
-  height: 168px;
+  top: -56px;
+  left: -56px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
   display: block;
-  opacity: 0.72;
+  opacity: 0.46;
   transition: opacity 220ms ease;
-  box-shadow: 0 4px 16px rgba(24, 28, 34, 0.16);
+  box-shadow: 0 3px 12px rgba(24, 28, 34, 0.12);
 }
 
 .assistant-pointer-crosshair.is-active-scope {
-  opacity: 0.54;
-  animation: assistant-pointer-scope-fade 1.5s ease-in-out infinite;
+  opacity: 0.36;
+  animation: assistant-pointer-scope-fade 1.6s ease-in-out infinite;
 }
 
 @keyframes assistant-pointer-scope-fade {
-  0%, 100% { opacity: 0.64; }
-  50% { opacity: 0.44; }
+  0%, 100% { opacity: 0.44; }
+  50% { opacity: 0.28; }
 }
 
 .assistant-pointer-tag.is-cad-hud {
