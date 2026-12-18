@@ -125,6 +125,29 @@ def _design_boxes(design):
             if math.dist(hit, at) < width * 8:
                 yield hit
 
+    roof_apex_by_level = {}
+    for roof in design.get("roofs", []):
+        rlvl = roof.get("levelId")
+        if rlvl not in levels:
+            continue
+        rpts = roof.get("points") or []
+        if len(rpts) < 3:
+            continue
+        coords = [_xy(pt) for pt in rpts]
+        xs = [c[0] for c in coords]
+        ys = [c[1] for c in coords]
+        span = min(max(xs) - min(xs), max(ys) - min(ys))
+        edges = roof.get("edges") or []
+        pitches = [
+            float(_number(e.get("pitch", 22.5), 0))
+            for e in edges
+            if isinstance(e, dict) and not e.get("gable")
+        ]
+        max_pitch = max(0.0, min(60.0, max(pitches) if pitches else 22.5))
+        base_z = levels[rlvl] + _number(roof.get("offset", 0))
+        apex_z = base_z + (span / 2.0) * math.tan(math.radians(max_pitch))
+        roof_apex_by_level[rlvl] = max(roof_apex_by_level.get(rlvl, base_z), apex_z)
+
     seen = set()
     for category in ("walls", "columns", "beams", "slabs", "footings", "trusses"):
         for part in design.get(category, []):
@@ -186,13 +209,15 @@ def _design_boxes(design):
                 low, high = base_z, base_z + rise
             else:
                 if category == "walls":
-                    _require(not part.get("attachTopToRoof"), "Roof-attached walls need explicit geometry for coordination.")
                     ends, _, width = walls[source]
                     points = [(x + d, y + d) for x, y in ends for d in (-width / 2, width / 2)]
                     points.extend(mitres(part, 0))
                     points.extend(mitres(part, 1))
                     rx = ry = 0
-                    low, high = z, z + _number(part["height"], .001)
+                    wall_top = z + _number(part["height"], .001)
+                    if part.get("attachTopToRoof"):
+                        wall_top = max(wall_top, roof_apex_by_level.get(part["levelId"], wall_top))
+                    low, high = z, wall_top
                 else:
                     points = [_xy(part["a"]), _xy(part["b"])]
                     rx = ry = _number(part["widthMm"], .001) / 2

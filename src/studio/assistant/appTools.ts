@@ -41,6 +41,9 @@ import {
 } from "./planTraceToDesign.ts";
 import { rooms as detectDesignRooms } from "../architect/geometry.ts";
 import type { ArchitectProject } from "../architect/model.ts";
+import { checkServicePoints } from "../architect/servicePoints.ts";
+import { seedFromDesignServices, seedMultiTradeStarter } from "../architect/servicePointSeeds.ts";
+import { requestServiceRouting, routingSpecSchema, type RoutingSpec } from "../architect/serviceRouting.ts";
 import { readBrowserPriceBooks, type PriceBookSession } from "../pricing/priceBooks.ts";
 import type { BackupSummary } from "../projectBackupStorage.ts";
 import { displayProjectName } from "../projectIdentity.ts";
@@ -110,6 +113,8 @@ export type AppToolPort = {
   /** Optional progressive stage router hooks wired by the MCP session. */
   getStage?(): ActiveToolStage;
   setStage?(stage: ActiveToolStage): Promise<void> | void;
+  /** Optional override for live Python A* MEP service routing (defaults to requestServiceRouting). */
+  runServiceRouting?: typeof requestServiceRouting;
 };
 const idSchema = z.string().min(1).max(100);
 const emptySchema = z.object({}).strict();
@@ -146,6 +151,9 @@ const windowOpeningTypeSchema = { enum: ["sliding-window", "awning", "casement",
 const columnShapeSchema = { enum: ["square", "round", "steel-shs", "steel-uc"] };
 const balustradeStyleSchema = { enum: ["glass", "baluster", "wire", "solid"] };
 const skylightKindSchema = { enum: ["skylight-pitched", "skylight-flat", "roof-window", "sunroof-louvre"] };
+const footingKindSchema = { enum: ["pad-footing", "pier-footing", "strip-footing", "edge-beam"] };
+const trussKindSchema = { enum: ["fink", "king-post", "scissor", "skillion", "hip-jack"] };
+const servicePointTypeSchema = { enum: ["downpipe", "stormwater-outlet", "garden-tap", "meter-box", "switchboard", "nbn", "gas-meter", "hot-water-unit", "ac-condenser", "solar-inverter", "rainwater-tank"] };
 const opening = {
   ref, wallRef: id,
   offsetMm: { ...num, description: "Distance in mm from wall start point a to the OPENING CENTRE along the wall (same as manual placement: spans offsetMm - widthMm/2 to offsetMm + widthMm/2). To centre on a wall, pass centered: true or offsetMm = wallLength / 2." },
@@ -180,6 +188,9 @@ const operations = {
     objectSchema({ kind: { const: "beam" }, ref, levelId: id, a: point, b: point, elevationMm: num, widthMm: positive, depthMm: positive, material: { type: "string", maxLength: 100 }, name }, ["kind", "levelId", "a", "b"]),
     objectSchema({ kind: { const: "balustrade" }, ref, levelId: id, a: point, b: point, heightMm: positive, style: balustradeStyleSchema, offsetMm: num, name }, ["kind", "levelId", "a", "b"]),
     objectSchema({ kind: { const: "skylight" }, ref, levelId: id, roofRef: id, center: point, widthMm: positive, lengthMm: positive, skylightKind: skylightKindSchema, angleDeg: num, operable: { type: "boolean" }, tag: { type: "string", minLength: 1, maxLength: 30 } }, ["kind", "levelId", "center", "widthMm", "lengthMm"]),
+    objectSchema({ kind: { const: "footing" }, ref, levelId: id, footingKind: footingKindSchema, center: point, shape: { enum: ["round", "square"] }, a: point, b: point, widthMm: positive, depthMm: positive, heightMm: positive, tag: { type: "string", minLength: 1, maxLength: 30 }, concreteGrade: { type: "string", maxLength: 60 }, reinforcement: { type: "string", maxLength: 120 }, notes: { type: "string", maxLength: 400 }, name }, ["kind", "levelId", "footingKind", "widthMm", "depthMm", "heightMm"]),
+    objectSchema({ kind: { const: "truss" }, ref, levelId: id, trussKind: trussKindSchema, a: point, b: point, pitchDeg: { type: "number", minimum: 1, maximum: 60 }, overhangMm: { type: "number", minimum: 0, maximum: 5000 }, spacingMm: positive, elevationMm: num, tag: { type: "string", minLength: 1, maxLength: 30 }, material: { type: "string", maxLength: 120 }, notes: { type: "string", maxLength: 400 }, name }, ["kind", "levelId", "a", "b"]),
+    objectSchema({ kind: { const: "service-point" }, ref, levelId: id, serviceType: servicePointTypeSchema, hostKind: { enum: ["wall", "roof-edge", "free"] }, hostRef: id, edgeIndex: { type: "integer", minimum: 0, maximum: 200 }, offsetMm: { type: "number", minimum: 0, maximum: 1e6 }, heightMm: { type: "number", minimum: 0, maximum: 1e6 }, point, side: { enum: ["outside", "inside"] }, tag: { type: "string", minLength: 1, maxLength: 30 }, sizeSpec: { type: "string", maxLength: 120 }, supplierReference: { type: "string", maxLength: 160 }, notes: { type: "string", maxLength: 400 }, name }, ["kind", "levelId", "serviceType"]),
     objectSchema({ kind: { const: "roof" }, ref, levelId: id, points: polygon, offsetMm: num, eavesMm, pitchDeg, gableEdges, name }, ["kind", "levelId", "points"]),
     objectSchema({ kind: { const: "footprint" }, levelId: id, points: polygon, heightMm: positive, name, templateWallId: id }, ["kind", "levelId", "points"]),
     objectSchema({ kind: { const: "extrude" }, points: polygon, storeys: { type: "integer", minimum: 1, maximum: 100 }, storeyHeightMm: positive, baseLevelId: id, levelNamePrefix: { type: "string", minLength: 1, maxLength: 60 }, slabs: { type: "boolean" },
@@ -202,6 +213,7 @@ const editOperations = {
     ] } }),
     objectSchema({ kind: { const: "remove" }, id }, ["kind", "id"]),
     objectSchema({ kind: { const: "move-wall" }, id, a: point, b: point }, ["kind", "id"]),
+    objectSchema({ kind: { const: "move-service-point" }, id, hostKind: { enum: ["wall", "roof-edge", "free"] }, hostId: id, hostRef: id, edgeIndex: { type: "integer", minimum: 0, maximum: 200 }, offsetMm: { type: "number", minimum: 0, maximum: 1e6 }, heightMm: { type: "number", minimum: 0, maximum: 1e6 }, point, side: { enum: ["outside", "inside"] }, name, notes: { type: "string", maxLength: 400 } }, ["kind", "id"]),
     objectSchema({ kind: { const: "set-wall" }, id, name, heightMm: positive, bulgeMm: { anyOf: [{ type: "number", minimum: -50000, maximum: 50000 }, { type: "null" }] }, templateWallId: id }, ["kind", "id"]),
     objectSchema({ kind: { const: "set-level" }, id, name: { type: "string", minLength: 1, maxLength: 100 }, elevationMm: num, heightMm: positive }, ["kind", "id"]),
     objectSchema({ kind: { const: "set-slab" }, id, name, thicknessMm: positive, offsetMm: num, material: { type: "string", maxLength: 100 }, points: polygon }, ["kind", "id"]),
@@ -619,7 +631,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       }
       return text(raw);
     }),
-    tool("draw_architect_elements", "Append 1-200 validated operations to the active design in millimetres: walls, hosted doors/windows (with openingType such as garage-sectional, stacker, sliding, double, bifold, cased-opening, awning, fixed, louvre — always use non-hinged openingType for doors > 1200 mm wide; offsetMm is measured from wall start a to the OPENING CENTRE; pass centered: true or centerOffsetMm for explicit centre placement, or startEdgeOffsetMm for start edge), structural columns (square/round/steel-shs/steel-uc), structural beams, balcony/stair balustrades (glass/baluster/wire/solid), skylights, reference lines, room labels, new levels (storeys), slabs, roofs, stairs (straight/L/U), a footprint (closed wall loop on one level) or an extrude (footprint repeated over N storeys with new levels, optional slabs and a top roof). LIVE ON-SCREEN MOUSE: X-Ray automatically drives the visible assistant mouse cursor for every operation in your batch, clicking real CAD toolbar buttons and tracing walls, columns, beams, balustrades, slabs, roofs, doors and windows stroke-by-stroke at 60 fps on the 2D Sketch plan. Never tell the user you cannot control the mouse, and never loop drawing 1 wall per turn or re-reading every wall between steps — submit a complete room, storey or building batch in one call (using refs for hosted openings) so the user watches the cursor draft continuously corner-to-corner. Use kind stair with lower levelId, higher toLevelId, origin [x,y] at the lower corner, widthMm and lengthMm; angleDeg points uphill from +X toward +Y (default 0); rise follows the levels; cutUpperSlab defaults true. wallRef/levelId/toLevelId/roofRef may refer to an existing ID or an earlier operation ref. The whole batch validates and saves once; existing geometry and sheets remain intact. No deletions or moves.", objectSchema({ ...bound, operations }), async input => {
+    tool("draw_architect_elements", "Append 1-200 validated operations to the active design in millimetres: walls, hosted doors/windows (with openingType such as garage-sectional, stacker, sliding, double, bifold, cased-opening, awning, fixed, louvre — always use non-hinged openingType for doors > 1200 mm wide; offsetMm is measured from wall start a to the OPENING CENTRE; pass centered: true or centerOffsetMm for explicit centre placement, or startEdgeOffsetMm for start edge), structural columns (square/round/steel-shs/steel-uc), structural beams, balcony/stair balustrades (glass/baluster/wire/solid), skylights, structural footings (pad-footing/pier-footing with center, or strip-footing/edge-beam with a & b), roof trusses (fink/king-post/scissor/skillion/hip-jack with a & b), external/internal service points (downpipe, stormwater-outlet, garden-tap, meter-box, switchboard, nbn, gas-meter, hot-water-unit, ac-condenser, solar-inverter, rainwater-tank — wall-hosted via hostRef+offsetMm, roof-edge-hosted via hostRef+edgeIndex+offsetMm, or free via point [x,y]), reference lines, room labels, new levels (storeys), slabs, roofs, stairs (straight/L/U), a footprint (closed wall loop on one level) or an extrude (footprint repeated over N storeys with new levels, optional slabs and a top roof). LIVE ON-SCREEN MOUSE: X-Ray automatically drives the visible assistant mouse cursor for every operation in your batch, clicking real CAD toolbar buttons and tracing walls, columns, beams, balustrades, footings, trusses, service points, slabs, roofs, doors and windows stroke-by-stroke at 60 fps on the 2D Sketch plan. Never tell the user you cannot control the mouse, and never loop drawing 1 wall per turn or re-reading every wall between steps — submit a complete room, storey or building batch in one call (using refs for hosted openings) so the user watches the cursor draft continuously corner-to-corner. Use kind stair with lower levelId, higher toLevelId, origin [x,y] at the lower corner, widthMm and lengthMm; angleDeg points uphill from +X toward +Y (default 0); rise follows the levels; cutUpperSlab defaults true. wallRef/levelId/toLevelId/roofRef/hostRef may refer to an existing ID or an earlier operation ref. The whole batch validates and saves once; existing geometry and sheets remain intact. No deletions or moves.", objectSchema({ ...bound, operations }), async input => {
       const args = architectDrawSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
       return text(await port.architect("draw", args));
     }),
@@ -738,7 +750,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       if (summary.jobId !== args.expectedJobId || summary.jobRevision !== args.expectedRevision) throw Error("The stored backup does not match the expected project revision.");
       return text({ saved: true, verified: true, backupId: summary.id, name: summary.name, storedAt: summary.storedAt, sha256: summary.sha256, sizeBytes: summary.sizeBytes, plans: summary.plans, photos: summary.photos, records: summary.records, scope: "Stored in this browser's backup database. Download it from Backups to keep a copy outside the app." });
     }),
-    tool("edit_architect_elements", "Edit, move or remove existing Architectural design entities by stable ID in one validated, undoable batch (max 200 operations): remove (including a stair by ID, which removes its automatic upper-slab opening without deleting the slab; a wall takes its hosted openings and dimensions with it; a level only when empty), move-wall, set-wall (supports bulgeMm for curved walls), set-level, set-slab, set-roof, set-opening (NOTE: offsetMm is measured from wall start a to the OPENING CENTRE, matching manual placement; pass centered: true or centerOffsetMm for explicit centre placement, or startEdgeOffsetMm for start edge; supports glassStyle, frameFinish, privacyScreen; include set-opening in the same batch when a move would leave a door or window outside its wall, otherwise the whole batch is rejected), set-lifecycle (explicit existing/new/demolished/repaired status and supplied survey/client reference; null clears to unassigned; walls/openings/slabs/roofs only; does not filter quantities or verify evidence), set-opening-disposition (demolished door/window only: retain-void preserves an empty aperture; infill explicitly closes the full aperture with host wall layers; partial-infill reduces the cut to a smaller remaining void with offset, width, height, sill; each requires a supplied reference; null clears intent; no invented layers), set-wall-repair-basis (repaired walls only: supplied before-repair heightMm and reference; proposed height stays unchanged; null clears the before basis), and rename-design (the demonstration marker is kept). X-Ray automatically animates the visible on-screen assistant mouse cursor across each edited wall/opening/slab/roof live in 2D Sketch — batch related edits together instead of looping one element at a time. Read the design first for expectedRevision and IDs.", objectSchema({ ...bound, operations: editOperations }), async input => {
+    tool("edit_architect_elements", "Edit, move or remove existing Architectural design entities by stable ID in one validated, undoable batch (max 200 operations): remove (supports walls, openings, slabs, roofs, rooms, lines, circles, columns, beams, stairs, balustrades, skylights, footings, trusses, service points; a wall takes its hosted openings and dimensions with it; a level only when empty), move-wall, move-service-point (relocate a service point by stable ID to a new free [x,y] point, wall hostRef+offsetMm, roof-edge hostRef+edgeIndex+offsetMm, heightMm, or side — ideal for resolving footing-clash or door-swing-clash findings), set-wall (supports bulgeMm for curved walls), set-level, set-slab, set-roof, set-opening (NOTE: offsetMm is measured from wall start a to the OPENING CENTRE, matching manual placement; pass centered: true or centerOffsetMm for explicit centre placement, or startEdgeOffsetMm for start edge; supports glassStyle, frameFinish, privacyScreen; include set-opening in the same batch when a move would leave a door or window outside its wall, otherwise the whole batch is rejected), set-lifecycle (explicit existing/new/demolished/repaired status and supplied survey/client reference; null clears to unassigned; walls/openings/slabs/roofs only; does not filter quantities or verify evidence), set-opening-disposition (demolished door/window only: retain-void preserves an empty aperture; infill explicitly closes the full aperture with host wall layers; partial-infill reduces the cut to a smaller remaining void with offset, width, height, sill; each requires a supplied reference; null clears intent; no invented layers), set-wall-repair-basis (repaired walls only: supplied before-repair heightMm and reference; proposed height stays unchanged; null clears the before basis), and rename-design (the demonstration marker is kept). X-Ray automatically animates the visible on-screen assistant mouse cursor across each edited element live in 2D Sketch — batch related edits together instead of looping one element at a time. Read the design first for expectedRevision and IDs.", objectSchema({ ...bound, operations: editOperations }), async input => {
       const args = architectEditSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
       return text(await port.architect("edit", args));
     }),
@@ -1364,6 +1376,158 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         const result = await executeAddProjectMemoryNote(state.job.id, parsed);
         checkProject(await port.getState(), parsed.expectedJobId);
         return text(result);
+      },
+    ),
+    tool(
+      "run_mep_coordination",
+      "Run live 3D A* MEP multi-trade service routing (HVAC, Electrical, Plumbing, Fire) through X-Ray's Python coordination engine against the active saved design's real walls, columns, beams, slabs, footings, and roof trusses, AND return deterministic service-point clash findings (footing-clash, door-swing-clash, gutter-without-downpipe). Mode defaults to 'multi-trade-starter' (auto-seeds 4 coordinated trades across the real ceiling plenum), 'from-service-points' (routes from placed servicePoints), or 'custom' (pass a validated xray.services/v1 customSpec). Read-only analysis — does not mutate the project; use edit_architect_elements (move-service-point) to resolve any clashes reported.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          mode: { enum: ["multi-trade-starter", "from-service-points", "custom"] },
+          clearanceMm: { type: "integer", minimum: 0, maximum: 5000 },
+          extraObstacles: {
+            type: "array",
+            maxItems: 64,
+            items: objectSchema(
+              {
+                id: { type: "string", pattern: "^(?!XR-)[a-zA-Z][a-zA-Z0-9_-]{0,19}$" },
+                box: {
+                  type: "array",
+                  minItems: 2,
+                  maxItems: 2,
+                  items: { type: "array", minItems: 3, maxItems: 3, items: { type: "integer", minimum: -10000000, maximum: 10000000 } },
+                },
+              },
+              ["id", "box"],
+            ),
+          },
+          customSpec: { type: "object", additionalProperties: true },
+        },
+        ["expectedJobId"],
+      ),
+      async input => {
+        const mepInputSchema = z.object({
+          expectedJobId: idSchema,
+          mode: z.enum(["multi-trade-starter", "from-service-points", "custom"]).optional(),
+          clearanceMm: z.number().int().min(0).max(5000).optional(),
+          extraObstacles: z.array(
+            z.object({
+              id: z.string().regex(/^(?!XR-)[a-z][a-z0-9_-]{0,19}$/i),
+              box: z.tuple([
+                z.tuple([z.number().int(), z.number().int(), z.number().int()]),
+                z.tuple([z.number().int(), z.number().int(), z.number().int()]),
+              ]),
+            }).strict(),
+          ).max(64).optional(),
+          customSpec: z.unknown().optional(),
+        }).strict();
+        const args = mepInputSchema.parse(input);
+        const state = await port.getState();
+        checkProject(state, args.expectedJobId);
+        if (!port.architectAvailable()) {
+          if (!port.openArchitectWorkspace) {
+            throw Error("Open Design (Sketch) before running MEP coordination.");
+          }
+          state.setPane("sketch");
+          await port.openArchitectWorkspace(args.expectedJobId);
+        }
+        const read = await port.architect("read", { expectedJobId: args.expectedJobId }) as {
+          project?: ArchitectProject;
+          ready?: boolean;
+          blocked?: boolean;
+          error?: string | null;
+          pendingDraft?: boolean;
+        };
+        if (read.ready === false || read.blocked || read.error || !read.project) {
+          throw Error(read.error || "Architectural design workspace is not ready.");
+        }
+        if (read.pendingDraft) {
+          throw Error("Finish or cancel the pending architectural draft before running MEP coordination.");
+        }
+        const project = read.project;
+        const mode = args.mode ?? "multi-trade-starter";
+        const servicePointClashes = checkServicePoints(project);
+        let spec: RoutingSpec;
+        let seedSummary: string;
+        if (mode === "custom") {
+          if (!args.customSpec) throw Error("customSpec is required when mode is 'custom'.");
+          spec = routingSpecSchema.parse(args.customSpec);
+          seedSummary = "Custom xray.services/v1 routing spec.";
+        } else if (mode === "from-service-points") {
+          const seeded = seedFromDesignServices(project, { clearance: args.clearanceMm });
+          spec = seeded.spec;
+          seedSummary = seeded.summary;
+        } else {
+          const seeded = seedMultiTradeStarter(project, { clearance: args.clearanceMm });
+          spec = seeded.spec;
+          seedSummary = seeded.summary;
+        }
+        if (args.extraObstacles?.length) {
+          const mergedObstacles = [...spec.obstacles, ...args.extraObstacles];
+          const lo: [number, number, number] = [...spec.bounds[0]] as [number, number, number];
+          const hi: [number, number, number] = [...spec.bounds[1]] as [number, number, number];
+          for (const obs of args.extraObstacles) {
+            for (let k = 0; k < 3; k++) {
+              lo[k] = Math.min(lo[k], obs.box[0][k] - 200);
+              hi[k] = Math.max(hi[k], obs.box[1][k] + 200);
+            }
+          }
+          spec = routingSpecSchema.parse({
+            ...spec,
+            bounds: [lo, hi],
+            obstacles: mergedObstacles,
+          });
+        }
+        const runner = port.runServiceRouting ?? requestServiceRouting;
+        const result = await runner(spec, project);
+        checkProject(await port.getState(), args.expectedJobId);
+        const { report } = result;
+        const footingClashes = servicePointClashes.filter(c => c.kind === "footing-clash");
+        const doorSwingClashes = servicePointClashes.filter(c => c.kind === "door-swing-clash");
+        const gutterWarnings = servicePointClashes.filter(c => c.kind === "gutter-without-downpipe");
+        return text({
+          status: report.status,
+          mode,
+          designRevision: project.revision,
+          designSha256: report.designSha256 ?? null,
+          seedSummary,
+          routedCount: report.services.filter(s => s.status === "routed").length,
+          blockedCount: report.blocked.length,
+          blocked: report.blocked,
+          routedLengthMm: report.routedLengthMm,
+          modelledObstacleCount: report.obstacles?.length ?? 0,
+          services: report.services.map(s => ({
+            id: s.id,
+            trade: s.trade,
+            status: s.status,
+            lengthMm: s.lengthMm,
+            bends: s.bends,
+            ...(s.reason ? { reason: s.reason } : {}),
+          })),
+          counts: {
+            footings: (project.footings ?? []).length,
+            trusses: (project.trusses ?? []).length,
+            servicePoints: (project.servicePoints ?? []).length,
+          },
+          clashCounts: {
+            total: servicePointClashes.length,
+            errors: servicePointClashes.filter(c => c.severity === "error").length,
+            warnings: servicePointClashes.filter(c => c.severity === "warning").length,
+            footingClashes: footingClashes.length,
+            doorSwingClashes: doorSwingClashes.length,
+            gutterWithoutDownpipe: gutterWarnings.length,
+          },
+          servicePointClashes: servicePointClashes.slice(0, 40).map(c => ({
+            id: c.id,
+            kind: c.kind,
+            severity: c.severity,
+            ...(c.servicePointId ? { servicePointId: c.servicePointId } : {}),
+            ...(c.otherElementId ? { otherElementId: c.otherElementId } : {}),
+            message: c.message,
+          })),
+          scope: report.scope,
+        });
       },
     ),
   ];

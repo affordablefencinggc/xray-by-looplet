@@ -100,3 +100,18 @@ class ServiceObstacleTests(unittest.TestCase):
         self.assertEqual(report["services"][1]["terminalBlockers"], ["XR-3"])
         self.assertNotIn("footings", report["unmodelledLists"])
         self.assertNotIn("trusses", report["unmodelledLists"])
+
+    def test_roof_attached_gable_wall_extends_obstacle_conservatively_to_ridge(self):
+        gable_wall = wall("GABLE", [0, 0], [0, 8000])
+        gable_wall["attachTopToRoof"] = True
+        roof = dict(
+            id="R1", levelId="G", offset=2700, eaves=450,
+            points=[[0, 0], [10000, 0], [10000, 8000], [0, 8000]],
+            edges=[{"pitch": 22.5, "gable": False}, {"pitch": 22.5, "gable": True},
+                   {"pitch": 22.5, "gable": False}, {"pitch": 22.5, "gable": True}],
+        )
+        model = design(walls=[gable_wall], roofs=[roof])
+        boxes = list(_design_boxes(model))
+        self.assertEqual(len(boxes), 1)
+        # 2700 + 4000 * tan(22.5°) = 4356.85 -> ceil 4357
+        self.assertGreaterEqual(boxes[0]["box"][1][2], 4356)

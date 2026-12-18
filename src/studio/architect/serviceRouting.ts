@@ -335,6 +335,7 @@ export function unwrapTauriServiceEnvelope(raw: unknown, fallback = TAURI_SERVIC
   }
   if (envelope.ok === true) {
     if (envelope.result && typeof envelope.result === "object") return envelope.result;
+    if (envelope.response && typeof envelope.response === "object") return envelope.response;
     return envelope;
   }
   throw Error(fallback);

@@ -191,6 +191,15 @@ export const GOVERNED_TOOL_CONTRACTS: readonly GovernedToolContract[] = [
     attemptTitle: "Create a BCF coordination issue",
     proseName: "creating a BCF coordination issue",
   },
+  {
+    name: "run_mep_coordination",
+    stage: "coord",
+    kind: "read",
+    pane: "sketch",
+    doneTitle: "Coordinated MEP services",
+    attemptTitle: "Coordinate MEP services",
+    proseName: "coordinating MEP services",
+  },
 
   // ---- Architecture / Design / 3D Model / Present ----
   {

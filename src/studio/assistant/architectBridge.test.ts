@@ -167,3 +167,157 @@ test("draw_architect_elements natively creates columns, beams, balustrades, skyl
   assert.equal(edited.draft.skylights?.length, 0);
   assert.equal(edited.removed.length, 4);
 });
+
+test("prepareArchitectElements and prepareArchitectEdits support footings, trusses, service points, and clash-resolving move-service-point", async () => {
+  const { checkServicePoints } = await import("../architect/servicePoints.ts");
+  const { unwrapTauriServiceEnvelope } = await import("../architect/serviceRouting.ts");
+
+  let seq = 100;
+  const makeId = () => `s-${seq++}`;
+  const base = emptyProject("job-mep-struct");
+  const gId = base.levels[0]!.id;
+
+  const drawn = prepareArchitectElements(
+    base,
+    {
+      expectedJobId: base.id,
+      expectedRevision: base.revision,
+      operations: [
+        { kind: "wall", ref: "W1", levelId: gId, a: [0, 0], b: [8000, 0] },
+        {
+          kind: "footing",
+          ref: "FT_PIER",
+          levelId: gId,
+          footingKind: "pier-footing",
+          center: [3000, 3000],
+          shape: "round",
+          widthMm: 450,
+          depthMm: 450,
+          heightMm: 2400,
+          tag: "BP1",
+          name: "Bored Pier BP1",
+          concreteGrade: "N32",
+        },
+        {
+          kind: "footing",
+          ref: "FT_EDGE",
+          levelId: gId,
+          footingKind: "edge-beam",
+          a: [0, 0],
+          b: [8000, 0],
+          widthMm: 300,
+          depthMm: 300,
+          heightMm: 600,
+          tag: "EB1",
+        },
+        {
+          kind: "truss",
+          ref: "TR1",
+          levelId: gId,
+          trussKind: "fink",
+          a: [0, 0],
+          b: [0, 6000],
+          pitchDeg: 22.5,
+          overhangMm: 450,
+          spacingMm: 900,
+          elevationMm: 2700,
+          tag: "T1",
+          name: "Fink Roof Truss T1",
+        },
+        {
+          kind: "service-point",
+          ref: "SP_HWU",
+          levelId: gId,
+          serviceType: "hot-water-unit",
+          hostKind: "wall",
+          hostRef: "W1",
+          offsetMm: 2200,
+          heightMm: 0,
+          side: "outside",
+          tag: "HWU1",
+        },
+        {
+          kind: "service-point",
+          ref: "SP_SW",
+          levelId: gId,
+          serviceType: "stormwater-outlet",
+          hostKind: "free",
+          point: [3050, 3000],
+          heightMm: 0,
+          tag: "SW1",
+          name: "Stormwater Pit SW1",
+        },
+      ],
+    },
+    makeId,
+  );
+
+  assert.equal(drawn.draft.footings?.length, 2);
+  assert.equal(drawn.draft.footings?.[0]?.tag, "BP1");
+  assert.equal(drawn.draft.footings?.[1]?.kind, "edge-beam");
+  assert.equal(drawn.draft.trusses?.length, 1);
+  assert.equal(drawn.draft.trusses?.[0]?.pitchDeg, 22.5);
+  assert.equal(drawn.draft.servicePoints?.length, 2);
+  assert.equal(drawn.draft.servicePoints?.[0]?.hostId, drawn.draft.walls[0]!.id);
+
+  // Confirm deterministic footing-clash detection catches SW1 overlapping BP1
+  const clashesBefore = checkServicePoints(drawn.draft);
+  assert.equal(
+    clashesBefore.filter((f) => f.kind === "footing-clash").length,
+    1,
+    "SW1 at [3050,3000] must clash with BP1 at [3000,3000]",
+  );
+
+  // Relocate SW1 clear of BP1 via move-service-point
+  const swId = drawn.draft.servicePoints!.find((s) => s.tag === "SW1")!.id;
+  const moved = prepareArchitectEdits(
+    drawn.draft,
+    {
+      expectedJobId: drawn.draft.id,
+      expectedRevision: drawn.draft.revision,
+      operations: [
+        {
+          kind: "move-service-point",
+          id: swId,
+          hostKind: "free",
+          point: [4200, 3000],
+          notes: "Relocated 1200 mm clear of BP1",
+        },
+      ],
+    },
+    makeId,
+  );
+  const clashesAfter = checkServicePoints(moved.draft);
+  assert.equal(
+    clashesAfter.filter((f) => f.kind === "footing-clash").length,
+    0,
+    "Relocating SW1 to [4200,3000] must clear BP1 footing clash",
+  );
+
+  // Remove footing, truss, and service point cleanly
+  const removed = prepareArchitectEdits(
+    moved.draft,
+    {
+      expectedJobId: moved.draft.id,
+      expectedRevision: moved.draft.revision,
+      operations: [
+        { kind: "remove", id: moved.draft.footings![0]!.id },
+        { kind: "remove", id: moved.draft.trusses![0]!.id },
+        { kind: "remove", id: swId },
+      ],
+    },
+    makeId,
+  );
+  assert.equal(removed.draft.footings?.length, 1);
+  assert.equal(removed.draft.trusses?.length, 0);
+  assert.equal(removed.draft.servicePoints?.length, 1);
+  assert.equal(removed.removed.length, 3);
+
+  // Confirm unwrapTauriServiceEnvelope unwraps Rust's `{ ok: true, mode, response }` envelope
+  const unwrapped = unwrapTauriServiceEnvelope({
+    ok: true,
+    mode: "service-routing",
+    response: { report: { status: "routed" }, files: {} },
+  }) as { report?: { status?: string } };
+  assert.equal(unwrapped.report?.status, "routed");
+});

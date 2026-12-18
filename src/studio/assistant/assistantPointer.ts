@@ -7,6 +7,7 @@ import {
   getGlassStyle,
 } from "../architecturalGlass.ts";
 import type { ArchitectProject, Point } from "../architect/model.ts";
+import { resolveServicePoint } from "../architect/servicePoints.ts";
 
 export type PointerCancelToken = {
   readonly aborted: boolean;
@@ -49,6 +50,9 @@ export type DraftingToolName =
   | "column"
   | "beam"
   | "balustrade"
+  | "footing"
+  | "truss"
+  | "service-point"
   | "room"
   | "line"
   | "circle"
@@ -250,6 +254,7 @@ const TOOL_TARGETS: Readonly<Record<string, { target: PointerTargetKind; verb: s
   add_priced_line: { target: "estimate", verb: "Adding priced estimate line" },
   update_site_survey: { target: "design-2d", verb: "Updating site survey" },
   create_bcf_issue: { target: "design-2d", verb: "Creating BCF issue" },
+  run_mep_coordination: { target: "design-2d", verb: "Coordinating MEP services" },
   update_scope_checklist: { target: "checks", verb: "Updating scope checklist" },
   add_project_memory_note: { target: "workspace", verb: "Saving project memory" },
   calculate_draft_roof_area: { target: "estimate", verb: "Calculating roof areas" },
@@ -400,6 +405,9 @@ export function buildDraftingScript(
   for (const st of project.stairs ?? []) if (wanted.has(st.id)) bump(st.levelId);
   for (const bal of project.balustrades ?? []) if (wanted.has(bal.id)) bump(bal.levelId);
   for (const sk of project.skylights ?? []) if (wanted.has(sk.id)) bump(sk.levelId);
+  for (const ft of project.footings ?? []) if (wanted.has(ft.id)) bump(ft.levelId);
+  for (const tr of project.trusses ?? []) if (wanted.has(tr.id)) bump(tr.levelId);
+  for (const sp of project.servicePoints ?? []) if (wanted.has(sp.id)) bump(sp.levelId);
   for (const rt of project.roomTags) if (wanted.has(rt.id)) bump(rt.levelId);
   for (const ln of project.lines) if (wanted.has(ln.id)) bump(ln.levelId);
   for (const ci of project.circles) if (wanted.has(ci.id)) bump(ci.levelId);
@@ -579,6 +587,59 @@ export function buildDraftingScript(
       });
     }
 
+    // 6b. Footings, Roof Trusses & Service Points
+    for (const ft of project.footings ?? []) {
+      if (ft.levelId !== currentLevel || !wanted.has(ft.id)) continue;
+      if (ft.center) {
+        allSteps.push({
+          entityId: ft.id,
+          levelId: currentLevel,
+          tool: "footing",
+          label: `Footing ${ft.tag} · ${ft.name}`,
+          kind: "point",
+          at: [ft.center[0], ft.center[1]],
+        });
+      } else if (ft.a && ft.b) {
+        const len = ptDist(ft.a, ft.b);
+        allSteps.push({
+          entityId: ft.id,
+          levelId: currentLevel,
+          tool: "footing",
+          label: `Footing ${ft.tag} · ${formatMm(len)}`,
+          kind: "stroke",
+          from: [ft.a[0], ft.a[1]],
+          to: [ft.b[0], ft.b[1]],
+          lengthMm: len,
+        });
+      }
+    }
+    for (const tr of project.trusses ?? []) {
+      if (tr.levelId !== currentLevel || !wanted.has(tr.id)) continue;
+      const len = ptDist(tr.a, tr.b);
+      allSteps.push({
+        entityId: tr.id,
+        levelId: currentLevel,
+        tool: "truss",
+        label: `Truss ${tr.tag} · ${formatMm(len)}`,
+        kind: "stroke",
+        from: [tr.a[0], tr.a[1]],
+        to: [tr.b[0], tr.b[1]],
+        lengthMm: len,
+      });
+    }
+    for (const sp of project.servicePoints ?? []) {
+      if (sp.levelId !== currentLevel || !wanted.has(sp.id)) continue;
+      const resolved = resolveServicePoint(project, sp);
+      allSteps.push({
+        entityId: sp.id,
+        levelId: currentLevel,
+        tool: "service-point",
+        label: `${mode === "edit" ? "Move " : ""}Service ${sp.tag} · ${sp.name}`,
+        kind: "point",
+        at: [resolved.position[0], resolved.position[1]],
+      });
+    }
+
     // 7. Room tags
     for (const rt of project.roomTags) {
       if (rt.levelId !== currentLevel || !wanted.has(rt.id)) continue;
@@ -661,6 +722,9 @@ export function filterProjectForDrafting(
     stairs: project.stairs ? keep(project.stairs) : project.stairs,
     balustrades: project.balustrades ? keep(project.balustrades) : project.balustrades,
     skylights: project.skylights ? keep(project.skylights) : project.skylights,
+    footings: project.footings ? keep(project.footings) : project.footings,
+    trusses: project.trusses ? keep(project.trusses) : project.trusses,
+    servicePoints: project.servicePoints ? keep(project.servicePoints) : project.servicePoints,
     roomTags: keep(project.roomTags),
     lines: keep(project.lines),
     circles: keep(project.circles),
@@ -822,6 +886,13 @@ function inferPreClickTool(toolName: string, args?: Record<string, unknown>): Dr
         return "balustrade";
       case "skylight":
         return "skylight";
+      case "footing":
+        return "footing";
+      case "truss":
+        return "truss";
+      case "service-point":
+      case "move-service-point":
+        return "service-point";
       case "room":
       case "set-room":
         return "room";

@@ -160,6 +160,7 @@ test("SDK-free tools expose strict schemas; project context reports real recover
     'set_present_mode', 'set_street_effects',
     'read_gate_status', 'switch_stage',
     'update_site_survey', 'create_bcf_issue', 'add_priced_line', 'update_scope_checklist', 'add_project_memory_note',
+    'run_mep_coordination',
   ]);
   for (const tool of f.tools) { assert.equal(tool.inputSchema.type, "object"); assert.equal(tool.inputSchema.additionalProperties, false); }
   f.state.hydrationStatus = "error"; f.state.persistenceRecoveryBlocked = true;
@@ -700,4 +701,67 @@ test("presentControllerBridge enforces scope identity and clean unregistration (
     unregister();
     assert.equal(hasPresentController(), false);
   }
+});
+
+test("run_mep_coordination reads live design, seeds multi-trade spec, reports footing clashes and routing summary", async () => {
+  const f = fixture();
+  const base = emptyProject(f.state.job.id);
+  const gId = base.levels[0]!.id;
+  const project = prepareArchitectElements(base, {
+    expectedJobId: base.id,
+    expectedRevision: base.revision,
+    operations: [
+      { kind: "footprint", levelId: gId, points: [[0, 0], [8000, 0], [8000, 6000], [0, 6000]] },
+      { kind: "footing", levelId: gId, footingKind: "pier-footing", center: [3000, 3000], shape: "round", widthMm: 450, depthMm: 450, heightMm: 2400, tag: "BP1" },
+      { kind: "truss", levelId: gId, trussKind: "fink", a: [0, 0], b: [0, 6000], pitchDeg: 22.5, overhangMm: 450, spacingMm: 900, elevationMm: 2700, tag: "T1" },
+      { kind: "service-point", levelId: gId, serviceType: "stormwater-outlet", hostKind: "free", point: [3050, 3000], heightMm: 0, tag: "SW1" },
+    ],
+  }).draft;
+  f.port.architectAvailable = () => true;
+  f.port.architect = async (action) => {
+    assert.equal(action, "read");
+    return { project, ready: true, blocked: false, error: null, pendingDraft: false };
+  };
+  let seenSpecCount = 0;
+  f.port.runServiceRouting = async (spec) => {
+    const typed = spec as { services: Array<{ id: string; trade: "hvac" | "plumbing" | "electrical" | "fire" }> };
+    seenSpecCount = typed.services.length;
+    return {
+      report: {
+        schema: "xray.service-report/v1",
+        units: "mm",
+        designSha256: "b".repeat(64),
+        status: "routed",
+        blocked: [],
+        scope: "Mock MEP coordination run.",
+        routedLengthMm: 18400,
+        obstacles: [{ id: "BP1", box: [[2775, 2775, -2400], [3225, 3225, 0]] }],
+        services: typed.services.map((s) => ({
+          id: s.id,
+          trade: s.trade,
+          status: "routed" as const,
+          lengthMm: 4600,
+          bends: 2,
+        })),
+      },
+      files: {
+        "schedule.csv": "YQ==",
+        "sheet.svg": "YQ==",
+        "report.json": "YQ==",
+      },
+    };
+  };
+  const result = await f.execute("run_mep_coordination", { expectedJobId: f.state.job.id });
+  assert.equal(result.isError, undefined);
+  const parsed = JSON.parse(message(result));
+  assert.equal(seenSpecCount, 4);
+  assert.equal(parsed.status, "routed");
+  assert.equal(parsed.routedCount, 4);
+  assert.equal(parsed.blockedCount, 0);
+  assert.equal(parsed.routedLengthMm, 18400);
+  assert.equal(parsed.counts.footings, 1);
+  assert.equal(parsed.counts.trusses, 1);
+  assert.equal(parsed.counts.servicePoints, 1);
+  assert.equal(parsed.clashCounts.footingClashes, 1);
+  assert.equal(parsed.servicePointClashes[0].kind, "footing-clash");
 });

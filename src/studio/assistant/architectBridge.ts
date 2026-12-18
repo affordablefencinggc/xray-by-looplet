@@ -47,6 +47,12 @@ const gableEdges = z.array(z.number().int().nonnegative().max(199)).max(200);
 const columnShape = z.enum(["square", "round", "steel-shs", "steel-uc"]);
 const balustradeStyle = z.enum(["glass", "baluster", "wire", "solid"]);
 const skylightKind = z.enum(["skylight-pitched", "skylight-flat", "roof-window", "sunroof-louvre"]);
+const footingKind = z.enum(["pad-footing", "pier-footing", "strip-footing", "edge-beam"]);
+const trussKind = z.enum(["fink", "king-post", "scissor", "skillion", "hip-jack"]);
+const servicePointType = z.enum([
+  "downpipe", "stormwater-outlet", "garden-tap", "meter-box", "switchboard",
+  "nbn", "gas-meter", "hot-water-unit", "ac-condenser", "solar-inverter", "rainwater-tank",
+]);
 export const architectOperationSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("wall"), ...reference, levelId: id, a: point, b: point, heightMm: positive.optional(), thicknessMm: positive.optional(), bulgeMm: z.number().finite().min(-50000).max(50000).optional(), name: name.optional(), templateWallId: id.optional(), attachTopToRoof: z.boolean().optional() }).strict(),
   z.object({ kind: z.literal("door"), ...opening, openingType: doorOpeningType.optional() }).strict(),
@@ -79,6 +85,29 @@ export const architectOperationSchema = z.discriminatedUnion("kind", [
     kind: z.literal("skylight"), ...reference, levelId: id, roofRef: id.optional(), center: point,
     widthMm: positive, lengthMm: positive, skylightKind: skylightKind.optional(),
     angleDeg: coordinate.optional(), operable: z.boolean().optional(), tag: z.string().trim().min(1).max(30).optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal("footing"), ...reference, levelId: id, footingKind,
+    center: point.optional(), shape: z.enum(["round", "square"]).optional(),
+    a: point.optional(), b: point.optional(),
+    widthMm: positive.optional(), depthMm: positive.optional(), heightMm: positive.optional(),
+    concreteGrade: z.string().trim().max(80).optional(), reinforcement: z.string().trim().max(160).optional(),
+    tag: z.string().trim().min(1).max(32).optional(), name: name.optional(), notes: z.string().trim().max(500).optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal("truss"), ...reference, levelId: id, trussKind: trussKind.optional(),
+    a: point, b: point, pitchDeg: z.number().finite().min(1).max(60).optional(),
+    overhangMm: z.number().finite().min(0).max(5000).optional(), spacingMm: positive.optional(),
+    elevationMm: coordinate.optional(), material: z.string().trim().max(160).optional(),
+    tag: z.string().trim().min(1).max(32).optional(), name: name.optional(), notes: z.string().trim().max(500).optional(),
+  }).strict(),
+  z.object({
+    kind: z.literal("service-point"), ...reference, levelId: id, serviceType: servicePointType,
+    hostKind: z.enum(["wall", "roof-edge", "free"]).optional(), hostRef: id.optional(),
+    edgeIndex: z.number().int().min(0).max(200).optional(), offsetMm: z.number().finite().min(0).max(1e6).optional(),
+    point: point.optional(), heightMm: z.number().finite().min(0).max(1e6).optional(),
+    side: z.enum(["outside", "inside"]).optional(), sizeSpec: z.string().trim().max(160).optional(),
+    tag: z.string().trim().min(1).max(32).optional(), name: name.optional(), notes: z.string().trim().max(500).optional(),
   }).strict(),
   z.object({ kind: z.literal("roof"), ...reference, levelId: id, points: polygon, offsetMm: coordinate.optional(), eavesMm: eaves.optional(), pitchDeg: pitch.optional(), gableEdges: gableEdges.optional(), name: name.optional() }).strict(),
   /** Closed wall loop around a polygon on one level; one wall per edge. */
@@ -398,6 +427,80 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
         ...(operation.angleDeg !== undefined ? { angleDeg: operation.angleDeg } : {}),
         ...(operation.operable !== undefined ? { operable: operation.operable } : {}),
       });
+    } else if (operation.kind === "footing") {
+      const host = level(operation.levelId);
+      const isPointFooting = operation.footingKind === "pad-footing" || operation.footingKind === "pier-footing";
+      if (isPointFooting && !operation.center) throw Error(`Footing (${operation.footingKind}) requires center [x, y] in mm.`);
+      if (!isPointFooting && (!operation.a || !operation.b)) throw Error(`Footing (${operation.footingKind}) requires endpoints a and b in mm.`);
+      const widthMm = operation.widthMm ?? (operation.footingKind === "pier-footing" ? 450 : operation.footingKind === "pad-footing" ? 900 : 350);
+      const depthMm = operation.depthMm ?? widthMm;
+      const heightMm = operation.heightMm ?? (operation.footingKind === "pier-footing" ? 2200 : 500);
+      entityId = makeId();
+      const footings = draft.footings ??= [];
+      const tagPrefix = operation.footingKind === "pier-footing" ? "BP" : operation.footingKind === "pad-footing" ? "PF" : operation.footingKind === "edge-beam" ? "EB" : "SF";
+      const tag = operation.tag ?? `${tagPrefix}${footings.length + 1}`;
+      footings.push({
+        id: entityId, revision: 1, levelId: host.id, tag,
+        name: operation.name ?? `${operation.footingKind} ${tag}`,
+        kind: operation.footingKind,
+        ...(isPointFooting ? { center: operation.center, shape: operation.shape ?? (operation.footingKind === "pier-footing" ? "round" : "square") } : { a: operation.a, b: operation.b }),
+        widthMm, depthMm, heightMm,
+        ...(operation.concreteGrade ? { concreteGrade: operation.concreteGrade } : {}),
+        ...(operation.reinforcement ? { reinforcement: operation.reinforcement } : {}),
+        ...(operation.notes ? { notes: operation.notes } : {}),
+      });
+    } else if (operation.kind === "truss") {
+      const host = level(operation.levelId);
+      entityId = makeId();
+      const trusses = draft.trusses ??= [];
+      const tag = operation.tag ?? `T${trusses.length + 1}`;
+      trusses.push({
+        id: entityId, revision: 1, levelId: host.id, tag,
+        name: operation.name ?? `Roof truss ${tag}`,
+        kind: operation.trussKind ?? "fink",
+        a: operation.a, b: operation.b,
+        pitchDeg: operation.pitchDeg ?? DEFAULT_PITCH_DEG,
+        overhangMm: operation.overhangMm ?? DEFAULT_EAVES_MM,
+        spacingMm: operation.spacingMm ?? 600,
+        elevationMm: operation.elevationMm ?? host.height,
+        ...(operation.material ? { material: operation.material } : {}),
+        ...(operation.notes ? { notes: operation.notes } : {}),
+      });
+    } else if (operation.kind === "service-point") {
+      const host = level(operation.levelId);
+      const hostKind = operation.hostKind ?? (operation.hostRef ? "wall" : "free");
+      const resolvedHostId = operation.hostRef ? (refs.get(operation.hostRef) ?? operation.hostRef) : undefined;
+      if (hostKind === "wall" && (!resolvedHostId || !draft.walls.some(w => w.id === resolvedHostId))) {
+        throw Error("Wall-hosted service-point requires an existing wall ID or earlier wall ref as hostRef.");
+      }
+      if (hostKind === "roof-edge" && (!resolvedHostId || !draft.roofs.some(r => r.id === resolvedHostId))) {
+        throw Error("Roof-edge service-point requires an existing roof ID or earlier roof ref as hostRef.");
+      }
+      if (hostKind === "free" && !operation.point) {
+        throw Error("Free-standing service-point requires point [x, y] in mm.");
+      }
+      entityId = makeId();
+      const servicePoints = draft.servicePoints ??= [];
+      const shortPrefix: Record<string, string> = {
+        downpipe: "DP", "stormwater-outlet": "SW", "garden-tap": "GT", "meter-box": "MB",
+        switchboard: "SB", nbn: "NBN", "gas-meter": "GM", "hot-water-unit": "HWU",
+        "ac-condenser": "AC", "solar-inverter": "INV", "rainwater-tank": "RWT",
+      };
+      const tag = operation.tag ?? `${shortPrefix[operation.serviceType] ?? "SP"}${servicePoints.length + 1}`;
+      servicePoints.push({
+        id: entityId, revision: 1, levelId: host.id,
+        type: operation.serviceType, tag,
+        name: operation.name ?? `${operation.serviceType} ${tag}`,
+        hostKind,
+        ...(resolvedHostId ? { hostId: resolvedHostId } : {}),
+        ...(operation.edgeIndex !== undefined ? { edgeIndex: operation.edgeIndex } : {}),
+        ...(operation.offsetMm !== undefined ? { offsetMm: operation.offsetMm } : {}),
+        ...(operation.point ? { point: operation.point } : {}),
+        heightMm: operation.heightMm ?? 0,
+        ...(operation.side ? { side: operation.side } : hostKind === "wall" ? { side: "outside" as const } : {}),
+        ...(operation.sizeSpec ? { sizeSpec: operation.sizeSpec } : {}),
+        ...(operation.notes ? { notes: operation.notes } : {}),
+      });
     } else if (operation.kind === "roof") {
       const host = level(operation.levelId);
       entityId = addRoof(host.id, operation.points, operation.offsetMm ?? host.height, operation.eavesMm ?? DEFAULT_EAVES_MM, operation.pitchDeg ?? DEFAULT_PITCH_DEG, operation.gableEdges ?? [], operation.name ?? `${host.name} roof`).id;
@@ -469,6 +572,7 @@ export const architectEditOperationSchema = z.discriminatedUnion("kind", [
     glassStyle: openingGlassStyle.nullable().optional(),
     frameFinish: openingFrameFinish.nullable().optional(),
     privacyScreen: openingPrivacyScreen.nullable().optional() }).strict(),
+  z.object({ kind: z.literal("move-service-point"), id, hostKind: z.enum(["wall", "roof-edge", "free"]).optional(), point: point.optional(), hostId: id.optional(), hostRef: id.optional(), edgeIndex: z.number().int().min(0).max(200).optional(), offsetMm: nonnegative.optional(), heightMm: nonnegative.optional(), side: z.enum(["outside", "inside"]).optional(), name: name.optional(), notes: z.string().trim().max(400).optional() }).strict(),
   z.object({ kind: z.literal("rename-design"), name: z.string().trim().min(1).max(200).optional(), address: z.string().trim().max(500).optional(),
     designRevision: z.string().trim().max(40).optional(), notes: z.string().max(5000).optional() }).strict(),
 ]);
@@ -519,8 +623,8 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
         removed.push({ kind: "level", id: operation.id });
         continue;
       }
-      const optionalLists: Array<readonly [keyof Pick<ArchitectProject, "stairs" | "columns" | "beams" | "balustrades" | "skylights">, string]> = [
-        ["stairs", "stair"], ["columns", "column"], ["beams", "beam"], ["balustrades", "balustrade"], ["skylights", "skylight"],
+      const optionalLists: Array<readonly [keyof Pick<ArchitectProject, "stairs" | "columns" | "beams" | "balustrades" | "skylights" | "footings" | "trusses" | "servicePoints">, string]> = [
+        ["stairs", "stair"], ["columns", "column"], ["beams", "beam"], ["balustrades", "balustrade"], ["skylights", "skylight"], ["footings", "footing"], ["trusses", "truss"], ["servicePoints", "service-point"],
       ];
       let removedOptional = false;
       for (const [listKey, kindLabel] of optionalLists) {
@@ -688,6 +792,32 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
         const existingItem = changed.find(item => item.id === opening.id);
         if (existingItem) existingItem.placement = placement;
       }
+    } else if (operation.kind === "move-service-point") {
+      const sp = (draft.servicePoints ?? []).find(item => item.id === operation.id);
+      if (!sp) throw missing(operation.id);
+      const resolvedHostId = operation.hostId ?? operation.hostRef;
+      const patch = defined({
+        hostKind: operation.hostKind,
+        point: operation.point,
+        hostId: resolvedHostId,
+        edgeIndex: operation.edgeIndex,
+        offsetMm: operation.offsetMm,
+        heightMm: operation.heightMm,
+        side: operation.side,
+        name: operation.name,
+        notes: operation.notes,
+      });
+      requireChange(patch, "Moving a service point");
+      if (operation.point || operation.hostKind === "free") {
+        sp.hostKind = "free";
+        delete sp.hostId;
+        delete sp.edgeIndex;
+        delete sp.offsetMm;
+      } else if (operation.hostKind === "wall" || operation.hostKind === "roof-edge") {
+        delete sp.point;
+      }
+      Object.assign(sp, structuredClone(patch));
+      change("service-point", sp.id);
     } else {
       const patch = defined({ name: operation.name, address: operation.address, designRevision: operation.designRevision, notes: operation.notes });
       requireChange(patch, "Renaming the design");

@@ -106,7 +106,7 @@ impl BomTransportEnvelope {
 #[serde(rename_all = "camelCase")]
 struct ServiceRoutingError {
     code: &'static str,
-    safe_message: &'static str,
+    safe_message: std::borrow::Cow<'static, str>,
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -125,12 +125,41 @@ enum ServiceRoutingEnvelope {
 }
 
 impl ServiceRoutingEnvelope {
-    fn failure(code: &'static str, safe_message: &'static str) -> Self {
+    fn failure(code: &'static str, safe_message: impl Into<std::borrow::Cow<'static, str>>) -> Self {
         Self::Failure {
             ok: false,
-            error: ServiceRoutingError { code, safe_message },
+            error: ServiceRoutingError {
+                code,
+                safe_message: safe_message.into(),
+            },
         }
     }
+}
+
+fn sanitize_python_service_error(raw: Option<&str>, fallback: &'static str) -> std::borrow::Cow<'static, str> {
+    let Some(text) = raw else {
+        return std::borrow::Cow::Borrowed(fallback);
+    };
+    let cleaned: String = text
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    let lower = cleaned.to_ascii_lowercase();
+    if cleaned.is_empty()
+        || cleaned.len() > 200
+        || cleaned.starts_with('{')
+        || cleaned.starts_with('[')
+        || lower.contains("traceback")
+        || lower.contains(":\\")
+        || lower.contains("/users/")
+        || lower.contains("/home/")
+    {
+        return std::borrow::Cow::Borrowed(fallback);
+    }
+    std::borrow::Cow::Owned(cleaned)
 }
 
 #[derive(Clone, Default)]
@@ -779,14 +808,191 @@ fn run_service_routing_with(
     )
 }
 
+fn find_local_python_engine_dir(app: &AppHandle) -> Option<std::path::PathBuf> {
+    let mut candidates: Vec<std::path::PathBuf> = Vec::new();
+    if let Some(dir) = std::env::var_os("XRAY_PYTHON_ENGINE_DIR") {
+        candidates.push(std::path::PathBuf::from(dir));
+    }
+    if let Ok(resource_dir) = app.path().resource_dir() {
+        candidates.push(resource_dir.join("engine").join("python"));
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(exe_dir) = exe.parent() {
+            candidates.push(exe_dir.join("engine").join("python"));
+            if let Some(parent) = exe_dir.parent() {
+                candidates.push(parent.join("engine").join("python"));
+            }
+        }
+    }
+    if let Some(repo_root) = Path::new(env!("CARGO_MANIFEST_DIR")).parent() {
+        candidates.push(repo_root.join("engine").join("python"));
+    }
+    candidates
+        .into_iter()
+        .find(|dir| dir.join("xray").join("service_protocol.py").is_file())
+}
+
+fn try_local_python_service_protocol(
+    engine_dir: &Path,
+    mode: &str,
+    request_json: &str,
+) -> Option<ServiceRoutingEnvelope> {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+
+    let mut python_bins: Vec<(String, Vec<&'static str>)> = Vec::new();
+    if let Ok(custom) = std::env::var("XRAY_PYTHON") {
+        let trimmed = custom.trim();
+        if !trimmed.is_empty() {
+            python_bins.push((trimmed.to_string(), vec!["-B", "-m", "xray.service_protocol"]));
+        }
+    }
+    #[cfg(target_os = "windows")]
+    {
+        python_bins.push(("python".to_string(), vec!["-B", "-m", "xray.service_protocol"]));
+        python_bins.push(("py".to_string(), vec!["-3", "-B", "-m", "xray.service_protocol"]));
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        python_bins.push(("python3".to_string(), vec!["-B", "-m", "xray.service_protocol"]));
+        python_bins.push(("python".to_string(), vec!["-B", "-m", "xray.service_protocol"]));
+    }
+
+    for (bin, base_args) in python_bins {
+        let mut cmd = Command::new(&bin);
+        cmd.args(&base_args);
+        if mode == "service-batch" {
+            cmd.arg("--batch");
+        }
+        cmd.current_dir(engine_dir)
+            .env("PYTHONPATH", engine_dir)
+            .env("PYTHONUTF8", "1")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        #[cfg(target_os = "windows")]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
+
+        let mut child = match cmd.spawn() {
+            Ok(child) => child,
+            Err(_) => continue,
+        };
+        if let Some(mut stdin) = child.stdin.take() {
+            if stdin.write_all(request_json.as_bytes()).is_err() {
+                let _ = child.kill();
+                return Some(ServiceRoutingEnvelope::failure(
+                    "engine-failed",
+                    "Could not send the service routing request to the local Python engine.",
+                ));
+            }
+        }
+        let output = match child.wait_with_output() {
+            Ok(output) => output,
+            Err(_) => {
+                return Some(ServiceRoutingEnvelope::failure(
+                    "engine-failed",
+                    "The local Python service routing engine failed while running.",
+                ));
+            }
+        };
+        if output.stdout.is_empty() || output.stdout.len() > 24 * 1024 * 1024 {
+            return Some(ServiceRoutingEnvelope::failure(
+                "engine-failed",
+                "The local Python service routing engine returned an empty or oversized response.",
+            ));
+        }
+        let parsed: Value = match serde_json::from_slice(&output.stdout) {
+            Ok(val) => val,
+            Err(_) => {
+                return Some(ServiceRoutingEnvelope::failure(
+                    "engine-failed",
+                    "The local Python service routing engine returned invalid JSON.",
+                ));
+            }
+        };
+        if mode == "service-routing" {
+            if let Some(err_val) = parsed.get("error") {
+                let msg = sanitize_python_service_error(
+                    err_val.as_str(),
+                    "The service routing engine rejected the request parameters.",
+                );
+                return Some(ServiceRoutingEnvelope::failure("invalid-request", msg));
+            }
+            if parsed.get("report").is_some() && parsed.get("files").is_some() {
+                return Some(ServiceRoutingEnvelope::Success {
+                    ok: true,
+                    mode: mode.to_string(),
+                    response: parsed,
+                });
+            }
+            return Some(ServiceRoutingEnvelope::failure(
+                "engine-failed",
+                "The local Python service routing engine returned an incomplete report.",
+            ));
+        } else {
+            if parsed.get("ok").and_then(Value::as_bool) == Some(true)
+                && parsed.get("report").is_some()
+            {
+                return Some(ServiceRoutingEnvelope::Success {
+                    ok: true,
+                    mode: mode.to_string(),
+                    response: parsed,
+                });
+            }
+            return Some(ServiceRoutingEnvelope::failure(
+                "invalid-request",
+                "The service batch engine rejected the request parameters.",
+            ));
+        }
+    }
+    None
+}
+
 #[tauri::command]
-fn xray_run_service_routing(
+async fn xray_run_service_routing(
     app: AppHandle,
     mode: String,
     request_json: String,
 ) -> ServiceRoutingEnvelope {
+    if !matches!(mode.as_str(), "service-routing" | "service-batch") {
+        return ServiceRoutingEnvelope::failure(
+            "unsupported-contract",
+            "Unsupported service routing mode.",
+        );
+    }
+    if request_json.len() > MAX_SERVICE_ROUTING_REQUEST_BYTES {
+        return ServiceRoutingEnvelope::failure(
+            "unsupported-contract",
+            "The service routing request exceeds the 8 MiB desktop limit.",
+        );
+    }
+    if !serde_json::from_str::<Value>(&request_json).is_ok_and(|value| value.is_object()) {
+        return ServiceRoutingEnvelope::failure(
+            "unsupported-contract",
+            "The service routing request is invalid.",
+        );
+    }
     let engine = Arc::clone(app.state::<Arc<bundled_engine::SelectedEngine>>().inner());
-    run_service_routing_with(engine.as_ref(), &mode, &request_json)
+    let python_engine_dir = find_local_python_engine_dir(&app);
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Some(dir) = python_engine_dir {
+            if let Some(envelope) = try_local_python_service_protocol(&dir, &mode, &request_json) {
+                return envelope;
+            }
+        }
+        run_service_routing_with(engine.as_ref(), &mode, &request_json)
+    })
+    .await
+    .unwrap_or_else(|_| {
+        ServiceRoutingEnvelope::failure(
+            "engine-failed",
+            "The local service routing worker ended unexpectedly.",
+        )
+    })
 }
 
 fn plan_kind(path: &Path) -> Result<(&'static str, &'static str), String> {
