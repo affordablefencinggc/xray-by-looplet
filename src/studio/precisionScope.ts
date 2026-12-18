@@ -149,14 +149,14 @@ export function drawScopeReticle(
   ctx.beginPath();
   ctx.arc(r, r, r - 2, 0, Math.PI * 2);
   ctx.stroke();
-  const post = (angle: number) => {
+  const post = (angle: number, tipOffset = 4) => {
     ctx.save();
     ctx.translate(r, r);
     ctx.rotate(angle);
     ctx.beginPath();
     ctx.moveTo(-r + 4, -1.5);
     ctx.lineTo(-18, -1.5);
-    ctx.lineTo(-4, 0);
+    ctx.lineTo(-tipOffset, 0);
     ctx.lineTo(-18, 1.5);
     ctx.lineTo(-r + 4, 1.5);
     ctx.closePath();
@@ -167,17 +167,10 @@ export function drawScopeReticle(
     ctx.stroke();
     ctx.restore();
   };
-  post(0);
-  post(Math.PI);
-  post(-Math.PI / 2);
-  ctx.fillStyle = innerRim;
-  ctx.beginPath();
-  ctx.arc(r, r, 1.8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = ink;
-  ctx.beginPath();
-  ctx.arc(r, r, 0.9, 0, Math.PI * 2);
-  ctx.fill();
+  // Russian sniper / German-1 reticle: left & right side posts stop clear of centre; bottom vertical post points right to (0, 0)
+  post(0, 4);
+  post(Math.PI, 4);
+  post(-Math.PI / 2, 0);
   ctx.fillStyle = ink;
   ctx.fillRect(r - 33, diameter - 32, 66, 19);
   ctx.fillStyle = innerRim;
