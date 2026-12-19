@@ -55,19 +55,53 @@ export function wallsFormValidJunction(
   return false;
 }
 
+function boxesOverlapXY(
+  a: { minX: number; maxX: number; minY: number; maxY: number },
+  b: { minX: number; maxX: number; minY: number; maxY: number },
+  tol = 10,
+): boolean {
+  return a.minX <= b.maxX + tol && b.minX <= a.maxX + tol && a.minY <= b.maxY + tol && b.minY <= a.maxY + tol;
+}
+
+function stacksCleanlyAtStoreyBoundary(
+  a: { minZ: number; maxZ: number; minX: number; maxX: number; minY: number; maxY: number },
+  b: { minZ: number; maxZ: number; minX: number; maxX: number; minY: number; maxY: number },
+  zTol = 10,
+): boolean {
+  const meetsVertically = Math.abs(a.maxZ - b.minZ) <= zTol || Math.abs(b.maxZ - a.minZ) <= zTol;
+  return meetsVertically && boxesOverlapXY(a, b, 10);
+}
+
 export function projectToClashBoxes(project: ArchitectProject): ClashBoxElement[] {
   const levelZ = new Map<string, number>();
   for (const level of project.levels) levelZ.set(level.id, level.elevation);
 
   const walls = project.walls;
-  const boxes: ClashBoxElement[] = walls.map((wall) => {
+  const wallBoxGeometry = walls.map((wall) => {
     const halfT = wallThickness(wall) / 2;
     const baseZ = levelZ.get(wall.levelId) ?? 0;
+    return {
+      wall,
+      minX: Math.min(wall.a[0], wall.b[0]) - halfT,
+      maxX: Math.max(wall.a[0], wall.b[0]) + halfT,
+      minY: Math.min(wall.a[1], wall.b[1]) - halfT,
+      maxY: Math.max(wall.a[1], wall.b[1]) + halfT,
+      minZ: baseZ,
+      maxZ: baseZ + wall.height,
+    };
+  });
+
+  const boxes: ClashBoxElement[] = wallBoxGeometry.map((entry, idx) => {
+    const { wall } = entry;
     const connectedIds: string[] = [];
-    for (const other of walls) {
-      if (other.id === wall.id) continue;
-      if (wallsFormValidJunction(wall, other)) {
-        connectedIds.push(other.id);
+    for (let j = 0; j < wallBoxGeometry.length; j++) {
+      if (j === idx) continue;
+      const other = wallBoxGeometry[j]!;
+      if (wallsFormValidJunction(wall, other.wall)) {
+        connectedIds.push(other.wall.id);
+      } else if (wall.levelId !== other.wall.levelId && stacksCleanlyAtStoreyBoundary(entry, other)) {
+        // Vertically stacked loadbearing/facade walls meeting cleanly at a floor slab boundary are continuity, not clashes.
+        connectedIds.push(other.wall.id);
       }
     }
     for (const slab of project.slabs) {
@@ -79,32 +113,60 @@ export function projectToClashBoxes(project: ArchitectProject): ClashBoxElement[
       id: wall.id,
       label: wall.name,
       category: "wall",
-      minX: Math.min(wall.a[0], wall.b[0]) - halfT,
-      maxX: Math.max(wall.a[0], wall.b[0]) + halfT,
-      minY: Math.min(wall.a[1], wall.b[1]) - halfT,
-      maxY: Math.max(wall.a[1], wall.b[1]) + halfT,
-      minZ: baseZ,
-      maxZ: baseZ + wall.height,
+      minX: entry.minX,
+      maxX: entry.maxX,
+      minY: entry.minY,
+      maxY: entry.maxY,
+      minZ: entry.minZ,
+      maxZ: entry.maxZ,
       connectedIds,
     };
   });
 
-  for (const col of project.columns ?? []) {
+  const colEntries = (project.columns ?? []).map((col) => {
     const baseZ = levelZ.get(col.levelId) ?? 0;
     const hw = col.widthMm / 2, hd = col.depthMm / 2;
-    const connectedIds = walls
-      .filter((w) => w.levelId === col.levelId && distance(col.center, projectPoint(col.center, w.a, w.b, true)) <= wallThickness(w) / 2 + hw + 10)
-      .map((w) => w.id);
-    boxes.push({
-      id: col.id,
-      label: col.name,
-      category: "column",
+    return {
+      col,
       minX: col.center[0] - hw,
       maxX: col.center[0] + hw,
       minY: col.center[1] - hd,
       maxY: col.center[1] + hd,
       minZ: baseZ,
       maxZ: baseZ + col.heightMm,
+    };
+  });
+
+  for (let i = 0; i < colEntries.length; i++) {
+    const entry = colEntries[i]!;
+    const { col } = entry;
+    const hw = col.widthMm / 2;
+    const connectedIds: string[] = [];
+    for (const wb of wallBoxGeometry) {
+      if (
+        (wb.wall.levelId === col.levelId && distance(col.center, projectPoint(col.center, wb.wall.a, wb.wall.b, true)) <= wallThickness(wb.wall) / 2 + hw + 10) ||
+        (wb.wall.levelId !== col.levelId && stacksCleanlyAtStoreyBoundary(entry, wb))
+      ) {
+        connectedIds.push(wb.wall.id);
+      }
+    }
+    for (let j = 0; j < colEntries.length; j++) {
+      if (j === i) continue;
+      const other = colEntries[j]!;
+      if (col.levelId !== other.col.levelId && stacksCleanlyAtStoreyBoundary(entry, other)) {
+        connectedIds.push(other.col.id);
+      }
+    }
+    boxes.push({
+      id: col.id,
+      label: col.name,
+      category: "column",
+      minX: entry.minX,
+      maxX: entry.maxX,
+      minY: entry.minY,
+      maxY: entry.maxY,
+      minZ: entry.minZ,
+      maxZ: entry.maxZ,
       connectedIds,
     });
   }

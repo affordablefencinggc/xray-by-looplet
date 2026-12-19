@@ -33,6 +33,8 @@ import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./op
 import { add, cross, distance, mul, unit, wallThickness, type ArchitectProject, type Point } from "./model.ts";
 import { designedPartFacets, registerDesignedFacets, type DesignedPartOwner } from "../designedFacets.ts";
 import { DESIGNED_SCENE_ID, DESIGNED_SCENE_TITLE } from "./designedSceneIdentity.ts";
+import { serviceColours, serviceLegs } from "./serviceRouteGeometry.ts";
+import { serviceStudyCurrent, type SavedStudy } from "./serviceStudy.ts";
 
 export { DESIGNED_SCENE_ID, DESIGNED_SCENE_TITLE };
 
@@ -58,6 +60,10 @@ export const DESIGNED_MATERIALS: SourceBuilding["materials"] = {
   frame: { color: "#1f2429", roughness: 0.44, metalness: 0.58 },
   mullion: { color: "#1f2429", roughness: 0.36, metalness: 0.62 },
   steel: { color: "#586875", roughness: 0.42, metalness: 0.55 },
+  "mep-hvac": { color: serviceColours.hvac, roughness: 0.38, metalness: 0.35 },
+  "mep-plumbing": { color: serviceColours.plumbing, roughness: 0.38, metalness: 0.35 },
+  "mep-electrical": { color: serviceColours.electrical, roughness: 0.38, metalness: 0.35 },
+  "mep-fire": { color: serviceColours.fire, roughness: 0.36, metalness: 0.35 },
   deck: { color: "#9c7248", roughness: 0.78 },
   pool: { color: "#4da3c4", opacity: 0.72, roughness: 0.14, metalness: 0.15 },
   glass: { color: "#141e27", opacity: 0.5, roughness: 0.03, metalness: 0.14 },
@@ -345,7 +351,7 @@ type Category = DesignedObject["category"];
 type Level = DesignedObject["level"];
 
 /** Deterministic Model-viewer scene for the design; throws when the design has nothing to show. Returns the parsed (validated) scene. */
-export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
+export function buildDesignedScene(p: ArchitectProject, options?: { serviceStudy?: SavedStudy | null }): SourceBuilding {
   if (
     !p.walls.length &&
     !p.slabs.length &&
@@ -427,6 +433,8 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
         const h = wall.height;
         beam(mEntry.mesh, wall.a, wall.b, bot, 55, mullThick);
         beam(mEntry.mesh, wall.a, wall.b, bot + Math.max(0, h - 55), 55, mullThick);
+        // Architectural slab-edge spandrel band on multi-storey curtain-wall glazing
+        if (h >= 2400) beam(mEntry.mesh, wall.a, wall.b, bot + Math.max(0, h - 300), 260, mullThick + 12);
         if (h > 1800) beam(mEntry.mesh, wall.a, wall.b, bot + Math.round(h * 0.5), 40, mullThick);
         for (let bi = 0; bi <= bays; bi++) {
           const pos = Math.min(wLen, Math.max(0, (wLen * bi) / bays));
@@ -940,6 +948,31 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     }
     part(`roof-${r.id}-fascia`, "roof-trim", `${r.name} fascia`, "fascia", r.levelId, "roof", trims.fascia, `Authored fascia profile ${r.fasciaHeight} × ${r.fasciaThickness} mm.`);
     part(`roof-${r.id}-gutter`, "roof-trim", `${r.name} gutter`, "gutter", r.levelId, "roof", trims.gutter, `Authored gutter profile ${r.gutterWidth} × ${r.gutterDepth} mm.`);
+  }
+  const activeStudy = options?.serviceStudy && serviceStudyCurrent(options.serviceStudy, p) ? options.serviceStudy : null;
+  if (activeStudy) {
+    const legs = serviceLegs(activeStudy, p.levels, "all");
+    const byColour = new Map<string, { tradeKey: string; label: string; mesh: Mesh; count: number }>();
+    const colourToTrade: Record<string, { key: string; label: string }> = {
+      [serviceColours.hvac]: { key: "mep-hvac", label: "Coordinated HVAC ducts" },
+      [serviceColours.plumbing]: { key: "mep-plumbing", label: "Coordinated plumbing pipes" },
+      [serviceColours.electrical]: { key: "mep-electrical", label: "Coordinated electrical trays" },
+      [serviceColours.fire]: { key: "mep-fire", label: "Coordinated fire sprinkler mains" },
+    };
+    const baseLevelId = levels[0]!.id;
+    for (const leg of legs) {
+      const meta = colourToTrade[leg.colour] ?? { key: "mep-hvac", label: "Coordinated MEP services" };
+      let bucket = byColour.get(meta.key);
+      if (!bucket) byColour.set(meta.key, (bucket = { tradeKey: meta.key, label: meta.label, mesh: { positions: [], indices: [] }, count: 0 }));
+      const cxMm = leg.centre[0] * 1000, cyMm = leg.centre[2] * 1000, czMm = leg.centre[1] * 1000;
+      const hxMm = Math.max(25, (leg.size[0] * 1000) / 2), hyMm = Math.max(25, (leg.size[2] * 1000) / 2), hzMm = Math.max(25, (leg.size[1] * 1000) / 2);
+      extrude(bucket.mesh, [[[cxMm - hxMm, cyMm - hyMm], [cxMm + hxMm, cyMm - hyMm], [cxMm + hxMm, cyMm + hyMm], [cxMm - hxMm, cyMm + hyMm]]], czMm - hzMm, czMm + hzMm);
+      bucket.count += 1;
+    }
+    owner = null;
+    for (const bucket of byColour.values()) {
+      part(`mep-${bucket.tradeKey}`, "fixture", `${bucket.label} (${bucket.count} runs)`, bucket.tradeKey, baseLevelId, "ground", bucket.mesh, `Persisted A* MEP coordination routes (${activeStudy.routes.length} total routes across ${activeStudy.schema === "xray.service-batch-study/v1" ? `${activeStudy.zoneCount} storey zones` : "1 zone"}).`);
+    }
   }
   if (!objects.length) throw Error("The design produced no solid geometry to show in Model.");
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];

@@ -144,7 +144,7 @@ import {
   wallPresetLabel,
 } from "./wallPresets.ts";
 import { isPointInsideBuilding, primitives, projectBounds, type View } from "./drawing";
-import { rooms, designQuantities, stairFootprint } from "./geometry";
+import { rooms, designQuantities, stairFootprint, elevatorFootprint } from "./geometry";
 import { designAssemblyBreakdown } from "./assemblyBreakdown";
 import { modelLineProvenance, modelProvenanceSummary, registerStatusLabel } from "./quantityProvenance";
 import { ifcViewerCoverageForDesign } from "./materialBridge";
@@ -180,6 +180,8 @@ type Tool =
   | "slab"
   | "roof"
   | "stair"
+  | "fire-stair"
+  | "elevator"
   | "column"
   | "beam"
   | "balustrade"
@@ -202,6 +204,8 @@ const toolNames: Record<Tool, string> = {
   slab: "Slab / Deck",
   roof: "Roof",
   stair: "Stair",
+  "fire-stair": "Fire Stair",
+  elevator: "Elevator",
   column: "Column / Post",
   beam: "Beam",
   balustrade: "Balustrade",
@@ -216,6 +220,24 @@ const toolNames: Record<Tool, string> = {
   section: "Section",
   grid: "Grid",
 };
+function computeFitViewBox(proj: ArchitectProject): [number, number, number, number] {
+  const b = projectBounds(proj);
+  const spanW = Math.max(b.max[0] - b.min[0], 3000);
+  const spanH = Math.max(b.max[1] - b.min[1], 3000);
+  const pad = Math.max(1200, Math.round(Math.max(spanW, spanH) * 0.16));
+  return [b.min[0] - pad, b.min[1] - pad, spanW + pad * 2, spanH + pad * 2];
+}
+function projectHasGeometry(proj: ArchitectProject): boolean {
+  return (
+    proj.walls.length > 0 ||
+    proj.slabs.length > 0 ||
+    proj.roofs.length > 0 ||
+    (proj.columns?.length ?? 0) > 0 ||
+    (proj.stairs?.length ?? 0) > 0 ||
+    (proj.elevators?.length ?? 0) > 0 ||
+    (proj.footings?.length ?? 0) > 0
+  );
+}
 function download(data: string, name: string, type = "application/json") {
   const url = URL.createObjectURL(new Blob([data], { type })),
     a = document.createElement("a");
@@ -278,6 +300,8 @@ export function ArchitectWorkspace() {
     [ready, setReady] = useState(false),
     [tool, setTool] = useState<Tool>("select"),
     [stairHeading, setStairHeading] = useState(0),
+    [elevatorKind, setElevatorKind] = useState<"passenger" | "fire-fighter" | "goods" | "stretcher">("passenger"),
+    [shaftDoorSide, setShaftDoorSide] = useState<"south" | "north" | "east" | "west">("south"),
     [selection, setSelection] = useState<string[]>([]),
     // C-12 (c): the words and letter height typed in the Notes panel, which the Note tool places with a click.
     [noteDraft, setNoteDraft] = useState<NoteDraft>({ text: "", height: "" }),
@@ -451,6 +475,15 @@ export function ArchitectWorkspace() {
       setLevelId(aiDraftingLevelId);
     }
   }, [aiDraftingLevelId, levelId, p.levels]);
+  const aiDraftingActive = Boolean(aiDrafting);
+  const aiDraftingSteps = aiDrafting?.totalSteps ?? 0;
+  useEffect(() => {
+    // Keep the entire building footprint cleanly framed on the 2D plan whenever live AI drafting plays or switches storeys.
+    if (aiDraftingActive && projectHasGeometry(p)) {
+      setViewBox(computeFitViewBox(p));
+      setFitToken((n) => n + 1);
+    }
+  }, [aiDraftingActive, aiDraftingSteps, aiDraftingLevelId, p.revision]);
   const [collabPins, setCollabPins] = useState<CollaborationPin[]>([]);
   const [dropPinMode, setDropPinMode] = useState(false);
   const [pendingPinPt, setPendingPinPt] = useState<Point | null>(null);
@@ -552,7 +585,10 @@ export function ArchitectWorkspace() {
         { id: orderedLevels[0]!.id, wc: 0 },
       );
       setLevelId(primaryLevel.id);
-      if (loadedSession.value.walls.length > 0) setFitToken((n) => n + 1);
+      if (projectHasGeometry(loadedSession.value)) {
+        setViewBox(computeFitViewBox(loadedSession.value));
+        setFitToken((n) => n + 1);
+      }
       setWallPresetId(loadProjectWallPresetId(window.localStorage, jobId, loadedSession.value));
       const lastCol = (loadedSession.value.columns ?? []).at(-1);
       const colFallback: {
@@ -827,10 +863,7 @@ export function ArchitectWorkspace() {
     }
   }
   function fit() {
-    const b = projectBounds(p),
-      w = Math.max(b.max[0] - b.min[0], 3000),
-      h = Math.max(b.max[1] - b.min[1], 3000);
-    setViewBox([b.min[0] - 1200, b.min[1] - 1200, w + 2400, h + 2400]);
+    setViewBox(computeFitViewBox(p));
     setFitToken((n) => n + 1);
   }
   function zoomPlanBy(factor: number, centerPt?: Point) {
@@ -1196,6 +1229,123 @@ export function ArchitectWorkspace() {
       }
       return;
     }
+    if (tool === "fire-stair") {
+      const sorted = [...p.levels].sort((a, b) => a.elevation - b.elevation);
+      const startLv = sorted.find((l) => l.id === levelId) ?? sorted[0]!;
+      const span = sorted.filter((l) => l.elevation >= startLv.elevation - 1);
+      const firstId = uuid();
+      const coreIndex = Math.floor((p.stairs ?? []).filter((s) => s.stairKind === "fire-isolated" || s.stairKind === "scissor-fire").length / Math.max(1, span.length - 1)) + 1;
+      const coreLabel = `Fire Escape Stair ${coreIndex}`;
+      if (
+        apply((q) => {
+          const list = [...(q.stairs ?? [])];
+          if (span.length >= 2) {
+            for (let i = 0; i < span.length - 1; i++) {
+              const lower = span[i]!, upper = span[i + 1]!;
+              const riseMm = Math.max(500, upper.elevation - lower.elevation);
+              const riserCount = Math.min(60, Math.max(4, Math.round(riseMm / 180)));
+              const lengthMm = Math.max(4400, (riserCount - 1) * 260);
+              const goingMm = Math.round((lengthMm / Math.max(1, riserCount - 1)) * 10) / 10;
+              list.push({
+                id: i === 0 ? firstId : uuid(),
+                revision: 1,
+                levelId: lower.id,
+                toLevelId: upper.id,
+                name: `${coreLabel} (${lower.name} -> ${upper.name})`,
+                layout: "U",
+                stairKind: "fire-isolated",
+                fireRating: "120/120/120",
+                enclosureWallThicknessMm: 200,
+                doorSide: shaftDoorSide,
+                origin: pt,
+                width: 1200,
+                length: lengthMm,
+                riseMm,
+                goingMm,
+                riserCount,
+                angleDeg: stairHeading,
+                cutUpperSlab: true,
+              });
+            }
+          } else {
+            const { riseMm, lengthMm, riserCount, goingMm } = computeStairRiseAndRisers(p, levelId, 4800);
+            list.push({
+              id: firstId,
+              revision: 1,
+              levelId,
+              name: coreLabel,
+              layout: "U",
+              stairKind: "fire-isolated",
+              fireRating: "120/120/120",
+              enclosureWallThicknessMm: 200,
+              doorSide: shaftDoorSide,
+              origin: pt,
+              width: 1200,
+              length: Math.max(4400, lengthMm),
+              riseMm,
+              goingMm,
+              riserCount,
+              angleDeg: stairHeading,
+              cutUpperSlab: false,
+            });
+          }
+          q.stairs = list;
+        })
+      ) {
+        setSelected(firstId);
+        setTool("select");
+        setNotice(
+          span.length >= 2
+            ? `Placed ${coreLabel} (${span.length - 1} stacked fire-isolated concrete flights, FRL 120/120/120, ${startLv.name} to ${span[span.length - 1]!.name}).`
+            : `Placed ${coreLabel} (fire-isolated concrete U-stair, FRL 120/120/120).`,
+        );
+      }
+      return;
+    }
+    if (tool === "elevator") {
+      const id = uuid();
+      const sorted = [...p.levels].sort((a, b) => a.elevation - b.elevation);
+      const topLv = sorted[sorted.length - 1];
+      const existingCount = (p.elevators ?? []).length;
+      const prefix = elevatorKind === "fire-fighter" ? "FL" : elevatorKind === "stretcher" ? "SL" : elevatorKind === "goods" ? "GL" : "L";
+      const tag = `${prefix}${existingCount + 1}`;
+      const shaftWidthMm = elevatorKind === "goods" ? 2600 : elevatorKind === "fire-fighter" || elevatorKind === "stretcher" ? 2200 : 2100;
+      const shaftDepthMm = elevatorKind === "goods" ? 2800 : elevatorKind === "fire-fighter" || elevatorKind === "stretcher" ? 2600 : 2300;
+      const label = elevatorKind === "fire-fighter" ? "Firefighter Lift" : elevatorKind === "stretcher" ? "Stretcher Lift" : elevatorKind === "goods" ? "Goods Lift" : "Passenger Lift";
+      if (
+        apply((q) => {
+          q.elevators = [
+            ...(q.elevators ?? []),
+            {
+              id,
+              revision: 1,
+              levelId,
+              ...(topLv && topLv.id !== levelId ? { toLevelId: topLv.id } : {}),
+              tag,
+              name: `${label} ${tag}`,
+              kind: elevatorKind,
+              center: pt,
+              shaftWidthMm,
+              shaftDepthMm,
+              angleDeg: stairHeading,
+              wallThicknessMm: 200,
+              doorSide: shaftDoorSide,
+              doorWidthMm: 1100,
+              doorHeightMm: 2100,
+              pitDepthMm: 1500,
+              overrunMm: 3800,
+              fireRating: "120/120/120",
+              cutSlabs: true,
+            },
+          ];
+        })
+      ) {
+        setSelected(id);
+        setTool("select");
+        setNotice(`Placed ${label} ${tag} (${shaftWidthMm}×${shaftDepthMm} mm, spanning ${sorted.length} storey${sorted.length === 1 ? "" : "s"}, 3.8 m rooftop overrun).`);
+      }
+      return;
+    }
     if (tool === "column") {
       const id = uuid();
       const lvl = p.levels.find((l) => l.id === levelId)!;
@@ -1550,8 +1700,7 @@ export function ArchitectWorkspace() {
       if (!commit(prepared.draft)) throw Error(sessionRef.current.error || "The drawing change was not saved. Existing design remains active.");
       setPanel("draw"); setTool("select"); setSelected(prepared.created.at(-1)?.id ?? null);
       resetDrawing();
-      const bounds = projectBounds(prepared.draft);
-      setViewBox([bounds.min[0] - 1200, bounds.min[1] - 1200, Math.max(bounds.max[0] - bounds.min[0], 3000) + 2400, Math.max(bounds.max[1] - bounds.min[1], 3000) + 2400]);
+      setViewBox(computeFitViewBox(prepared.draft));
       setFitToken(value => value + 1);
       const savedDraw = sessionRef.current.value;
       const drawScript = buildDraftingScript(savedDraw, prepared.created.map((item) => item.id), levelId, "draw");
@@ -1567,7 +1716,7 @@ export function ArchitectWorkspace() {
         useAssistantPointer.getState().startDraftingPlayback(drawScript);
       }
       return { projectId: savedDraw.id, designRevision: savedDraw.revision, saved: true, readbackVerified: true,
-        created: prepared.created, notices: prepared.notices, counts: { walls: savedDraw.walls.length, openings: savedDraw.openings.length, slabs: savedDraw.slabs.length, roofs: savedDraw.roofs.length, stairs: savedDraw.stairs?.length ?? 0, columns: savedDraw.columns?.length ?? 0, beams: savedDraw.beams?.length ?? 0, balustrades: savedDraw.balustrades?.length ?? 0, skylights: savedDraw.skylights?.length ?? 0, footings: savedDraw.footings?.length ?? 0, trusses: savedDraw.trusses?.length ?? 0, servicePoints: savedDraw.servicePoints?.length ?? 0, lines: savedDraw.lines.length, roomTags: savedDraw.roomTags.length } };
+        created: prepared.created, notices: prepared.notices, counts: { walls: savedDraw.walls.length, openings: savedDraw.openings.length, slabs: savedDraw.slabs.length, roofs: savedDraw.roofs.length, stairs: savedDraw.stairs?.length ?? 0, elevators: savedDraw.elevators?.length ?? 0, columns: savedDraw.columns?.length ?? 0, beams: savedDraw.beams?.length ?? 0, balustrades: savedDraw.balustrades?.length ?? 0, skylights: savedDraw.skylights?.length ?? 0, footings: savedDraw.footings?.length ?? 0, trusses: savedDraw.trusses?.length ?? 0, servicePoints: savedDraw.servicePoints?.length ?? 0, lines: savedDraw.lines.length, roomTags: savedDraw.roomTags.length } };
     },
     edit(args) {
       const current = sessionRef.current;
@@ -1598,8 +1747,7 @@ export function ArchitectWorkspace() {
       const present = (id: string) => id !== saved.id && (revisionOf(id) !== null || saved.levels.some(level => level.id === id));
       setPanel("draw"); setTool("select"); setSelected([...prepared.changed].reverse().find(item => present(item.id))?.id ?? null);
       resetDrawing();
-      const bounds = projectBounds(prepared.draft);
-      setViewBox([bounds.min[0] - 1200, bounds.min[1] - 1200, Math.max(bounds.max[0] - bounds.min[0], 3000) + 2400, Math.max(bounds.max[1] - bounds.min[1], 3000) + 2400]);
+      setViewBox(computeFitViewBox(prepared.draft));
       setFitToken(value => value + 1);
       const editScript = buildDraftingScript(saved, prepared.changed.map((item) => item.id), levelId, "edit");
       if (editScript.steps.length > 0 && useAssistantPointer.getState().visible) {
@@ -2347,16 +2495,51 @@ export function ArchitectWorkspace() {
                 </label>
               </>
             )}
-            {tool === "stair" && (
-              <label>
-                Flight direction
-                <select aria-label="Stair direction on plan" value={stairHeading} onChange={e => setStairHeading(Number(e.target.value))}>
-                  <option value={0}>→ Right</option>
-                  <option value={90}>↓ Down</option>
-                  <option value={180}>← Left</option>
-                  <option value={270}>↑ Up</option>
-                </select>
-              </label>
+            {(tool === "stair" || tool === "fire-stair") && (
+              <>
+                <label>
+                  Flight direction
+                  <select aria-label="Stair direction on plan" value={stairHeading} onChange={e => setStairHeading(Number(e.target.value))}>
+                    <option value={0}>→ Right</option>
+                    <option value={90}>↓ Down</option>
+                    <option value={180}>← Left</option>
+                    <option value={270}>↑ Up</option>
+                  </select>
+                </label>
+                {tool === "fire-stair" && (
+                  <label>
+                    Fire door side
+                    <select aria-label="Fire stair door side" value={shaftDoorSide} onChange={e => setShaftDoorSide(e.target.value as typeof shaftDoorSide)}>
+                      <option value="south">South</option>
+                      <option value="north">North</option>
+                      <option value="east">East</option>
+                      <option value="west">West</option>
+                    </select>
+                  </label>
+                )}
+              </>
+            )}
+            {tool === "elevator" && (
+              <>
+                <label>
+                  Lift type
+                  <select aria-label="Elevator type" value={elevatorKind} onChange={e => setElevatorKind(e.target.value as typeof elevatorKind)}>
+                    <option value="passenger">Passenger lift</option>
+                    <option value="fire-fighter">Firefighter emergency lift (NCC E3.4)</option>
+                    <option value="stretcher">Stretcher lift</option>
+                    <option value="goods">Goods / service lift</option>
+                  </select>
+                </label>
+                <label>
+                  Door side
+                  <select aria-label="Elevator landing door side" value={shaftDoorSide} onChange={e => setShaftDoorSide(e.target.value as typeof shaftDoorSide)}>
+                    <option value="south">South</option>
+                    <option value="north">North</option>
+                    <option value="east">East</option>
+                    <option value="west">West</option>
+                  </select>
+                </label>
+              </>
             )}
             {tool === "column" && (
               <>
@@ -2576,6 +2759,10 @@ export function ArchitectWorkspace() {
             <span>
               {tool === "stair"
                 ? "Choose the direction of ascent. Click the bottom corner to place the flight."
+                : tool === "fire-stair"
+                ? "Click to place a concrete fire-isolated escape stair core (stacks automatically across all storeys above this level)."
+                : tool === "elevator"
+                ? "Click to place an elevator shaft (spans all storeys with pit, stainless landing doors, and 3.8 m rooftop overrun)."
                 : tool === "roof" || tool === "slab"
                 ? points.length < 3
                   ? "Pick at least three corners. Return to the first corner to close the outline."
@@ -2954,14 +3141,26 @@ export function ArchitectWorkspace() {
                       height={Math.abs(marquee.b[1] - marquee.a[1])}
                     />
                   )}
-                  {view === "plan" && tool === "stair" && (() => {
-                    const { lengthMm } = computeStairRiseAndRisers(p, levelId, 3600);
-                    const outline = stairFootprint({ origin: cursor, width: 1000, length: lengthMm, angleDeg: stairHeading, layout: "straight" });
-                    return <g pointerEvents="none" stroke="#15647c" strokeWidth={24} data-stair-preview={stairHeading}>
-                      <polygon points={outline.map(pt => pt.join(",")).join(" ")} fill="#15647c" fillOpacity={.12} strokeDasharray="100 45" />
+                  {view === "plan" && (tool === "stair" || tool === "fire-stair") && (() => {
+                    const { lengthMm } = computeStairRiseAndRisers(p, levelId, tool === "fire-stair" ? 4800 : 3600);
+                    const outline = stairFootprint({ origin: cursor, width: tool === "fire-stair" ? 1200 : 1000, length: lengthMm, angleDeg: stairHeading, layout: tool === "fire-stair" ? "U" : "straight" });
+                    const stroke = tool === "fire-stair" ? "#991b1b" : "#15647c";
+                    return <g pointerEvents="none" stroke={stroke} strokeWidth={24} data-stair-preview={stairHeading}>
+                      <polygon points={outline.map(pt => pt.join(",")).join(" ")} fill={stroke} fillOpacity={.12} strokeDasharray="100 45" />
                       <g transform={`translate(${cursor.join(" ")}) rotate(${stairHeading})`}>
-                        <path d={`M 180 500 H ${lengthMm - 180} l -280 -170 m 280 170 l -280 170`} fill="none" strokeWidth={45} />
+                        <path d={`M 180 500 H ${Math.min(lengthMm, 2600) - 180} l -280 -170 m 280 170 l -280 170`} fill="none" strokeWidth={45} />
                       </g>
+                    </g>;
+                  })()}
+                  {view === "plan" && tool === "elevator" && (() => {
+                    const w = elevatorKind === "goods" ? 2600 : elevatorKind === "fire-fighter" || elevatorKind === "stretcher" ? 2200 : 2100;
+                    const d = elevatorKind === "goods" ? 2800 : elevatorKind === "fire-fighter" || elevatorKind === "stretcher" ? 2600 : 2300;
+                    const fp = elevatorFootprint({ center: cursor, shaftWidthMm: w, shaftDepthMm: d, angleDeg: stairHeading });
+                    const stroke = elevatorKind === "fire-fighter" ? "#991b1b" : "#0f766e";
+                    return <g pointerEvents="none" stroke={stroke} strokeWidth={24} data-elevator-preview={elevatorKind}>
+                      <polygon points={fp.map(pt => pt.join(",")).join(" ")} fill={stroke} fillOpacity={.14} strokeDasharray="100 45" />
+                      <line x1={fp[0]![0]} y1={fp[0]![1]} x2={fp[2]![0]} y2={fp[2]![1]} strokeWidth={16} />
+                      <line x1={fp[1]![0]} y1={fp[1]![1]} x2={fp[3]![0]} y2={fp[3]![1]} strokeWidth={16} />
                     </g>;
                   })()}
                   {(tool === "roof" || tool === "slab") && points.length >= 3 && (

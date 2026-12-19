@@ -308,6 +308,7 @@ export function ArchitectInspector({
     block = (p.blockInstances ?? []).find((i) => i.id === selected),
     skylight = (p.skylights ?? []).find((s) => s.id === selected),
     stair = (p.stairs ?? []).find((s) => s.id === selected),
+    elevator = (p.elevators ?? []).find((e) => e.id === selected),
     column = (p.columns ?? []).find((c) => c.id === selected),
     beam = (p.beams ?? []).find((b) => b.id === selected),
     balustrade = (p.balustrades ?? []).find((b) => b.id === selected),
@@ -324,7 +325,7 @@ export function ArchitectInspector({
     );
     return onChange(next);
   };
-  const entity = w ?? o ?? slab ?? roof ?? skylight ?? stair ?? column ?? beam ?? balustrade ?? servicePoint ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc ?? block ?? curve?.object;
+  const entity = w ?? o ?? slab ?? roof ?? skylight ?? stair ?? elevator ?? column ?? beam ?? balustrade ?? servicePoint ?? line ?? circle ?? grid ?? dimension ?? freeDimension ?? arc ?? block ?? curve?.object;
   const draftScope = createArchitectInspectorDraftScope(
     p.id,
     entity?.id ?? room?.id ?? "design-settings:" + level.id,
@@ -443,6 +444,7 @@ export function ArchitectInspector({
             roof?.name ??
             (skylight ? `Skylight ${skylight.tag}` : null) ??
             stair?.name ??
+            (elevator ? `${elevator.tag} · ${elevator.name}` : null) ??
             column?.name ??
             beam?.name ??
             balustrade?.name ??
@@ -849,6 +851,30 @@ export function ArchitectInspector({
                 <option value="U">U-shaped half-turn</option>
               </select>
             </label>
+            <label className="arch-field">
+              Stair type
+              <select value={stair.stairKind ?? "standard"} onChange={(e) => change("stairs", stair.id, { stairKind: e.target.value })}>
+                <option value="standard">Standard internal stair</option>
+                <option value="fire-isolated">Fire-isolated escape stair (NCC D1/D2)</option>
+                <option value="scissor-fire">Scissor fire escape stair</option>
+                <option value="external-egress">External egress stair</option>
+              </select>
+            </label>
+            {(stair.stairKind === "fire-isolated" || stair.stairKind === "scissor-fire") && (
+              <div className="arch-field-pair">
+                <TextField label="Fire rating (FRL)" value={stair.fireRating ?? "120/120/120"} onCommit={(v) => change("stairs", stair.id, { fireRating: v })} />
+                <NumberField label="Shaft wall mm" value={stair.enclosureWallThicknessMm ?? 200} guard={{ mode: "positive", min: 90, max: 600, unit: "mm" }} onCommit={(v) => change("stairs", stair.id, { enclosureWallThicknessMm: v })} />
+                <label className="arch-field">
+                  Fire door side
+                  <select value={stair.doorSide ?? "south"} onChange={(e) => change("stairs", stair.id, { doorSide: e.target.value })}>
+                    <option value="south">South</option>
+                    <option value="north">North</option>
+                    <option value="east">East</option>
+                    <option value="west">West</option>
+                  </select>
+                </label>
+              </div>
+            )}
             <div className="arch-field-pair">
               <NumberField label="Width mm" value={stair.width} guard={{ mode: "positive", unit: "mm" }} onCommit={(v) => change("stairs", stair.id, { width: v })} />
               <NumberField label="Run length mm" value={stair.length} guard={{ mode: "positive", unit: "mm" }} onCommit={(v) => change("stairs", stair.id, { length: v })} />
@@ -865,6 +891,51 @@ export function ArchitectInspector({
           </>
         );
       })()}
+      {elevator && (
+        <>
+          <div className="arch-field-pair">
+            <TextField label="Tag" value={elevator.tag} onCommit={(v) => change("elevators", elevator.id, { tag: v })} />
+            <TextField label="Lift name" value={elevator.name} onCommit={(v) => change("elevators", elevator.id, { name: v })} />
+          </div>
+          <label className="arch-field">
+            Lift type
+            <select value={elevator.kind} onChange={(e) => change("elevators", elevator.id, { kind: e.target.value })}>
+              <option value="passenger">Passenger lift</option>
+              <option value="fire-fighter">Firefighter emergency lift (NCC E3.4)</option>
+              <option value="stretcher">Stretcher lift</option>
+              <option value="goods">Goods / service lift</option>
+            </select>
+          </label>
+          <div className="arch-field-pair">
+            <NumberField label="Shaft width mm" value={elevator.shaftWidthMm} guard={{ mode: "positive", min: 800, max: 20000, unit: "mm" }} onCommit={(v) => change("elevators", elevator.id, { shaftWidthMm: v })} />
+            <NumberField label="Shaft depth mm" value={elevator.shaftDepthMm} guard={{ mode: "positive", min: 800, max: 20000, unit: "mm" }} onCommit={(v) => change("elevators", elevator.id, { shaftDepthMm: v })} />
+            <NumberField label="Wall thickness mm" value={elevator.wallThicknessMm ?? 200} guard={{ mode: "positive", min: 90, max: 600, unit: "mm" }} onCommit={(v) => change("elevators", elevator.id, { wallThicknessMm: v })} />
+            <NumberField label="Angle °" value={elevator.angleDeg ?? 0} onCommit={(v) => change("elevators", elevator.id, { angleDeg: ((v % 360) + 360) % 360 })} />
+          </div>
+          <div className="arch-field-pair">
+            <label className="arch-field">
+              Door side
+              <select value={elevator.doorSide ?? "south"} onChange={(e) => change("elevators", elevator.id, { doorSide: e.target.value })}>
+                <option value="south">South</option>
+                <option value="north">North</option>
+                <option value="east">East</option>
+                <option value="west">West</option>
+              </select>
+            </label>
+            <NumberField label="Door width mm" value={elevator.doorWidthMm ?? 1100} guard={{ mode: "positive", min: 600, max: 6000, unit: "mm" }} onCommit={(v) => change("elevators", elevator.id, { doorWidthMm: v })} />
+            <NumberField label="Pit depth mm" value={elevator.pitDepthMm ?? 1500} guard={{ mode: "nonnegative", max: 10000, unit: "mm" }} onCommit={(v) => change("elevators", elevator.id, { pitDepthMm: v })} />
+            <NumberField label="Overrun mm" value={elevator.overrunMm ?? 3800} guard={{ mode: "nonnegative", max: 15000, unit: "mm" }} onCommit={(v) => change("elevators", elevator.id, { overrunMm: v })} />
+          </div>
+          <div className="arch-field-pair">
+            <TextField label="Fire rating (FRL)" value={elevator.fireRating ?? "120/120/120"} onCommit={(v) => change("elevators", elevator.id, { fireRating: v })} />
+            <NumberField label="Car floor index" value={elevator.carLevelIndex ?? 0} guard={{ mode: "nonnegative", integer: true, max: Math.max(0, p.levels.length - 1) }} onCommit={(v) => change("elevators", elevator.id, { carLevelIndex: Math.max(0, Math.round(v)) })} />
+          </div>
+          <label className="arch-field" style={{ flexDirection: "row", alignItems: "center", gap: "8px" }}>
+            <input type="checkbox" checked={elevator.cutSlabs !== false} onChange={(e) => change("elevators", elevator.id, { cutSlabs: e.target.checked })} />
+            Cut shaft void through served floor slabs
+          </label>
+        </>
+      )}
       {column && (
         <>
           <TextField label="Column / post name" value={column.name} onCommit={(v) => change("columns", column.id, { name: v })} />

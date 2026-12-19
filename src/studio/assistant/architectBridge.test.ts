@@ -395,3 +395,55 @@ test("high-rise elevator and fire-stair-core draw ops build full 20-storey verti
   assert.equal(removed.draft.elevators?.length, 1);
   assert.equal(removed.removed[0]!.kind, "elevator");
 });
+
+test("extrude and set-wall support facade: curtain-wall glass glazing + aluminium mullion assemblies", () => {
+  const base = emptyProject("glass-tower");
+  const gId = base.levels[0]!.id;
+  let seq = 1;
+  const makeId = () => `gw-${seq++}`;
+  const drawn = prepareArchitectElements(
+    base,
+    {
+      expectedJobId: base.id,
+      expectedRevision: base.revision,
+      operations: [
+        {
+          kind: "extrude",
+          baseLevelId: gId,
+          points: [[0, 0], [20000, 0], [20000, 16000], [0, 16000]],
+          storeys: 3,
+          storeyHeightMm: 3600,
+          slabs: true,
+          facade: "curtain-wall",
+          roof: false,
+        },
+        {
+          kind: "wall",
+          levelId: gId,
+          a: [4000, 4000],
+          b: [12000, 4000],
+          wallPreset: "concrete",
+          name: "Core wall",
+        },
+      ],
+    },
+    makeId,
+  );
+  const extrudedWalls = drawn.draft.walls.slice(0, 12);
+  assert.equal(extrudedWalls.length, 12);
+  assert.ok(extrudedWalls.every((w) => w.layers.some((l) => l.hatch === "glass")), "all curtain-wall extrude walls have glass layer");
+  assert.ok(extrudedWalls.every((w) => w.layers.some((l) => /mullion/i.test(l.name))), "all curtain-wall extrude walls have aluminium mullions");
+
+  const coreWall = drawn.draft.walls[12]!;
+  assert.equal(coreWall.layers[0]!.hatch, "concrete");
+  const upgraded = prepareArchitectEdits(
+    drawn.draft,
+    {
+      expectedJobId: drawn.draft.id,
+      expectedRevision: drawn.draft.revision,
+      operations: [{ kind: "set-wall", id: coreWall.id, facade: "curtain-wall" }],
+    },
+    makeId,
+  );
+  assert.ok(upgraded.draft.walls[12]!.layers.some((l) => l.hatch === "glass"), "set-wall upgrades wall to curtain-wall glazing");
+});

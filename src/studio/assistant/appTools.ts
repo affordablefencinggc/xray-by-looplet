@@ -44,6 +44,8 @@ import type { ArchitectProject } from "../architect/model.ts";
 import { checkServicePoints } from "../architect/servicePoints.ts";
 import { seedFromDesignServices, seedMultiStoreyBatch, seedMultiTradeStarter } from "../architect/servicePointSeeds.ts";
 import { requestServiceBatch, requestServiceRouting, routingSpecSchema, type RoutingSpec } from "../architect/serviceRouting.ts";
+import { createBatchServiceStudy, createServiceStudy, serviceStudyCurrent, type SavedStudy } from "../architect/serviceStudy.ts";
+import { persistRouteChange } from "../architect/serviceCommit.ts";
 import { readBrowserPriceBooks, type PriceBookSession } from "../pricing/priceBooks.ts";
 import type { BackupSummary } from "../projectBackupStorage.ts";
 import { displayProjectName } from "../projectIdentity.ts";
@@ -117,6 +119,8 @@ export type AppToolPort = {
   runServiceRouting?: typeof requestServiceRouting;
   /** Optional override for live multi-storey Python A* MEP batch routing (defaults to requestServiceBatch). */
   runServiceBatch?: typeof requestServiceBatch;
+  /** Persists a validated SavedStudy into the active project's serviceBook so 3D pipes/risers appear live. */
+  saveServiceStudy?: (project: ArchitectProject, study: SavedStudy) => Promise<boolean> | boolean;
 };
 const idSchema = z.string().min(1).max(100);
 const emptySchema = z.object({}).strict();
@@ -176,9 +180,10 @@ const sheetIndex = { type: "integer", minimum: 0, maximum: 9999 };
 const sourcePoint = { type: "object", properties: { x: { type: "number" }, y: { type: "number" } }, required: ["x", "y"], additionalProperties: false };
 const pitchDeg = { type: "number", minimum: 0, maximum: 89.9 }, eavesMm = { type: "number", minimum: 0, maximum: 3000 };
 const gableEdges = { type: "array", items: { type: "integer", minimum: 0, maximum: 199 }, maxItems: 200 };
+const wallPresetSchema = { enum: ["curtain-wall", "curtain-wall-150", "glass", "concrete", "concrete-200", "blockwork", "blockwork-140", "timber", "timber-stud-90", "timber-stud-70", "brick", "brick-veneer-260", "double-brick-230", "single-brick-110"] };
 const operations = {
   type: "array", minItems: 1, maxItems: ARCHITECT_BATCH_LIMIT, items: { oneOf: [
-    objectSchema({ kind: { const: "wall" }, ref, levelId: id, a: point, b: point, heightMm: positive, thicknessMm: positive, bulgeMm: { type: "number", minimum: -50000, maximum: 50000 }, name, templateWallId: id, attachTopToRoof: { type: "boolean" } }, ["kind", "levelId", "a", "b"]),
+    objectSchema({ kind: { const: "wall" }, ref, levelId: id, a: point, b: point, heightMm: positive, thicknessMm: positive, bulgeMm: { type: "number", minimum: -50000, maximum: 50000 }, name, templateWallId: id, wallPreset: wallPresetSchema, facade: wallPresetSchema, attachTopToRoof: { type: "boolean" } }, ["kind", "levelId", "a", "b"]),
     objectSchema({ kind: { const: "door" }, ...opening, openingType: doorOpeningTypeSchema }, ["kind", "wallRef", "widthMm", "heightMm", "tag", "hinge", "swing"]),
     objectSchema({ kind: { const: "window" }, ...opening, openingType: windowOpeningTypeSchema, sillMm: { type: "number", minimum: 0, maximum: 1e6 } }, ["kind", "wallRef", "widthMm", "heightMm", "sillMm", "tag", "hinge", "swing"]),
     objectSchema({ kind: { const: "line" }, ref, levelId: id, a: point, b: point }, ["kind", "levelId", "a", "b"]),
@@ -196,8 +201,8 @@ const operations = {
     objectSchema({ kind: { const: "truss" }, ref, levelId: id, trussKind: trussKindSchema, a: point, b: point, pitchDeg: { type: "number", minimum: 1, maximum: 60 }, overhangMm: { type: "number", minimum: 0, maximum: 5000 }, spacingMm: positive, elevationMm: num, tag: { type: "string", minLength: 1, maxLength: 30 }, material: { type: "string", maxLength: 120 }, notes: { type: "string", maxLength: 400 }, name }, ["kind", "levelId", "a", "b"]),
     objectSchema({ kind: { const: "service-point" }, ref, levelId: id, serviceType: servicePointTypeSchema, hostKind: { enum: ["wall", "roof-edge", "free"] }, hostRef: id, edgeIndex: { type: "integer", minimum: 0, maximum: 200 }, offsetMm: { type: "number", minimum: 0, maximum: 1e6 }, heightMm: { type: "number", minimum: 0, maximum: 1e6 }, point, side: { enum: ["outside", "inside"] }, tag: { type: "string", minLength: 1, maxLength: 30 }, sizeSpec: { type: "string", maxLength: 120 }, supplierReference: { type: "string", maxLength: 160 }, notes: { type: "string", maxLength: 400 }, name }, ["kind", "levelId", "serviceType"]),
     objectSchema({ kind: { const: "roof" }, ref, levelId: id, points: polygon, offsetMm: num, eavesMm, pitchDeg, gableEdges, name }, ["kind", "levelId", "points"]),
-    objectSchema({ kind: { const: "footprint" }, levelId: id, points: polygon, heightMm: positive, name, templateWallId: id }, ["kind", "levelId", "points"]),
-    objectSchema({ kind: { const: "extrude" }, points: polygon, storeys: { type: "integer", minimum: 1, maximum: 100 }, storeyHeightMm: positive, baseLevelId: id, levelNamePrefix: { type: "string", minLength: 1, maxLength: 60 }, slabs: { type: "boolean" },
+    objectSchema({ kind: { const: "footprint" }, levelId: id, points: polygon, heightMm: positive, name, templateWallId: id, wallPreset: wallPresetSchema, facade: wallPresetSchema }, ["kind", "levelId", "points"]),
+    objectSchema({ kind: { const: "extrude" }, points: polygon, storeys: { type: "integer", minimum: 1, maximum: 100 }, storeyHeightMm: positive, baseLevelId: id, levelNamePrefix: { type: "string", minLength: 1, maxLength: 60 }, slabs: { type: "boolean" }, wallPreset: wallPresetSchema, facade: wallPresetSchema,
       roof: { oneOf: [{ const: false }, objectSchema({ pitchDeg, eavesMm, gableEdges }, [])] } }, ["kind", "points", "storeys"]),
   ] },
 };
@@ -218,7 +223,7 @@ const editOperations = {
     objectSchema({ kind: { const: "remove" }, id }, ["kind", "id"]),
     objectSchema({ kind: { const: "move-wall" }, id, a: point, b: point }, ["kind", "id"]),
     objectSchema({ kind: { const: "move-service-point" }, id, hostKind: { enum: ["wall", "roof-edge", "free"] }, hostId: id, hostRef: id, edgeIndex: { type: "integer", minimum: 0, maximum: 200 }, offsetMm: { type: "number", minimum: 0, maximum: 1e6 }, heightMm: { type: "number", minimum: 0, maximum: 1e6 }, point, side: { enum: ["outside", "inside"] }, name, notes: { type: "string", maxLength: 400 } }, ["kind", "id"]),
-    objectSchema({ kind: { const: "set-wall" }, id, name, heightMm: positive, bulgeMm: { anyOf: [{ type: "number", minimum: -50000, maximum: 50000 }, { type: "null" }] }, templateWallId: id }, ["kind", "id"]),
+    objectSchema({ kind: { const: "set-wall" }, id, name, heightMm: positive, bulgeMm: { anyOf: [{ type: "number", minimum: -50000, maximum: 50000 }, { type: "null" }] }, templateWallId: id, wallPreset: wallPresetSchema, facade: wallPresetSchema }, ["kind", "id"]),
     objectSchema({ kind: { const: "set-level" }, id, name: { type: "string", minLength: 1, maxLength: 100 }, elevationMm: num, heightMm: positive }, ["kind", "id"]),
     objectSchema({ kind: { const: "set-slab" }, id, name, thicknessMm: positive, offsetMm: num, material: { type: "string", maxLength: 100 }, points: polygon }, ["kind", "id"]),
     objectSchema({ kind: { const: "set-roof" }, id, name, offsetMm: num, eavesMm, pitchDeg, gableEdges, points: polygon }, ["kind", "id"]),
@@ -635,7 +640,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       }
       return text(raw);
     }),
-    tool("draw_architect_elements", "Append 1-200 validated operations to the active design in millimetres: walls, hosted doors/windows (with openingType such as garage-sectional, stacker, sliding, double, bifold, cased-opening, awning, fixed, louvre — always use non-hinged openingType for doors > 1200 mm wide; offsetMm is measured from wall start a to the OPENING CENTRE; pass centered: true or centerOffsetMm for explicit centre placement, or startEdgeOffsetMm for start edge), structural columns (square/round/steel-shs/steel-uc), structural beams, balcony/stair balustrades (glass/baluster/wire/solid), skylights, structural footings (pad-footing/pier-footing with center, or strip-footing/edge-beam with a & b), roof trusses (fink/king-post/scissor/skillion/hip-jack with a & b), external/internal service points (downpipe, stormwater-outlet, garden-tap, meter-box, switchboard, nbn, gas-meter, hot-water-unit, ac-condenser, solar-inverter, rainwater-tank — wall-hosted via hostRef+offsetMm, roof-edge-hosted via hostRef+edgeIndex+offsetMm, or free via point [x,y]), reference lines, room labels, new levels (storeys), slabs, roofs, stairs (straight/L/U, optional stairKind: fire-isolated/scissor-fire), multi-storey fire-isolated escape stair cores (kind: fire-stair-core — stacks concrete fire-rated U/scissor escape stairs + 200 mm concrete enclosure + fire exit doors + upper slab voids across all storeys in one op), vertical elevators/lifts (kind: elevator — passenger/fire-fighter/goods/stretcher shaft + stainless landing doors + lift car + pit + rooftop lift overrun + automatic slab voids across all storeys in one op), a footprint (closed wall loop on one level) or an extrude (footprint repeated over N storeys with new levels, optional slabs and a top roof). HIGH-RISE / MULTI-STOREY RULE (NCC Section D & E3): Every building of 4+ storeys MUST include elevators (kind: elevator spanning Ground to top storey; add a fire-fighter/stretcher emergency lift on towers >= 25 m / 8+ storeys) AND fire-isolated escape stairs (kind: fire-stair-core spanning Ground to top storey; add at least 2 remote fire-stair-core shafts on towers >= 25 m / 8+ storeys). LIVE ON-SCREEN MOUSE: X-Ray automatically drives the visible assistant mouse cursor for every operation in your batch, clicking real CAD toolbar buttons and tracing walls, columns, beams, balustrades, footings, trusses, service points, elevators, fire-isolated stairs, slabs, roofs, doors and windows stroke-by-stroke at 60 fps on the 2D Sketch plan. Never tell the user you cannot control the mouse, and never loop drawing 1 wall per turn or re-reading every wall between steps — submit a complete room, storey or building batch in one call (using refs for hosted openings) so the user watches the cursor draft continuously corner-to-corner. Use kind stair with lower levelId, higher toLevelId, origin [x,y] at the lower corner, widthMm and lengthMm; angleDeg points uphill from +X toward +Y (default 0); rise follows the levels; cutUpperSlab defaults true. wallRef/levelId/toLevelId/roofRef/hostRef may refer to an existing ID or an earlier operation ref. The whole batch validates and saves once; existing geometry and sheets remain intact. No deletions or moves.", objectSchema({ ...bound, operations }), async input => {
+    tool("draw_architect_elements", "Append 1-200 validated operations to the active design in millimetres: walls (optional wallPreset/facade: curtain-wall, concrete, blockwork, timber, brick), hosted doors/windows (with openingType such as garage-sectional, stacker, sliding, double, bifold, cased-opening, awning, fixed, louvre — always use non-hinged openingType for doors > 1200 mm wide; offsetMm is measured from wall start a to the OPENING CENTRE; pass centered: true or centerOffsetMm for explicit centre placement, or startEdgeOffsetMm for start edge), structural columns (square/round/steel-shs/steel-uc), structural beams, balcony/stair balustrades (glass/baluster/wire/solid), skylights, structural footings (pad-footing/pier-footing with center, or strip-footing/edge-beam with a & b), roof trusses (fink/king-post/scissor/skillion/hip-jack with a & b), external/internal service points (downpipe, stormwater-outlet, garden-tap, meter-box, switchboard, nbn, gas-meter, hot-water-unit, ac-condenser, solar-inverter, rainwater-tank — wall-hosted via hostRef+offsetMm, roof-edge-hosted via hostRef+edgeIndex+offsetMm, or free via point [x,y]), reference lines, room labels, new levels (storeys), slabs, roofs, stairs (straight/L/U, optional stairKind: fire-isolated/scissor-fire), multi-storey fire-isolated escape stair cores (kind: fire-stair-core — stacks concrete fire-rated U/scissor escape stairs + 200 mm concrete enclosure + fire exit doors + upper slab voids across all storeys in one op), vertical elevators/lifts (kind: elevator — passenger/fire-fighter/goods/stretcher shaft + stainless landing doors + lift car + pit + rooftop lift overrun + automatic slab voids across all storeys in one op), a footprint (closed wall loop on one level; supports facade/wallPreset) or an extrude (footprint repeated over N storeys with new levels, optional slabs, optional facade: curtain-wall/concrete/brick/timber, and a top roof). HIGH-RISE / MULTI-STOREY RULE (NCC Section D & E3): Every building of 4+ storeys MUST include elevators (kind: elevator spanning Ground to top storey; add a fire-fighter/stretcher emergency lift on towers >= 25 m / 8+ storeys), fire-isolated escape stairs (kind: fire-stair-core spanning Ground to top storey; add at least 2 remote fire-stair-core shafts on towers >= 25 m / 8+ storeys), and facade: \"curtain-wall\" on glazed commercial/high-rise tower extrusions so the 3D tower renders with translucent coastal glazing, dark aluminium mullions, and slab-edge spandrels. LIVE ON-SCREEN MOUSE: X-Ray automatically drives the visible assistant mouse cursor for every operation in your batch, clicking real CAD toolbar buttons and tracing walls, columns, beams, balustrades, footings, trusses, service points, elevators, fire-isolated stairs, slabs, roofs, doors and windows stroke-by-stroke at 60 fps on the 2D Sketch plan. Never tell the user you cannot control the mouse, and never loop drawing 1 wall per turn or re-reading every wall between steps — submit a complete room, storey or building batch in one call (using refs for hosted openings) so the user watches the cursor draft continuously corner-to-corner. Use kind stair with lower levelId, higher toLevelId, origin [x,y] at the lower corner, widthMm and lengthMm; angleDeg points uphill from +X toward +Y (default 0); rise follows the levels; cutUpperSlab defaults true. wallRef/levelId/toLevelId/roofRef/hostRef may refer to an existing ID or an earlier operation ref. The whole batch validates and saves once; existing geometry and sheets remain intact. No deletions or moves.", objectSchema({ ...bound, operations }), async input => {
       const args = architectDrawSchema.parse(input); checkProject(await port.getState(), args.expectedJobId);
       return text(await port.architect("draw", args));
     }),
@@ -823,7 +828,8 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       if (read.project.id !== args.expectedJobId) throw Error("The mounted design belongs to another project. Read project context again.");
       if (args.expectedRevision !== undefined && read.project.revision !== args.expectedRevision) throw Error("The design revision changed. Read the design again before showing it in Model.");
       const { buildDesignedScene } = await import("../architect/designedScene.ts");
-      const scene = buildDesignedScene(read.project);
+      const activeServiceStudy = (state.job as FencingJob).serviceBook?.current ?? null;
+      const scene = buildDesignedScene(read.project, { serviceStudy: activeServiceStudy });
       const before = await port.getState(); checkProject(before, args.expectedJobId);
       if (!isDesignedBuildingCurrent(expectedScope, before.job.id, before.job.activeDocumentId, before.activePlanBinary?.sha256 ?? null))
         throw Error("The active drawing changed while the design was being prepared. The existing model was preserved.");
@@ -1489,12 +1495,25 @@ export function createAppTools(port: AppToolPort): AppTool[] {
           const batchResult = await batchRunner({ project: seededBatch.batch, design: project });
           checkProject(await port.getState(), args.expectedJobId);
           const { report } = batchResult;
+          let persistedTo3d = false;
+          let persistedRouteCount = 0;
+          if (report.routedCount > 0 && port.saveServiceStudy) {
+            try {
+              const study = createBatchServiceStudy(project, seededBatch.batch, report);
+              persistedTo3d = Boolean(await port.saveServiceStudy(project, study));
+              if (persistedTo3d) persistedRouteCount = study.routes.length;
+            } catch {
+              // Keep routing report even if persistence is skipped (e.g., read-only or mock report without points).
+            }
+          }
           return text({
             status: report.status,
             mode: "per-storey-batch",
             designRevision: project.revision,
             designSha256: report.designSha256 ?? null,
             seedSummary: seededBatch.summary,
+            persistedTo3d,
+            persistedRouteCount,
             zoneCount: report.zones.length,
             routedCount: report.routedCount,
             blockedCount: report.blocked.length,
@@ -1550,12 +1569,25 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         const result = await runner(spec, project);
         checkProject(await port.getState(), args.expectedJobId);
         const { report } = result;
+        let persistedTo3d = false;
+        let persistedRouteCount = 0;
+        if (report.status === "routed" && port.saveServiceStudy) {
+          try {
+            const study = createServiceStudy(project, spec, report);
+            persistedTo3d = Boolean(await port.saveServiceStudy(project, study));
+            if (persistedTo3d) persistedRouteCount = study.routes.length;
+          } catch {
+            // Keep routing report even if persistence is skipped (e.g., mock report without full hashes).
+          }
+        }
         return text({
           status: report.status,
           mode: effectiveMode,
           designRevision: project.revision,
           designSha256: report.designSha256 ?? null,
           seedSummary,
+          persistedTo3d,
+          persistedRouteCount,
           routedCount: report.services.filter(s => s.status === "routed").length,
           blockedCount: report.blocked.length,
           blocked: report.blocked,
@@ -1613,6 +1645,14 @@ export const appTools: AppTool[] = createAppTools({
   takeoff: { getState: () => { if (!studioModule) throw Error("Read project context before using takeoff tools."); return studioModule.useStudio.getState(); } },
   priceImport: browserPriceImportDeps(),
   priceBooksChanged: key => { notifyPriceBooksChanged(key); },
+  saveServiceStudy: async (project, study) => {
+    studioModule ??= await import("../store.ts");
+    const state = studioModule.useStudio.getState();
+    if (state.job.id !== project.id || !serviceStudyCurrent(study, project)) return false;
+    const next = persistRouteChange(state, project, state.job.serviceBook, { kind: "accept", study });
+    studioModule.useStudio.setState(next);
+    return true;
+  },
   architect: governedArchitectTool,
   architectAvailable: hasArchitectController,
   capture: captureCanvasImage,

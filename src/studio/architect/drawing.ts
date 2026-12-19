@@ -72,6 +72,7 @@ export const hatchColors: Record<string, string> = {
   concrete: "#b9bdbe",
   timber: "#ceb998",
   insulation: "#d8dac4",
+  glass: "#bfe2f2",
   none: "#e8e6dd",
 };
 export function projectBounds(p: ArchitectProject) {
@@ -92,9 +93,11 @@ export function projectBounds(p: ArchitectProject) {
     ...(p.polylines ?? []).flatMap((e) => e.points),
     ...(p.splines ?? []).flatMap((e) => e.controlPoints),
     ...(p.placedNotes ?? []).flatMap((e) => (e.leaderTo ? [e.point, e.leaderTo] : [e.point])),
-    // #245: posts and beams count towards Fit, so a run of posts outside the walls is never off-screen.
+    // #245: posts, beams, footings and trusses count towards Fit, so nothing sits off-screen.
     ...(p.columns ?? []).map((c) => c.center),
     ...(p.beams ?? []).flatMap((b) => [b.a, b.b]),
+    ...(p.footings ?? []).flatMap((f) => (f.center ? [f.center] : f.a && f.b ? [f.a, f.b] : [])),
+    ...(p.trusses ?? []).flatMap((t) => [t.a, t.b]),
     ...blockExtent(p),
     ...p.circles.flatMap(
       (c) =>

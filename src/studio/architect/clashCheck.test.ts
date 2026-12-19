@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { detectClashes, type ClashBoxElement } from "./clashCheck.ts";
+import { projectToClashBoxes } from "./clashBoxes.ts";
+import { emptyProject, newWall } from "./model.ts";
 
 test("Q-06: detects known hard clash and clearance clash without duplicates", () => {
   const elements: ClashBoxElement[] = [
@@ -49,4 +51,28 @@ test("Q-06: deduplicates repeated element ids and excludes hosted/connected pair
 test("Q-06: rejects negative tolerances and NaN", () => {
   assert.throws(() => detectClashes([], { hardToleranceMm: -1 }), /non-negative/);
   assert.throws(() => detectClashes([], { clearanceMm: Number.NaN }), /non-negative/);
+});
+
+test("multi-storey stacked perimeter walls and columns meeting at floor slab boundaries do not raise false clearance clashes", () => {
+  const p = emptyProject("stacked-tower-clashes");
+  p.levels = [
+    { id: "l1", name: "Ground", elevation: 0, height: 3600 },
+    { id: "l2", name: "Level 2", elevation: 3600, height: 3600 },
+    { id: "l3", name: "Level 3", elevation: 7200, height: 3600 },
+  ];
+  const pts: Array<[number, number]> = [[0, 0], [16000, 0], [16000, 12000], [0, 12000]];
+  for (const lv of p.levels) {
+    for (let i = 0; i < pts.length; i++) {
+      const w = newWall(p, lv.id, pts[i]!, pts[(i + 1) % pts.length]!);
+      w.height = lv.height;
+      p.walls.push(w);
+    }
+    p.columns = [
+      ...(p.columns ?? []),
+      { id: `col-${lv.id}`, revision: 1, levelId: lv.id, name: `Col ${lv.name}`, center: [8000, 6000], shape: "square", widthMm: 450, depthMm: 450, heightMm: lv.height, material: "Concrete" },
+    ];
+  }
+  const report = detectClashes(projectToClashBoxes(p), { hardToleranceMm: 1, clearanceMm: 100 });
+  assert.equal(report.hardCount, 0, "no hard clashes on clean stacked storeys");
+  assert.equal(report.clearanceCount, 0, "vertically stacked bearing walls/columns across storeys must not raise clearance noise");
 });

@@ -1033,9 +1033,12 @@ export function Architect3D({
                 const bays = Math.max(1, Math.round(wLen / 1500));
                 const bot = lv.elevation;
                 const h = wall.height;
-                // Bottom & top rails + mid transom
+                // Bottom & top rails + architectural slab-edge spandrel band + mid transom
                 beam(wall.a, wall.b, bot, 55, mullThick, wall.id, "#2e3840", 1, wall.lifecycle?.status);
                 beam(wall.a, wall.b, bot + Math.max(0, h - 55), 55, mullThick, wall.id, "#2e3840", 1, wall.lifecycle?.status);
+                if (h >= 2400) {
+                  beam(wall.a, wall.b, bot + Math.max(0, h - 300), 260, mullThick + 12, wall.id, "#27333d", 1, wall.lifecycle?.status);
+                }
                 if (h > 1800) {
                   beam(wall.a, wall.b, bot + Math.round(h * 0.5), 40, mullThick, wall.id, "#2e3840", 1, wall.lifecycle?.status);
                 }

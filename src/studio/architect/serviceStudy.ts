@@ -2,19 +2,35 @@ import { z } from "zod";
 import { sha256Hex } from "../sha256Hex.ts";
 import type { ArchitectProject } from "./model.ts";
 import {
-  requestedService, routePoints, routingSpecSchema, serviceReportSchema, serviceRoutingBody, type RoutingSpec,
+  requestedService, routePoints, routingSpecSchema, serviceBatchReportSchema, serviceReportSchema, serviceRoutingBody, type BatchProjectSpec, type RoutingSpec,
 } from "./serviceRouting.ts";
 
 const digest = z.string().regex(/^[0-9a-f]{64}$/);
 const routeSchema = requestedService.pick({ id: true, trade: true, size: true }).extend({
   points: routePoints, lengthMm: z.number().int().positive(), bends: z.number().int().nonnegative(),
 }).strict();
-const studySchema = z.object({
+const batchRouteSchema = z.object({
+  id: z.string().min(1).max(48),
+  trade: requestedService.shape.trade,
+  size: requestedService.shape.size,
+  points: routePoints,
+  lengthMm: z.number().int().positive(),
+  bends: z.number().int().nonnegative(),
+}).strict();
+const singleStudySchema = z.object({
   schema: z.literal("xray.service-study/v1"),
   designId: z.string().min(1).max(100), sourceRevision: z.number().int().positive().safe(),
   geometrySha256: digest, inputSha256: digest, contentSha256: digest,
   spec: routingSpecSchema, routes: z.array(routeSchema).min(1).max(32),
 }).strict();
+const batchStudySchema = z.object({
+  schema: z.literal("xray.service-batch-study/v1"),
+  designId: z.string().min(1).max(100), sourceRevision: z.number().int().positive().safe(),
+  geometrySha256: digest, inputSha256: digest, contentSha256: digest,
+  zoneCount: z.number().int().min(1).max(64),
+  spec: routingSpecSchema, routes: z.array(batchRouteSchema).min(1).max(512),
+}).strict();
+const studySchema = z.discriminatedUnion("schema", [singleStudySchema, batchStudySchema]);
 export type SavedStudy = z.infer<typeof studySchema>;
 
 function check(condition: unknown, reason: string): asserts condition {
@@ -40,7 +56,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 // Include physical elements outside the current solver's four obstacle categories:
 // a later stair, roof or fixture also calls for review. Drafting and sheet annotations do not.
 const physical = ["levels", "walls", "columns", "beams", "slabs", "openings", "roofs", "skylights",
-  "stairs", "balustrades", "trusses", "footings", "servicePoints"] as const;
+  "stairs", "elevators", "balustrades", "trusses", "footings", "servicePoints"] as const;
 const metadata = new Set(["name", "revision", "layerId", "notes", "material", "tag", "typeMark", "instanceMark",
   "supplierReference", "repairBasis", "concreteGrade", "reinforcement"]);
 export function serviceGeometryFingerprint(project: ArchitectProject): string {
@@ -108,12 +124,55 @@ export function parseServiceStudy(value: unknown): SavedStudy {
   const parsed = studySchema.safeParse(value);
   check(parsed.success, "The saved service study is incomplete or malformed.");
   const { contentSha256, ...content } = parsed.data;
-  const { designId, sourceRevision, spec, routes } = content;
-  const { request } = serviceRoutingBody(spec);
-  check(hash({ ...request, design: { id: designId, revision: sourceRevision } }) === content.inputSha256 &&
-    hash(content) === contentSha256, "The saved service study has changed. Calculate again.");
-  verifyRoutes(spec, routes, spec.obstacles.map(o => o.box));
+  check(hash(content) === contentSha256, "The saved service study has changed. Calculate again.");
+  if (parsed.data.schema === "xray.service-study/v1") {
+    const { designId, sourceRevision, spec, routes } = parsed.data;
+    const { request } = serviceRoutingBody(spec);
+    check(hash({ ...request, design: { id: designId, revision: sourceRevision } }) === parsed.data.inputSha256,
+      "The saved service study has changed. Calculate again.");
+    verifyRoutes(spec, routes, spec.obstacles.map(o => o.box));
+  }
   return parsed.data;
+}
+
+export function createBatchServiceStudy(
+  project: ArchitectProject,
+  batchSpec: BatchProjectSpec,
+  report: unknown,
+): SavedStudy {
+  const parsed = serviceBatchReportSchema.safeParse(report);
+  check(parsed.success, "Invalid multi-storey service batch report. Calculate routes again.");
+  const r = parsed.data;
+  check(r.zones.length > 0 && batchSpec.zones.length > 0, "Batch study requires at least one routed zone.");
+  const routedRows = r.services.filter(
+    (s): s is typeof s & { trade: "hvac" | "plumbing" | "electrical" | "fire"; size: number[]; points: number[][]; lengthMm: number } =>
+      s.status === "routed" && Boolean(s.trade) && Array.isArray(s.size) && Array.isArray(s.points) && s.points.length >= 2 && typeof s.lengthMm === "number" && s.lengthMm > 0,
+  );
+  check(routedRows.length > 0, "No routed services available to persist in 3D.");
+  const routes = routedRows.slice(0, 512).map((row) =>
+    batchRouteSchema.parse({
+      id: `${row.zone}-${row.id}`.slice(0, 48),
+      trade: row.trade,
+      size: row.size,
+      points: row.points,
+      lengthMm: row.lengthMm,
+      bends: Math.max(0, row.bends ?? 0),
+    }),
+  );
+  const inputSha256 = r.inputSha256 && /^[0-9a-f]{64}$/.test(r.inputSha256)
+    ? r.inputSha256
+    : hash({ batch: batchSpec, design: { id: project.id, revision: project.revision } });
+  const content = {
+    schema: "xray.service-batch-study/v1" as const,
+    designId: project.id,
+    sourceRevision: project.revision,
+    geometrySha256: serviceGeometryFingerprint(project),
+    inputSha256,
+    zoneCount: r.zones.length,
+    spec: batchSpec.zones[0]!.request,
+    routes,
+  };
+  return batchStudySchema.parse({ ...content, contentSha256: hash(content) });
 }
 
 export function createServiceStudy(project: ArchitectProject, spec: RoutingSpec, report: unknown): SavedStudy {

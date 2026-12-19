@@ -780,6 +780,11 @@ test("run_mep_coordination auto-zones multi-storey towers into per-storey-batch 
   f.port.architectAvailable = () => true;
   f.port.architect = async () => ({ project: tower, ready: true, blocked: false, error: null, pendingDraft: false });
   let seenZoneCount = 0;
+  let savedStudyRoutes = 0;
+  f.port.saveServiceStudy = (_proj, study) => {
+    savedStudyRoutes = study.routes.length;
+    return true;
+  };
   f.port.runServiceBatch = async ({ project: batchSpec }) => {
     seenZoneCount = batchSpec.zones.length;
     return {
@@ -808,7 +813,10 @@ test("run_mep_coordination auto-zones multi-storey towers into per-storey-batch 
             label: `${z.id}/${s.id}`,
             trade: s.trade,
             status: "routed" as const,
+            size: s.size,
+            points: [s.start, s.end],
             lengthMm: 6000,
+            bends: 0,
           })),
         ),
       },
@@ -821,6 +829,9 @@ test("run_mep_coordination auto-zones multi-storey towers into per-storey-batch 
   assert.equal(seenZoneCount, 5);
   assert.equal(parsed.mode, "per-storey-batch");
   assert.equal(parsed.status, "routed");
+  assert.equal(parsed.persistedTo3d, true);
+  assert.equal(parsed.persistedRouteCount, 20);
+  assert.equal(savedStudyRoutes, 20);
   assert.equal(parsed.zoneCount, 5);
   assert.equal(parsed.routedCount, 20);
   assert.equal(parsed.failedCount, 0);

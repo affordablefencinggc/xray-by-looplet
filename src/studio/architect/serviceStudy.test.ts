@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { newWall } from "./model.ts";
 import { parseServiceRoutingResult } from "./serviceRouting.ts";
-import { createServiceStudy, parseServiceStudy, serviceStudyCurrent, serviceGeometryFingerprint } from "./serviceStudy.ts";
+import { createBatchServiceStudy, createServiceStudy, parseServiceStudy, serviceStudyCurrent, serviceGeometryFingerprint } from "./serviceStudy.ts";
+import { buildDesignedScene } from "./designedScene.ts";
 import { serviceFixture as fixture } from "./serviceStudy.fixture.ts";
 
 test("a bound report survives readback without files, project snapshot or annotations", () => {
@@ -94,4 +95,56 @@ test("geometry staleness follows physical changes and undo, ignoring labels, ann
   original.stairs = [{ id: "s", revision: 1, name: "Main", levelId: original.levels[0].id, layout: "straight",
     origin: [0, 0], width: 1000, length: 3000, riseMm: 2600 }];
   assert.equal(serviceStudyCurrent(study, original), false);
+});
+
+test("multi-storey batch MEP study validates, round-trips, renders 3D trade meshes, and invalidates on elevator edits", () => {
+  const { project, spec } = fixture();
+  project.walls.push(newWall(project, project.levels[0]!.id, [0, 0], [4000, 0]));
+  const batchSpec = {
+    schema: "xray.service-batch/v1" as const,
+    id: "tower-batch",
+    revision: 1,
+    units: "mm" as const,
+    zones: [{ id: "L01", request: spec }],
+  };
+  const batchReport = {
+    schema: "xray.service-batch-report/v1" as const,
+    id: "tower-batch",
+    revision: 1,
+    units: "mm" as const,
+    bounds: spec.bounds,
+    status: "routed" as const,
+    blocked: [],
+    failed: [],
+    routedCount: 1,
+    routedLengthMm: 1200,
+    scope: "Batch test",
+    obstacles: [],
+    zones: [{ id: "L01", status: "routed" as const, routedLengthMm: 1200 }],
+    services: [{
+      id: "H1",
+      zone: "L01",
+      label: "L01/H1",
+      trade: "hvac" as const,
+      status: "routed" as const,
+      size: [100, 100, 100],
+      points: [[100, 200, 300], [500, 200, 300], [500, 1000, 300]],
+      lengthMm: 1200,
+      bends: 1,
+    }],
+  };
+  const batchStudy = createBatchServiceStudy(project, batchSpec, batchReport);
+  assert.equal(batchStudy.schema, "xray.service-batch-study/v1");
+  assert.deepEqual(parseServiceStudy(JSON.parse(JSON.stringify(batchStudy))), batchStudy);
+  assert.equal(serviceStudyCurrent(batchStudy, project), true);
+
+  const scene = buildDesignedScene(project, { serviceStudy: batchStudy });
+  assert.ok(scene.objects.some((o) => o.id === "mep-mep-hvac"), "persisted MEP batch renders 3D HVAC mesh");
+
+  const withLift = structuredClone(project);
+  withLift.elevators = [{
+    id: "el-1", revision: 1, levelId: project.levels[0]!.id, tag: "L1", name: "Lift 1",
+    kind: "passenger", center: [2000, 2000], shaftWidthMm: 2100, shaftDepthMm: 2300,
+  }];
+  assert.equal(serviceStudyCurrent(batchStudy, withLift), false, "adding an elevator invalidates previous MEP study");
 });

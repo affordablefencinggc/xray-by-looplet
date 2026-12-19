@@ -1,6 +1,7 @@
 import { ArchitectPreparationRejected } from './actionOutcome.ts';
 import { z } from "zod";
 import { defaultLayers, NCC_MIN_STAIR_GOING_MM, newWall, validateProject, type ArchitectProject, type Point } from "../architect/model.ts";
+import { WALL_TYPE_PRESETS } from "../architect/wallPresets.ts";
 import { withDesignSourceTag } from "../formats/ifcMaterialBridge.ts";
 
 const id = z.string().min(1).max(100);
@@ -56,8 +57,28 @@ const servicePointType = z.enum([
   "downpipe", "stormwater-outlet", "garden-tap", "meter-box", "switchboard",
   "nbn", "gas-meter", "hot-water-unit", "ac-condenser", "solar-inverter", "rainwater-tank",
 ]);
+const wallPresetSchema = z.enum([
+  "curtain-wall", "curtain-wall-150", "glass",
+  "concrete", "concrete-200",
+  "blockwork", "blockwork-140",
+  "timber", "timber-stud-90", "timber-stud-70",
+  "brick", "brick-veneer-260", "double-brick-230", "single-brick-110",
+]);
+const WALL_PRESET_ALIAS: Record<string, string> = {
+  "curtain-wall": "curtain-wall-150",
+  glass: "curtain-wall-150",
+  concrete: "concrete-200",
+  blockwork: "blockwork-140",
+  timber: "timber-stud-90",
+  brick: "brick-veneer-260",
+};
+function resolveWallPreset(preset?: string) {
+  if (!preset) return null;
+  const targetId = WALL_PRESET_ALIAS[preset] ?? preset;
+  return WALL_TYPE_PRESETS.find((item) => item.id === targetId) ?? null;
+}
 export const architectOperationSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("wall"), ...reference, levelId: id, a: point, b: point, heightMm: positive.optional(), thicknessMm: positive.optional(), bulgeMm: z.number().finite().min(-50000).max(50000).optional(), name: name.optional(), templateWallId: id.optional(), attachTopToRoof: z.boolean().optional() }).strict(),
+  z.object({ kind: z.literal("wall"), ...reference, levelId: id, a: point, b: point, heightMm: positive.optional(), thicknessMm: positive.optional(), bulgeMm: z.number().finite().min(-50000).max(50000).optional(), name: name.optional(), templateWallId: id.optional(), wallPreset: wallPresetSchema.optional(), facade: wallPresetSchema.optional(), attachTopToRoof: z.boolean().optional() }).strict(),
   z.object({ kind: z.literal("door"), ...opening, openingType: doorOpeningType.optional() }).strict(),
   z.object({ kind: z.literal("window"), ...opening, openingType: windowOpeningType.optional(), sillMm: z.number().finite().nonnegative().max(1e6) }).strict(),
   z.object({ kind: z.literal("line"), ...reference, levelId: id, a: point, b: point }).strict(),
@@ -135,11 +156,12 @@ export const architectOperationSchema = z.discriminatedUnion("kind", [
   }).strict(),
   z.object({ kind: z.literal("roof"), ...reference, levelId: id, points: polygon, offsetMm: coordinate.optional(), eavesMm: eaves.optional(), pitchDeg: pitch.optional(), gableEdges: gableEdges.optional(), name: name.optional() }).strict(),
   /** Closed wall loop around a polygon on one level; one wall per edge. */
-  z.object({ kind: z.literal("footprint"), levelId: id, points: polygon, heightMm: positive.optional(), name: name.optional(), templateWallId: id.optional() }).strict(),
+  z.object({ kind: z.literal("footprint"), levelId: id, points: polygon, heightMm: positive.optional(), name: name.optional(), templateWallId: id.optional(), wallPreset: wallPresetSchema.optional(), facade: wallPresetSchema.optional() }).strict(),
   /** Repeat a footprint over N storeys: new levels stacked on the base, walls on every storey, optional slabs and a top roof. */
   z.object({
     kind: z.literal("extrude"), points: polygon, storeys: z.number().int().min(1).max(100), storeyHeightMm: positive.optional(),
     baseLevelId: id.optional(), levelNamePrefix: z.string().trim().min(1).max(60).optional(), slabs: z.boolean().optional(),
+    wallPreset: wallPresetSchema.optional(), facade: wallPresetSchema.optional(),
     roof: z.union([z.literal(false), z.object({ pitchDeg: pitch.optional(), eavesMm: eaves.optional(), gableEdges: gableEdges.optional() }).strict()]).optional(),
   }).strict(),
 ]);
@@ -293,14 +315,17 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
     if (!found) throw Error("Choose an existing design level or an earlier level operation reference.");
     return found;
   };
-  const wallLayers = (templateWallId?: string) => {
+  const wallLayers = (templateWallId?: string, presetKey?: string) => {
     const template = templateWallId ? draft.walls.find(wall => wall.id === templateWallId) : null;
     if (templateWallId && !template) throw Error("Wall assembly template was not found.");
-    return { template, layers: (template ? structuredClone(template.layers) : defaultLayers()).map(layer => ({ ...layer, id: makeId() })) };
+    const preset = !template ? resolveWallPreset(presetKey) : null;
+    const source = template ? structuredClone(template.layers) : preset ? preset.buildLayers() : defaultLayers();
+    return { template, preset, layers: source.map(layer => ({ ...layer, id: makeId() })) };
   };
-  const addWall = (levelId: string, a: Point, b: Point, options: { heightMm?: number; thicknessMm?: number; bulgeMm?: number; name?: string; templateWallId?: string; attachTopToRoof?: boolean }) => {
-    if (options.thicknessMm !== undefined && options.templateWallId) throw Error('Choose an explicit wall thickness or an assembly template, not both.');
-    const { template, layers } = wallLayers(options.templateWallId);
+  const addWall = (levelId: string, a: Point, b: Point, options: { heightMm?: number; thicknessMm?: number; bulgeMm?: number; name?: string; templateWallId?: string; wallPreset?: string; facade?: string; attachTopToRoof?: boolean }) => {
+    const presetKey = options.wallPreset ?? options.facade;
+    if (options.thicknessMm !== undefined && (options.templateWallId || presetKey)) throw Error('Choose an explicit wall thickness or an assembly template/preset, not both.');
+    const { template, preset, layers } = wallLayers(options.templateWallId, presetKey);
     if (options.thicknessMm !== undefined) layers.splice(0, layers.length, { ...layers[0], name: 'Unspecified wall material', thickness: options.thicknessMm, densityKgM3: null, rateM2: null, supplierReference: '', rateRevision: '', hatch: 'none' });
     const wall = newWall(draft, levelId, a, b, layers);
     wall.id = makeId();
@@ -309,7 +334,7 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
     if (options.bulgeMm !== undefined && Math.abs(options.bulgeMm) >= 1) wall.bulgeMm = options.bulgeMm;
     if (options.attachTopToRoof !== undefined) wall.attachTopToRoof = options.attachTopToRoof;
     draft.walls.push(wall);
-    if (!template) notices.push(options.thicknessMm !== undefined ? `Wall ${wall.id} uses an explicit thickness with unspecified, unpriced material. Thickness is not verified source measurement.` : `Wall ${wall.id} uses the existing unpriced default assembly. Review its layers and dimensions.`);
+    if (!template && !preset) notices.push(options.thicknessMm !== undefined ? `Wall ${wall.id} uses an explicit thickness with unspecified, unpriced material. Thickness is not verified source measurement.` : `Wall ${wall.id} uses the existing unpriced default assembly. Review its layers and dimensions.`);
     return wall;
   };
   const addLevel = (levelName: string, elevation: number, height: number) => {
@@ -330,7 +355,7 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
     draft.roofs.push(roof);
     return roof;
   };
-  const footprintWalls = (levelId: string, points: Point[], options: { heightMm?: number; name?: string; templateWallId?: string }) =>
+  const footprintWalls = (levelId: string, points: Point[], options: { heightMm?: number; name?: string; templateWallId?: string; wallPreset?: string; facade?: string }) =>
     points.map((a, index) => addWall(levelId, a, points[(index + 1) % points.length], { ...options, name: options.name ? `${options.name} ${index + 1}` : undefined }));
   for (const operation of args.operations) {
     if ("ref" in operation && operation.ref && refs.has(operation.ref)) throw Error("Operation references must be unique within a batch.");
@@ -613,14 +638,15 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
         index === 0 && base ? base : addLevel(`${prefix} ${draft.levels.length + 1}`, start + index * height, height));
       for (const [index, storey] of levels.entries()) {
         if (storey !== base) created.push({ kind: "level", id: storey.id });
-        for (const wall of footprintWalls(storey.id, operation.points, { heightMm: storey === base ? undefined : height })) created.push({ kind: "wall", id: wall.id });
+        for (const wall of footprintWalls(storey.id, operation.points, { heightMm: storey === base ? undefined : height, wallPreset: operation.wallPreset, facade: operation.facade })) created.push({ kind: "wall", id: wall.id });
         if (operation.slabs) created.push({ kind: "slab", id: addSlab(storey.id, operation.points, 150, 0, `${storey.name} slab`, "Concrete").id });
         if (index === levels.length - 1 && operation.roof !== false) {
           const roof = operation.roof || {};
           created.push({ kind: "roof", id: addRoof(storey.id, operation.points, storey.height, roof.eavesMm ?? DEFAULT_EAVES_MM, roof.pitchDeg ?? DEFAULT_PITCH_DEG, roof.gableEdges ?? [], `${storey.name} roof`).id });
         }
       }
-      notices.push(`Extruded ${operation.storeys} storey(s) of ${operation.points.length} walls at ${height} mm; storey heights and assemblies are design assumptions for review.`);
+      const facadeNote = operation.wallPreset ?? operation.facade ? ` using ${operation.wallPreset ?? operation.facade} facade assembly` : "";
+      notices.push(`Extruded ${operation.storeys} storey(s) of ${operation.points.length} walls at ${height} mm${facadeNote}; storey heights and assemblies are design assumptions for review.`);
       continue;
     }
     if ("ref" in operation && operation.ref) refs.set(operation.ref, entityId);
@@ -657,7 +683,7 @@ export const architectEditOperationSchema = z.discriminatedUnion("kind", [
   /** Removes one entity by ID. Removing a wall also removes its hosted openings and dimensions; a level must be empty first. */
   z.object({ kind: z.literal("remove"), id }).strict(),
   z.object({ kind: z.literal("move-wall"), id, a: point.optional(), b: point.optional() }).strict(),
-  z.object({ kind: z.literal("set-wall"), id, name: name.optional(), heightMm: positive.optional(), bulgeMm: z.number().finite().min(-50000).max(50000).nullable().optional(), templateWallId: id.optional() }).strict(),
+  z.object({ kind: z.literal("set-wall"), id, name: name.optional(), heightMm: positive.optional(), bulgeMm: z.number().finite().min(-50000).max(50000).nullable().optional(), templateWallId: id.optional(), wallPreset: wallPresetSchema.optional(), facade: wallPresetSchema.optional() }).strict(),
   z.object({ kind: z.literal("set-level"), id, name: levelName.optional(), elevationMm: coordinate.optional(), heightMm: positive.optional() }).strict(),
   z.object({ kind: z.literal("set-slab"), id, name: name.optional(), thicknessMm: positive.optional(), offsetMm: coordinate.optional(), material: z.string().trim().max(100).optional(), points: polygon.optional() }).strict(),
   z.object({ kind: z.literal("set-roof"), id, name: name.optional(), offsetMm: coordinate.optional(), eavesMm: eaves.optional(), pitchDeg: pitch.optional(), gableEdges: gableEdges.optional(), points: polygon.optional() }).strict(),
@@ -760,7 +786,8 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
     } else if (operation.kind === "set-wall") {
       const patch = defined({ name: operation.name, height: operation.heightMm });
       const hasBulge = operation.bulgeMm !== undefined;
-      requireChange({ ...patch, ...(operation.templateWallId ? { templateWallId: operation.templateWallId } : {}), ...(hasBulge ? { bulgeMm: operation.bulgeMm } : {}) }, "Changing a wall");
+      const presetKey = operation.wallPreset ?? operation.facade;
+      requireChange({ ...patch, ...(operation.templateWallId ? { templateWallId: operation.templateWallId } : {}), ...(presetKey ? { presetKey } : {}), ...(hasBulge ? { bulgeMm: operation.bulgeMm } : {}) }, "Changing a wall");
       const wall = find("walls", operation.id, "wall");
       if (operation.templateWallId) {
         if (operation.templateWallId === wall.id) throw Error("A wall cannot use itself as its assembly template.");
@@ -768,6 +795,11 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
         if (!template) throw Error("Wall assembly template was not found.");
         wall.layers = structuredClone(template.layers).map(layer => ({ ...layer, id: makeId() }));
         notices.push(`Wall ${wall.id} now uses the assembly of wall ${template.id}; its thickness follows that assembly.`);
+      } else if (presetKey) {
+        const preset = resolveWallPreset(presetKey);
+        if (!preset) throw Error(`Unknown wall preset "${presetKey}".`);
+        wall.layers = preset.buildLayers().map(layer => ({ ...layer, id: makeId() }));
+        notices.push(`Wall ${wall.id} now uses the ${preset.label} assembly.`);
       }
       if (operation.bulgeMm !== undefined) {
         if (operation.bulgeMm === null || Math.abs(operation.bulgeMm) < 1) delete wall.bulgeMm;
