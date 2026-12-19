@@ -68,8 +68,8 @@ export type AssistantRequest = z.infer<typeof assistantRequestSchema>;
 export const assistantSourceSchema = z.object({ title: z.string().max(500), url: z.string().max(4000).url().refine(v => { const u = new URL(v); return ["http:", "https:"].includes(u.protocol) && !u.username && !u.password; }) }).strict();
 export const assistantResponseSchema = z.object({
   requestId: z.string().uuid(), content: z.object({ role: z.literal("model"), parts: z.array(assistantPartSchema).min(1).max(ASSISTANT_LIMITS.parts) }).strict(),
-  // ChatGPT-Codex identifies the managed route. The CLI chooses its model at runtime.
-  sources: z.array(assistantSourceSchema).max(50), model: z.string().regex(/^(?:(gemini|MiniMax)-[A-Za-z0-9._-]{1,100}|ChatGPT-Codex)$/),
+  // ChatGPT-Codex and Claude-OAuth identify managed browser-OAuth routes.
+  sources: z.array(assistantSourceSchema).max(50), model: z.string().regex(/^(?:(gemini|MiniMax)-[A-Za-z0-9._-]{1,100}|ChatGPT-Codex|Claude-OAuth)$/),
   totalTokens: z.number().int().nonnegative().safe().optional(),
   /** The provider's own input and output counts for this response. Present only when the provider reported both and they add up to totalTokens. */
   inputTokens: z.number().int().nonnegative().safe().optional(),

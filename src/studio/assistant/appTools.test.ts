@@ -162,6 +162,7 @@ test("SDK-free tools expose strict schemas; project context reports real recover
     'update_site_survey', 'create_bcf_issue', 'add_priced_line', 'update_scope_checklist', 'add_project_memory_note',
     'run_mep_coordination',
     'generate_parametric_tower', 'run_structural_analysis', 'run_code_compliance_audit', 'run_qs_cost_plan',
+    'xray_bootstrap', 'get_engineering_playbook', 'get_run_state', 'start_run', 'claim_step', 'complete_step', 'close_run',
   ]);
   for (const tool of f.tools) { assert.equal(tool.inputSchema.type, "object"); assert.equal(tool.inputSchema.additionalProperties, false); }
   f.state.hydrationStatus = "error"; f.state.persistenceRecoveryBlocked = true;

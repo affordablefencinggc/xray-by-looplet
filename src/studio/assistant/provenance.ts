@@ -9,7 +9,7 @@ import { ASSISTANT_OPERATING_MANUAL } from './skills.ts';
  */
 export const instructionProvenanceSchema = z.object({
   manualSha256: z.string().regex(/^[a-f0-9]{64}$/), manualBytes: z.number().int().positive().safe(),
-  policyVersion: z.string().min(1).max(80), workflowVersion: z.string().min(1).max(80), provider: z.enum(['gemini', 'minimax', 'chatgpt']),
+  policyVersion: z.string().min(1).max(80), workflowVersion: z.string().min(1).max(80), provider: z.enum(['gemini', 'minimax', 'chatgpt', 'claude']),
 }).strict();
 export type InstructionProvenance = z.infer<typeof instructionProvenanceSchema>;
 

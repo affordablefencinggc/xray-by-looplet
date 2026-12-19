@@ -5,8 +5,10 @@ mod assistant_ai;
 mod bundled_engine;
 mod cad;
 mod chatgpt;
+mod claude;
 mod handover;
 mod material_ai;
+mod mcp_http;
 mod minimax_ai;
 mod voice;
 #[cfg(target_os = "windows")]
@@ -1226,6 +1228,8 @@ pub fn run() {
         .manage(MaterialAiState::default())
         .manage(assistant_ai::AssistantAiState::default())
         .manage(chatgpt::ChatGptState::default())
+        .manage(claude::ClaudeState::default())
+        .manage(mcp_http::McpHttpState::default())
         .manage(minimax_ai::MinimaxState::default())
         .manage(cad::CadState::default())
         .manage(CadViewInvocationState::default())
@@ -1240,6 +1244,7 @@ pub fn run() {
             app.manage(engine);
             app.state::<minimax_ai::MinimaxState>()
                 .load_saved(app.path().app_config_dir().ok());
+            mcp_http::start_local_mcp_http(app.state::<mcp_http::McpHttpState>().inner().clone());
             #[cfg(target_os = "windows")]
             if let Some(window) = app.get_webview_window("main") {
                 window_chrome::apply(&window.as_ref().window());
@@ -1259,6 +1264,7 @@ pub fn run() {
                 window.state::<CadViewInvocationState>().cancel_all();
                 window.state::<cad::CadState>().cancel_all();
                 window.state::<chatgpt::ChatGptState>().cancel_all();
+                window.state::<claude::ClaudeState>().cancel_all();
                 window
                     .state::<assistant_ai::AssistantAiState>()
                     .cancel_all();
@@ -1277,6 +1283,11 @@ pub fn run() {
             chatgpt::xray_chatgpt_connection,
             chatgpt::xray_chatgpt_turn,
             chatgpt::xray_chatgpt_cancel,
+            claude::xray_claude_connection,
+            claude::xray_claude_turn,
+            claude::xray_claude_cancel,
+            mcp_http::xray_mcp_http_status,
+            mcp_http::xray_mcp_http_configure,
             minimax_ai::xray_minimax_status,
             minimax_ai::xray_minimax_turn,
             minimax_ai::xray_configure_minimax,
@@ -1304,6 +1315,7 @@ pub fn run() {
                 app.state::<cad::CadState>().cancel_all();
                 app.state::<assistant_ai::AssistantAiState>().cancel_all();
                 app.state::<chatgpt::ChatGptState>().cancel_all();
+                app.state::<claude::ClaudeState>().cancel_all();
             }
         });
 }

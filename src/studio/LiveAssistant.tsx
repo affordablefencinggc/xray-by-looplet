@@ -51,6 +51,8 @@ import { useAssistantPointer } from "./assistant/assistantPointer";
 import { useStudio } from "./store";
 import { isProjectAiOff, subscribeAiPrivacy } from "./aiPrivacy";
 import { ChatGptConnect, CHATGPT_CONNECTION_CHANGED } from "./assistant/ChatGptConnect";
+import { ClaudeConnect, CLAUDE_CONNECTION_CHANGED } from "./assistant/ClaudeConnect";
+import { XRAY_MCP_CATALOG_VERSION } from "./assistant/mcpGovernance";
 import { CANVAS_FOCUS_EVENT } from "./canvasFocus";
 import { assistantProjectScopeMatches, assistantUiForProject, assistantUiForStoredProject, useLiveAssistant } from "./liveAssistantState";
 import { PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity, withProjectActivity } from "./projectActivity.ts";
@@ -276,7 +278,11 @@ export function LiveAssistant() {
       setRefresh(value => value + 1);
     };
     window.addEventListener(CHATGPT_CONNECTION_CHANGED, refreshChatGpt);
-    return () => window.removeEventListener(CHATGPT_CONNECTION_CHANGED, refreshChatGpt);
+    window.addEventListener(CLAUDE_CONNECTION_CHANGED, refreshChatGpt);
+    return () => {
+      window.removeEventListener(CHATGPT_CONNECTION_CHANGED, refreshChatGpt);
+      window.removeEventListener(CLAUDE_CONNECTION_CHANGED, refreshChatGpt);
+    };
   }, [chat.error]);
   const input = useRef<HTMLTextAreaElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -1119,7 +1125,16 @@ export function LiveAssistant() {
             >
               <Bot size={19} />
               <span>
-                <strong>Live assistant</strong>
+                <strong>
+                  Live assistant{" "}
+                  <span
+                    className="assistant-mcp-version-badge"
+                    style={{ fontSize: "10px", fontWeight: 600, opacity: 0.72, marginLeft: "4px" }}
+                    title="Active X-Ray MCP catalog version and exposed tool count"
+                  >
+                    MCP {XRAY_MCP_CATALOG_VERSION} · {connection.names.length}t
+                  </span>
+                </strong>
                 <small>
                   <i className={statusDisplay.ready ? "is-ready" : ""} />
                   {statusLabel}
@@ -1718,6 +1733,7 @@ export function LiveAssistant() {
               <div className="assistant-connection-settings">
                 <SectionJump scope=".assistant-connection-settings" targets={ASSISTANT_SETTINGS_SECTIONS} />
                 <ChatGptConnect mode="settings" disabled={chat.busy || readingImages || switching} onReady={chatGptReady} />
+                <ClaudeConnect mode="settings" disabled={chat.busy || readingImages || switching} onReady={chatGptReady} />
                 <fieldset className="assistant-diagram-settings"><legend>Developer mode</legend>
                   <label><input type="checkbox" checked={developerMode.enabled} onChange={event=>setDeveloperMode(event.target.checked)}/>Review assistant performance after each task</label>
                   <small>Off by default. When enabled, adds a brief internal self-review of the result, mistakes and improvements. Changes apply to the next task; project permissions stay the same.</small>

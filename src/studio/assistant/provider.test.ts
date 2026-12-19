@@ -23,6 +23,12 @@ test("the type guard accepts the shipped providers", () => {
   assert.equal(isAssistantProvider("gemini"), true);
   assert.equal(isAssistantProvider("minimax"), true);
   assert.equal(isAssistantProvider("chatgpt"), true);
+  assert.equal(isAssistantProvider("claude"), true);
+  assert.equal(readProvider("claude"), "claude");
+  assert.equal(providerLabel("claude"), "Claude");
+  assert.equal(providerEndpoint("claude"), "/api/claude-ai");
+  assert.equal(providerSupportsTool("claude", "generate_parametric_tower"), true);
+  assert.equal(providerSupportsTool("claude", "generate_render_visualisation"), false);
   assert.equal(readProvider("chatgpt"), "chatgpt");
   assert.equal(providerLabel("chatgpt"), "ChatGPT");
   assert.equal(providerEndpoint("chatgpt"), "/api/chatgpt-ai");

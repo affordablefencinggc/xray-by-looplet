@@ -6,6 +6,7 @@ import { assistantToolAllowed } from './skills';
 import { checkProfessionalAction } from './workPacket';
 import { providerSupportsTool, providerToolError, useAssistantProvider, type AssistantProvider } from './provider';
 import type { ActiveToolStage } from './stageRouter';
+import { useMcpGovernance } from './mcpGovernance';
 
 export const useAssistantConnection = create<{ connected: boolean; names: string[]; stage: ActiveToolStage; error: string | null }>(() => ({
   connected: false,
@@ -43,6 +44,7 @@ export async function getAssistantMcp() {
       };
       const session = await connectAppMcp([...appTools, webSearch], {
         initialStage: useAssistantConnection.getState().stage,
+        getGovernancePolicy: () => useMcpGovernance.getState().policy,
         onToolsChanged: (tools, stage) => {
           useAssistantConnection.setState({ stage, names: tools.map(tool => tool.name) });
         },

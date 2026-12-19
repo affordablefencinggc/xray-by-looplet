@@ -51,6 +51,8 @@ import { autoSizeFailingStructuralMembers, runStructuralAnalysis } from "../arch
 import { runEgressAndAccessAudit } from "../architect/egressAndAccessSolver.ts";
 import { runMepPhysicsSizing, verticalRisersToStudyRoutes } from "../architect/mepPhysicsSolver.ts";
 import { compareAiqsCostPlans, runAiqsCostPlan } from "../architect/aiqsCostEngine.ts";
+import { XRAY_ENGINEERING_PLAYBOOK, XRAY_MCP_CATALOG_VERSION, useMcpGovernance } from "./mcpGovernance.ts";
+import { claimStep, closeRun, completeStep, getRunState, startRun } from "./mcpRunRecord.ts";
 import { readBrowserPriceBooks, type PriceBookSession } from "../pricing/priceBooks.ts";
 import type { BackupSummary } from "../projectBackupStorage.ts";
 import { displayProjectName } from "../projectIdentity.ts";
@@ -1956,6 +1958,152 @@ export function createAppTools(port: AppToolPort): AppTool[] {
           })),
           disclaimer: report.disclaimer,
         });
+      },
+    ),
+    tool(
+      "xray_bootstrap",
+      "Call first in any new session or connected AI app (ChatGPT, Claude, Codex, Cursor, Gemini). Returns active project identity, workspace pane, live G0..G5 readiness gates, active MCP governance policy (Grant Level, Plan Mode, Tool Groups), any open engineering run checkpoint, and the ordered engineering workflow playbook.",
+      objectSchema({}, []),
+      async () => {
+        const state = await port.getState();
+        const gates = evaluateProjectGates({
+          projectId: state.job.id,
+          projectRevision: state.job.revision,
+          persistenceHydrated: state.persistenceHydrated,
+          persistenceRecoveryBlocked: state.persistenceRecoveryBlocked,
+          persistenceError: state.persistenceError,
+          job: state.job,
+          storage: (port.storage ?? null) as Storage | null,
+          priceBooksSession: port.priceBooks ? port.priceBooks(state.job.id) : null,
+        });
+        const runs = getRunState(state.job.id, undefined, port.storage);
+        const governance = useMcpGovernance.getState().policy;
+        return text({
+          server: "xray-workspace",
+          catalog: XRAY_MCP_CATALOG_VERSION,
+          project: {
+            id: state.job.id,
+            name: displayProjectName(state.job.name),
+            revision: state.job.revision,
+            pane: state.pane,
+            hydration: state.hydrationStatus,
+            documentCount: state.job.documents.length,
+          },
+          governance,
+          gates: {
+            passedCount: gates.passedCount,
+            totalGates: gates.totalGates,
+            blockingGates: gates.blockingGates,
+            holdGates: gates.holdGates,
+            recommendedNextTools: gates.recommendedNextTools,
+          },
+          runState: {
+            openRunCount: runs.openRuns.length,
+            activeRun: runs.activeRun,
+            nextAction: runs.nextAction,
+          },
+          playbook: XRAY_ENGINEERING_PLAYBOOK,
+        });
+      },
+    ),
+    tool(
+      "get_engineering_playbook",
+      "Return X-Ray's deterministic engineering workflow recipes (High-Rise Parametric Tower, Structural Analysis & Auto-Size, NCC 2D Dijkstra Egress, MEP Vertical Risers, AIQS Cost Plan, Plan-Trace Takeoff) and hard professional boundaries.",
+      objectSchema({}, []),
+      async () => text(XRAY_ENGINEERING_PLAYBOOK),
+    ),
+    tool(
+      "get_run_state",
+      "Read open multi-step engineering runs for the current project so work survives dropped connections, new chats, or switching between ChatGPT and Claude.",
+      objectSchema({ expectedJobId: id, runId: id }, ["expectedJobId"]),
+      async input => {
+        const args = z.object({ expectedJobId: idSchema, runId: idSchema.optional() }).strict().parse(input);
+        checkProject(await port.getState(), args.expectedJobId);
+        return text(getRunState(args.expectedJobId, args.runId, port.storage));
+      },
+    ),
+    tool(
+      "start_run",
+      "Start a durable multi-step engineering run on this project (or replay an existing open run of the same kind/idempotencyKey).",
+      objectSchema(
+        {
+          expectedJobId: id,
+          kind: { type: "string", minLength: 1, maxLength: 60 },
+          title: { type: "string", minLength: 1, maxLength: 200 },
+          steps: {
+            type: "array",
+            minItems: 1,
+            maxItems: 30,
+            items: objectSchema(
+              { key: { type: "string", minLength: 1, maxLength: 60 }, title: { type: "string", minLength: 1, maxLength: 160 } },
+              ["key", "title"],
+            ),
+          },
+          idempotencyKey: { type: "string", minLength: 1, maxLength: 120 },
+        },
+        ["expectedJobId", "kind", "title", "steps"],
+      ),
+      async input => {
+        const raw = input as Record<string, unknown>;
+        checkProject(await port.getState(), typeof raw?.expectedJobId === "string" ? raw.expectedJobId : undefined);
+        return text(startRun(raw as Parameters<typeof startRun>[0], port.storage));
+      },
+    ),
+    tool(
+      "claim_step",
+      "Claim a pending step in an open engineering run (returns a deterministic writeKey; pass takeOver: true to resume a step left by another chat or model).",
+      objectSchema(
+        {
+          expectedJobId: id,
+          runId: id,
+          stepKey: { type: "string", minLength: 1, maxLength: 60 },
+          actor: { type: "string", minLength: 1, maxLength: 80 },
+          takeOver: { type: "boolean" },
+        },
+        ["expectedJobId", "runId", "stepKey"],
+      ),
+      async input => {
+        const raw = input as Record<string, unknown>;
+        checkProject(await port.getState(), typeof raw?.expectedJobId === "string" ? raw.expectedJobId : undefined);
+        return text(claimStep(raw as Parameters<typeof claimStep>[0], port.storage));
+      },
+    ),
+    tool(
+      "complete_step",
+      "Record a verified step completion (or failure) in an open engineering run and advance nextAction.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          runId: id,
+          stepKey: { type: "string", minLength: 1, maxLength: 60 },
+          resultRef: { type: "string", maxLength: 240 },
+          note: { type: "string", maxLength: 400 },
+          failed: { type: "boolean" },
+          nextAction: { type: "string", maxLength: 300 },
+        },
+        ["expectedJobId", "runId", "stepKey"],
+      ),
+      async input => {
+        const raw = input as Record<string, unknown>;
+        checkProject(await port.getState(), typeof raw?.expectedJobId === "string" ? raw.expectedJobId : undefined);
+        return text(completeStep(raw as Parameters<typeof completeStep>[0], port.storage));
+      },
+    ),
+    tool(
+      "close_run",
+      "Close an engineering run as done (requires all steps done) or cancelled.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          runId: id,
+          outcome: { enum: ["done", "cancelled"] },
+        },
+        ["expectedJobId", "runId", "outcome"],
+      ),
+      async input => {
+        const raw = input as Record<string, unknown>;
+        checkProject(await port.getState(), typeof raw?.expectedJobId === "string" ? raw.expectedJobId : undefined);
+        return text(closeRun(raw as Parameters<typeof closeRun>[0], port.storage));
       },
     ),
   ];

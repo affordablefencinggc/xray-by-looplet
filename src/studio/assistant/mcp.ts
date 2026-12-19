@@ -5,6 +5,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema, ToolListChangedNotificat
 import { checkProfessionalAction } from './workPacket.ts';
 import type { GateRejectionPacket } from './gateEngine.ts';
 import { checkStageToolScope, filterToolsForStage, type ActiveToolStage } from './stageRouter.ts';
+import { evaluateMcpGovernanceCall, filterToolsByGovernance, type McpGovernancePolicy } from './mcpGovernance.ts';
 
 export type AssistantTool = {
   name: string;
@@ -18,6 +19,10 @@ export type AppMcpOptions = {
   initialStage?: ActiveToolStage;
   /** Optional server-side domain gate evaluator checked inside CallToolRequestSchema before execution. */
   evaluateGate?: (toolName: string, args: Record<string, unknown>) => GateRejectionPacket | null | Promise<GateRejectionPacket | null>;
+  /** Optional live MCP governance policy (Grant Levels, Tool Groups, Plan Mode brake). */
+  getGovernancePolicy?: () => McpGovernancePolicy;
+  /** True when serving an external AI app connection (tighter grant-level messaging). */
+  isExternalClient?: boolean;
   /** Called whenever MCP `notifications/tools/list_changed` refreshes the client tool list. */
   onToolsChanged?: (tools: Tool[], stage: ActiveToolStage) => void;
 };
@@ -34,7 +39,10 @@ export async function connectAppMcp(tools: readonly AssistantTool[], options: Ap
     { capabilities: { tools: { listChanged: true } } },
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => {
-    const visible = filterToolsForStage(tools, currentStage);
+    const stageVisible = filterToolsForStage(tools, currentStage);
+    const visible = options.getGovernancePolicy
+      ? filterToolsByGovernance(stageVisible, options.getGovernancePolicy())
+      : stageVisible;
     return { tools: visible.map(({ name, description, inputSchema }) => ({ name, description, inputSchema } as Tool)) };
   });
   server.setRequestHandler(CallToolRequestSchema, async request => {
@@ -49,6 +57,20 @@ export async function connectAppMcp(tools: readonly AssistantTool[], options: Ap
       const rawArgs = (request.params.arguments && typeof request.params.arguments === 'object' && !Array.isArray(request.params.arguments))
         ? (request.params.arguments as Record<string, unknown>)
         : {};
+      if (options.getGovernancePolicy) {
+        const decision = evaluateMcpGovernanceCall(tool.name, options.getGovernancePolicy(), { isExternalClient: options.isExternalClient });
+        if (decision.action === 'refuse') {
+          return {
+            isError: true,
+            content: [{ type: 'text' as const, text: JSON.stringify({ ok: false, code: decision.code, group: decision.group ?? null, applied: false, message: decision.message }) }],
+          } as CallToolResult;
+        }
+        if (decision.action === 'preview') {
+          return {
+            content: [{ type: 'text' as const, text: JSON.stringify({ ok: true, planMode: decision.code === 'PLAN_MODE_ACTIVE', code: decision.code, group: decision.group ?? null, applied: false, tool: tool.name, preview: rawArgs, message: decision.message }) }],
+          } as CallToolResult;
+        }
+      }
       if (options.evaluateGate) {
         const rejection = await options.evaluateGate(tool.name, rawArgs);
         if (rejection) {
@@ -69,6 +91,13 @@ export async function connectAppMcp(tools: readonly AssistantTool[], options: Ap
     setStage: async (nextStage: ActiveToolStage): Promise<Tool[]> => {
       if (nextStage === currentStage) return handle.tools;
       currentStage = nextStage;
+      await server.sendToolListChanged();
+      const refreshed = await client.listTools();
+      handle.tools = refreshed.tools;
+      options.onToolsChanged?.(refreshed.tools, currentStage);
+      return refreshed.tools;
+    },
+    refreshTools: async (): Promise<Tool[]> => {
       await server.sendToolListChanged();
       const refreshed = await client.listTools();
       handle.tools = refreshed.tools;
