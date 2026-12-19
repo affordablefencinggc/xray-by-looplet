@@ -42,8 +42,8 @@ import {
 import { rooms as detectDesignRooms } from "../architect/geometry.ts";
 import type { ArchitectProject } from "../architect/model.ts";
 import { checkServicePoints } from "../architect/servicePoints.ts";
-import { seedFromDesignServices, seedMultiTradeStarter } from "../architect/servicePointSeeds.ts";
-import { requestServiceRouting, routingSpecSchema, type RoutingSpec } from "../architect/serviceRouting.ts";
+import { seedFromDesignServices, seedMultiStoreyBatch, seedMultiTradeStarter } from "../architect/servicePointSeeds.ts";
+import { requestServiceBatch, requestServiceRouting, routingSpecSchema, type RoutingSpec } from "../architect/serviceRouting.ts";
 import { readBrowserPriceBooks, type PriceBookSession } from "../pricing/priceBooks.ts";
 import type { BackupSummary } from "../projectBackupStorage.ts";
 import { displayProjectName } from "../projectIdentity.ts";
@@ -115,6 +115,8 @@ export type AppToolPort = {
   setStage?(stage: ActiveToolStage): Promise<void> | void;
   /** Optional override for live Python A* MEP service routing (defaults to requestServiceRouting). */
   runServiceRouting?: typeof requestServiceRouting;
+  /** Optional override for live multi-storey Python A* MEP batch routing (defaults to requestServiceBatch). */
+  runServiceBatch?: typeof requestServiceBatch;
 };
 const idSchema = z.string().min(1).max(100);
 const emptySchema = z.object({}).strict();
@@ -1380,11 +1382,12 @@ export function createAppTools(port: AppToolPort): AppTool[] {
     ),
     tool(
       "run_mep_coordination",
-      "Run live 3D A* MEP multi-trade service routing (HVAC, Electrical, Plumbing, Fire) through X-Ray's Python coordination engine against the active saved design's real walls, columns, beams, slabs, footings, and roof trusses, AND return deterministic service-point clash findings (footing-clash, door-swing-clash, gutter-without-downpipe). Mode defaults to 'multi-trade-starter' (auto-seeds 4 coordinated trades across the real ceiling plenum), 'from-service-points' (routes from placed servicePoints), or 'custom' (pass a validated xray.services/v1 customSpec). Read-only analysis — does not mutate the project; use edit_architect_elements (move-service-point) to resolve any clashes reported.",
+      "Run live 3D A* MEP multi-trade service routing (HVAC, Electrical, Plumbing, Fire) through X-Ray's Python coordination engine against the active saved design's real walls, columns, beams, slabs, footings, and roof trusses, AND return deterministic service-point clash findings (footing-clash, door-swing-clash, gutter-without-downpipe). On multi-storey buildings (2+ levels), omitting mode automatically runs 'per-storey-batch' — zoning every floor (up to 64 storeys) tightly so skyscrapers route every floor cleanly without hitting the single-zone 125,000-point grid cap. Modes: 'per-storey-batch' (all floors in one multi-zone batch), 'multi-trade-starter' (4 coordinated trades on one level; pass optional levelId), 'from-service-points' (routes from placed servicePoints), or 'custom' (pass a validated xray.services/v1 customSpec). Read-only analysis — does not mutate the project; use edit_architect_elements (move-service-point) to resolve any clashes reported.",
       objectSchema(
         {
           expectedJobId: id,
-          mode: { enum: ["multi-trade-starter", "from-service-points", "custom"] },
+          mode: { enum: ["multi-trade-starter", "per-storey-batch", "from-service-points", "custom"] },
+          levelId: id,
           clearanceMm: { type: "integer", minimum: 0, maximum: 5000 },
           extraObstacles: {
             type: "array",
@@ -1409,7 +1412,8 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       async input => {
         const mepInputSchema = z.object({
           expectedJobId: idSchema,
-          mode: z.enum(["multi-trade-starter", "from-service-points", "custom"]).optional(),
+          mode: z.enum(["multi-trade-starter", "per-storey-batch", "from-service-points", "custom"]).optional(),
+          levelId: idSchema.optional(),
           clearanceMm: z.number().int().min(0).max(5000).optional(),
           extraObstacles: z.array(
             z.object({
@@ -1446,20 +1450,81 @@ export function createAppTools(port: AppToolPort): AppTool[] {
           throw Error("Finish or cancel the pending architectural draft before running MEP coordination.");
         }
         const project = read.project;
-        const mode = args.mode ?? "multi-trade-starter";
         const servicePointClashes = checkServicePoints(project);
+        const footingClashes = servicePointClashes.filter(c => c.kind === "footing-clash");
+        const doorSwingClashes = servicePointClashes.filter(c => c.kind === "door-swing-clash");
+        const gutterWarnings = servicePointClashes.filter(c => c.kind === "gutter-without-downpipe");
+        const clashPayload = {
+          counts: {
+            levels: project.levels.length,
+            footings: (project.footings ?? []).length,
+            trusses: (project.trusses ?? []).length,
+            servicePoints: (project.servicePoints ?? []).length,
+          },
+          clashCounts: {
+            total: servicePointClashes.length,
+            errors: servicePointClashes.filter(c => c.severity === "error").length,
+            warnings: servicePointClashes.filter(c => c.severity === "warning").length,
+            footingClashes: footingClashes.length,
+            doorSwingClashes: doorSwingClashes.length,
+            gutterWithoutDownpipe: gutterWarnings.length,
+          },
+          servicePointClashes: servicePointClashes.slice(0, 40).map(c => ({
+            id: c.id,
+            kind: c.kind,
+            severity: c.severity,
+            ...(c.servicePointId ? { servicePointId: c.servicePointId } : {}),
+            ...(c.otherElementId ? { otherElementId: c.otherElementId } : {}),
+            message: c.message,
+          })),
+        };
+
+        const effectiveMode = args.mode ?? (project.levels.length >= 2 && !args.levelId ? "per-storey-batch" : "multi-trade-starter");
+
+        if (effectiveMode === "per-storey-batch") {
+          const seededBatch = seedMultiStoreyBatch(project, { clearance: args.clearanceMm });
+          const batchRunner = port.runServiceBatch ?? requestServiceBatch;
+          const batchResult = await batchRunner({ project: seededBatch.batch, design: project });
+          checkProject(await port.getState(), args.expectedJobId);
+          const { report } = batchResult;
+          return text({
+            status: report.status,
+            mode: "per-storey-batch",
+            designRevision: project.revision,
+            designSha256: report.designSha256 ?? null,
+            seedSummary: seededBatch.summary,
+            zoneCount: report.zones.length,
+            routedCount: report.routedCount,
+            blockedCount: report.blocked.length,
+            failedCount: report.failed.length,
+            blocked: report.blocked.slice(0, 40),
+            failed: report.failed.slice(0, 40),
+            routedLengthMm: report.routedLengthMm,
+            routedLengthMmByTrade: report.routedLengthMmByTrade ?? {},
+            modelledObstacleCount: report.obstacles.length,
+            zones: report.zones.map(z => ({
+              id: z.id,
+              status: z.status,
+              routedLengthMm: z.routedLengthMm ?? null,
+              ...(z.reason ? { reason: z.reason } : {}),
+            })),
+            ...clashPayload,
+            scope: report.scope,
+          });
+        }
+
         let spec: RoutingSpec;
         let seedSummary: string;
-        if (mode === "custom") {
+        if (effectiveMode === "custom") {
           if (!args.customSpec) throw Error("customSpec is required when mode is 'custom'.");
           spec = routingSpecSchema.parse(args.customSpec);
           seedSummary = "Custom xray.services/v1 routing spec.";
-        } else if (mode === "from-service-points") {
+        } else if (effectiveMode === "from-service-points") {
           const seeded = seedFromDesignServices(project, { clearance: args.clearanceMm });
           spec = seeded.spec;
           seedSummary = seeded.summary;
         } else {
-          const seeded = seedMultiTradeStarter(project, { clearance: args.clearanceMm });
+          const seeded = seedMultiTradeStarter(project, { clearance: args.clearanceMm, levelId: args.levelId });
           spec = seeded.spec;
           seedSummary = seeded.summary;
         }
@@ -1483,12 +1548,9 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         const result = await runner(spec, project);
         checkProject(await port.getState(), args.expectedJobId);
         const { report } = result;
-        const footingClashes = servicePointClashes.filter(c => c.kind === "footing-clash");
-        const doorSwingClashes = servicePointClashes.filter(c => c.kind === "door-swing-clash");
-        const gutterWarnings = servicePointClashes.filter(c => c.kind === "gutter-without-downpipe");
         return text({
           status: report.status,
-          mode,
+          mode: effectiveMode,
           designRevision: project.revision,
           designSha256: report.designSha256 ?? null,
           seedSummary,
@@ -1505,27 +1567,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
             bends: s.bends,
             ...(s.reason ? { reason: s.reason } : {}),
           })),
-          counts: {
-            footings: (project.footings ?? []).length,
-            trusses: (project.trusses ?? []).length,
-            servicePoints: (project.servicePoints ?? []).length,
-          },
-          clashCounts: {
-            total: servicePointClashes.length,
-            errors: servicePointClashes.filter(c => c.severity === "error").length,
-            warnings: servicePointClashes.filter(c => c.severity === "warning").length,
-            footingClashes: footingClashes.length,
-            doorSwingClashes: doorSwingClashes.length,
-            gutterWithoutDownpipe: gutterWarnings.length,
-          },
-          servicePointClashes: servicePointClashes.slice(0, 40).map(c => ({
-            id: c.id,
-            kind: c.kind,
-            severity: c.severity,
-            ...(c.servicePointId ? { servicePointId: c.servicePointId } : {}),
-            ...(c.otherElementId ? { otherElementId: c.otherElementId } : {}),
-            message: c.message,
-          })),
+          ...clashPayload,
           scope: report.scope,
         });
       },

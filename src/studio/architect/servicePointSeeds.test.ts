@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { emptyProject, newWall } from "./model.ts";
 import { buildHouseServicesKit, type ServicePoint } from "./servicePoints.ts";
 import { routingSpecSchema, serviceRoutingBody } from "./serviceRouting.ts";
-import { seedFromDesignServices, seedMultiTradeStarter, servicePointsToRoutingSpec } from "./servicePointSeeds.ts";
+import { seedFromDesignServices, seedMultiStoreyBatch, seedMultiTradeStarter, servicePointsToRoutingSpec } from "./servicePointSeeds.ts";
 
 const ID_RE = /^(?!XR-)[a-zA-Z][a-zA-Z0-9_-]{0,19}$/;
 
@@ -279,4 +279,32 @@ test("JEV-MEP-01: exports footings, roof trusses, and equipment as routing obsta
   assert.ok(starter.spec.obstacles.some((o) => o.id.startsWith("FTG-")), "starter exports footing obstacles");
   assert.ok(starter.spec.obstacles.some((o) => o.id.startsWith("TRS-")), "starter exports roof truss obstacles");
   assert.ok(starter.spec.obstacles.some((o) => o.id.startsWith("EQ-")), "starter exports equipment service-point obstacles");
+});
+
+test("seedMultiStoreyBatch auto-zones a 20-storey stepped skyscraper into 20 Z-isolated floor zones (80 routes)", async () => {
+  const { prepareArchitectElements } = await import("../assistant/architectBridge.ts");
+  const base = emptyProject("sky-20");
+  const gId = base.levels[0]!.id;
+  const tower = prepareArchitectElements(base, {
+    expectedJobId: base.id,
+    expectedRevision: base.revision,
+    operations: [
+      { kind: "extrude", baseLevelId: gId, points: [[0, 0], [28000, 0], [28000, 22000], [0, 22000]], storeys: 3, storeyHeightMm: 4000, levelNamePrefix: "Podium", slabs: true, roof: false },
+      { kind: "extrude", points: [[4000, 3000], [24000, 3000], [24000, 19000], [4000, 19000]], storeys: 12, storeyHeightMm: 3400, levelNamePrefix: "Tower", slabs: true, roof: false },
+      { kind: "extrude", points: [[7000, 5500], [21000, 5500], [21000, 16500], [7000, 16500]], storeys: 5, storeyHeightMm: 3600, levelNamePrefix: "Crown", slabs: true, roof: { pitchDeg: 3, eavesMm: 600 } },
+    ],
+  }).draft;
+
+  assert.equal(tower.levels.length, 20);
+  const res = seedMultiStoreyBatch(tower);
+  assert.equal(res.zoneCount, 20);
+  assert.equal(res.totalServiceCount, 80);
+  assert.equal(res.truncatedLevels, 0);
+  for (let i = 1; i < res.batch.zones.length; i++) {
+    const prevHiZ = res.batch.zones[i - 1]!.request.bounds[1][2];
+    const currLoZ = res.batch.zones[i]!.request.bounds[0][2];
+    assert.ok(currLoZ > prevHiZ, `Zone ${i} Z low (${currLoZ}) must sit cleanly above zone ${i - 1} Z high (${prevHiZ})`);
+  }
+  const single = seedMultiTradeStarter(tower);
+  assert.ok(single.spec.bounds[1][2] <= 4200, `Multi-storey starter Z high (${single.spec.bounds[1][2]}) must stay scoped to target level`);
 });

@@ -1,6 +1,13 @@
 import type { ArchitectProject, Point } from "./model.ts";
 import { resolveServicePoint, type ResolvedServicePoint, type ServicePoint } from "./servicePoints.ts";
-import { routingSpecSchema, serviceRoutingBody, type RoutingSpec } from "./serviceRouting.ts";
+import {
+  batchProjectSchema,
+  routingSpecSchema,
+  serviceRoutingBody,
+  type BatchProjectSpec,
+  type BatchZoneSpec,
+  type RoutingSpec,
+} from "./serviceRouting.ts";
 
 const SAFE_MM = 9_500_000;
 const DEFAULT_CLEARANCE_MM = 50;
@@ -14,6 +21,16 @@ export type ServiceSeedOptions = {
   clearance?: number;
   bendCost?: number;
   maxServices?: number;
+  /** Optional level ID to scope single-zone multi-trade seeding on multi-storey buildings. */
+  levelId?: string;
+};
+
+export type MultiStoreyBatchSeedResult = {
+  batch: BatchProjectSpec;
+  zoneCount: number;
+  totalServiceCount: number;
+  truncatedLevels: number;
+  summary: string;
 };
 
 export type ServiceSeedResult = {
@@ -845,9 +862,135 @@ export function servicePointsToRoutingSpec(
 }
 
 /**
+ * Computes a tight XY + Z zone around one specific architectural level so multi-storey
+ * towers never pull all 20 storeys' obstacles into one Hanan lattice (>125,000 points).
+ */
+function buildLevelZoneSpec(
+  project: ArchitectProject,
+  level: ArchitectProject["levels"][number],
+  resolved: readonly ResolvedServicePoint[],
+  allObstacles: readonly Box[],
+  clearance: number,
+  bendCost: number,
+): RoutingSpec {
+  const elev = finiteOr(level.elevation, 0);
+  const height = Math.max(2200, finiteOr(level.height, 3000));
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const pushXY = (p: Point) => {
+    if (Number.isFinite(p[0])) xs.push(p[0]);
+    if (Number.isFinite(p[1])) ys.push(p[1]);
+  };
+  for (const w of project.walls) if (w.levelId === level.id) { pushXY(w.a); pushXY(w.b); }
+  for (const s of project.slabs) if (s.levelId === level.id) for (const pt of s.points) pushXY(pt);
+  for (const c of project.columns ?? []) if (c.levelId === level.id) pushXY(c.center);
+  for (const b of project.beams ?? []) if (b.levelId === level.id) { pushXY(b.a); pushXY(b.b); }
+  if (!xs.length || !ys.length) {
+    const fallback = computeBuildingAndBounds(project, resolved).building;
+    xs.push(fallback[0][0], fallback[1][0]);
+    ys.push(fallback[0][1], fallback[1][1]);
+  }
+  const minX = clampMm(Math.min(...xs));
+  const maxX = clampMm(Math.max(minX + 3600, Math.max(...xs)));
+  const minY = clampMm(Math.min(...ys));
+  const maxY = clampMm(Math.max(minY + 3200, Math.max(...ys)));
+  const spanX = maxX - minX;
+  const spanY = maxY - minY;
+
+  // Keep zone Z tightly inside this storey's clear volume (clear of lower/upper slabs & sub-grade piers)
+  const zLow = clampMm(elev + 120);
+  const zHigh = clampMm(Math.max(zLow + 1400, elev + height - 240));
+  const bounds: Box = [
+    clampPoint([minX - 1200, minY - 1200, zLow]),
+    clampPoint([maxX + 1200, maxY + 1200, zHigh]),
+  ];
+
+  const zoneObstacles = allObstacles.filter((obs) => boxGap(bounds, obs) <= clearance);
+  const zTopSafe = zHigh - 220;
+  const zBotSafe = Math.max(zLow + 220, zTopSafe - 620);
+  const zSpan = Math.max(240, zTopSafe - zBotSafe);
+  const zPlumb = clampMm(zBotSafe);
+  const zHvac = clampMm(zBotSafe + zSpan * 0.36);
+  const zElec = clampMm(zBotSafe + zSpan * 0.7);
+  const zFire = clampMm(zTopSafe);
+
+  const templates: Array<{
+    id: string;
+    trade: RoutingSpec["services"][number]["trade"];
+    size: XYZ;
+    startDesired: XYZ;
+    endDesired: XYZ;
+  }> = [
+    {
+      id: "D-01",
+      trade: "hvac",
+      size: [300, 300, 220],
+      startDesired: clampPoint([minX + Math.max(600, spanX * 0.16), minY + Math.max(600, spanY * 0.28), zHvac]),
+      endDesired: clampPoint([maxX - Math.max(600, spanX * 0.16), minY + Math.max(600, spanY * 0.34), zHvac]),
+    },
+    {
+      id: "E-01",
+      trade: "electrical",
+      size: [100, 100, 60],
+      startDesired: clampPoint([minX + Math.max(600, spanX * 0.18), minY + Math.max(600, spanY * 0.62), zElec]),
+      endDesired: clampPoint([maxX - Math.max(600, spanX * 0.18), minY + Math.max(600, spanY * 0.66), zElec]),
+    },
+    {
+      id: "P-01",
+      trade: "plumbing",
+      size: [100, 100, 100],
+      startDesired: clampPoint([minX + Math.max(600, spanX * 0.24), minY + Math.max(600, spanY * 0.18), zPlumb]),
+      endDesired: clampPoint([minX + Math.max(600, spanX * 0.72), maxY - Math.max(600, spanY * 0.18), zPlumb]),
+    },
+    {
+      id: "F-01",
+      trade: "fire",
+      size: [80, 80, 80],
+      startDesired: clampPoint([maxX - Math.max(600, spanX * 0.22), minY + Math.max(600, spanY * 0.2), zFire]),
+      endDesired: clampPoint([minX + Math.max(600, spanX * 0.26), maxY - Math.max(600, spanY * 0.22), zFire]),
+    },
+  ];
+
+  const occupied: Box[] = [];
+  const usedIds = new Set<string>();
+  const services: RoutingSpec["services"] = templates.map((item) => {
+    const half: XYZ = [
+      Math.ceil(item.size[0] / 2),
+      Math.ceil(item.size[1] / 2),
+      Math.ceil(item.size[2] / 2),
+    ];
+    const start = placeClearPoint(item.startDesired, [0, 0], half, bounds, zoneObstacles, occupied, clearance);
+    const end = placeClearPoint(item.endDesired, [0, 0], half, bounds, zoneObstacles, occupied, clearance, start);
+    return {
+      id: sanitizeRouteId(item.id, usedIds, item.id.slice(0, 2)),
+      trade: item.trade,
+      start,
+      end,
+      size: item.size,
+    };
+  });
+
+  const levelResolved = resolved.filter((r) => r.sp.levelId === level.id);
+  const namedObstacles = collectNamedRoutingObstacles(project, levelResolved, bounds, occupied, clearance, usedIds)
+    .filter((obs) => boxGap(bounds, obs.box as Box) <= clearance);
+
+  return routingSpecSchema.parse({
+    schema: "xray.services/v1",
+    units: "mm",
+    bounds,
+    clearance,
+    bendCost,
+    obstacles: namedObstacles,
+    services,
+  });
+}
+
+/**
  * Generates an obstacle-clear 4-trade (HVAC, Electrical, Plumbing, Fire) starter MEP routing
  * layout dynamically scaled to the active building's real bounding box & ceiling zone,
  * placing every endpoint clear of walls, columns, beams, and slabs so Python solves immediately.
+ * On multi-storey towers (or when `levelId` is passed), scopes Z-bounds tightly to the target level
+ * so upper storeys never blow past Python's 125,000-point Hanan lattice cap.
  */
 export function seedMultiTradeStarter(
   project: ArchitectProject,
@@ -861,6 +1004,23 @@ export function seedMultiTradeStarter(
     if (r) resolved.push(r);
   }
   const obstacles = collectObstacleBoxes(project);
+
+  // Multi-storey or explicit level target: tightly scope Z to that level's clear plenum
+  if ((project.levels.length > 1 || options.levelId) && project.levels.length > 0) {
+    const sorted = [...project.levels].sort((a, b) => finiteOr(a.elevation) - finiteOr(b.elevation));
+    const target = (options.levelId ? sorted.find((l) => l.id === options.levelId) : null) ?? sorted[0]!;
+    const spec = buildLevelZoneSpec(project, target, resolved, obstacles, clearance, bendCost);
+    serviceRoutingBody(spec, project);
+    return {
+      spec,
+      servicePointCount: resolved.length,
+      seededRouteCount: spec.services.length,
+      truncatedCount: 0,
+      usedFallback: false,
+      summary: `Auto-seeded 4 coordinated trades on level "${target.name}" of ${project.name || "this building"} (${spec.obstacles.length} zone obstacle(s), Z-scoped for multi-storey grid efficiency).`,
+    };
+  }
+
   const { building, bounds, groundZ, ceilingZ } = computeBuildingAndBounds(project, resolved);
 
   const minX = building[0][0];
@@ -951,5 +1111,55 @@ export function seedMultiTradeStarter(
     truncatedCount: 0,
     usedFallback: false,
     summary: `Auto-seeded 4 coordinated trades (HVAC D-01, Electrical E-01, Plumbing P-01, Fire F-01) sized to ${project.name || "this building"}'s real footprint${namedObstacles.length ? ` with ${namedObstacles.length} structural/equipment obstacle(s)` : ""}.`,
+  };
+}
+
+/**
+ * Auto-zones a multi-storey building (e.g. a 20-storey skyscraper) into one tight,
+ * Z-bounded `xray.service-batch/v1` zone per storey (up to 64 storeys), routing all 4 MEP
+ * trades (HVAC, Electrical, Plumbing, Fire) on every floor without ever exceeding Python's
+ * 125,000-point single-zone A* Hanan grid cap.
+ */
+export function seedMultiStoreyBatch(
+  project: ArchitectProject,
+  options: ServiceSeedOptions = {},
+): MultiStoreyBatchSeedResult {
+  const clearance = Math.max(0, clampMm(options.clearance ?? DEFAULT_CLEARANCE_MM));
+  const bendCost = Math.max(0, clampMm(options.bendCost ?? DEFAULT_BEND_COST_MM));
+  const resolved: ResolvedServicePoint[] = [];
+  for (const sp of project.servicePoints ?? []) {
+    const r = resolveSafePoint(project, sp);
+    if (r) resolved.push(r);
+  }
+  const allObstacles = collectObstacleBoxes(project);
+  const sortedLevels = [...project.levels].sort((a, b) => finiteOr(a.elevation) - finiteOr(b.elevation));
+  const MAX_BATCH_ZONES = 64;
+  const targetLevels = sortedLevels.slice(0, MAX_BATCH_ZONES);
+  const truncatedLevels = Math.max(0, sortedLevels.length - targetLevels.length);
+  const usedZoneIds = new Set<string>();
+
+  const zones: BatchZoneSpec[] = targetLevels.map((lvl, index) => {
+    const num = String(index + 1).padStart(2, "0");
+    const zoneId = sanitizeRouteId(`L${num}`, usedZoneIds, "L");
+    const request = buildLevelZoneSpec(project, lvl, resolved, allObstacles, clearance, bendCost);
+    return { id: zoneId, request };
+  });
+
+  const batchId = sanitizeRouteId(project.name || project.id || "Tower", new Set(), "B");
+  const batch = batchProjectSchema.parse({
+    schema: "xray.service-batch/v1",
+    id: batchId,
+    revision: Math.max(1, Math.round(finiteOr(project.revision, 1))),
+    units: "mm",
+    zones,
+  });
+
+  const totalServiceCount = zones.reduce((sum, z) => sum + z.request.services.length, 0);
+  return {
+    batch,
+    zoneCount: zones.length,
+    totalServiceCount,
+    truncatedLevels,
+    summary: `Auto-zoned ${zones.length} storey${zones.length === 1 ? "" : "s"} (${totalServiceCount} coordinated 4-trade MEP routes across ${project.name || "this building"}${truncatedLevels ? `; ${truncatedLevels} extra level(s) beyond 64-zone cap` : ""}).`,
   };
 }

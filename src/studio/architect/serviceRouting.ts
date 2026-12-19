@@ -428,8 +428,20 @@ export async function requestServiceBatch(
   if (!parsedProject.success) {
     throw Error("Invalid multi-zone service batch project specification.");
   }
+  const boundProject = input.design
+    ? {
+        ...parsedProject.data,
+        zones: parsedProject.data.zones.map((z) => ({
+          ...z,
+          request: {
+            ...z.request,
+            design: { id: input.design!.id, revision: input.design!.revision },
+          },
+        })),
+      }
+    : parsedProject.data;
   const payload = {
-    project: parsedProject.data,
+    project: boundProject,
     ...(input.design !== undefined ? { design: input.design } : {}),
     ...(input.previous !== undefined ? { previous: input.previous } : {}),
   };

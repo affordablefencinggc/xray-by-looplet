@@ -765,3 +765,64 @@ test("run_mep_coordination reads live design, seeds multi-trade spec, reports fo
   assert.equal(parsed.clashCounts.footingClashes, 1);
   assert.equal(parsed.servicePointClashes[0].kind, "footing-clash");
 });
+
+test("run_mep_coordination auto-zones multi-storey towers into per-storey-batch when mode is omitted", async () => {
+  const f = fixture();
+  const base = emptyProject(f.state.job.id);
+  const gId = base.levels[0]!.id;
+  const tower = prepareArchitectElements(base, {
+    expectedJobId: base.id,
+    expectedRevision: base.revision,
+    operations: [
+      { kind: "extrude", baseLevelId: gId, points: [[0, 0], [18000, 0], [18000, 14000], [0, 14000]], storeys: 5, storeyHeightMm: 3400, levelNamePrefix: "Tower", slabs: true, roof: false },
+    ],
+  }).draft;
+  f.port.architectAvailable = () => true;
+  f.port.architect = async () => ({ project: tower, ready: true, blocked: false, error: null, pendingDraft: false });
+  let seenZoneCount = 0;
+  f.port.runServiceBatch = async ({ project: batchSpec }) => {
+    seenZoneCount = batchSpec.zones.length;
+    return {
+      ok: true,
+      schema: "xray.service-batch-report/v1",
+      report: {
+        schema: "xray.service-batch-report/v1",
+        id: batchSpec.id,
+        revision: batchSpec.revision,
+        units: "mm",
+        designSha256: "c".repeat(64),
+        bounds: [[0, 0, 0], [18000, 14000, 17000]],
+        status: "routed",
+        blocked: [],
+        failed: [],
+        routedCount: seenZoneCount * 4,
+        routedLengthMm: seenZoneCount * 24000,
+        routedLengthMmByTrade: { hvac: 30000, electrical: 30000, plumbing: 30000, fire: 30000 },
+        scope: "Mock multi-storey batch coordination.",
+        obstacles: [],
+        zones: batchSpec.zones.map((z) => ({ id: z.id, status: "routed" as const, routedLengthMm: 24000 })),
+        services: batchSpec.zones.flatMap((z) =>
+          z.request.services.map((s) => ({
+            id: s.id,
+            zone: z.id,
+            label: `${z.id}/${s.id}`,
+            trade: s.trade,
+            status: "routed" as const,
+            lengthMm: 6000,
+          })),
+        ),
+      },
+      files: { "report.json": "YQ==" },
+    };
+  };
+  const result = await f.execute("run_mep_coordination", { expectedJobId: f.state.job.id });
+  assert.equal(result.isError, undefined);
+  const parsed = JSON.parse(message(result));
+  assert.equal(seenZoneCount, 5);
+  assert.equal(parsed.mode, "per-storey-batch");
+  assert.equal(parsed.status, "routed");
+  assert.equal(parsed.zoneCount, 5);
+  assert.equal(parsed.routedCount, 20);
+  assert.equal(parsed.failedCount, 0);
+  assert.equal(parsed.counts.levels, 5);
+});
