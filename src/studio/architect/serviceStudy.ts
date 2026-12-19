@@ -139,6 +139,7 @@ export function createBatchServiceStudy(
   project: ArchitectProject,
   batchSpec: BatchProjectSpec,
   report: unknown,
+  extraRoutes: SavedStudy["routes"] = [],
 ): SavedStudy {
   const parsed = serviceBatchReportSchema.safeParse(report);
   check(parsed.success, "Invalid multi-storey service batch report. Calculate routes again.");
@@ -148,8 +149,8 @@ export function createBatchServiceStudy(
     (s): s is typeof s & { trade: "hvac" | "plumbing" | "electrical" | "fire"; size: number[]; points: number[][]; lengthMm: number } =>
       s.status === "routed" && Boolean(s.trade) && Array.isArray(s.size) && Array.isArray(s.points) && s.points.length >= 2 && typeof s.lengthMm === "number" && s.lengthMm > 0,
   );
-  check(routedRows.length > 0, "No routed services available to persist in 3D.");
-  const routes = routedRows.slice(0, 512).map((row) =>
+  check(routedRows.length + extraRoutes.length > 0, "No routed services available to persist in 3D.");
+  const floorRoutes = routedRows.slice(0, Math.max(1, 512 - extraRoutes.length)).map((row) =>
     batchRouteSchema.parse({
       id: `${row.zone}-${row.id}`.slice(0, 48),
       trade: row.trade,
@@ -159,6 +160,8 @@ export function createBatchServiceStudy(
       bends: Math.max(0, row.bends ?? 0),
     }),
   );
+  const validatedExtras = extraRoutes.map((er) => batchRouteSchema.parse(er));
+  const routes = [...floorRoutes, ...validatedExtras];
   const inputSha256 = r.inputSha256 && /^[0-9a-f]{64}$/.test(r.inputSha256)
     ? r.inputSha256
     : hash({ batch: batchSpec, design: { id: project.id, revision: project.revision } });

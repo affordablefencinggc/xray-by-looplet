@@ -14,7 +14,7 @@ export function preparationReceipt(error: ArchitectPreparationRejected) {
   return { 'xray.execution': { status: 'not-executed', phase: 'architect-preparation', projectId: error.projectId, designRevision: error.designRevision } };
 }
 export function isConfirmedRejection(tool: string, result: { isError?: boolean; _meta?: Record<string, unknown> }, snapshot: { projectId: string; designRevision: number | null }): boolean {
-  if (!result.isError || !['draw_architect_elements', 'edit_architect_elements', 'build_design_from_plan_trace'].includes(tool)) return false;
+  if (!result.isError || !['draw_architect_elements', 'edit_architect_elements', 'build_design_from_plan_trace', 'generate_parametric_tower', 'run_structural_analysis'].includes(tool)) return false;
   const receipt = receiptSchema.safeParse(result._meta?.['xray.execution']);
   return receipt.success && receipt.data.projectId === snapshot.projectId && receipt.data.designRevision === snapshot.designRevision;
 }

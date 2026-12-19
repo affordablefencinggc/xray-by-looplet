@@ -46,6 +46,11 @@ import { seedFromDesignServices, seedMultiStoreyBatch, seedMultiTradeStarter } f
 import { requestServiceBatch, requestServiceRouting, routingSpecSchema, type RoutingSpec } from "../architect/serviceRouting.ts";
 import { createBatchServiceStudy, createServiceStudy, serviceStudyCurrent, type SavedStudy } from "../architect/serviceStudy.ts";
 import { persistRouteChange } from "../architect/serviceCommit.ts";
+import { generateParametricTower, parametricTowerSpecSchema } from "../architect/parametricTower.ts";
+import { autoSizeFailingStructuralMembers, runStructuralAnalysis } from "../architect/structuralSolver.ts";
+import { runEgressAndAccessAudit } from "../architect/egressAndAccessSolver.ts";
+import { runMepPhysicsSizing, verticalRisersToStudyRoutes } from "../architect/mepPhysicsSolver.ts";
+import { compareAiqsCostPlans, runAiqsCostPlan } from "../architect/aiqsCostEngine.ts";
 import { readBrowserPriceBooks, type PriceBookSession } from "../pricing/priceBooks.ts";
 import type { BackupSummary } from "../projectBackupStorage.ts";
 import { displayProjectName } from "../projectIdentity.ts";
@@ -87,7 +92,7 @@ type AppState = {
 };
 export type AppToolPort = {
   getState(): AppState | Promise<AppState>;
-  architect(action: "read" | "draw" | "undo" | "edit", args: unknown): Promise<unknown>;
+  architect(action: "read" | "draw" | "undo" | "edit" | "replace", args: unknown): Promise<unknown>;
   architectAvailable(): boolean;
   capture(target: "architect" | "source-building"): Promise<AppToolResult>;
   ensureViewer?(target: "architect" | "source-building", expectedJobId: string): Promise<void>;
@@ -409,7 +414,7 @@ function liveDesignRevision(projectId: string): number | null {
 const governedArchitectTool: AppToolPort["architect"] = async (action, args) => {
   const expectedJobId = (args as { expectedJobId?: unknown } | null)?.expectedJobId;
   if (action !== "read" && !hasArchitectController() && typeof expectedJobId === "string") {
-    const doing = action === "draw" ? "drawing" : action === "edit" ? "editing" : "undoing";
+    const doing = action === "draw" ? "drawing" : action === "edit" ? "editing" : action === "replace" ? "updating the design" : "undoing";
     throw new ArchitectPreparationRejected(
       Error(`Open Sketch → Architectural workspace before ${doing}. Call navigate_workspace with pane "sketch" first, read the design, then try again. Nothing was changed.`),
       expectedJobId,
@@ -1487,6 +1492,8 @@ export function createAppTools(port: AppToolPort): AppTool[] {
           })),
         };
 
+        const mepPhysics = runMepPhysicsSizing(project);
+        const verticalRiserRoutes = verticalRisersToStudyRoutes(mepPhysics.risers);
         const effectiveMode = args.mode ?? (project.levels.length >= 2 && !args.levelId ? "per-storey-batch" : "multi-trade-starter");
 
         if (effectiveMode === "per-storey-batch") {
@@ -1497,9 +1504,9 @@ export function createAppTools(port: AppToolPort): AppTool[] {
           const { report } = batchResult;
           let persistedTo3d = false;
           let persistedRouteCount = 0;
-          if (report.routedCount > 0 && port.saveServiceStudy) {
+          if ((report.routedCount > 0 || verticalRiserRoutes.length > 0) && port.saveServiceStudy) {
             try {
-              const study = createBatchServiceStudy(project, seededBatch.batch, report);
+              const study = createBatchServiceStudy(project, seededBatch.batch, report, verticalRiserRoutes);
               persistedTo3d = Boolean(await port.saveServiceStudy(project, study));
               if (persistedTo3d) persistedRouteCount = study.routes.length;
             } catch {
@@ -1514,6 +1521,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
             seedSummary: seededBatch.summary,
             persistedTo3d,
             persistedRouteCount,
+            verticalRiserCount: verticalRiserRoutes.length,
             zoneCount: report.zones.length,
             routedCount: report.routedCount,
             blockedCount: report.blocked.length,
@@ -1523,6 +1531,12 @@ export function createAppTools(port: AppToolPort): AppTool[] {
             routedLengthMm: report.routedLengthMm,
             routedLengthMmByTrade: report.routedLengthMmByTrade ?? {},
             modelledObstacleCount: report.obstacles.length,
+            mepPhysics: {
+              standards: mepPhysics.standards,
+              summary: mepPhysics.summary,
+              risers: mepPhysics.risers,
+              issues: mepPhysics.issues.slice(0, 20),
+            },
             zones: report.zones.map(z => ({
               id: z.id,
               status: z.status,
@@ -1601,8 +1615,346 @@ export function createAppTools(port: AppToolPort): AppTool[] {
             bends: s.bends,
             ...(s.reason ? { reason: s.reason } : {}),
           })),
+          mepPhysics: {
+            standards: mepPhysics.standards,
+            summary: mepPhysics.summary,
+            risers: mepPhysics.risers,
+            issues: mepPhysics.issues.slice(0, 20),
+          },
           ...clashPayload,
           scope: report.scope,
+        });
+      },
+    ),
+    tool(
+      "generate_parametric_tower",
+      "Generate a complete, collision-free, grid-aligned enterprise multi-storey building or high-rise tower in Design in one atomic step. Builds true negative-RL AS 2890.1 basement carpark levels (with bay/aisle drafting and ramp zones), podium + transfer beams, curtain-wall tower storeys, continuous structural column grids, deep bored piers, passenger + NCC E3.4 firefighter lifts, 2 remote NCC D1/D2 fire-isolated concrete escape stairs with compliant going/risers, AS 1428.1 lift lobbies, accessible WCs, aligned MEP vertical riser shafts, and roof plant/downpipes. Auto-fits 2D & 3D views and commits atomically (undoable). Follow with run_structural_analysis, run_code_compliance_audit, run_mep_coordination, and run_qs_cost_plan.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          expectedRevision: { type: "integer", minimum: 1 },
+          name: { type: "string", minLength: 1, maxLength: 160 },
+          address: { type: "string", maxLength: 300 },
+          occupancy: { enum: ["office", "residential", "mixed-use", "hotel"] },
+          gridBayXMm: { type: "number", minimum: 4800, maximum: 12000 },
+          gridBayYMm: { type: "number", minimum: 4800, maximum: 12000 },
+          baysX: { type: "integer", minimum: 3, maximum: 8 },
+          baysY: { type: "integer", minimum: 3, maximum: 6 },
+          basementLevels: { type: "integer", minimum: 0, maximum: 4 },
+          podiumLevels: { type: "integer", minimum: 1, maximum: 5 },
+          towerLevels: { type: "integer", minimum: 1, maximum: 60 },
+          basementHeightMm: { type: "number", minimum: 2600, maximum: 4500 },
+          groundHeightMm: { type: "number", minimum: 3000, maximum: 7500 },
+          podiumHeightMm: { type: "number", minimum: 2800, maximum: 5500 },
+          towerHeightMm: { type: "number", minimum: 2700, maximum: 4800 },
+          towerFacade: { enum: ["curtain-wall-150", "concrete-200", "blockwork-140"] },
+          podiumFacade: { enum: ["concrete-200", "curtain-wall-150", "blockwork-140"] },
+          passengerLifts: { type: "integer", minimum: 1, maximum: 6 },
+          includeFitout: { type: "boolean" },
+          includeCarparkLayout: { type: "boolean" },
+          includePiers: { type: "boolean" },
+          pierDiameterMm: { type: "number", minimum: 450, maximum: 2400 },
+          pierDepthMm: { type: "number", minimum: 3000, maximum: 25000 },
+          concreteGrade: { type: "string", maxLength: 60 },
+        },
+        ["expectedJobId"],
+      ),
+      async input => {
+        const parsed = z
+          .object({
+            expectedJobId: idSchema,
+            expectedRevision: z.number().int().positive().optional(),
+          })
+          .passthrough()
+          .parse(input);
+        const { expectedJobId, expectedRevision, ...specRaw } = parsed;
+        const spec = parametricTowerSpecSchema.parse(specRaw);
+        const state = await port.getState();
+        checkProject(state, expectedJobId);
+        if (!port.architectAvailable()) {
+          if (state.pane !== "sketch" && !state.pending?.length && !state.calibrationCapture) state.setPane("sketch");
+          if (port.openArchitectWorkspace) await port.openArchitectWorkspace(expectedJobId);
+        }
+        const read = (await port.architect("read", { expectedJobId })) as {
+          ready?: boolean;
+          project?: ArchitectProject;
+          blocked?: boolean;
+          error?: string | null;
+          pendingDraft?: boolean;
+        };
+        if (read.ready === false || read.blocked || read.error || !read.project) {
+          throw Error(read.error || "Architectural design workspace is not ready.");
+        }
+        if (read.pendingDraft) throw Error("Finish or cancel the pending architectural draft first.");
+        const currentRev = read.project.revision;
+        if (expectedRevision !== undefined && expectedRevision !== currentRev) {
+          throw Error(`Design revision changed (expected ${expectedRevision}, live ${currentRev}). Read the design again.`);
+        }
+        const generated = generateParametricTower(read.project, spec);
+        const commitResult = (await port.architect("replace", {
+          expectedJobId,
+          expectedRevision: currentRev,
+          draft: generated.project,
+          label: `Generated ${spec.name} (${generated.summary.totalLevels} levels)`,
+        })) as { saved?: boolean; designRevision?: number; revision?: number };
+        const savedRev = commitResult?.designRevision ?? commitResult?.revision ?? generated.project.revision;
+        return text({
+          saved: commitResult?.saved ?? true,
+          designRevision: savedRev,
+          summary: generated.summary,
+          counts: {
+            levels: generated.project.levels.length,
+            walls: generated.project.walls.length,
+            openings: generated.project.openings.length,
+            slabs: generated.project.slabs.length,
+            columns: (generated.project.columns ?? []).length,
+            beams: (generated.project.beams ?? []).length,
+            footings: (generated.project.footings ?? []).length,
+            elevators: (generated.project.elevators ?? []).length,
+            stairs: (generated.project.stairs ?? []).length,
+            servicePoints: (generated.project.servicePoints ?? []).length,
+          },
+          recommendedNextTools: [
+            "run_structural_analysis",
+            "run_code_compliance_audit",
+            "run_mep_coordination",
+            "run_qs_cost_plan",
+          ],
+        });
+      },
+    ),
+    tool(
+      "run_structural_analysis",
+      "Run real deterministic AS/NZS 1170.0/1170.1/1170.2 (Regions A/B/C/D wind base shear, overturning & H/500 drift), AS 3600/4100 column axial+slenderness, flat-slab punching shear (Cl 9.2), beam & transfer-beam bending/shear/deflection, and AS 2159 bored-pier bearing checks against the live authored design. Set autoSize: true to deterministically resize every failing column, beam, transfer beam, or pier in Design and return the exact before/after DCR plus live AIQS cost delta in AUD.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          expectedRevision: { type: "integer", minimum: 1 },
+          occupancy: { enum: ["office", "residential", "mixed-use", "hotel"] },
+          windRegion: { enum: ["A", "B", "C", "D"] },
+          terrainCategory: { enum: ["TC2", "TC3", "TC4"] },
+          soilProfile: { enum: ["greywacke-rock", "basalt-rock", "dense-sand", "stiff-clay-class-p"] },
+          concreteGradeMpa: { type: "number", minimum: 25, maximum: 100 },
+          maxTargetDcr: { type: "number", minimum: 0.5, maximum: 1.0 },
+          autoSize: { type: "boolean" },
+        },
+        ["expectedJobId"],
+      ),
+      async input => {
+        const args = z
+          .object({
+            expectedJobId: idSchema,
+            expectedRevision: z.number().int().positive().optional(),
+            occupancy: z.enum(["office", "residential", "mixed-use", "hotel"]).optional(),
+            windRegion: z.enum(["A", "B", "C", "D"]).optional(),
+            terrainCategory: z.enum(["TC2", "TC3", "TC4"]).optional(),
+            soilProfile: z.enum(["greywacke-rock", "basalt-rock", "dense-sand", "stiff-clay-class-p"]).optional(),
+            concreteGradeMpa: z.number().min(25).max(100).optional(),
+            maxTargetDcr: z.number().min(0.5).max(1.0).optional(),
+            autoSize: z.boolean().optional(),
+          })
+          .strict()
+          .parse(input);
+        const state = await port.getState();
+        checkProject(state, args.expectedJobId);
+        if (!port.architectAvailable()) {
+          if (state.pane !== "sketch" && !state.pending?.length && !state.calibrationCapture) state.setPane("sketch");
+          if (port.openArchitectWorkspace) await port.openArchitectWorkspace(args.expectedJobId);
+        }
+        const read = (await port.architect("read", { expectedJobId: args.expectedJobId })) as {
+          ready?: boolean;
+          project?: ArchitectProject;
+          blocked?: boolean;
+          error?: string | null;
+          pendingDraft?: boolean;
+        };
+        if (read.ready === false || read.blocked || read.error || !read.project) {
+          throw Error(read.error || "Architectural design workspace is not ready.");
+        }
+        if (read.pendingDraft) throw Error("Finish or cancel the pending architectural draft first.");
+        const project = read.project;
+        if (args.expectedRevision !== undefined && args.expectedRevision !== project.revision) {
+          throw Error(`Design revision changed (expected ${args.expectedRevision}, live ${project.revision}).`);
+        }
+        const opts = {
+          occupancy: args.occupancy,
+          windRegion: args.windRegion,
+          terrainCategory: args.terrainCategory,
+          soilProfile: args.soilProfile,
+          concreteGradeMpa: args.concreteGradeMpa,
+          maxTargetDcr: args.maxTargetDcr,
+        };
+        const initialReport = runStructuralAnalysis(project, opts);
+        if (!args.autoSize || initialReport.summary.overallStatus === "PASS") {
+          return text({
+            autoSized: false,
+            saved: false,
+            designRevision: project.revision,
+            standards: initialReport.standards,
+            summary: initialReport.summary,
+            wind: initialReport.wind,
+            failingColumns: initialReport.columns.filter(c => c.status === "FAIL").slice(0, 20),
+            failingBeams: initialReport.beams.filter(b => b.status === "FAIL").slice(0, 20),
+            failingPunching: initialReport.punchingShear.filter(p => p.status === "FAIL").slice(0, 20),
+            failingPiers: initialReport.piers.filter(p => p.status === "FAIL").slice(0, 20),
+            governingColumns: [...initialReport.columns].sort((a, b) => b.dcr - a.dcr).slice(0, 6),
+            governingBeams: [...initialReport.beams].sort((a, b) => b.dcr - a.dcr).slice(0, 6),
+            governingPiers: [...initialReport.piers].sort((a, b) => b.dcr - a.dcr).slice(0, 4),
+            disclaimer: initialReport.disclaimer,
+          });
+        }
+
+        const costBefore = runAiqsCostPlan(project, { occupancy: args.occupancy });
+        const resized = autoSizeFailingStructuralMembers(project, opts);
+        const commitResult = (await port.architect("replace", {
+          expectedJobId: args.expectedJobId,
+          expectedRevision: project.revision,
+          draft: resized.project,
+          label: `Auto-sized ${resized.changes.length} structural members`,
+        })) as { saved?: boolean; designRevision?: number; revision?: number };
+        const savedRev = commitResult?.designRevision ?? commitResult?.revision ?? resized.project.revision;
+        const costAfter = runAiqsCostPlan(resized.project, { occupancy: args.occupancy });
+        const costDelta = compareAiqsCostPlans(costBefore, costAfter);
+
+        return text({
+          autoSized: true,
+          saved: commitResult?.saved ?? true,
+          designRevision: savedRev,
+          standards: resized.after.standards,
+          beforeSummary: resized.before.summary,
+          afterSummary: resized.after.summary,
+          wind: resized.after.wind,
+          changedMembersCount: resized.changes.length,
+          changes: resized.changes.slice(0, 30),
+          costDelta,
+          disclaimer: resized.after.disclaimer,
+        });
+      },
+    ),
+    tool(
+      "run_code_compliance_audit",
+      "Run true 2D navigable-grid multi-source Dijkstra path-of-travel egress audit (NCC D1.4 20 m / 40 m around walls & shafts through actual doors, NCC D1.6 aggregate exit width, AS 2419 36 m fire hydrant reach, NCC D2.13 stair riser/going/2R+G ergonomics, and AS 1428.1 door clear width >= 850 mm & 1540x2070 mm lift lobby wheelchair turning circle) across every floor of the live design.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          occupancy: { enum: ["office", "residential", "mixed-use", "hotel"] },
+          cellSizeMm: { type: "number", minimum: 250, maximum: 1500 },
+        },
+        ["expectedJobId"],
+      ),
+      async input => {
+        const args = z
+          .object({
+            expectedJobId: idSchema,
+            occupancy: z.enum(["office", "residential", "mixed-use", "hotel"]).optional(),
+            cellSizeMm: z.number().min(250).max(1500).optional(),
+          })
+          .strict()
+          .parse(input);
+        const state = await port.getState();
+        checkProject(state, args.expectedJobId);
+        if (!port.architectAvailable()) {
+          if (state.pane !== "sketch" && !state.pending?.length && !state.calibrationCapture) state.setPane("sketch");
+          if (port.openArchitectWorkspace) await port.openArchitectWorkspace(args.expectedJobId);
+        }
+        const read = (await port.architect("read", { expectedJobId: args.expectedJobId })) as {
+          ready?: boolean;
+          project?: ArchitectProject;
+          blocked?: boolean;
+          error?: string | null;
+          pendingDraft?: boolean;
+        };
+        if (read.ready === false || read.blocked || read.error || !read.project) {
+          throw Error(read.error || "Architectural design workspace is not ready.");
+        }
+        const report = runEgressAndAccessAudit(read.project, {
+          occupancy: args.occupancy,
+          cellSizeMm: args.cellSizeMm,
+        });
+        return text({
+          ...report,
+          floors: report.floors.slice(0, 60),
+          accessibilityFindings: report.accessibilityFindings.slice(0, 40),
+        });
+      },
+    ),
+    tool(
+      "run_qs_cost_plan",
+      "Compute a composite AIQS / NRM elemental quantity surveying cost plan directly from the live 3D/2D authored geometry (AUD 2026 SE QLD / Gold Coast commercial rates). Computes GFA, basement GFA, core deduction, Net Lettable Area (NLA), Net-to-Gross efficiency %, concrete m3, formwork m2, reinforcement tonnes (kg/m3), unitised curtain-wall facade m2, vertical transport per stop, basement excavation & contiguous pile shoring, physics-sized MEP trades, preliminaries, margin, contingency, GST, and exact element ID traceability.",
+      objectSchema(
+        {
+          expectedJobId: id,
+          occupancy: { enum: ["office", "residential", "mixed-use", "hotel"] },
+          region: { type: "string", maxLength: 120 },
+          preliminariesPct: { type: "number", minimum: 0, maximum: 40 },
+          marginPct: { type: "number", minimum: 0, maximum: 30 },
+          contingencyPct: { type: "number", minimum: 0, maximum: 30 },
+        },
+        ["expectedJobId"],
+      ),
+      async input => {
+        const args = z
+          .object({
+            expectedJobId: idSchema,
+            occupancy: z.enum(["office", "residential", "mixed-use", "hotel"]).optional(),
+            region: z.string().trim().max(120).optional(),
+            preliminariesPct: z.number().min(0).max(40).optional(),
+            marginPct: z.number().min(0).max(30).optional(),
+            contingencyPct: z.number().min(0).max(30).optional(),
+          })
+          .strict()
+          .parse(input);
+        const state = await port.getState();
+        checkProject(state, args.expectedJobId);
+        if (!port.architectAvailable()) {
+          if (state.pane !== "sketch" && !state.pending?.length && !state.calibrationCapture) state.setPane("sketch");
+          if (port.openArchitectWorkspace) await port.openArchitectWorkspace(args.expectedJobId);
+        }
+        const read = (await port.architect("read", { expectedJobId: args.expectedJobId })) as {
+          ready?: boolean;
+          project?: ArchitectProject;
+          blocked?: boolean;
+          error?: string | null;
+          pendingDraft?: boolean;
+        };
+        if (read.ready === false || read.blocked || read.error || !read.project) {
+          throw Error(read.error || "Architectural design workspace is not ready.");
+        }
+        const report = runAiqsCostPlan(read.project, {
+          occupancy: args.occupancy,
+          region: args.region,
+          preliminariesPct: args.preliminariesPct,
+          marginPct: args.marginPct,
+          contingencyPct: args.contingencyPct,
+        });
+        return text({
+          schema: report.schema,
+          designId: report.designId,
+          designRevision: report.designRevision,
+          currency: report.currency,
+          region: report.region,
+          standards: report.standards,
+          metrics: report.metrics,
+          totals: report.totals,
+          tradePackages: report.tradePackages.map(pkg => ({
+            code: pkg.code,
+            name: pkg.name,
+            subtotalAud: pkg.subtotalAud,
+            percentOfTradeCost: pkg.percentOfTradeCost,
+            lines: pkg.lines.map(l => ({
+              code: l.code,
+              trade: l.trade,
+              description: l.description,
+              quantity: l.quantity,
+              unit: l.unit,
+              rateAud: l.rateAud,
+              subtotalAud: l.subtotalAud,
+              elementCount: l.elementIds.length,
+              sampleElementIds: l.elementIds.slice(0, 5),
+              basis: l.basis,
+            })),
+          })),
+          disclaimer: report.disclaimer,
         });
       },
     ),

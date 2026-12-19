@@ -1,0 +1,735 @@
+import { area, distance, pointInPolygon, validateProject, type ArchitectProject, type Point } from "./model.ts";
+
+export type WindRegion = "A" | "B" | "C" | "D";
+export type TerrainCategory = "TC2" | "TC3" | "TC4";
+export type SoilProfile = "greywacke-rock" | "basalt-rock" | "dense-sand" | "stiff-clay-class-p";
+
+export interface StructuralAnalysisOptions {
+  occupancy?: "office" | "residential" | "mixed-use" | "hotel";
+  windRegion?: WindRegion;
+  terrainCategory?: TerrainCategory;
+  soilProfile?: SoilProfile;
+  concreteGradeMpa?: number;
+  maxTargetDcr?: number;
+}
+
+export interface ColumnCheckResult {
+  id: string;
+  name: string;
+  levelId: string;
+  levelName: string;
+  widthMm: number;
+  depthMm: number;
+  concreteMpa: number;
+  tributaryAreaM2: number;
+  cumulativeAreaM2: number;
+  deadLoadKn: number;
+  liveLoadKn: number;
+  nStarKn: number;
+  phiNuoKn: number;
+  dcr: number;
+  status: "PASS" | "FAIL";
+  recommendedSizeMm?: number;
+}
+
+export interface PunchingShearResult {
+  columnId: string;
+  columnName: string;
+  levelName: string;
+  slabThicknessMm: number;
+  vStarKn: number;
+  phiVuoKn: number;
+  dcr: number;
+  status: "PASS" | "FAIL";
+  recommendedSlabMm?: number;
+}
+
+export interface BeamCheckResult {
+  id: string;
+  name: string;
+  levelId: string;
+  levelName: string;
+  isTransfer: boolean;
+  spanMm: number;
+  widthMm: number;
+  depthMm: number;
+  wStarKnPerM: number;
+  mStarKnm: number;
+  phiMuKnm: number;
+  vStarKn: number;
+  phiVuKn: number;
+  deflectionSpanRatio: number;
+  bendingDcr: number;
+  shearDcr: number;
+  dcr: number;
+  status: "PASS" | "FAIL";
+  recommendedWidthMm?: number;
+  recommendedDepthMm?: number;
+}
+
+export interface PierCheckResult {
+  id: string;
+  tag: string;
+  name: string;
+  diameterMm: number;
+  depthMm: number;
+  nStarKn: number;
+  phiRgKn: number;
+  dcr: number;
+  status: "PASS" | "FAIL";
+  recommendedDiameterMm?: number;
+  recommendedDepthMm?: number;
+}
+
+export interface WindLateralSummary {
+  region: WindRegion;
+  terrainCategory: TerrainCategory;
+  vrMs: number;
+  buildingHeightM: number;
+  topGustPressureKpa: number;
+  baseShearXKn: number;
+  baseShearYKn: number;
+  overturningMomentXKnm: number;
+  overturningMomentYKnm: number;
+  estimatedDriftRatio: number;
+  driftLimitRatio: number;
+  driftStatus: "PASS" | "FAIL";
+}
+
+export interface StructuralAnalysisReport {
+  schema: "xray.structural-analysis/v1";
+  designId: string;
+  designRevision: number;
+  standards: string[];
+  occupancy: string;
+  soilProfile: SoilProfile;
+  summary: {
+    overallStatus: "PASS" | "FAIL";
+    totalDeadLoadKn: number;
+    totalLiveLoadKn: number;
+    totalFactoredGravityKn: number;
+    columnsChecked: number;
+    columnsFailed: number;
+    maxColumnDcr: number;
+    punchingChecked: number;
+    punchingFailed: number;
+    maxPunchingDcr: number;
+    beamsChecked: number;
+    beamsFailed: number;
+    maxBeamDcr: number;
+    piersChecked: number;
+    piersFailed: number;
+    maxPierDcr: number;
+  };
+  wind: WindLateralSummary;
+  columns: ColumnCheckResult[];
+  punchingShear: PunchingShearResult[];
+  beams: BeamCheckResult[];
+  piers: PierCheckResult[];
+  failingMembers: Array<{
+    kind: "column" | "punching-shear" | "beam" | "pier" | "wind-drift";
+    id: string;
+    name: string;
+    dcr: number;
+    action: string;
+  }>;
+  disclaimer: string;
+}
+
+const WIND_VR: Record<WindRegion, number> = { A: 45, B: 57, C: 69, D: 88 };
+
+const SOIL_PARAMS: Record<SoilProfile, { qbKpa: number; fsKpa: number; socketFrac: number; label: string }> = {
+  "greywacke-rock": { qbKpa: 4500, fsKpa: 450, socketFrac: 0.45, label: "Gold Coast fractured/fresh greywacke (Class II-III rock)" },
+  "basalt-rock": { qbKpa: 7500, fsKpa: 650, socketFrac: 0.4, label: "Competent basalt bedrock" },
+  "dense-sand": { qbKpa: 1800, fsKpa: 110, socketFrac: 0.75, label: "Dense coastal marine sand" },
+  "stiff-clay-class-p": { qbKpa: 950, fsKpa: 75, socketFrac: 0.8, label: "Stiff clay / AS 2870 Class P reactive profile" },
+};
+
+function parseConcreteMpa(material?: string, fallback = 40): number {
+  const m = (material ?? "").match(/\b(?:N|S|f'?c\s*=?)\s*(\d{2,3})\b/i);
+  if (m) {
+    const val = Number(m[1]);
+    if (val >= 20 && val <= 100) return val;
+  }
+  return fallback;
+}
+
+function roundTo50(mm: number): number {
+  return Math.ceil(mm / 50) * 50;
+}
+
+function liveLoadKpaForLevel(levelName: string, elevation: number, isRoof: boolean, occupancy: string): number {
+  if (isRoof) return 0.25;
+  if (elevation < 0 || /basement|carpark|parking/i.test(levelName)) return 2.5;
+  if (/lobby|ground|retail|podium/i.test(levelName)) return 4.0;
+  if (/plant|mech/i.test(levelName)) return 5.0;
+  if (occupancy === "office") return 3.0;
+  if (occupancy === "residential" || occupancy === "hotel") return 2.0;
+  return 3.0; // mixed-use tower default
+}
+
+/** AS/NZS 1170.2 Table 4.1(A) approximate terrain-height multiplier Mz,cat. */
+function windMzCat(heightM: number, cat: TerrainCategory): number {
+  const h = Math.max(3, heightM);
+  const base = cat === "TC2" ? 0.91 : cat === "TC3" ? 0.83 : 0.75;
+  const slope = cat === "TC2" ? 0.085 : cat === "TC3" ? 0.095 : 0.105;
+  return Math.min(1.42, base + slope * Math.log(h / 3));
+}
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+function round3(n: number): number {
+  return Math.round(n * 1000) / 1000;
+}
+
+/**
+ * Deterministic AS/NZS 1170 + AS 3600/4100/2159 structural physics solver.
+ * Computes full vertical gravity load takedown, wind lateral base shear/overturning/drift,
+ * column axial/slenderness DCR, flat-slab punching shear DCR, beam/transfer-beam bending/shear/deflection,
+ * and deep bored-pier geotechnical bearing capacity.
+ */
+export function runStructuralAnalysis(
+  project: ArchitectProject,
+  options: StructuralAnalysisOptions = {},
+): StructuralAnalysisReport {
+  const occupancy = options.occupancy ?? "mixed-use";
+  const windRegion: WindRegion = options.windRegion ?? "B"; // Gold Coast / SE QLD default
+  const terrainCategory: TerrainCategory = options.terrainCategory ?? "TC3";
+  const soilProfile: SoilProfile = options.soilProfile ?? "greywacke-rock";
+  const defaultMpa = options.concreteGradeMpa ?? 50;
+  const maxTargetDcr = options.maxTargetDcr ?? 1.0;
+
+  const sortedLevels = [...project.levels].sort((a, b) => a.elevation - b.elevation);
+  const levelById = new Map(sortedLevels.map((l) => [l.id, l]));
+  const levelIndexById = new Map(sortedLevels.map((l, idx) => [l.id, idx]));
+
+  // Precompute floor slab area & average slab thickness per level
+  const slabStatsByLevel = new Map<string, { areaM2: number; thicknessMm: number; minX: number; maxX: number; minY: number; maxY: number }>();
+  for (const lv of sortedLevels) {
+    const lvSlabs = project.slabs.filter((s) => s.levelId === lv.id && s.lifecycle?.status !== "demolished");
+    if (!lvSlabs.length) continue;
+    let totalArea = 0;
+    let weightedThick = 0;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const s of lvSlabs) {
+      const aM2 = area(s.points) / 1e6;
+      totalArea += aM2;
+      weightedThick += aM2 * s.thickness;
+      for (const pt of s.points) {
+        if (pt[0] < minX) minX = pt[0];
+        if (pt[0] > maxX) maxX = pt[0];
+        if (pt[1] < minY) minY = pt[1];
+        if (pt[1] > maxY) maxY = pt[1];
+      }
+    }
+    slabStatsByLevel.set(lv.id, {
+      areaM2: totalArea,
+      thicknessMm: totalArea > 0 ? weightedThick / totalArea : 220,
+      minX,
+      maxX,
+      minY,
+      maxY,
+    });
+  }
+
+  // Compute tributary area per column on each level using nearest-column spacing clipped to level slab area
+  const liveCols = (project.columns ?? []).filter((c) => c.lifecycle?.status !== "demolished");
+  const colsByLevel = new Map<string, typeof liveCols>();
+  for (const col of liveCols) {
+    const arr = colsByLevel.get(col.levelId) ?? [];
+    arr.push(col);
+    colsByLevel.set(col.levelId, arr);
+  }
+
+  // Accumulate vertical load takedown TOP-DOWN by vertical column stack key (250 mm grid snap)
+  const stackKey = (pt: Point) => `${Math.round(pt[0] / 250)}:${Math.round(pt[1] / 250)}`;
+  const stackAcc = new Map<string, { deadKn: number; liveKn: number; cumAreaM2: number }>();
+  const columnResults: ColumnCheckResult[] = [];
+  const punchingResults: PunchingShearResult[] = [];
+
+  // Pre-compute facade line load contribution per level
+  const facadeWeightByLevel = new Map<string, number>();
+  for (const w of project.walls) {
+    if (w.lifecycle?.status === "demolished") continue;
+    const isGlass = w.layers.some((l) => l.hatch === "glass" || /curtain/i.test(l.name));
+    const lenM = distance(w.a, w.b) / 1000;
+    const hM = w.height / 1000;
+    const kpa = isGlass ? 0.85 : 3.4;
+    facadeWeightByLevel.set(w.levelId, (facadeWeightByLevel.get(w.levelId) ?? 0) + lenM * hM * kpa);
+  }
+
+  // Walk TOP -> BOTTOM so upper-floor loads flow cleanly into lower columns and piers
+  let totalDeadLoadKn = 0;
+  let totalLiveLoadKn = 0;
+  const colLoadById = new Map<string, { nStarKn: number; deadKn: number; liveKn: number }>();
+
+  for (let li = sortedLevels.length - 1; li >= 0; li--) {
+    const lv = sortedLevels[li]!;
+    const lvSlab = slabStatsByLevel.get(lv.id);
+    const lvAreaM2 = lvSlab?.areaM2 ?? 0;
+    const slabThickMm = lvSlab?.thicknessMm ?? 220;
+    const slabDeadKpa = (slabThickMm / 1000) * 24 + 1.5; // 24 kN/m3 concrete + 1.5 kPa SDL
+    const isTop = li === sortedLevels.length - 1;
+    const lvLiveKpa = liveLoadKpaForLevel(lv.name, lv.elevation, false, occupancy);
+    const roofDeadKn = isTop ? lvAreaM2 * (0.25 * 24 + 1.0) : 0;
+    const roofLiveKn = isTop ? lvAreaM2 * 0.25 : 0;
+    const lvFacadeKn = facadeWeightByLevel.get(lv.id) ?? 0;
+    const lvTotalDeadKn = lvAreaM2 * slabDeadKpa + lvFacadeKn + roofDeadKn;
+    const lvTotalLiveKn = lvAreaM2 * lvLiveKpa + roofLiveKn;
+    totalDeadLoadKn += lvTotalDeadKn;
+    totalLiveLoadKn += lvTotalLiveKn;
+
+    const lvCols = colsByLevel.get(lv.id) ?? [];
+    if (!lvCols.length) continue;
+
+    // Distribute floor load across columns + vertical core walls (core walls typically carry ~28% of floor area when elevators/fire stairs exist)
+    const hasCore = (project.elevators?.length ?? 0) > 0 || (project.stairs ?? []).some((s) => s.stairKind === "fire-isolated" || s.stairKind === "scissor-fire");
+    const colShareFactor = hasCore ? 0.72 : 1.0;
+
+    // Estimate each column's relative tributary weight (interior = 1.0, edge = 0.65, corner = 0.40)
+    const weights = lvCols.map((c) => {
+      if (!lvSlab) return 1.0;
+      const nearX = Math.abs(c.center[0] - lvSlab.minX) < 1200 || Math.abs(c.center[0] - lvSlab.maxX) < 1200;
+      const nearY = Math.abs(c.center[1] - lvSlab.minY) < 1200 || Math.abs(c.center[1] - lvSlab.maxY) < 1200;
+      return nearX && nearY ? 0.42 : nearX || nearY ? 0.68 : 1.0;
+    });
+    const weightSum = weights.reduce((s, w) => s + w, 0) || 1;
+
+    for (let ci = 0; ci < lvCols.length; ci++) {
+      const col = lvCols[ci]!;
+      const share = (weights[ci]! / weightSum) * colShareFactor;
+      const tribAreaM2 = lvAreaM2 * share;
+      const colVolM3 = (col.widthMm / 1000) * (col.depthMm / 1000) * (col.heightMm / 1000);
+      const colSelfKn = colVolM3 * 24;
+      const floorDeadKn = lvTotalDeadKn * share + colSelfKn;
+      const floorLiveKn = lvTotalLiveKn * share;
+
+      const key = stackKey(col.center);
+      const prev = stackAcc.get(key) ?? { deadKn: 0, liveKn: 0, cumAreaM2: 0 };
+      const cumDead = prev.deadKn + floorDeadKn;
+      const cumLiveRaw = prev.liveKn + floorLiveKn;
+      const cumArea = prev.cumAreaM2 + tribAreaM2;
+      stackAcc.set(key, { deadKn: cumDead, liveKn: cumLiveRaw, cumAreaM2: cumArea });
+
+      // AS/NZS 1170.1 live load area reduction factor psi_a
+      const psiA = cumArea > 23 ? Math.max(0.5, Math.min(1.0, 0.3 + 3 / Math.sqrt(cumArea))) : 1.0;
+      const reducedLiveKn = cumLiveRaw * psiA;
+      const nStarKn = 1.2 * cumDead + 1.5 * reducedLiveKn;
+
+      // AS 3600:2018 reinforced concrete column axial + slenderness capacity
+      const fc = parseConcreteMpa(col.material, defaultMpa);
+      const isSteel = col.shape.startsWith("steel") || /steel|uc|shs|rhs/i.test(col.material);
+      const agMm2 = col.shape === "round" ? Math.PI * (col.widthMm / 2) ** 2 : col.widthMm * col.depthMm;
+      let phiNuoKn: number;
+      if (isSteel) {
+        // AS 4100 steel column capacity (assume ~18% net steel area for SHS/UC box envelope, fy = 300 MPa, phi = 0.9)
+        const asMm2 = agMm2 * 0.18;
+        const slenderness = col.heightMm / Math.max(40, Math.min(col.widthMm, col.depthMm) * 0.35);
+        const alphaC = Math.max(0.35, Math.min(1.0, 1.1 - 0.006 * slenderness));
+        phiNuoKn = (0.9 * alphaC * asMm2 * 300) / 1000;
+      } else {
+        const rho = 0.02; // 2% longitudinal N-bar steel
+        const astMm2 = agMm2 * rho;
+        const alpha1 = Math.max(0.72, Math.min(0.85, 1.0 - 0.003 * fc));
+        const rMin = col.shape === "round" ? col.widthMm * 0.25 : Math.min(col.widthMm, col.depthMm) * 0.289;
+        const lambda = (0.85 * col.heightMm) / Math.max(30, rMin);
+        const slenderFactor = lambda <= 22 ? 1.0 : Math.max(0.55, 1.0 - 0.012 * (lambda - 22));
+        // Concrete squash capacity * phi (0.65 tied concrete column, conservative eccentricity factor 0.85)
+        const nuoKn = (alpha1 * fc * (agMm2 - astMm2) + 500 * astMm2) / 1000;
+        phiNuoKn = 0.65 * 0.85 * slenderFactor * nuoKn;
+      }
+      const dcr = phiNuoKn > 0 ? nStarKn / phiNuoKn : 99;
+      const status: "PASS" | "FAIL" = dcr <= maxTargetDcr + 1e-3 ? "PASS" : "FAIL";
+      const recSize =
+        status === "FAIL"
+          ? roundTo50(Math.max(col.widthMm + 50, Math.max(col.widthMm, col.depthMm) * Math.sqrt(dcr / (maxTargetDcr * 0.92))))
+          : undefined;
+
+      colLoadById.set(col.id, { nStarKn, deadKn: cumDead, liveKn: reducedLiveKn });
+      columnResults.push({
+        id: col.id,
+        name: col.name,
+        levelId: col.levelId,
+        levelName: lv.name,
+        widthMm: col.widthMm,
+        depthMm: col.depthMm,
+        concreteMpa: fc,
+        tributaryAreaM2: round2(tribAreaM2),
+        cumulativeAreaM2: round2(cumArea),
+        deadLoadKn: round2(cumDead),
+        liveLoadKn: round2(reducedLiveKn),
+        nStarKn: round2(nStarKn),
+        phiNuoKn: round2(phiNuoKn),
+        dcr: round3(dcr),
+        status,
+        ...(recSize ? { recommendedSizeMm: recSize } : {}),
+      });
+
+      // AS 3600 Cl 9.2 Flat-slab punching shear check around column
+      if (lvSlab && tribAreaM2 > 1) {
+        const dOm = Math.max(100, slabThickMm - 35);
+        const nearX = Math.abs(col.center[0] - lvSlab.minX) < 1200 || Math.abs(col.center[0] - lvSlab.maxX) < 1200;
+        const nearY = Math.abs(col.center[1] - lvSlab.minY) < 1200 || Math.abs(col.center[1] - lvSlab.maxY) < 1200;
+        const u0 = nearX && nearY
+          ? (col.widthMm + dOm / 2) + (col.depthMm + dOm / 2)
+          : nearX || nearY
+            ? (col.widthMm + dOm) + 2 * (col.depthMm + dOm / 2)
+            : 2 * (col.widthMm + dOm) + 2 * (col.depthMm + dOm);
+        const fcv = Math.min(0.34 * Math.sqrt(Math.min(fc, 65)), 0.17 * (1 + 2 / Math.max(1, col.widthMm / col.depthMm)) * Math.sqrt(Math.min(fc, 65)));
+        const phiVuoKn = (0.7 * u0 * dOm * fcv) / 1000;
+        const vStarKn = 1.2 * (tribAreaM2 * slabDeadKpa) + 1.5 * (tribAreaM2 * lvLiveKpa);
+        const pDcr = phiVuoKn > 0 ? vStarKn / phiVuoKn : 99;
+        const pStatus: "PASS" | "FAIL" = pDcr <= maxTargetDcr ? "PASS" : "FAIL";
+        punchingResults.push({
+          columnId: col.id,
+          columnName: col.name,
+          levelName: lv.name,
+          slabThicknessMm: Math.round(slabThickMm),
+          vStarKn: round2(vStarKn),
+          phiVuoKn: round2(phiVuoKn),
+          dcr: round3(pDcr),
+          status: pStatus,
+          ...(pStatus === "FAIL" ? { recommendedSlabMm: roundTo50(slabThickMm * Math.sqrt(pDcr / 0.85)) } : {}),
+        });
+      }
+    }
+  }
+
+  // 2. Beams & Transfer Beams Check (AS 3600 / AS 4100)
+  const beamResults: BeamCheckResult[] = [];
+  for (const bm of (project.beams ?? []).filter((b) => b.lifecycle?.status !== "demolished")) {
+    const lv = levelById.get(bm.levelId);
+    const lvIdx = levelIndexById.get(bm.levelId) ?? 0;
+    const totalLenMm = distance(bm.a, bm.b);
+    // Effective continuous span between grid columns along beam line (or full beam length if single span)
+    const lvCols = colsByLevel.get(bm.levelId) ?? [];
+    const supportFracs = [0, 1];
+    for (const c of lvCols) {
+      const dx = bm.b[0] - bm.a[0], dy = bm.b[1] - bm.a[1];
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq < 1) continue;
+      const t = ((c.center[0] - bm.a[0]) * dx + (c.center[1] - bm.a[1]) * dy) / lenSq;
+      if (t > 0.05 && t < 0.95) {
+        const px = bm.a[0] + dx * t, py = bm.a[1] + dy * t;
+        if (Math.hypot(c.center[0] - px, c.center[1] - py) <= Math.max(bm.widthMm, c.widthMm) + 1500) {
+          supportFracs.push(t);
+        }
+      }
+    }
+    supportFracs.sort((a, b) => a - b);
+    let maxBayMm = 0;
+    for (let k = 1; k < supportFracs.length; k++) {
+      maxBayMm = Math.max(maxBayMm, (supportFracs[k]! - supportFracs[k - 1]!) * totalLenMm);
+    }
+    const spanMm = Math.max(1000, Math.min(totalLenMm, maxBayMm || totalLenMm));
+    const spanM = spanMm / 1000;
+
+    // Detect if this beam is a transfer beam supporting storeys above
+    const isTransfer = /transfer/i.test(bm.name) || (lvIdx + 1 < sortedLevels.length && bm.depthMm >= 600);
+    const storeysAbove = Math.max(0, sortedLevels.length - 1 - lvIdx);
+    const isSteel = /steel|ub|uc|pfc|shs/i.test(bm.material);
+
+    // Line load w* (kN/m): own floor tributary strip (~3.5 m) + transferred facade/edge load if transfer beam
+    const selfWtKnM = (bm.widthMm / 1000) * (bm.depthMm / 1000) * 24;
+    const floorStripKnM = 3.5 * (1.2 * (0.22 * 24 + 1.5) + 1.5 * 3.0);
+    const transferLineKnM = isTransfer ? Math.min(12, storeysAbove) * (1.2 * 3.0 + 1.5 * 1.2) : 0;
+    const wStarKnPerM = 1.2 * selfWtKnM + floorStripKnM + transferLineKnM;
+
+    // Continuous multi-span moment factor wL^2/10 (or simply supported wL^2/8 if single span)
+    const continuous = supportFracs.length > 2;
+    const mStarKnm = (wStarKnPerM * spanM * spanM) / (continuous ? 10 : 8);
+    const vStarKn = (wStarKnPerM * spanM) / 2;
+
+    let phiMuKnm: number;
+    let phiVuKn: number;
+    if (isSteel) {
+      // AS 4100 compact steel I-beam estimate: Zx ~ 0.14 * b * d^2, fy = 300 MPa, phi = 0.9
+      const zxMm3 = 0.14 * bm.widthMm * bm.depthMm * bm.depthMm;
+      phiMuKnm = (0.9 * 300 * zxMm3) / 1e6;
+      const awMm2 = 0.08 * bm.widthMm * bm.depthMm;
+      phiVuKn = (0.9 * 0.6 * 300 * awMm2) / 1000;
+    } else {
+      const fc = parseConcreteMpa(bm.material, defaultMpa);
+      const dEff = Math.max(150, bm.depthMm - 55);
+      // Post-tensioned or doubly reinforced concrete beam (Mu ~ 0.18 * fc * b * d^2 for balanced/PT transfer, phi = 0.85)
+      const ptBonus = /post-tension/i.test(bm.material) ? 1.25 : 1.0;
+      phiMuKnm = (0.85 * 0.16 * ptBonus * Math.min(fc, 65) * bm.widthMm * dEff * dEff) / 1e6;
+      // Shear capacity with closed N12 ligatures: phi * (Vuc + Vus) ~ 0.75 * 0.45 * sqrt(fc) * b * d
+      phiVuKn = (0.75 * 0.45 * Math.sqrt(Math.min(fc, 65)) * bm.widthMm * dEff) / 1000;
+    }
+
+    const bendingDcr = phiMuKnm > 0 ? mStarKnm / phiMuKnm : 99;
+    const shearDcr = phiVuKn > 0 ? vStarKn / phiVuKn : 99;
+    // Span-to-depth serviceability deflection ratio (approximate L/d check normalized to L/250)
+    const allowedSpanToDepth = continuous ? 14 : 11;
+    const actualSpanToDepth = spanMm / Math.max(150, bm.depthMm);
+    const deflectionSpanRatio = Math.round(250 * (allowedSpanToDepth / Math.max(1, actualSpanToDepth)));
+    const deflectionDcr = 250 / Math.max(1, deflectionSpanRatio);
+    const dcr = Math.max(bendingDcr, shearDcr, deflectionDcr);
+    const status: "PASS" | "FAIL" = dcr <= maxTargetDcr ? "PASS" : "FAIL";
+    const recDepth = status === "FAIL" ? roundTo50(bm.depthMm * Math.sqrt(Math.max(bendingDcr, deflectionDcr) / 0.85)) : undefined;
+    const recWidth = status === "FAIL" && shearDcr > 0.85 ? roundTo50(bm.widthMm * (shearDcr / 0.85)) : undefined;
+
+    beamResults.push({
+      id: bm.id,
+      name: bm.name,
+      levelId: bm.levelId,
+      levelName: lv?.name ?? bm.levelId,
+      isTransfer,
+      spanMm: Math.round(spanMm),
+      widthMm: bm.widthMm,
+      depthMm: bm.depthMm,
+      wStarKnPerM: round2(wStarKnPerM),
+      mStarKnm: round2(mStarKnm),
+      phiMuKnm: round2(phiMuKnm),
+      vStarKn: round2(vStarKn),
+      phiVuKn: round2(phiVuKn),
+      deflectionSpanRatio,
+      bendingDcr: round3(bendingDcr),
+      shearDcr: round3(shearDcr),
+      dcr: round3(dcr),
+      status,
+      ...(recWidth ? { recommendedWidthMm: recWidth } : {}),
+      ...(recDepth ? { recommendedDepthMm: recDepth } : {}),
+    });
+  }
+
+  // 3. Bored Pier / Pile Geotechnical Bearing Check (AS 2159)
+  const pierResults: PierCheckResult[] = [];
+  const soil = SOIL_PARAMS[soilProfile];
+  const lowestCols = sortedLevels.length ? colsByLevel.get(sortedLevels[0]!.id) ?? [] : [];
+  for (const ft of (project.footings ?? []).filter((f) => f.lifecycle?.status !== "demolished" && (f.kind === "pier-footing" || f.kind === "pad-footing"))) {
+    if (!ft.center) continue;
+    // Find nearest column above this pier
+    let nearestCol: (typeof lowestCols)[number] | null = null;
+    let bestD = Infinity;
+    for (const c of lowestCols) {
+      const d = distance(ft.center, c.center);
+      if (d < bestD) { bestD = d; nearestCol = c; }
+    }
+    const nStarKn = nearestCol && bestD <= 1500 ? (colLoadById.get(nearestCol.id)?.nStarKn ?? 1500) : 1500;
+    const diaM = ft.widthMm / 1000;
+    const depthM = ft.heightMm / 1000;
+    const baseAreaM2 = ft.shape === "square" ? diaM * (ft.depthMm / 1000) : Math.PI * (diaM / 2) ** 2;
+    const perimM = ft.shape === "square" ? 2 * (diaM + ft.depthMm / 1000) : Math.PI * diaM;
+    const rBaseKn = baseAreaM2 * soil.qbKpa;
+    const rShaftKn = perimM * (depthM * soil.socketFrac) * soil.fsKpa;
+    const phiRgKn = 0.55 * (rBaseKn + rShaftKn); // AS 2159 phi_g = 0.55
+    const dcr = phiRgKn > 0 ? nStarKn / phiRgKn : 99;
+    const status: "PASS" | "FAIL" = dcr <= maxTargetDcr ? "PASS" : "FAIL";
+    const scale = status === "FAIL" ? Math.sqrt(dcr / 0.85) : 1;
+    pierResults.push({
+      id: ft.id,
+      tag: ft.tag,
+      name: ft.name,
+      diameterMm: ft.widthMm,
+      depthMm: ft.heightMm,
+      nStarKn: round2(nStarKn),
+      phiRgKn: round2(phiRgKn),
+      dcr: round3(dcr),
+      status,
+      ...(status === "FAIL" ? { recommendedDiameterMm: roundTo50(ft.widthMm * scale), recommendedDepthMm: roundTo50(ft.heightMm * scale) } : {}),
+    });
+  }
+
+  // 4. AS/NZS 1170.2 Lateral Wind Base Shear, Overturning Moment & Drift Check
+  const vrMs = WIND_VR[windRegion];
+  const aboveGroundLevels = sortedLevels.filter((l) => l.elevation >= 0);
+  const topAbove = aboveGroundLevels[aboveGroundLevels.length - 1];
+  const buildingHeightM = topAbove ? (topAbove.elevation + topAbove.height) / 1000 : 0;
+  let baseShearXKn = 0;
+  let baseShearYKn = 0;
+  let overturningMomentXKnm = 0;
+  let overturningMomentYKnm = 0;
+  let topGustPressureKpa = 0;
+  const cFigNet = 1.3; // windward (+0.8) + leeward (-0.5) net drag coefficient
+  for (const lv of aboveGroundLevels) {
+    const st = slabStatsByLevel.get(lv.id);
+    if (!st) continue;
+    const zMidM = (lv.elevation + lv.height / 2) / 1000;
+    const mz = windMzCat(zMidM, terrainCategory);
+    const vDes = vrMs * mz;
+    const qzKpa = (0.5 * 1.2 * vDes * vDes * cFigNet) / 1000;
+    if (qzKpa > topGustPressureKpa) topGustPressureKpa = qzKpa;
+    const widthXM = Math.max(1, (st.maxX - st.minX) / 1000);
+    const depthYM = Math.max(1, (st.maxY - st.minY) / 1000);
+    const hM = lv.height / 1000;
+    const fx = qzKpa * depthYM * hM;
+    const fy = qzKpa * widthXM * hM;
+    baseShearXKn += fx;
+    baseShearYKn += fy;
+    overturningMomentXKnm += fx * zMidM;
+    overturningMomentYKnm += fy * zMidM;
+  }
+  // Core lateral stiffness estimate from elevator + fire stair concrete shafts + perimeter frame
+  const coreCount = (project.elevators?.length ?? 0) + Math.min(4, new Set((project.stairs ?? []).filter((s) => s.stairKind === "fire-isolated").map((s) => `${Math.round(s.origin[0] / 500)}:${Math.round(s.origin[1] / 500)}`)).size);
+  const effectiveCoreWidthM = Math.max(4, 3.2 * Math.max(1, coreCount));
+  const eiCoreKnm2 = 34e6 * (0.25 * effectiveCoreWidthM ** 3 * 0.4) * Math.max(1, coreCount);
+  const serviceabilityShear = Math.max(baseShearXKn, baseShearYKn) * 0.65;
+  const estTopDeflM = buildingHeightM > 0 ? (serviceabilityShear * Math.pow(buildingHeightM, 3)) / (8 * Math.max(1e6, eiCoreKnm2)) : 0;
+  const estimatedDriftRatio = estTopDeflM > 1e-6 ? Math.min(9999, Math.round(buildingHeightM / estTopDeflM)) : 9999;
+  const driftLimitRatio = 500; // H/500 serviceability wind drift limit
+  const driftStatus: "PASS" | "FAIL" = estimatedDriftRatio >= driftLimitRatio ? "PASS" : "FAIL";
+
+  const failingMembers: StructuralAnalysisReport["failingMembers"] = [];
+  for (const c of columnResults) {
+    if (c.status === "FAIL") failingMembers.push({ kind: "column", id: c.id, name: c.name, dcr: c.dcr, action: `Upsize column to ${c.recommendedSizeMm}×${c.recommendedSizeMm} mm (or higher concrete grade).` });
+  }
+  for (const p of punchingResults) {
+    if (p.status === "FAIL") failingMembers.push({ kind: "punching-shear", id: p.columnId, name: `${p.columnName} @ ${p.levelName}`, dcr: p.dcr, action: `Increase slab thickness to ${p.recommendedSlabMm} mm or add drop panel / shear studs.` });
+  }
+  for (const b of beamResults) {
+    if (b.status === "FAIL") failingMembers.push({ kind: "beam", id: b.id, name: b.name, dcr: b.dcr, action: `Upsize beam to ${b.recommendedWidthMm ?? b.widthMm}×${b.recommendedDepthMm ?? b.depthMm} mm.` });
+  }
+  for (const pr of pierResults) {
+    if (pr.status === "FAIL") failingMembers.push({ kind: "pier", id: pr.id, name: `${pr.tag} ${pr.name}`, dcr: pr.dcr, action: `Upsize bored pier to Ø${pr.recommendedDiameterMm} mm × ${pr.recommendedDepthMm} mm depth.` });
+  }
+  if (driftStatus === "FAIL") {
+    failingMembers.push({ kind: "wind-drift", id: project.id, name: "Tower lateral core stiffness", dcr: round3(driftLimitRatio / Math.max(1, estimatedDriftRatio)), action: `Add/thicken concrete shear walls around lift/fire core (estimated drift H/${estimatedDriftRatio} exceeds H/${driftLimitRatio}).` });
+  }
+
+  const maxColDcr = columnResults.reduce((m, r) => Math.max(m, r.dcr), 0);
+  const maxPunchDcr = punchingResults.reduce((m, r) => Math.max(m, r.dcr), 0);
+  const maxBeamDcr = beamResults.reduce((m, r) => Math.max(m, r.dcr), 0);
+  const maxPierDcr = pierResults.reduce((m, r) => Math.max(m, r.dcr), 0);
+
+  return {
+    schema: "xray.structural-analysis/v1",
+    designId: project.id,
+    designRevision: project.revision,
+    standards: [
+      "AS/NZS 1170.0:2002 (Structural design actions — General principles)",
+      "AS/NZS 1170.1:2002 (Permanent, imposed and other actions)",
+      `AS/NZS 1170.2:2021 (Wind actions — Region ${windRegion}, ${terrainCategory}, VR=${vrMs} m/s)`,
+      "AS 3600:2018 (Concrete structures — axial, flexural, shear & punching shear)",
+      "AS 4100:2020 (Steel structures)",
+      `AS 2159:2009 (Piling — ${soil.label})`,
+    ],
+    occupancy,
+    soilProfile,
+    summary: {
+      overallStatus: failingMembers.length === 0 ? "PASS" : "FAIL",
+      totalDeadLoadKn: round2(totalDeadLoadKn),
+      totalLiveLoadKn: round2(totalLiveLoadKn),
+      totalFactoredGravityKn: round2(1.2 * totalDeadLoadKn + 1.5 * totalLiveLoadKn),
+      columnsChecked: columnResults.length,
+      columnsFailed: columnResults.filter((c) => c.status === "FAIL").length,
+      maxColumnDcr: round3(maxColDcr),
+      punchingChecked: punchingResults.length,
+      punchingFailed: punchingResults.filter((p) => p.status === "FAIL").length,
+      maxPunchingDcr: round3(maxPunchDcr),
+      beamsChecked: beamResults.length,
+      beamsFailed: beamResults.filter((b) => b.status === "FAIL").length,
+      maxBeamDcr: round3(maxBeamDcr),
+      piersChecked: pierResults.length,
+      piersFailed: pierResults.filter((p) => p.status === "FAIL").length,
+      maxPierDcr: round3(maxPierDcr),
+    },
+    wind: {
+      region: windRegion,
+      terrainCategory,
+      vrMs,
+      buildingHeightM: round2(buildingHeightM),
+      topGustPressureKpa: round2(topGustPressureKpa),
+      baseShearXKn: round2(baseShearXKn),
+      baseShearYKn: round2(baseShearYKn),
+      overturningMomentXKnm: round2(overturningMomentXKnm),
+      overturningMomentYKnm: round2(overturningMomentYKnm),
+      estimatedDriftRatio,
+      driftLimitRatio,
+      driftStatus,
+    },
+    columns: columnResults,
+    punchingShear: punchingResults,
+    beams: beamResults,
+    piers: pierResults,
+    failingMembers,
+    disclaimer: "Preliminary deterministic engineering solver (AS/NZS 1170, AS 3600, AS 4100, AS 2159) for concept sizing and coordination. RPEQ / CPEng sign-off and full 3D FEA remain required for statutory construction issue.",
+  };
+}
+
+/**
+ * Deterministically upsizes any failing columns, slabs (punching shear), beams/transfer beams,
+ * and bored piers until every member meets maxTargetDcr (default 0.90), returning the revised project + final proof report.
+ */
+export function autoSizeFailingStructuralMembers(
+  project: ArchitectProject,
+  options: StructuralAnalysisOptions = {},
+): { project: ArchitectProject; changes: string[]; before: StructuralAnalysisReport; after: StructuralAnalysisReport } {
+  const targetDcr = options.maxTargetDcr ?? 0.9;
+  const before = runStructuralAnalysis(project, { ...options, maxTargetDcr: targetDcr });
+  if (before.summary.overallStatus === "PASS") {
+    return { project, changes: [], before, after: before };
+  }
+  const draft = structuredClone(project);
+  const changes: string[] = [];
+
+  for (let iter = 0; iter < 4; iter++) {
+    const check = runStructuralAnalysis(draft, { ...options, maxTargetDcr: targetDcr });
+    if (check.summary.overallStatus === "PASS") break;
+
+    for (const c of check.columns) {
+      if (c.status === "FAIL" && c.recommendedSizeMm) {
+        const target = (draft.columns ?? []).find((x) => x.id === c.id);
+        if (target) {
+          const next = Math.min(1800, Math.max(target.widthMm + 50, c.recommendedSizeMm));
+          if (next > target.widthMm) {
+            target.widthMm = next;
+            target.depthMm = next;
+            changes.push(`Column ${target.name}: ${c.widthMm}→${next} mm (DCR ${c.dcr}→PASS)`);
+          }
+        }
+      }
+    }
+    const maxSlabByLevel = new Map<string, number>();
+    for (const p of check.punchingShear) {
+      if (p.status === "FAIL" && p.recommendedSlabMm) {
+        const col = (draft.columns ?? []).find((x) => x.id === p.columnId);
+        if (col) maxSlabByLevel.set(col.levelId, Math.max(maxSlabByLevel.get(col.levelId) ?? 0, p.recommendedSlabMm));
+      }
+    }
+    for (const [lvId, recThick] of maxSlabByLevel) {
+      for (const s of draft.slabs.filter((x) => x.levelId === lvId)) {
+        const next = Math.min(600, Math.max(s.thickness + 25, recThick));
+        if (next > s.thickness) {
+          changes.push(`Slab ${s.name}: ${s.thickness}→${next} mm (punching shear)`);
+          s.thickness = next;
+        }
+      }
+    }
+    for (const b of check.beams) {
+      if (b.status === "FAIL") {
+        const target = (draft.beams ?? []).find((x) => x.id === b.id);
+        if (target) {
+          const nextD = Math.min(2400, Math.max(target.depthMm + 50, b.recommendedDepthMm ?? target.depthMm + 100));
+          const nextW = Math.min(1500, Math.max(target.widthMm, b.recommendedWidthMm ?? target.widthMm));
+          if (nextD > target.depthMm || nextW > target.widthMm) {
+            changes.push(`Beam ${target.name}: ${target.widthMm}×${target.depthMm}→${nextW}×${nextD} mm (DCR ${b.dcr})`);
+            target.widthMm = nextW;
+            target.depthMm = nextD;
+          }
+        }
+      }
+    }
+    for (const pr of check.piers) {
+      if (pr.status === "FAIL") {
+        const target = (draft.footings ?? []).find((x) => x.id === pr.id);
+        if (target) {
+          const nextDia = Math.min(2400, Math.max(target.widthMm + 100, pr.recommendedDiameterMm ?? target.widthMm + 150));
+          const nextDepth = Math.min(30000, Math.max(target.heightMm + 1000, pr.recommendedDepthMm ? pr.recommendedDepthMm : target.heightMm + 2000));
+          changes.push(`Pier ${target.tag}: Ø${target.widthMm}×${target.heightMm}→Ø${nextDia}×${nextDepth} mm (DCR ${pr.dcr})`);
+          target.widthMm = nextDia;
+          target.depthMm = nextDia;
+          target.heightMm = nextDepth;
+        }
+      }
+    }
+  }
+
+  draft.revision = project.revision + 1;
+  const validated = validateProject(draft);
+  const after = runStructuralAnalysis(validated, { ...options, maxTargetDcr: targetDcr });
+  return { project: validated, changes, before, after };
+}

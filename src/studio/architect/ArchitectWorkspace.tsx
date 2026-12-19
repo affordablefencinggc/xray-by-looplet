@@ -1764,6 +1764,49 @@ export function ArchitectWorkspace() {
         changed: prepared.changed.map(item => ({ ...item, revision: revisionOf(item.id) })), removed: prepared.removed, notices: prepared.notices,
         counts: { walls: saved.walls.length, openings: saved.openings.length, lines: saved.lines.length, roomTags: saved.roomTags.length, slabs: saved.slabs.length, roofs: saved.roofs.length, levels: saved.levels.length } };
     },
+    replace(args) {
+      const current = sessionRef.current;
+      try {
+        if (!ready || useStudio.getState().pane !== "sketch" || useStudio.getState().job.id !== args.expectedJobId || current.value.id !== args.expectedJobId)
+          throw Error("Open the current project's Architectural workspace before updating the design.");
+        if (current.blocked || current.error || error) throw Error(current.error || error || "Architectural design recovery must finish first.");
+        if (current.value.revision !== args.expectedRevision) throw Error("The design revision changed. Read the design again first.");
+      } catch (cause) {
+        if (cause instanceof ArchitectPreparationRejected) throw cause;
+        throw new ArchitectPreparationRejected(cause, current.value.id, current.value.revision);
+      }
+      if (!commit(args.draft)) throw Error(sessionRef.current.error || "The design update was not saved.");
+      const saved = sessionRef.current.value;
+      setPanel("draw"); setTool("select"); setSelected(null);
+      resetDrawing();
+      const targetLevel =
+        (args.focusLevelId && saved.levels.some((l) => l.id === args.focusLevelId) ? args.focusLevelId : null) ??
+        saved.levels.find((l) => l.elevation > 0)?.id ??
+        saved.levels[0]?.id;
+      if (targetLevel) setLevelId(targetLevel);
+      setView("plan");
+      setViewBox(computeFitViewBox(saved));
+      setFitToken((n) => n + 1);
+      return {
+        projectId: saved.id,
+        designRevision: saved.revision,
+        saved: true,
+        readbackVerified: true,
+        counts: {
+          levels: saved.levels.length,
+          walls: saved.walls.length,
+          openings: saved.openings.length,
+          slabs: saved.slabs.length,
+          roofs: saved.roofs.length,
+          elevators: saved.elevators?.length ?? 0,
+          stairs: saved.stairs?.length ?? 0,
+          columns: saved.columns?.length ?? 0,
+          beams: saved.beams?.length ?? 0,
+          footings: saved.footings?.length ?? 0,
+          servicePoints: saved.servicePoints?.length ?? 0,
+        },
+      };
+    },
     undo(args) {
       const current = sessionRef.current;
       // #254: the refusals before the undo step wrote nothing and are confirmed non-executions.
@@ -1792,6 +1835,7 @@ export function ArchitectWorkspace() {
     read: (args) => architectControllerRef.current.read(args),
     draw: (args) => architectControllerRef.current.draw(args),
     edit: (args) => architectControllerRef.current.edit!(args),
+    replace: (args) => architectControllerRef.current.replace!(args),
     undo: (args) => architectControllerRef.current.undo(args),
   }), []);
   // Programmatic Agent Automation Interface mounted on window.__xrayArchitect (PDF pp. 13–14)

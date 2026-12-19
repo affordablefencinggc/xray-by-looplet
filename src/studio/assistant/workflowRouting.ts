@@ -13,7 +13,7 @@ export const WORKFLOWS = {
     'Design uses pane "sketch". After viewing Model, return to Design before another architectural read if the controller is absent.',
     'Read the current design and IDs.',
     'For a PDF floor-plan rebuild, call build_design_from_plan_trace (which builds, validates, and saves Design directly — report its footprint, door/window schedule, and rooms without calling show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render). Otherwise (including blank projects with no PDF and projects with an attached sketch/reference image), default directly to Design (Sketch) and draw or edit a bounded batch through draw_architect_elements / edit_architect_elements without asking "Sketch or Model?".',
-    'For every multi-storey / high-rise building (4+ storeys), always include vertical circulation cores: elevators (kind: "elevator", including a fire-fighter/stretcher emergency lift for towers >= 25 m / 8+ storeys), fire-isolated concrete escape stairs (kind: "fire-stair-core", at least 2 remote cores for towers >= 25 m / 8+ storeys) spanning Ground to the top storey, and facade: "curtain-wall" on glazed commercial/high-rise tower extrusions.',
+    'For every multi-storey / high-rise building (4+ storeys), prefer generate_parametric_tower (which builds a true collision-free structural column grid, optional AS 2890.1 basement carparks, podium transfer beams, curtain-wall glazing, passenger + NCC E3.4 firefighter lifts, 2 remote NCC D1/D2 fire-isolated escape stairs, lift lobby, accessible WC, MEP vertical risers, and deep bored piers in one atomic step), or include those vertical cores explicitly in draw_architect_elements. Then run run_structural_analysis (with autoSize: true if any member fails), run_code_compliance_audit (true 2D Dijkstra NCC D1.4 egress + AS 1428.1), run_mep_coordination (HVAC/hydraulic/fire/electrical physics + 3D vertical risers), and run_qs_cost_plan (AIQS elemental cost plan & NLA efficiency).',
     'Read back the new revision before another manual edit.',
     'For manual draw/edit batches (or when a 3D viewer render is explicitly requested), mount the current design in Model and capture actual pixels.',
     'Inspect any returned image; correct with tools or report limitations.',
@@ -49,7 +49,7 @@ const contextKey = (c: RoutingContext) => JSON.stringify([c.projectId, c.project
 const designKey = (c: RoutingContext) => JSON.stringify([c.projectId, c.designRevision]);
 const evidenceKey = (c: RoutingContext, sheet?: unknown) => JSON.stringify([contextKey(c), sheet ?? 'all']);
 const captureKey = (c: RoutingContext) => JSON.stringify([contextKey(c), designKey(c), c.pane, c.renderedSceneSha256]);
-const ARCHITECT_EDITS = new Set(['draw_architect_elements', 'edit_architect_elements', 'undo_architect_change']);
+const ARCHITECT_EDITS = new Set(['draw_architect_elements', 'edit_architect_elements', 'undo_architect_change', 'generate_parametric_tower']);
 const TAKEOFF_EDITS = new Set(['calibrate_source_sheet', 'trace_takeoff_run', 'remove_takeoff_trace']);
 const DRAFT_CALCULATIONS = new Set(['calculate_draft_roof_area', 'calculate_draft_duct_material', 'classify_draft_quantities', 'calculate_draft_roof_sheet_coverage', 'calculate_draft_duct_wrap']);
 /**
@@ -69,7 +69,8 @@ const DRAFT_CALCULATIONS = new Set(['calculate_draft_roof_area', 'calculate_draf
 const UNBOUND_READS = new Set(['read_project_context', 'read_gate_status', 'switch_stage', 'read_workbench_structure', 'read_work_packet', 'read_work_packet_event', 'web_search',
   'calculate_draft_roof_area', 'calculate_draft_duct_material', 'classify_draft_quantities',
   'calculate_draft_roof_sheet_coverage', 'calculate_draft_duct_wrap', 'calculate_draft_plumbing',
-  'read_assistant_file', 'read_price_books', 'read_draftsman_status', 'read_source_building']);
+  'read_assistant_file', 'read_price_books', 'read_draftsman_status', 'read_source_building',
+  'run_code_compliance_audit', 'run_qs_cost_plan']);
 const bound = (c: RoutingContext) => ({ expectedJobId: c.projectId });
 const contextStep = (): RouteStep => ({ tool: 'read_project_context', args: {}, reason: 'Read the current project identity, revision and workspace state.' });
 const designStep = (c: RoutingContext): RouteStep => !c.architectReady
@@ -81,14 +82,15 @@ const designStep = (c: RoutingContext): RouteStep => !c.architectReady
 export function nextToolStep(s: WorkflowState, tool: string, args: Record<string, unknown>, c: RoutingContext): RouteStep | null {
   if (tool === 'read_workflow_route' || UNBOUND_READS.has(tool)) return null;
   if (!s.selected) {
-    const workflow = ARCHITECT_EDITS.has(tool) || tool === 'build_design_from_plan_trace' || tool === 'show_design_in_model' ? 'architecture'
+    const workflow = ARCHITECT_EDITS.has(tool) || tool === 'build_design_from_plan_trace' || tool === 'show_design_in_model' || tool === 'run_structural_analysis' ? 'architecture'
       : TAKEOFF_EDITS.has(tool) ? 'takeoff' : tool === 'generate_render_visualisation' ? 'render' : tool === 'export_design_file' ? 'export' : 'inspect';
     return { tool: 'read_workflow_route', args: { ...bound(c), workflow }, reason: 'Select the workflow for this requested tool. Use discussion for a discussion-only task. Selection is not edit permission.' };
   }
   if (s.context !== contextKey(c)) return contextStep();
-  const architectural = ARCHITECT_EDITS.has(tool) || tool === 'show_design_in_model' || (tool === 'export_design_file' && args.format !== 'sheet-register');
+  const isStructuralAutoSize = tool === 'run_structural_analysis' && args.autoSize === true;
+  const architectural = ARCHITECT_EDITS.has(tool) || isStructuralAutoSize || tool === 'show_design_in_model' || (tool === 'export_design_file' && args.format !== 'sheet-register');
   if (tool === 'read_architect_design' && !c.architectReady) return designStep(c);
-  if (architectural && (s.designRead !== designKey(c) || (ARCHITECT_EDITS.has(tool) && !c.architectReady))) return designStep(c);
+  if (architectural && (s.designRead !== designKey(c) || ((ARCHITECT_EDITS.has(tool) || isStructuralAutoSize) && !c.architectReady))) return designStep(c);
   if (TAKEOFF_EDITS.has(tool) || tool === 'manage_source_sheet' || (tool === 'export_design_file' && args.format === 'sheet-register')) {
     if (s.sheetsRead !== contextKey(c)) return { tool: 'read_source_sheets', args: bound(c), reason: 'Read the current source identity and sheet register before changing or exporting it.' };
   }
@@ -164,7 +166,7 @@ export function recordWorkflowResult(s: WorkflowState, tool: string, args: Recor
     next.mutationCount++;
     next.failure = null;
   }
-  if (ARCHITECT_EDITS.has(tool)) {
+  if (ARCHITECT_EDITS.has(tool) || (tool === 'run_structural_analysis' && data.autoSized === true && data.saved === true)) {
     // #240: The assistant's own verified save receipt confirms the resulting designRevision and IDs,
     // so it counts as a fresh read of that revision and avoids wasting a follow-up read_architect_design turn.
     const receiptRev = typeof data.designRevision === 'number'

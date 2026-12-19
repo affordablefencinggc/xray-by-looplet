@@ -213,3 +213,11 @@ test("room boundary comparison ignores ring start and winding direction", () => 
   const after = [{ id: "room-tag-1", ring: [[6000, 4000], [6000, 0], [0, 0], [0, 4000]] as [number, number][] }];
   assert.equal(roomBoundariesChanged(before, after), false);
 });
+
+test("registerArchitectController forwards replace for parametric generators and structural auto-sizers", () => {
+  assert.match(
+    source,
+    /registerArchitectController\(\{[\s\S]*?replace:\s*\(args\)\s*=>\s*architectControllerRef\.current\.replace!\(args\)/,
+    "registerArchitectController must forward replace() so generate_parametric_tower and run_structural_analysis(autoSize) work in live desktop",
+  );
+});

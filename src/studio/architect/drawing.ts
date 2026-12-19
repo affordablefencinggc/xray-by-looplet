@@ -26,6 +26,7 @@ import {
   isFireIsolatedStair,
   elevatorFootprint,
   elevatorServedLevels,
+  elevatorVerticalExtent,
   shaftDoorOpening,
   shaftWallRings,
   timberDeckTakeoff,
@@ -814,12 +815,62 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
         if (ring.length >= 3) poly([ring], roof.id, "#9fa9a5", 5);
       }
     }
+    for (const col of p.columns ?? []) {
+      const lv = p.levels.find((l) => l.id === col.levelId);
+      if (!lv) continue;
+      const hw = col.widthMm / 2, hd = col.depthMm / 2;
+      const ring: Point[] = [[col.center[0] - hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] - hd], [col.center[0] + hw, col.center[1] + hd], [col.center[0] - hw, col.center[1] + hd]];
+      for (const [a, b] of intervals([[ring.concat([ring[0]!])]])) {
+        poly([[[a, -lv.elevation - col.heightMm], [b, -lv.elevation - col.heightMm], [b, -lv.elevation], [a, -lv.elevation]]], col.id, "#9aa5b1", 12, "concrete");
+      }
+    }
+    for (const ft of p.footings ?? []) {
+      if (!ft.center) continue;
+      const lv = p.levels.find((l) => l.id === ft.levelId);
+      if (!lv) continue;
+      const hw = ft.widthMm / 2, hd = ft.depthMm / 2;
+      const ring: Point[] = [[ft.center[0] - hw, ft.center[1] - hd], [ft.center[0] + hw, ft.center[1] - hd], [ft.center[0] + hw, ft.center[1] + hd], [ft.center[0] - hw, ft.center[1] + hd]];
+      for (const [a, b] of intervals([[ring.concat([ring[0]!])]])) {
+        poly([[[a, -lv.elevation], [b, -lv.elevation], [b, -lv.elevation + ft.heightMm], [a, -lv.elevation + ft.heightMm]]], ft.id, "#8a9096", 12, "concrete");
+      }
+    }
+    for (const el of p.elevators ?? []) {
+      const ext = elevatorVerticalExtent(p, el);
+      const fp = elevatorFootprint(el, 0);
+      for (const [a, b] of intervals([[fp.concat([fp[0]!])]])) {
+        poly([[[a, -ext.overrunTopMm], [b, -ext.overrunTopMm], [b, -ext.pitBottomMm], [a, -ext.pitBottomMm]]], el.id, "#e6ecf0", 16);
+        line("drawn", [a, -ext.overrunTopMm], [b, -ext.pitBottomMm], el.id, 6, true);
+        line("drawn", [b, -ext.overrunTopMm], [a, -ext.pitBottomMm], el.id, 6, true);
+        text([(a + b) / 2, -ext.overrunTopMm - 280], `${el.tag} OVERRUN`, 130, el.id);
+      }
+    }
+    for (const st of p.stairs ?? []) {
+      const lv = p.levels.find((l) => l.id === st.levelId);
+      if (!lv) continue;
+      const fp = stairFootprint(st);
+      for (const [a, b] of intervals([[fp.concat([fp[0]!])]])) {
+        poly([[[a, -lv.elevation - st.riseMm], [b, -lv.elevation - st.riseMm], [b, -lv.elevation], [a, -lv.elevation]]], st.id, isFireIsolatedStair(st) ? "#e4e7ea" : "#f1ebe0", 12);
+        line("drawn", [a, -lv.elevation], [b, -lv.elevation - st.riseMm], st.id, 10);
+      }
+    }
+    const maxLevelTop = Math.max(...p.levels.map((l) => l.elevation + l.height), 3000) + 4500;
+    const minLevelBot = Math.min(...p.levels.map((l) => l.elevation), 0) - 2000;
+    for (const g of p.grids) {
+      const hit = g.axis === "x"
+        ? intersection(p.section.a, p.section.b, [g.position, -1e6], [g.position, 1e6])
+        : intersection(p.section.a, p.section.b, [-1e6, g.position], [1e6, g.position]);
+      if (!hit) continue;
+      const sx = toS(hit);
+      line("grid", [sx, -maxLevelTop], [sx, -minLevelBot], g.id, 5, true);
+      out.push({ kind: "circle", id: g.id, center: [sx, -maxLevelTop - 220], radius: 220, stroke: "#7c868e", width: 6, fill: "#fffefa", role: "grid" });
+      text([sx, -maxLevelTop - 160], g.label, 160, g.id);
+    }
     for (const l of p.levels) {
       line("level", [0, -l.elevation], [length, -l.elevation], undefined, 5, true);
-      text([length + 150, -l.elevation], `${l.name} FFL ${(l.elevation / 1000).toFixed(3)}`, 140);
+      text([length + 150, -l.elevation], `${l.name} RL ${(l.elevation / 1000).toFixed(3)} m`, 140);
       line("level", [0, -l.elevation - l.height], [length, -l.elevation - l.height], undefined, 5, true);
     }
-    text([length / 2, 800], "SECTION A–A / modelled assemblies only", 190);
+    text([length / 2, -minLevelBot + 900], "SECTION A–A / cut walls, slabs, lifts, fire stairs, piers & RL datums", 190);
     return out;
   }
   if (view === "schedule") return schedulePrimitives(p, levelId);

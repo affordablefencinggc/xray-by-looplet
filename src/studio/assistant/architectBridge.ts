@@ -961,12 +961,20 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
   return { draft: validateProject(draft), changed, removed, notices };
 }
 
+export type ArchitectReplaceInput = {
+  expectedJobId: string;
+  expectedRevision: number;
+  draft: ArchitectProject;
+  focusLevelId?: string;
+};
 export type ArchitectController = {
   read(args: z.infer<typeof architectReadSchema>): unknown | Promise<unknown>;
   draw(args: ArchitectDrawInput): unknown | Promise<unknown>;
   undo(args: ArchitectRevisionInput): unknown | Promise<unknown>;
   /** Optional so older fixtures still register; requestArchitectTool fails closed when absent. */
   edit?(args: ArchitectEditInput): unknown | Promise<unknown>;
+  /** Atomic validated full-design replacement for deterministic parametric generators & structural auto-sizers. */
+  replace?(args: ArchitectReplaceInput): unknown | Promise<unknown>;
 };
 let active: { token: symbol; controller: ArchitectController } | null = null;
 export const hasArchitectController = () => active !== null;
@@ -977,7 +985,7 @@ export function registerArchitectController(controller: ArchitectController): ()
   if (typeof window !== "undefined") window.dispatchEvent(new Event("xray:architect-controller-ready"));
   return () => { if (active?.token === token) active = null; };
 }
-export async function requestArchitectTool(action: "read" | "draw" | "undo" | "edit", input: unknown): Promise<unknown> {
+export async function requestArchitectTool(action: "read" | "draw" | "undo" | "edit" | "replace", input: unknown): Promise<unknown> {
   const current = active;
   if (!current) throw Error("Open Sketch → Architectural workspace before using this design tool.");
   if (action === "read") return current.controller.read(architectReadSchema.parse(input));
@@ -985,6 +993,10 @@ export async function requestArchitectTool(action: "read" | "draw" | "undo" | "e
   if (action === "edit") {
     if (!current.controller.edit) throw Error("The mounted Architectural workspace does not support edits.");
     return current.controller.edit(architectEditSchema.parse(input));
+  }
+  if (action === "replace") {
+    if (!current.controller.replace) throw Error("The mounted Architectural workspace does not support full-design replacement.");
+    return current.controller.replace(input as ArchitectReplaceInput);
   }
   return current.controller.undo(architectRevisionSchema.parse(input));
 }

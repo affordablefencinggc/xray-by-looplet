@@ -161,6 +161,7 @@ test("SDK-free tools expose strict schemas; project context reports real recover
     'read_gate_status', 'switch_stage',
     'update_site_survey', 'create_bcf_issue', 'add_priced_line', 'update_scope_checklist', 'add_project_memory_note',
     'run_mep_coordination',
+    'generate_parametric_tower', 'run_structural_analysis', 'run_code_compliance_audit', 'run_qs_cost_plan',
   ]);
   for (const tool of f.tools) { assert.equal(tool.inputSchema.type, "object"); assert.equal(tool.inputSchema.additionalProperties, false); }
   f.state.hydrationStatus = "error"; f.state.persistenceRecoveryBlocked = true;
@@ -830,10 +831,106 @@ test("run_mep_coordination auto-zones multi-storey towers into per-storey-batch 
   assert.equal(parsed.mode, "per-storey-batch");
   assert.equal(parsed.status, "routed");
   assert.equal(parsed.persistedTo3d, true);
-  assert.equal(parsed.persistedRouteCount, 20);
-  assert.equal(savedStudyRoutes, 20);
+  assert.equal(parsed.verticalRiserCount, 4);
+  assert.equal(parsed.persistedRouteCount, 24);
+  assert.equal(savedStudyRoutes, 24);
+  assert.equal(parsed.mepPhysics.risers.length, 4);
+  assert.ok(parsed.mepPhysics.summary.totalCoolingLoadKw > 0);
   assert.equal(parsed.zoneCount, 5);
   assert.equal(parsed.routedCount, 20);
   assert.equal(parsed.failedCount, 0);
   assert.equal(parsed.counts.levels, 5);
+});
+
+test("enterprise MCP suite: generate_parametric_tower -> run_structural_analysis (with autoSize + AUD delta) -> run_code_compliance_audit -> run_qs_cost_plan", async () => {
+  const f = fixture();
+  let liveProject = emptyProject(f.state.job.id);
+  f.port.architectAvailable = () => true;
+  f.port.architect = async (action, args) => {
+    if (action === "read") {
+      return { project: liveProject, ready: true, blocked: false, error: null, pendingDraft: false };
+    }
+    if (action === "replace") {
+      const payload = args as { draft: typeof liveProject };
+      liveProject = { ...payload.draft, revision: liveProject.revision + 1 };
+      return { saved: true, designRevision: liveProject.revision };
+    }
+    throw Error(`Unexpected architect action: ${action}`);
+  };
+
+  // 1. Generate a 22-level tower (2 basement + 3 podium + 17 tower)
+  const genRes = await f.execute("generate_parametric_tower", {
+    expectedJobId: f.state.job.id,
+    name: "Surfers Enterprise Tower",
+    occupancy: "mixed-use",
+    basementLevels: 2,
+    podiumLevels: 3,
+    towerLevels: 17,
+  });
+  assert.equal(genRes.isError, undefined, message(genRes));
+  const gen = JSON.parse(message(genRes));
+  assert.equal(gen.saved, true);
+  assert.equal(gen.summary.totalLevels, 22);
+  assert.equal(gen.summary.fireStairCores, 2);
+  assert.ok(gen.summary.elevatorCount >= 4);
+  assert.ok(gen.counts.columns > 200);
+  assert.ok(gen.counts.footings > 10);
+
+  // 2. Deliberately undersize Ground columns to 250x250 mm so tower load takedown fails axial capacity & autoSize fixes them with a real AUD cost delta
+  const groundLevel = liveProject.levels.find(l => Math.abs(l.elevation) < 1)!;
+  liveProject = {
+    ...liveProject,
+    columns: (liveProject.columns ?? []).map(c =>
+      c.levelId === groundLevel.id ? { ...c, widthMm: 250, depthMm: 250 } : c,
+    ),
+  };
+
+  const structFailRes = await f.execute("run_structural_analysis", {
+    expectedJobId: f.state.job.id,
+    windRegion: "B",
+    autoSize: false,
+  });
+  assert.equal(structFailRes.isError, undefined, message(structFailRes));
+  const structFail = JSON.parse(message(structFailRes));
+  assert.equal(structFail.summary.overallStatus, "FAIL");
+  assert.ok(structFail.failingColumns.length >= 1);
+
+  const structFixRes = await f.execute("run_structural_analysis", {
+    expectedJobId: f.state.job.id,
+    windRegion: "B",
+    autoSize: true,
+  });
+  assert.equal(structFixRes.isError, undefined, message(structFixRes));
+  const structFix = JSON.parse(message(structFixRes));
+  assert.equal(structFix.autoSized, true);
+  assert.equal(structFix.saved, true);
+  assert.equal(structFix.afterSummary.overallStatus, "PASS");
+  assert.ok(structFix.changedMembersCount >= 1);
+  assert.ok(structFix.costDelta.deltaExGstAud > 0, "Auto-sizing concrete column must reflect positive AUD cost delta");
+
+  // 3. True 2D Dijkstra NCC egress & AS 1428.1 accessibility audit
+  const codeRes = await f.execute("run_code_compliance_audit", {
+    expectedJobId: f.state.job.id,
+    occupancy: "mixed-use",
+  });
+  assert.equal(codeRes.isError, undefined, message(codeRes));
+  const code = JSON.parse(message(codeRes));
+  assert.equal(code.summary.overallStatus, "PASS");
+  assert.equal(code.summary.floorsChecked, 22);
+  assert.equal(code.summary.floorsFailed, 0);
+  assert.equal(code.summary.accessibilityIssues, 0);
+
+  // 4. Composite AIQS elemental cost plan & NLA efficiency
+  const qsRes = await f.execute("run_qs_cost_plan", {
+    expectedJobId: f.state.job.id,
+    occupancy: "mixed-use",
+  });
+  assert.equal(qsRes.isError, undefined, message(qsRes));
+  const qs = JSON.parse(message(qsRes));
+  assert.equal(qs.currency, "AUD");
+  assert.equal(qs.tradePackages.length, 5);
+  assert.ok(qs.metrics.gfaM2 > 15000);
+  assert.ok(qs.metrics.netToGrossPercent >= 65 && qs.metrics.netToGrossPercent <= 95);
+  assert.ok(qs.metrics.costPerM2GfaExGst >= 1200 && qs.metrics.costPerM2GfaExGst <= 7500);
+  assert.ok(qs.totals.totalIncGstAud > 20_000_000);
 });
