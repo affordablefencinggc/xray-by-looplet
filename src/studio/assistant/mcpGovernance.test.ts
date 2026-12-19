@@ -27,22 +27,26 @@ test("every governed X-Ray tool maps deterministically to a known group or alway
   assert.equal(groupForTool("unknown_future_tool"), "author_design"); // fail-closed
 });
 
-test("Grant Level read-only blocks all write tools while keeping reads and plumbing open", () => {
-  const policy = { ...defaultGovernancePolicy(), grantLevel: "read" as const };
-  assert.equal(evaluateMcpGovernanceCall("read_project_context", policy).action, "proceed");
-  assert.equal(evaluateMcpGovernanceCall("run_qs_cost_plan", policy).action, "proceed");
-  assert.equal(evaluateMcpGovernanceCall("xray_bootstrap", policy).action, "proceed");
+test("Grant Level defaults fail-closed (read) and blocks all external write tools while keeping reads and plumbing open", () => {
+  const policy = defaultGovernancePolicy();
+  assert.equal(policy.grantLevel, "read", "External MCP connections must default fail-closed to read-only");
+  assert.equal(evaluateMcpGovernanceCall("read_project_context", policy, { isExternalClient: true }).action, "proceed");
+  assert.equal(evaluateMcpGovernanceCall("run_qs_cost_plan", policy, { isExternalClient: true }).action, "proceed");
+  assert.equal(evaluateMcpGovernanceCall("xray_bootstrap", policy, { isExternalClient: true }).action, "proceed");
 
-  const blocked = evaluateMcpGovernanceCall("generate_parametric_tower", policy, { isExternalClient: true });
-  assert.equal(blocked.action, "refuse");
-  if (blocked.action === "refuse") {
-    assert.equal(blocked.code, "GRANT_LEVEL_READ_ONLY");
-    assert.match(blocked.message, /Read-only/);
+  for (const writeTool of ["generate_parametric_tower", "run_mep_coordination"]) {
+    const blocked = evaluateMcpGovernanceCall(writeTool, policy, { isExternalClient: true });
+    assert.equal(blocked.action, "refuse");
+    if (blocked.action === "refuse") {
+      assert.equal(blocked.code, "GRANT_LEVEL_READ_ONLY");
+      assert.match(blocked.message, /Read-only/);
+    }
   }
 
   const filtered = filterToolsByGovernance(
-    [{ name: "xray_bootstrap" }, { name: "run_qs_cost_plan" }, { name: "generate_parametric_tower" }],
+    [{ name: "xray_bootstrap" }, { name: "run_qs_cost_plan" }, { name: "generate_parametric_tower" }, { name: "run_mep_coordination" }],
     policy,
+    { isExternalClient: true },
   );
   assert.deepEqual(
     filtered.map((t) => t.name),

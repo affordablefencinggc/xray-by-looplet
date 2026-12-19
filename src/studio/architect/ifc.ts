@@ -7,7 +7,7 @@ import {
   type Point,
   type ArchitectProject,
 } from "./model.ts";
-import { wallOutline, rectangle, roofFaces, roofTrims, type Polygon } from "./geometry.ts";
+import { wallOutline, rectangle, roofFaces, roofTrims, stairFootprint, type Polygon } from "./geometry.ts";
 import { wallTrueLength } from "./curvedWall.ts";
 import { resolveServicePoint } from "./servicePoints.ts";
 
@@ -63,6 +63,7 @@ export function exportIfc(project: ArchitectProject) {
     str = (s: string) =>
       "'" +
       s
+        .replace(/\\/g, "\\\\")
         .replace(/'/g, "''")
         .replace(
           /[^\x20-\x7e]/g,
@@ -124,7 +125,7 @@ export function exportIfc(project: ArchitectProject) {
     return put(`IFCPRODUCTDEFINITIONSHAPE($,$,(${rep}))`);
   };
   const walls = new Map<string, string>();
-  for (const w of p.walls) {
+  for (const w of p.walls.filter((item) => item.lifecycle?.status !== "demolished")) {
     const base = p.levels.find((l) => l.id === w.levelId)!.elevation,
       geometry = shape(wallOutline(w, p).map((r) => solid(r, base, w.height))),
       ref = put(
@@ -187,9 +188,10 @@ export function exportIfc(project: ArchitectProject) {
         return ".SINGLE_PANEL.";
     }
   };
-  for (const o of p.openings) {
-    const w = p.walls.find((w) => w.id === o.wallId)!,
-      d = unit(w.a, w.b),
+  for (const o of p.openings.filter((item) => item.lifecycle?.status !== "demolished")) {
+    const w = p.walls.find((w) => w.id === o.wallId && w.lifecycle?.status !== "demolished");
+    if (!w) continue;
+    const d = unit(w.a, w.b),
       a = add(w.a, mul(d, o.offset - o.width / 2)),
       b = add(w.a, mul(d, o.offset + o.width / 2)),
       base = p.levels.find((l) => l.id === w.levelId)!.elevation + o.sill,
@@ -208,7 +210,7 @@ export function exportIfc(project: ArchitectProject) {
     put(`IFCRELFILLSELEMENT(${guid(o.id + "fill-rel")},$,$,$,${opening},${fill})`);
     contained.get(w.levelId)!.push(fill);
   }
-  for (const s of p.slabs) {
+  for (const s of p.slabs.filter((item) => item.lifecycle?.status !== "demolished")) {
     const bottom = p.levels.find((l) => l.id === s.levelId)!.elevation + s.offset - s.thickness,
       geom = shape([solid([s.points], bottom, s.thickness)]),
       ref = isPierFootingSlab(s)
@@ -220,7 +222,7 @@ export function exportIfc(project: ArchitectProject) {
           );
     contained.get(s.levelId)!.push(ref);
   }
-  for (const col of p.columns ?? []) {
+  for (const col of (p.columns ?? []).filter((item) => item.lifecycle?.status !== "demolished")) {
     const level = p.levels.find((l) => l.id === col.levelId);
     if (!level) continue;
     const ring =
@@ -233,10 +235,11 @@ export function exportIfc(project: ArchitectProject) {
     );
     contained.get(col.levelId)!.push(ref);
   }
-  for (const beam of p.beams ?? []) {
+  for (const beam of (p.beams ?? []).filter((item) => item.lifecycle?.status !== "demolished")) {
     const level = p.levels.find((l) => l.id === beam.levelId);
     if (!level) continue;
-    const base = level.elevation + beam.elevationMm - beam.depthMm;
+    // H-05: beam.elevationMm is beam soffit/bottom above level elevation (matches parametricTower.ts & designedScene.ts).
+    const base = level.elevation + beam.elevationMm;
     const halfW = beam.widthMm / 2;
     const geom = shape(rectangle(beam.a, beam.b, -halfW, halfW).map((r) => solid(r, base, beam.depthMm)));
     const ref = put(
@@ -244,7 +247,7 @@ export function exportIfc(project: ArchitectProject) {
     );
     contained.get(beam.levelId)!.push(ref);
   }
-  for (const bal of p.balustrades ?? []) {
+  for (const bal of (p.balustrades ?? []).filter((item) => item.lifecycle?.status !== "demolished")) {
     const level = p.levels.find((l) => l.id === bal.levelId);
     if (!level) continue;
     const base = level.elevation + (bal.offsetMm ?? 0);
@@ -255,7 +258,7 @@ export function exportIfc(project: ArchitectProject) {
     contained.get(bal.levelId)!.push(ref);
   }
   // S2: Building service points exported with proper IFC4 classes (IfcPipeSegment / IfcElectricDistributionBoard / IfcFlowTerminal)
-  for (const sp of p.servicePoints ?? []) {
+  for (const sp of (p.servicePoints ?? []).filter((item) => item.lifecycle?.status !== "demolished")) {
     const level = p.levels.find((l) => l.id === sp.levelId) ?? p.levels[0];
     if (!level) continue;
     const r = resolveServicePoint(p, sp);
@@ -275,7 +278,7 @@ export function exportIfc(project: ArchitectProject) {
     if (bucket) bucket.push(ref);
   }
   // S4: Structural footings/piers (IfcFooting) & roof trusses (IfcMember)
-  for (const ft of p.footings ?? []) {
+  for (const ft of (p.footings ?? []).filter((item) => item.lifecycle?.status !== "demolished")) {
     const level = p.levels.find((l) => l.id === ft.levelId) ?? p.levels[0];
     if (!level) continue;
     const topZ = level.elevation - 100;
@@ -298,7 +301,7 @@ export function exportIfc(project: ArchitectProject) {
     const bucket = contained.get(level.id);
     if (bucket) bucket.push(ref);
   }
-  for (const tr of p.trusses ?? []) {
+  for (const tr of (p.trusses ?? []).filter((item) => item.lifecycle?.status !== "demolished")) {
     const level = p.levels.find((l) => l.id === tr.levelId) ?? p.levels[0];
     if (!level) continue;
     const baseZ = level.elevation + tr.elevationMm;
@@ -308,7 +311,7 @@ export function exportIfc(project: ArchitectProject) {
     const bucket = contained.get(level.id);
     if (bucket) bucket.push(ref);
   }
-  for (const sky of p.skylights ?? []) {
+  for (const sky of (p.skylights ?? []).filter((item) => item.lifecycle?.status !== "demolished")) {
     const level = p.levels.find((l) => l.id === sky.levelId);
     if (!level) continue;
     const hostRoof = sky.roofId
@@ -322,13 +325,11 @@ export function exportIfc(project: ArchitectProject) {
     );
     contained.get(sky.levelId)!.push(ref);
   }
-  for (const stair of p.stairs ?? []) {
+  for (const stair of (p.stairs ?? []).filter((item) => item.lifecycle?.status !== "demolished")) {
     const level = p.levels.find((l) => l.id === stair.levelId);
     if (!level) continue;
-    const rad = ((stair.angleDeg ?? 0) * Math.PI) / 180;
-    const cx = stair.origin[0] + (Math.cos(rad) * stair.length) / 2 - (Math.sin(rad) * stair.width) / 2;
-    const cy = stair.origin[1] + (Math.sin(rad) * stair.length) / 2 + (Math.cos(rad) * stair.width) / 2;
-    const ring = rotatedRectRing(cx, cy, stair.length, stair.width, stair.angleDeg ?? 0);
+    // H-05: Use real stairFootprint(stair) so L/U-shaped fire-isolated stairs export their true 2-flight enclosure!
+    const ring = stairFootprint(stair);
     const geom = shape([solid([ring], level.elevation, stair.riseMm)]);
     const stairEnum =
       stair.layout === "L"
@@ -341,21 +342,23 @@ export function exportIfc(project: ArchitectProject) {
     );
     contained.get(stair.levelId)!.push(ref);
   }
-  for (const el of p.elevators ?? []) {
+  for (const el of (p.elevators ?? []).filter((item) => item.lifecycle?.status !== "demolished")) {
     const level = p.levels.find((l) => l.id === el.levelId);
     if (!level) continue;
     const sorted = [...p.levels].sort((a, b) => a.elevation - b.elevation);
     const end = el.toLevelId ? sorted.find((l) => l.id === el.toLevelId) : sorted[sorted.length - 1];
+    const pitMm = Math.max(0, el.pitDepthMm ?? 1500);
     const topElev = end && end.elevation >= level.elevation ? end.elevation + end.height : level.elevation + level.height;
-    const totalHeight = Math.max(2400, topElev - level.elevation + (el.overrunMm ?? 3800));
+    const totalHeight = Math.max(2400, topElev - level.elevation + (el.overrunMm ?? 3800) + pitMm);
     const ring = rotatedRectRing(el.center[0], el.center[1], el.shaftWidthMm, el.shaftDepthMm, el.angleDeg ?? 0);
-    const geom = shape([solid([ring], level.elevation, totalHeight)]);
+    // H-05: Extrude lift shaft starting from pit bottom (level.elevation - pitDepthMm) through full overrun.
+    const ref_geom = shape([solid([ring], level.elevation - pitMm, totalHeight)]);
     const ref = put(
-      `IFCTRANSPORTELEMENT(${guid(el.id)},$,${str(`${el.tag} ${el.name}`)},${str(`${el.kind} elevator shaft (${el.shaftWidthMm}x${el.shaftDepthMm} mm)`)},$,${placement},${geom},${str(el.id)},.ELEVATOR.)`,
+      `IFCTRANSPORTELEMENT(${guid(el.id)},$,${str(`${el.tag} ${el.name}`)},${str(`${el.kind} elevator shaft (${el.shaftWidthMm}x${el.shaftDepthMm} mm, pit ${pitMm} mm)`)},$,${placement},${ref_geom},${str(el.id)},.ELEVATOR.)`,
     );
     contained.get(el.levelId)!.push(ref);
   }
-  for (const r of p.roofs) {
+  for (const r of p.roofs.filter((item) => item.lifecycle?.status !== "demolished")) {
     const base = p.levels.find((l) => l.id === r.levelId)!.elevation + r.offset,
       faces = roofFaces(r).map((f) => {
         const pts = f.points.map((pt, i) => point([pt[0], -pt[1], base + f.heights[i]])),

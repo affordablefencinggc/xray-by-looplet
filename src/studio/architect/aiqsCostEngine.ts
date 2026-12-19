@@ -121,15 +121,18 @@ export function runAiqsCostPlan(
   const slabIds: string[] = [];
   const basementSlabIds: string[] = [];
 
+  const sortedLevelElevs = [...project.levels].map((l) => l.elevation).sort((a, b) => a - b);
+  const lowestElevMm = sortedLevelElevs[0] ?? 0;
   for (const s of liveSlabs) {
     const lv = levelById.get(s.levelId);
     const aM2 = area(s.points) / 1e6;
     gfaM2 += aM2;
     slabConcreteM3 += aM2 * (s.thickness / 1000);
-    // Soffit + edge formwork (perim * thickness)
+    // H-02: Only suspended slabs (above the lowest slab-on-ground level) require soffit formwork; lowest slab only needs edge formwork!
     let perimM = 0;
     for (let i = 0; i < s.points.length; i++) perimM += distance(s.points[i]!, s.points[(i + 1) % s.points.length]!) / 1000;
-    slabFormworkM2 += aM2 + perimM * (s.thickness / 1000);
+    const isSuspended = lv ? lv.elevation > lowestElevMm + 50 : false;
+    slabFormworkM2 += (isSuspended ? aM2 : 0) + perimM * (s.thickness / 1000);
     slabIds.push(s.id);
     if (lv && lv.elevation < 0) {
       basementGfaM2 += aM2;
@@ -138,6 +141,9 @@ export function runAiqsCostPlan(
     }
   }
   const aboveGroundGfaM2 = Math.max(0, gfaM2 - basementGfaM2);
+  const hasBasementLevels = project.levels.some((l) => l.elevation < 0);
+  const highestAboveMm = Math.max(...project.levels.map((l) => l.elevation + l.height), 0);
+  const isHighRiseOrMultiStorey = project.levels.length >= 4 || highestAboveMm >= 12000;
 
   // Core & vertical shaft deductions for Net Lettable Area (NLA)
   let coreDeductionM2 = 0;
@@ -155,7 +161,27 @@ export function runAiqsCostPlan(
   const netToGrossPercent = aboveGroundGfaM2 > 0 ? round2((nlaM2 / aboveGroundGfaM2) * 100) : 0;
 
   // 2. Trade 01: Substructure, Basement Excavation, Shoring & Bored Piers
-  const basementRetainingWalls = liveWalls.filter((w) => (levelById.get(w.levelId)?.elevation ?? 0) < 0);
+  // H-02: Separate perimeter basement retaining walls from internal basement partitions
+  const basementSlabBoundsByLevel = new Map<string, { minX: number; maxX: number; minY: number; maxY: number }>();
+  for (const s of liveSlabs) {
+    if ((levelById.get(s.levelId)?.elevation ?? 0) >= 0) continue;
+    const prev = basementSlabBoundsByLevel.get(s.levelId) ?? { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+    for (const pt of s.points) {
+      if (pt[0] < prev.minX) prev.minX = pt[0];
+      if (pt[0] > prev.maxX) prev.maxX = pt[0];
+      if (pt[1] < prev.minY) prev.minY = pt[1];
+      if (pt[1] > prev.maxY) prev.maxY = pt[1];
+    }
+    basementSlabBoundsByLevel.set(s.levelId, prev);
+  }
+  const basementRetainingWalls = liveWalls.filter((w) => {
+    if ((levelById.get(w.levelId)?.elevation ?? 0) >= 0) return false;
+    const b = basementSlabBoundsByLevel.get(w.levelId);
+    if (!b) return true;
+    const mx = (w.a[0] + w.b[0]) / 2;
+    const my = (w.a[1] + w.b[1]) / 2;
+    return Math.abs(mx - b.minX) <= 450 || Math.abs(mx - b.maxX) <= 450 || Math.abs(my - b.minY) <= 450 || Math.abs(my - b.maxY) <= 450;
+  });
   const shoringAreaM2 = basementRetainingWalls.reduce((sum, w) => sum + (distance(w.a, w.b) / 1000) * (w.height / 1000), 0);
   let pierConcreteM3 = 0;
   let pierLinearM = 0;
@@ -190,9 +216,13 @@ export function runAiqsCostPlan(
     });
   }
   if (pierConcreteM3 > 0) {
+    const pierSubtotal = roundAud(pierConcreteM3 * 360 + pierRebarKg * 3.85 + pierLinearM * 380);
+    const pierQty = round2(pierConcreteM3);
+    // H-02: Derive composite rateAud directly from subtotal / quantity so Qty × Rate cross-casts accurately in Excel!
+    const pierCompositeRate = pierQty > 0 ? round2(pierSubtotal / pierQty) : 0;
     subLines.push({
       code: "01.03", trade: "Substructure", description: "Bored piers / deep foundation piles (boring, N50 concrete & 140 kg/m³ cages)",
-      quantity: round2(pierConcreteM3), unit: "m³", rateAud: 1380, subtotalAud: roundAud(pierConcreteM3 * 360 + pierRebarKg * 3.85 + pierLinearM * 380),
+      quantity: pierQty, unit: "m³", rateAud: pierCompositeRate, subtotalAud: pierSubtotal,
       elementIds: liveFootings.map((f) => f.id), basis: `${liveFootings.length} footings/piers (${round2(pierLinearM)} lm bored, ${round2(pierRebarKg / 1000)} t steel).`,
     });
   }
@@ -278,17 +308,24 @@ export function runAiqsCostPlan(
     }] : []),
   ];
 
-  // 4. Trade 03: Facade, Envelope, Partitions, Doors & Crown Roof
+  // 4. Trade 03: Facade, Envelope, Partitions, Doors & Crown Roof (deducting hosted openings!)
+  const openingAreaByWallId = new Map<string, number>();
+  for (const op of liveOpenings) {
+    openingAreaByWallId.set(op.wallId, (openingAreaByWallId.get(op.wallId) ?? 0) + (op.width / 1000) * (op.height / 1000));
+  }
+  const retainingWallIdSet = new Set(basementRetainingWalls.map((w) => w.id));
   let curtainWallM2 = 0, concreteWallM2 = 0, blockWallM2 = 0, partitionM2 = 0;
   const curtainIds: string[] = [], solidWallIds: string[] = [], partIds: string[] = [];
   for (const w of liveWalls) {
-    if ((levelById.get(w.levelId)?.elevation ?? 0) < 0) continue; // basement retaining already in Trade 01
+    if (retainingWallIdSet.has(w.id)) continue; // basement perimeter retaining already in Trade 01
     const grossM2 = (distance(w.a, w.b) / 1000) * (w.height / 1000);
+    const netM2 = Math.max(0, grossM2 - (openingAreaByWallId.get(w.id) ?? 0));
+    if (netM2 <= 1e-4) continue;
     const isGlass = w.layers.some((l) => l.hatch === "glass" || /curtain/i.test(l.name));
-    if (isGlass) { curtainWallM2 += grossM2; curtainIds.push(w.id); }
-    else if (w.layers.some((l) => l.hatch === "concrete") && wallThickness(w) >= 180) { concreteWallM2 += grossM2; solidWallIds.push(w.id); }
-    else if (w.layers.some((l) => l.hatch === "concrete" || l.hatch === "brick")) { blockWallM2 += grossM2; solidWallIds.push(w.id); }
-    else { partitionM2 += grossM2; partIds.push(w.id); }
+    if (isGlass) { curtainWallM2 += netM2; curtainIds.push(w.id); }
+    else if (w.layers.some((l) => l.hatch === "concrete") && wallThickness(w) >= 180) { concreteWallM2 += netM2; solidWallIds.push(w.id); }
+    else if (w.layers.some((l) => l.hatch === "concrete" || l.hatch === "brick")) { blockWallM2 += netM2; solidWallIds.push(w.id); }
+    else { partitionM2 += netM2; partIds.push(w.id); }
   }
   const roofAreaM2 = liveRoofs.reduce((s, r) => s + area(r.points) / 1e6, 0);
   const facadeLines: AiqsTradeLine[] = [
@@ -339,42 +376,60 @@ export function runAiqsCostPlan(
     });
   }
 
-  // 6. Trade 05: Building Services / MEP (Directly driven by EP-03 physics solver outputs!)
-  const hvacCost = roundAud(mep.summary.chillerPlantKwWithN1 * 1650 + gfaM2 * 195);
-  const hydCost = roundAud(mep.summary.totalFixtureUnits * 1850 + gfaM2 * 42);
-  const fireStairCoreCount = Math.max(1, new Set(fireStairs.map((s) => `${Math.round(s.origin[0] / 500)}:${Math.round(s.origin[1] / 500)}`)).size);
-  const fireCost = roundAud(mep.summary.totalSprinklerHeads * 280 + 240000 + fireStairCoreCount * 65000);
-  const elecCost = roundAud(mep.summary.mainSwitchboardAmps * 145 + mep.summary.emergencyGeneratorKva * 680 + gfaM2 * 175);
+  // 6. Trade 05: Building Services / MEP (Directly driven by EP-03 physics solver outputs; $0 on empty projects!)
   const spIds = (project.servicePoints ?? []).map((sp) => sp.id);
-  const mepLines: AiqsTradeLine[] = [
-    {
-      code: "05.01", trade: "MEP Services", description: `HVAC mechanical plant (${mep.summary.chillerPlantKwWithN1} kW N+1 chillers, ${mep.summary.mainRiserDuctMm.join("×")} mm riser & floor ducting)`,
-      quantity: round2(gfaM2), unit: "m²", rateAud: round2(hvacCost / Math.max(1, gfaM2)), subtotalAud: hvacCost,
-      elementIds: spIds, basis: "Sized from EP-03 AIRAH/NCC Sec J thermal load & airflow solver.",
-    },
-    {
-      code: "05.02", trade: "MEP Services", description: `Hydraulic & stormwater (${mep.summary.totalFixtureUnits} FU, DN${mep.summary.coldWaterRiserDnMm} CW, DN${mep.summary.gravitySewerStackDnMm} gravity stack, ${mep.summary.installedDownpipes} downpipes)`,
-      quantity: mep.summary.totalFixtureUnits, unit: "FU", rateAud: round2(hydCost / Math.max(1, mep.summary.totalFixtureUnits)), subtotalAud: hydCost,
-      elementIds: spIds, basis: "Sized from EP-03 AS/NZS 3500 hydraulic & roof catchment solver.",
-    },
-    {
-      code: "05.03", trade: "MEP Services", description: `Fire protection (${mep.summary.totalSprinklerHeads} sprinklers, ${mep.summary.firePumpDutyLpm} L/min @ ${mep.summary.firePumpHeadKpa} kPa pump, ${mep.summary.fireTankVolumeKl} kL tank & stair pressurisation)`,
-      quantity: mep.summary.totalSprinklerHeads, unit: "heads", rateAud: round2(fireCost / Math.max(1, mep.summary.totalSprinklerHeads)), subtotalAud: fireCost,
-      elementIds: [...spIds, ...fireStairs.map((s) => s.id)], basis: "Sized from EP-03 AS 2118 / AS 2419 fire protection solver.",
-    },
-    {
-      code: "05.04", trade: "MEP Services", description: `Electrical & comms (${mep.summary.mainSwitchboardAmps} A MSB, ${mep.summary.emergencyGeneratorKva} kVA life-safety generator, rising mains & lighting)`,
-      quantity: round2(mep.summary.electricalMaxDemandKva), unit: "kVA", rateAud: round2(elecCost / Math.max(1, mep.summary.electricalMaxDemandKva)), subtotalAud: elecCost,
-      elementIds: spIds, basis: "Sized from EP-03 AS/NZS 3000 maximum demand solver.",
-    },
-  ];
+  const mepLines: AiqsTradeLine[] = [];
+  if (gfaM2 > 0) {
+    const hvacCost = roundAud(mep.summary.chillerPlantKwWithN1 * 1650 + gfaM2 * (isHighRiseOrMultiStorey ? 195 : 110));
+    const hydCost = roundAud(mep.summary.totalFixtureUnits * 1850 + gfaM2 * 42);
+    const fireStairCoreCount = new Set(fireStairs.map((s) => `${Math.round(s.origin[0] / 500)}:${Math.round(s.origin[1] / 500)}`)).size;
+    // H-02: Only include high-rise fire booster pump/tank/stair pressurisation and diesel generator on multi-storey commercial buildings
+    const fireFixedAllow = isHighRiseOrMultiStorey ? 240000 + fireStairCoreCount * 65000 : 0;
+    const fireCost = isHighRiseOrMultiStorey
+      ? roundAud(mep.summary.totalSprinklerHeads * 280 + fireFixedAllow)
+      : roundAud(gfaM2 * 18); // smoke detection / extinguishers for low-rise/residential
+    const elecFixedAllow = isHighRiseOrMultiStorey
+      ? mep.summary.mainSwitchboardAmps * 145 + mep.summary.emergencyGeneratorKva * 680
+      : Math.min(25000, mep.summary.mainSwitchboardAmps * 85);
+    const elecCost = roundAud(elecFixedAllow + gfaM2 * (isHighRiseOrMultiStorey ? 175 : 95));
+    mepLines.push(
+      {
+        code: "05.01", trade: "MEP Services", description: `HVAC mechanical plant (${mep.summary.chillerPlantKwWithN1} kW N+1 chillers, ${mep.summary.mainRiserDuctMm.join("×")} mm riser & floor ducting)`,
+        quantity: round2(gfaM2), unit: "m²", rateAud: round2(hvacCost / Math.max(1, gfaM2)), subtotalAud: hvacCost,
+        elementIds: spIds, basis: "Sized from EP-03 AIRAH/NCC Sec J thermal load & airflow solver.",
+      },
+      {
+        code: "05.02", trade: "MEP Services", description: `Hydraulic & stormwater (${mep.summary.totalFixtureUnits} FU, DN${mep.summary.coldWaterRiserDnMm} CW, DN${mep.summary.gravitySewerStackDnMm} gravity stack, ${mep.summary.installedDownpipes} downpipes)`,
+        quantity: mep.summary.totalFixtureUnits, unit: "FU", rateAud: round2(hydCost / Math.max(1, mep.summary.totalFixtureUnits)), subtotalAud: hydCost,
+        elementIds: spIds, basis: "Sized from EP-03 AS/NZS 3500 hydraulic & roof catchment solver.",
+      },
+      {
+        code: "05.03", trade: "MEP Services", description: isHighRiseOrMultiStorey
+          ? `Fire protection (${mep.summary.totalSprinklerHeads} sprinklers, ${mep.summary.firePumpDutyLpm} L/min @ ${mep.summary.firePumpHeadKpa} kPa pump, ${mep.summary.fireTankVolumeKl} kL tank & stair pressurisation)`
+          : "Fire detection, smoke alarms & portable extinguishers (low-rise / residential allowance)",
+        quantity: isHighRiseOrMultiStorey ? mep.summary.totalSprinklerHeads : round2(gfaM2),
+        unit: isHighRiseOrMultiStorey ? "heads" : "m²",
+        rateAud: round2(fireCost / Math.max(1, isHighRiseOrMultiStorey ? mep.summary.totalSprinklerHeads : gfaM2)),
+        subtotalAud: fireCost,
+        elementIds: [...spIds, ...fireStairs.map((s) => s.id)], basis: "Sized from EP-03 AS 2118 / AS 2419 fire protection solver.",
+      },
+      {
+        code: "05.04", trade: "MEP Services", description: isHighRiseOrMultiStorey
+          ? `Electrical & comms (${mep.summary.mainSwitchboardAmps} A MSB, ${mep.summary.emergencyGeneratorKva} kVA life-safety generator, rising mains & lighting)`
+          : `Electrical switchboard, power & lighting (${mep.summary.mainSwitchboardAmps} A board, low-rise allowance)`,
+        quantity: round2(Math.max(1, mep.summary.electricalMaxDemandKva)), unit: "kVA", rateAud: round2(elecCost / Math.max(1, mep.summary.electricalMaxDemandKva)), subtotalAud: elecCost,
+        elementIds: spIds, basis: "Sized from EP-03 AS/NZS 3000 maximum demand solver.",
+      },
+    );
+  }
+  void hasBasementLevels;
 
   const rawPackages = [
-    { code: "01", name: "Substructure, Excavation & Shoring", lines: subLines },
-    { code: "02", name: "Superstructure Concrete, Formwork & Rebar", lines: structLines },
-    { code: "03", name: "Facade, Envelope & Internal Partitions", lines: facadeLines },
-    { code: "04", name: "Vertical Transportation (Lifts)", lines: vtLines },
-    { code: "05", name: "MEP Building Services (Physics-Sized)", lines: mepLines },
+    { code: "01", name: "Substructure, Excavation & Shoring", lines: subLines.filter((l) => l.quantity > 0 || l.subtotalAud > 0) },
+    { code: "02", name: "Superstructure Concrete, Formwork & Rebar", lines: structLines.filter((l) => l.quantity > 0 || l.subtotalAud > 0) },
+    { code: "03", name: "Facade, Envelope & Internal Partitions", lines: facadeLines.filter((l) => l.quantity > 0 || l.subtotalAud > 0) },
+    { code: "04", name: "Vertical Transportation (Lifts)", lines: vtLines.filter((l) => l.quantity > 0 || l.subtotalAud > 0) },
+    { code: "05", name: "MEP Building Services (Physics-Sized)", lines: mepLines.filter((l) => l.quantity > 0 || l.subtotalAud > 0) },
   ].filter((pkg) => pkg.lines.length > 0);
 
   const netTradeCostAud = rawPackages.reduce((sum, pkg) => sum + pkg.lines.reduce((s, l) => s + l.subtotalAud, 0), 0);
@@ -435,7 +490,7 @@ export function runAiqsCostPlan(
       gstAud,
       totalIncGstAud,
     },
-    disclaimer: "Preliminary AIQS elemental cost plan derived deterministically from authored 3D geometry and physics-sized MEP/structural quantities. Benchmark unit rates are illustrative SE QLD 2026 commercial allowances; chartered QS (AIQS) market pricing and trade tenders remain required.",
+    disclaimer: "Preliminary Shell & Core + Base Building Services AIQS elemental cost plan (excludes internal tenant fitout, loose FF&E, land, authority fees, and escalation) derived deterministically from authored 3D geometry and physics-sized MEP/structural quantities. Benchmark unit rates are illustrative SE QLD 2026 commercial allowances; chartered QS (AIQS) market pricing and trade tenders remain required.",
   };
 }
 

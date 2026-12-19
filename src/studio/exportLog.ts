@@ -6,19 +6,19 @@
 import { buildSignOff, normaliseExportSignOff, validSignOff, type ExportSignOff } from "./exportSignOff.ts";
 export const EXPORT_LOG_LIMIT = 50;
 export type ExportBasis = "project" | "design" | "price-books" | "electrical-drafts";
-export type ExportKind = "takeoff-summary-csv" | "takeoff-summary-xlsx" | "takeoff-evidence-csv" | "takeoff-evidence-xlsx" | "evidence-manifest" | "sheet-pdf" | "priced-worksheet-csv" | "priced-worksheet-xlsx" | "architect-dxf" | "architect-dwg" | "architect-ifc" | "architect-geojson" | "architect-landxml" | "electrical-summary-html" | "electrical-summary-csv" | "electrical-summary-json" | "electrical-summary-manifest";
+export type ExportKind = "takeoff-summary-csv" | "takeoff-summary-xlsx" | "takeoff-evidence-csv" | "takeoff-evidence-xlsx" | "evidence-manifest" | "sheet-pdf" | "priced-worksheet-csv" | "priced-worksheet-xlsx" | "architect-dxf" | "architect-dwg" | "architect-ifc" | "architect-xlsx" | "architect-geojson" | "architect-landxml" | "electrical-summary-html" | "electrical-summary-csv" | "electrical-summary-json" | "electrical-summary-manifest";
 export type ExportEntry = { id: string; kind: ExportKind; filename: string; at: string; basis: ExportBasis; revision: number; sha256: string; bytes: number; signOff?: ExportSignOff };
 export type ExportStorage = Pick<Storage, "getItem" | "setItem">;
 
 export const EXPORT_BASIS: Record<ExportKind, ExportBasis> = {
   "takeoff-summary-csv": "project", "takeoff-summary-xlsx": "project", "takeoff-evidence-csv": "project", "takeoff-evidence-xlsx": "project", "evidence-manifest": "project", "sheet-pdf": "design", "priced-worksheet-csv": "price-books", "priced-worksheet-xlsx": "price-books",
-  "architect-dxf": "design", "architect-dwg": "design", "architect-ifc": "design", "architect-geojson": "design", "architect-landxml": "design",
+  "architect-dxf": "design", "architect-dwg": "design", "architect-ifc": "design", "architect-xlsx": "design", "architect-geojson": "design", "architect-landxml": "design",
   "electrical-summary-html": "electrical-drafts", "electrical-summary-csv": "electrical-drafts", "electrical-summary-json": "electrical-drafts", "electrical-summary-manifest": "electrical-drafts",
 };
 export const EXPORT_KIND_LABEL: Record<ExportKind, string> = {
   "takeoff-summary-csv": "Takeoff summary (CSV)", "takeoff-summary-xlsx": "Takeoff summary (XLSX)", "takeoff-evidence-csv": "Takeoff evidence (CSV)", "takeoff-evidence-xlsx": "Takeoff evidence (XLSX)", "evidence-manifest": "Evidence manifest (JSON)",
   "sheet-pdf": "Drawing sheet (PDF)", "priced-worksheet-csv": "Priced worksheet (CSV)", "priced-worksheet-xlsx": "Priced worksheet (XLSX)",
-  "architect-dxf": "Architectural design (DXF)", "architect-dwg": "Architectural design (DWG)", "architect-ifc": "Architectural design (IFC)", "architect-geojson": "Architectural reference lines (GeoJSON)", "architect-landxml": "Civil alignments and surfaces (LandXML)",
+  "architect-dxf": "Architectural design (DXF)", "architect-dwg": "Architectural design (DWG)", "architect-ifc": "Architectural design (IFC)", "architect-xlsx": "AIQS Cost Plan & Engineering Audit (XLSX)", "architect-geojson": "Architectural reference lines (GeoJSON)", "architect-landxml": "Civil alignments and surfaces (LandXML)",
   "electrical-summary-html": "Electrical summary (print page, HTML)", "electrical-summary-csv": "Electrical summary (CSV)", "electrical-summary-json": "Electrical summary (JSON)", "electrical-summary-manifest": "Electrical summary in evidence manifest (JSON)",
 };
 export const BASIS_LABEL: Record<ExportBasis, string> = { project: "project record", design: "architectural design", "price-books": "price books", "electrical-drafts": "electrical worksheet" };

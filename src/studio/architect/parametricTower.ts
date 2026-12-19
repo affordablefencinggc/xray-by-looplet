@@ -342,15 +342,17 @@ export function generateParametricTower(
           : idx < levelMetas.length - Math.floor(spec.towerLevels / 2)
             ? 600
             : 500;
+    // C-03: Keep perimeter column centerlines vertically aligned across all storeys (using basement max 750 mm envelope inset)
+    // so upper tower gravity loads stack continuously into podium, basement columns and bored piers with zero eccentricity loss.
+    const constantEdgeInset = Math.round(750 / 2 + 220);
     for (let xi = 0; xi < gridXPositions.length; xi++) {
       for (let yi = 0; yi < gridYPositions.length; yi++) {
         const rawGx = gridXPositions[xi]!;
         const rawGy = gridYPositions[yi]!;
         if (rawGx < x0 - 50 || rawGx > x1 + 50 || rawGy < y0 - 50 || rawGy > y1 + 50) continue;
-        // Seat perimeter columns flush inside the slab/facade line so they carry full grid loads without clipping curtain-wall glazing.
-        const edgeInset = Math.round(colSize / 2 + 220);
-        const gx = Math.abs(rawGx - x0) <= 50 ? x0 + edgeInset : Math.abs(rawGx - x1) <= 50 ? x1 - edgeInset : rawGx;
-        const gy = Math.abs(rawGy - y0) <= 50 ? y0 + edgeInset : Math.abs(rawGy - y1) <= 50 ? y1 - edgeInset : rawGy;
+        // Seat perimeter columns flush inside the slab/facade line on a constant centerline across storeys.
+        const gx = Math.abs(rawGx - x0) <= 50 ? x0 + constantEdgeInset : Math.abs(rawGx - x1) <= 50 ? x1 - constantEdgeInset : rawGx;
+        const gy = Math.abs(rawGy - y0) <= 50 ? y0 + constantEdgeInset : Math.abs(rawGy - y1) <= 50 ? y1 - constantEdgeInset : rawGy;
         // Skip columns that would land directly inside a lift shaft or fire stair core
         const inLift =
           gy >= liftCenterY - 1700 &&
@@ -375,8 +377,9 @@ export function generateParametricTower(
       }
     }
 
-    // Structural Transfer Beams at the top of the Podium supporting the inset Tower perimeter
-    if (lv.zone === "podium" && idx + 1 < levelMetas.length && levelMetas[idx + 1]!.zone === "tower") {
+    // Structural Transfer Beams at the top of the Podium ONLY when the tower actually sets back inside the podium footprint
+    const hasTowerSetback = towX0 > x0 + 100 || towY0 > y0 + 100;
+    if (hasTowerSetback && lv.zone === "podium" && idx + 1 < levelMetas.length && levelMetas[idx + 1]!.zone === "tower") {
       const transferElev = Math.max(0, lv.height - 900);
       const transferPairs: Array<[Point, Point, string]> = [
         [[towX0, towY0], [towX1, towY0], "South Tower Transfer Beam TB1"],

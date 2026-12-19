@@ -257,8 +257,10 @@ export const GOVERNED_TOOL_CONTRACTS: readonly GovernedToolContract[] = [
   {
     name: "run_mep_coordination",
     stage: "coord",
-    kind: "read",
+    kind: "edit",
     pane: "sketch",
+    autoOpenPaneOnWrite: true,
+    requiredGates: ["G0_IDENTITY"],
     doneTitle: "Coordinated MEP services & physics sizing",
     attemptTitle: "Coordinate MEP services & physics sizing",
     proseName: "coordinating MEP services and physics sizing",

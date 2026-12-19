@@ -173,7 +173,8 @@ export function defaultGovernancePolicy(): McpGovernancePolicy {
   const groupLevels = {} as Record<McpToolGroupKey, McpToolGroupLevel>;
   for (const g of MCP_TOOL_GROUPS) groupLevels[g.key] = g.defaultLevel;
   return {
-    grantLevel: "drafts",
+    // C-02: External connected AI apps start fail-closed (read-only) until the user explicitly opts into drafts.
+    grantLevel: "read",
     planMode: false,
     groupLevels,
   };
@@ -194,14 +195,13 @@ export function evaluateMcpGovernanceCall(
   const isWrite = isToolWriteForGovernance(toolName);
   const group = groupForTool(toolName);
 
-  // 1. Grant level check (fail-closed on read-only)
-  if (isWrite && policy.grantLevel === "read") {
+  // 1. Grant level check (fail-closed on read-only for external connected AI apps)
+  if (isWrite && options.isExternalClient && policy.grantLevel === "read") {
     return {
       action: "refuse",
       code: "GRANT_LEVEL_READ_ONLY",
-      message: options.isExternalClient
-        ? "This AI connection is set to Read-only in X-Ray (MCP → Governance), so nothing was changed. Tell the user they can switch Grant Level to Drafts & Edits in X-Ray."
-        : "X-Ray MCP Grant Level is set to Read-only, so nothing was changed. Switch Grant Level to Drafts & Edits in MCP settings when ready.",
+      message:
+        "This AI connection is set to Read-only in X-Ray (MCP → Governance), so nothing was changed. Tell the user they can switch Grant Level to Drafts & Edits in X-Ray.",
       ...(group ? { group } : {}),
     };
   }
@@ -218,7 +218,7 @@ export function evaluateMcpGovernanceCall(
         message: `Tool group "${def?.label ?? group}" is switched Off in X-Ray MCP settings, so "${toolName}" was refused with nothing changed.`,
       };
     }
-    if (level === "ask" && (isWrite || group === "web_search")) {
+    if (level === "ask" && (isWrite || group === "web_search" || group === "engineering_solvers" || group === "qs_costing")) {
       const def = MCP_TOOL_GROUPS.find((g) => g.key === group);
       return {
         action: "preview",
@@ -242,14 +242,15 @@ export function evaluateMcpGovernanceCall(
   return { action: "proceed" };
 }
 
-/** Filters `tools/list` cleanly so hidden (`off`) groups and read-only writes are not advertised. */
+/** Filters `tools/list` cleanly so hidden (`off`) groups and external read-only writes are not advertised. */
 export function filterToolsByGovernance<T extends { name: string }>(
   tools: readonly T[],
   policy: McpGovernancePolicy,
+  options: { isExternalClient?: boolean } = {},
 ): T[] {
   return tools.filter((tool) => {
     if (ALWAYS_OPEN_PLUMBING_TOOLS.has(tool.name)) return true;
-    if (policy.grantLevel === "read" && isToolWriteForGovernance(tool.name)) return false;
+    if (options.isExternalClient !== false && policy.grantLevel === "read" && isToolWriteForGovernance(tool.name)) return false;
     const group = groupForTool(tool.name);
     if (group && (policy.groupLevels[group] ?? "off") === "off") return false;
     return true;
@@ -265,7 +266,7 @@ function loadGovernancePolicy(): McpGovernancePolicy {
     const raw = localStorage.getItem(MCP_GOVERNANCE_STORAGE_KEY);
     if (!raw) return base;
     const parsed = JSON.parse(raw) as Partial<McpGovernancePolicy>;
-    const grantLevel: McpGrantLevel = parsed.grantLevel === "read" ? "read" : "drafts";
+    const grantLevel: McpGrantLevel = parsed.grantLevel === "drafts" ? "drafts" : "read";
     const planMode = parsed.planMode === true;
     const groupLevels = { ...base.groupLevels };
     if (parsed.groupLevels && typeof parsed.groupLevels === "object") {

@@ -1,4 +1,5 @@
 import { area, distance, pointInPolygon, validateProject, type ArchitectProject, type Point } from "./model.ts";
+import { stairFootprint } from "./geometry.ts";
 
 export type WindRegion = "A" | "B" | "C" | "D";
 export type TerrainCategory = "TC2" | "TC3" | "TC4";
@@ -168,12 +169,25 @@ function liveLoadKpaForLevel(levelName: string, elevation: number, isRoof: boole
   return 3.0; // mixed-use tower default
 }
 
-/** AS/NZS 1170.2 Table 4.1(A) approximate terrain-height multiplier Mz,cat. */
+/** AS/NZS 1170.2:2021 Table 4.1 piecewise-linear terrain-height multiplier Mz,cat. */
+const MZ_CAT_TABLE: Readonly<Record<TerrainCategory, ReadonlyArray<readonly [number, number]>>> = {
+  TC2: [[3, 0.91], [5, 0.91], [10, 1.00], [15, 1.05], [20, 1.08], [30, 1.12], [40, 1.16], [50, 1.18], [75, 1.22], [100, 1.24], [150, 1.27], [200, 1.29]],
+  TC3: [[3, 0.83], [5, 0.83], [10, 0.83], [15, 0.89], [20, 0.94], [30, 1.00], [40, 1.04], [50, 1.07], [75, 1.13], [100, 1.18], [150, 1.24], [200, 1.27]],
+  TC4: [[3, 0.75], [5, 0.75], [10, 0.75], [15, 0.75], [20, 0.75], [30, 0.80], [40, 0.85], [50, 0.90], [75, 0.98], [100, 1.05], [150, 1.14], [200, 1.20]],
+};
+
 function windMzCat(heightM: number, cat: TerrainCategory): number {
+  const pts = MZ_CAT_TABLE[cat];
   const h = Math.max(3, heightM);
-  const base = cat === "TC2" ? 0.91 : cat === "TC3" ? 0.83 : 0.75;
-  const slope = cat === "TC2" ? 0.085 : cat === "TC3" ? 0.095 : 0.105;
-  return Math.min(1.42, base + slope * Math.log(h / 3));
+  if (h <= pts[0]![0]) return pts[0]![1];
+  for (let i = 1; i < pts.length; i++) {
+    const [h0, v0] = pts[i - 1]!;
+    const [h1, v1] = pts[i]!;
+    if (h <= h1) {
+      return v0 + ((h - h0) / (h1 - h0)) * (v1 - v0);
+    }
+  }
+  return pts[pts.length - 1]![1];
 }
 
 function round2(n: number): number {
@@ -243,9 +257,11 @@ export function runStructuralAnalysis(
     colsByLevel.set(col.levelId, arr);
   }
 
-  // Accumulate vertical load takedown TOP-DOWN by vertical column stack key (250 mm grid snap)
-  const stackKey = (pt: Point) => `${Math.round(pt[0] / 250)}:${Math.round(pt[1] / 250)}`;
-  const stackAcc = new Map<string, { deadKn: number; liveKn: number; cumAreaM2: number }>();
+  // C-03: True proximity-based vertical load-path propagation (no brittle 250 mm grid snap load loss!).
+  // Tracks incoming gravity loads from the storey immediately above and transfers discontinued setback columns
+  // onto supporting transfer beams / nearest lower columns so 100% of gravity load is conserved to foundations.
+  let upperCarried: Array<{ pt: Point; deadKn: number; liveKn: number; cumAreaM2: number }> = [];
+  const transferredPointLoadsByLevel = new Map<string, Array<{ pt: Point; nStarKn: number }>>();
   const columnResults: ColumnCheckResult[] = [];
   const punchingResults: PunchingShearResult[] = [];
 
@@ -258,6 +274,46 @@ export function runStructuralAnalysis(
     const hM = w.height / 1000;
     const kpa = isGlass ? 0.85 : 3.4;
     facadeWeightByLevel.set(w.levelId, (facadeWeightByLevel.get(w.levelId) ?? 0) + lenM * hM * kpa);
+  }
+
+  // Pre-compute AS/NZS 1170.2 wind lateral base shear & overturning FIRST so perimeter columns/piers include wind axial loads (C-04).
+  const aboveGroundLevels = sortedLevels.filter((l) => l.elevation >= 0);
+  const topAbove = aboveGroundLevels[aboveGroundLevels.length - 1];
+  const buildingHeightM = topAbove ? (topAbove.elevation + topAbove.height) / 1000 : 0;
+  // Importance Level 3 (V_1000 ~ 1.05 * V_500) for high-rise buildings >= 25 m (NCC Table B1.2a)
+  const ilFactor = buildingHeightM >= 25 ? 1.05 : 1.0;
+  const vrMs = round2(WIND_VR[windRegion] * ilFactor);
+  let baseShearXKn = 0;
+  let baseShearYKn = 0;
+  let overturningMomentXKnm = 0;
+  let overturningMomentYKnm = 0;
+  let sectionMomX = 0;
+  let sectionMomY = 0;
+  let topGustPressureKpa = 0;
+  const cFigNet = 1.3; // windward (+0.8) + leeward (-0.5) net drag coefficient
+  const windMomentBelowLevel = new Map<string, number>();
+  for (let i = aboveGroundLevels.length - 1; i >= 0; i--) {
+    const lv = aboveGroundLevels[i]!;
+    const st = slabStatsByLevel.get(lv.id);
+    if (!st) continue;
+    const zMidM = (lv.elevation + lv.height / 2) / 1000;
+    const mz = windMzCat(zMidM, terrainCategory);
+    const vDes = vrMs * mz;
+    const qzKpa = (0.5 * 1.2 * vDes * vDes * cFigNet) / 1000;
+    if (qzKpa > topGustPressureKpa) topGustPressureKpa = qzKpa;
+    const widthXM = Math.max(1, (st.maxX - st.minX) / 1000);
+    const depthYM = Math.max(1, (st.maxY - st.minY) / 1000);
+    const hM = lv.height / 1000;
+    const fx = qzKpa * depthYM * hM;
+    const fy = qzKpa * widthXM * hM;
+    // Exact cantilever section bending moment at each storey soffit (M(z) integrates V(z) dz from roof down!)
+    sectionMomX += baseShearXKn * hM + fx * (hM / 2);
+    sectionMomY += baseShearYKn * hM + fy * (hM / 2);
+    baseShearXKn += fx;
+    baseShearYKn += fy;
+    overturningMomentXKnm += fx * zMidM;
+    overturningMomentYKnm += fy * zMidM;
+    windMomentBelowLevel.set(lv.id, Math.max(sectionMomX, sectionMomY));
   }
 
   // Walk TOP -> BOTTOM so upper-floor loads flow cleanly into lower columns and piers
@@ -273,7 +329,8 @@ export function runStructuralAnalysis(
     const slabDeadKpa = (slabThickMm / 1000) * 24 + 1.5; // 24 kN/m3 concrete + 1.5 kPa SDL
     const isTop = li === sortedLevels.length - 1;
     const lvLiveKpa = liveLoadKpaForLevel(lv.name, lv.elevation, false, occupancy);
-    const roofDeadKn = isTop ? lvAreaM2 * (0.25 * 24 + 1.0) : 0;
+    const roofDeadKpa = sortedLevels.length >= 3 ? 0.25 * 24 + 1.0 : 0.85; // concrete crown slab vs lightweight residential roof
+    const roofDeadKn = isTop ? lvAreaM2 * roofDeadKpa : 0;
     const roofLiveKn = isTop ? lvAreaM2 * 0.25 : 0;
     const lvFacadeKn = facadeWeightByLevel.get(lv.id) ?? 0;
     const lvTotalDeadKn = lvAreaM2 * slabDeadKpa + lvFacadeKn + roofDeadKn;
@@ -288,7 +345,50 @@ export function runStructuralAnalysis(
     const hasCore = (project.elevators?.length ?? 0) > 0 || (project.stairs ?? []).some((s) => s.stairKind === "fire-isolated" || s.stairKind === "scissor-fire");
     const colShareFactor = hasCore ? 0.72 : 1.0;
 
-    // Estimate each column's relative tributary weight (interior = 1.0, edge = 0.65, corner = 0.40)
+    // Match incoming upper-storey column loads onto this storey's columns (direct <= 800 mm, else split to nearest 2 supporting columns)
+    const incomingDead = new Float64Array(lvCols.length);
+    const incomingLive = new Float64Array(lvCols.length);
+    const incomingArea = new Float64Array(lvCols.length);
+    for (const up of upperCarried) {
+      let bestIdx = 0;
+      let secondIdx = -1;
+      let bestDist = Infinity;
+      let secondDist = Infinity;
+      for (let ci = 0; ci < lvCols.length; ci++) {
+        const d = distance(up.pt, lvCols[ci]!.center);
+        if (d < bestDist) {
+          secondDist = bestDist;
+          secondIdx = bestIdx;
+          bestDist = d;
+          bestIdx = ci;
+        } else if (d < secondDist) {
+          secondDist = d;
+          secondIdx = ci;
+        }
+      }
+      if (bestDist <= 800 || secondIdx < 0) {
+        incomingDead[bestIdx]! += up.deadKn;
+        incomingLive[bestIdx]! += up.liveKn;
+        incomingArea[bestIdx]! += up.cumAreaM2;
+      } else {
+        // Discontinued setback column transferred via transfer beam into nearest 2 supporting columns
+        const inv1 = 1 / Math.max(100, bestDist);
+        const inv2 = 1 / Math.max(100, secondDist);
+        const w1 = inv1 / (inv1 + inv2);
+        const w2 = 1 - w1;
+        incomingDead[bestIdx]! += up.deadKn * w1;
+        incomingLive[bestIdx]! += up.liveKn * w1;
+        incomingArea[bestIdx]! += up.cumAreaM2 * w1;
+        incomingDead[secondIdx]! += up.deadKn * w2;
+        incomingLive[secondIdx]! += up.liveKn * w2;
+        incomingArea[secondIdx]! += up.cumAreaM2 * w2;
+        const arr = transferredPointLoadsByLevel.get(lv.id) ?? [];
+        arr.push({ pt: up.pt, nStarKn: 1.2 * up.deadKn + 1.5 * up.liveKn * 0.7 });
+        transferredPointLoadsByLevel.set(lv.id, arr);
+      }
+    }
+
+    // Estimate each column's relative tributary weight (interior = 1.0, edge = 0.68, corner = 0.42)
     const weights = lvCols.map((c) => {
       if (!lvSlab) return 1.0;
       const nearX = Math.abs(c.center[0] - lvSlab.minX) < 1200 || Math.abs(c.center[0] - lvSlab.maxX) < 1200;
@@ -296,6 +396,10 @@ export function runStructuralAnalysis(
       return nearX && nearY ? 0.42 : nearX || nearY ? 0.68 : 1.0;
     });
     const weightSum = weights.reduce((s, w) => s + w, 0) || 1;
+    const perimeterColCount = Math.max(4, weights.filter((w) => w < 0.99).length);
+    const leverArmM = lvSlab ? Math.max(6, Math.min((lvSlab.maxX - lvSlab.minX) / 1000, (lvSlab.maxY - lvSlab.minY) / 1000) * 0.85) : 12;
+    const lvWindMom = windMomentBelowLevel.get(lv.id) ?? Math.max(overturningMomentXKnm, overturningMomentYKnm);
+    const nextCarried: typeof upperCarried = [];
 
     for (let ci = 0; ci < lvCols.length; ci++) {
       const col = lvCols[ci]!;
@@ -306,17 +410,20 @@ export function runStructuralAnalysis(
       const floorDeadKn = lvTotalDeadKn * share + colSelfKn;
       const floorLiveKn = lvTotalLiveKn * share;
 
-      const key = stackKey(col.center);
-      const prev = stackAcc.get(key) ?? { deadKn: 0, liveKn: 0, cumAreaM2: 0 };
-      const cumDead = prev.deadKn + floorDeadKn;
-      const cumLiveRaw = prev.liveKn + floorLiveKn;
-      const cumArea = prev.cumAreaM2 + tribAreaM2;
-      stackAcc.set(key, { deadKn: cumDead, liveKn: cumLiveRaw, cumAreaM2: cumArea });
+      const cumDead = incomingDead[ci]! + floorDeadKn;
+      const cumLiveRaw = incomingLive[ci]! + floorLiveKn;
+      const cumArea = incomingArea[ci]! + tribAreaM2;
+      nextCarried.push({ pt: col.center, deadKn: cumDead, liveKn: cumLiveRaw, cumAreaM2: cumArea });
 
       // AS/NZS 1170.1 live load area reduction factor psi_a
       const psiA = cumArea > 23 ? Math.max(0.5, Math.min(1.0, 0.3 + 3 / Math.sqrt(cumArea))) : 1.0;
       const reducedLiveKn = cumLiveRaw * psiA;
-      const nStarKn = 1.2 * cumDead + 1.5 * reducedLiveKn;
+      const gravityNStar = 1.2 * cumDead + 1.5 * reducedLiveKn;
+      // C-04: Include wind overturning axial force on perimeter frame columns (1.2G + Wu + 0.4Q, core takes ~65% of overturning)
+      const isPerimeter = weights[ci]! < 0.99;
+      const windAxialKn = isPerimeter ? (lvWindMom * 0.35) / (leverArmM * (perimeterColCount / 2)) : 0;
+      const windComboNStar = 1.2 * cumDead + windAxialKn + 0.4 * reducedLiveKn;
+      const nStarKn = Math.max(gravityNStar, windComboNStar);
 
       // AS 3600:2018 reinforced concrete column axial + slenderness capacity
       const fc = parseConcreteMpa(col.material, defaultMpa);
@@ -395,6 +502,7 @@ export function runStructuralAnalysis(
         });
       }
     }
+    upperCarried = nextCarried;
   }
 
   // 2. Beams & Transfer Beams Check (AS 3600 / AS 4100)
@@ -431,10 +539,24 @@ export function runStructuralAnalysis(
     const storeysAbove = Math.max(0, sortedLevels.length - 1 - lvIdx);
     const isSteel = /steel|ub|uc|pfc|shs/i.test(bm.material);
 
-    // Line load w* (kN/m): own floor tributary strip (~3.5 m) + transferred facade/edge load if transfer beam
+    // Line load w* (kN/m): own floor tributary strip (~4.0 m) + real transferred point loads from discontinued setback columns
     const selfWtKnM = (bm.widthMm / 1000) * (bm.depthMm / 1000) * 24;
-    const floorStripKnM = 3.5 * (1.2 * (0.22 * 24 + 1.5) + 1.5 * 3.0);
-    const transferLineKnM = isTransfer ? Math.min(12, storeysAbove) * (1.2 * 3.0 + 1.5 * 1.2) : 0;
+    const floorStripKnM = 4.0 * (1.2 * (0.22 * 24 + 1.5) + 1.5 * 3.0);
+    const levelTransfers = transferredPointLoadsByLevel.get(bm.levelId) ?? [];
+    let transferredOnBeamKn = 0;
+    for (const tp of levelTransfers) {
+      const dx = bm.b[0] - bm.a[0], dy = bm.b[1] - bm.a[1];
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq < 1) continue;
+      const t = Math.max(0, Math.min(1, ((tp.pt[0] - bm.a[0]) * dx + (tp.pt[1] - bm.a[1]) * dy) / lenSq));
+      const d = Math.hypot(tp.pt[0] - (bm.a[0] + dx * t), tp.pt[1] - (bm.a[1] + dy * t));
+      if (d <= 1200) transferredOnBeamKn += tp.nStarKn;
+    }
+    const transferLineKnM = isTransfer
+      ? transferredOnBeamKn > 0
+        ? transferredOnBeamKn / Math.max(3, totalLenMm / 1000)
+        : Math.min(16, storeysAbove) * (1.2 * 4.5 + 1.5 * 2.0)
+      : 0;
     const wStarKnPerM = 1.2 * selfWtKnM + floorStripKnM + transferLineKnM;
 
     // Continuous multi-span moment factor wL^2/10 (or simply supported wL^2/8 if single span)
@@ -534,41 +656,92 @@ export function runStructuralAnalysis(
     });
   }
 
-  // 4. AS/NZS 1170.2 Lateral Wind Base Shear, Overturning Moment & Drift Check
-  const vrMs = WIND_VR[windRegion];
-  const aboveGroundLevels = sortedLevels.filter((l) => l.elevation >= 0);
-  const topAbove = aboveGroundLevels[aboveGroundLevels.length - 1];
-  const buildingHeightM = topAbove ? (topAbove.elevation + topAbove.height) / 1000 : 0;
-  let baseShearXKn = 0;
-  let baseShearYKn = 0;
-  let overturningMomentXKnm = 0;
-  let overturningMomentYKnm = 0;
-  let topGustPressureKpa = 0;
-  const cFigNet = 1.3; // windward (+0.8) + leeward (-0.5) net drag coefficient
-  for (const lv of aboveGroundLevels) {
-    const st = slabStatsByLevel.get(lv.id);
-    if (!st) continue;
-    const zMidM = (lv.elevation + lv.height / 2) / 1000;
-    const mz = windMzCat(zMidM, terrainCategory);
-    const vDes = vrMs * mz;
-    const qzKpa = (0.5 * 1.2 * vDes * vDes * cFigNet) / 1000;
-    if (qzKpa > topGustPressureKpa) topGustPressureKpa = qzKpa;
-    const widthXM = Math.max(1, (st.maxX - st.minX) / 1000);
-    const depthYM = Math.max(1, (st.maxY - st.minY) / 1000);
-    const hM = lv.height / 1000;
-    const fx = qzKpa * depthYM * hM;
-    const fy = qzKpa * widthXM * hM;
-    baseShearXKn += fx;
-    baseShearYKn += fy;
-    overturningMomentXKnm += fx * zMidM;
-    overturningMomentYKnm += fy * zMidM;
+  // 4. AS/NZS 1170.2 Lateral Wind Drift Check using contiguous coupled lift-bank + individual fire-stair hollow cores (C-04)
+  // Never merge remote fire stairs across open tenancy floor into one giant monolithic tube!
+  const coreWalls = project.walls.filter(
+    (w) => w.lifecycle?.status !== "demolished" && w.layers.some((l) => l.hatch === "concrete") && /core|shaft|stair|lift/i.test(w.name),
+  );
+  const wallT = coreWalls.length
+    ? Math.max(0.22, Math.min(0.6, coreWalls.reduce((s, w) => s + w.layers.reduce((a, l) => a + l.thickness, 0), 0) / (coreWalls.length * 1000)))
+    : 0.3;
+  const liveElevs = (project.elevators ?? []).filter((e) => e.lifecycle?.status !== "demolished");
+  const uniqueFireStairs = new Map<string, (NonNullable<typeof project.stairs>)[number]>();
+  for (const st of (project.stairs ?? []).filter((s) => s.lifecycle?.status !== "demolished" && (s.stairKind === "fire-isolated" || s.stairKind === "scissor-fire"))) {
+    const key = `${Math.round(st.origin[0] / 500)}:${Math.round(st.origin[1] / 500)}`;
+    if (!uniqueFireStairs.has(key)) uniqueFireStairs.set(key, st);
   }
-  // Core lateral stiffness estimate from elevator + fire stair concrete shafts + perimeter frame
-  const coreCount = (project.elevators?.length ?? 0) + Math.min(4, new Set((project.stairs ?? []).filter((s) => s.stairKind === "fire-isolated").map((s) => `${Math.round(s.origin[0] / 500)}:${Math.round(s.origin[1] / 500)}`)).size);
-  const effectiveCoreWidthM = Math.max(4, 3.2 * Math.max(1, coreCount));
-  const eiCoreKnm2 = 34e6 * (0.25 * effectiveCoreWidthM ** 3 * 0.4) * Math.max(1, coreCount);
-  const serviceabilityShear = Math.max(baseShearXKn, baseShearYKn) * 0.65;
-  const estTopDeflM = buildingHeightM > 0 ? (serviceabilityShear * Math.pow(buildingHeightM, 3)) / (8 * Math.max(1e6, eiCoreKnm2)) : 0;
+  // Collect individual shaft bounding boxes and cluster ONLY shafts within <= 1500 mm (contiguous lift banks)
+  type Box = { minX: number; maxX: number; minY: number; maxY: number };
+  const shaftBoxes: Box[] = [];
+  for (const el of liveElevs) {
+    shaftBoxes.push({
+      minX: el.center[0] - el.shaftWidthMm / 2,
+      maxX: el.center[0] + el.shaftWidthMm / 2,
+      minY: el.center[1] - el.shaftDepthMm / 2,
+      maxY: el.center[1] + el.shaftDepthMm / 2,
+    });
+  }
+  for (const st of uniqueFireStairs.values()) {
+    const fp = stairFootprint(st);
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const [px, py] of fp) {
+      if (px < minX) minX = px;
+      if (px > maxX) maxX = px;
+      if (py < minY) minY = py;
+      if (py > maxY) maxY = py;
+    }
+    if (Number.isFinite(minX)) shaftBoxes.push({ minX, maxX, minY, maxY });
+  }
+  const clusters: Box[] = [];
+  for (const b of shaftBoxes) {
+    let merged = false;
+    for (const c of clusters) {
+      const gapX = Math.max(0, Math.max(c.minX - b.maxX, b.minX - c.maxX));
+      const gapY = Math.max(0, Math.max(c.minY - b.maxY, b.minY - c.maxY));
+      if (gapX <= 1500 && gapY <= 1500) {
+        c.minX = Math.min(c.minX, b.minX);
+        c.maxX = Math.max(c.maxX, b.maxX);
+        c.minY = Math.min(c.minY, b.minY);
+        c.maxY = Math.max(c.maxY, b.maxY);
+        merged = true;
+        break;
+      }
+    }
+    if (!merged) clusters.push({ ...b });
+  }
+  let coreIxM4 = 0;
+  let coreIyM4 = 0;
+  for (const c of clusters) {
+    const bCore = Math.max(1.8, (c.maxX - c.minX) / 1000);
+    const dCore = Math.max(1.8, (c.maxY - c.minY) / 1000);
+    const bIn = Math.max(0.4, bCore - 2 * wallT);
+    const dIn = Math.max(0.4, dCore - 2 * wallT);
+    coreIxM4 += (bCore * dCore ** 3 - bIn * dIn ** 3) / 12;
+    coreIyM4 += (dCore * bCore ** 3 - dIn * bIn ** 3) / 12;
+  }
+  // Perimeter moment-frame / outrigger tube contribution (22% composite efficiency for concrete perimeter frame + spandrel beams)
+  let frameIxM4 = 0;
+  let frameIyM4 = 0;
+  if (lowestCols.length >= 4) {
+    const cxMean = lowestCols.reduce((s, c) => s + c.center[0], 0) / lowestCols.length;
+    const cyMean = lowestCols.reduce((s, c) => s + c.center[1], 0) / lowestCols.length;
+    for (const c of lowestCols) {
+      const aM2 = (c.widthMm / 1000) * (c.depthMm / 1000);
+      const dxM = (c.center[0] - cxMean) / 1000;
+      const dyM = (c.center[1] - cyMean) / 1000;
+      frameIxM4 += aM2 * dyM * dyM * 0.22;
+      frameIyM4 += aM2 * dxM * dxM * 0.22;
+    }
+  }
+  // AS 3600 cracked lateral stiffness: 0.40 * I_core + 0.50 * I_frame, evaluated in both X and Y directions!
+  const eConcKpa = 36e6; // ~50-65 MPa high-rise concrete Ec
+  const eiXM2 = eConcKpa * Math.max(0.8, coreIyM4 * 0.4 + frameIyM4 * 0.5);
+  const eiYM2 = eConcKpa * Math.max(0.8, coreIxM4 * 0.4 + frameIxM4 * 0.5);
+  // SLS wind (V_25 ~ 0.77 * V_500 -> pressure ratio 0.77^2 ≈ 0.59)
+  const slsRatio = 0.59 / (ilFactor * ilFactor);
+  const deflXM = buildingHeightM > 0 ? (baseShearXKn * slsRatio * Math.pow(buildingHeightM, 3)) / (8 * eiXM2) : 0;
+  const deflYM = buildingHeightM > 0 ? (baseShearYKn * slsRatio * Math.pow(buildingHeightM, 3)) / (8 * eiYM2) : 0;
+  const estTopDeflM = Math.max(deflXM, deflYM);
   const estimatedDriftRatio = estTopDeflM > 1e-6 ? Math.min(9999, Math.round(buildingHeightM / estTopDeflM)) : 9999;
   const driftLimitRatio = 500; // H/500 serviceability wind drift limit
   const driftStatus: "PASS" | "FAIL" = estimatedDriftRatio >= driftLimitRatio ? "PASS" : "FAIL";

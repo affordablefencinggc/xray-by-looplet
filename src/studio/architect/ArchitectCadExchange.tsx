@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useStudio } from "../store";
 import { exportDxf, importDxf } from "./exchange";
 import { exportIfc } from "./ifc";
+import { saveDownload } from "./sheets";
 import { formatIfcImportSummary, ifcToArchitectProject, parseIfc } from "../formats/ifcImport.ts";
 import { sha256HexFromFile, tagArchitectProjectWithIfcSource } from "../formats/ifcMaterialBridge.ts";
 import { logExport } from "../exportLogBrowser";
@@ -480,6 +481,29 @@ export function ArchitectCadExchange({
         }
       >
         Export IFC
+      </button>
+      <button
+        disabled={busy}
+        onClick={() =>
+          void run(project, async (signal, scope) => {
+            assertOperationCurrent(scope, signal);
+            await assertArchitectExternalReferencesReady(project);
+            assertOperationCurrent(scope, signal);
+            const { buildEnterpriseCostPlanWorkbook } = await import("./enterpriseWorkbook");
+            assertOperationCurrent(scope, signal);
+            const wb = buildEnterpriseCostPlanWorkbook(project);
+            if (!operationIsCurrent(scope)) return;
+            const xlsxFileName = `${cadExportStem(project)}-AIQS-Cost-Engineering.xlsx`;
+            saveDownload(wb.bytes, xlsxFileName, wb.mimeType);
+            logExport("architect-xlsx", project.id, xlsxFileName, project.revision, wb.bytes as BlobPart);
+            writeNotice(
+              scope,
+              `Exported ${xlsxFileName} (${wb.sheetNames.length} sheets: AIQS Cost Plan AUD $${Math.round(wb.totalIncGstAud).toLocaleString()}, Structural ${wb.structuralStatus}, NCC Egress ${wb.egressStatus}, MEP ${wb.mepStatus}).`,
+            );
+          }, "Building AIQS Cost & Engineering workbook…")
+        }
+      >
+        Export AIQS &amp; Engineering (.xlsx)
       </button>
       <label className="arch-file-button" data-testid="arch-import-ifc">
         Import IFC

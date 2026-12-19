@@ -799,7 +799,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       const { storageKey: _key, ...rest } = receipt;
       return text(rest);
     }),
-    tool("export_design_file", "Download one export exactly as the Sketch/Sheets export buttons do: dxf, ifc, drawing-pdf (active or chosen authored sheet), material-pdf (download only; not imported as evidence) or sheet-register (active verified source). expectedRevision is the design revision (project revision for sheet-register). Returns the sha256 and byte length of the exact bytes handed to the browser download; no file path or on-disk readback exists.", objectSchema({ ...bound, format: { enum: [...exportFormats] }, sheetId: id }, ["expectedJobId", "expectedRevision", "format"]), async input => {
+    tool("export_design_file", "Download one export exactly as the Sketch/Sheets export buttons do: dxf, ifc, drawing-pdf (active or chosen authored sheet), material-pdf (download only; not imported as evidence), qs-cost-plan-xlsx (5-sheet AIQS Elemental Cost Plan + AS/NZS Structural, NCC Egress & MEP Physics Excel workbook) or sheet-register (active verified source). expectedRevision is the design revision (project revision for sheet-register). Returns the sha256 and byte length of the exact bytes handed to the browser download; no file path or on-disk readback exists.", objectSchema({ ...bound, format: { enum: [...exportFormats] }, sheetId: id }, ["expectedJobId", "expectedRevision", "format"]), async input => {
       const args = exportDesignSchema.parse(input), state = await port.getState();
       const delivery: ExportDeliveryDeps = port.exportDelivery ?? { download: browserDownload };
       if (args.format === "sheet-register") {

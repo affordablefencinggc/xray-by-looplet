@@ -99,7 +99,7 @@ export function runEgressAndAccessAudit(
   for (const st of (project.stairs ?? []).filter((s) => s.lifecycle?.status !== "demolished")) {
     const m = stairMetrics(st);
     const slopeSum = 2 * m.riserHeightMm + m.goingMm;
-    if (m.riserHeightMm < 115 || m.riserHeightMm > 190 || m.goingMm < 245 || m.goingMm > 355 || slopeSum < 550 || slopeSum > 700) {
+    if (m.riserHeightMm < 115 || m.riserHeightMm > 190 || m.goingMm < 250 || m.goingMm > 355 || slopeSum < 550 || slopeSum > 700) {
       accessibilityFindings.push({
         code: "stair-ergonomics",
         levelName: levelNameById.get(st.levelId) ?? st.levelId,
@@ -149,12 +149,12 @@ export function runEgressAndAccessAudit(
 
     const lvWalls = project.walls.filter((w) => w.levelId === lv.id && w.lifecycle?.status !== "demolished");
     const lvDoors = project.openings.filter((o) => o.kind === "door" && o.lifecycle?.status !== "demolished" && wallById.get(o.wallId)?.levelId === lv.id);
-    const doorCenters: Array<{ pt: Point; halfW: number }> = [];
+    const doorCenters: Array<{ wallId: string; pt: Point; halfW: number }> = [];
     for (const d of lvDoors) {
       const host = wallById.get(d.wallId);
       if (!host) continue;
       const dir = unit(host.a, host.b);
-      doorCenters.push({ pt: add(host.a, mul(dir, d.offset)), halfW: d.width / 2 + 250 });
+      doorCenters.push({ wallId: d.wallId, pt: add(host.a, mul(dir, d.offset)), halfW: d.width / 2 + 250 });
     }
 
     // Collect lift shafts serving this floor and fire stairs serving this floor
@@ -187,14 +187,23 @@ export function runEgressAndAccessAudit(
       aggregateExitWidthMm += Math.max(1000, st.width);
     }
     if (lv.elevation === 0) {
+      const minDoorW = sortedLevels.length === 1 && occupancy === "residential" ? 850 : 1000;
       for (const d of lvDoors) {
         const host = wallById.get(d.wallId);
         if (!host) continue;
-        if (d.width >= 1000) {
+        if (d.width >= minDoorW) {
           const dir = unit(host.a, host.b);
           const mid = add(host.a, mul(dir, d.offset));
-          exitPoints.push(mid);
-          aggregateExitWidthMm += d.width;
+          // H-01: Only exterior perimeter doors discharge to open space (never internal room doors!).
+          const onExteriorPerimeter =
+            Math.abs(mid[0] - minX) <= 400 ||
+            Math.abs(mid[0] - maxX) <= 400 ||
+            Math.abs(mid[1] - minY) <= 400 ||
+            Math.abs(mid[1] - maxY) <= 400;
+          if (onExteriorPerimeter) {
+            exitPoints.push(mid);
+            aggregateExitWidthMm += d.width;
+          }
         }
       }
     }
@@ -214,7 +223,7 @@ export function runEgressAndAccessAudit(
         for (const w of lvWalls) {
           const halfT = wallThickness(w) / 2 + cellMm * 0.28;
           if (distPointToSeg(pt, w.a, w.b) <= halfT) {
-            const inDoor = doorCenters.some((dc) => distance(pt, dc.pt) <= dc.halfW);
+            const inDoor = doorCenters.some((dc) => dc.wallId === w.id && distance(pt, dc.pt) <= dc.halfW);
             if (!inDoor) { hitWall = true; break; }
           }
         }
@@ -309,6 +318,8 @@ export function runEgressAndAccessAudit(
         if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) continue;
         const nIdx = nr * cols + nc;
         if (grid[nIdx] !== 1) continue;
+        // H-01: Block diagonal corner-cutting across 1-cell walls when either orthogonal neighbour is blocked
+        if (dc !== 0 && dr !== 0 && (grid[r * cols + nc] !== 1 || grid[nr * cols + c] !== 1)) continue;
         const nd = d + step;
         if (nd < distArr[nIdx]!) {
           distArr[nIdx] = nd;
@@ -335,16 +346,29 @@ export function runEgressAndAccessAudit(
     }
 
     const exitCount = Math.max(stairCores.length, lv.elevation === 0 ? exitPoints.length : stairCores.length);
-    const travelLimitM = exitCount >= 2 ? 40.0 : 20.0; // NCC D1.4: 40 m with >=2 exits, 20 m single exit
-    const hydrantLimitM = 36.0; // AS 2419: 30 m hose + 6 m water jet stream
+    // H-01: Check NCC D1.5 alternative exit separation (min 9 m between 2 exits) & occupancy-specific NCC D1.4 limits
+    let exitsSeparated9m = false;
+    for (let i = 0; i < exitPoints.length; i++) {
+      for (let j = i + 1; j < exitPoints.length; j++) {
+        if (distance(exitPoints[i]!, exitPoints[j]!) >= 9000) exitsSeparated9m = true;
+      }
+    }
+    const isResidentialOrHotel = occupancy === "residential" || occupancy === "hotel";
+    const travelLimitM = isResidentialOrHotel ? 20.0 : exitCount >= 2 && exitsSeparated9m ? 40.0 : 20.0;
+    const hydrantLimitM = 36.0; // AS 2419: 30 m hose + 6 m water jet stream from fire-stair hydrant landings
     const maxTravelDistanceM = exitPoints.length === 0 ? 999 : round2(maxTravelMm / 1000);
+    const hasHydrantSource =
+      stairCores.length > 0 ||
+      (project.servicePoints ?? []).some((sp) => sp.levelId === lv.id && /hydrant|booster|hose/i.test(`${sp.name} ${sp.type}`));
+    const hydrantMaxReachM = hasHydrantSource ? maxTravelDistanceM : 0;
     const occupantLoad = Math.max(1, Math.ceil(floorAreaM2 / m2PerPerson(lv.name, lv.elevation, occupancy)));
     const requiredExitWidthMm = occupantLoad <= 100 ? 1000 : 1000 + Math.ceil((occupantLoad - 100) / 25) * 250;
 
     const issues: string[] = [];
     if (exitPoints.length === 0) issues.push(`No fire-isolated escape stair or egress door serving ${lv.name}.`);
     if (maxTravelDistanceM > travelLimitM) issues.push(`Worst-case path-of-travel (${maxTravelDistanceM} m) exceeds NCC D1.4 limit of ${travelLimitM} m.`);
-    if (maxTravelDistanceM > hydrantLimitM) issues.push(`Worst-case hose path (${maxTravelDistanceM} m) exceeds AS 2419 36.0 m hydrant/hose-reel coverage.`);
+    if (exitCount >= 2 && !exitsSeparated9m) issues.push(`Alternative exits on ${lv.name} are less than 9.0 m apart (NCC D1.5 separation requirement).`);
+    if (hasHydrantSource && hydrantMaxReachM > hydrantLimitM) issues.push(`Worst-case hose path (${hydrantMaxReachM} m) exceeds AS 2419 36.0 m hydrant/hose-reel coverage.`);
     if (aggregateExitWidthMm < requiredExitWidthMm) issues.push(`Aggregate exit width (${aggregateExitWidthMm} mm) is below NCC D1.6 requirement (${requiredExitWidthMm} mm for ${occupantLoad} occupants).`);
     if (unreachableWalkable > Math.max(8, cols * rows * 0.05)) issues.push(`${unreachableWalkable} interior floor cells have no navigable egress path (check enclosed rooms without doors).`);
 
@@ -357,7 +381,7 @@ export function runEgressAndAccessAudit(
       maxTravelDistanceM,
       travelLimitM,
       worstPointMm,
-      hydrantMaxReachM: maxTravelDistanceM,
+      hydrantMaxReachM,
       hydrantLimitM,
       aggregateExitWidthMm,
       requiredExitWidthMm,

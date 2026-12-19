@@ -13,7 +13,7 @@ use std::{
     io::{Read, Write},
     net::{TcpListener, TcpStream},
     sync::{
-        atomic::{AtomicU64, Ordering},
+        atomic::{AtomicU64, AtomicUsize, Ordering},
         mpsc, Arc, Mutex,
     },
     thread,
@@ -23,6 +23,8 @@ use tauri::{AppHandle, Emitter, State};
 
 pub const MCP_HTTP_PORT: u16 = 47821;
 pub const MCP_CATALOG_VERSION: &str = "x2";
+const MAX_REQUEST_BYTES: usize = 2 * 1024 * 1024;
+const MAX_CONCURRENT_CONNS: usize = 16;
 pub const MCP_BRIDGE_CALL_EVENT: &str = "xray:mcp-bridge-call";
 
 #[derive(Clone)]
@@ -153,6 +155,13 @@ impl McpHttpState {
     }
 }
 
+struct ConnGuard(Arc<AtomicUsize>);
+impl Drop for ConnGuard {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::AcqRel);
+    }
+}
+
 pub fn start_local_mcp_http(state: McpHttpState) {
     let bind_addr = format!("127.0.0.1:{MCP_HTTP_PORT}");
     let listener = match TcpListener::bind(&bind_addr) {
@@ -163,10 +172,23 @@ pub fn start_local_mcp_http(state: McpHttpState) {
         cfg.listening = true;
         cfg.port = MCP_HTTP_PORT;
     }
+    let active_conns = Arc::new(AtomicUsize::new(0));
     thread::spawn(move || {
         for stream in listener.incoming().flatten() {
+            if active_conns.fetch_add(1, Ordering::AcqRel) >= MAX_CONCURRENT_CONNS {
+                active_conns.fetch_sub(1, Ordering::AcqRel);
+                write_http(
+                    stream,
+                    "503 Service Unavailable",
+                    "application/json; charset=utf-8",
+                    r#"{"ok":false,"error":"Too many concurrent local MCP requests."}"#,
+                );
+                continue;
+            }
             let st = state.clone();
+            let _guard_counter = active_conns.clone();
             thread::spawn(move || {
+                let _guard = ConnGuard(_guard_counter);
                 let _ = handle_connection(stream, st);
             });
         }
@@ -180,9 +202,6 @@ fn write_http(mut stream: TcpStream, status: &str, content_type: &str, body: &st
          Content-Length: {}\r\n\
          Cache-Control: no-store\r\n\
          X-Content-Type-Options: nosniff\r\n\
-         Access-Control-Allow-Origin: http://127.0.0.1\r\n\
-         Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n\
-         Access-Control-Allow-Headers: Content-Type, Accept, Mcp-Session-Id\r\n\
          Connection: close\r\n\r\n\
          {body}",
         body.len()
@@ -191,14 +210,24 @@ fn write_http(mut stream: TcpStream, status: &str, content_type: &str, body: &st
     let _ = stream.flush();
 }
 
-fn read_http_request(stream: &mut TcpStream) -> Option<(String, String, String)> {
+enum ParsedRequest {
+    Ok {
+        method: String,
+        path: String,
+        headers: HashMap<String, String>,
+        body: String,
+    },
+    PayloadTooLarge,
+}
+
+fn read_http_request(stream: &mut TcpStream) -> Option<ParsedRequest> {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
     let mut raw = Vec::new();
     let mut buf = [0u8; 4096];
     let mut header_end = None;
     let mut content_length: usize = 0;
 
-    while raw.len() < 2 * 1024 * 1024 {
+    while raw.len() <= MAX_REQUEST_BYTES + 65_536 {
         let n = match stream.read(&mut buf) {
             Ok(0) => break,
             Ok(n) => n,
@@ -216,6 +245,11 @@ fn read_http_request(stream: &mut TcpStream) -> Option<(String, String, String)>
                         }
                     }
                 }
+                if content_length > MAX_REQUEST_BYTES {
+                    return Some(ParsedRequest::PayloadTooLarge);
+                }
+            } else if raw.len() > 65_536 {
+                return Some(ParsedRequest::PayloadTooLarge);
             }
         }
         if let Some(end) = header_end {
@@ -226,14 +260,40 @@ fn read_http_request(stream: &mut TcpStream) -> Option<(String, String, String)>
     }
 
     let end = header_end?;
+    if content_length > MAX_REQUEST_BYTES {
+        return Some(ParsedRequest::PayloadTooLarge);
+    }
     let header_str = String::from_utf8_lossy(&raw[..end]);
     let mut lines = header_str.lines();
     let first = lines.next()?;
     let mut parts = first.split_whitespace();
     let method = parts.next()?.to_string();
     let path = parts.next()?.to_string();
+    let mut headers = HashMap::new();
+    for line in lines {
+        if let Some((k, v)) = line.split_once(':') {
+            headers.insert(k.trim().to_ascii_lowercase(), v.trim().to_string());
+        }
+    }
     let body = String::from_utf8_lossy(&raw[end..raw.len().min(end + content_length)]).into_owned();
-    Some((method, path, body))
+    Some(ParsedRequest::Ok {
+        method,
+        path,
+        headers,
+        body,
+    })
+}
+
+fn is_allowed_loopback_host(host: Option<&str>, port: u16) -> bool {
+    match host {
+        Some(h) => {
+            let low = h.trim().to_ascii_lowercase();
+            low == format!("127.0.0.1:{port}")
+                || low == format!("localhost:{port}")
+                || low == format!("[::1]:{port}")
+        }
+        None => false,
+    }
 }
 
 fn help_html(port: u16) -> String {
@@ -454,14 +514,47 @@ fn handle_mcp_rpc(body: &str, state: &McpHttpState) -> Value {
 }
 
 fn handle_connection(mut stream: TcpStream, state: McpHttpState) -> Option<()> {
-    let (method, path, body) = read_http_request(&mut stream)?;
+    let (method, path, headers, body) = match read_http_request(&mut stream)? {
+        ParsedRequest::PayloadTooLarge => {
+            write_http(
+                stream,
+                "413 Payload Too Large",
+                "application/json; charset=utf-8",
+                r#"{"ok":false,"error":"Request body exceeds 2 MiB limit."}"#,
+            );
+            return Some(());
+        }
+        ParsedRequest::Ok {
+            method,
+            path,
+            headers,
+            body,
+        } => (method, path, headers, body),
+    };
+
+    let port = state.config.lock().map(|g| g.port).unwrap_or(MCP_HTTP_PORT);
+    // C-01: Defend against DNS rebinding — only exact loopback Host headers are accepted.
+    if !is_allowed_loopback_host(headers.get("host").map(|s| s.as_str()), port) {
+        write_http(
+            stream,
+            "403 Forbidden",
+            "application/json; charset=utf-8",
+            r#"{"ok":false,"error":"Forbidden Host header. X-Ray MCP only accepts direct loopback requests."}"#,
+        );
+        return Some(());
+    }
+
     if method == "OPTIONS" {
-        write_http(stream, "204 No Content", "text/plain", "");
+        write_http(
+            stream,
+            "403 Forbidden",
+            "application/json; charset=utf-8",
+            r#"{"ok":false,"error":"Cross-origin browser requests are blocked on local X-Ray MCP."}"#,
+        );
         return Some(());
     }
     match (method.as_str(), path.as_str()) {
         ("GET", "/") => {
-            let port = state.config.lock().map(|g| g.port).unwrap_or(MCP_HTTP_PORT);
             write_http(stream, "200 OK", "text/html; charset=utf-8", &help_html(port));
         }
         ("GET", "/health") => {
@@ -470,6 +563,35 @@ fn handle_connection(mut stream: TcpStream, state: McpHttpState) -> Option<()> {
             write_http(stream, "200 OK", "application/json; charset=utf-8", &json_body);
         }
         ("POST", "/mcp") => {
+            // C-01: Defend against browser CSRF / drive-by fetch(). Native CLI/desktop MCP clients
+            // never send a browser Origin header or cross-site Sec-Fetch-Site.
+            if headers.contains_key("origin")
+                || headers
+                    .get("sec-fetch-site")
+                    .map(|v| v.eq_ignore_ascii_case("cross-site"))
+                    .unwrap_or(false)
+            {
+                write_http(
+                    stream,
+                    "403 Forbidden",
+                    "application/json; charset=utf-8",
+                    r#"{"ok":false,"error":"Browser cross-origin requests are not allowed on local X-Ray MCP."}"#,
+                );
+                return Some(());
+            }
+            let content_type = headers
+                .get("content-type")
+                .map(|s| s.to_ascii_lowercase())
+                .unwrap_or_default();
+            if !content_type.starts_with("application/json") {
+                write_http(
+                    stream,
+                    "415 Unsupported Media Type",
+                    "application/json; charset=utf-8",
+                    r#"{"ok":false,"error":"POST /mcp requires Content-Type: application/json."}"#,
+                );
+                return Some(());
+            }
             let reply = handle_mcp_rpc(&body, &state);
             let json_body = reply.to_string();
             write_http(stream, "200 OK", "application/json; charset=utf-8", &json_body);

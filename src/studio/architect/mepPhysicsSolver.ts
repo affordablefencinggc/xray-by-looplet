@@ -166,7 +166,9 @@ export function runMepPhysicsSizing(
     const slabThick = lvSlabs[0]?.thickness ?? 220;
     const clearCeilingTarget = isBasement ? 2400 : 2700;
     const ceilingPlenumMm = Math.max(150, lv.height - slabThick - clearCeilingTarget);
-    const gravityFallStatus: "PASS" | "FAIL" = gravityDropMm <= ceilingPlenumMm ? "PASS" : "FAIL";
+    // H-02: Slab-on-ground floors (lowest level at RL 0 with no basement beneath) route sewer drains in-ground, not in ceiling plenums.
+    const isSlabOnGround = lv.elevation === 0 && !sortedLevels.some((other) => other.elevation < 0);
+    const gravityFallStatus: "PASS" | "FAIL" = isSlabOnGround || gravityDropMm <= ceilingPlenumMm ? "PASS" : "FAIL";
     if (gravityFallStatus === "FAIL") {
       gravityFallFailures += 1;
       issues.push(`${lv.name}: Gravity sewer branch (${gravityBranchRunMm} mm @ 1:${gravityFallRatio} needs ${gravityDropMm} mm vertical zone) exceeds available ceiling plenum (${ceilingPlenumMm} mm).`);
@@ -212,44 +214,50 @@ export function runMepPhysicsSizing(
   const coldWaterRiserDnMm = pickStandardDn(Math.sqrt((4 * (peakWaterFlowLs / 1000)) / (Math.PI * 2.0)) * 1000);
   const gravitySewerStackDnMm = totalFixtureUnits > 400 ? 150 : 100;
 
-  // Roof stormwater catchment runoff: Q (L/s) = (C * I * A) / 3600 (C = 1.0 impervious roof)
-  const roofAreaM2 = project.roofs.reduce((s, r) => s + area(r.points) / 1e6, 0) || (floors.at(-1)?.floorAreaM2 ?? 0);
+  // Roof stormwater catchment runoff: Q (L/s) = (C * I * A) / 3600 (C = 1.0 impervious roof; exclude demolished roofs)
+  const liveRoofs = project.roofs.filter((r) => r.lifecycle?.status !== "demolished");
+  const roofAreaM2 = liveRoofs.reduce((s, r) => s + area(r.points) / 1e6, 0) || (floors.at(-1)?.floorAreaM2 ?? 0);
   const roofCatchmentRunoffLs = round2((1.0 * rainfallMmHr * roofAreaM2) / 3600);
   const dn150CapacityLs = 22.0; // AS/NZS 3500.3 conservative DN150 vertical downpipe capacity
-  const requiredDownpipesDn150 = Math.max(2, Math.ceil(roofCatchmentRunoffLs / dn150CapacityLs));
+  const requiredDownpipesDn150 = roofAreaM2 > 0 ? Math.max(2, Math.ceil(roofCatchmentRunoffLs / dn150CapacityLs)) : 0;
   const installedDownpipes = (project.servicePoints ?? []).filter((sp) => sp.type === "downpipe" && sp.lifecycle?.status !== "demolished").length;
-  const stormwaterStatus: "PASS" | "FAIL" = installedDownpipes >= requiredDownpipesDn150 ? "PASS" : "FAIL";
+  const stormwaterStatus: "PASS" | "FAIL" = totalFloorAreaM2 === 0 && roofAreaM2 === 0 ? "PASS" : installedDownpipes >= requiredDownpipesDn150 ? "PASS" : "FAIL";
   if (stormwaterStatus === "FAIL") {
     issues.push(`Stormwater roof runoff (${roofCatchmentRunoffLs} L/s @ ${rainfallMmHr} mm/hr) requires ${requiredDownpipesDn150}×DN150 downpipes, but only ${installedDownpipes} installed.`);
   }
 
-  // Fire pump head (AS 2118 / AS 2419): static head + 350 kPa residual + 15% friction
+  // Fire pump head (AS 2118 / AS 2419): static head + 350 kPa residual + 15% friction (multi-storey commercial only!)
   const lowestElev = sortedLevels[0]?.elevation ?? 0;
-  const highestTop = sortedLevels.length ? sortedLevels[sortedLevels.length - 1]!.elevation + sortedLevels[sortedLevels.length - 1]!.height : 3000;
-  const totalHeightM = Math.max(3, (highestTop - lowestElev) / 1000);
-  const firePumpDutyLpm = sortedLevels.length >= 8 ? 2400 : 1200; // Combined hydrant + sprinkler boost
-  const firePumpHeadKpa = Math.round((9.81 * totalHeightM + 350) * 1.15);
-  const fireTankVolumeKl = Math.ceil((firePumpDutyLpm * 90) / 1000); // 90-min high-rise reserve
+  const highestTop = sortedLevels.length ? sortedLevels[sortedLevels.length - 1]!.elevation + sortedLevels[sortedLevels.length - 1]!.height : 0;
+  const totalHeightM = totalFloorAreaM2 > 0 ? Math.max(3, (highestTop - lowestElev) / 1000) : 0;
+  const isMultiStorey = totalFloorAreaM2 > 0 && (sortedLevels.length >= 4 || totalHeightM >= 12);
+  const firePumpDutyLpm = !isMultiStorey ? 0 : sortedLevels.length >= 8 ? 2400 : 1200;
+  const firePumpHeadKpa = !isMultiStorey ? 0 : Math.round((9.81 * totalHeightM + 350) * 1.15);
+  const fireTankVolumeKl = !isMultiStorey ? 0 : Math.ceil((firePumpDutyLpm * 90) / 1000);
 
   // Electrical main switchboard (415V 3-phase) + life-safety generator
   const electricalMaxDemandKva = round2(rawElectricalKva * diversity);
   const rawAmps = (electricalMaxDemandKva * 1000) / (Math.sqrt(3) * 415);
-  const mainSwitchboardAmps = Math.max(100, Math.ceil(rawAmps / 100) * 100);
-  const liftCount = project.elevators?.length ?? 0;
-  const emergencyGeneratorKva = Math.max(100, Math.ceil((firePumpDutyLpm * firePumpHeadKpa / 45000 + liftCount * 35 + sortedLevels.length * 6) / 25) * 25);
+  const mainSwitchboardAmps = totalFloorAreaM2 === 0 ? 0 : Math.max(63, Math.ceil(rawAmps / 100) * 100);
+  const liftCount = (project.elevators ?? []).filter((e) => e.lifecycle?.status !== "demolished").length;
+  const emergencyGeneratorKva = !isMultiStorey
+    ? 0
+    : Math.max(100, Math.ceil((firePumpDutyLpm * firePumpHeadKpa / 45000 + liftCount * 35 + sortedLevels.length * 6) / 25) * 25);
 
-  // Build continuous full-height 3D Vertical Riser Shaft geometry inside the aligned MEP Riser Shaft!
+  // Build continuous full-height 3D Vertical Riser Shaft geometry inside the aligned MEP Riser Shaft (multi-storey only)
   const [rx, ry] = locateMepRiserAnchor(project);
-  const riserLenMm = Math.max(1000, Math.round(highestTop - lowestElev));
-  const risers: VerticalRiserSpec[] = [
+  const riserBottomZ = Math.round(lowestElev + 400);
+  const riserTopZ = Math.max(riserBottomZ + 1000, Math.round(highestTop - 200));
+  const riserLenMm = riserTopZ - riserBottomZ;
+  const risers: VerticalRiserSpec[] = totalFloorAreaM2 === 0 ? [] : [
     {
       id: "RISER-HVAC",
       trade: "hvac",
       label: "Main HVAC Supply/Chilled-Water Riser",
       sizeMm: [Math.min(500, mainRiserDuctMm[0]), Math.min(400, mainRiserDuctMm[1]), 300],
       centerXyMm: [rx - 550, ry - 250],
-      bottomZMm: Math.round(lowestElev + 400),
-      topZMm: Math.round(highestTop - 200),
+      bottomZMm: riserBottomZ,
+      topZMm: riserTopZ,
       lengthMm: riserLenMm,
       engineeringSpec: `${mainRiserDuctMm[0]}×${mainRiserDuctMm[1]} mm riser · ${chillerPlantKwWithN1} kW N+1 plant`,
     },
@@ -259,8 +267,8 @@ export function runMepPhysicsSizing(
       label: "Domestic Cold Water & Gravity Sewer Stack",
       sizeMm: [Math.max(150, gravitySewerStackDnMm), Math.max(150, coldWaterRiserDnMm), 150],
       centerXyMm: [rx, ry - 250],
-      bottomZMm: Math.round(lowestElev + 400),
-      topZMm: Math.round(highestTop - 200),
+      bottomZMm: riserBottomZ,
+      topZMm: riserTopZ,
       lengthMm: riserLenMm,
       engineeringSpec: `DN${coldWaterRiserDnMm} CW + DN${gravitySewerStackDnMm} gravity stack @ 1:${gravityFallRatio}`,
     },
@@ -270,8 +278,8 @@ export function runMepPhysicsSizing(
       label: "Fire Hydrant & Sprinkler Booster Riser",
       sizeMm: [150, 150, 150],
       centerXyMm: [rx + 500, ry - 250],
-      bottomZMm: Math.round(lowestElev + 400),
-      topZMm: Math.round(highestTop - 200),
+      bottomZMm: riserBottomZ,
+      topZMm: riserTopZ,
       lengthMm: riserLenMm,
       engineeringSpec: `DN150 fire main · ${firePumpDutyLpm} L/min @ ${firePumpHeadKpa} kPa (${fireTankVolumeKl} kL tank)`,
     },
@@ -281,8 +289,8 @@ export function runMepPhysicsSizing(
       label: "Rising Main Busduct & Life-Safety Sub-Mains",
       sizeMm: [250, 120, 120],
       centerXyMm: [rx, ry + 300],
-      bottomZMm: Math.round(lowestElev + 400),
-      topZMm: Math.round(highestTop - 200),
+      bottomZMm: riserBottomZ,
+      topZMm: riserTopZ,
       lengthMm: riserLenMm,
       engineeringSpec: `${mainSwitchboardAmps} A 415 V 3ph rising main · ${emergencyGeneratorKva} kVA backup gen`,
     },

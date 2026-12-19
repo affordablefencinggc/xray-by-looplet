@@ -6,8 +6,8 @@
  *    to Rust (`xray_mcp_http_register_tools`) and keeps Grant Level + Plan Mode synced.
  * 2. Listens to `xray:mcp-bridge-call` emitted by Rust whenever an external AI host (Claude Code, Cursor,
  *    Codex CLI, VS Code, Gemini CLI, Antigravity) sends a JSON-RPC `tools/call` to `POST /mcp`.
- * 3. Runs the REAL live workspace tool through `getAssistantMcp()` (enforcing governance, Tool Groups,
- *    Plan Mode, G0..G5 gates, and driving the live AI mouse pointer + 2D/3D canvas!) and replies to Rust
+ * 3. Runs the REAL live workspace tool through `getAssistantMcp()` (enforcing Grant Level, Tool Groups,
+ *    Plan Mode, G0 project/revision & professional authority gates, and driving the live AI mouse pointer + 2D/3D canvas!) and replies to Rust
  *    via `xray_mcp_http_respond`.
  */
 import { getToolContract } from "./toolRegistry.ts";
@@ -167,6 +167,7 @@ export function startNativeMcpHttpBridge(): () => void {
           planMode: policy.planMode,
         });
         const session = await getAssistantMcp();
+        await session.refreshTools?.();
         const descriptors = buildExternalToolDescriptors(session.tools);
         await invoke("xray_mcp_http_register_tools", { tools: descriptors });
       };

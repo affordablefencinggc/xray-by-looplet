@@ -41,7 +41,9 @@ export async function connectAppMcp(tools: readonly AssistantTool[], options: Ap
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     const stageVisible = filterToolsForStage(tools, currentStage);
     const visible = options.getGovernancePolicy
-      ? filterToolsByGovernance(stageVisible, options.getGovernancePolicy())
+      ? filterToolsByGovernance(stageVisible, options.getGovernancePolicy(), {
+          isExternalClient: Boolean(options.isExternalClient),
+        })
       : stageVisible;
     return { tools: visible.map(({ name, description, inputSchema }) => ({ name, description, inputSchema } as Tool)) };
   });

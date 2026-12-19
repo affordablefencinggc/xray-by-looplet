@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { FencingJob } from "../domain.ts";
 import { exportDxf } from "../architect/exchange.ts";
 import { exportIfc } from "../architect/ifc.ts";
+import { buildEnterpriseCostPlanWorkbook } from "../architect/enterpriseWorkbook.ts";
 import { designQuantities } from "../architect/geometry.ts";
 import type { ArchitectProject } from "../architect/model.ts";
 import { exportDrawingPdf, exportMaterialSnapshotPdf, saveDownload, sheetViewports } from "../architect/sheets.ts";
@@ -9,7 +10,7 @@ import { authoredSheets, changeAuthoredSheets } from "../architect/authoredSheet
 import { exportSheetRegister, readSheetLifecycle, sheetSourceIdentity } from "../sheetLifecycle.ts";
 
 const id = z.string().min(1).max(100);
-export const exportFormats = ["dxf", "ifc", "drawing-pdf", "material-pdf", "sheet-register"] as const;
+export const exportFormats = ["dxf", "ifc", "drawing-pdf", "material-pdf", "qs-cost-plan-xlsx", "sheet-register"] as const;
 export type ExportFormat = (typeof exportFormats)[number];
 /** expectedRevision binds the authored design revision for design formats and the project record revision for the sheet register. sheetId is only accepted with drawing-pdf. */
 export const exportDesignSchema = z.object({
@@ -79,6 +80,27 @@ async function generateDesignFile(project: ArchitectProject, input: ExportDesign
       return { bytes: await exportDrawingPdf(view), fileName: `${(number || "Drawing sheet").replace(FILE_NAME_FORBIDDEN, "_")}.pdf`, mimeType: "application/pdf", deterministic: false,
         detail: { sheetId: set.activeId, sheetName: active?.name ?? null, sheetNumber: view.sheet.number, paper: view.sheet.size, scale: view.sheet.scale, viewports: sheetViewports(view).length, pageCount: 1,
           note: "Vector drawing of one authored sheet; the PDF carries creation dates, so repeated exports differ in sha256." } };
+    }
+    if (format === "qs-cost-plan-xlsx") {
+      const wb = buildEnterpriseCostPlanWorkbook(project);
+      const safeName = (project.name.trim() || "X-Ray Project").replace(FILE_NAME_FORBIDDEN, "_");
+      return {
+        bytes: wb.bytes,
+        fileName: `${safeName} - AIQS Cost Plan & Engineering Audit rev ${project.revision}.xlsx`,
+        mimeType: wb.mimeType,
+        deterministic: false,
+        detail: {
+          sheets: wb.sheetNames,
+          gfaM2: wb.gfaM2,
+          nlaM2: wb.nlaM2,
+          totalIncGstAud: wb.totalIncGstAud,
+          tradeLineCount: wb.tradeLineCount,
+          structuralStatus: wb.structuralStatus,
+          egressStatus: wb.egressStatus,
+          mepStatus: wb.mepStatus,
+          note: "Multi-sheet AIQS Elemental Cost Plan + AS/NZS Structural, NCC Egress & MEP Physics Excel workbook computed directly from live geometry.",
+        },
+      };
     }
     const snapshot = await exportMaterialSnapshotPdf(project);
     return { bytes: snapshot.bytes, fileName: `Authored design revision ${project.revision}.pdf`, mimeType: "application/pdf", deterministic: true,

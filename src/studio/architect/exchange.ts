@@ -66,17 +66,37 @@ export type DxfExportSpec = {
   ucs: DxfUcsSpec[];
 };
 
+export const DISCIPLINE_DXF_LAYERS: Readonly<Record<string, number>> = {
+  "S-COLS": 3,
+  "S-BEAM": 4,
+  "S-FNDN": 1,
+  "A-VERT": 5,
+  "M-SERV": 6,
+};
+
 function architecturalLayerFor(
-  p: ArchitectProject,
+  _p: ArchitectProject,
   item: { id?: string; kind: string; role?: string },
   openingKinds: Map<string, string>,
   slabIds: Set<string>,
   roofIds: Set<string>,
   skylightIds: Set<string>,
+  disciplineIds: {
+    columns: Set<string>;
+    beams: Set<string>;
+    footings: Set<string>;
+    vertical: Set<string>;
+    services: Set<string>;
+  },
 ): string {
   if (item.kind === "text") return "A-ANNO-TEXT";
   if (item.role === "dimension" || item.role === "grid" || item.role === "section") return "A-ANNO-DIMS";
   const id = item.id ?? "";
+  if (disciplineIds.columns.has(id)) return "S-COLS";
+  if (disciplineIds.beams.has(id)) return "S-BEAM";
+  if (disciplineIds.footings.has(id)) return "S-FNDN";
+  if (disciplineIds.vertical.has(id)) return "A-VERT";
+  if (disciplineIds.services.has(id)) return "M-SERV";
   const openingKind = openingKinds.get(id);
   if (openingKind === "door") return "A-DOOR";
   if (openingKind === "window" || skylightIds.has(id)) return "A-GLAZ";
@@ -99,6 +119,13 @@ export function buildDxfExportSpec(project: ArchitectProject): DxfExportSpec {
   const slabIds = new Set(p.slabs.map((s) => s.id));
   const roofIds = new Set(p.roofs.map((r) => r.id));
   const skylightIds = new Set((p.skylights ?? []).map((s) => s.id));
+  const disciplineIds = {
+    columns: new Set((p.columns ?? []).map((c) => c.id)),
+    beams: new Set((p.beams ?? []).map((b) => b.id)),
+    footings: new Set((p.footings ?? []).map((f) => f.id)),
+    vertical: new Set([...(p.stairs ?? []).map((s) => s.id), ...(p.elevators ?? []).map((e) => e.id)]),
+    services: new Set((p.servicePoints ?? []).map((sp) => sp.id)),
+  };
 
   const layerFor = (
     id: string | undefined,
@@ -109,7 +136,7 @@ export function buildDxfExportSpec(project: ArchitectProject): DxfExportSpec {
     if (names && customLayerId && customLayerId !== DEFAULT_LAYER_ID) {
       return names.get(customLayerId) ?? "A-WALL";
     }
-    return architecturalLayerFor(p, { id, kind, role }, openingKinds, slabIds, roofIds, skylightIds);
+    return architecturalLayerFor(p, { id, kind, role }, openingKinds, slabIds, roofIds, skylightIds, disciplineIds);
   };
 
   const entities: DxfEntitySpec[] = [];
@@ -278,6 +305,14 @@ export function buildDxfExportSpec(project: ArchitectProject): DxfExportSpec {
   for (const name of ARCH_DXF_LAYERS) {
     if (!layerMap.has(name.toLowerCase())) {
       layerMap.set(name.toLowerCase(), { name, flags: 0, colour: 7 });
+    }
+  }
+  // Only declare structural / vertical / MEP discipline layers when at least one entity uses them,
+  // preserving exact 6-layer compatibility on simple residential plans.
+  for (const ent of entities) {
+    const colour = DISCIPLINE_DXF_LAYERS[ent.layer];
+    if (colour !== undefined && !layerMap.has(ent.layer.toLowerCase())) {
+      layerMap.set(ent.layer.toLowerCase(), { name: ent.layer, flags: 0, colour });
     }
   }
   const layers = [...layerMap.values()];
