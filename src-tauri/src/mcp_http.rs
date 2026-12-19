@@ -1,25 +1,29 @@
-//! Local Streamable HTTP MCP Server for X-Ray Desktop (`http://127.0.0.1:47821/mcp`).
+//! Local Streamable HTTP MCP Server + Live WebView Tool-Call Relay (`http://127.0.0.1:47821/mcp`).
 //!
 //! Pure `std::net::TcpListener` (zero extra crates). Exposes:
 //! - `GET /` — static HTML "Connect X-Ray to your AI" host recipe page (Looplet CRM parity)
-//! - `GET /health` — JSON health + live Grant Level & Plan Mode status
+//! - `GET /health` — JSON health + live Grant Level, Plan Mode & Live WebView Bridge status
 //! - `POST /mcp` — JSON-RPC 2.0 Streamable HTTP MCP (`initialize`, `ping`, `tools/list`, `tools/call`)
-//!   enforcing server-side Grant Level (`read` | `drafts`) and Plan Mode brake, and guiding every
-//!   connected AI host (ChatGPT, Claude, Claude Code, Codex, Cursor, Gemini CLI, VS Code) via
-//!   `xray_bootstrap` and `get_engineering_playbook`.
-use serde::Serialize;
+//!   that forwards calls LIVE into the open X-Ray WebView workspace (all 62+ CAD, structural,
+//!   egress, MEP vertical risers & AIQS tools) while enforcing server-side Grant Level & Plan Mode!
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
+    collections::HashMap,
     io::{Read, Write},
     net::{TcpListener, TcpStream},
-    sync::{Arc, Mutex},
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        mpsc, Arc, Mutex,
+    },
     thread,
     time::Duration,
 };
-use tauri::State;
+use tauri::{AppHandle, Emitter, State};
 
 pub const MCP_HTTP_PORT: u16 = 47821;
 pub const MCP_CATALOG_VERSION: &str = "x2";
+pub const MCP_BRIDGE_CALL_EVENT: &str = "xray:mcp-bridge-call";
 
 #[derive(Clone)]
 pub struct McpHttpConfig {
@@ -43,12 +47,18 @@ impl Default for McpHttpConfig {
 #[derive(Clone, Default)]
 pub struct McpHttpState {
     pub config: Arc<Mutex<McpHttpConfig>>,
+    pub app_handle: Arc<Mutex<Option<AppHandle>>>,
+    pub live_tools: Arc<Mutex<Vec<Value>>>,
+    pub pending: Arc<Mutex<HashMap<String, mpsc::Sender<Value>>>>,
+    pub next_call_id: Arc<AtomicU64>,
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct McpHttpStatus {
     pub listening: bool,
+    pub webview_bridged: bool,
+    pub live_tool_count: usize,
     pub endpoint: String,
     pub help_url: String,
     pub catalog: &'static str,
@@ -56,17 +66,90 @@ pub struct McpHttpStatus {
     pub plan_mode: bool,
 }
 
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct BridgeCallPayload {
+    call_id: String,
+    name: String,
+    arguments: Value,
+    grant_level: String,
+    plan_mode: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BridgeResponseInput {
+    pub call_id: String,
+    pub result: Value,
+}
+
 impl McpHttpState {
     pub fn snapshot(&self) -> McpHttpStatus {
         let cfg = self.config.lock().map(|g| g.clone()).unwrap_or_default();
+        let tool_count = self.live_tools.lock().map(|t| t.len()).unwrap_or(0);
+        let bridged = self
+            .app_handle
+            .lock()
+            .map(|h| h.is_some())
+            .unwrap_or(false)
+            && tool_count > 0;
         McpHttpStatus {
             listening: cfg.listening,
+            webview_bridged: bridged,
+            live_tool_count: tool_count,
             endpoint: format!("http://127.0.0.1:{}/mcp", cfg.port),
             help_url: format!("http://127.0.0.1:{}/", cfg.port),
             catalog: MCP_CATALOG_VERSION,
             grant_level: cfg.grant_level,
             plan_mode: cfg.plan_mode,
         }
+    }
+
+    pub fn bind_app(&self, handle: AppHandle) {
+        if let Ok(mut slot) = self.app_handle.lock() {
+            *slot = Some(handle);
+        }
+    }
+
+    fn dispatch_to_webview(
+        &self,
+        name: &str,
+        arguments: Value,
+        cfg: &McpHttpConfig,
+    ) -> Option<Value> {
+        let handle = self.app_handle.lock().ok()?.clone()?;
+        let has_tools = self
+            .live_tools
+            .lock()
+            .map(|t| !t.is_empty())
+            .unwrap_or(false);
+        if !has_tools {
+            return None;
+        }
+        let seq = self.next_call_id.fetch_add(1, Ordering::Relaxed) + 1;
+        let call_id = format!("ext-mcp-{seq}");
+        let (tx, rx) = mpsc::channel::<Value>();
+        if let Ok(mut map) = self.pending.lock() {
+            map.insert(call_id.clone(), tx);
+        }
+        let payload = BridgeCallPayload {
+            call_id: call_id.clone(),
+            name: name.to_string(),
+            arguments,
+            grant_level: cfg.grant_level.clone(),
+            plan_mode: cfg.plan_mode,
+        };
+        if handle.emit(MCP_BRIDGE_CALL_EVENT, payload).is_err() {
+            if let Ok(mut map) = self.pending.lock() {
+                map.remove(&call_id);
+            }
+            return None;
+        }
+        let result = rx.recv_timeout(Duration::from_secs(120)).ok();
+        if let Ok(mut map) = self.pending.lock() {
+            map.remove(&call_id);
+        }
+        result
     }
 }
 
@@ -109,13 +192,13 @@ fn write_http(mut stream: TcpStream, status: &str, content_type: &str, body: &st
 }
 
 fn read_http_request(stream: &mut TcpStream) -> Option<(String, String, String)> {
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
     let mut raw = Vec::new();
     let mut buf = [0u8; 4096];
     let mut header_end = None;
     let mut content_length: usize = 0;
 
-    while raw.len() < 1024 * 1024 {
+    while raw.len() < 2 * 1024 * 1024 {
         let n = match stream.read(&mut buf) {
             Ok(0) => break,
             Ok(n) => n,
@@ -156,27 +239,27 @@ fn read_http_request(stream: &mut TcpStream) -> Option<(String, String, String)>
 fn help_html(port: u16) -> String {
     let url = format!("http://127.0.0.1:{port}/mcp");
     format!(
-        r#"<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect X-Ray by Looplet to your AI</title><style>:root{{color-scheme:light dark;font-family:system-ui,sans-serif}}body{{margin:0;padding:24px;max-width:680px;margin-inline:auto;line-height:1.55}}code{{display:block;padding:12px;border:1px solid #8884;border-radius:8px;word-break:break-all;user-select:all}}h1{{margin-top:0}}</style></head><body><h1>Connect X-Ray by Looplet to your AI</h1><p>Use this local MCP connector URL in Claude Code, Codex CLI, Cursor, VS Code, or Gemini CLI. No API keys required.</p><code>{url}</code><h2>Quick commands</h2><p><strong>Claude Code:</strong></p><code>claude mcp add --transport http --scope user xray {url}</code><p><strong>Codex CLI:</strong></p><code>codex mcp add xray --url {url}</code><p><strong>Gemini CLI:</strong></p><code>gemini mcp add --transport http --scope user xray {url}</code><p>Then start a new chat and ask: <em>"Using X-Ray, call xray_bootstrap and tell me the available engineering solvers."</em></p></body></html>"#
+        r#"<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect X-Ray by Looplet to your AI</title><style>:root{{color-scheme:light dark;font-family:system-ui,sans-serif}}body{{margin:0;padding:24px;max-width:680px;margin-inline:auto;line-height:1.55}}code{{display:block;padding:12px;border:1px solid #8884;border-radius:8px;word-break:break-all;user-select:all}}h1{{margin-top:0}}</style></head><body><h1>Connect X-Ray by Looplet to your AI</h1><p>Use this live local MCP connector URL in Claude Code, Codex CLI, Cursor, VS Code, or Gemini CLI. External tool calls drive your open X-Ray 2D/3D workspace directly under your Grant Level and Plan Mode controls. Zero API keys required.</p><code>{url}</code><h2>Quick commands</h2><p><strong>Claude Code:</strong></p><code>claude mcp add --transport http --scope user xray {url}</code><p><strong>Codex CLI:</strong></p><code>codex mcp add xray --url {url}</code><p><strong>Gemini CLI:</strong></p><code>gemini mcp add --transport http --scope user xray {url}</code><p>Then start a new chat and ask: <em>"Using X-Ray, call xray_bootstrap and tell me my active project, readiness gates, and available engineering solvers."</em></p></body></html>"#
     )
 }
 
-fn external_tool_catalog(grant_level: &str) -> Vec<Value> {
+fn static_fallback_catalog(grant_level: &str) -> Vec<Value> {
     let mut tools = vec![
         json!({
             "name": "xray_bootstrap",
-            "description": "Call first in any new session. Returns X-Ray MCP catalog version, active governance policy (grant level & plan mode), hard safety boundaries, and ordered engineering recipes.",
+            "description": "Call first in any new session. Returns X-Ray MCP catalog version, active governance policy, hard safety boundaries, and ordered engineering recipes.",
             "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
             "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
         }),
         json!({
             "name": "get_engineering_playbook",
-            "description": "Returns X-Ray's deterministic Australian engineering workflow recipes (High-Rise Parametric Tower, AS/NZS 1170/3600/2159 Structural Solver, 2D Dijkstra NCC Egress, MEP Vertical Risers, AIQS Cost Plan).",
+            "description": "Returns X-Ray's deterministic Australian engineering workflow recipes.",
             "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
             "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
         }),
         json!({
             "name": "xray_engine_status",
-            "description": "Read-only status of the local X-Ray Desktop MCP bridge, active Grant Level, Plan Mode brake, and supported engineering solvers.",
+            "description": "Read-only status of the local X-Ray Desktop MCP bridge, active Grant Level, and Plan Mode brake.",
             "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
             "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
         }),
@@ -184,7 +267,7 @@ fn external_tool_catalog(grant_level: &str) -> Vec<Value> {
     if grant_level == "drafts" {
         tools.push(json!({
             "name": "propose_engineering_plan",
-            "description": "Record a structured multi-step engineering plan (tower spec, structural wind region, egress audit, MEP risers, AIQS cost plan) ready for execution inside X-Ray Desktop.",
+            "description": "Record a structured multi-step engineering plan ready for execution inside X-Ray Desktop.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -210,13 +293,20 @@ fn playbook_json() -> Value {
             "Always run deterministic X-Ray solvers and report actual receipts."
         ],
         "solvers": [
-            "generate_parametric_tower (grid-aligned basements, podium, transfer beams, curtain wall, lifts, 2 remote fire stairs, bored piers)",
-            "run_structural_analysis (AS/NZS 1170 Regions A-D wind + AS 3600/4100 columns/beams/punching shear + AS 2159 bored piers + autoSize)",
-            "run_code_compliance_audit (2D navigable-grid Dijkstra NCC D1.4/D1.6 egress + AS 2419 36m hydrant + AS 1428.1 accessibility)",
-            "run_mep_coordination (per-storey Python A* routing + HVAC/hydraulic/fire/electrical physics + 4 full-height 3D vertical risers)",
-            "run_qs_cost_plan (composite AIQS/NRM AUD elemental cost plan, concrete/formwork/rebar kg/m3, GFA/NLA efficiency)"
+            "generate_parametric_tower",
+            "run_structural_analysis",
+            "run_code_compliance_audit",
+            "run_mep_coordination",
+            "run_qs_cost_plan"
         ]
     })
+}
+
+fn tool_is_read_only(tool: &Value) -> bool {
+    tool.get("annotations")
+        .and_then(|a| a.get("readOnlyHint"))
+        .and_then(Value::as_bool)
+        == Some(true)
 }
 
 fn handle_mcp_rpc(body: &str, state: &McpHttpState) -> Value {
@@ -242,7 +332,7 @@ fn handle_mcp_rpc(body: &str, state: &McpHttpState) -> Value {
                 "protocolVersion": "2025-03-26",
                 "capabilities": { "tools": { "listChanged": true } },
                 "serverInfo": { "name": "xray-by-looplet-mcp", "version": "1.0.0" },
-                "instructions": "Call xray_bootstrap first. X-Ray enforces server-side Grant Levels and Plan Mode. Never invent geometry, survey sign-offs, or compliance passes."
+                "instructions": "Call xray_bootstrap first. X-Ray enforces server-side Grant Levels, Tool Groups, and Plan Mode. Tool calls drive the live open X-Ray Desktop 2D/3D workspace directly."
             }
         }),
         "notifications/initialized" | "ping" => json!({
@@ -250,25 +340,91 @@ fn handle_mcp_rpc(body: &str, state: &McpHttpState) -> Value {
             "id": id,
             "result": {}
         }),
-        "tools/list" => json!({
-            "jsonrpc": "2.0",
-            "id": id,
-            "result": { "tools": external_tool_catalog(&cfg.grant_level) }
-        }),
+        "tools/list" => {
+            let live = state.live_tools.lock().map(|t| t.clone()).unwrap_or_default();
+            let tools: Vec<Value> = if !live.is_empty() {
+                if cfg.grant_level == "read" {
+                    live.into_iter().filter(tool_is_read_only).collect()
+                } else {
+                    live
+                }
+            } else {
+                static_fallback_catalog(&cfg.grant_level)
+            };
+            json!({
+                "jsonrpc": "2.0",
+                "id": id,
+                "result": { "tools": tools }
+            })
+        }
         "tools/call" => {
             let params = req.get("params").cloned().unwrap_or(json!({}));
             let name = params.get("name").and_then(Value::as_str).unwrap_or("");
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
+
+            if name == "xray_engine_status" {
+                let st = state.snapshot();
+                let payload = json!({
+                    "ok": true,
+                    "policy": "SAFE_BUILD",
+                    "catalog": MCP_CATALOG_VERSION,
+                    "webviewBridged": st.webview_bridged,
+                    "liveToolCount": st.live_tool_count,
+                    "grantLevel": st.grant_level,
+                    "planMode": st.plan_mode,
+                    "transport": "streamable-http",
+                    "endpoint": st.endpoint
+                });
+                return json!({
+                    "jsonrpc": "2.0",
+                    "id": id,
+                    "result": { "content": [{ "type": "text", "text": payload.to_string() }] }
+                });
+            }
+
+            // Fail-closed Grant Level check on the server BEFORE touching the WebView!
+            if cfg.grant_level == "read" {
+                let live = state.live_tools.lock().map(|t| t.clone()).unwrap_or_default();
+                let known_read = live
+                    .iter()
+                    .find(|t| t.get("name").and_then(Value::as_str) == Some(name))
+                    .map(tool_is_read_only)
+                    .unwrap_or_else(|| {
+                        matches!(name, "xray_bootstrap" | "get_engineering_playbook")
+                    });
+                if !known_read {
+                    let refusal = json!({
+                        "ok": false,
+                        "code": "GRANT_LEVEL_READ_ONLY",
+                        "applied": false,
+                        "message": "This AI connection is Read-only in X-Ray (MCP → Governance). Switch Grant Level to Drafts & Edits in X-Ray."
+                    });
+                    return json!({
+                        "jsonrpc": "2.0",
+                        "id": id,
+                        "result": { "isError": true, "content": [{ "type": "text", "text": refusal.to_string() }] }
+                    });
+                }
+            }
+
+            // Forward live into the open X-Ray Desktop WebView workspace!
+            if let Some(live_result) = state.dispatch_to_webview(name, args.clone(), &cfg) {
+                return json!({
+                    "jsonrpc": "2.0",
+                    "id": id,
+                    "result": live_result
+                });
+            }
+
+            // Static fallback if WebView has not finished hydrating yet
             match name {
                 "xray_bootstrap" => {
                     let payload = json!({
                         "server": "xray-by-looplet-mcp",
                         "catalog": MCP_CATALOG_VERSION,
+                        "webviewBridged": false,
                         "endpoint": format!("http://127.0.0.1:{}/mcp", cfg.port),
-                        "governance": {
-                            "grantLevel": cfg.grant_level,
-                            "planMode": cfg.plan_mode
-                        },
+                        "governance": { "grantLevel": cfg.grant_level, "planMode": cfg.plan_mode },
                         "playbook": playbook_json()
                     });
                     json!({
@@ -282,57 +438,10 @@ fn handle_mcp_rpc(body: &str, state: &McpHttpState) -> Value {
                     "id": id,
                     "result": { "content": [{ "type": "text", "text": playbook_json().to_string() }] }
                 }),
-                "xray_engine_status" => {
-                    let payload = json!({
-                        "ok": true,
-                        "policy": "SAFE_BUILD",
-                        "catalog": MCP_CATALOG_VERSION,
-                        "grantLevel": cfg.grant_level,
-                        "planMode": cfg.plan_mode,
-                        "transport": "streamable-http",
-                        "endpoint": format!("http://127.0.0.1:{}/mcp", cfg.port)
-                    });
-                    json!({
-                        "jsonrpc": "2.0",
-                        "id": id,
-                        "result": { "content": [{ "type": "text", "text": payload.to_string() }] }
-                    })
-                }
-                "propose_engineering_plan" => {
-                    if cfg.grant_level == "read" {
-                        let refusal = json!({
-                            "ok": false,
-                            "code": "GRANT_LEVEL_READ_ONLY",
-                            "applied": false,
-                            "message": "This AI connection is Read-only in X-Ray (MCP → Governance). Switch Grant Level to Drafts & Edits in X-Ray."
-                        });
-                        return json!({
-                            "jsonrpc": "2.0",
-                            "id": id,
-                            "result": { "isError": true, "content": [{ "type": "text", "text": refusal.to_string() }] }
-                        });
-                    }
-                    let resp = json!({
-                        "ok": true,
-                        "planMode": cfg.plan_mode,
-                        "applied": !cfg.plan_mode,
-                        "plan": args,
-                        "message": if cfg.plan_mode {
-                            "Plan mode is ON in X-Ray. Preview returned with nothing saved."
-                        } else {
-                            "Engineering plan accepted for X-Ray Desktop."
-                        }
-                    });
-                    json!({
-                        "jsonrpc": "2.0",
-                        "id": id,
-                        "result": { "content": [{ "type": "text", "text": resp.to_string() }] }
-                    })
-                }
                 _ => json!({
                     "jsonrpc": "2.0",
                     "id": id,
-                    "error": { "code": -32601, "message": format!("Unknown X-Ray MCP tool: {name}") }
+                    "error": { "code": -32601, "message": format!("X-Ray workspace is still loading or unknown tool: {name}") }
                 }),
             }
         }
@@ -397,4 +506,29 @@ pub fn xray_mcp_http_configure(
         cfg.plan_mode = plan_mode;
     }
     state.snapshot()
+}
+
+#[tauri::command]
+pub fn xray_mcp_http_register_tools(
+    state: State<'_, McpHttpState>,
+    tools: Vec<Value>,
+) -> McpHttpStatus {
+    if let Ok(mut slot) = state.live_tools.lock() {
+        *slot = tools;
+    }
+    state.snapshot()
+}
+
+#[tauri::command]
+pub fn xray_mcp_http_respond(state: State<'_, McpHttpState>, input: BridgeResponseInput) -> bool {
+    let tx = state
+        .pending
+        .lock()
+        .ok()
+        .and_then(|mut map| map.remove(&input.call_id));
+    if let Some(sender) = tx {
+        sender.send(input.result).is_ok()
+    } else {
+        false
+    }
 }

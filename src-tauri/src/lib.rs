@@ -6,6 +6,7 @@ mod bundled_engine;
 mod cad;
 mod chatgpt;
 mod claude;
+mod gemini_oauth;
 mod handover;
 mod material_ai;
 mod mcp_http;
@@ -1229,6 +1230,7 @@ pub fn run() {
         .manage(assistant_ai::AssistantAiState::default())
         .manage(chatgpt::ChatGptState::default())
         .manage(claude::ClaudeState::default())
+        .manage(gemini_oauth::GeminiOAuthState::default())
         .manage(mcp_http::McpHttpState::default())
         .manage(minimax_ai::MinimaxState::default())
         .manage(cad::CadState::default())
@@ -1244,7 +1246,9 @@ pub fn run() {
             app.manage(engine);
             app.state::<minimax_ai::MinimaxState>()
                 .load_saved(app.path().app_config_dir().ok());
-            mcp_http::start_local_mcp_http(app.state::<mcp_http::McpHttpState>().inner().clone());
+            let mcp_http_state = app.state::<mcp_http::McpHttpState>().inner().clone();
+            mcp_http_state.bind_app(app.handle().clone());
+            mcp_http::start_local_mcp_http(mcp_http_state);
             #[cfg(target_os = "windows")]
             if let Some(window) = app.get_webview_window("main") {
                 window_chrome::apply(&window.as_ref().window());
@@ -1265,6 +1269,7 @@ pub fn run() {
                 window.state::<cad::CadState>().cancel_all();
                 window.state::<chatgpt::ChatGptState>().cancel_all();
                 window.state::<claude::ClaudeState>().cancel_all();
+                window.state::<gemini_oauth::GeminiOAuthState>().cancel_all();
                 window
                     .state::<assistant_ai::AssistantAiState>()
                     .cancel_all();
@@ -1286,8 +1291,13 @@ pub fn run() {
             claude::xray_claude_connection,
             claude::xray_claude_turn,
             claude::xray_claude_cancel,
+            gemini_oauth::xray_gemini_oauth_connection,
+            gemini_oauth::xray_gemini_oauth_turn,
+            gemini_oauth::xray_gemini_oauth_cancel,
             mcp_http::xray_mcp_http_status,
             mcp_http::xray_mcp_http_configure,
+            mcp_http::xray_mcp_http_register_tools,
+            mcp_http::xray_mcp_http_respond,
             minimax_ai::xray_minimax_status,
             minimax_ai::xray_minimax_turn,
             minimax_ai::xray_configure_minimax,
@@ -1316,6 +1326,7 @@ pub fn run() {
                 app.state::<assistant_ai::AssistantAiState>().cancel_all();
                 app.state::<chatgpt::ChatGptState>().cancel_all();
                 app.state::<claude::ClaudeState>().cancel_all();
+                app.state::<gemini_oauth::GeminiOAuthState>().cancel_all();
             }
         });
 }

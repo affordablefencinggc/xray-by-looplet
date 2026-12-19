@@ -1,5 +1,6 @@
 import { safeErrorText } from "../lib/credentialShapes";
 import { McpConnectionButton } from './McpConnectionButton';
+import { startNativeMcpHttpBridge } from './assistant/mcpHttpBridge';
 import { PrintedScaleAction } from './PrintedScaleAction';
 import { isRasterConvertedDocument } from "./formats/rasterPlanToPdf";
 import { measureNotice } from "./measureNotice";
@@ -196,6 +197,7 @@ const PANES: { id: Pane; label: string }[] = [
 
 export function Studio() {
   const pane = useStudio(s => s.pane);
+  useEffect(() => startNativeMcpHttpBridge(), []);
   return <WorkspaceRails pane={pane}><SourceComponentsProvider><SourceModelPartsProvider><StudioContent /></SourceModelPartsProvider></SourceComponentsProvider></WorkspaceRails>;
 }
 

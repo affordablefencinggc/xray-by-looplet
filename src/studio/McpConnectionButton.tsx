@@ -1,8 +1,9 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, Plug, RefreshCw, ShieldCheck } from "lucide-react";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 import { ChatGptConnect } from "./assistant/ChatGptConnect";
 import { ClaudeConnect } from "./assistant/ClaudeConnect";
+import { GeminiOAuthConnect } from "./assistant/GeminiOAuthConnect";
 import {
   MCP_TOOL_GROUPS,
   XRAY_MCP_CATALOG_VERSION,
@@ -23,6 +24,8 @@ type LocalMcpStatus = {
   catalog: string;
   grantLevel: string;
   planMode: boolean;
+  webviewBridged?: boolean;
+  liveToolCount?: number;
 };
 
 const isNativeDesktop = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -185,6 +188,13 @@ export function McpConnectionButton() {
                   useLiveAssistant.setState({ open: true });
                 }}
               />
+              <GeminiOAuthConnect
+                mode="dialog"
+                onReady={() => {
+                  setOpen(false);
+                  useLiveAssistant.setState({ open: true });
+                }}
+              />
             </section>
 
             <section
@@ -204,7 +214,9 @@ export function McpConnectionButton() {
                 </strong>
                 <small style={{ fontWeight: 600, color: localHttp?.listening ? "#15803d" : "inherit" }}>
                   {localHttp?.listening
-                    ? `Live · ${endpointUrl}`
+                    ? localHttp.webviewBridged && (localHttp.liveToolCount ?? 0) > 0
+                      ? `Live · ${endpointUrl} · ${localHttp.liveToolCount} live tools bridged`
+                      : `Live · ${endpointUrl}`
                     : `Desktop endpoint · ${endpointUrl}`}
                 </small>
               </div>

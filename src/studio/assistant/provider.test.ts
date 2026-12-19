@@ -21,9 +21,15 @@ test("an unknown, missing or malformed stored value falls back to Gemini", () =>
 
 test("the type guard accepts the shipped providers", () => {
   assert.equal(isAssistantProvider("gemini"), true);
+  assert.equal(isAssistantProvider("gemini-oauth"), true);
   assert.equal(isAssistantProvider("minimax"), true);
   assert.equal(isAssistantProvider("chatgpt"), true);
   assert.equal(isAssistantProvider("claude"), true);
+  assert.equal(readProvider("gemini-oauth"), "gemini-oauth");
+  assert.equal(providerLabel("gemini-oauth"), "Gemini (Google)");
+  assert.equal(providerEndpoint("gemini-oauth"), "/api/gemini-oauth-ai");
+  assert.equal(providerSupportsTool("gemini-oauth", "generate_parametric_tower"), true);
+  assert.equal(providerSupportsTool("gemini-oauth", "generate_render_visualisation"), false);
   assert.equal(readProvider("claude"), "claude");
   assert.equal(providerLabel("claude"), "Claude");
   assert.equal(providerEndpoint("claude"), "/api/claude-ai");

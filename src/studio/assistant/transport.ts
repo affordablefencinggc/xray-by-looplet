@@ -2,6 +2,7 @@ import { assistantRequestSchema, assistantResponseSchema, type AssistantRequest,
 import { safeErrorText } from '../../lib/credentialShapes.ts';
 import { chatGptConnection, nativeChatGptTurn } from './chatGptConnection.ts';
 import { claudeConnection, nativeClaudeTurn } from './claudeConnection.ts';
+import { geminiOAuthConnection, nativeGeminiOAuthTurn } from './geminiOAuthConnection.ts';
 import { readReportedTokenCap } from './usageCost.ts';
 import { providerEndpoint, providerLabel, providerToolError, useAssistantProvider, type AssistantProvider } from './provider.ts';
 import { AssistantTransportError } from './providerRetry.ts';
@@ -75,6 +76,7 @@ export async function assistantStatus(
   }
   if (provider === 'chatgpt') return chatGptConnection('status');
   if (provider === 'claude') return claudeConnection('status');
+  if (provider === 'gemini-oauth') return geminiOAuthConnection('status');
   if (native()) { const { invoke } = await import('@tauri-apps/api/core'); return invoke<{ provider: string; model: string; configured: boolean; available: boolean; message: string }>(provider === 'minimax' ? 'xray_minimax_status' : 'xray_assistant_status').catch(nativeError); }
   const response = await fetch(providerEndpoint(provider), { cache: 'no-store' }).catch(async () => {
     const health = await checkServerHealth().catch(() => ({ ok: false }));
@@ -110,6 +112,11 @@ export async function assistantTurn(
     if (request.usageCap || readReportedTokenCap(typeof localStorage === 'undefined' ? undefined : localStorage) !== null)
       throw new AssistantTransportError('Claude cannot enforce the configured token cap. Choose another provider. Nothing was sent.', { retryable: false });
     if (native()) return nativeClaudeTurn(request, signal);
+  }
+  if (provider === 'gemini-oauth') {
+    if (request.usageCap || readReportedTokenCap(typeof localStorage === 'undefined' ? undefined : localStorage) !== null)
+      throw new AssistantTransportError('Gemini (Google login) cannot enforce the configured token cap. Choose another provider. Nothing was sent.', { retryable: false });
+    if (native()) return nativeGeminiOAuthTurn(request, signal);
   }
   if (provider !== 'gemini' && provider !== 'chatgpt' && request.webSearch) throw Error(providerToolError(provider, 'web_search'));
   const body = JSON.stringify(assistantRequestSchema.parse(request));

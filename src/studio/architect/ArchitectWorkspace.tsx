@@ -143,7 +143,7 @@ import {
   saveProjectWallPresetId,
   wallPresetLabel,
 } from "./wallPresets.ts";
-import { isPointInsideBuilding, primitives, projectBounds, type View } from "./drawing";
+import { isPointInsideBuilding, primitives, projectBounds, type Primitive, type View } from "./drawing";
 import { rooms, designQuantities, stairFootprint, elevatorFootprint } from "./geometry";
 import { designAssemblyBreakdown } from "./assemblyBreakdown";
 import { modelLineProvenance, modelProvenanceSummary, registerStatusLabel } from "./quantityProvenance";
@@ -226,6 +226,49 @@ function computeFitViewBox(proj: ArchitectProject): [number, number, number, num
   const spanH = Math.max(b.max[1] - b.min[1], 3000);
   const pad = Math.max(1200, Math.round(Math.max(spanW, spanH) * 0.16));
   return [b.min[0] - pad, b.min[1] - pad, spanW + pad * 2, spanH + pad * 2];
+}
+function computeProjectionFitViewBox(
+  proj: ArchitectProject,
+  activeLevelId: string,
+  targetView: View,
+): [number, number, number, number] {
+  if (targetView === "plan" || !activeLevelId) return computeFitViewBox(proj);
+  const items: Primitive[] = primitives(proj, activeLevelId, targetView);
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  const include = (x: number, y: number) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    if (x < minX) minX = x;
+    if (y < minY) minY = y;
+    if (x > maxX) maxX = x;
+    if (y > maxY) maxY = y;
+  };
+  for (const item of items) {
+    if (item.points) {
+      for (const [x, y] of item.points) include(x, y);
+    }
+    if (item.rings) {
+      for (const ring of item.rings) {
+        for (const [x, y] of ring) include(x, y);
+      }
+    }
+    if (item.center) {
+      const r = Number.isFinite(item.radius) ? Math.abs(item.radius ?? 0) : 0;
+      include(item.center[0] - r, item.center[1] - r);
+      include(item.center[0] + r, item.center[1] + r);
+    }
+  }
+  if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
+    const b = projectBounds(proj);
+    return [b.min[0] - 2000, -10000, Math.max(b.max[0] - b.min[0], 6000) + 4000, 14000];
+  }
+  const spanW = Math.max(maxX - minX, 3000);
+  const spanH = Math.max(maxY - minY, 3000);
+  const padX = Math.max(1400, Math.round(spanW * 0.14));
+  const padY = Math.max(1400, Math.round(spanH * 0.12));
+  return [minX - padX, minY - padY, spanW + padX * 2, spanH + padY * 2];
 }
 function projectHasGeometry(proj: ArchitectProject): boolean {
   return (
@@ -863,7 +906,7 @@ export function ArchitectWorkspace() {
     }
   }
   function fit() {
-    setViewBox(computeFitViewBox(p));
+    setViewBox(computeProjectionFitViewBox(p, levelId, view));
     setFitToken((n) => n + 1);
   }
   function zoomPlanBy(factor: number, centerPt?: Point) {
@@ -2835,17 +2878,14 @@ export function ArchitectWorkspace() {
                   aria-label="Drawing projection"
                   value={view}
                   onChange={(e) => {
-                    setView(e.target.value as View);
+                    const nextView = e.target.value as View;
+                    setView(nextView);
                     resetDrawing();
-                    const b = projectBounds(p);
-                    if (e.target.value === "plan") fit();
-                    else
-                      setViewBox([
-                        Math.min(b.min[0], -b.max[0]) - 1800,
-                        -10000,
-                        Math.max(b.max[0] - b.min[0], b.max[1] - b.min[1]) + 5000,
-                        14000,
-                      ]);
+                    if (nextView === "plan") {
+                      fit();
+                    } else {
+                      setViewBox(computeProjectionFitViewBox(p, levelId, nextView));
+                    }
                   }}
                 >
                   {["plan", "north", "south", "east", "west", "section"].map((v) => (

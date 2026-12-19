@@ -10,7 +10,7 @@ import { create } from "zustand";
  * Persisted per browser profile so a reload does not silently move the user back to a provider
  * they switched away from.
  */
-export type AssistantProvider = "gemini" | "minimax" | "chatgpt" | "claude";
+export type AssistantProvider = "gemini" | "gemini-oauth" | "minimax" | "chatgpt" | "claude";
 
 // Default new and existing profiles to Gemini (reliable tool calling, vision, web search, and rendering);
 // subsequent explicit choices persist cleanly.
@@ -18,14 +18,15 @@ export const PROVIDER_KEY = "xray:assistant-provider:v3";
 
 /** The local X-Ray server and desktop app use an isolated Codex sign-in for ChatGPT. */
 export const PROVIDERS: ReadonlyArray<{ provider: AssistantProvider; label: string; endpoint: string; hint: string }> = [
-  { provider: "gemini", label: "Gemini", endpoint: "/api/assistant-ai", hint: "Google Gemini. Supports images, reliable plan tracing, and grounded web search." },
+  { provider: "gemini", label: "Gemini", endpoint: "/api/assistant-ai", hint: "Google Gemini (API key). Supports images, reliable plan tracing, and grounded web search." },
+  { provider: "gemini-oauth", label: "Gemini (Google)", endpoint: "/api/gemini-oauth-ai", hint: "Sign in with your Google account via Gemini CLI (no API key). Full X-Ray CAD & engineering MCP tools. No image generation." },
   { provider: "minimax", label: "MiniMax", endpoint: "/api/minimax-ai", hint: "MiniMax. M3 supports source images and screenshots; older M2 models are text only. No grounded web search." },
   { provider: "chatgpt", label: "ChatGPT", endpoint: "/api/chatgpt-ai", hint: "Sign in through Codex on this computer. Supports images, X-Ray tools, and live web search. No image generation." },
   { provider: "claude", label: "Claude", endpoint: "/api/claude-ai", hint: "Sign in through claude.ai in your browser (no API key). Full X-Ray CAD & engineering MCP tools. No image generation." },
 ];
 
 export function isAssistantProvider(value: unknown): value is AssistantProvider {
-  return value === "gemini" || value === "minimax" || value === "chatgpt" || value === "claude";
+  return value === "gemini" || value === "gemini-oauth" || value === "minimax" || value === "chatgpt" || value === "claude";
 }
 
 /** Missing or unreadable preferences default to Gemini. */
@@ -41,7 +42,7 @@ export function providerEndpoint(provider: AssistantProvider): string {
 export function providerSupportsTool(provider: AssistantProvider, name: string): boolean {
   if (provider === 'gemini') return true;
   if (provider === 'chatgpt') return name !== 'generate_render_visualisation';
-  if (provider === 'claude') return !['web_search', 'generate_render_visualisation'].includes(name);
+  if (provider === 'claude' || provider === 'gemini-oauth') return !['web_search', 'generate_render_visualisation'].includes(name);
   return !['web_search', 'generate_render_visualisation'].includes(name);
 }
 
@@ -72,7 +73,8 @@ export function resolveAvailableDefaultProvider(args: {
   fallbackProvider: AssistantProvider;
   fallbackAvailable: boolean;
 }): AssistantProvider {
-  if (args.selected !== "chatgpt" && args.selected !== "claude" && args.fallbackProvider !== "chatgpt" && args.fallbackProvider !== "claude" && !args.explicit && !args.selectedAvailable && args.fallbackAvailable) return args.fallbackProvider;
+  const isOAuth = (p: AssistantProvider) => p === "chatgpt" || p === "claude" || p === "gemini-oauth";
+  if (!isOAuth(args.selected) && !isOAuth(args.fallbackProvider) && !args.explicit && !args.selectedAvailable && args.fallbackAvailable) return args.fallbackProvider;
   return args.selected;
 }
 

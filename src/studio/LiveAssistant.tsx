@@ -52,6 +52,7 @@ import { useStudio } from "./store";
 import { isProjectAiOff, subscribeAiPrivacy } from "./aiPrivacy";
 import { ChatGptConnect, CHATGPT_CONNECTION_CHANGED } from "./assistant/ChatGptConnect";
 import { ClaudeConnect, CLAUDE_CONNECTION_CHANGED } from "./assistant/ClaudeConnect";
+import { GeminiOAuthConnect, GEMINI_OAUTH_CONNECTION_CHANGED } from "./assistant/GeminiOAuthConnect";
 import { XRAY_MCP_CATALOG_VERSION } from "./assistant/mcpGovernance";
 import { CANVAS_FOCUS_EVENT } from "./canvasFocus";
 import { assistantProjectScopeMatches, assistantUiForProject, assistantUiForStoredProject, useLiveAssistant } from "./liveAssistantState";
@@ -272,16 +273,19 @@ export function LiveAssistant() {
   const [loading, setLoading] = useState(false);
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
-    const refreshChatGpt = () => {
-      if (useAssistantProvider.getState().provider !== "chatgpt") return;
+    const refreshOAuthProvider = () => {
+      const active = useAssistantProvider.getState().provider;
+      if (active !== "chatgpt" && active !== "claude" && active !== "gemini-oauth") return;
       setAcknowledgedError(chat.error ?? null);
       setRefresh(value => value + 1);
     };
-    window.addEventListener(CHATGPT_CONNECTION_CHANGED, refreshChatGpt);
-    window.addEventListener(CLAUDE_CONNECTION_CHANGED, refreshChatGpt);
+    window.addEventListener(CHATGPT_CONNECTION_CHANGED, refreshOAuthProvider);
+    window.addEventListener(CLAUDE_CONNECTION_CHANGED, refreshOAuthProvider);
+    window.addEventListener(GEMINI_OAUTH_CONNECTION_CHANGED, refreshOAuthProvider);
     return () => {
-      window.removeEventListener(CHATGPT_CONNECTION_CHANGED, refreshChatGpt);
-      window.removeEventListener(CLAUDE_CONNECTION_CHANGED, refreshChatGpt);
+      window.removeEventListener(CHATGPT_CONNECTION_CHANGED, refreshOAuthProvider);
+      window.removeEventListener(CLAUDE_CONNECTION_CHANGED, refreshOAuthProvider);
+      window.removeEventListener(GEMINI_OAUTH_CONNECTION_CHANGED, refreshOAuthProvider);
     };
   }, [chat.error]);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -1734,6 +1738,7 @@ export function LiveAssistant() {
                 <SectionJump scope=".assistant-connection-settings" targets={ASSISTANT_SETTINGS_SECTIONS} />
                 <ChatGptConnect mode="settings" disabled={chat.busy || readingImages || switching} onReady={chatGptReady} />
                 <ClaudeConnect mode="settings" disabled={chat.busy || readingImages || switching} onReady={chatGptReady} />
+                <GeminiOAuthConnect mode="settings" disabled={chat.busy || readingImages || switching} onReady={chatGptReady} />
                 <fieldset className="assistant-diagram-settings"><legend>Developer mode</legend>
                   <label><input type="checkbox" checked={developerMode.enabled} onChange={event=>setDeveloperMode(event.target.checked)}/>Review assistant performance after each task</label>
                   <small>Off by default. When enabled, adds a brief internal self-review of the result, mistakes and improvements. Changes apply to the next task; project permissions stay the same.</small>
