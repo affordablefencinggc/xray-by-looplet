@@ -17,6 +17,7 @@ test('explicit landscape materials render distinctly without changing geometry o
 import { createHash } from "node:crypto";
 import { demonstration, emptyProject, newWall, pointInPolygon, removeEntity, validateProject, type ArchitectProject, type Point } from "./model.ts";
 import { BUILDING_CATALOG, parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
+import { exportIfc } from "./ifc.ts";
 import { DESIGNED_MATERIALS, DESIGNED_SCENE_ID, MAX_DESIGNED_PART_INDICES, MAX_DESIGNED_PART_POSITIONS, buildDesignedScene, chunkMesh, sha256Hex } from "./designedScene.ts";
 import { roofCoveringLiftMm } from "./roofClearance.ts";
 import { polygonArea, slabPolygonsWithVoids, stairOpeningsByLevel } from "./geometry.ts";
@@ -325,4 +326,53 @@ test("large 1,350+ element commercial building with multiple opening heights con
   assert.ok(totalCoords < 1_000_000, `coalesced scene should stay compact, got ${totalCoords} floats`);
   // Round-trip strict schema validation passes with zero errors
   assert.doesNotThrow(() => parseSourceBuilding(scene));
+});
+
+test("elevators cut slab voids on every served floor, build 3D shaft+doors+cab+overrun, and export IfcTransportElement (.ELEVATOR.)", () => {
+  const p = emptyProject("elevator-3d-ifc");
+  p.levels = [
+    { id: "g", name: "Ground", elevation: 0, height: 3600 },
+    { id: "l2", name: "Level 2", elevation: 3600, height: 3600 },
+    { id: "l3", name: "Level 3", elevation: 7200, height: 3600 },
+  ];
+  for (const lv of p.levels) {
+    p.slabs.push({
+      id: `slab-${lv.id}`, revision: 1, levelId: lv.id, name: `${lv.name} slab`,
+      points: [[0, 0], [16000, 0], [16000, 14000], [0, 14000]], thickness: 200, offset: 0, material: "Concrete",
+    });
+  }
+  p.elevators = [{
+    id: "el-1", revision: 1, levelId: "g", tag: "FL1", name: "Firefighter Lift",
+    kind: "fire-fighter", center: [8000, 7000], shaftWidthMm: 2200, shaftDepthMm: 2600,
+    wallThicknessMm: 200, doorSide: "south", doorWidthMm: 1100, doorHeightMm: 2100,
+    pitDepthMm: 1500, overrunMm: 3800, fireRating: "120/120/120", cutSlabs: true,
+  }];
+  p.stairs = [{
+    id: "fs-1", revision: 1, levelId: "g", toLevelId: "l2", name: "Fire Escape Stair 1",
+    layout: "U", stairKind: "fire-isolated", fireRating: "120/120/120",
+    enclosureWallThicknessMm: 200, doorSide: "south", origin: [2000, 5000],
+    width: 1200, length: 4800, riseMm: 3600, riserCount: 20, goingMm: 252.6, cutUpperSlab: true,
+  }];
+  const valid = validateProject(p);
+  const openings = stairOpeningsByLevel(valid);
+  assert.ok((openings.get("g")?.length ?? 0) >= 1, "base slab cuts lift pit void");
+  assert.ok((openings.get("l2")?.length ?? 0) >= 2, "Level 2 slab cuts both lift shaft and fire stair void");
+  assert.ok((openings.get("l3")?.length ?? 0) >= 1, "Level 3 slab cuts lift shaft void");
+
+  // Net area of Level 3 slab is reduced by the 2.2m x 2.6m = 5.72 m2 lift shaft
+  const grossM2 = 16 * 14;
+  const netL3M2 = polygonArea(slabPolygonsWithVoids(valid.slabs[2]!, valid, openings)) / 1e6;
+  assert.ok(Math.abs((grossM2 - netL3M2) - 5.72) < 0.05, `expected ~5.72 m2 void cut, got ${grossM2 - netL3M2}`);
+
+  const scene = buildDesignedScene(valid);
+  assert.doesNotThrow(() => parseSourceBuilding(scene));
+  assert.ok(scene.objects.some((o) => o.id === "elevator-shaft-el-1"), "elevator shaft 3D mesh present");
+  assert.ok(scene.objects.some((o) => o.id === "elevator-doors-el-1"), "elevator landing doors 3D mesh present");
+  assert.ok(scene.objects.some((o) => o.id === "elevator-cab-el-1"), "elevator cab 3D mesh present");
+  assert.ok(scene.objects.some((o) => o.id === "stair-core-fs-1"), "fire stair enclosure 3D mesh present");
+  assert.ok(scene.objects.some((o) => o.id === "stair-door-fs-1"), "fire stair exit door 3D mesh present");
+
+  const ifc = exportIfc(valid);
+  assert.match(ifc, /IFCTRANSPORTELEMENT\([^;]+,\.ELEVATOR\.\)/);
+  assert.match(ifc, /fire-isolated U stair \(FRL 120\/120\/120\)/);
 });

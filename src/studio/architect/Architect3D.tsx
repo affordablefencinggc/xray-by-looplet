@@ -23,7 +23,7 @@ import { createFirstPersonArm } from "../FirstPersonArm";
 import { resolveServicePoint } from "./servicePoints";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { roofCoveringLiftMm, trussChordTopMm, trussPostTopMm } from "./roofClearance";
-import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairOpeningsByLevel, stairSteps, type Polygon } from "./geometry";
+import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairOpeningsByLevel, stairSteps, stairFootprint, isFireIsolatedStair, elevatorFootprint, elevatorServedLevels, elevatorVerticalExtent, shaftDoorOpening, shaftWallRings, type Polygon } from "./geometry";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { Earcut } from "three/src/extras/Earcut.js";
 import { unit, add, mul, wallThickness, type ArchitectProject, type Point } from "./model";
@@ -113,6 +113,7 @@ function architectVisibilityObjects(project: ArchitectProject): VisibilityObject
     ...project.slabs.map((slab) => ({ id: slab.id, facets: facetsFor("slab", "Slabs", slab.lifecycle?.status) })),
     ...project.roofs.map((roof) => ({ id: roof.id, facets: facetsFor("roof", "Roofs", roof.lifecycle?.status) })),
     ...(project.stairs ?? []).map((st) => ({ id: st.id, facets: facetsFor("slab", "Stairs", st.lifecycle?.status) })),
+    ...(project.elevators ?? []).map((el) => ({ id: el.id, facets: facetsFor("wall", "Elevators", el.lifecycle?.status) })),
     ...(project.columns ?? []).map((c) => ({ id: c.id, facets: facetsFor("wall", "Columns", c.lifecycle?.status) })),
     ...(project.beams ?? []).map((b) => ({ id: b.id, facets: facetsFor("wall", "Beams", b.lifecycle?.status) })),
     ...(project.balustrades ?? []).map((b) => ({ id: b.id, facets: facetsFor("opening", "Balustrades", b.lifecycle?.status) })),
@@ -128,6 +129,7 @@ function architectModelBounds(project: ArchitectProject): ModelBounds {
     ...project.slabs.flatMap((slab) => slab.points),
     ...project.roofs.flatMap((roof) => roof.points),
     ...(project.columns ?? []).map((col) => col.center),
+    ...(project.elevators ?? []).flatMap((el) => elevatorFootprint(el)),
   ];
   const x = planPoints.map((point) => point[0] / 1000), z = planPoints.map((point) => point[1] / 1000);
   const levels: ArchitectProject["levels"] = project.levels.length ? project.levels : [{ id: "section-fallback", name: "Ground", elevation: 0, height: 2700 }];
@@ -152,6 +154,7 @@ function architectModelBounds(project: ArchitectProject): ModelBounds {
     ...(project.columns ?? []).map((col) => ((levelElevById.get(col.levelId) ?? 0) + col.heightMm) / 1000),
     ...project.roofs.map((roof) => ((levelElevById.get(roof.levelId) ?? 0) + roof.offset + roof.eaves + roof.fasciaHeight) / 1000),
     ...levels.map((level) => (level.elevation + level.height) / 1000),
+    ...(project.elevators ?? []).map((el) => elevatorVerticalExtent(project, el).overrunTopMm / 1000),
   );
   const safeBounds = (values: number[]) => {
     const min = values.length ? Math.min(...values) : 0, max = values.length ? Math.max(...values) : 1;
@@ -183,6 +186,7 @@ export function architect3DGeometrySignature(
     | "openings"
     | "roofs"
     | "stairs"
+    | "elevators"
     | "columns"
     | "beams"
     | "balustrades"
@@ -199,6 +203,7 @@ export function architect3DGeometrySignature(
     p.openings.map((x) => x.id).join(","),
     p.roofs.map((x) => x.id).join(","),
     (p.stairs ?? []).map((x) => x.id).join(","),
+    (p.elevators ?? []).map((x) => x.id).join(","),
     (p.columns ?? []).map((x) => x.id).join(","),
     (p.beams ?? []).map((x) => x.id).join(","),
     (p.balustrades ?? []).map((x) => x.id).join(","),
@@ -840,6 +845,17 @@ export function Architect3D({
       const stairsByLv = new Map<string, NonNullable<ArchitectProject["stairs"]>>();
       const stairOpenings = stairOpeningsByLevel(p);
       for (const st of p.stairs ?? []) { const arr = stairsByLv.get(st.levelId); if (arr) arr.push(st); else stairsByLv.set(st.levelId, [st]); }
+      const elevatorsByLv = new Map<string, Array<{ el: NonNullable<ArchitectProject["elevators"]>[number]; idx: number; count: number }>>();
+      for (const el of p.elevators ?? []) {
+        const served = elevatorServedLevels(p, el);
+        for (let i = 0; i < served.length; i++) {
+          const lvId = served[i]!.id;
+          const arr = elevatorsByLv.get(lvId);
+          const item = { el, idx: i, count: served.length };
+          if (arr) arr.push(item);
+          else elevatorsByLv.set(lvId, [item]);
+        }
+      }
       const colsByLv = new Map<string, NonNullable<ArchitectProject["columns"]>>();
       for (const col of p.columns ?? []) { const arr = colsByLv.get(col.levelId); if (arr) arr.push(col); else colsByLv.set(col.levelId, [col]); }
       const beamsByLv = new Map<string, NonNullable<ArchitectProject["beams"]>>();
@@ -868,6 +884,7 @@ export function Architect3D({
         const lvOpenings = openingsByLv.get(lv.id) ?? [];
         const lvSkylights = roofs ? (skylightsByLv.get(lv.id) ?? []) : [];
         const lvStairs = stairsByLv.get(lv.id) ?? [];
+        const lvElevators = elevatorsByLv.get(lv.id) ?? [];
         const lvCols = colsByLv.get(lv.id) ?? [];
         const lvBeams = beamsByLv.get(lv.id) ?? [];
         const lvBals = balsByLv.get(lv.id) ?? [];
@@ -881,6 +898,7 @@ export function Architect3D({
           ...lvOpenings.map((x) => x.id),
           ...lvSkylights.map((x) => x.id),
           ...lvStairs.map((x) => x.id),
+          ...lvElevators.map((x) => x.el.id),
           ...lvCols.map((x) => x.id),
           ...lvBeams.map((x) => x.id),
           ...lvBals.map((x) => x.id),
@@ -904,6 +922,7 @@ export function Architect3D({
           JSON.stringify(lvOpenings),
           JSON.stringify(lvSkylights),
           JSON.stringify(lvStairs),
+          JSON.stringify(lvElevators.map((x) => [x.el, x.idx, x.count])),
           JSON.stringify(lvCols),
           JSON.stringify(lvBeams),
           JSON.stringify(lvBals),
@@ -1205,8 +1224,62 @@ export function Architect3D({
             }
           }
           for (const st of lvStairs) {
+            const fireIso = isFireIsolatedStair(st);
+            const stepColor = fireIso ? "#8f969c" : "#b59168";
             for (const step of stairSteps(st, lv.elevation)) {
-              supports.push(mesh(extrude([step.ring], step.bottom, step.top), st.id, "#b59168", 1, 0.72, 0, st.lifecycle?.status));
+              supports.push(mesh(extrude([step.ring], step.bottom, step.top), st.id, stepColor, 1, 0.72, 0, st.lifecycle?.status));
+            }
+            if (fireIso) {
+              const fp = stairFootprint(st);
+              const encT = st.enclosureWallThicknessMm ?? 200;
+              const doorSide = st.doorSide ?? "south";
+              const coreH = Math.max(st.riseMm, lv.height);
+              for (const ring of shaftWallRings(fp, encT, doorSide, 1000)) {
+                solids.push(mesh(extrude([ring], lv.elevation, lv.elevation + coreH), st.id, "#7f878e", 0.92, 0.78, 0.04, st.lifecycle?.status));
+              }
+              const door = shaftDoorOpening(fp, doorSide, 1000);
+              if (coreH > 2140) {
+                const inward = mul(door.outward, -encT);
+                solids.push(mesh(extrude([[door.a, door.b, add(door.b, inward), add(door.a, inward)]], lv.elevation + 2100, lv.elevation + coreH), st.id, "#7f878e", 0.92, 0.78, 0.04, st.lifecycle?.status));
+              }
+              const leafIn = mul(door.outward, -50);
+              mesh(extrude([[door.a, door.b, add(door.b, leafIn), add(door.a, leafIn)]], lv.elevation, lv.elevation + Math.min(2100, coreH)), st.id, "#a83232", 1, 0.45, 0.25, st.lifecycle?.status);
+            }
+          }
+          for (const { el, idx, count } of lvElevators) {
+            const outer = elevatorFootprint(el, 0);
+            const wallT = el.wallThicknessMm ?? 200;
+            const doorSide = el.doorSide ?? "south";
+            const doorW = el.doorWidthMm ?? 1100;
+            const doorH = el.doorHeightMm ?? 2100;
+            const door = shaftDoorOpening(outer, doorSide, doorW);
+            const shaftColor = el.kind === "fire-fighter" || el.kind === "stretcher" ? "#7b848c" : "#6f7a84";
+            for (const ring of shaftWallRings(outer, wallT, doorSide, doorW)) {
+              solids.push(mesh(extrude([ring], lv.elevation, lv.elevation + lv.height), el.id, shaftColor, 0.95, 0.72, 0.08, el.lifecycle?.status));
+            }
+            if (lv.height > doorH + 40) {
+              const inward = mul(door.outward, -wallT);
+              solids.push(mesh(extrude([[door.a, door.b, add(door.b, inward), add(door.a, inward)]], lv.elevation + doorH, lv.elevation + lv.height), el.id, shaftColor, 0.95, 0.72, 0.08, el.lifecycle?.status));
+            }
+            const leafIn = mul(door.outward, -55);
+            mesh(extrude([[door.a, door.b, add(door.b, leafIn), add(door.a, leafIn)]], lv.elevation, lv.elevation + Math.min(doorH, lv.height)), el.id, "#b9c4cc", 1, 0.28, 0.65, el.lifecycle?.status);
+            if (idx === 0 && (el.pitDepthMm ?? 1500) > 0) {
+              const pitBottom = lv.elevation - (el.pitDepthMm ?? 1500);
+              for (const ring of shaftWallRings(outer, wallT)) {
+                solids.push(mesh(extrude([ring], pitBottom, lv.elevation), el.id, "#687078", 1, 0.85, 0, el.lifecycle?.status));
+              }
+            }
+            if (idx === count - 1 && (el.overrunMm ?? 3800) > 0) {
+              const overTop = lv.elevation + lv.height + (el.overrunMm ?? 3800);
+              for (const ring of shaftWallRings(outer, wallT)) {
+                solids.push(mesh(extrude([ring], lv.elevation + lv.height, overTop), el.id, "#6c767f", 1, 0.72, 0.06, el.lifecycle?.status));
+              }
+              solids.push(mesh(extrude([outer], overTop, overTop + 250), el.id, "#586168", 1, 0.75, 0.06, el.lifecycle?.status));
+            }
+            const carIdx = Math.min(el.carLevelIndex ?? 0, count - 1);
+            if (idx === carIdx) {
+              const cabFp = elevatorFootprint(el, wallT + 120);
+              mesh(extrude([cabFp], lv.elevation + 20, lv.elevation + Math.min(2400, lv.height - 200)), el.id, "#4b5a68", 1, 0.35, 0.55, el.lifecycle?.status);
             }
           }
           for (const col of lvCols) {

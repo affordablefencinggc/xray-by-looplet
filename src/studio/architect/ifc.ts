@@ -337,9 +337,23 @@ export function exportIfc(project: ArchitectProject) {
           ? ".HALF_TURN_STAIR."
           : ".STRAIGHT_RUN_STAIR.";
     const ref = put(
-      `IFCSTAIR(${guid(stair.id)},$,${str(stair.name)},${str(`${stair.layout} stair`)},$,${placement},${geom},${str(stair.id)},${stairEnum})`,
+      `IFCSTAIR(${guid(stair.id)},$,${str(stair.name)},${str(stair.stairKind ? `${stair.stairKind} ${stair.layout} stair${stair.fireRating ? ` (FRL ${stair.fireRating})` : ""}` : `${stair.layout} stair`)},$,${placement},${geom},${str(stair.id)},${stairEnum})`,
     );
     contained.get(stair.levelId)!.push(ref);
+  }
+  for (const el of p.elevators ?? []) {
+    const level = p.levels.find((l) => l.id === el.levelId);
+    if (!level) continue;
+    const sorted = [...p.levels].sort((a, b) => a.elevation - b.elevation);
+    const end = el.toLevelId ? sorted.find((l) => l.id === el.toLevelId) : sorted[sorted.length - 1];
+    const topElev = end && end.elevation >= level.elevation ? end.elevation + end.height : level.elevation + level.height;
+    const totalHeight = Math.max(2400, topElev - level.elevation + (el.overrunMm ?? 3800));
+    const ring = rotatedRectRing(el.center[0], el.center[1], el.shaftWidthMm, el.shaftDepthMm, el.angleDeg ?? 0);
+    const geom = shape([solid([ring], level.elevation, totalHeight)]);
+    const ref = put(
+      `IFCTRANSPORTELEMENT(${guid(el.id)},$,${str(`${el.tag} ${el.name}`)},${str(`${el.kind} elevator shaft (${el.shaftWidthMm}x${el.shaftDepthMm} mm)`)},$,${placement},${geom},${str(el.id)},.ELEVATOR.)`,
+    );
+    contained.get(el.levelId)!.push(ref);
   }
   for (const r of p.roofs) {
     const base = p.levels.find((l) => l.id === r.levelId)!.elevation + r.offset,

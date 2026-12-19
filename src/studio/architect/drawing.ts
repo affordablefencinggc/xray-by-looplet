@@ -23,6 +23,11 @@ import {
   stairMetrics,
   stairOpeningsByLevel,
   stairSteps,
+  isFireIsolatedStair,
+  elevatorFootprint,
+  elevatorServedLevels,
+  shaftDoorOpening,
+  shaftWallRings,
   timberDeckTakeoff,
   type MultiPolygon,
 } from "./geometry.ts";
@@ -74,6 +79,7 @@ export function projectBounds(p: ArchitectProject) {
     ...p.walls.flatMap((w) => [w.a, w.b]),
     ...p.slabs.flatMap((s) => s.points),
     ...(p.stairs ?? []).flatMap(stairFootprint),
+    ...(p.elevators ?? []).flatMap((e) => elevatorFootprint(e)),
     ...p.roofs.flatMap((r) => r.points),
     ...p.arcs.flatMap(
       (c) =>
@@ -425,11 +431,22 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
       }
       text(sk.center, `${sk.tag} (${sk.kind === "sunroof-louvre" ? "SUNROOF" : "SKYLIGHT"})`, 115, sk.id);
     }
-    // CR-10: Stairs, Columns, Beams & Balustrades in plan
+    // CR-10: Stairs (including fire-isolated concrete stair cores), Elevators/Lifts, Columns, Beams & Balustrades in plan
     for (const st of (p.stairs ?? []).filter((s) => s.levelId === levelId)) {
       const fp = stairFootprint(st);
       const metrics = stairMetrics(st);
-      poly([fp], st.id, "#f1ebe0", 10);
+      const fireIso = isFireIsolatedStair(st);
+      poly([fp], st.id, fireIso ? "#e4e7ea" : "#f1ebe0", 10);
+      if (fireIso) {
+        const encT = st.enclosureWallThicknessMm ?? 200;
+        const doorSide = st.doorSide ?? "south";
+        const wallRings = shaftWallRings(fp, encT, doorSide, 1000);
+        for (const ring of wallRings) {
+          out.push({ kind: "path", id: st.id, rings: [ring], fill: "#9da4aa", stroke: "#991b1b", width: 16, role: "wall" });
+        }
+        const door = shaftDoorOpening(fp, doorSide, 1000);
+        out.push({ kind: "line", id: st.id, points: [door.a, door.b], stroke: "#b91c1c", width: 16, role: "opening" });
+      }
       for (const step of stairSteps(st, level.elevation).slice(1)) {
         line("drawn", step.ring[0], step.ring[3], st.id, 6);
       }
@@ -441,7 +458,33 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
       const wing = mul(unit(fp[1], fp[2]), head * 0.5);
       line("dimension", midB, add(base, wing), st.id, 14);
       line("dimension", midB, sub(base, wing), st.id, 14);
-      text(mul(add(midA, midB), 0.5), `${st.name} UP · ${metrics.riserCount}R/${metrics.goingMm}G`, 115, st.id);
+      const fireTag = fireIso ? ` · FIRE ${st.fireRating ?? "120/120/120"}` : "";
+      text(mul(add(midA, midB), 0.5), `${st.name} UP · ${metrics.riserCount}R/${metrics.goingMm}G${fireTag}`, 115, st.id);
+    }
+    // Elevators / Lift shafts drawn on every served floor with standard architectural X void + landing doors
+    for (const el of p.elevators ?? []) {
+      const served = elevatorServedLevels(p, el);
+      if (!served.some((lv) => lv.id === levelId)) continue;
+      const outer = elevatorFootprint(el, 0);
+      const wallT = el.wallThicknessMm ?? 200;
+      const inner = elevatorFootprint(el, wallT);
+      const doorSide = el.doorSide ?? "south";
+      const doorW = el.doorWidthMm ?? 1100;
+      const isFireLift = el.kind === "fire-fighter" || el.kind === "stretcher";
+      // Clear shaft cavity
+      out.push({ kind: "path", id: el.id, rings: [inner], fill: isFireLift ? "#f6ece9" : "#e9eef2", stroke: "#334155", width: 8, role: "drawn" });
+      // Concrete shaft enclosure walls with landing door opening
+      for (const ring of shaftWallRings(outer, wallT, doorSide, doorW)) {
+        out.push({ kind: "path", id: el.id, rings: [ring], fill: "#8c969e", stroke: isFireLift ? "#991b1b" : "#1e293b", width: 16, role: "wall" });
+      }
+      // Standard architectural diagonal X across lift shaft void
+      out.push({ kind: "line", id: el.id, points: [inner[0]!, inner[2]!], stroke: "#475569", width: 8, dash: true, role: "drawn" });
+      out.push({ kind: "line", id: el.id, points: [inner[1]!, inner[3]!], stroke: "#475569", width: 8, dash: true, role: "drawn" });
+      // Bi-parting stainless landing doors
+      const door = shaftDoorOpening(outer, doorSide, doorW);
+      out.push({ kind: "line", id: el.id, points: [door.a, door.b], stroke: "#0f766e", width: 18, role: "opening" });
+      const kindLabel = el.kind === "fire-fighter" ? "FIRE LIFT" : el.kind === "stretcher" ? "STRETCHER LIFT" : el.kind === "goods" ? "GOODS LIFT" : "LIFT";
+      text(el.center, `${el.tag} · ${kindLabel}`, 120, el.id);
     }
     const levelColumns = (p.columns ?? []).filter((c) => c.levelId === levelId);
     levelColumns.forEach((col, colIndex) => {

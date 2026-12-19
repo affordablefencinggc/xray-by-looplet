@@ -1,4 +1,5 @@
 import type { ArchitectProject, Point } from "./model.ts";
+import { elevatorFootprint, elevatorVerticalExtent, isFireIsolatedStair, stairFootprint } from "./geometry.ts";
 import { resolveServicePoint, type ResolvedServicePoint, type ServicePoint } from "./servicePoints.ts";
 import {
   batchProjectSchema,
@@ -186,7 +187,44 @@ function collectObstacleBoxes(project: ArchitectProject): Box[] {
     if (box) boxes.push(box);
   }
 
+  for (const el of project.elevators ?? []) {
+    if (el.lifecycle?.status === "demolished") continue;
+    const box = elevatorToBox(project, el);
+    if (box) boxes.push(box);
+  }
+
+  for (const st of project.stairs ?? []) {
+    if (st.lifecycle?.status === "demolished" || !isFireIsolatedStair(st)) continue;
+    const box = fireStairToBox(st, levels.get(st.levelId) ?? 0);
+    if (box) boxes.push(box);
+  }
+
   return boxes;
+}
+
+function elevatorToBox(
+  project: ArchitectProject,
+  el: NonNullable<ArchitectProject["elevators"]>[number],
+): Box | null {
+  const fp = elevatorFootprint(el, 0);
+  const ext = elevatorVerticalExtent(project, el);
+  const xs = fp.map((p) => finiteOr(p[0]));
+  const ys = fp.map((p) => finiteOr(p[1]));
+  const a = clampPoint([Math.min(...xs), Math.min(...ys), ext.pitBottomMm]);
+  const b = clampPoint([Math.max(...xs), Math.max(...ys), ext.overrunTopMm]);
+  return a[0] < b[0] && a[1] < b[1] && a[2] < b[2] ? [a, b] : null;
+}
+
+function fireStairToBox(
+  st: NonNullable<ArchitectProject["stairs"]>[number],
+  levelZ: number,
+): Box | null {
+  const fp = stairFootprint(st);
+  const xs = fp.map((p) => finiteOr(p[0]));
+  const ys = fp.map((p) => finiteOr(p[1]));
+  const a = clampPoint([Math.min(...xs), Math.min(...ys), levelZ]);
+  const b = clampPoint([Math.max(...xs), Math.max(...ys), levelZ + Math.max(2400, finiteOr(st.riseMm, 3000))]);
+  return a[0] < b[0] && a[1] < b[1] && a[2] < b[2] ? [a, b] : null;
 }
 
 function footingToBox(
@@ -289,6 +327,14 @@ function collectNamedRoutingObstacles(
   for (const truss of project.trusses ?? []) {
     if (truss.lifecycle?.status === "demolished") continue;
     tryAdd(`TRS-${truss.tag || truss.id}`, "TRS-", trussToBox(truss, levels.get(truss.levelId) ?? 0));
+  }
+  for (const el of project.elevators ?? []) {
+    if (el.lifecycle?.status === "demolished") continue;
+    tryAdd(`LIFT-${el.tag || el.id}`, "LIFT-", elevatorToBox(project, el));
+  }
+  for (const st of project.stairs ?? []) {
+    if (st.lifecycle?.status === "demolished" || !isFireIsolatedStair(st)) continue;
+    tryAdd(`FST-${st.id.slice(0, 6)}`, "FST-", fireStairToBox(st, levels.get(st.levelId) ?? 0));
   }
   const equipmentTypes = new Set<ServicePoint["type"]>([
     "rainwater-tank",

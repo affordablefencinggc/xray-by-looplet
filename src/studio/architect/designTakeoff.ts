@@ -112,6 +112,7 @@ export function designTakeoffRows(p: ArchitectProject): DesignTakeoffRow[] {
 
   if ((p.columns?.length ?? 0) > 0) rows.push({ key: "columns", item: "Columns & posts", quantity: p.columns!.length, unit: "no.", basis: "Counted from the design." });
   if ((p.stairs?.length ?? 0) > 0) rows.push({ key: "stairs", item: "Stairs", quantity: p.stairs!.length, unit: "no.", basis: "Counted from the design." });
+  if ((p.elevators?.length ?? 0) > 0) rows.push({ key: "elevators", item: "Elevators / lifts", quantity: p.elevators!.length, unit: "no.", basis: "Vertical lift shafts counted from the design." });
   if ((p.balustrades?.length ?? 0) > 0) rows.push({ key: "balustrades", item: "Balustrades", quantity: p.balustrades!.length, unit: "no.", basis: "Counted from the design." });
   if ((p.beams?.length ?? 0) > 0) rows.push({ key: "beams", item: "Beams", quantity: p.beams!.length, unit: "no.", basis: "Counted from the design." });
   const services = servicePointTakeoff(p);

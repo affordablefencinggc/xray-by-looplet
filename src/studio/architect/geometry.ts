@@ -18,6 +18,7 @@ import {
   type Roof,
   type Slab,
   type Stair,
+  type Elevator,
 } from "./model.ts";
 import { Earcut } from "three/src/extras/Earcut.js";
 export type Polygon = Point[][];
@@ -295,10 +296,60 @@ export function stairFootprint(stair: Pick<Stair, "origin" | "angleDeg" | "lengt
   ];
 }
 
+/** True when a stair represents a fire-isolated or scissor fire escape stair core (NCC D1/D2). */
+export function isFireIsolatedStair(stair: Pick<Stair, "stairKind">): boolean {
+  return stair.stairKind === "fire-isolated" || stair.stairKind === "scissor-fire";
+}
+
 /** The same rotated flight in Design 3D and Model. Display rounding must not move the landing. */
 export function stairSteps(stair: Stair, levelElevation: number) {
   const [a, b, c, d] = stairFootprint(stair);
   const { riserCount } = stairMetrics(stair);
+  if (stair.layout === "U" && riserCount >= 4) {
+    // True dog-leg / return stair: Flight 1 up -> full-width mid-landing -> Flight 2 returning up.
+    const uDir = unit(a, b);
+    const vDir = unit(a, d);
+    const totalLen = distance(a, b);
+    const totalWid = distance(a, d);
+    const flightWid = Math.max(200, Math.min(stair.width, (totalWid - 80) / 2));
+    const landingDepth = Math.max(400, Math.min(stair.width, totalLen * 0.42));
+    const runLen = Math.max(200, totalLen - landingDepth);
+    const halfRisers = Math.floor(riserCount / 2);
+    const secondRisers = riserCount - halfRisers;
+    const pt = (u: number, v: number): Point => [a[0] + uDir[0] * u + vDir[0] * v, a[1] + uDir[1] * u + vDir[1] * v];
+    const height = (i: number) => levelElevation + stair.riseMm * (i / riserCount);
+    const steps: Array<{ ring: Point[]; bottom: number; top: number }> = [];
+    // Flight 1 (u: 0 -> runLen, v: 0 -> flightWid)
+    for (let i = 0; i < halfRisers; i++) {
+      const u0 = (runLen * i) / halfRisers;
+      const u1 = (runLen * (i + 1)) / halfRisers;
+      steps.push({
+        ring: [pt(u0, 0), pt(u1, 0), pt(u1, flightWid), pt(u0, flightWid)],
+        bottom: height(i),
+        top: height(i + 1),
+      });
+    }
+    // Mid-landing slab (u: runLen -> totalLen, v: 0 -> totalWid)
+    const midTop = height(halfRisers);
+    const midThick = Math.min(200, Math.max(120, stair.riseMm / riserCount));
+    steps.push({
+      ring: [pt(runLen, 0), pt(totalLen, 0), pt(totalLen, totalWid), pt(runLen, totalWid)],
+      bottom: Math.max(levelElevation, midTop - midThick),
+      top: midTop,
+    });
+    // Flight 2 returning (u: runLen -> 0, v: totalWid - flightWid -> totalWid)
+    const v2Start = totalWid - flightWid;
+    for (let j = 0; j < secondRisers; j++) {
+      const u0 = runLen * (1 - j / secondRisers);
+      const u1 = runLen * (1 - (j + 1) / secondRisers);
+      steps.push({
+        ring: [pt(u1, v2Start), pt(u0, v2Start), pt(u0, totalWid), pt(u1, totalWid)],
+        bottom: height(halfRisers + j),
+        top: height(halfRisers + j + 1),
+      });
+    }
+    return steps;
+  }
   const along = (from: Point, to: Point, i: number) =>
     i === riserCount ? to : add(from, mul(sub(to, from), i / riserCount));
   const height = (i: number) => levelElevation + stair.riseMm * (i / riserCount);
@@ -307,6 +358,119 @@ export function stairSteps(stair: Stair, levelElevation: number) {
     bottom: height(i),
     top: height(i + 1),
   }));
+}
+
+/** Rotated 4-corner outer (or inset clear) footprint of an elevator shaft in mm: [SW, SE, NE, NW]. */
+export function elevatorFootprint(
+  elevator: Pick<Elevator, "center" | "shaftWidthMm" | "shaftDepthMm" | "angleDeg">,
+  insetMm = 0,
+): Point[] {
+  const degrees = (elevator.angleDeg ?? 0) % 360;
+  const ang = (degrees * Math.PI) / 180;
+  const dx = Math.abs(degrees % 180) === 90 ? 0 : Math.cos(ang);
+  const dy = degrees % 180 === 0 ? 0 : Math.sin(ang);
+  const nx = -dy, ny = dx;
+  const hw = Math.max(100, elevator.shaftWidthMm / 2 - insetMm);
+  const hd = Math.max(100, elevator.shaftDepthMm / 2 - insetMm);
+  const [cx, cy] = elevator.center;
+  const pt = (u: number, v: number): Point => [cx + dx * u + nx * v, cy + dy * u + ny * v];
+  return [pt(-hw, -hd), pt(hw, -hd), pt(hw, hd), pt(-hw, hd)];
+}
+
+/** Ordered levels served by an elevator shaft (base level through toLevelId, or top storey if omitted). */
+export function elevatorServedLevels(p: ArchitectProject, elevator: Elevator) {
+  const sorted = [...p.levels].sort((a, b) => a.elevation - b.elevation);
+  const start = sorted.find((l) => l.id === elevator.levelId);
+  if (!start) return [];
+  const end = elevator.toLevelId ? sorted.find((l) => l.id === elevator.toLevelId) : sorted[sorted.length - 1];
+  const maxElev = end && end.elevation >= start.elevation ? end.elevation : start.elevation;
+  return sorted.filter((l) => l.elevation >= start.elevation - 1 && l.elevation <= maxElev + 1);
+}
+
+/** Vertical pit-to-overrun elevations (mm) for an elevator shaft. */
+export function elevatorVerticalExtent(p: ArchitectProject, elevator: Elevator) {
+  const servedLevels = elevatorServedLevels(p, elevator);
+  const first = servedLevels[0] ?? p.levels[0]!;
+  const last = servedLevels[servedLevels.length - 1] ?? first;
+  const pitDepthMm = elevator.pitDepthMm ?? 1500;
+  const overrunMm = elevator.overrunMm ?? 3800;
+  const baseElevMm = first.elevation;
+  const topElevMm = last.elevation;
+  return {
+    servedLevels,
+    baseElevMm,
+    topElevMm,
+    pitBottomMm: baseElevMm - pitDepthMm,
+    shaftRoofMm: topElevMm + last.height,
+    overrunTopMm: topElevMm + last.height + overrunMm,
+  };
+}
+
+/** Door centre segment & side index on a rectangular shaft footprint [SW, SE, NE, NW]. */
+export function shaftDoorOpening(
+  outerFootprint: readonly Point[],
+  doorSide: "south" | "north" | "east" | "west",
+  doorWidthMm: number,
+): { edgeIndex: number; a: Point; b: Point; mid: Point; tangent: Point; outward: Point } {
+  const edgeIndex = doorSide === "south" ? 0 : doorSide === "east" ? 1 : doorSide === "north" ? 2 : 3;
+  const p0 = outerFootprint[edgeIndex]!;
+  const p1 = outerFootprint[(edgeIndex + 1) % 4]!;
+  const edgeLen = Math.max(1, distance(p0, p1));
+  const tangent = unit(p0, p1);
+  // Footprint is CCW [SW, SE, NE, NW], so outward normal is right-hand [tangent[1], -tangent[0]].
+  const outward: Point = [tangent[1], -tangent[0]];
+  const w = Math.min(doorWidthMm, Math.max(400, edgeLen - 300));
+  const mid = mul(add(p0, p1), 0.5);
+  return {
+    edgeIndex,
+    a: add(mid, mul(tangent, -w / 2)),
+    b: add(mid, mul(tangent, w / 2)),
+    mid,
+    tangent,
+    outward,
+  };
+}
+
+/**
+ * Builds solid concrete perimeter wall prism rings around a rectangular shaft [SW, SE, NE, NW],
+ * leaving a clean doorway opening on `doorSide` (or closed ring when doorSide is omitted).
+ */
+export function shaftWallRings(
+  outerFootprint: readonly Point[],
+  wallThicknessMm: number,
+  doorSide?: "south" | "north" | "east" | "west",
+  doorWidthMm = 1100,
+): Point[][] {
+  const [sw, se, ne, nw] = outerFootprint as [Point, Point, Point, Point];
+  const uDir = unit(sw, se);
+  const vDir = unit(sw, nw);
+  const wTotal = distance(sw, se);
+  const dTotal = distance(sw, nw);
+  const t = Math.max(80, Math.min(wallThicknessMm, Math.min(wTotal, dTotal) * 0.3));
+  const pt = (u: number, v: number): Point => [sw[0] + uDir[0] * u + vDir[0] * v, sw[1] + uDir[1] * u + vDir[1] * v];
+  const rect = (u0: number, v0: number, u1: number, v1: number): Point[] => [pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1)];
+  const out: Point[][] = [];
+  const addSplitX = (v0: number, v1: number, hasDoor: boolean) => {
+    if (!hasDoor) { out.push(rect(0, v0, wTotal, v1)); return; }
+    const dw = Math.min(doorWidthMm, Math.max(400, wTotal - 2 * t - 100));
+    const d0 = (wTotal - dw) / 2;
+    const d1 = d0 + dw;
+    if (d0 > 10) out.push(rect(0, v0, d0, v1));
+    if (wTotal - d1 > 10) out.push(rect(d1, v0, wTotal, v1));
+  };
+  const addSplitY = (u0: number, u1: number, hasDoor: boolean) => {
+    if (!hasDoor) { out.push(rect(u0, t, u1, dTotal - t)); return; }
+    const dw = Math.min(doorWidthMm, Math.max(400, dTotal - 2 * t - 100));
+    const d0 = (dTotal - dw) / 2;
+    const d1 = d0 + dw;
+    if (d0 > t + 10) out.push(rect(u0, t, u1, d0));
+    if (dTotal - t - d1 > 10) out.push(rect(u0, d1, u1, dTotal - t));
+  };
+  addSplitX(0, t, doorSide === "south");
+  addSplitX(dTotal - t, dTotal, doorSide === "north");
+  addSplitY(wTotal - t, wTotal, doorSide === "east");
+  addSplitY(0, t, doorSide === "west");
+  return out;
 }
 
 /** #170: True when a slab carries genuine per-vertex sloped elevations (> 1 mm rise across its footprint). */
@@ -414,13 +578,12 @@ export function slabSurfaceMetrics(
   return { areaM2, projectedAreaM2, volumeM3 };
 }
 
-/** The actual opening rings are also the per-level 3D cache dependency for stairs on another level. */
+/** The actual opening rings are also the per-level 3D cache dependency for stairs and elevator shafts on another level. */
 export function stairOpeningsByLevel(p: ArchitectProject) {
   const openings = new Map<string, Point[][]>();
-  if (!p.stairs?.length) return openings;
   const levels = [...p.levels].sort((a, b) => a.elevation - b.elevation);
   const byId = new Map(levels.map(level => [level.id, level]));
-  for (const st of p.stairs) {
+  for (const st of p.stairs ?? []) {
     if (st.cutUpperSlab === false) continue;
     const source = byId.get(st.levelId);
     if (!source) continue;
@@ -429,6 +592,20 @@ export function stairOpeningsByLevel(p: ArchitectProject) {
     const rings = openings.get(target.id) ?? [];
     rings.push(stairFootprint(st));
     openings.set(target.id, rings);
+  }
+  for (const el of p.elevators ?? []) {
+    if (el.cutSlabs === false) continue;
+    const served = elevatorServedLevels(p, el);
+    const t = el.wallThicknessMm ?? 200;
+    const inner = elevatorFootprint(el, t);
+    const outer = elevatorFootprint(el, 0);
+    for (let i = 0; i < served.length; i++) {
+      const lv = served[i]!;
+      const rings = openings.get(lv.id) ?? [];
+      // Cut full shaft footprint on upper levels, and clear pit opening on the base level.
+      rings.push(i === 0 ? inner : outer);
+      openings.set(lv.id, rings);
+    }
   }
   return openings;
 }

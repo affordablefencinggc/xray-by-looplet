@@ -403,6 +403,7 @@ export function buildDraftingScript(
   for (const c of project.columns ?? []) if (wanted.has(c.id)) bump(c.levelId);
   for (const b of project.beams ?? []) if (wanted.has(b.id)) bump(b.levelId);
   for (const st of project.stairs ?? []) if (wanted.has(st.id)) bump(st.levelId);
+  for (const el of project.elevators ?? []) if (wanted.has(el.id)) bump(el.levelId);
   for (const bal of project.balustrades ?? []) if (wanted.has(bal.id)) bump(bal.levelId);
   for (const sk of project.skylights ?? []) if (wanted.has(sk.id)) bump(sk.levelId);
   for (const ft of project.footings ?? []) if (wanted.has(ft.id)) bump(ft.levelId);
@@ -536,16 +537,27 @@ export function buildDraftingScript(
       });
     }
 
-    // 5. Stairs & Balustrades
+    // 5. Stairs, Elevators & Balustrades
     for (const st of project.stairs ?? []) {
       if (st.levelId !== currentLevel || !wanted.has(st.id)) continue;
       allSteps.push({
         entityId: st.id,
         levelId: currentLevel,
         tool: "stair",
-        label: `Stair · ${st.name}`,
+        label: `${st.stairKind === "fire-isolated" || st.stairKind === "scissor-fire" ? "Fire Stair" : "Stair"} · ${st.name}`,
         kind: "point",
         at: [st.origin[0], st.origin[1]],
+      });
+    }
+    for (const el of project.elevators ?? []) {
+      if (el.levelId !== currentLevel || !wanted.has(el.id)) continue;
+      allSteps.push({
+        entityId: el.id,
+        levelId: currentLevel,
+        tool: "stair",
+        label: `Elevator ${el.tag} · ${el.name}`,
+        kind: "point",
+        at: [el.center[0], el.center[1]],
       });
     }
     for (const bal of project.balustrades ?? []) {
@@ -720,6 +732,7 @@ export function filterProjectForDrafting(
     columns: project.columns ? keep(project.columns) : project.columns,
     beams: project.beams ? keep(project.beams) : project.beams,
     stairs: project.stairs ? keep(project.stairs) : project.stairs,
+    elevators: project.elevators ? keep(project.elevators) : project.elevators,
     balustrades: project.balustrades ? keep(project.balustrades) : project.balustrades,
     skylights: project.skylights ? keep(project.skylights) : project.skylights,
     footings: project.footings ? keep(project.footings) : project.footings,

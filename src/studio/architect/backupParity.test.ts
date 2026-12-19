@@ -105,6 +105,10 @@ function buildFullElementDesign(projectId: string): ArchitectProject {
         levelId,
         name: "Main timber stair",
         layout: "L",
+        stairKind: "fire-isolated",
+        fireRating: "120/120/120",
+        enclosureWallThicknessMm: 200,
+        doorSide: "south",
         origin: [1800, 2400],
         width: 1050,
         length: 3400,
@@ -113,6 +117,28 @@ function buildFullElementDesign(projectId: string): ArchitectProject {
         riserCount: 17,
         angleDeg: 0,
         cutUpperSlab: true,
+      },
+    ],
+    elevators: [
+      {
+        id: "elevator-1",
+        revision: 1,
+        levelId,
+        tag: "FL1",
+        name: "Firefighter Emergency Lift",
+        kind: "fire-fighter",
+        center: [4500, 3200],
+        shaftWidthMm: 2200,
+        shaftDepthMm: 2600,
+        angleDeg: 0,
+        wallThicknessMm: 200,
+        doorSide: "south",
+        doorWidthMm: 1100,
+        doorHeightMm: 2100,
+        pitDepthMm: 1500,
+        overrunMm: 3800,
+        fireRating: "120/120/120",
+        cutSlabs: true,
       },
     ],
     columns: [
@@ -366,6 +392,7 @@ describe("Slice 8: Architect Phase 1 element parity & clean-device full backup/r
     assert.equal(restoredDesign.slabs.some((s) => s.slabType === "timber-deck"), true, "timber deck survives round-trip");
     assert.equal(restoredDesign.skylights?.length, 1, "skylights survive round-trip");
     assert.equal(restoredDesign.stairs?.length, 1, "stairs survive round-trip");
+    assert.equal(restoredDesign.elevators?.length, 1, "elevators survive round-trip");
     assert.equal(restoredDesign.columns?.length, 2, "columns survive round-trip");
     assert.equal(restoredDesign.beams?.length, 1, "beams survive round-trip");
     assert.equal(restoredDesign.balustrades?.length, 1, "balustrades survive round-trip");

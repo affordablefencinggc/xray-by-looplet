@@ -49,6 +49,9 @@ const balustradeStyle = z.enum(["glass", "baluster", "wire", "solid"]);
 const skylightKind = z.enum(["skylight-pitched", "skylight-flat", "roof-window", "sunroof-louvre"]);
 const footingKind = z.enum(["pad-footing", "pier-footing", "strip-footing", "edge-beam"]);
 const trussKind = z.enum(["fink", "king-post", "scissor", "skillion", "hip-jack"]);
+const stairKind = z.enum(["standard", "fire-isolated", "scissor-fire", "external-egress"]);
+const elevatorKind = z.enum(["passenger", "fire-fighter", "goods", "stretcher"]);
+const shaftDoorSide = z.enum(["south", "north", "east", "west"]);
 const servicePointType = z.enum([
   "downpipe", "stormwater-outlet", "garden-tap", "meter-box", "switchboard",
   "nbn", "gas-meter", "hot-water-unit", "ac-condenser", "solar-inverter", "rainwater-tank",
@@ -65,7 +68,28 @@ export const architectOperationSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("stair"), ...reference, levelId: id, toLevelId: id, origin: point,
     widthMm: positive, lengthMm: positive, angleDeg: coordinate.optional(), cutUpperSlab: z.boolean().optional(),
-    layout: z.enum(["straight", "L", "U"]).optional(), name: name.optional(),
+    layout: z.enum(["straight", "L", "U"]).optional(), stairKind: stairKind.optional(),
+    fireRating: z.string().trim().max(40).optional(), enclosureWallThicknessMm: positive.max(600).optional(),
+    doorSide: shaftDoorSide.optional(), name: name.optional(),
+  }).strict(),
+  /** Full multi-storey fire-isolated escape stair core (NCC D1/D2): stacks fire-rated U/scissor concrete stair flights + enclosures from levelId to toLevelId (or top storey). */
+  z.object({
+    kind: z.literal("fire-stair-core"), ...reference, levelId: id, toLevelId: id.optional(), origin: point,
+    widthMm: positive.optional(), lengthMm: positive.optional(), angleDeg: coordinate.optional(),
+    stairKind: z.enum(["fire-isolated", "scissor-fire"]).optional(),
+    fireRating: z.string().trim().max(40).optional(), enclosureWallThicknessMm: positive.max(600).optional(),
+    doorSide: shaftDoorSide.optional(), cutUpperSlab: z.boolean().optional(), name: name.optional(),
+  }).strict(),
+  /** Full vertical elevator / lift shaft + landing doors + cab + pit + rooftop overrun from levelId to toLevelId (or top storey). */
+  z.object({
+    kind: z.literal("elevator"), ...reference, levelId: id, toLevelId: id.optional(), center: point,
+    elevatorKind: elevatorKind.optional(), shaftWidthMm: positive.max(20000).optional(), shaftDepthMm: positive.max(20000).optional(),
+    angleDeg: coordinate.optional(), wallThicknessMm: positive.max(600).optional(), doorSide: shaftDoorSide.optional(),
+    doorWidthMm: positive.max(6000).optional(), doorHeightMm: positive.max(4000).optional(),
+    pitDepthMm: z.number().finite().nonnegative().max(10000).optional(),
+    overrunMm: z.number().finite().nonnegative().max(15000).optional(),
+    fireRating: z.string().trim().max(40).optional(), carLevelIndex: z.number().int().nonnegative().max(250).optional(),
+    cutSlabs: z.boolean().optional(), tag: z.string().trim().min(1).max(32).optional(), name: name.optional(),
   }).strict(),
   z.object({
     kind: z.literal("column"), ...reference, levelId: id, center: point,
@@ -248,6 +272,7 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
     draft.beams = [];
     draft.balustrades = [];
     draft.stairs = [];
+    draft.elevators = [];
     draft.skylights = [];
     // #210: Clear any stale IFC Viewer provenance marker when replacing the design.
     draft.notes = withDesignSourceTag(draft.notes, args.designSourceTag ?? "replaced");
@@ -372,8 +397,80 @@ function prepareArchitectElementsDraft(project: ArchitectProject, input: unknown
         levelId: lower.id, toLevelId: upper.id, layout: operation.layout ?? "straight", origin: operation.origin,
         width: operation.widthMm, length: operation.lengthMm, angleDeg: operation.angleDeg ?? 0,
         riseMm, riserCount, goingMm, cutUpperSlab: operation.cutUpperSlab ?? true,
+        ...(operation.stairKind ? { stairKind: operation.stairKind } : {}),
+        ...(operation.fireRating ? { fireRating: operation.fireRating } : {}),
+        ...(operation.enclosureWallThicknessMm !== undefined ? { enclosureWallThicknessMm: operation.enclosureWallThicknessMm } : {}),
+        ...(operation.doorSide ? { doorSide: operation.doorSide } : {}),
       });
       if (goingMm < NCC_MIN_STAIR_GOING_MM) notices.push(`Stair ${entityId} has a ${goingMm} mm going. Review its length before relying on this layout.`);
+    } else if (operation.kind === "fire-stair-core") {
+      const start = level(operation.levelId);
+      const sorted = [...draft.levels].sort((a, b) => a.elevation - b.elevation);
+      const end = operation.toLevelId ? level(operation.toLevelId) : sorted[sorted.length - 1]!;
+      const span = sorted.filter(l => l.elevation >= start.elevation - 1 && l.elevation <= end.elevation + 1);
+      if (span.length < 2) throw Error("A fire-stair-core needs at least two levels (a lower starting level and at least one level above it).");
+      const stairs = draft.stairs ??= [];
+      const coreLabel = operation.name ?? `Fire Escape Stair ${stairs.filter(s => s.stairKind === "fire-isolated" || s.stairKind === "scissor-fire").length + 1}`;
+      const widthMm = operation.widthMm ?? 1200;
+      const fireKind = operation.stairKind ?? "fire-isolated";
+      const fireRating = operation.fireRating ?? "120/120/120";
+      const encT = operation.enclosureWallThicknessMm ?? 200;
+      const doorSide = operation.doorSide ?? "south";
+      let firstId = "";
+      for (let i = 0; i < span.length - 1; i++) {
+        const lower = span[i]!, upper = span[i + 1]!;
+        const riseMm = upper.elevation - lower.elevation;
+        if (riseMm <= 0) continue;
+        const riserCount = Math.min(60, Math.max(4, Math.round(riseMm / 180)));
+        const defaultLen = Math.max(4400, (riserCount - 1) * 260);
+        const lengthMm = operation.lengthMm ?? defaultLen;
+        const goingMm = Math.round((lengthMm / Math.max(1, riserCount - 1)) * 10) / 10;
+        const flightId = makeId();
+        if (!firstId) firstId = flightId;
+        stairs.push({
+          id: flightId, revision: 1, name: `${coreLabel} (${lower.name} -> ${upper.name})`,
+          levelId: lower.id, toLevelId: upper.id, layout: "U", stairKind: fireKind,
+          fireRating, enclosureWallThicknessMm: encT, doorSide,
+          origin: operation.origin, width: widthMm, length: lengthMm, angleDeg: operation.angleDeg ?? 0,
+          riseMm, riserCount, goingMm, cutUpperSlab: operation.cutUpperSlab ?? true,
+        });
+        created.push({ ...(i === 0 && operation.ref ? { ref: operation.ref } : {}), kind: "stair", id: flightId });
+      }
+      if (operation.ref && firstId) refs.set(operation.ref, firstId);
+      notices.push(`Created ${coreLabel}: ${span.length - 1} stacked fire-isolated concrete stair flights (${fireRating} FRL) from ${span[0]!.name} to ${span[span.length - 1]!.name}.`);
+      continue;
+    } else if (operation.kind === "elevator") {
+      const start = level(operation.levelId);
+      const sorted = [...draft.levels].sort((a, b) => a.elevation - b.elevation);
+      const end = operation.toLevelId ? level(operation.toLevelId) : sorted[sorted.length - 1]!;
+      if (end.elevation < start.elevation) throw Error("An elevator's top level cannot be below its starting level.");
+      entityId = makeId();
+      const elevators = draft.elevators ??= [];
+      const elKind = operation.elevatorKind ?? "passenger";
+      const tagPrefix = elKind === "fire-fighter" ? "FL" : elKind === "stretcher" ? "SL" : elKind === "goods" ? "GL" : "L";
+      const tag = operation.tag ?? `${tagPrefix}${elevators.length + 1}`;
+      const defaultW = elKind === "goods" ? 2600 : elKind === "fire-fighter" || elKind === "stretcher" ? 2200 : 2100;
+      const defaultD = elKind === "goods" ? 2800 : elKind === "fire-fighter" || elKind === "stretcher" ? 2600 : 2300;
+      elevators.push({
+        id: entityId, revision: 1, levelId: start.id,
+        ...(operation.toLevelId ? { toLevelId: end.id } : {}),
+        tag,
+        name: operation.name ?? `${elKind === "fire-fighter" ? "Firefighter Lift" : elKind === "stretcher" ? "Stretcher Lift" : elKind === "goods" ? "Goods Lift" : "Passenger Lift"} ${tag}`,
+        kind: elKind,
+        center: operation.center,
+        shaftWidthMm: operation.shaftWidthMm ?? defaultW,
+        shaftDepthMm: operation.shaftDepthMm ?? defaultD,
+        angleDeg: operation.angleDeg ?? 0,
+        wallThicknessMm: operation.wallThicknessMm ?? 200,
+        doorSide: operation.doorSide ?? "south",
+        doorWidthMm: operation.doorWidthMm ?? 1100,
+        doorHeightMm: operation.doorHeightMm ?? 2100,
+        pitDepthMm: operation.pitDepthMm ?? 1500,
+        overrunMm: operation.overrunMm ?? 3800,
+        fireRating: operation.fireRating ?? "120/120/120",
+        ...(operation.carLevelIndex !== undefined ? { carLevelIndex: operation.carLevelIndex } : {}),
+        cutSlabs: operation.cutSlabs ?? true,
+      });
     } else if (operation.kind === "column") {
       const host = level(operation.levelId);
       const widthMm = operation.widthMm ?? 200;
@@ -616,15 +713,16 @@ function prepareArchitectEditsDraft(project: ArchitectProject, input: unknown, m
       const levelIndex = draft.levels.findIndex(item => item.id === operation.id);
       if (levelIndex >= 0) {
         const linkedStairs = (draft.stairs ?? []).filter(stair => stair.levelId === operation.id || stair.toLevelId === operation.id);
-        const occupants = ENTITY_LISTS.reduce((count, key) => count + draft[key].filter(item => "levelId" in item && item.levelId === operation.id).length, linkedStairs.length);
+        const linkedElevators = (draft.elevators ?? []).filter(el => el.levelId === operation.id || el.toLevelId === operation.id);
+        const occupants = ENTITY_LISTS.reduce((count, key) => count + draft[key].filter(item => "levelId" in item && item.levelId === operation.id).length, linkedStairs.length + linkedElevators.length);
         if (occupants) throw Error(`Level ${operation.id} still hosts ${occupants} entit${occupants === 1 ? "y" : "ies"}. Remove or move them before removing the level.`);
         if (draft.levels.length === 1) throw Error("The design needs at least one level.");
         draft.levels.splice(levelIndex, 1);
         removed.push({ kind: "level", id: operation.id });
         continue;
       }
-      const optionalLists: Array<readonly [keyof Pick<ArchitectProject, "stairs" | "columns" | "beams" | "balustrades" | "skylights" | "footings" | "trusses" | "servicePoints">, string]> = [
-        ["stairs", "stair"], ["columns", "column"], ["beams", "beam"], ["balustrades", "balustrade"], ["skylights", "skylight"], ["footings", "footing"], ["trusses", "truss"], ["servicePoints", "service-point"],
+      const optionalLists: Array<readonly [keyof Pick<ArchitectProject, "stairs" | "elevators" | "columns" | "beams" | "balustrades" | "skylights" | "footings" | "trusses" | "servicePoints">, string]> = [
+        ["stairs", "stair"], ["elevators", "elevator"], ["columns", "column"], ["beams", "beam"], ["balustrades", "balustrade"], ["skylights", "skylight"], ["footings", "footing"], ["trusses", "truss"], ["servicePoints", "service-point"],
       ];
       let removedOptional = false;
       for (const [listKey, kindLabel] of optionalLists) {

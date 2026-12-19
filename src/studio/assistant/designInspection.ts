@@ -3,7 +3,7 @@ import { projectToClashBoxes } from "../architect/clashBoxes.ts";
 import { detectClashes } from "../architect/clashCheck.ts";
 import type { ArchitectProject } from "../architect/model.ts";
 
-export const designSections = ["levels", "walls", "openings", "slabs", "roofs", "stairs", "roomTags", "columns", "checks"] as const;
+export const designSections = ["levels", "walls", "openings", "slabs", "roofs", "stairs", "elevators", "roomTags", "columns", "checks"] as const;
 export const inspectionFields = {
   section: z.enum(designSections).optional(),
   expectedRevision: z.number().int().positive().optional(),

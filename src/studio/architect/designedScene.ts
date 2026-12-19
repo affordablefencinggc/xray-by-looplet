@@ -1,7 +1,25 @@
 import { Earcut } from "three/src/extras/Earcut.js";
 import { SURFACE_APPEARANCES, surfaceMaterialKey } from './surfaceAppearance.ts';
 import { parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
-import { roofElevationAt, roofFaces, roofSurface, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairMetrics, stairOpeningsByLevel, stairSteps, wallSolids } from "./geometry.ts";
+import {
+  elevatorFootprint,
+  elevatorVerticalExtent,
+  isFireIsolatedStair,
+  roofElevationAt,
+  roofFaces,
+  roofSurface,
+  roofTrims,
+  shaftDoorOpening,
+  shaftWallRings,
+  slabHasSlope,
+  slabPolygonsWithVoids,
+  slabTopElevationAt,
+  stairFootprint,
+  stairMetrics,
+  stairOpeningsByLevel,
+  stairSteps,
+  wallSolids,
+} from "./geometry.ts";
 import { wallTrueLength } from "./curvedWall.ts";
 import { resolveServicePoint } from "./servicePoints.ts";
 import { roofCoveringLiftMm, trussChordTopMm, TRUSS_CHORD_DEPTH_MM } from "./roofClearance.ts";
@@ -335,6 +353,7 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     !(p.columns?.length) &&
     !(p.beams?.length) &&
     !(p.stairs?.length) &&
+    !(p.elevators?.length) &&
     !(p.balustrades?.length) &&
     !(p.servicePoints?.length)
   ) {
@@ -374,6 +393,7 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     (p.columns?.length ?? 0) +
     (p.beams?.length ?? 0) +
     (p.stairs?.length ?? 0) +
+    (p.elevators?.length ?? 0) +
     (p.balustrades?.length ?? 0) +
     (p.servicePoints?.length ?? 0) +
     (p.footings?.length ?? 0) +
@@ -626,15 +646,109 @@ export function buildDesignedScene(p: ArchitectProject): SourceBuilding {
     face(glassMesh, corners.map((pt) => [pt[0] * MM, zCorner(pt), pt[1] * MM]));
     part(`skylight-${sk.id}`, "window", `Skylight ${sk.tag}`, sk.kind === "sunroof-louvre" ? "frame" : "glass", sk.levelId, "roof", glassMesh, `Roof-hosted ${sk.kind} (${sk.width} × ${sk.length} mm).`);
   }
-  // CR-10: Stairs, Columns, Beams, Balustrades in Designed Model
+  // CR-10: Stairs (including fire-isolated concrete stair cores), Elevators/Lifts, Columns, Beams, Balustrades in Designed Model
   for (const st of p.stairs ?? []) {
     const levelElev = levelById.get(st.levelId)?.elevation ?? lowest;
+    const levelHeight = levelById.get(st.levelId)?.height ?? 3000;
     const metrics = stairMetrics(st);
+    const fireIso = isFireIsolatedStair(st);
     const stairMesh: Mesh = { positions: [], indices: [] };
     for (const step of stairSteps(st, levelElev)) {
       extrude(stairMesh, [step.ring], step.bottom, step.top);
     }
-    part(`stair-${st.id}`, "slab", st.name, "timber", st.levelId, levelOf(st.levelId), stairMesh, `${metrics.riserCount} risers @ ${metrics.riserHeightMm} mm, going ${metrics.goingMm} mm.`);
+    part(
+      `stair-${st.id}`,
+      "slab",
+      st.name,
+      fireIso ? "concrete" : "timber",
+      st.levelId,
+      levelOf(st.levelId),
+      stairMesh,
+      `${fireIso ? `Fire-isolated escape stair (FRL ${st.fireRating ?? "120/120/120"}) · ` : ""}${metrics.riserCount} risers @ ${metrics.riserHeightMm} mm, going ${metrics.goingMm} mm.`,
+    );
+    if (fireIso) {
+      const fp = stairFootprint(st);
+      const encT = st.enclosureWallThicknessMm ?? 200;
+      const doorSide = st.doorSide ?? "south";
+      const encMesh: Mesh = { positions: [], indices: [] };
+      for (const ring of shaftWallRings(fp, encT, doorSide, 1000)) {
+        extrude(encMesh, [ring], levelElev, levelElev + Math.max(st.riseMm, levelHeight));
+      }
+      // Door lintel header above 2100 mm fire door
+      const door = shaftDoorOpening(fp, doorSide, 1000);
+      const lintelH = Math.max(0, Math.max(st.riseMm, levelHeight) - 2100);
+      if (lintelH > 40) {
+        const inward = mul(door.outward, -encT);
+        extrude(encMesh, [[door.a, door.b, add(door.b, inward), add(door.a, inward)]], levelElev + 2100, levelElev + 2100 + lintelH);
+      }
+      part(`stair-core-${st.id}`, "wall", `${st.name} fire shaft`, "concrete", st.levelId, levelOf(st.levelId), encMesh, `Fire-isolated stair enclosure (${encT} mm concrete, FRL ${st.fireRating ?? "120/120/120"}).`);
+      const doorMesh: Mesh = { positions: [], indices: [] };
+      const leafIn = mul(door.outward, -50);
+      extrude(doorMesh, [[door.a, door.b, add(door.b, leafIn), add(door.a, leafIn)]], levelElev, levelElev + 2100);
+      part(`stair-door-${st.id}`, "door", `${st.name} fire door`, "steel", st.levelId, levelOf(st.levelId), doorMesh, `Self-closing fire exit door (1000×2100 mm).`);
+    }
+  }
+  for (const el of p.elevators ?? []) {
+    const ext = elevatorVerticalExtent(p, el);
+    if (!ext.servedLevels.length) continue;
+    const outer = elevatorFootprint(el, 0);
+    const wallT = el.wallThicknessMm ?? 200;
+    const inner = elevatorFootprint(el, wallT);
+    const doorSide = el.doorSide ?? "south";
+    const doorW = el.doorWidthMm ?? 1100;
+    const doorH = el.doorHeightMm ?? 2100;
+    const door = shaftDoorOpening(outer, doorSide, doorW);
+    const shaftMesh: Mesh = { positions: [], indices: [] };
+    const doorMesh: Mesh = { positions: [], indices: [] };
+    // Pit walls & pit floor below lowest served level
+    if (ext.pitBottomMm < ext.baseElevMm) {
+      for (const ring of shaftWallRings(outer, wallT)) extrude(shaftMesh, [ring], ext.pitBottomMm, ext.baseElevMm);
+      extrude(shaftMesh, [outer], ext.pitBottomMm - 250, ext.pitBottomMm);
+    }
+    // Per-storey shaft walls with landing doors + lintels
+    for (const lv of ext.servedLevels) {
+      const lvTop = lv.elevation + lv.height;
+      for (const ring of shaftWallRings(outer, wallT, doorSide, doorW)) {
+        extrude(shaftMesh, [ring], lv.elevation, lvTop);
+      }
+      if (lvTop > lv.elevation + doorH + 40) {
+        const inward = mul(door.outward, -wallT);
+        extrude(shaftMesh, [[door.a, door.b, add(door.b, inward), add(door.a, inward)]], lv.elevation + doorH, lvTop);
+      }
+      const leafIn = mul(door.outward, -55);
+      extrude(doorMesh, [[door.a, door.b, add(door.b, leafIn), add(door.a, leafIn)]], lv.elevation, lv.elevation + Math.min(doorH, lv.height));
+    }
+    // Rooftop lift overrun / machine room + cap slab above top storey
+    if (ext.overrunTopMm > ext.shaftRoofMm) {
+      for (const ring of shaftWallRings(outer, wallT)) extrude(shaftMesh, [ring], ext.shaftRoofMm, ext.overrunTopMm);
+      extrude(shaftMesh, [outer], ext.overrunTopMm, ext.overrunTopMm + 250);
+    }
+    part(
+      `elevator-shaft-${el.id}`,
+      "wall",
+      `${el.tag} ${el.name} shaft`,
+      "concrete",
+      el.levelId,
+      levelOf(el.levelId),
+      shaftMesh,
+      `${el.kind} elevator shaft (${el.shaftWidthMm}×${el.shaftDepthMm} mm, ${ext.servedLevels.length} storeys, overrun ${el.overrunMm ?? 3800} mm, FRL ${el.fireRating ?? "120/120/120"}).`,
+    );
+    part(
+      `elevator-doors-${el.id}`,
+      "door",
+      `${el.tag} landing doors`,
+      "steel",
+      el.levelId,
+      levelOf(el.levelId),
+      doorMesh,
+      `${ext.servedLevels.length} bi-parting stainless elevator landing doors (${doorW}×${doorH} mm).`,
+    );
+    // Internal lift cab parked at carLevelIndex (default base level)
+    const carLevel = ext.servedLevels[Math.min(el.carLevelIndex ?? 0, ext.servedLevels.length - 1)] ?? ext.servedLevels[0]!;
+    const cabMesh: Mesh = { positions: [], indices: [] };
+    const cabFootprint = elevatorFootprint(el, wallT + 120);
+    extrude(cabMesh, [cabFootprint], carLevel.elevation + 20, carLevel.elevation + Math.min(2400, carLevel.height - 200));
+    part(`elevator-cab-${el.id}`, "fixture", `${el.tag} lift car`, "steel", carLevel.id, levelOf(carLevel.id), cabMesh, `Elevator car inside ${el.tag} (${el.kind}).`);
   }
   const colBatches = new Map<string, { mesh: Mesh; levelId: string; material: string; count: number; sampleName: string }>();
   for (const col of p.columns ?? []) {

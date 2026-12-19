@@ -211,6 +211,10 @@ const stairSchema = z
     toLevelId: id.optional(),
     name: z.string().min(1).max(120),
     layout: z.enum(["straight", "L", "U"]),
+    stairKind: z.enum(["standard", "fire-isolated", "scissor-fire", "external-egress"]).optional(),
+    fireRating: z.string().max(40).optional(),
+    enclosureWallThicknessMm: positive.max(600).optional(),
+    doorSide: z.enum(["south", "north", "east", "west"]).optional(),
     origin: point,
     width: positive,
     length: positive,
@@ -219,6 +223,30 @@ const stairSchema = z
     riserCount: z.number().int().min(2).max(60).optional(),
     angleDeg: n.optional(),
     cutUpperSlab: z.boolean().optional(),
+  })
+  .strict();
+const elevatorSchema = z
+  .object({
+    ...entity,
+    lifecycle,
+    levelId: id,
+    toLevelId: id.optional(),
+    tag: z.string().min(1).max(32),
+    name: z.string().min(1).max(120),
+    kind: z.enum(["passenger", "fire-fighter", "goods", "stretcher"]),
+    center: point,
+    shaftWidthMm: positive.max(20000),
+    shaftDepthMm: positive.max(20000),
+    angleDeg: n.optional(),
+    wallThicknessMm: positive.max(600).optional(),
+    doorSide: z.enum(["south", "north", "east", "west"]).optional(),
+    doorWidthMm: positive.max(6000).optional(),
+    doorHeightMm: positive.max(4000).optional(),
+    pitDepthMm: z.number().finite().nonnegative().max(10000).optional(),
+    overrunMm: z.number().finite().nonnegative().max(15000).optional(),
+    fireRating: z.string().max(40).optional(),
+    carLevelIndex: z.number().int().nonnegative().max(250).optional(),
+    cutSlabs: z.boolean().optional(),
   })
   .strict();
 const columnSchema = z
@@ -439,8 +467,9 @@ const schema = z
     slabs: z.array(slabSchema).max(1000),
     /** CR-07: Roof-hosted skylights, roof windows & operable louvred sunroofs. Optional so older projects remain valid. */
     skylights: z.array(skylightSchema).max(500).optional(),
-    /** CR-10: Structure & circulation objects (stairs with upper-slab void cutouts, columns/posts, beams, balustrades). */
+    /** CR-10: Structure & circulation objects (stairs with upper-slab void cutouts, elevators/lifts, columns/posts, beams, balustrades). */
     stairs: z.array(stairSchema).max(500).optional(),
+    elevators: z.array(elevatorSchema).max(200).optional(),
     columns: z.array(columnSchema).max(3000).optional(),
     beams: z.array(beamSchema).max(2000).optional(),
     balustrades: z.array(balustradeSchema).max(2000).optional(),
@@ -509,6 +538,7 @@ const projectShellSchema = schema.extend({
   slabs: z.array(z.unknown()).max(1000),
   skylights: z.array(z.unknown()).max(500).optional(),
   stairs: z.array(z.unknown()).max(500).optional(),
+  elevators: z.array(z.unknown()).max(200).optional(),
   columns: z.array(z.unknown()).max(3000).optional(),
   beams: z.array(z.unknown()).max(2000).optional(),
   balustrades: z.array(z.unknown()).max(2000).optional(),
@@ -540,6 +570,7 @@ const ENTITY_ELEMENT_SCHEMAS: ReadonlyArray<readonly [keyof ArchitectProject, z.
   ["slabs", slabSchema],
   ["skylights", skylightSchema],
   ["stairs", stairSchema],
+  ["elevators", elevatorSchema],
   ["columns", columnSchema],
   ["beams", beamSchema],
   ["balustrades", balustradeSchema],
@@ -575,6 +606,7 @@ export type Roof = ArchitectProject["roofs"][number];
 export type Slab = ArchitectProject["slabs"][number];
 export type Skylight = NonNullable<ArchitectProject["skylights"]>[number];
 export type Stair = NonNullable<ArchitectProject["stairs"]>[number];
+export type Elevator = NonNullable<ArchitectProject["elevators"]>[number];
 export type Column = NonNullable<ArchitectProject["columns"]>[number];
 export type Beam = NonNullable<ArchitectProject["beams"]>[number];
 export type Balustrade = NonNullable<ArchitectProject["balustrades"]>[number];
@@ -644,6 +676,7 @@ function validateProjectInvariants(p: ArchitectProject): ArchitectProject {
     p.roofs,
     p.skylights ?? [],
     p.stairs ?? [],
+    p.elevators ?? [],
     p.columns ?? [],
     p.beams ?? [],
     p.balustrades ?? [],
@@ -1145,6 +1178,7 @@ export function countElementsOnLevel(
     ["column", (p.columns ?? []).filter((c) => c.levelId === levelId).length],
     ["beam", (p.beams ?? []).filter((b) => b.levelId === levelId).length],
     ["stair", (p.stairs ?? []).filter((s) => s.levelId === levelId).length],
+    ["elevator", (p.elevators ?? []).filter((e) => e.levelId === levelId).length],
     ["balustrade", (p.balustrades ?? []).filter((b) => b.levelId === levelId).length],
     ["service point", (p.servicePoints ?? []).filter((sp) => sp.levelId === levelId).length],
     ["skylight", (p.skylights ?? []).filter((s) => s.levelId === levelId).length],
@@ -1211,6 +1245,7 @@ export function deleteLevel(p: ArchitectProject, levelId: string): ArchitectProj
   if (q.placedNotes) q.placedNotes = keepOnOtherLevels(q.placedNotes);
   if (q.skylights) q.skylights = keepOnOtherLevels(q.skylights);
   if (q.stairs) q.stairs = keepOnOtherLevels(q.stairs);
+  if (q.elevators) q.elevators = keepOnOtherLevels(q.elevators).map((e) => (e.toLevelId === levelId ? { ...e, toLevelId: undefined } : e));
   if (q.columns) q.columns = keepOnOtherLevels(q.columns);
   if (q.beams) q.beams = keepOnOtherLevels(q.beams);
   if (q.balustrades) q.balustrades = keepOnOtherLevels(q.balustrades);
@@ -1275,7 +1310,7 @@ export function revise(
       }
     }
   }
-  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints", "placedNotes", "skylights", "stairs", "columns", "beams", "balustrades", "servicePoints"] as const) {
+  for (const key of ["polylines", "splines", "blockInstances", "blockDefinitions", "parameters", "constraints", "placedNotes", "skylights", "stairs", "elevators", "columns", "beams", "balustrades", "servicePoints"] as const) {
     const prevList = previous[key] as { id: string; revision: number }[] | undefined;
     const prevMap = new Map<string, Record<string, unknown>>();
     if (prevList) for (const o of prevList) prevMap.set(o.id, o as unknown as Record<string, unknown>);
@@ -1305,6 +1340,7 @@ export function removeEntity(p: ArchitectProject, id: string) {
   if (q.blockInstances) q.blockInstances = q.blockInstances.filter((e) => e.id !== id);
   if (q.skylights) q.skylights = q.skylights.filter((e) => e.id !== id && e.roofId !== id);
   if (q.stairs) q.stairs = q.stairs.filter((e) => e.id !== id);
+  if (q.elevators) q.elevators = q.elevators.filter((e) => e.id !== id);
   if (q.columns) q.columns = q.columns.filter((e) => e.id !== id);
   if (q.beams) q.beams = q.beams.filter((e) => e.id !== id);
   if (q.balustrades) q.balustrades = q.balustrades.filter((e) => e.id !== id);

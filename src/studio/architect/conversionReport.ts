@@ -44,10 +44,11 @@ export function ifcReport(p: ArchitectProject): ConversionReport {
   const beamCount = p.beams?.length ?? 0;
   const railingCount = p.balustrades?.length ?? 0;
   const stairCount = p.stairs?.length ?? 0;
+  const elevatorCount = p.elevators?.length ?? 0;
   return {
     format: "ifc",
     name: "IFC",
-    scope: "IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows (including skylights), unfilled openings, slabs, footings, columns, beams, railings, stairs and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data.",
+    scope: "IFC4 model: project, site, building and storeys; walls with their layer build-ups, doors, windows (including skylights), unfilled openings, slabs, footings, columns, beams, railings, stairs, elevators and roof surfaces, each with its X-Ray id as its tag. No drawings, annotation or cost data.",
     kept: present([
       entry("storeys", p.levels.length, plural(p.levels.length, "storey"), "building storeys at their floor levels"),
       entry("walls", p.walls.length, plural(p.walls.length, "wall"), "solid walls, each with its layer build-up as a material layer set"),
@@ -60,6 +61,7 @@ export function ifcReport(p: ArchitectProject): ConversionReport {
       entry("beams", beamCount, plural(beamCount, "beam"), "structural beams exported as IfcBeam"),
       entry("railings", railingCount, plural(railingCount, "railing"), "balustrades and railings exported as IfcRailing"),
       entry("stairs", stairCount, plural(stairCount, "stair"), "stairs exported as IfcStair"),
+      entry("elevators", elevatorCount, plural(elevatorCount, "elevator"), "elevators exported as IfcTransportElement (.ELEVATOR.)"),
       entry("roofs", p.roofs.length, plural(p.roofs.length, "roof"), "roof surfaces with their fascia and gutter shells; build-up unspecified"),
     ]),
     lost: present([

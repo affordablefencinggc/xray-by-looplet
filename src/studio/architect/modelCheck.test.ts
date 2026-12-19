@@ -330,3 +330,67 @@ test("a sound room with a parallel inner wall a full thickness away still report
   assert.deepEqual(codes(issues), ["overlapping-wall-solids"], "110 mm walls with centre lines 60 mm apart share 110 - 60 = 50 mm over 5000 mm = 0.25 m2");
   assert.match(issues[0].message, /share 0\.25 m2 of plan along 5000 mm/);
 });
+
+test("high-rise buildings flag missing elevators and fire-isolated escape stairs, and clear once cores span all storeys", () => {
+  const tower = emptyProject("tower-check");
+  tower.levels = Array.from({ length: 10 }, (_, i) => ({
+    id: `lv-${i + 1}`,
+    name: i === 0 ? "Ground" : `Level ${i + 1}`,
+    elevation: i * 3600,
+    height: 3600,
+  }));
+  for (const lv of tower.levels) {
+    tower.slabs.push({
+      id: `slab-${lv.id}`,
+      revision: 1,
+      levelId: lv.id,
+      name: `${lv.name} slab`,
+      points: [[0, 0], [24000, 0], [24000, 18000], [0, 18000]],
+      thickness: 200,
+      offset: 0,
+      material: "Concrete",
+    });
+  }
+  const missingIssues = checkModel(validateProject(tower), { includeAdvisories: true });
+  const missingCodes = codes(missingIssues);
+  assert.ok(missingCodes.includes("high-rise-no-elevator"), `expected high-rise-no-elevator, got ${missingCodes.join(",")}`);
+  assert.ok(missingCodes.includes("high-rise-no-fire-stairs"), `expected high-rise-no-fire-stairs, got ${missingCodes.join(",")}`);
+
+  // Add only 1 passenger lift and 1 fire stair core -> tall tower (>= 25 m) still flags missing firefighter lift & second fire stair
+  tower.elevators = [{
+    id: "lift-1", revision: 1, levelId: "lv-1", tag: "L1", name: "Passenger Lift 1",
+    kind: "passenger", center: [10000, 9000], shaftWidthMm: 2100, shaftDepthMm: 2300,
+    wallThicknessMm: 200, doorSide: "south", doorWidthMm: 1100, doorHeightMm: 2100,
+    pitDepthMm: 1500, overrunMm: 3800, fireRating: "120/120/120", cutSlabs: true,
+  }];
+  tower.stairs = tower.levels.slice(0, -1).map((lv, idx) => ({
+    id: `fs1-${idx}`, revision: 1, levelId: lv.id, toLevelId: tower.levels[idx + 1]!.id,
+    name: `Fire Stair 1 (${lv.name})`, layout: "U" as const, stairKind: "fire-isolated" as const,
+    fireRating: "120/120/120", enclosureWallThicknessMm: 200, doorSide: "south" as const,
+    origin: [3000, 7000] as [number, number], width: 1200, length: 4800, riseMm: 3600,
+    riserCount: 20, goingMm: 252.6, cutUpperSlab: true,
+  }));
+  const partialCodes = codes(checkModel(validateProject(tower), { includeAdvisories: true }));
+  assert.ok(partialCodes.includes("high-rise-no-fire-lift"), `expected high-rise-no-fire-lift, got ${partialCodes.join(",")}`);
+  assert.ok(partialCodes.includes("high-rise-single-fire-stair"), `expected high-rise-single-fire-stair, got ${partialCodes.join(",")}`);
+
+  // Add firefighter/stretcher emergency lift + second remote fire stair core -> all vertical circulation checks pass
+  tower.elevators.push({
+    id: "lift-2", revision: 1, levelId: "lv-1", tag: "FL1", name: "Firefighter Emergency Lift",
+    kind: "fire-fighter", center: [13000, 9000], shaftWidthMm: 2200, shaftDepthMm: 2600,
+    wallThicknessMm: 200, doorSide: "south", doorWidthMm: 1100, doorHeightMm: 2100,
+    pitDepthMm: 1500, overrunMm: 3800, fireRating: "120/120/120", cutSlabs: true,
+  });
+  for (let idx = 0; idx < tower.levels.length - 1; idx++) {
+    const lv = tower.levels[idx]!;
+    tower.stairs.push({
+      id: `fs2-${idx}`, revision: 1, levelId: lv.id, toLevelId: tower.levels[idx + 1]!.id,
+      name: `Fire Stair 2 (${lv.name})`, layout: "U", stairKind: "fire-isolated",
+      fireRating: "120/120/120", enclosureWallThicknessMm: 200, doorSide: "north",
+      origin: [18000, 7000], width: 1200, length: 4800, riseMm: 3600,
+      riserCount: 20, goingMm: 252.6, cutUpperSlab: true,
+    });
+  }
+  const finalCodes = codes(checkModel(validateProject(tower), { includeAdvisories: true }));
+  assert.ok(!finalCodes.some((c) => c.startsWith("high-rise-") || c === "vertical-core-incomplete"), `unexpected high-rise issues: ${finalCodes.join(",")}`);
+});

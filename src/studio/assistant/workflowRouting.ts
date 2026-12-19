@@ -13,6 +13,7 @@ export const WORKFLOWS = {
     'Design uses pane "sketch". After viewing Model, return to Design before another architectural read if the controller is absent.',
     'Read the current design and IDs.',
     'For a PDF floor-plan rebuild, call build_design_from_plan_trace (which builds, validates, and saves Design directly — report its footprint, door/window schedule, and rooms without calling show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render). Otherwise (including blank projects with no PDF and projects with an attached sketch/reference image), default directly to Design (Sketch) and draw or edit a bounded batch through draw_architect_elements / edit_architect_elements without asking "Sketch or Model?".',
+    'For every multi-storey / high-rise building (4+ storeys), always include vertical circulation cores: elevators (kind: "elevator", including a fire-fighter/stretcher emergency lift for towers >= 25 m / 8+ storeys) AND fire-isolated concrete escape stairs (kind: "fire-stair-core", at least 2 remote cores for towers >= 25 m / 8+ storeys) spanning Ground to the top storey.',
     'Read back the new revision before another manual edit.',
     'For manual draw/edit batches (or when a 3D viewer render is explicitly requested), mount the current design in Model and capture actual pixels.',
     'Inspect any returned image; correct with tools or report limitations.',

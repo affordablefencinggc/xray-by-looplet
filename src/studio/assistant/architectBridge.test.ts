@@ -321,3 +321,77 @@ test("prepareArchitectElements and prepareArchitectEdits support footings, truss
   }) as { report?: { status?: string } };
   assert.equal(unwrapped.report?.status, "routed");
 });
+
+test("high-rise elevator and fire-stair-core draw ops build full 20-storey vertical cores in a compact batch and support removal", () => {
+  const base = emptyProject("tower-cores");
+  const gId = base.levels[0]!.id;
+  let seq = 1;
+  const makeId = () => `tc-${seq++}`;
+  const drawn = prepareArchitectElements(
+    base,
+    {
+      expectedJobId: base.id,
+      expectedRevision: base.revision,
+      operations: [
+        {
+          kind: "extrude",
+          baseLevelId: gId,
+          points: [[0, 0], [32000, 0], [32000, 26000], [0, 26000]],
+          storeys: 20,
+          storeyHeightMm: 3600,
+          slabs: true,
+          roof: { pitchDeg: 0, eavesMm: 0 },
+        },
+        {
+          kind: "elevator",
+          levelId: gId,
+          center: [14000, 13000],
+          elevatorKind: "passenger",
+          tag: "L1",
+          name: "Passenger Lift 1",
+        },
+        {
+          kind: "elevator",
+          levelId: gId,
+          center: [17000, 13000],
+          elevatorKind: "fire-fighter",
+          tag: "FL1",
+          name: "Firefighter Emergency Lift",
+        },
+        {
+          kind: "fire-stair-core",
+          levelId: gId,
+          origin: [5000, 11000],
+          name: "West Fire Escape Stair",
+          doorSide: "south",
+        },
+        {
+          kind: "fire-stair-core",
+          levelId: gId,
+          origin: [23000, 11000],
+          name: "East Fire Escape Stair",
+          doorSide: "north",
+        },
+      ],
+    },
+    makeId,
+  );
+  assert.equal(drawn.draft.levels.length, 20);
+  assert.equal(drawn.draft.elevators?.length, 2);
+  assert.equal(drawn.draft.elevators![1]!.kind, "fire-fighter");
+  // 2 remote fire-stair cores x 19 floor-to-floor flights = 38 stacked concrete fire-isolated U-stairs
+  assert.equal(drawn.draft.stairs?.length, 38);
+  assert.ok(drawn.draft.stairs!.every((s) => s.stairKind === "fire-isolated" && s.layout === "U" && s.fireRating === "120/120/120"));
+
+  const removed = prepareArchitectEdits(
+    drawn.draft,
+    {
+      expectedJobId: drawn.draft.id,
+      expectedRevision: drawn.draft.revision,
+      operations: [{ kind: "remove", id: drawn.draft.elevators![0]!.id }],
+    },
+    makeId,
+  );
+  assert.equal(removed.draft.elevators?.length, 1);
+  assert.equal(removed.removed[0]!.kind, "elevator");
+});

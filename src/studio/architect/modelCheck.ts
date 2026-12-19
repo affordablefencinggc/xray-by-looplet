@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { designQuantities, polygonArea, polygonIntersection, rooms } from "./geometry.ts";
+import { designQuantities, elevatorServedLevels, isFireIsolatedStair, polygonArea, polygonIntersection, rooms } from "./geometry.ts";
 import { describeWallSolidOverlap, wallSolidOverlap } from "./wallFootprintOverlap.ts";
 import { isPierFootingSlab } from "./ifc.ts";
 import { area, intersection, pointInPolygon, validateProject, wallThickness, type ArchitectProject, type Point, type Roof, type Slab, type Wall } from "./model.ts";
@@ -16,7 +16,8 @@ import { area, intersection, pointInPolygon, validateProject, wallThickness, typ
 export type ModelIssueCode =
   | "duplicate-wall" | "overlapping-walls" | "open-room" | "room-not-enclosed" | "room-tag-in-wall"
   | "overlapping-slabs" | "overlapping-roofs" | "room-no-floor" | "wall-no-material" | "overlapping-wall-solids"
-  | "no-slab" | "no-roof" | "door-width-limit" | "room-no-door" | "external-wall-no-openings";
+  | "no-slab" | "no-roof" | "door-width-limit" | "room-no-door" | "external-wall-no-openings"
+  | "high-rise-no-elevator" | "high-rise-no-fire-lift" | "high-rise-no-fire-stairs" | "high-rise-single-fire-stair" | "vertical-core-incomplete";
 export type ModelIssue = { code: ModelIssueCode; elements: string[]; message: string; numbers?: Record<string, number> };
 
 const TOL = 1; // mm
@@ -354,6 +355,79 @@ export function checkDesignCompleteness(project: ArchitectProject): ModelIssue[]
           elements: [wall.id],
           numbers: { lengthMm: Math.round(lengthOf(wall)) },
           message: `External wall ${name(wall)} on level ${levelOf(wall.levelId)} (${Math.round(lengthOf(wall))} mm) has no doors or windows. Verify whether openings are intended.`,
+        });
+      }
+    }
+  }
+
+  // (e) High-rise vertical circulation: elevators & fire-isolated escape stairs (NCC Section D & E3)
+  const sortedLevels = [...project.levels].sort((a, b) => a.elevation - b.elevation);
+  const occupiedLevelIds = new Set<string>([
+    ...liveWalls.map(w => w.levelId),
+    ...liveSlabs.map(s => s.levelId),
+  ]);
+  const occupiedLevels = sortedLevels.filter(l => occupiedLevelIds.has(l.id));
+  const storeyCount = occupiedLevels.length;
+  const effectiveHeightMm = storeyCount >= 2
+    ? occupiedLevels[storeyCount - 1]!.elevation - occupiedLevels[0]!.elevation
+    : 0;
+  const isHighRise = storeyCount >= 4 || effectiveHeightMm >= 12000;
+  const isTallTower = storeyCount >= 8 || effectiveHeightMm >= 25000;
+  if (isHighRise) {
+    const liveElevators = (project.elevators ?? []).filter(e => !demolished(e));
+    const liveFireStairs = (project.stairs ?? []).filter(s => !demolished(s) && isFireIsolatedStair(s));
+    const topOccupied = occupiedLevels[occupiedLevels.length - 1]!;
+    if (liveElevators.length === 0) {
+      issues.push({
+        code: "high-rise-no-elevator",
+        elements: [],
+        numbers: { storeys: storeyCount, effectiveHeightMm: Math.round(effectiveHeightMm) },
+        message: `Multi-storey building (${storeyCount} storeys, ${(effectiveHeightMm / 1000).toFixed(1)} m effective height) has no elevators / lift shafts. Add passenger elevator(s)${isTallTower ? " and a firefighter/stretcher emergency lift (NCC E3.4)" : " (NCC E3 / AS 1735)"} spanning all storeys.`,
+      });
+    } else {
+      if (isTallTower && !liveElevators.some(e => e.kind === "fire-fighter" || e.kind === "stretcher")) {
+        issues.push({
+          code: "high-rise-no-fire-lift",
+          elements: liveElevators.map(e => e.id),
+          numbers: { storeys: storeyCount, effectiveHeightMm: Math.round(effectiveHeightMm), elevators: liveElevators.length },
+          message: `High-rise tower (${storeyCount} storeys, ${(effectiveHeightMm / 1000).toFixed(1)} m effective height >= 25 m) has ${liveElevators.length} elevator(s) but no firefighter/emergency lift (NCC E3.4). Designate or add at least one fire-fighter or stretcher lift.`,
+        });
+      }
+      const reachesTop = liveElevators.some(e => elevatorServedLevels(project, e).some(l => l.id === topOccupied.id));
+      if (!reachesTop) {
+        issues.push({
+          code: "vertical-core-incomplete",
+          elements: liveElevators.map(e => e.id),
+          numbers: { storeys: storeyCount },
+          message: `Elevator shaft(s) do not serve top storey "${topOccupied.name}". Extend at least one elevator shaft to "${topOccupied.name}".`,
+        });
+      }
+    }
+    if (liveFireStairs.length === 0) {
+      issues.push({
+        code: "high-rise-no-fire-stairs",
+        elements: [],
+        numbers: { storeys: storeyCount, effectiveHeightMm: Math.round(effectiveHeightMm), requiredCores: isTallTower ? 2 : 1 },
+        message: `Multi-storey building (${storeyCount} storeys, ${(effectiveHeightMm / 1000).toFixed(1)} m effective height) has no fire-isolated escape stairs. Add ${isTallTower ? "at least 2 remote fire-isolated concrete escape stair cores (NCC D1.2 / D2.2)" : "a fire-isolated concrete escape stair core (NCC D1/D2)"} serving every storey.`,
+      });
+    } else {
+      // Check each lower->upper storey transition has fire-isolated egress coverage (and >= 2 cores on tall towers)
+      const transitionLevels = occupiedLevels.slice(0, -1);
+      const minPerFloor = Math.min(...transitionLevels.map(lv => liveFireStairs.filter(st => st.levelId === lv.id).length));
+      if (minPerFloor === 0) {
+        const missing = transitionLevels.filter(lv => !liveFireStairs.some(st => st.levelId === lv.id));
+        issues.push({
+          code: "vertical-core-incomplete",
+          elements: liveFireStairs.map(s => s.id),
+          numbers: { missingLevels: missing.length, storeys: storeyCount },
+          message: `Fire-isolated escape stairs do not connect all storeys (${missing.length} level(s) missing a fire stair flight, starting at "${missing[0]!.name}"). Run continuous fire-isolated stair cores from Ground to "${topOccupied.name}".`,
+        });
+      } else if (isTallTower && minPerFloor < 2) {
+        issues.push({
+          code: "high-rise-single-fire-stair",
+          elements: liveFireStairs.map(s => s.id),
+          numbers: { minCoresPerFloor: minPerFloor, requiredCores: 2, storeys: storeyCount },
+          message: `High-rise tower (${storeyCount} storeys, ${(effectiveHeightMm / 1000).toFixed(1)} m effective height >= 25 m) has only ${minPerFloor} fire-isolated escape stair core on some storeys. NCC D1.2 requires at least 2 remote fire-isolated escape stairs serving every floor.`,
         });
       }
     }
