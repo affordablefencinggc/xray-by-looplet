@@ -266,8 +266,12 @@ fn discover_claude() -> Option<PathBuf> {
             candidates.push(PathBuf::from(local).join("Programs/claude/claude.exe"));
         }
         if let Some(appdata) = env::var_os("APPDATA") {
-            candidates.push(PathBuf::from(&appdata).join("npm/claude.cmd"));
-            candidates.push(PathBuf::from(&appdata).join("npm/claude.exe"));
+            let npm = PathBuf::from(&appdata).join("npm");
+            candidates.push(
+                npm.join("node_modules/@anthropic-ai/claude-code/bin/claude.exe"),
+            );
+            candidates.push(npm.join("claude.exe"));
+            candidates.push(npm.join("claude.cmd"));
         }
     } else {
         if let Some(home) = env::var_os("HOME") {
@@ -381,7 +385,48 @@ pub fn resolve_npm_cmd_shim(exe: &Path) -> Option<(PathBuf, PathBuf)> {
     None
 }
 
+/// Resolves an npm `.cmd` shim that delegates directly to a native `.exe` binary
+/// (e.g. `@anthropic-ai/claude-code/bin/claude.exe`), bypassing `cmd.exe /C` completely.
+pub fn resolve_npm_cmd_exe(exe: &Path) -> Option<PathBuf> {
+    let is_cmd = exe
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("cmd") || e.eq_ignore_ascii_case("bat"));
+    if !is_cmd {
+        return None;
+    }
+    let meta = fs::metadata(exe).ok()?;
+    if meta.len() > 16 * 1024 {
+        return None;
+    }
+    let text = fs::read_to_string(exe).ok()?;
+    let parent = exe.parent()?;
+    let canon_parent = fs::canonicalize(parent).ok()?;
+    for token in text.split('"') {
+        let trimmed = token.trim();
+        let rel = trimmed
+            .strip_prefix("%dp0%\\")
+            .or_else(|| trimmed.strip_prefix("%dp0%/"))
+            .or_else(|| trimmed.strip_prefix("%~dp0\\"))
+            .or_else(|| trimmed.strip_prefix("%~dp0/"));
+        let Some(rel_path) = rel else { continue };
+        if !rel_path.to_ascii_lowercase().ends_with(".exe") || rel_path.contains("..") {
+            continue;
+        }
+        let candidate = parent.join(rel_path.replace('/', std::path::MAIN_SEPARATOR_STR));
+        if let Ok(canon_exe) = fs::canonicalize(&candidate) {
+            if canon_exe.is_file() && canon_exe.starts_with(&canon_parent) {
+                return Some(canon_exe);
+            }
+        }
+    }
+    None
+}
+
 fn claude_command(exe: &Path) -> Command {
+    if let Some(native_exe) = resolve_npm_cmd_exe(exe) {
+        return Command::new(native_exe);
+    }
     if let Some((node, script)) = resolve_npm_cmd_shim(exe) {
         let mut cmd = Command::new(node);
         cmd.arg(script);
@@ -509,11 +554,16 @@ pub fn xray_claude_cancel(state: State<'_, ClaudeState>, request_id: String) {
 /// `--strict-mcp-config`, `--setting-sources ""`, and `--disable-slash-commands` prevent Claude CLI
 /// from booting the user's global MCP servers, hooks, plugins, or skills (which otherwise hang turns
 /// for 90-180s). `--effort low` keeps single-step tool routing crisp instead of multi-minute thinking.
-pub fn build_turn_args(compact_schema: &str) -> [&str; 15] {
-    [
-        "-p",
-        "--output-format",
-        "json",
+/// When images are attached, uses `--input-format stream-json --output-format stream-json --verbose`
+/// so Claude receives real base64 multimodal image blocks.
+pub fn build_turn_args(compact_schema: &str, multimodal: bool) -> Vec<&str> {
+    let mut args = vec!["-p"];
+    if multimodal {
+        args.extend(["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]);
+    } else {
+        args.extend(["--output-format", "json"]);
+    }
+    args.extend([
         "--json-schema",
         compact_schema,
         "--tools",
@@ -526,7 +576,102 @@ pub fn build_turn_args(compact_schema: &str) -> [&str; 15] {
         "low",
         "--no-session-persistence",
         "--permission-mode",
-    ]
+        "default",
+    ]);
+    args
+}
+
+/// Builds a Claude CLI `stream-json` multimodal user message carrying text + base64 image blocks.
+pub fn build_multimodal_stdin(prompt: &str, images: &[ClaudeImage]) -> Checked<Vec<u8>> {
+    let mut content = Vec::with_capacity(images.len() + 1);
+    content.push(serde_json::json!({ "type": "text", "text": prompt }));
+    for img in images {
+        content.push(serde_json::json!({
+            "type": "image",
+            "source": {
+                "type": "base64",
+                "media_type": img.mime_type,
+                "data": img.data,
+            }
+        }));
+    }
+    let line = serde_json::json!({
+        "type": "user",
+        "message": {
+            "role": "user",
+            "content": content,
+        }
+    });
+    let mut bytes = serde_json::to_vec(&line).map_err(|_| FAILED)?;
+    bytes.push(b'\n');
+    Ok(bytes)
+}
+
+/// Parses either a single `--output-format json` envelope or the final `type == "result"` line
+/// from `--output-format stream-json`, normalizing minor schema quirks (e.g. empty `arguments`
+/// or brief tool narration in `text`) so valid Claude tool calls are never rejected.
+pub fn parse_claude_output(stdout: &str) -> Checked<ClaudeReply> {
+    let trimmed = stdout.trim();
+    let envelope: Value = if let Ok(v) = serde_json::from_str::<Value>(trimmed) {
+        v
+    } else {
+        trimmed
+            .lines()
+            .rev()
+            .filter_map(|line| serde_json::from_str::<Value>(line.trim()).ok())
+            .find(|v| v.get("type").and_then(Value::as_str) == Some("result"))
+            .ok_or(FAILED)?
+    };
+    let mut payload = envelope
+        .get("structured_output")
+        .cloned()
+        .or_else(|| {
+            envelope
+                .get("result")
+                .and_then(Value::as_str)
+                .and_then(|s| serde_json::from_str::<Value>(s).ok())
+        })
+        .ok_or(FAILED)?;
+    if let Some(obj) = payload.as_object_mut() {
+        let kind = obj
+            .get("kind")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        if let Some(Value::String(args)) = obj.get_mut("arguments") {
+            if args.trim().is_empty() {
+                *args = "{}".to_string();
+            }
+        }
+        if kind == "tool" {
+            if let Some(Value::String(t)) = obj.get_mut("text") {
+                if !t.is_empty() {
+                    t.clear();
+                }
+            }
+        } else if kind == "answer" {
+            if let Some(Value::String(tool)) = obj.get_mut("tool") {
+                if !tool.is_empty() {
+                    tool.clear();
+                }
+            }
+            obj.insert("arguments".to_string(), Value::String("{}".to_string()));
+        }
+    }
+    let text = serde_json::to_string(&payload).map_err(|_| FAILED)?;
+    let usage = envelope.get("usage");
+    let input_tokens = usage
+        .and_then(|u| u.get("input_tokens"))
+        .and_then(Value::as_u64);
+    let output_tokens = usage
+        .and_then(|u| u.get("output_tokens"))
+        .and_then(Value::as_u64);
+    Ok(ClaudeReply {
+        text,
+        input_tokens,
+        output_tokens,
+        sources: Vec::new(),
+    })
 }
 
 #[tauri::command]
@@ -550,12 +695,18 @@ pub async fn xray_claude_turn(
         let compact_schema = serde_json::from_str::<Value>(SCHEMA)
             .map_err(|_| FAILED)?
             .to_string();
+        let multimodal = !turn.images.is_empty();
+        let stdin_payload = if multimodal {
+            build_multimodal_stdin(&turn.prompt, &turn.images)?
+        } else {
+            turn.prompt.as_bytes().to_vec()
+        };
         let mut cmd = claude_command(&exe);
         cmd.current_dir(env::temp_dir());
-        cmd.args(build_turn_args(&compact_schema)).arg("default");
+        cmd.args(build_turn_args(&compact_schema, multimodal));
         let (ok, stdout) = lease.job.run(
             cmd,
-            Some(turn.prompt.as_bytes()),
+            Some(&stdin_payload),
             Duration::from_millis(turn.timeout_ms),
         )?;
         if !ok || stdout.trim().is_empty() {
@@ -565,31 +716,7 @@ pub async fn xray_claude_turn(
             }
             return Err(FAILED);
         }
-        let envelope: Value = serde_json::from_str(stdout.trim()).map_err(|_| FAILED)?;
-        let payload = envelope
-            .get("structured_output")
-            .cloned()
-            .or_else(|| {
-                envelope
-                    .get("result")
-                    .and_then(Value::as_str)
-                    .and_then(|s| serde_json::from_str::<Value>(s).ok())
-            })
-            .ok_or(FAILED)?;
-        let text = serde_json::to_string(&payload).map_err(|_| FAILED)?;
-        let usage = envelope.get("usage");
-        let input_tokens = usage
-            .and_then(|u| u.get("input_tokens"))
-            .and_then(Value::as_u64);
-        let output_tokens = usage
-            .and_then(|u| u.get("output_tokens"))
-            .and_then(Value::as_u64);
-        Ok(ClaudeReply {
-            text,
-            input_tokens,
-            output_tokens,
-            sources: Vec::new(),
-        })
+        parse_claude_output(&stdout)
     })
     .await
     .map_err(|_| FAILED.to_string())?
@@ -602,13 +729,35 @@ mod tests {
 
     #[test]
     fn turn_args_isolate_mcp_settings_and_cap_effort() {
-        let args = build_turn_args("{\"type\":\"object\"}");
-        assert!(args.contains(&"--strict-mcp-config"));
-        assert!(args.contains(&"--setting-sources"));
-        assert!(args.contains(&"--disable-slash-commands"));
-        assert!(args.contains(&"--effort"));
-        assert!(args.contains(&"low"));
-        assert!(args.contains(&"--no-session-persistence"));
-        assert!(args.contains(&"--tools"));
+        let text_args = build_turn_args("{\"type\":\"object\"}", false);
+        assert!(text_args.contains(&"--strict-mcp-config"));
+        assert!(text_args.contains(&"--setting-sources"));
+        assert!(text_args.contains(&"--disable-slash-commands"));
+        assert!(text_args.contains(&"--effort"));
+        assert!(text_args.contains(&"low"));
+        assert!(text_args.contains(&"--no-session-persistence"));
+        assert!(text_args.contains(&"--tools"));
+        assert!(text_args.contains(&"json"));
+
+        let mm_args = build_turn_args("{\"type\":\"object\"}", true);
+        assert!(mm_args.contains(&"--input-format"));
+        assert!(mm_args.contains(&"stream-json"));
+        assert!(mm_args.contains(&"--verbose"));
+    }
+
+    #[test]
+    fn parse_claude_output_handles_ndjson_and_normalizes_tool_narration() {
+        let ndjson = concat!(
+            "{\"type\":\"system\",\"subtype\":\"init\"}\n",
+            "{\"type\":\"result\",\"subtype\":\"success\",\"structured_output\":{\"kind\":\"tool\",\"text\":\"Checking design now\",\"tool\":\"read_architect_design\",\"arguments\":\"\"},\"usage\":{\"input_tokens\":10,\"output_tokens\":20}}\n"
+        );
+        let reply = parse_claude_output(ndjson).expect("ndjson result parses");
+        let parsed: Value = serde_json::from_str(&reply.text).unwrap();
+        assert_eq!(parsed["kind"], "tool");
+        assert_eq!(parsed["text"], "");
+        assert_eq!(parsed["tool"], "read_architect_design");
+        assert_eq!(parsed["arguments"], "{}");
+        assert_eq!(reply.input_tokens, Some(10));
+        assert_eq!(reply.output_tokens, Some(20));
     }
 }
