@@ -48,6 +48,6 @@ test("McpConnectionButton portals WorkspaceDialog outside studio-header-actions 
   assert.match(mcp, /document\.querySelector\("\.workbench"\)\s*\?\?\s*document\.body/);
 
   const studio = readFileSync(new URL("../Studio.tsx", import.meta.url), "utf8");
-  assert.match(studio, /userNavigatedDuringHydrate/);
-  assert.match(studio, /!paneParam && !userNavigatedDuringHydrate/);
+  assert.match(studio, /runHydrationWithPaneGuard\(/);
+  assert.match(studio, /resolvePostHydrationPane\(/);
 });

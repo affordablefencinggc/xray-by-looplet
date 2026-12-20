@@ -71,7 +71,7 @@ function safeStorage(override?: Storage | null): Storage | undefined {
 /** Deterministic G0..G5 evaluation straight from persisted project stores. */
 export function evaluateProjectGates(input: GateEvaluationInput): ProjectGateVector {
   const storage = safeStorage(input.storage);
-  const projectId = input.projectId;
+  const projectId = typeof input.projectId === "string" ? input.projectId.trim() : "";
 
   // ---- G0: Project Identity & Storage Integrity ----
   const g0Ok = Boolean(projectId) && input.persistenceHydrated && !input.persistenceRecoveryBlocked && !input.persistenceError;

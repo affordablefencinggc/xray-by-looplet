@@ -41,20 +41,20 @@ export function createLiveGateEvaluator(
 ): (toolName: string, args: Record<string, unknown>) => GateRejectionPacket | null {
   return (toolName, args) => {
     const snap = getSnapshot();
-    if (!snap || !snap.job?.id) return null;
     const storage =
       getStorage !== undefined
         ? getStorage()
         : typeof localStorage !== "undefined"
           ? localStorage
           : null;
+    const rawId = typeof snap?.job?.id === "string" ? snap.job.id.trim() : "";
     const vector = evaluateProjectGates({
-      projectId: snap.job.id,
-      projectRevision: snap.job.revision,
-      persistenceHydrated: snap.persistenceHydrated,
-      persistenceRecoveryBlocked: snap.persistenceRecoveryBlocked,
-      persistenceError: snap.persistenceError,
-      job: snap.job,
+      projectId: rawId,
+      projectRevision: snap?.job?.revision ?? 0,
+      persistenceHydrated: Boolean(snap && rawId && snap.persistenceHydrated),
+      persistenceRecoveryBlocked: !snap || !rawId ? true : snap.persistenceRecoveryBlocked,
+      persistenceError: snap ? snap.persistenceError : "Workspace state snapshot is unavailable.",
+      job: snap?.job ?? null,
       storage,
     });
     return evaluateToolGateEnforcement(toolName, args, vector);

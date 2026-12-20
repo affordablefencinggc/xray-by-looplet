@@ -120,3 +120,76 @@ test("createLiveGateEvaluator enforces G4 commercial scope gate on material-pdf 
     await session.close();
   }
 });
+
+test("createLiveGateEvaluator fails closed (G0_IDENTITY BLOCK) on null snapshot, empty job.id, and whitespace job.id while keeping reads open", async () => {
+  const storage = makeMemoryStorage();
+  const cases: Array<{ label: string; getSnap: () => StudioGateSnapshot | null }> = [
+    { label: "null snapshot", getSnap: () => null },
+    {
+      label: "empty job.id",
+      getSnap: () =>
+        baseSnapshot({
+          job: { id: "", revision: 1, documents: [], calibrations: [], runs: [] },
+        }),
+    },
+    {
+      label: "whitespace job.id",
+      getSnap: () =>
+        baseSnapshot({
+          job: { id: "   ", revision: 1, documents: [], calibrations: [], runs: [] },
+        }),
+    },
+  ];
+
+  for (const c of cases) {
+    let executed = 0;
+    const evaluator = createLiveGateEvaluator(c.getSnap, () => storage);
+    const session = await connectAppMcp(
+      [
+        {
+          name: "read_project_context",
+          description: "Read context",
+          inputSchema: { type: "object" },
+          execute: async () => ({ content: [{ type: "text", text: '{"ok":true}' }] }),
+        },
+        {
+          name: "draw_architect_elements",
+          description: "Draw",
+          inputSchema: { type: "object" },
+          execute: async () => {
+            executed += 1;
+            return { content: [{ type: "text", text: '{"saved":true}' }] };
+          },
+        },
+        {
+          name: "capture_project_backup",
+          description: "Backup",
+          inputSchema: { type: "object" },
+          execute: async () => {
+            executed += 1;
+            return { content: [{ type: "text", text: '{"saved":true}' }] };
+          },
+        },
+      ],
+      { evaluateGate: evaluator },
+    );
+    try {
+      const readRes = await session.client.callTool({ name: "read_project_context", arguments: {} });
+      assert.notEqual(readRes.isError, true, `${c.label}: read must remain allowed`);
+
+      const drawRes = await session.client.callTool({ name: "draw_architect_elements", arguments: {} });
+      assert.equal(drawRes.isError, true, `${c.label}: draw must fail closed`);
+      const drawBody = JSON.parse((drawRes.content as Array<{ text: string }>)[0]!.text);
+      assert.equal(drawBody.status, "blocked-by-gate");
+      assert.equal(drawBody.blockedBy, "G0_IDENTITY");
+
+      const backupRes = await session.client.callTool({ name: "capture_project_backup", arguments: {} });
+      assert.equal(backupRes.isError, true, `${c.label}: backup must fail closed`);
+      const backupBody = JSON.parse((backupRes.content as Array<{ text: string }>)[0]!.text);
+      assert.equal(backupBody.blockedBy, "G0_IDENTITY");
+      assert.equal(executed, 0, `${c.label}: governed tools must never execute`);
+    } finally {
+      await session.close();
+    }
+  }
+});

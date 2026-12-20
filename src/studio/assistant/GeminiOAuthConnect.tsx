@@ -19,7 +19,7 @@ const messages: Record<State, string> = {
   signedOut: "Sign in with your Google account in your browser to use Gemini without an API key.",
   pending: "Waiting for Google sign-in. Finish in your browser, then return to X-Ray.",
   connected: "Gemini is connected to X-Ray via your Google account (no API key).",
-  unavailable: "Install Google Gemini CLI (`npm i -g @google/gemini-cli`) on this computer to enable one-click Google sign-in.",
+  unavailable: "Gemini Google-account sign-in needs the X-Ray desktop app and Google Gemini CLI on this computer.",
   failed: "Google sign-in did not finish. Try again in your browser.",
   offline: "Could not check Gemini CLI sign-in on this computer.",
   off: "AI is off for this project. You can turn it on in Settings → Administration.",
