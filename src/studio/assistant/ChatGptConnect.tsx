@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { CheckCircle2, ExternalLink, MessageCircle, RefreshCw } from "lucide-react";
+import { CheckCircle2, Download, ExternalLink, MessageCircle, RefreshCw } from "lucide-react";
 import { isProjectAiOff, subscribeAiPrivacy } from "../aiPrivacy";
 import { isProjectActivityBusy, useProjectActivity } from "../projectActivity";
 import { useStudio } from "../store";
 import { chatGptConnection } from "./chatGptConnection";
+import { ensureMcpHostConnected, isDesktopApp, setupAiProviderRuntime } from "./mcpHosts";
 import { useAssistantProvider } from "./provider";
 import "./providerSwitch.css";
 
@@ -83,25 +84,34 @@ const messages: Record<State, string> = {
   signedOut: "Sign in through your browser to use ChatGPT in Live Assistant. No API key needed.",
   pending: "Waiting for sign-in. Finish in your browser, then return to X-Ray.",
   connected: "ChatGPT is connected to X-Ray on this computer.",
-  unavailable: "ChatGPT needs the local X-Ray server or desktop app and Codex on this computer.",
+  unavailable: "ChatGPT sign-in isn't set up on this computer yet. Click Set up & Sign in for 1-click setup (no terminal needed).",
   failed: "Sign-in did not finish. Try again in your browser.",
   offline: "Could not check the connection. Check that X-Ray is running locally and try again.",
   off: "AI is off for this project. You can turn it on in Settings → Administration.",
 };
 
-export function ChatGptCard({ mode, state, working, busy, selected, onAction }: {
+export function ChatGptCard({ mode, state, working, busy, selected, onAction, setupNote, settingUp, onSetup }: {
   mode: Mode; state: State; working: boolean; busy: boolean; selected: boolean;
   onAction: (action: Action | "use") => void;
+  setupNote?: string;
+  settingUp?: boolean;
+  onSetup?: () => void;
 }) {
   const compact = mode === "compact";
   const connected = state === "connected";
   if (compact && (connected || state === "off" || state === "checking")) return null;
   const login = state === "signedOut" || state === "failed";
   const retry = state === "unavailable" || state === "offline";
-  const disabled = working || busy;
+  const disabled = working || busy || Boolean(settingUp);
+  const desktop = typeof isDesktopApp === "function" && isDesktopApp();
+  const statusText =
+    setupNote ||
+    (state === "unavailable" && !desktop
+      ? "Open the X-Ray desktop app for 1-click ChatGPT browser sign-in (no API key needed)."
+      : messages[state]);
   return <section className={`chatgpt-connect${compact ? " is-compact" : ""}`} aria-label="ChatGPT connection" data-state={state}>
     {!compact && <h3>{connected ? <CheckCircle2 size={18} /> : <MessageCircle size={18} />} ChatGPT</h3>}
-    {(!compact || state !== "signedOut") && <p role="status">{messages[state]}</p>}
+    {(!compact || state !== "signedOut") && <p role="status">{statusText}</p>}
     {state !== "checking" && <div className="chatgpt-connect-actions">
       {state === "off" && <button className="chatgpt-primary" type="button" disabled>Connect ChatGPT</button>}
       {login && <button className="chatgpt-primary" type="button" disabled={disabled} onClick={() => onAction("login")}>
@@ -109,6 +119,9 @@ export function ChatGptCard({ mode, state, working, busy, selected, onAction }: 
       </button>}
       {compact && state === "signedOut" && <small>Browser sign-in · No API key</small>}
       {state === "pending" && <button type="button" disabled={working} onClick={() => onAction("cancel")}>Cancel sign-in</button>}
+      {state === "unavailable" && onSetup && isDesktopApp() && <button className="chatgpt-primary" type="button" disabled={disabled} onClick={onSetup}>
+        <Download size={15} /> {settingUp ? "Setting up ChatGPT…" : "Set up & Sign in"}
+      </button>}
       {retry && <button type="button" disabled={disabled} onClick={() => onAction("status")}><RefreshCw size={15} /> Check again</button>}
       {connected && <>
         {(mode === "dialog" || !selected) && <button className="chatgpt-primary" type="button" disabled={disabled} onClick={() => onAction("use")}>
@@ -129,6 +142,8 @@ export function ChatGptConnect({ mode, onReady, disabled = false }: { mode: Mode
   current.current = { onReady, disabled };
   const controller = useRef<ReturnType<typeof createChatGptPanel> | null>(null);
   const [view, setView] = useState<{ state: State; working: boolean }>({ state: "checking", working: false });
+  const [settingUp, setSettingUp] = useState(false);
+  const [setupNote, setSetupNote] = useState("");
   useEffect(() => {
     if (aiOff) return;
     setView({ state: "checking", working: false });
@@ -141,6 +156,7 @@ export function ChatGptConnect({ mode, onReady, disabled = false }: { mode: Mode
       render: (state, working) => setView({ state, working }),
       select: () => {
         useAssistantProvider.getState().setProvider("chatgpt");
+        void ensureMcpHostConnected("codex");
         current.current.onReady();
       },
       changed: () => window.dispatchEvent(new Event(CHATGPT_CONNECTION_CHANGED)),
@@ -157,6 +173,24 @@ export function ChatGptConnect({ mode, onReady, disabled = false }: { mode: Mode
       window.removeEventListener(CHATGPT_CONNECTION_CHANGED, check);
     };
   }, [projectId, aiOff]);
+
+  async function handleOneClickSetup() {
+    setSettingUp(true);
+    setSetupNote("Setting up ChatGPT sign-in automatically (no terminal needed)…");
+    const res = await setupAiProviderRuntime("chatgpt");
+    setSettingUp(false);
+    setSetupNote(
+      res.ok
+        ? "ChatGPT sign-in is ready — opening browser…"
+        : "Automatic ChatGPT setup could not finish on this computer. Check your connection and try again.",
+    );
+    if (res.ok) {
+      await ensureMcpHostConnected("codex");
+      await controller.current?.run("login");
+    }
+  }
+
   return <ChatGptCard mode={mode} state={aiOff ? "off" : view.state} working={view.working} busy={busy || disabled}
-    selected={selected} onAction={action => void controller.current?.run(action)} />;
+    selected={selected} setupNote={setupNote} settingUp={settingUp} onSetup={() => void handleOneClickSetup()}
+    onAction={action => void controller.current?.run(action)} />;
 }

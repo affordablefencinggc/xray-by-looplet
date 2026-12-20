@@ -9,6 +9,7 @@ pub mod claude;
 pub mod gemini_oauth;
 mod handover;
 mod material_ai;
+pub mod mcp_hosts;
 pub mod mcp_http;
 mod minimax_ai;
 mod voice;
@@ -1298,6 +1299,10 @@ pub fn run() {
             mcp_http::xray_mcp_http_configure,
             mcp_http::xray_mcp_http_register_tools,
             mcp_http::xray_mcp_http_respond,
+            mcp_hosts::xray_mcp_hosts_status,
+            mcp_hosts::xray_mcp_host_connect,
+            mcp_hosts::xray_mcp_connect_all,
+            mcp_hosts::xray_ai_cli_setup,
             minimax_ai::xray_minimax_status,
             minimax_ai::xray_minimax_turn,
             minimax_ai::xray_configure_minimax,

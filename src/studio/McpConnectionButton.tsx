@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Copy, ExternalLink, Plug, RefreshCw, ShieldCheck } from "lucide-react";
+import { Check, CheckCircle2, Copy, ExternalLink, Plug, RefreshCw, ShieldCheck, Zap } from "lucide-react";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 import { ChatGptConnect } from "./assistant/ChatGptConnect";
 import { ClaudeConnect } from "./assistant/ClaudeConnect";
@@ -13,6 +13,14 @@ import {
   type McpGrantLevel,
   type McpToolGroupLevel,
 } from "./assistant/mcpGovernance";
+import {
+  MCP_HOSTS_CHANGED_EVENT,
+  connectAllInstalledMcpHosts,
+  listMcpHosts,
+  setMcpHostConnected,
+  type McpHostId,
+  type McpHostStatus,
+} from "./assistant/mcpHosts";
 import { buildXrayConnectRecipes, XRAY_CONNECT_TEST_QUESTION } from "./assistant/mcpConnectRecipes";
 import { useLiveAssistant } from "./liveAssistantState";
 import { GLOSSARY } from "./glossary";
@@ -40,6 +48,9 @@ export function McpConnectionButton() {
   const [standaloneDesktop, setStandaloneDesktop] = useState(false);
   const [localHttp, setLocalHttp] = useState<LocalMcpStatus | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [hosts, setHosts] = useState<McpHostStatus[]>([]);
+  const [busyHostId, setBusyHostId] = useState<string | null>(null);
+  const [hostNote, setHostNote] = useState("");
 
   const policy = useMcpGovernance((s) => s.policy);
   const setGrantLevel = useMcpGovernance((s) => s.setGrantLevel);
@@ -60,23 +71,78 @@ export function McpConnectionButton() {
     }
   }
 
+  async function refreshHosts() {
+    if (!isNativeDesktop()) return;
+    const list = await listMcpHosts();
+    setHosts(list);
+  }
+
+  async function toggleHost(hostId: McpHostId, connect: boolean) {
+    setBusyHostId(hostId);
+    setHostNote("");
+    try {
+      const updated = await setMcpHostConnected(hostId, connect);
+      if (updated) {
+        setHosts((prev) => prev.map((h) => (h.id === updated.id ? updated : h)));
+        setHostNote(
+          connect
+            ? `${updated.name} is now connected to X-Ray. Start a new chat in ${updated.name} to use X-Ray tools.`
+            : `Disconnected X-Ray from ${updated.name}.`,
+        );
+      }
+    } catch (error) {
+      setHostNote(error instanceof Error ? error.message : "Could not update app connection.");
+    } finally {
+      setBusyHostId(null);
+    }
+  }
+
+  async function connectAllHosts() {
+    setBusyHostId("__all__");
+    setHostNote("");
+    try {
+      const updated = await connectAllInstalledMcpHosts();
+      setHosts(updated);
+      const count = updated.filter((h) => h.connected).length;
+      setHostNote(
+        count > 0
+          ? `Connected ${count} AI ${count === 1 ? "app" : "apps"} to live X-Ray MCP — no terminal commands needed.`
+          : "No installed AI apps were detected automatically. Click Connect beside any app below to pre-configure it.",
+      );
+    } catch (error) {
+      setHostNote(error instanceof Error ? error.message : "Could not connect installed AI apps.");
+    } finally {
+      setBusyHostId(null);
+    }
+  }
+
   useEffect(() => {
     if (!open || !isNativeDesktop()) return;
     let active = true;
-    void (async () => {
+    const sync = async () => {
       try {
         const { invoke } = await import("@tauri-apps/api/core");
-        const st = await invoke<LocalMcpStatus>("xray_mcp_http_configure", {
-          grantLevel: policy.grantLevel,
-          planMode: policy.planMode,
-        });
-        if (active) setLocalHttp(st);
+        const [st, hostList] = await Promise.all([
+          invoke<LocalMcpStatus>("xray_mcp_http_configure", {
+            grantLevel: policy.grantLevel,
+            planMode: policy.planMode,
+          }),
+          listMcpHosts(),
+        ]);
+        if (active) {
+          setLocalHttp(st);
+          setHosts(hostList);
+        }
       } catch {
         /* ignore */
       }
-    })();
+    };
+    void sync();
+    const onHostsChanged = () => void refreshHosts();
+    window.addEventListener(MCP_HOSTS_CHANGED_EVENT, onHostsChanged);
     return () => {
       active = false;
+      window.removeEventListener(MCP_HOSTS_CHANGED_EVENT, onHostsChanged);
     };
   }, [open, policy.grantLevel, policy.planMode]);
 
@@ -201,6 +267,139 @@ export function McpConnectionButton() {
             </section>
 
             <section
+              aria-label="One-click connect AI apps"
+              style={{
+                display: "grid",
+                gap: "10px",
+                padding: "14px",
+                borderRadius: "10px",
+                border: "1px solid var(--color-line)",
+                background: "var(--color-paper, #faf8f3)",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
+                <strong style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                  <Zap size={16} /> 2. Connect your AI apps (1 click, no terminal)
+                </strong>
+                {isNativeDesktop() && (
+                  <div style={{ display: "inline-flex", gap: "6px", flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      className="pill"
+                      disabled={busyHostId !== null}
+                      onClick={() => void connectAllHosts()}
+                    >
+                      <Plug size={14} />
+                      {busyHostId === "__all__" ? "Connecting…" : "Connect all detected"}
+                    </button>
+                    <button
+                      type="button"
+                      className="pill"
+                      disabled={busyHostId !== null}
+                      aria-label="Refresh detected AI apps"
+                      onClick={() => void refreshHosts()}
+                    >
+                      <RefreshCw size={14} />
+                    </button>
+                  </div>
+                )}
+              </div>
+              <p style={{ margin: 0, fontSize: "13px", opacity: 0.8 }}>
+                X-Ray configures your AI apps automatically — no copying URLs or typing terminal commands. Connected apps
+                drive your open 2D/3D workspace directly under your safety controls below.
+              </p>
+              {hostNote && (
+                <p role="status" style={{ margin: 0, fontSize: "12px", fontWeight: 600, color: "#15803d" }}>
+                  {hostNote}
+                </p>
+              )}
+              {isNativeDesktop() ? (
+                <div style={{ display: "grid", gap: "8px" }}>
+                  {hosts.map((host) => {
+                    const busy = busyHostId === host.id || busyHostId === "__all__";
+                    return (
+                      <div
+                        key={host.id}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: "10px",
+                          padding: "8px 10px",
+                          borderRadius: "8px",
+                          border: "1px solid var(--color-line)",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <strong style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                            {host.connected && <CheckCircle2 size={14} color="#15803d" />}
+                            {host.name}
+                          </strong>{" "}
+                          <small
+                            style={{
+                              fontWeight: 600,
+                              color: host.connected ? "#15803d" : host.installed ? "inherit" : undefined,
+                              opacity: host.connected ? 1 : 0.72,
+                            }}
+                          >
+                            · {host.connected ? "Connected" : host.installed ? "Detected" : "Not installed"}
+                          </small>
+                          <div style={{ fontSize: "12px", opacity: 0.78 }}>{host.detail}</div>
+                        </div>
+                        <button
+                          type="button"
+                          className="pill"
+                          disabled={busy}
+                          onClick={() => void toggleHost(host.id, !host.connected)}
+                        >
+                          {busy ? "Saving…" : host.connected ? "Disconnect" : "Connect"}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div style={{ display: "grid", gap: "8px" }}>
+                  {recipes
+                    .filter((r) => r.primary.kind === "link")
+                    .map((recipe) => (
+                      <div
+                        key={recipe.id}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: "10px",
+                          padding: "8px 10px",
+                          borderRadius: "8px",
+                          border: "1px solid var(--color-line)",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <div style={{ minWidth: 0 }}>
+                          <strong>{recipe.name}</strong> <small style={{ opacity: 0.7 }}>· 1 click</small>
+                          <div style={{ fontSize: "12px", opacity: 0.78 }}>{recipe.enableInChatHint}</div>
+                        </div>
+                        <a
+                          className="pill"
+                          href={recipe.primary.value}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <ExternalLink size={14} /> {recipe.primary.label}
+                        </a>
+                      </div>
+                    ))}
+                  <small style={{ opacity: 0.75 }}>
+                    Open X-Ray Desktop for automatic 1-click connection to Claude Code, Claude Desktop, Gemini CLI, Codex,
+                    Cursor, and VS Code.
+                  </small>
+                </div>
+              )}
+            </section>
+
+            <section
               aria-label="MCP server governance"
               style={{
                 display: "grid",
@@ -213,13 +412,13 @@ export function McpConnectionButton() {
             >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
                 <strong style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                  <ShieldCheck size={16} /> 2. Guided MCP Server & Governance
+                  <ShieldCheck size={16} /> 3. Guided MCP Server &amp; Governance
                 </strong>
                 <small style={{ fontWeight: 600, color: localHttp?.listening ? "#15803d" : "inherit" }}>
                   {localHttp?.listening
                     ? localHttp.webviewBridged && (localHttp.liveToolCount ?? 0) > 0
-                      ? `Live · ${endpointUrl} · ${localHttp.liveToolCount} live tools bridged`
-                      : `Live · ${endpointUrl}`
+                      ? `Live · ${localHttp.liveToolCount} live tools bridged`
+                      : "Live · Local desktop bridge"
                     : `Desktop endpoint · ${endpointUrl}`}
                 </small>
               </div>
@@ -250,14 +449,6 @@ export function McpConnectionButton() {
                   />
                   <span>Plan mode brake (preview writes without saving)</span>
                 </label>
-                <button
-                  type="button"
-                  className="pill"
-                  onClick={() => copyValue("mcp-url", endpointUrl)}
-                >
-                  {copiedId === "mcp-url" ? <Check size={14} /> : <Copy size={14} />}
-                  {copiedId === "mcp-url" ? "Copied URL" : "Copy MCP URL"}
-                </button>
               </div>
 
               <details>
@@ -303,9 +494,20 @@ export function McpConnectionButton() {
 
             <details>
               <summary style={{ cursor: "pointer", fontWeight: 600 }}>
-                3. Connect external AI apps (Claude, ChatGPT, Codex, Cursor, Gemini CLI, VS Code)
+                Manual setup &amp; advanced MCP URL
               </summary>
               <div style={{ display: "grid", gap: "8px", marginTop: "10px" }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
+                  <code style={{ fontSize: "12px" }}>{endpointUrl}</code>
+                  <button
+                    type="button"
+                    className="pill"
+                    onClick={() => copyValue("mcp-url", endpointUrl)}
+                  >
+                    {copiedId === "mcp-url" ? <Check size={14} /> : <Copy size={14} />}
+                    {copiedId === "mcp-url" ? "Copied URL" : "Copy MCP URL"}
+                  </button>
+                </div>
                 <p style={{ margin: 0, fontSize: "13px", opacity: 0.8 }}>
                   Any connected AI app calls <code>xray_bootstrap</code> first so X-Ray guides it through the right structural,
                   egress, MEP and QS steps automatically. Test question: <em>“{XRAY_CONNECT_TEST_QUESTION}”</em>
