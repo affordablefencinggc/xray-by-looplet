@@ -10,7 +10,7 @@ of the columns below.
 | Move pane | any | navigate_workspace | No pending trace or calibration |
 | Read design | sketch | navigate_workspace, read_architect_design | Workspace mounted |
 | Draw walls, openings, levels, slabs, roofs, footprint, extrude | sketch | read_architect_design, draw_architect_elements | Current revision; <=200 ops/batch; drives live CAD mouse; auto-saves |
-| Rebuild PDF plan | sketch | build_design_from_plan_trace | PDF open; call once (auto-saves; no save_project or geometry loop) |
+| Rebuild PDF plan | sketch | build_design_from_plan_trace | Open project PDF OR attached chat PDF (pass page, optional fileId); call once (auto-saves; no save_project or geometry loop) |
 | Edit or remove entities | sketch | read_architect_design, edit_architect_elements, save_project | IDs read this turn; openings stay hosted |
 | Undo design change | sketch | read_architect_design, undo_architect_change | Session history present |
 | Rename design | sketch | read_architect_design, edit_architect_elements (rename-design) | Demo marker retained |
@@ -41,4 +41,4 @@ of the columns below.
 Plan import, external quote issue/send, backup restore/delete, vertex edits, located item placement, native renders, and changing source identity/hashes/classes are UI-only. Author geometry in Sketch; view in Model via show_design_in_model.
 
 ## Large assistant attachments
-Up to 500 MB/file, 20/selection. Use read_assistant_file to list or read pages/previews/excerpts before conclusions. Attachments are references, not calibrated plans or mounted BIM models.
+Up to 500 MB/file, 20/selection. Use read_assistant_file to list or read pages/previews/excerpts, and build_design_from_plan_trace to draft Design directly from an attached PDF without re-uploading. Attachments remain uncalibrated references for takeoff until imported and calibrated in Drawings.
