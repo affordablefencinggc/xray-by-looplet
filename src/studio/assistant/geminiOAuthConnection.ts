@@ -6,7 +6,6 @@ import { AI_OFF_MESSAGE, isProjectAiOff } from "../aiPrivacy.ts";
 import { safeErrorText } from "../../lib/credentialShapes.ts";
 import { chatGptState, parseChatGptReply, prepareChatGptTurn } from "./chatGptProtocol.ts";
 import { assistantResponseSchema, type AssistantRequest } from "./contract.ts";
-import { providerEndpoint } from "./provider.ts";
 
 export const GEMINI_OAUTH_MODEL = "Gemini-OAuth";
 type ConnectionAction = "status" | "login" | "cancel" | "logout";
@@ -21,25 +20,12 @@ export async function geminiOAuthConnection(action: ConnectionAction) {
     message,
   });
   if ((action === "status" || action === "login") && isProjectAiOff()) return inactive(AI_OFF_MESSAGE);
+  if (!(typeof window !== "undefined" && "__TAURI_INTERNALS__" in window)) {
+    return inactive("Gemini Google-account sign-in runs inside the X-Ray desktop app.");
+  }
   try {
-    let data: unknown;
-    if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
-      const { invoke } = await import("@tauri-apps/api/core");
-      data = await invoke("xray_gemini_oauth_connection", { action });
-    } else {
-      const response = await fetch(providerEndpoint("gemini-oauth"), {
-        method: "POST",
-        cache: "no-store",
-        redirect: "error",
-        signal: AbortSignal.timeout(15000),
-        headers: { "Content-Type": "application/json", "X-Xray-Client": "live-assistant" },
-        body: JSON.stringify({ action }),
-      });
-      if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
-        return inactive("Gemini Google-account sign-in runs inside the X-Ray desktop app.");
-      }
-      data = await response.json();
-    }
+    const { invoke } = await import("@tauri-apps/api/core");
+    const data: unknown = await invoke("xray_gemini_oauth_connection", { action });
     const { state, message } = chatGptState.parse(data);
     const available = state === "connected";
     return {

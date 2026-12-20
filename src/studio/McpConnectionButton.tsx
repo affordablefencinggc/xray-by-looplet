@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Check, Copy, ExternalLink, Plug, RefreshCw, ShieldCheck } from "lucide-react";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 import { ChatGptConnect } from "./assistant/ChatGptConnect";
@@ -107,7 +108,7 @@ export function McpConnectionButton() {
         setStatus(
           isNativeDesktop()
             ? "Use the live local Streamable HTTP MCP endpoint above (http://127.0.0.1:47821/mcp) to connect Claude Code, Codex, Cursor, VS Code or Gemini CLI."
-            : "External stdio MCP is not enabled on this hosted web server. Use the built-in Live Assistant, or run X-Ray Desktop to expose local MCP.",
+            : "External stdio MCP requires the local X-Ray server. Use the built-in Live Assistant, or run X-Ray Desktop to expose local MCP.",
         );
         return;
       }
@@ -166,8 +167,10 @@ export function McpConnectionButton() {
       >
         <Plug size={16} /> MCP
       </button>
-      {open && (
-        <WorkspaceDialog title={`AI & MCP connections · ${XRAY_MCP_CATALOG_VERSION}`} onClose={() => setOpen(false)}>
+      {open &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <WorkspaceDialog title={`AI & MCP connections · ${XRAY_MCP_CATALOG_VERSION}`} onClose={() => setOpen(false)}>
           <div className="mcp-connection-body" style={{ display: "grid", gap: "14px" }}>
             <section aria-label="One-click provider login" style={{ display: "grid", gap: "10px" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
@@ -406,8 +409,9 @@ export function McpConnectionButton() {
               )}
             </details>
           </div>
-        </WorkspaceDialog>
-      )}
+        </WorkspaceDialog>,
+          document.querySelector(".workbench") ?? document.body,
+        )}
     </>
   );
 }

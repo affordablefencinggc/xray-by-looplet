@@ -417,7 +417,13 @@ function StudioContent() {
   }, []);
 
   useEffect(() => {
+    const paneBeforeHydrate = useStudio.getState().pane;
+    let userNavigatedDuringHydrate = false;
+    const unsubPane = useStudio.subscribe((state) => {
+      if (state.pane !== paneBeforeHydrate) userNavigatedDuringHydrate = true;
+    });
     void s.hydratePersistence().then(() => {
+      unsubPane();
       const qs = new URLSearchParams(window.location.search);
       const paneParam = qs.get("pane");
       const discParam = qs.get("discipline");
@@ -489,7 +495,7 @@ function StudioContent() {
       }
       if (validPane) {
         s.setPane(validPane);
-      } else if (!paneParam) {
+      } else if (!paneParam && !userNavigatedDuringHydrate) {
         // Where the app opens: an explicit link first, then the screen the person was last on in this project, then demo showcase (first visit) / role preset / Drawings.
         const last = readLastPane(window.localStorage, useStudio.getState().job.id);
         if (last) { if (last !== useStudio.getState().pane) s.setPane(last); }
@@ -503,7 +509,10 @@ function StudioContent() {
           return;
         } else { const preset = loadRolePreset(); if (preset !== "everyone") s.setPane(landingPane(preset)); }
       }
+    }).finally(() => {
+      unsubPane();
     });
+    return () => { unsubPane(); };
   }, [s.hydratePersistence, s.setPane]);
 
   // #35, #36: Trigger open-plan, starter-templates, and prepared sample hubs/commands cleanly across panes.
