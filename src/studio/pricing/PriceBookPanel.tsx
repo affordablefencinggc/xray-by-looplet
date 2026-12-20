@@ -677,9 +677,9 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     const url = URL.createObjectURL(new Blob([file.bytes.slice().buffer], { type: file.mime }));
     const link = document.createElement("a"); link.href = url; link.download = file.name; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  async function persistQuoteDetailsIfChanged() {
+  async function persistQuoteDetailsIfChanged(): Promise<PriceBookLibrary> {
     const days = Number(validDays);
-    if (!Number.isInteger(days) || days < 1 || days > 365) return;
+    if (!Number.isInteger(days) || days < 1 || days > 365) return library;
     const candidate = {
       from: from.trim(),
       ...(abn.trim() ? { abn: abn.trim() } : {}),
@@ -690,7 +690,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       validDays: days,
       notes: notes.trim(),
     };
-    if (!candidate.from && !candidate.customer && !candidate.siteAddress && !candidate.notes) return;
+    if (!candidate.from && !candidate.customer && !candidate.siteAddress && !candidate.notes) return library;
     const prev = library.quoteDetails;
     if (
       prev &&
@@ -703,30 +703,34 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       prev.validDays === candidate.validDays &&
       prev.notes === candidate.notes
     ) {
-      return;
+      return library;
     }
     try {
       const nextLib = setSavedQuoteDetails(library, candidate);
       lastPersistedDetailsRef.current = JSON.stringify(nextLib.quoteDetails ?? null);
-      await onSave(nextLib, "Quote header details saved to project.");
+      const saved = await onSave(nextLib, "Quote header details saved to project.");
+      return saved ? nextLib : library;
     } catch {
       /* ignore transient validation error during partial edit */
+      return library;
     }
   }
   async function prepareFiles(snapshot?: QuoteDraft) {
-    const draft = snapshot ?? buildQuoteDraft(library, details, register, new Date(), takeoffOffers);
+    if (!snapshot) {
+      buildQuoteDraft(library, details, register, new Date(), takeoffOffers);
+    }
+    const activeLib = snapshot ? library : await persistQuoteDetailsIfChanged();
+    const activeSignature = JSON.stringify([activeLib, register, details, linkedOffers]);
+    const draft = snapshot ?? buildQuoteDraft(activeLib, details, register, new Date(), takeoffOffers);
     try {
       localStorage.setItem(QUOTE_FROM_KEY, draft.from);
       if (abn.trim()) localStorage.setItem("xray:quote-abn:v1", abn.trim());
       if (licenceNumber.trim()) localStorage.setItem("xray:quote-licence:v1", licenceNumber.trim());
     } catch { /* per-device convenience only */ }
     // A draft prints the composed estimate the review shows, so the review, the draft and the sealed quote have one total; an issued quote prints its own record.
-    const files = quoteHandoverFiles(draft, await quoteDraftPdf(draft, snapshot ? null : composeEstimate(library, sealCurrency || null)));
-    if (!snapshot && currentSignature.current !== signature) throw Error("The worksheet or quote details changed. Prepare the updated quote again.");
+    const files = quoteHandoverFiles(draft, await quoteDraftPdf(draft, snapshot ? null : composeEstimate(activeLib, sealCurrency || null)));
+    if (!snapshot && currentSignature.current !== activeSignature && currentSignature.current !== signature) throw Error("The worksheet or quote details changed. Prepare the updated quote again.");
     setLastDraft(draft);
-    if (!snapshot) {
-      void persistQuoteDetailsIfChanged();
-    }
     return { draft, files };
   }
   async function run(action: "pdf" | "package" | "folder" | "share", snapshot?: QuoteDraft) {
@@ -758,12 +762,17 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
     } catch (error) { note(priceBookError(error), true); }
     finally { setWorking(false); }
   }
-  function reviewForIssue() {
+  async function reviewForIssue() {
+    if (disabled || working) return;
+    setWorking(true);
     try {
-      setReview({ signature, quote: buildQuoteDraft(library, details, register, new Date(), takeoffOffers) });
-      void persistQuoteDetailsIfChanged();
+      buildQuoteDraft(library, details, register, new Date(), takeoffOffers);
+      const activeLib = await persistQuoteDetailsIfChanged();
+      const activeSignature = JSON.stringify([activeLib, register, details, linkedOffers]);
+      setReview({ signature: activeSignature, quote: buildQuoteDraft(activeLib, details, register, new Date(), takeoffOffers) });
     }
     catch (error) { note(priceBookError(error), true); }
+    finally { setWorking(false); }
   }
   async function markIssued() {
     if (!currentReview || disabled || working) return;
@@ -928,7 +937,14 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
   <details className="price-review" aria-label="Draft quote"><summary>Prepare a draft quote PDF</summary>
     {units === "imperial" && <p className="price-help" data-quote-units>The quote lists quantities and rates as saved, in metric (m, m2, m3).</p>}
     <p className="price-help">Uses the current priced worksheet. Review the quote before marking it as issued. An issued quote keeps a frozen copy of its quantities, rates and details; use a new reference for a revision.</p>
-    <div className="price-fields" onBlur={(e) => { if (e.currentTarget.contains(e.relatedTarget as Node | null)) return; if (!disabled && !working) void persistQuoteDetailsIfChanged(); }}>
+    <div className="price-fields" onBlur={(e) => {
+      const nextTarget = e.relatedTarget as Node | null;
+      if (e.currentTarget.contains(nextTarget)) return;
+      // Do not start an async save (which sets busy=true and disables action buttons before mouseup/click)
+      // when focus moves directly to an action inside the Draft quote card; those actions persist details themselves.
+      if (nextTarget && e.currentTarget.closest('details[aria-label="Draft quote"]')?.contains(nextTarget)) return;
+      if (!disabled && !working) void persistQuoteDetailsIfChanged();
+    }}>
       <label>Your business<input aria-label="Quote from" maxLength={200} value={from} onChange={e => setFrom(e.target.value)} placeholder="Business name shown on the quote" /></label>
       <label>ABN (optional)<input aria-label="Quote ABN" maxLength={40} value={abn} onChange={e => setAbn(e.target.value)} placeholder="e.g. 12 345 678 901" /></label>
       <label>Builder / trade licence (optional)<input aria-label="Quote licence number" maxLength={60} value={licenceNumber} onChange={e => setLicenceNumber(e.target.value)} placeholder="e.g. QBCC 1234567" /></label>
