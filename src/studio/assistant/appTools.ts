@@ -2244,18 +2244,23 @@ export const appTools: AppTool[] = createAppTools({
   sourceBuilding: query => readCatalogSourceBuilding(query),
   setModelDisplay: async (expectedJobId, _designRevision, mode, sceneSha256) => {
     studioModule ??= await import("../store.ts");
-    const deadline = performance.now() + 8000;
+    const deadline = performance.now() + 15000;
     let clicked = false;
+    let requestedBuildingView = false;
     while (performance.now() < deadline) {
       const state = studioModule.useStudio.getState();
       if (state.job.id !== expectedJobId || state.pane !== "model") throw Error("Project or pane changed before display selection.");
       const canvas = document.querySelector<HTMLCanvasElement>(".building-canvas canvas");
+      if (!canvas && !requestedBuildingView && typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("xray:open-model-view", { detail: { target: "building-viewer" } }));
+        requestedBuildingView = true;
+      }
       if (canvas?.dataset.sceneSha256 === sceneSha256) {
         const button = [...document.querySelectorAll<HTMLButtonElement>(".building-toolbar button")].find(b => b.textContent?.trim().toLowerCase() === mode);
         if (canvas.dataset.displayMode === mode && (!button || button.getAttribute("aria-pressed") === "true")) return;
         if (button && !clicked && !button.disabled) { button.click(); clicked = true; }
       }
-      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      await new Promise<void>(resolve => setTimeout(resolve, 60));
     }
     throw Error("The design is saved, but the 3D viewer display mode was not confirmed automatically. Do not retry show_design_in_model repeatedly; report what is saved in Design and stop.");
   },
@@ -2267,6 +2272,9 @@ export const appTools: AppTool[] = createAppTools({
     if (scene === null && state.designedBuilding && !isDesignedBuildingCurrent(state.designedBuildingScope, state.job.id, state.job.activeDocumentId, state.activePlanBinary?.sha256 ?? null))
       throw Error("The retained model belongs to another project or drawing and was preserved.");
     state.setDesignedBuilding(scene);
+    if (scene !== null && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("xray:open-model-view", { detail: { target: "building-viewer" } }));
+    }
   },
   storage: typeof localStorage === "undefined" ? undefined : localStorage,
   sheetChanged: key => { void import("../useSheetLifecycle.ts").then(module => module.notifySheetLifecycleChanged(key)); },
