@@ -443,15 +443,39 @@ fn gemini_command(exe: &Path) -> Command {
     Command::new(exe)
 }
 
+fn normalize_turn_json(mut val: Value) -> Option<String> {
+    let kind = val.get("kind").and_then(Value::as_str)?.to_string();
+    if let Some(obj) = val.as_object_mut() {
+        if kind == "tool" {
+            let empty_args = obj
+                .get("arguments")
+                .and_then(Value::as_str)
+                .map(|s| s.trim().is_empty())
+                .unwrap_or(true);
+            if empty_args {
+                obj.insert("arguments".into(), Value::String("{}".into()));
+            }
+            if obj.get("text").and_then(Value::as_str).is_some_and(|s| !s.is_empty()) {
+                obj.insert("text".into(), Value::String(String::new()));
+            }
+        }
+    }
+    Some(val.to_string())
+}
+
 pub fn extract_json_payload(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return None;
     }
-    // Try direct JSON envelope from `gemini --output-format json`
-    if let Ok(val) = serde_json::from_str::<Value>(trimmed) {
+    // Try direct JSON envelope from `gemini --output-format json` (tolerate leading log lines)
+    let json_candidate = trimmed
+        .find('{')
+        .map(|i| &trimmed[i..])
+        .unwrap_or(trimmed);
+    if let Ok(val) = serde_json::from_str::<Value>(json_candidate) {
         if val.get("kind").is_some() {
-            return Some(val.to_string());
+            return normalize_turn_json(val);
         }
         if let Some(resp) = val.get("response").and_then(Value::as_str) {
             if let Some(inner) = extract_json_payload(resp) {
@@ -467,7 +491,7 @@ pub fn extract_json_payload(raw: &str) -> Option<String> {
         .trim();
     if let Ok(val) = serde_json::from_str::<Value>(cleaned) {
         if val.get("kind").is_some() {
-            return Some(val.to_string());
+            return normalize_turn_json(val);
         }
     }
     // Locate first balanced JSON object containing `"kind"`
@@ -477,11 +501,23 @@ pub fn extract_json_payload(raw: &str) -> Option<String> {
         let slice = &cleaned[start..=end];
         if let Ok(val) = serde_json::from_str::<Value>(slice) {
             if val.get("kind").is_some() {
-                return Some(val.to_string());
+                return normalize_turn_json(val);
             }
         }
     }
     None
+}
+
+fn build_gemini_turn_args() -> [&'static str; 7] {
+    [
+        "--skip-trust",
+        "-m",
+        "gemini-2.5-flash",
+        "-p",
+        "",
+        "--output-format",
+        "json",
+    ]
 }
 
 fn auth(state: GeminiOAuthState, action: &str) -> Checked<GeminiOAuthConnection> {
@@ -511,7 +547,7 @@ fn auth(state: GeminiOAuthState, action: &str) -> Checked<GeminiOAuthConnection>
                     true
                 } else {
                     let mut cmd = gemini_command(&exe_bg);
-                    cmd.args(["-p", "Reply OK", "--output-format", "json"]);
+                    cmd.args(["--skip-trust", "-p", "Reply OK", "--output-format", "json"]);
                     let _ = lease.job.run(cmd, None, Duration::from_secs(300));
                     has_valid_oauth_creds()
                 };
@@ -596,7 +632,7 @@ pub async fn xray_gemini_oauth_turn(
             turn.prompt
         );
         let mut cmd = gemini_command(&exe);
-        cmd.args(["-p", "", "--output-format", "json"]);
+        cmd.args(build_gemini_turn_args());
         let (ok, stdout) = lease.job.run(
             cmd,
             Some(strict_prompt.as_bytes()),
@@ -606,7 +642,12 @@ pub async fn xray_gemini_oauth_turn(
             return Err(FAILED);
         }
         let text = extract_json_payload(&stdout).ok_or(FAILED)?;
-        let envelope: Option<Value> = serde_json::from_str(stdout.trim()).ok();
+        let json_slice = stdout
+            .trim()
+            .find('{')
+            .map(|i| &stdout.trim()[i..])
+            .unwrap_or(stdout.trim());
+        let envelope: Option<Value> = serde_json::from_str(json_slice).ok();
         let stats = envelope
             .as_ref()
             .and_then(|v| v.get("stats"))
@@ -639,4 +680,29 @@ pub async fn xray_gemini_oauth_turn(
     .await
     .map_err(|_| FAILED.to_string())?
     .map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn turn_args_skip_trust_and_use_fast_model() {
+        let args = build_gemini_turn_args();
+        assert!(args.contains(&"--skip-trust"));
+        assert!(args.contains(&"--output-format"));
+        assert!(args.contains(&"json"));
+        assert!(args.contains(&"-m"));
+    }
+
+    #[test]
+    fn extract_json_normalizes_tool_arguments_and_preamble() {
+        let raw = "Notice line\n{\"response\":\"```json\\n{\\\"kind\\\":\\\"tool\\\",\\\"text\\\":\\\"Checking\\\",\\\"tool\\\":\\\"read_project_context\\\",\\\"arguments\\\":\\\"\\\"}\\n```\"}";
+        let out = extract_json_payload(raw).expect("should extract normalized JSON");
+        let parsed: Value = serde_json::from_str(&out).unwrap();
+        assert_eq!(parsed["kind"], "tool");
+        assert_eq!(parsed["text"], "");
+        assert_eq!(parsed["tool"], "read_project_context");
+        assert_eq!(parsed["arguments"], "{}");
+    }
 }

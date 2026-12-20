@@ -592,9 +592,34 @@ fn handle_connection(mut stream: TcpStream, state: McpHttpState) -> Option<()> {
                 );
                 return Some(());
             }
+            // MCP Streamable HTTP 2025-03-26: JSON-RPC notifications (no `id`) receive 202 Accepted.
+            let is_notification = serde_json::from_str::<Value>(&body)
+                .ok()
+                .is_some_and(|v| {
+                    v.get("id").is_none()
+                        && v.get("method")
+                            .and_then(Value::as_str)
+                            .is_some_and(|m| m.starts_with("notifications/"))
+                });
+            if is_notification {
+                write_http(stream, "202 Accepted", "application/json; charset=utf-8", "");
+                return Some(());
+            }
             let reply = handle_mcp_rpc(&body, &state);
             let json_body = reply.to_string();
             write_http(stream, "200 OK", "application/json; charset=utf-8", &json_body);
+        }
+        ("GET", "/mcp") => {
+            // Streamable HTTP spec: 405 tells clients server-initiated SSE stream is not offered.
+            write_http(
+                stream,
+                "405 Method Not Allowed",
+                "application/json; charset=utf-8",
+                r#"{"ok":false,"error":"GET /mcp SSE stream is not enabled; use POST /mcp."}"#,
+            );
+        }
+        ("DELETE", "/mcp") => {
+            write_http(stream, "204 No Content", "application/json; charset=utf-8", "");
         }
         _ => {
             write_http(
