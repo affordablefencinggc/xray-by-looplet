@@ -759,7 +759,7 @@ fn parse_reply(stdout: &str, allow_web_search: bool) -> Checked<Reply> {
                     || !["text", "tool", "arguments"]
                         .iter()
                         .all(|key| reply[*key].is_string())
-                    || reply.as_object().map_or(true, |fields| fields.len() != 4)
+                    || reply.as_object().is_none_or(|fields| fields.len() != 4)
                 {
                     return Err(FAILED);
                 }

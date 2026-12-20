@@ -1,6 +1,7 @@
 import copy
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -68,7 +69,10 @@ class WireframeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as scratch:
             path = Path(scratch) / 'empty.json'; path.write_text('{"symbols":[]}', encoding='utf-8')
             out = Path(scratch) / 'out'
-            result = subprocess.run([sys.executable, '-m', 'xray.wireframe', str(path), '--out', str(out)], capture_output=True)
+            python_root = str(Path(__file__).resolve().parents[1])
+            env = dict(os.environ)
+            env['PYTHONPATH'] = python_root + (os.pathsep + env['PYTHONPATH'] if env.get('PYTHONPATH') else '')
+            result = subprocess.run([sys.executable, '-m', 'xray.wireframe', str(path), '--out', str(out)], capture_output=True, env=env)
             self.assertEqual(result.returncode, 2)
             self.assertFalse(out.exists())
             self.assertNotIn(b'OK', result.stdout)
