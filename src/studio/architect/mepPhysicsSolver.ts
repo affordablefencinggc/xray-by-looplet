@@ -6,7 +6,7 @@ export interface MepPhysicsOptions {
   occupancy?: "office" | "residential" | "mixed-use" | "hotel";
   /** Gold Coast 1-in-100-year 5-minute rainfall intensity (mm/hr, AS/NZS 3500.3). */
   rainfallIntensityMmHr?: number;
-  /** Maximum duct velocity (m/s) for acoustic compliance. */
+  /** Maximum duct velocity (m/s) target for acoustic sizing. */
   maxDuctVelocityMs?: number;
   /** Gravity drainage slope denominator (e.g. 60 -> 1:60 for DN100 sewer). */
   gravityFallRatio?: number;
@@ -332,7 +332,7 @@ export function runMepPhysicsSizing(
     risers,
     floors,
     issues,
-    disclaimer: "Preliminary deterministic MEP physics sizing solver (AIRAH, AS/NZS 3500, AS 2118/2419, AS/NZS 3000). Registered RPEQ/CPEng hydraulic, mechanical, fire, and electrical engineering certification remains required.",
+    disclaimer: "Preliminary deterministic MEP physics sizing solver (AIRAH, AS/NZS 3500, AS 2118/2419, AS/NZS 3000) — does not provide engineering certification; registered RPEQ/CPEng hydraulic, mechanical, fire, and electrical sign-off remains required.",
   };
 }
 

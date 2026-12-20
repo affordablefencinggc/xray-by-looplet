@@ -83,6 +83,38 @@ function defaultStorage(override?: Pick<Storage, "getItem" | "setItem">): Pick<S
   return typeof localStorage !== "undefined" ? localStorage : null;
 }
 
+function isValidRunStep(value: unknown): value is McpRunStep {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const s = value as Record<string, unknown>;
+  return (
+    typeof s.key === "string" &&
+    s.key.length > 0 &&
+    typeof s.title === "string" &&
+    (s.status === "pending" || s.status === "claimed" || s.status === "done" || s.status === "failed")
+  );
+}
+
+function isValidRunRecord(value: unknown, projectId: string): value is McpRunRecord {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const r = value as Record<string, unknown>;
+  return (
+    typeof r.id === "string" &&
+    r.id.length > 0 &&
+    r.projectId === projectId &&
+    typeof r.kind === "string" &&
+    r.kind.length > 0 &&
+    typeof r.title === "string" &&
+    (r.status === "open" || r.status === "done" || r.status === "cancelled") &&
+    typeof r.createdAt === "string" &&
+    typeof r.updatedAt === "string" &&
+    typeof r.nextAction === "string" &&
+    Array.isArray(r.steps) &&
+    r.steps.every(isValidRunStep) &&
+    Array.isArray(r.idempotencyKeys) &&
+    r.idempotencyKeys.every((k) => typeof k === "string")
+  );
+}
+
 export function loadProjectRuns(projectId: string, storage?: Pick<Storage, "getItem" | "setItem">): McpRunRecord[] {
   const store = defaultStorage(storage);
   if (!store) return [];
@@ -90,7 +122,8 @@ export function loadProjectRuns(projectId: string, storage?: Pick<Storage, "getI
     const raw = store.getItem(storageKey(projectId));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as McpRunRecord[]) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is McpRunRecord => isValidRunRecord(item, projectId));
   } catch {
     return [];
   }

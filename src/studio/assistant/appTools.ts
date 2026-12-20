@@ -1630,7 +1630,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
     ),
     tool(
       "generate_parametric_tower",
-      "Generate a complete, collision-free, grid-aligned enterprise multi-storey building or high-rise tower in Design in one atomic step. Builds true negative-RL AS 2890.1 basement carpark levels (with bay/aisle drafting and ramp zones), podium + transfer beams, curtain-wall tower storeys, continuous structural column grids, deep bored piers, passenger + NCC E3.4 firefighter lifts, 2 remote NCC D1/D2 fire-isolated concrete escape stairs with compliant going/risers, AS 1428.1 lift lobbies, accessible WCs, aligned MEP vertical riser shafts, and roof plant/downpipes. Auto-fits 2D & 3D views and commits atomically (undoable). Follow with run_structural_analysis, run_code_compliance_audit, run_mep_coordination, and run_qs_cost_plan.",
+      "Generate a complete, collision-free, grid-aligned enterprise multi-storey building or high-rise tower in Design in one atomic step. Builds true negative-RL AS 2890.1 basement carpark levels (with bay/aisle drafting and ramp zones), podium + transfer beams, curtain-wall tower storeys, continuous structural column grids, deep bored piers, passenger + NCC E3.4 firefighter lifts, 2 remote NCC D1/D2 fire-isolated concrete escape stairs with nominal going/riser geometry, AS 1428.1 lift lobbies, accessible WCs, aligned MEP vertical riser shafts, and roof plant/downpipes. Auto-fits 2D & 3D views and commits atomically (undoable). Follow with run_structural_analysis, run_code_compliance_audit, run_mep_coordination, and run_qs_cost_plan.",
       objectSchema(
         {
           expectedJobId: id,

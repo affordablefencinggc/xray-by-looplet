@@ -85,7 +85,8 @@ test('the comment stripper a source guard depends on removes comments and nothin
 test('chat boundary uses blanket prohibition and rejects a provider mutation even for contradictory action intent', async () => {
   const hook = code(readFileSync(new URL('./useAssistantChat.ts', import.meta.url), 'utf8'));
   assert.match(hook, /const noTools = reviewOnly \|\| prohibitsAllTools\(text\)/);
-  assert.match(hook, /declarations: noTools \? \[\]/);
+  assert.match(hook, /const buildDeclarations = \(\) =>\s*noTools\s*\?\s*\[\]/);
+  assert.match(hook, /declarations: buildDeclarations\(\)/);
   // D3: the caller's own no-tools decision is threaded into the runtime rather than re-derived from
   // the narrower isDiscussionOnlyObjective, so a prohibited turn is never asked for a tool step.
   assert.match(hook, /beginGovernedWork\(jobId, text, today, workPacket => update\(jobId, value => \(\{ \.\.\.value, workPacket \}\)\), initial\.contents, reviewOnly, noTools\)/);

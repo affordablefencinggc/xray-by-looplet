@@ -130,7 +130,7 @@ export function buildEngineeringOverlayData(
       dcr: c.dcr,
       status: c.status,
       color: tone.color,
-      recommendation: c.recommendedSizeMm ? `Upsize to ${c.recommendedSizeMm}×${c.recommendedSizeMm} mm` : "Compliant",
+      recommendation: c.recommendedSizeMm ? `Upsize to ${c.recommendedSizeMm}×${c.recommendedSizeMm} mm` : "Pass (preliminary)",
     });
   }
 
@@ -150,7 +150,7 @@ export function buildEngineeringOverlayData(
       color: tone.color,
       recommendation: b.recommendedDepthMm
         ? `Upsize to ${b.recommendedWidthMm ?? b.widthMm}×${b.recommendedDepthMm} mm`
-        : "Compliant",
+        : "Pass (preliminary)",
     });
   }
 
@@ -171,7 +171,7 @@ export function buildEngineeringOverlayData(
       color: tone.color,
       recommendation: pr.recommendedDiameterMm
         ? `Upsize to Ø${pr.recommendedDiameterMm} × ${((pr.recommendedDepthMm ?? pr.depthMm) / 1000).toFixed(1)} m`
-        : "Compliant",
+        : "Pass (preliminary)",
     });
   }
 

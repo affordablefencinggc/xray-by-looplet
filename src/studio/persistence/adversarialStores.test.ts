@@ -29,6 +29,7 @@ import { createModelRevision, modelRevisionArchive, modelRevisionStorageKey, rea
 import { createModelIssue, modelIssueArchive, modelIssueStorageKey, readModelIssues, writeModelIssues } from "../modelIssues.ts";
 import { createModelPresentation, modelPresentationArchive, modelPresentationStorageKey, readModelPresentation, writeModelPresentation } from "../modelPresentation.ts";
 import { createFederationRecord, federationStorageKey, readFederationRecord, writeFederationRecord, type FederationRecordMember } from "../modelFederation.ts";
+import { RUN_RECORD_STORAGE_PREFIX, loadProjectRuns, startRun } from "../assistant/mcpRunRecord.ts";
 
 /**
  * Q-12: a standing adversarial suite over every store that holds a person's work. Each store is described once, by an adapter, and
@@ -304,7 +305,7 @@ test("every persisted data store has an adversarial adapter: a new key family fa
   for (const path of sources) for (const m of readFileSync(path, "utf8").matchAll(/["'`](xray:[a-z0-9-]+)/g)) families.add(m[1]);
   const covered = new Set(["xray:architect", "xray:project-materials", "xray:source-takeoff", "xray:price-books", "xray:component-inventory", "xray:fencing-job", "xray:projects",
     "xray:scale-recovery", "xray:project-shelf", "xray:reference-price-sheet", "xray:connection-trial", "xray:bom-state", "xray:migration-audit", "xray:project-workspace-settings", "xray:model-view-record", "xray:building-appearance", "xray:framing-defaults", "xray:fencing-recipe-state", "xray:export-log", "xray:sheet-references",
-    "xray:model-revisions", "xray:model-issues", "xray:model-presentation", "xray:model-federation", "xray:support-tickets"]);
+    "xray:model-revisions", "xray:model-issues", "xray:model-presentation", "xray:model-federation", "xray:support-tickets", "xray:mcp-runs"]);
   // Layout, preference, event and marker keys: losing or corrupting one costs a panel position, not work.
   const notDataStores = new Set([
     "xray:rail-layout", "xray:expand-top-row", "xray:open-project-menu", "xray:last-pane", "xray:design-mode", "xray:open-worksheet", "xray:industry-worksheet", "xray:next-steps-hidden", "xray:unit-system", "xray:unit-system-changed", "xray:monkey-tab", "xray:monkey", "xray:visual-settings-width", "xray:editing-workspace", "xray:draftsman-dock", "xray:assistant-rail",
@@ -342,6 +343,11 @@ test("every persisted data store has an adversarial adapter: a new key family fa
     "xray:trigger-open-plan", "xray:open-starter-templates", "xray:open-prepared-sample", "xray:open-model-view",
     // Sprint C #20 DOM CustomEvent name dispatched when the Present Mode controller bridge mounts.
     "xray:present-controller-ready",
+    // In-memory window CustomEvents and Tauri bridge event channel (never persisted to storage).
+    "xray:site-survey-changed", "xray:claude-connection-changed", "xray:bcf-issues-changed", "xray:project-memory-changed",
+    "xray:gemini-oauth-connection-changed", "xray:mcp-bridge-call",
+    // Local MCP permission preference (grantLevel/planMode/groupLevels); malformed bytes fail closed to safe "read" defaults (mcpGovernance.ts).
+    "xray:mcp-governance",
   ]);
   // Data stores NOT yet under this suite: the honest gap. Each leaves this list by getting an adapter.
   // scale-recovery and project-shelf left this list when adversarialScaleShelf.test.ts covered them; the list is empty and a store that cannot yet be covered goes here by name.
@@ -397,6 +403,23 @@ const prefAdapters: PrefAdapter[] = [
     return { name: "recorded model view", key: modelViewRecordKey(ID, "plan-a", "a".repeat(64)), valid: () => JSON.stringify(record(ID)), otherProject: () => JSON.stringify(record(OTHER)),
       view: storage => readStoredModelView(storage, ID, "plan-a", SHA), defaults: () => null,
       save: storage => writeStoredModelView(storage, record(ID)) } satisfies PrefAdapter;
+  })(),
+  // Durable MCP run records per project: hostile or foreign records fail closed to an empty run list without throwing.
+  (() => {
+    const produce = (projectId: string, kind: string) => {
+      const m = memoryStorage();
+      startRun({ expectedJobId: projectId, kind, title: "Audit run", steps: [{ key: "step-1", title: "Verify model" }] }, m);
+      return m.getItem(`${RUN_RECORD_STORAGE_PREFIX}${encodeURIComponent(projectId)}`) as string;
+    };
+    return {
+      name: "mcp durable run records",
+      key: `${RUN_RECORD_STORAGE_PREFIX}${encodeURIComponent(ID)}`,
+      valid: once(() => produce(ID, "tower-audit")),
+      otherProject: once(() => produce(OTHER, "tower-audit")),
+      view: storage => loadProjectRuns(ID, storage),
+      defaults: () => [],
+      save: storage => { startRun({ expectedJobId: ID, kind: "cost-plan", title: "Cost plan run", steps: [{ key: "step-1", title: "Price elements" }] }, storage); },
+    } satisfies PrefAdapter;
   })(),
 ];
 

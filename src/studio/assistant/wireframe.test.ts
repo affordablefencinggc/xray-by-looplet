@@ -76,7 +76,7 @@ test("stair drawing refuses stale, reversed, unbound, malformed or oversized bat
   const stair = { kind: "stair", levelId: ground, toLevelId: "upper", origin: [0, 0], lengthMm: 4000, widthMm: 1000 };
   const bound = { expectedJobId: p.id, expectedRevision: p.revision };
   for (const bad of [{ toLevelId: ground }, { levelId: "upper", toLevelId: ground }, { toLevelId: "missing" },
-    { widthMm: 0 }, { lengthMm: -1 }, { angleDeg: NaN }, { layout: "U" }, { riseMm: 1234 }]) {
+    { widthMm: 0 }, { lengthMm: -1 }, { angleDeg: NaN }, { layout: "spiral" }, { riseMm: 1234 }]) {
     assert.throws(() => draw(p, [stair, { ...stair, ...bad }]));
   }
   assert.throws(() => draw(p, Array(201).fill(stair)));
@@ -150,8 +150,12 @@ test("structure tool is a static, permission-free reference that lists wireframe
   assert.equal(assistantToolAllowed("draw_architect_elements", false), false);
   const draw = f.tools.find(tool => tool.name === "draw_architect_elements")!;
   const kinds = (draw.inputSchema.properties as { operations: { items: { oneOf: Array<{ properties: { kind: { const: string } } }> } } }).operations.items.oneOf.map(item => item.properties.kind.const);
-  assert.deepEqual(kinds, ["wall", "door", "window", "line", "room", "level", "slab", "stair", "roof", "footprint", "extrude"]);
-  assert.match(draw.description, /multi-storey wireframe/);
+  assert.deepEqual(kinds, [
+    "wall", "door", "window", "line", "room", "level", "slab", "stair",
+    "fire-stair-core", "elevator", "column", "beam", "balustrade", "skylight", "footing", "truss", "service-point",
+    "roof", "footprint", "extrude",
+  ]);
+  assert.match(draw.description, /extrude \(footprint repeated over N storeys/);
 });
 
 test("draw_architect_elements forwards a validated straight stair to the design controller", async () => {
@@ -167,7 +171,7 @@ test("draw_architect_elements forwards a validated straight stair to the design 
   const result = await f.execute("draw_architect_elements", args);
   assert.equal(result.isError, undefined);
   assert.equal(JSON.parse(message(result)).created.at(-1).kind, "stair");
-  assert.equal((await f.execute("draw_architect_elements", { ...args, operations: [{ ...stair, layout: "L" }] })).isError, true);
+  assert.equal((await f.execute("draw_architect_elements", { ...args, operations: [{ ...stair, layout: "spiral" }] })).isError, true);
   assert.deepEqual(calls, ["draw"]);
 });
 

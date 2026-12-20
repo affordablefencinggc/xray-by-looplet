@@ -403,9 +403,7 @@ export function EngineeringAnalysisPanel({
       </div>
 
       <p style={{ margin: 0, fontSize: "11px", opacity: 0.72, lineHeight: 1.45 }}>
-        <strong>Engineering &amp; QS Notice:</strong> Preliminary concept-stage calculations only. Structural sizing, wind dynamics,
-        fire safety engineering, access certification, and commercial tenders require independent RPEQ / CPEng / Fire Safety Engineer /
-        Accredited Access Consultant / Chartered AIQS sign-off before statutory submission or construction.
+        <strong>Engineering &amp; QS Notice:</strong> Preliminary concept-stage calculations only; this workspace does not certify structural sizing, wind dynamics, fire safety engineering, access, or commercial tenders — independent RPEQ / CPEng / Fire Safety Engineer / Accredited Access Consultant / Chartered AIQS sign-off is required before statutory submission or construction.
       </p>
     </section>
   );

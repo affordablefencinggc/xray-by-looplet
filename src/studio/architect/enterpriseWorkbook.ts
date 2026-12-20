@@ -269,7 +269,7 @@ export function buildEnterpriseCostPlanWorkbook(
       Math.round(f.aggregateExitWidthMm),
       Math.round(f.requiredExitWidthMm),
       f.status,
-      f.issues.length ? f.issues.join("; ") : "Compliant",
+      f.issues.length ? f.issues.join("; ") : "Pass (preliminary)",
     ]),
   };
 

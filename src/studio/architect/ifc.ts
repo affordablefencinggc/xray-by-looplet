@@ -188,7 +188,9 @@ export function exportIfc(project: ArchitectProject) {
         return ".SINGLE_PANEL.";
     }
   };
-  for (const o of p.openings.filter((item) => item.lifecycle?.status !== "demolished")) {
+  // Retained apertures (kind === "void") and legacy demolished fixtures in a retained wall still carry
+  // lifecycle.status === "demolished" for alteration traceability; skip only openings whose host wall is demolished.
+  for (const o of p.openings) {
     const w = p.walls.find((w) => w.id === o.wallId && w.lifecycle?.status !== "demolished");
     if (!w) continue;
     const d = unit(w.a, w.b),

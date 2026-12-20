@@ -36,7 +36,7 @@ export type SiteComplianceReport = {
   siteCoverPct: number;
   maxSiteCoverPct: number;
   excessCoverM2: number;
-  /** Minimum eave perimeter (m) needed to shave excess cover with a 450 mm eave trim, or null when compliant. */
+  /** Minimum eave perimeter (m) needed to shave excess cover with a 450 mm eave trim, or null when within cap. */
   minTrimPerimeterFor450MmEaveM: number | null;
   maxBuildingHeightM: number;
   /** Worst-case building height above interpolated Natural Ground Level (NGL) across footprint contours, or null when < 2 contours exist. */
@@ -245,7 +245,7 @@ function computeBuildingFootprint(project: ArchitectProject | null): {
 
 /**
  * Deterministic site-survey, site-cover (with eave overhang), height, TPZ, easement,
- * and boundary/setback compliance gate for Checks and Site & Survey.
+ * and boundary/setback check gate for Checks and Site & Survey.
  */
 export function evaluateSiteCompliance(
   survey: SiteSurvey,

@@ -61,7 +61,7 @@ export function SiteSurveyPanel({ project, onOpenChecks }: Props) {
   }, [project.id]);
 
   const boundary = useMemo(() => effectiveBoundaryPolygon(survey), [survey]);
-  const compliance = useMemo(() => evaluateSiteCompliance(survey, project), [survey, project]);
+  const siteCheck = useMemo(() => evaluateSiteCompliance(survey, project), [survey, project]);
 
   function persist(next: SiteSurvey, message?: string) {
     try {
@@ -237,16 +237,16 @@ export function SiteSurveyPanel({ project, onOpenChecks }: Props) {
       {error && <p className="site-survey-banner is-fail" role="alert">{error}</p>}
       {notice && <p className="site-survey-banner is-info" role="status">{notice}</p>}
 
-      {/* Live Compliance Summary Strip */}
+      {/* Live Site Gate Summary Strip */}
       <div className="site-survey-metrics" data-testid="site-survey-metrics">
         <div className="site-metric">
           <span>Gate status</span>
-          <strong className={`site-status-pill is-${compliance.overallStatus}`}>
-            {compliance.overallStatus === "pass"
+          <strong className={`site-status-pill is-${siteCheck.overallStatus}`}>
+            {siteCheck.overallStatus === "pass"
               ? "PASS · Clear"
-              : compliance.overallStatus === "hold"
+              : siteCheck.overallStatus === "hold"
                 ? "HOLD · Unsigned"
-                : `FAIL · ${compliance.findings.filter((f) => f.severity === "fail").length} issue(s)`}
+                : `FAIL · ${siteCheck.findings.filter((f) => f.severity === "fail").length} issue(s)`}
           </strong>
         </div>
         <div className="site-metric">
@@ -257,18 +257,18 @@ export function SiteSurveyPanel({ project, onOpenChecks }: Props) {
         <div className="site-metric">
           <span>Site cover ({survey.eaveIncludedInSiteCover ? "inc. eaves" : "walls/slab"})</span>
           <strong>
-            {boundary.areaM2 > 0 ? `${compliance.siteCoverPct.toFixed(1)}% / ${survey.maxSiteCoverPct}%` : "—"}
+            {boundary.areaM2 > 0 ? `${siteCheck.siteCoverPct.toFixed(1)}% / ${survey.maxSiteCoverPct}%` : "—"}
           </strong>
           <small>
-            {compliance.effectiveCoverM2.toFixed(2)} m² / {compliance.maxAllowedCoverM2.toFixed(2)} m² cap
+            {siteCheck.effectiveCoverM2.toFixed(2)} m² / {siteCheck.maxAllowedCoverM2.toFixed(2)} m² cap
           </small>
         </div>
         <div className="site-metric">
           <span>TPZ &amp; Easements</span>
           <strong>
-            {compliance.tpzViolations + compliance.easementViolations === 0
+            {siteCheck.tpzViolations + siteCheck.easementViolations === 0
               ? "Clear"
-              : `${compliance.tpzViolations} TPZ · ${compliance.easementViolations} Ease.`}
+              : `${siteCheck.tpzViolations} TPZ · ${siteCheck.easementViolations} Ease.`}
           </strong>
           <small>
             {survey.tpzZones.length} TPZ · {survey.easements.length} easement(s)
@@ -277,15 +277,15 @@ export function SiteSurveyPanel({ project, onOpenChecks }: Props) {
         <div className="site-metric">
           <span>Contours &amp; NGL height</span>
           <strong>
-            {compliance.maxHeightAboveNglM !== null
-              ? `${compliance.maxHeightAboveNglM.toFixed(2)} m / ${survey.maxBuildingHeightM.toFixed(1)} m`
-              : compliance.contourSummary.count > 0
-                ? `${compliance.contourSummary.fallM.toFixed(2)} m fall`
+            {siteCheck.maxHeightAboveNglM !== null
+              ? `${siteCheck.maxHeightAboveNglM.toFixed(2)} m / ${survey.maxBuildingHeightM.toFixed(1)} m`
+              : siteCheck.contourSummary.count > 0
+                ? `${siteCheck.contourSummary.fallM.toFixed(2)} m fall`
                 : "None"}
           </strong>
           <small>
-            {compliance.contourSummary.count > 0
-              ? `RL ${compliance.contourSummary.minRlM}–${compliance.contourSummary.maxRlM} m (${compliance.contourSummary.maxSlopePct}% max)`
+            {siteCheck.contourSummary.count > 0
+              ? `RL ${siteCheck.contourSummary.minRlM}–${siteCheck.contourSummary.maxRlM} m (${siteCheck.contourSummary.maxSlopePct}% max)`
               : "Add 1 m spot levels"}
           </small>
         </div>
@@ -608,9 +608,9 @@ export function SiteSurveyPanel({ project, onOpenChecks }: Props) {
                 ))}
               </svg>
             </div>
-            {compliance.findings.length > 0 ? (
+            {siteCheck.findings.length > 0 ? (
               <ul className="site-findings-list" data-testid="site-survey-findings">
-                {compliance.findings.map((f) => (
+                {siteCheck.findings.map((f) => (
                   <li key={f.id} className={`is-${f.severity}`}>
                     <strong>{f.title}</strong>
                     <p>{f.detail}</p>
@@ -852,7 +852,7 @@ export function SiteSurveyPanel({ project, onOpenChecks }: Props) {
                   </tr>
                 </thead>
                 <tbody>
-                  {compliance.clauseMatrix.map((row) => (
+                  {siteCheck.clauseMatrix.map((row) => (
                     <tr key={row.id}>
                       <td><strong>{row.clause}</strong></td>
                       <td>{row.requirement}</td>

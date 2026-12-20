@@ -42,7 +42,7 @@ test("status: current while the revision is unchanged, out of date once it moves
 });
 
 test("every export kind has a basis, and the log is capped", async () => {
-  assert.deepEqual(Object.values(EXPORT_BASIS).sort(), ["design", "design", "design", "design", "design", "design", "electrical-drafts", "electrical-drafts", "electrical-drafts", "electrical-drafts", "price-books", "price-books", "project", "project", "project", "project", "project"]);
+  assert.deepEqual(Object.values(EXPORT_BASIS).sort(), ["design", "design", "design", "design", "design", "design", "design", "electrical-drafts", "electrical-drafts", "electrical-drafts", "electrical-drafts", "price-books", "price-books", "project", "project", "project", "project", "project"]);
   const s = store();
   for (let i = 0; i < EXPORT_LOG_LIMIT + 5; i++) await recordExport(s, "job-1", { kind: "evidence-manifest", filename: "e.json", revision: i, data: "x" + i });
   const log = readExportLog(s, "job-1");

@@ -272,7 +272,7 @@ export const GOVERNED_TOOL_CONTRACTS: readonly GovernedToolContract[] = [
     pane: "sketch",
     doneTitle: "Audited NCC egress, hydrant reach & AS 1428.1 accessibility",
     attemptTitle: "Audit NCC egress & AS 1428.1 accessibility",
-    proseName: "auditing NCC egress and accessibility compliance",
+    proseName: "checking NCC egress and accessibility parameters",
   },
 
   // ---- Architecture / Design / 3D Model / Present ----

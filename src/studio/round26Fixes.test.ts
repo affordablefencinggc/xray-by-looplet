@@ -79,8 +79,8 @@ test("#254: an edit refused before anything is written carries the confirmed non
   const workspace = read("./architect/ArchitectWorkspace.tsx");
   assert.equal(
     (workspace.match(/new ArchitectPreparationRejected\(cause, current\.value\.id, current\.value\.revision\)/g) ?? []).length,
-    3,
-    "draw, edit and undo each refuse before the commit with a receipt",
+    4,
+    "draw, edit, replace and undo each refuse before the commit with a receipt",
   );
   const appTools = read("./assistant/appTools.ts");
   assert.match(appTools, /const governedArchitectTool: AppToolPort\["architect"\] = async \(action, args\) => \{/);

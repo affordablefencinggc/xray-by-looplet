@@ -84,7 +84,7 @@ test("#260: the design check says a transferred design is read as transferred ou
 
 test("#260 / #257: the overview counts the same saved geometry findings the panel renders, including IndexedDB transfers", () => {
   const panel = read("./ModelCheckPanel.tsx");
-  assert.match(panel, /geometry: state\.kind === "checked" \? state\.issues\.length/);
+  assert.match(panel, /geometry: \(?state\.kind === "checked" \? state\.issues\.length/);
   const studio = read("./Studio.tsx");
   assert.match(studio, /const geometryCheckCount = otherIssueCounts\.geometry/);
   assert.doesNotMatch(studio, /loadArchitect\(s\.job\.id, localStorage\)/);
@@ -122,9 +122,11 @@ test("#261: a reply names a tool in words, an unknown word is left alone, and a 
   assert.equal(plainToolNames("xdraw_architect_elementsy stays"), "xdraw_architect_elementsy stays");
   assert.equal(plainToolNames("custom_mcp_tool ran", ["custom_mcp_tool"]), "custom mcp tool ran");
   assert.equal(plainToolNames(""), "");
-  const receipt = read("./assistant/toolReceipt.ts");
-  assert.match(receipt, /build_design_from_plan_trace: "Built design from plan trace"/);
-  assert.match(receipt, /build_design_from_plan_trace: "Build design from plan trace"/);
+  const registry = read("./assistant/toolRegistry.ts");
+  assert.match(registry, /name: "build_design_from_plan_trace"[\s\S]*doneTitle: "Built design from plan trace"/);
+  assert.match(registry, /name: "build_design_from_plan_trace"[\s\S]*attemptTitle: "Build design from plan trace"/);
+  assert.equal(describeToolReceipt({ toolName: "build_design_from_plan_trace", text: "{}" }).title, "Built design from plan trace");
+  assert.equal(describeToolReceipt({ toolName: "build_design_from_plan_trace", text: "failed", failed: true }).title, "Build design from plan trace");
   const chat = read("./assistant/useAssistantChat.ts");
   assert.match(chat, /plainToolNames\(event\.text \|\| '', declaredToolNames\)/);
   assert.match(chat, /text: plainToolNames\(assistantReply\)/);
@@ -164,6 +166,6 @@ test("registerArchitectController in ArchitectWorkspace uses a ref and empty dep
   assert.match(src, /const architectControllerRef = useRef<ArchitectController>\(architectController\);\s*architectControllerRef\.current = architectController;/);
   assert.match(
     src,
-    /useEffect\(\(\) => registerArchitectController\(\{\s*read:\s*\(args\)\s*=>\s*architectControllerRef\.current\.read\(args\),\s*draw:\s*\(args\)\s*=>\s*architectControllerRef\.current\.draw\(args\),\s*edit:\s*\(args\)\s*=>\s*architectControllerRef\.current\.edit!\(args\),\s*undo:\s*\(args\)\s*=>\s*architectControllerRef\.current\.undo\(args\),\s*\}\),\s*\[\]\);/,
+    /useEffect\(\(\) => registerArchitectController\(\{\s*read:\s*\(args\)\s*=>\s*architectControllerRef\.current\.read\(args\),\s*draw:\s*\(args\)\s*=>\s*architectControllerRef\.current\.draw\(args\),\s*edit:\s*\(args\)\s*=>\s*architectControllerRef\.current\.edit!\(args\),\s*replace:\s*\(args\)\s*=>\s*architectControllerRef\.current\.replace!\(args\),\s*undo:\s*\(args\)\s*=>\s*architectControllerRef\.current\.undo\(args\),\s*\}\),\s*\[\]\);/,
   );
 });
