@@ -1,29 +1,508 @@
 2026-10-22-x14-integration-health H0 typecheck and build
-captured: 2026-12-20T10:55:12.504Z
-source.commit: bf1a13af3a7cc8e65f112c2422b6684e2b3d3aaa
-source.subject: fix(pricing): keep composeEstimate(library) in prepareFiles for quoteSeal contract
+captured: 2026-12-20T14:11:30.9956920Z
+source.commit: 23ab62a4affa9a88daa44e692a580731213562a0
+source.subject: fix(3d-stairs,assistant): fire-stair shaft clearance & silent auto-optimising chat compaction
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-12-20T10:52:04.957Z
-finished: 2026-12-20T10:53:05.991Z
+started: 2026-12-20T14:10:31.9789209Z
+finished: 2026-12-20T14:11:21.3128777Z
 exit: 0
 
+> typecheck
+> tsc --noEmit
 
 
 $ vite build (no db:migrate)
-started: 2026-12-20T10:53:05.991Z
-finished: 2026-12-20T10:53:20.632Z
+started: 2026-12-20T14:11:21.3128777Z
+finished: 2026-12-20T14:11:30.9956920Z
 exit: 0
 
+> build
+> node scripts/with-app-env.mjs vite build && npm run db:migrate
+
+[build-resources] Local Windows build: below-normal priority; Rayon workers=6.
+(node:20208) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[nitro:vercel] i Using nodejs24.x runtime.
+[nitro:vercel] i Using web entry format.
+[36mvite v8.2.2 [32mbuilding client environment for production...[36m[39m
+transforming...
+[33m[plugin rolldown:vite-resolve] Module "path" has been externalized for browser compatibility, imported by "C:/repos/xray-engine-codex-t1/node_modules/occt-import-js/dist/occt-import-js.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin rolldown:vite-resolve] Module "crypto" has been externalized for browser compatibility, imported by "C:/repos/xray-engine-codex-t1/node_modules/occt-import-js/dist/occt-import-js.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+[33m[plugin rolldown:vite-resolve] Module "node:module" has been externalized for browser compatibility, imported by "C:/repos/xray-engine-codex-t1/node_modules/rhino3dm/rhino3dm.module.min.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.[39m
+✓ 3481 modules transformed.
+rendering chunks...
+computing gzip size...
+.vercel/output/static/assets/draco_wasm_wrapper-fZCQGLGb.js              58.45 kB
+.vercel/output/static/assets/draco_wasm_wrapper-DxJM36Ib.js              58.76 kB
+.vercel/output/static/assets/draco_decoder-Z1_iN-Ht.wasm                192.42 kB │ gzip:    64.11 kB
+.vercel/output/static/assets/laz-perf-CFJp03W6.wasm                     214.35 kB │ gzip:    74.36 kB
+.vercel/output/static/assets/draco_decoder-C32yEggz.wasm                285.74 kB │ gzip:    89.66 kB
+.vercel/output/static/assets/priceWorkbook.worker-DX0gUVFz.js           499.88 kB
+.vercel/output/static/assets/draco_decoder-fzg4nYZr.js                  719.41 kB
+.vercel/output/static/assets/office-manhattan-CBq9MeAq.jpg              973.78 kB
+.vercel/output/static/assets/pdf.worker-DTrjDNvb.mjs                  2,395.53 kB
+.vercel/output/static/assets/rhino3dm-CWOyICcB.wasm                   2,670.31 kB │ gzip: 1,052.38 kB
+.vercel/output/static/assets/siteGarden-Cr744B_9.jpg                  4,757.90 kB
+.vercel/output/static/assets/occt-import-js-BhHfLpto.wasm             7,604.03 kB │ gzip: 3,125.91 kB
+.vercel/output/static/assets/busyIndicator-BqviOfoP.css                   0.62 kB │ gzip:     0.36 kB
+.vercel/output/static/assets/QsMeasuredGeometryPreview-Vur8UAp6.css       0.68 kB │ gzip:     0.35 kB
+.vercel/output/static/assets/TakeoffItemsPanel-C7TCm1da.css               2.36 kB │ gzip:     0.77 kB
+.vercel/output/static/assets/floor-lab-CMGhaTK4.css                       7.27 kB │ gzip:     1.78 kB
+.vercel/output/static/assets/EngineeringStudio3D-BHmwUwST.css             7.54 kB │ gzip:     1.63 kB
+.vercel/output/static/assets/PriceBookPanel-BifGoswG.css                 12.66 kB │ gzip:     2.93 kB
+.vercel/output/static/assets/assemblyBreakdown-DaatECKP.css              23.79 kB │ gzip:     5.57 kB
+.vercel/output/static/assets/JevStandardsGateCard-D_3khhPW.css           25.08 kB │ gzip:     4.95 kB
+.vercel/output/static/assets/SourceBuildingViewer-DgmdDnAV.css           27.33 kB │ gzip:     5.92 kB
+.vercel/output/static/assets/IndustryDraftWorkbench-ZEqZewoE.css         45.19 kB │ gzip:     7.26 kB
+.vercel/output/static/assets/ArchitectWorkspace-BdMlsng2.css            106.66 kB │ gzip:    19.37 kB
+.vercel/output/static/assets/index-BoBt36DQ.css                         113.99 kB │ gzip:    21.85 kB
+.vercel/output/static/assets/routes-CYyaVNQC.css                        246.67 kB │ gzip:    40.65 kB
+.vercel/output/static/assets/laz-perf-CyYOvczU.js                         0.06 kB │ gzip:     0.08 kB
+.vercel/output/static/assets/rhino3dm-Bj3a8qIi.js                         0.06 kB │ gzip:     0.08 kB
+.vercel/output/static/assets/pdf.worker-C_P5zptD.js                       0.06 kB │ gzip:     0.08 kB
+.vercel/output/static/assets/occt-import-js-D4KLJ26G.js                   0.06 kB │ gzip:     0.08 kB
+.vercel/output/static/assets/useSheetLifecycle-CLQmGwVE.js                0.08 kB │ gzip:     0.09 kB
+.vercel/output/static/assets/__vite-browser-external-CP1Xtdgn.js          0.11 kB │ gzip:     0.12 kB
+.vercel/output/static/assets/chevron-down-1HsqH4Lp.js                     0.11 kB │ gzip:     0.13 kB
+.vercel/output/static/assets/UniversalModelImportPanel-DGleNZRC.js        0.11 kB │ gzip:     0.11 kB
+.vercel/output/static/assets/session-BKOaQKR1.js                          0.16 kB │ gzip:     0.14 kB
+.vercel/output/static/assets/dist-js-DdfeTt1T.js                          0.17 kB │ gzip:     0.16 kB
+.vercel/output/static/assets/pause-IdEpsCG2.js                            0.20 kB │ gzip:     0.15 kB
+.vercel/output/static/assets/workPacketStore-CPdBNcUE.js                  0.21 kB │ gzip:     0.17 kB
+.vercel/output/static/assets/x-BeB1jWbD.js                                0.35 kB │ gzip:     0.25 kB
+.vercel/output/static/assets/projectBackupStorage-DiyjMZb-.js             0.36 kB │ gzip:     0.20 kB
+.vercel/output/static/assets/play-B31H4GyV.js                             0.37 kB │ gzip:     0.24 kB
+.vercel/output/static/assets/external-link-BWnKGKHf.js                    0.43 kB │ gzip:     0.28 kB
+.vercel/output/static/assets/rotate-ccw-0djf1RCr.js                       0.46 kB │ gzip:     0.31 kB
+.vercel/output/static/assets/ifcMaterialBridge-C-Z-Kyg5.js                0.46 kB │ gzip:     0.28 kB
+.vercel/output/static/assets/assistantPointer-5N93UBmr.js                 0.46 kB │ gzip:     0.29 kB
+.vercel/output/static/assets/sliders-horizontal-DY9dRaAg.js               0.57 kB │ gzip:     0.25 kB
+.vercel/output/static/assets/eye-C_WKxK4V.js                              0.61 kB │ gzip:     0.33 kB
+.vercel/output/static/assets/canvasBlank-BUxfbxKf.js                      0.79 kB │ gzip:     0.50 kB
+.vercel/output/static/assets/planTraceGate-BRwrJPlG.js                    0.87 kB │ gzip:     0.44 kB
+.vercel/output/static/assets/busyIndicator-D4s1QfRL.js                    1.04 kB │ gzip:     0.56 kB
+.vercel/output/static/assets/DrawingPrimitives-Ce8NbrG0.js                1.09 kB │ gzip:     0.59 kB
+.vercel/output/static/assets/ProposalPreviewFigure-BSja2anx.js            1.15 kB │ gzip:     0.61 kB
+.vercel/output/static/assets/KMZLoader-D8YJYBux.js                        1.27 kB │ gzip:     0.71 kB
+.vercel/output/static/assets/rolldown-runtime-C0FnF6B9.js                 1.29 kB │ gzip:     0.71 kB
+.vercel/output/static/assets/event-CWEPUEFL.js                            1.37 kB │ gzip:     0.65 kB
+.vercel/output/static/assets/persistence-CcLl3i62.js                      1.57 kB │ gzip:     0.84 kB
+.vercel/output/static/assets/numericInputGuard-CcqJFOZ0.js                1.75 kB │ gzip:     0.74 kB
+.vercel/output/static/assets/documentViewport-C2pXLwDD.js                 2.11 kB │ gzip:     1.08 kB
+.vercel/output/static/assets/projectMaterialsPersistence-By0u5nf0.js      2.17 kB │ gzip:     1.02 kB
+.vercel/output/static/assets/draftStorage-D_1M0beU.js                     2.18 kB │ gzip:     0.99 kB
+.vercel/output/static/assets/skpInspector-CjlhX0G5.js                     2.27 kB │ gzip:     1.22 kB
+.vercel/output/static/assets/framingDefaultsStore-23PS1X7W.js             2.29 kB │ gzip:     0.97 kB
+.vercel/output/static/assets/GCodeLoader-C1Pp_iRD.js                      2.38 kB │ gzip:     1.12 kB
+.vercel/output/static/assets/lazParser-D77BU6Ue.js                        2.40 kB │ gzip:     1.26 kB
+.vercel/output/static/assets/core-SwWLTXZB.js                             2.70 kB │ gzip:     1.05 kB
+.vercel/output/static/assets/aiPrivacy-CUdYgwro.js                        2.74 kB │ gzip:     1.36 kB
+.vercel/output/static/assets/STLLoader-BgAd1a_8.js                        2.84 kB │ gzip:     1.38 kB
+.vercel/output/static/assets/classification-C0j0dYgd.js                   3.13 kB │ gzip:     1.41 kB
+.vercel/output/static/assets/orbitKeyboard-Ceyoz506.js                    3.90 kB │ gzip:     1.87 kB
+.vercel/output/static/assets/contextLogStore-CseKJBve.js                  4.20 kB │ gzip:     1.69 kB
+.vercel/output/static/assets/AMFLoader-DAJCnl_B.js                        4.91 kB │ gzip:     1.90 kB
+.vercel/output/static/assets/fflate.module-DXbirBWY.js                    5.56 kB │ gzip:     2.78 kB
+.vercel/output/static/assets/EngineerTakeoffPackDrawer-DjqTbeHk.js        5.60 kB │ gzip:     2.14 kB
+.vercel/output/static/assets/cadBrepImport-BK25Buj0.js                    5.64 kB │ gzip:     2.41 kB
+.vercel/output/static/assets/sheetLifecycle-D4rU1_EM.js                   6.43 kB │ gzip:     2.48 kB
+.vercel/output/static/assets/PCDLoader-ZrdYhbpf.js                        6.55 kB │ gzip:     2.13 kB
+.vercel/output/static/assets/collaborationPins-CoFltE4T.js                7.47 kB │ gzip:     2.72 kB
+.vercel/output/static/assets/react-C21x__mS.js                            7.53 kB │ gzip:     2.88 kB
+.vercel/output/static/assets/e57Parser-g7JSljsz.js                        7.54 kB │ gzip:     3.29 kB
+.vercel/output/static/assets/TDSLoader-HL04SeM8.js                        7.92 kB │ gzip:     2.58 kB
+.vercel/output/static/assets/FramingSettings--wPndrzr.js                  8.21 kB │ gzip:     3.13 kB
+.vercel/output/static/assets/planTraceNotes-nWx6at14.js                   8.28 kB │ gzip:     3.19 kB
+.vercel/output/static/assets/PLYLoader-wDOQCLms.js                        8.31 kB │ gzip:     3.07 kB
+.vercel/output/static/assets/OBJLoader-DM66-Gsb.js                        8.60 kB │ gzip:     2.83 kB
+.vercel/output/static/assets/nccByState-ByHlPd4F.js                       8.84 kB │ gzip:     2.52 kB
+.vercel/output/static/assets/planTrace-CDVGpR4X.js                        8.84 kB │ gzip:     3.74 kB
+.vercel/output/static/assets/ModelSectionControls-CDggGD17.js             9.27 kB │ gzip:     3.55 kB
+.vercel/output/static/assets/tradeFilter-BPhasnAr.js                      9.57 kB │ gzip:     2.92 kB
+.vercel/output/static/assets/presentMode-C20J3XJJ.js                      9.90 kB │ gzip:     3.65 kB
+.vercel/output/static/assets/enterpriseWorkbook-CLgdD2ZR.js               9.95 kB │ gzip:     3.60 kB
+.vercel/output/static/assets/QsMeasuredGeometryPreview-DoRSm7_l.js       10.33 kB │ gzip:     4.48 kB
+.vercel/output/static/assets/gisFormats-KCGjg0AO.js                      11.70 kB │ gzip:     4.90 kB
+.vercel/output/static/assets/toolRegistry-DhfLmMdu.js                    12.95 kB │ gzip:     2.76 kB
+.vercel/output/static/assets/3MFLoader-DClpqtHb.js                       13.41 kB │ gzip:     4.44 kB
+.vercel/output/static/assets/architectIdb-Wryusk5l.js                    14.70 kB │ gzip:     4.90 kB
+.vercel/output/static/assets/browser-DVnc08ET.js                         16.25 kB │ gzip:     7.61 kB
+.vercel/output/static/assets/framingDefaults-DAF-tCAy.js                 16.93 kB │ gzip:     5.99 kB
+.vercel/output/static/assets/src-SuYvKHvm.js                             17.24 kB │ gzip:     7.31 kB
+.vercel/output/static/assets/modelTakeoffCalculator-C7oORBuw.js          17.38 kB │ gzip:     6.56 kB
+.vercel/output/static/assets/floor-lab-u6eF95Zh.js                       17.39 kB │ gzip:     6.01 kB
+.vercel/output/static/assets/renderPasses-BOQuLvCF.js                    20.05 kB │ gzip:     7.98 kB
+.vercel/output/static/assets/meshNormals-CjKZS0zl.js                     21.08 kB │ gzip:     7.99 kB
+.vercel/output/static/assets/traceFraming-Be4Z0l6x.js                    21.16 kB │ gzip:     8.45 kB
+.vercel/output/static/assets/projectMaterials-C_KrkBDs.js                21.75 kB │ gzip:     7.42 kB
+.vercel/output/static/assets/EngineerDemoTour-itLrjoFL.js                21.93 kB │ gzip:     8.06 kB
+.vercel/output/static/assets/SVGLoader-Cic7Msiy.js                       24.27 kB │ gzip:     8.48 kB
+.vercel/output/static/assets/dist-BYm22q1s.js                            25.32 kB │ gzip:     7.46 kB
+.vercel/output/static/assets/JevStandardsGateCard-yWCuBUUc.js            29.90 kB │ gzip:     8.23 kB
+.vercel/output/static/assets/takeoffClassification-CAEebAM0.js           33.67 kB │ gzip:    11.25 kB
+.vercel/output/static/assets/siteSurvey-BrgOxGtU.js                      34.01 kB │ gzip:    11.63 kB
+.vercel/output/static/assets/SourceModelViewer-DY3zbp14.js               34.55 kB │ gzip:    12.38 kB
+.vercel/output/static/assets/ifcImport-IGr7fSZh.js                       40.17 kB │ gzip:    14.56 kB
+.vercel/output/static/assets/scopeChecklist-BCjIa7yq.js                  41.13 kB │ gzip:    13.82 kB
+.vercel/output/static/assets/projectBackup-9cKjMIwO.js                   43.00 kB │ gzip:    12.91 kB
+.vercel/output/static/assets/ModelIntegrityControls-6vH-V1PG.js          44.11 kB │ gzip:    12.99 kB
+.vercel/output/static/assets/GLTFLoader-h9ANl5t1.js                      44.34 kB │ gzip:    13.21 kB
+.vercel/output/static/assets/FBXLoader-20FUbIaw.js                       45.21 kB │ gzip:    14.32 kB
+.vercel/output/static/assets/scheduleConsistency-C7zlY_Pt.js             48.41 kB │ gzip:    13.94 kB
+.vercel/output/static/assets/workPacket-CuaKb45I.js                      49.14 kB │ gzip:    16.55 kB
+.vercel/output/static/assets/RenderStudio-DSWrFzRA.js                    49.22 kB │ gzip:    16.06 kB
+.vercel/output/static/assets/priceBooks-DAWetGLU.js                      51.69 kB │ gzip:    15.31 kB
+.vercel/output/static/assets/web-B0b5LcHm.js                             51.99 kB │ gzip:    17.64 kB
+.vercel/output/static/assets/ColladaLoader-Chg49QV8.js                   54.00 kB │ gzip:    14.44 kB
+.vercel/output/static/assets/FrameDiagrams-CwpFi-WC.js                   54.44 kB │ gzip:    17.53 kB
+.vercel/output/static/assets/TakeoffItemsPanel-DqzdQJ2j.js               57.20 kB │ gzip:    15.82 kB
+.vercel/output/static/assets/occt-import-js-CagtR4Qk.js                  57.97 kB │ gzip:    20.52 kB
+.vercel/output/static/assets/USDZLoader-D9Tbj--l.js                      67.12 kB │ gzip:    19.63 kB
+.vercel/output/static/assets/rhino3dm.module.min-Dlu_TTJx.js             72.88 kB │ gzip:    24.80 kB
+.vercel/output/static/assets/servicePointSeeds-C6MbZrRm.js               95.10 kB │ gzip:    32.97 kB
+.vercel/output/static/assets/assemblyBreakdown-DX57zWhO.js              111.06 kB │ gzip:    37.98 kB
+.vercel/output/static/assets/EngineeringStudio3D-nabNJNqz.js            120.88 kB │ gzip:    32.78 kB
+.vercel/output/static/assets/VRMLLoader-BMR-LiAW.js                     178.47 kB │ gzip:    44.44 kB
+.vercel/output/static/assets/appTools-DwjFz7wG.js                       200.71 kB │ gzip:    64.98 kB
+.vercel/output/static/assets/store-BdnJbMfQ.js                          230.27 kB │ gzip:    63.61 kB
+.vercel/output/static/assets/model-CV-sNpnb.js                          286.95 kB │ gzip:    94.95 kB
+.vercel/output/static/assets/PriceBookPanel-D3NhiIJc.js                 311.62 kB │ gzip:    82.51 kB
+.vercel/output/static/assets/tabularXlsx-DtWLjpbf.js                    335.32 kB │ gzip:   109.34 kB
+.vercel/output/static/assets/SourceBuildingViewer-B8SHvy2H.js           387.64 kB │ gzip:   126.63 kB
+.vercel/output/static/assets/index-CZCSpmr9.js                          416.44 kB │ gzip:   130.26 kB
+.vercel/output/static/assets/pdf-ezs215EF.js                            487.95 kB │ gzip:   148.26 kB
+.vercel/output/static/assets/liveWireframe-CVt726M9.js                  625.98 kB │ gzip:   238.41 kB
+.vercel/output/static/assets/fontkit.es-D2bKhUVc.js                     710.95 kB │ gzip:   329.67 kB
+.vercel/output/static/assets/modelIssues-CPNZ1hi3.js                    772.06 kB │ gzip:   198.53 kB
+.vercel/output/static/assets/ArchitectWorkspace-BYM6GHLl.js             791.19 kB │ gzip:   231.64 kB
+.vercel/output/static/assets/IndustryDraftWorkbench-CzdCy79p.js       1,146.08 kB │ gzip:   264.79 kB
+.vercel/output/static/assets/routes-JXLIkKZX.js                       2,494.90 kB │ gzip:   743.42 kB
+
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/assistantPointer.ts is dynamically imported by src/studio/assistant/mcpHttpBridge.ts but also statically imported by src/studio/LiveAssistant.tsx, src/studio/architect/ArchitectWorkspace.tsx, src/studio/assistant/AssistantPointerOverlay.tsx, src/studio/assistant/ConversationView.tsx, src/studio/assistant/useAssistantChat.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/session.ts is dynamically imported by src/studio/assistant/appTools.ts, src/studio/assistant/mcpHttpBridge.ts but also statically imported by src/studio/LiveAssistant.tsx, src/studio/SupportReportPanel.tsx, src/studio/WorkspaceDiagnostics.tsx, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/formats/ifcMaterialBridge.ts is dynamically imported by src/studio/engine.ts but also statically imported by src/studio/ModelCheckPanel.tsx, src/studio/ProjectMaterialsPanel.tsx, src/studio/architect/ArchitectCadExchange.tsx, src/studio/architect/SyncDesignMaterials.tsx, src/studio/architect/materialBridge.ts, ..., dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
 [39m
 [33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/formats/UniversalModelImportPanel.tsx is dynamically imported by src/studio/Studio.tsx but also statically imported by src/studio/ModelCheckPanel.tsx, src/studio/pricing/PriceBookPanel.tsx, dynamic import will not move module into another chunk.
 [39m
-[33m[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 2.6s of this 3.3s build (78%).
-4 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
-  - tanstack-start-core:import-protection resolveId (4526 calls)
-  - vite:asset load (7 calls)
-  - @tailwindcss/vite:generate:build transform (110 calls)
-  … and 1 more
-See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
-[39m
+[32m✓ built in 2.91s[39m
+[36mvite v8.2.2 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 1319 modules transformed.
+rendering chunks...
+computing gzip size...
+node_modules/.nitro/vite/services/ssr/assets/laz-perf-CFJp03W6.wasm                     214.35 kB │ gzip:    74.36 kB
+node_modules/.nitro/vite/services/ssr/assets/priceWorkbook.worker-DX0gUVFz.js           499.88 kB
+node_modules/.nitro/vite/services/ssr/assets/office-manhattan-CBq9MeAq.jpg              973.78 kB
+node_modules/.nitro/vite/services/ssr/assets/pdf.worker-DTrjDNvb.mjs                  2,395.53 kB
+node_modules/.nitro/vite/services/ssr/assets/rhino3dm-CWOyICcB.wasm                   2,670.31 kB │ gzip: 1,052.38 kB
+node_modules/.nitro/vite/services/ssr/assets/occt-import-js-BhHfLpto.wasm             7,604.03 kB │ gzip: 3,125.91 kB
+node_modules/.nitro/vite/services/ssr/assets/busyIndicator-BqviOfoP.css                   0.62 kB │ gzip:     0.36 kB
+node_modules/.nitro/vite/services/ssr/assets/QsMeasuredGeometryPreview-Vur8UAp6.css       0.68 kB │ gzip:     0.35 kB
+node_modules/.nitro/vite/services/ssr/assets/TakeoffItemsPanel-C7TCm1da.css               2.36 kB │ gzip:     0.77 kB
+node_modules/.nitro/vite/services/ssr/assets/floor-lab-CMGhaTK4.css                       7.27 kB │ gzip:     1.78 kB
+node_modules/.nitro/vite/services/ssr/assets/EngineeringStudio3D-BHmwUwST.css             7.54 kB │ gzip:     1.63 kB
+node_modules/.nitro/vite/services/ssr/assets/PriceBookPanel-BifGoswG.css                 12.66 kB │ gzip:     2.93 kB
+node_modules/.nitro/vite/services/ssr/assets/assemblyBreakdown-DaatECKP.css              23.79 kB │ gzip:     5.57 kB
+node_modules/.nitro/vite/services/ssr/assets/JevStandardsGateCard-D_3khhPW.css           25.08 kB │ gzip:     4.95 kB
+node_modules/.nitro/vite/services/ssr/assets/SourceBuildingViewer-DgmdDnAV.css           27.33 kB │ gzip:     5.92 kB
+node_modules/.nitro/vite/services/ssr/assets/IndustryDraftWorkbench-ZEqZewoE.css         45.19 kB │ gzip:     7.26 kB
+node_modules/.nitro/vite/services/ssr/assets/ArchitectWorkspace-BdMlsng2.css            106.66 kB │ gzip:    19.37 kB
+node_modules/.nitro/vite/services/ssr/assets/router-BoBt36DQ.css                        113.99 kB │ gzip:    21.85 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-CYyaVNQC.css                        246.67 kB │ gzip:    40.65 kB
+node_modules/.nitro/vite/services/ssr/assets/useSheetLifecycle-9t-l5zoy.js                0.11 kB │ gzip:     0.10 kB
+node_modules/.nitro/vite/services/ssr/assets/start-5Z2QO8AU.js                            0.14 kB │ gzip:     0.13 kB
+node_modules/.nitro/vite/services/ssr/assets/rhino3dm-CPjBKQun.js                         0.16 kB │ gzip:     0.12 kB
+node_modules/.nitro/vite/services/ssr/assets/workPacketStore-BYOcp_tw.js                  0.16 kB │ gzip:     0.12 kB
+node_modules/.nitro/vite/services/ssr/assets/UniversalModelImportPanel-CMgkUMya.js        0.16 kB │ gzip:     0.11 kB
+node_modules/.nitro/vite/services/ssr/assets/laz-perf-CYdYZZAQ.js                         0.16 kB │ gzip:     0.14 kB
+node_modules/.nitro/vite/services/ssr/assets/pdf.worker-BjHbYlP1.js                       0.18 kB │ gzip:     0.15 kB
+node_modules/.nitro/vite/services/ssr/assets/occt-import-js-Ca8C0gtd.js                   0.19 kB │ gzip:     0.14 kB
+node_modules/.nitro/vite/services/ssr/assets/empty-plugin-adapters-D9UWiqvJ.js            0.22 kB │ gzip:     0.16 kB
+node_modules/.nitro/vite/services/ssr/assets/session-CtD3xWPF.js                          0.23 kB │ gzip:     0.14 kB
+node_modules/.nitro/vite/services/ssr/assets/rolldown-runtime-D7D4PA-g.js                 0.36 kB │ gzip:     0.25 kB
+node_modules/.nitro/vite/services/ssr/assets/projectBackupStorage-Xs-q8wCE.js             0.53 kB │ gzip:     0.21 kB
+node_modules/.nitro/vite/services/ssr/assets/assistantPointer-Byn_XKKm.js                 0.67 kB │ gzip:     0.31 kB
+node_modules/.nitro/vite/services/ssr/assets/standardsLibrary.server-DzXZrMts.js          0.68 kB │ gzip:     0.40 kB
+node_modules/.nitro/vite/services/ssr/assets/DrawingPrimitives-ae8HjlwZ.js                1.74 kB │ gzip:     0.75 kB
+node_modules/.nitro/vite/services/ssr/assets/ProposalPreviewFigure-BQ6EELJK.js            1.83 kB │ gzip:     0.84 kB
+node_modules/.nitro/vite/services/ssr/assets/voice.server-CfiArmc2.js                     1.85 kB │ gzip:     0.93 kB
+node_modules/.nitro/vite/services/ssr/assets/plainFailureText-yjanQTPl.js                 1.85 kB │ gzip:     0.93 kB
+node_modules/.nitro/vite/services/ssr/assets/busyIndicator-BkXuc_u3.js                    2.08 kB │ gzip:     0.94 kB
+node_modules/.nitro/vite/services/ssr/assets/canvasBlank-DLNHGzJP.js                      2.11 kB │ gzip:     1.04 kB
+node_modules/.nitro/vite/services/ssr/assets/planTraceGate-BYKNvTMg.js                    2.27 kB │ gzip:     1.01 kB
+node_modules/.nitro/vite/services/ssr/assets/_tanstack-start-manifest_v-BWVGFYK7.js       2.91 kB │ gzip:     1.16 kB
+node_modules/.nitro/vite/services/ssr/assets/studyModel-CUPKbD1s.js                       3.04 kB │ gzip:     1.35 kB
+node_modules/.nitro/vite/services/ssr/assets/architectAi.server-BtNiHxqf.js               3.39 kB │ gzip:     1.60 kB
+node_modules/.nitro/vite/services/ssr/assets/voiceCore-CK_9q9Lu.js                        3.42 kB │ gzip:     1.48 kB
+node_modules/.nitro/vite/services/ssr/assets/credentialShapes-cUpYLR_p.js                 3.42 kB │ gzip:     1.63 kB
+node_modules/.nitro/vite/services/ssr/assets/numericInputGuard-BGvtpHr9.js                3.71 kB │ gzip:     1.31 kB
+node_modules/.nitro/vite/services/ssr/assets/projectMaterialsPersistence-D9DpGugE.js      3.78 kB │ gzip:     1.38 kB
+node_modules/.nitro/vite/services/ssr/assets/wallFraming.server-C-d6Cj_r.js               3.88 kB │ gzip:     1.60 kB
+node_modules/.nitro/vite/services/ssr/assets/architectDxf.server-CiEK63te.js              3.98 kB │ gzip:     1.64 kB
+node_modules/.nitro/vite/services/ssr/assets/draftStorage-CAcmgrQ0.js                     4.07 kB │ gzip:     1.46 kB
+node_modules/.nitro/vite/services/ssr/assets/lazParser-wQ0goxso.js                        4.27 kB │ gzip:     1.66 kB
+node_modules/.nitro/vite/services/ssr/assets/externalMcp.server-DR2DbOlp.js               4.33 kB │ gzip:     1.71 kB
+node_modules/.nitro/vite/services/ssr/assets/skpInspector-ByQ1Xp6H.js                     4.42 kB │ gzip:     1.86 kB
+node_modules/.nitro/vite/services/ssr/assets/documentViewport-ChzmxmDW.js                 4.43 kB │ gzip:     1.72 kB
+node_modules/.nitro/vite/services/ssr/assets/facadeStudy.server-CwkghQK6.js               5.06 kB │ gzip:     1.99 kB
+node_modules/.nitro/vite/services/ssr/assets/classification-SyiDAhkb.js                   5.38 kB │ gzip:     2.00 kB
+node_modules/.nitro/vite/services/ssr/assets/framingDefaultsStore-hnkGrHrv.js             5.79 kB │ gzip:     1.65 kB
+node_modules/.nitro/vite/services/ssr/assets/materialAi.server-1IvXRBsW.js                6.09 kB │ gzip:     2.68 kB
+node_modules/.nitro/vite/services/ssr/assets/cadDwg.server-D8LNNmJ7.js                    6.29 kB │ gzip:     2.45 kB
+node_modules/.nitro/vite/services/ssr/assets/loopletSiteRender.server-D3fAikT6.js         6.45 kB │ gzip:     2.47 kB
+node_modules/.nitro/vite/services/ssr/assets/pricingResearch-CVQfKTLN.js                  7.38 kB │ gzip:     2.71 kB
+node_modules/.nitro/vite/services/ssr/assets/orbitKeyboard-D0_FJkC5.js                    7.81 kB │ gzip:     2.96 kB
+node_modules/.nitro/vite/services/ssr/assets/renderAi.server-DGTKQbWx.js                  8.20 kB │ gzip:     3.08 kB
+node_modules/.nitro/vite/services/ssr/assets/wallFraming-D-lpglwi.js                      8.28 kB │ gzip:     3.02 kB
+node_modules/.nitro/vite/services/ssr/assets/EngineerTakeoffPackDrawer-APdytlDE.js        8.32 kB │ gzip:     2.39 kB
+node_modules/.nitro/vite/services/ssr/assets/JevStandardsGateCard-Jpmujv5p.js             8.50 kB │ gzip:     2.49 kB
+node_modules/.nitro/vite/services/ssr/assets/contextLogStore-DMr2pLMs.js                  8.75 kB │ gzip:     3.03 kB
+node_modules/.nitro/vite/services/ssr/assets/aiMaterials-Zr0G-adh.js                      9.25 kB │ gzip:     3.72 kB
+node_modules/.nitro/vite/services/ssr/assets/cadBrepImport-D93O9QdU.js                    9.89 kB │ gzip:     3.19 kB
+node_modules/.nitro/vite/services/ssr/assets/sourceGeometry.server-B5_be1ZN.js           10.27 kB │ gzip:     3.56 kB
+node_modules/.nitro/vite/services/ssr/assets/secretBoundary-C_QOaEEJ.js                  11.25 kB │ gzip:     4.41 kB
+node_modules/.nitro/vite/services/ssr/assets/typedRate-_Zsq-PjK.js                       11.27 kB │ gzip:     4.25 kB
+node_modules/.nitro/vite/services/ssr/assets/sheetLifecycle-CpJzaIbW.js                  11.32 kB │ gzip:     3.57 kB
+node_modules/.nitro/vite/services/ssr/assets/layoutAi-DVWxJAWm.js                        11.87 kB │ gzip:     4.23 kB
+node_modules/.nitro/vite/services/ssr/assets/minimaxAi.server-DT_KylWb.js                12.47 kB │ gzip:     4.66 kB
+node_modules/.nitro/vite/services/ssr/assets/FramingSettings-CIzxI-Ku.js                 12.91 kB │ gzip:     3.97 kB
+node_modules/.nitro/vite/services/ssr/assets/units-DmzbyGxl.js                           12.96 kB │ gzip:     4.32 kB
+node_modules/.nitro/vite/services/ssr/assets/planTrace.server-cvN-7zwL.js                13.04 kB │ gzip:     4.45 kB
+node_modules/.nitro/vite/services/ssr/assets/tabularXlsx-DYckcXWe.js                     13.22 kB │ gzip:     4.09 kB
+node_modules/.nitro/vite/services/ssr/assets/collaborationPins-C5OmFLNi.js               13.23 kB │ gzip:     3.77 kB
+node_modules/.nitro/vite/services/ssr/assets/enterpriseWorkbook-BHErVnu_.js              14.43 kB │ gzip:     4.27 kB
+node_modules/.nitro/vite/services/ssr/assets/assistantAi.server-VkEZzbcG.js              14.49 kB │ gzip:     5.29 kB
+node_modules/.nitro/vite/services/ssr/assets/planTraceNotes-Dudb_mEW.js                  15.23 kB │ gzip:     4.91 kB
+node_modules/.nitro/vite/services/ssr/assets/e57Parser-B83NmcmU.js                       15.68 kB │ gzip:     4.79 kB
+node_modules/.nitro/vite/services/ssr/assets/modelIssues-Cjd0HVlL.js                     15.89 kB │ gzip:     4.98 kB
+node_modules/.nitro/vite/services/ssr/assets/sourceBuilding-DQ9lGlWC.js                  16.38 kB │ gzip:     5.23 kB
+node_modules/.nitro/vite/services/ssr/assets/planTrace-KQucGARP.js                       16.66 kB │ gzip:     5.58 kB
+node_modules/.nitro/vite/services/ssr/assets/db-lgDH_AOL.js                              17.16 kB │ gzip:     5.09 kB
+node_modules/.nitro/vite/services/ssr/assets/ModelSectionControls-CXnn4c2F.js            18.74 kB │ gzip:     5.54 kB
+node_modules/.nitro/vite/services/ssr/assets/QsMeasuredGeometryPreview-Ca6coARM.js       19.14 kB │ gzip:     6.06 kB
+node_modules/.nitro/vite/services/ssr/assets/presentMode-CHK7clV8.js                     19.38 kB │ gzip:     5.75 kB
+node_modules/.nitro/vite/services/ssr/assets/framingDefaults-oxhNLZr9.js                 20.96 kB │ gzip:     6.08 kB
+node_modules/.nitro/vite/services/ssr/assets/gisFormats-BPy928tT.js                      23.75 kB │ gzip:     7.30 kB
+node_modules/.nitro/vite/services/ssr/assets/modelTakeoffCalculator-wkLWyGIR.js          24.08 kB │ gzip:     7.50 kB
+node_modules/.nitro/vite/services/ssr/assets/projectMaterials-DrRl1DF6.js                26.43 kB │ gzip:     7.85 kB
+node_modules/.nitro/vite/services/ssr/assets/pricingResearchHttp.server-CpuNxRYj.js      26.47 kB │ gzip:     7.83 kB
+node_modules/.nitro/vite/services/ssr/assets/EngineerDemoTour-DfAEeYzp.js                27.50 kB │ gzip:     8.61 kB
+node_modules/.nitro/vite/services/ssr/assets/ifcMaterialBridge-B-IzvCaQ.js               29.03 kB │ gzip:     7.99 kB
+node_modules/.nitro/vite/services/ssr/assets/floor-lab-VBkoKxdO.js                       29.26 kB │ gzip:     7.39 kB
+node_modules/.nitro/vite/services/ssr/assets/modelViewSnapshot-BSTIvTrY.js               37.50 kB │ gzip:    10.57 kB
+node_modules/.nitro/vite/services/ssr/assets/workPacket-t0xSpYJk.js                      39.01 kB │ gzip:    11.31 kB
+node_modules/.nitro/vite/services/ssr/assets/traceFraming-BDZrldWt.js                    40.46 kB │ gzip:    12.86 kB
+node_modules/.nitro/vite/services/ssr/assets/renderPasses-CLiTtrnw.js                    41.39 kB │ gzip:    11.95 kB
+node_modules/.nitro/vite/services/ssr/assets/meshNormals-DYZyY5dk.js                     42.84 kB │ gzip:    12.75 kB
+node_modules/.nitro/vite/services/ssr/assets/exchange-C-RE1zPi.js                        55.68 kB │ gzip:    16.04 kB
+node_modules/.nitro/vite/services/ssr/assets/siteSurvey-tTqQKiyP.js                      57.95 kB │ gzip:    16.23 kB
+node_modules/.nitro/vite/services/ssr/assets/workspaceAccounts.server-RqZLHPt-.js        58.24 kB │ gzip:    12.28 kB
+node_modules/.nitro/vite/services/ssr/assets/takeoffClassification--JCAqikK.js           62.19 kB │ gzip:    18.32 kB
+node_modules/.nitro/vite/services/ssr/index.js                                           62.55 kB │ gzip:    15.92 kB
+node_modules/.nitro/vite/services/ssr/assets/scopeChecklist-BIJ1gQLg.js                  64.53 kB │ gzip:    18.37 kB
+node_modules/.nitro/vite/services/ssr/assets/projectBackup-D-Mf0pnH.js                   67.39 kB │ gzip:    17.19 kB
+node_modules/.nitro/vite/services/ssr/assets/SourceModelViewer-cQfEHL4B.js               68.22 kB │ gzip:    18.29 kB
+node_modules/.nitro/vite/services/ssr/assets/usageCost-C_zN6het.js                       76.21 kB │ gzip:    22.58 kB
+node_modules/.nitro/vite/services/ssr/assets/RenderStudio-C-CWr_70.js                    76.81 kB │ gzip:    20.23 kB
+node_modules/.nitro/vite/services/ssr/assets/ifcImport-DSjy04ma.js                       79.59 kB │ gzip:    21.04 kB
+node_modules/.nitro/vite/services/ssr/assets/ModelIntegrityControls-DP_z5lDh.js          82.66 kB │ gzip:    20.00 kB
+node_modules/.nitro/vite/services/ssr/assets/priceBooks-yN5tJAaJ.js                      86.25 kB │ gzip:    22.44 kB
+node_modules/.nitro/vite/services/ssr/assets/renderTool-CH6_Q4rI.js                      87.62 kB │ gzip:    26.37 kB
+node_modules/.nitro/vite/services/ssr/assets/scheduleConsistency-VnJBkc7e.js             89.63 kB │ gzip:    21.63 kB
+node_modules/.nitro/vite/services/ssr/assets/TakeoffItemsPanel-CRceB7nG.js               99.47 kB │ gzip:    22.17 kB
+node_modules/.nitro/vite/services/ssr/assets/FrameDiagrams-CrFTt9o7.js                  101.88 kB │ gzip:    25.14 kB
+node_modules/.nitro/vite/services/ssr/assets/router-wUnUY587.js                         119.43 kB │ gzip:    31.36 kB
+node_modules/.nitro/vite/services/ssr/assets/servicePointSeeds-B_8pYr5f.js              125.70 kB │ gzip:    32.81 kB
+node_modules/.nitro/vite/services/ssr/assets/assemblyBreakdown-DQ68v1Q8.js              186.82 kB │ gzip:    48.53 kB
+node_modules/.nitro/vite/services/ssr/assets/liveWireframe-BDSwwADe.js                  196.54 kB │ gzip:    45.88 kB
+node_modules/.nitro/vite/services/ssr/assets/EngineeringStudio3D-Dr1jSp-5.js            219.46 kB │ gzip:    44.62 kB
+node_modules/.nitro/vite/services/ssr/assets/appTools-kaDDYWxq.js                       310.84 kB │ gzip:    84.32 kB
+node_modules/.nitro/vite/services/ssr/assets/store-CNmr5pnY.js                          420.48 kB │ gzip:    95.77 kB
+node_modules/.nitro/vite/services/ssr/assets/PriceBookPanel-rHubr_sQ.js                 517.40 kB │ gzip:   112.51 kB
+node_modules/.nitro/vite/services/ssr/assets/model-C5IzFDj9.js                          648.78 kB │ gzip:   180.42 kB
+node_modules/.nitro/vite/services/ssr/assets/SourceBuildingViewer-CV7qq_DJ.js           676.22 kB │ gzip:   173.09 kB
+node_modules/.nitro/vite/services/ssr/assets/ArchitectWorkspace-CsZuLnH1.js           1,380.60 kB │ gzip:   329.12 kB
+node_modules/.nitro/vite/services/ssr/assets/IndustryDraftWorkbench-0XWZCw9a.js       1,873.94 kB │ gzip:   353.37 kB
+node_modules/.nitro/vite/services/ssr/assets/routes-BANaFM7I.js                       3,771.51 kB │ gzip:   932.01 kB
 
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/assistantPointer.ts is dynamically imported by src/studio/assistant/mcpHttpBridge.ts but also statically imported by src/studio/LiveAssistant.tsx, src/studio/architect/ArchitectWorkspace.tsx, src/studio/assistant/AssistantPointerOverlay.tsx, src/studio/assistant/ConversationView.tsx, src/studio/assistant/useAssistantChat.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/session.ts is dynamically imported by src/studio/assistant/appTools.ts, src/studio/assistant/mcpHttpBridge.ts but also statically imported by src/studio/LiveAssistant.tsx, src/studio/SupportReportPanel.tsx, src/studio/WorkspaceDiagnostics.tsx, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/formats/UniversalModelImportPanel.tsx is dynamically imported by src/studio/Studio.tsx but also statically imported by src/studio/ModelCheckPanel.tsx, src/studio/pricing/PriceBookPanel.tsx, dynamic import will not move module into another chunk.
+[39m
+[32m✓ built in 2.23s[39m
+
+[nitro] o Building [Nitro] (preset: vercel, compatibility: 2026-12-21)
+[nitro] √ Generated public .vercel/output/static
+[36mvite v8.2.2 [32mbuilding nitro environment for production...[36m[39m
+transforming...
+✓ 2502 modules transformed.
+i Tracing dependencies:
+- tslib (1.14.1)
+√ Traced 1 dependencies (4 files) in 25ms.
+i Ensure your production environment matches the builder OS and architecture (win32-x64) to avoid native module issues.
+rendering chunks...
+computing gzip size...
+.vercel/output/functions/__server.func/_libs/_2.mjs                                      0.10 kB │ gzip:     0.10 kB
+.vercel/output/functions/__server.func/_libs/_3.mjs                                      0.11 kB │ gzip:     0.10 kB
+.vercel/output/functions/__server.func/_ssr/useSheetLifecycle-9t-l5zoy.mjs               0.11 kB │ gzip:     0.10 kB
+.vercel/output/functions/__server.func/_libs/_.mjs                                       0.12 kB │ gzip:     0.10 kB
+.vercel/output/functions/__server.func/_ssr/start-5Z2QO8AU.mjs                           0.14 kB │ gzip:     0.13 kB
+.vercel/output/functions/__server.func/_ssr/workPacketStore-BYOcp_tw.mjs                 0.16 kB │ gzip:     0.12 kB
+.vercel/output/functions/__server.func/_ssr/laz-perf-CYdYZZAQ.mjs                        0.18 kB │ gzip:     0.15 kB
+.vercel/output/functions/__server.func/_ssr/rhino3dm-CPjBKQun.mjs                        0.18 kB │ gzip:     0.15 kB
+.vercel/output/functions/__server.func/_ssr/pdf.worker-BjHbYlP1.mjs                      0.19 kB │ gzip:     0.15 kB
+.vercel/output/functions/__server.func/_ssr/UniversalModelImportPanel-CMgkUMya.mjs       0.20 kB │ gzip:     0.12 kB
+.vercel/output/functions/__server.func/_ssr/occt-import-js-Ca8C0gtd.mjs                  0.21 kB │ gzip:     0.15 kB
+.vercel/output/functions/__server.func/_ssr/empty-plugin-adapters-D9UWiqvJ.mjs           0.23 kB │ gzip:     0.16 kB
+.vercel/output/functions/__server.func/_ssr/session-CtD3xWPF.mjs                         0.23 kB │ gzip:     0.14 kB
+.vercel/output/functions/__server.func/_ssr/rolldown-runtime-D7D4PA-g.mjs                0.41 kB │ gzip:     0.29 kB
+.vercel/output/functions/__server.func/_ssr/projectBackupStorage-Xs-q8wCE.mjs            0.53 kB │ gzip:     0.21 kB
+.vercel/output/functions/__server.func/_ssr/assistantPointer-Byn_XKKm.mjs                0.67 kB │ gzip:     0.31 kB
+.vercel/output/functions/__server.func/_libs/zod.mjs                                     0.71 kB │ gzip:     0.38 kB
+.vercel/output/functions/__server.func/_ssr/standardsLibrary.server-DzXZrMts.mjs         0.79 kB │ gzip:     0.48 kB
+.vercel/output/functions/__server.func/_chunks/ssr-renderer.mjs                          0.96 kB │ gzip:     0.49 kB
+.vercel/output/functions/__server.func/_libs/is-url.mjs                                  1.02 kB │ gzip:     0.54 kB
+.vercel/output/functions/__server.func/_libs/defu.mjs                                    1.39 kB │ gzip:     0.58 kB
+.vercel/output/functions/__server.func/_ssr/plainFailureText-yjanQTPl.mjs                1.89 kB │ gzip:     0.96 kB
+.vercel/output/functions/__server.func/_ssr/voice.server-CfiArmc2.mjs                    1.89 kB │ gzip:     0.96 kB
+.vercel/output/functions/__server.func/_libs/zustand.mjs                                 1.91 kB │ gzip:     0.71 kB
+.vercel/output/functions/__server.func/_runtime.mjs                                      1.92 kB │ gzip:     0.87 kB
+.vercel/output/functions/__server.func/_libs/tauri-apps__plugin-dialog.mjs               1.95 kB │ gzip:     0.83 kB
+.vercel/output/functions/__server.func/_ssr/DrawingPrimitives-ae8HjlwZ.mjs               2.02 kB │ gzip:     0.83 kB
+.vercel/output/functions/__server.func/_ssr/ProposalPreviewFigure-BQ6EELJK.mjs           2.09 kB │ gzip:     0.93 kB
+.vercel/output/functions/__server.func/_ssr/canvasBlank-DLNHGzJP.mjs                     2.15 kB │ gzip:     1.08 kB
+.vercel/output/functions/__server.func/_ssr/busyIndicator-BkXuc_u3.mjs                   2.30 kB │ gzip:     1.05 kB
+.vercel/output/functions/__server.func/_ssr/planTraceGate-BYKNvTMg.mjs                   2.32 kB │ gzip:     1.04 kB
+.vercel/output/functions/__server.func/_tanstack-start-manifest_v-BWVGFYK7.mjs           2.96 kB │ gzip:     1.19 kB
+.vercel/output/functions/__server.func/_ssr/studyModel-CUPKbD1s.mjs                      3.09 kB │ gzip:     1.39 kB
+.vercel/output/functions/__server.func/_ssr/architectAi.server-BtNiHxqf.mjs              3.44 kB │ gzip:     1.63 kB
+.vercel/output/functions/__server.func/_ssr/voiceCore-CK_9q9Lu.mjs                       3.47 kB │ gzip:     1.52 kB
+.vercel/output/functions/__server.func/_ssr/credentialShapes-cUpYLR_p.mjs                3.47 kB │ gzip:     1.67 kB
+.vercel/output/functions/__server.func/_ssr/numericInputGuard-BGvtpHr9.mjs               3.80 kB │ gzip:     1.36 kB
+.vercel/output/functions/__server.func/_ssr/wallFraming.server-C-d6Cj_r.mjs              3.93 kB │ gzip:     1.63 kB
+.vercel/output/functions/__server.func/_ssr/architectDxf.server-CiEK63te.mjs             4.12 kB │ gzip:     1.72 kB
+.vercel/output/functions/__server.func/_ssr/externalMcp.server-DR2DbOlp.mjs              4.34 kB │ gzip:     1.75 kB
+.vercel/output/functions/__server.func/_ssr/lazParser-wQ0goxso.mjs                       4.41 kB │ gzip:     1.75 kB
+.vercel/output/functions/__server.func/_ssr/skpInspector-ByQ1Xp6H.mjs                    4.45 kB │ gzip:     1.89 kB
+.vercel/output/functions/__server.func/_ssr/facadeStudy.server-CwkghQK6.mjs              5.16 kB │ gzip:     2.06 kB
+.vercel/output/functions/__server.func/_ssr/classification-SyiDAhkb.mjs                  5.47 kB │ gzip:     2.06 kB
+.vercel/output/functions/__server.func/_libs/nanostores.mjs                              5.50 kB │ gzip:     1.81 kB
+.vercel/output/functions/__server.func/_ssr/framingDefaultsStore-hnkGrHrv.mjs            6.08 kB │ gzip:     1.75 kB
+.vercel/output/functions/__server.func/_ssr/cadDwg.server-D8LNNmJ7.mjs                   6.34 kB │ gzip:     2.49 kB
+.vercel/output/functions/__server.func/_ssr/materialAi.server-1IvXRBsW.mjs               6.38 kB │ gzip:     2.76 kB
+.vercel/output/functions/__server.func/_ssr/loopletSiteRender.server-D3fAikT6.mjs        6.58 kB │ gzip:     2.54 kB
+.vercel/output/functions/__server.func/_libs/better-auth__core+better-call.mjs           6.98 kB │ gzip:     2.92 kB
+.vercel/output/functions/__server.func/_ssr/pricingResearch-CVQfKTLN.mjs                 7.47 kB │ gzip:     2.81 kB
+.vercel/output/functions/__server.func/_ssr/orbitKeyboard-D0_FJkC5.mjs                   7.88 kB │ gzip:     3.01 kB
+.vercel/output/functions/__server.func/_ssr/wallFraming-D-lpglwi.mjs                     8.24 kB │ gzip:     3.12 kB
+.vercel/output/functions/__server.func/_ssr/renderAi.server-DGTKQbWx.mjs                 8.29 kB │ gzip:     3.12 kB
+.vercel/output/functions/__server.func/_ssr/aiMaterials-Zr0G-adh.mjs                     9.32 kB │ gzip:     3.82 kB
+.vercel/output/functions/__server.func/_ssr/JevStandardsGateCard-Jpmujv5p.mjs            9.35 kB │ gzip:     2.61 kB
+.vercel/output/functions/__server.func/_libs/h3-v2+rou3.mjs                              9.83 kB │ gzip:     3.05 kB
+.vercel/output/functions/__server.func/_ssr/EngineerTakeoffPackDrawer-APdytlDE.mjs       9.83 kB │ gzip:     2.53 kB
+.vercel/output/functions/__server.func/_ssr/cadBrepImport-D93O9QdU.mjs                  10.03 kB │ gzip:     3.31 kB
+.vercel/output/functions/__server.func/_ssr/sourceGeometry.server-B5_be1ZN.mjs          10.34 kB │ gzip:     3.64 kB
+.vercel/output/functions/__server.func/_ssr/secretBoundary-C_QOaEEJ.mjs                 11.30 kB │ gzip:     4.45 kB
+.vercel/output/functions/__server.func/_ssr/layoutAi-DVWxJAWm.mjs                       11.99 kB │ gzip:     4.33 kB
+.vercel/output/functions/__server.func/_libs/tanstack__history.mjs                      12.05 kB │ gzip:     3.46 kB
+.vercel/output/functions/__server.func/_ssr/minimaxAi.server-DT_KylWb.mjs               12.52 kB │ gzip:     4.69 kB
+.vercel/output/functions/__server.func/_ssr/planTrace.server-cvN-7zwL.mjs               13.15 kB │ gzip:     4.54 kB
+.vercel/output/functions/__server.func/_ssr/tabularXlsx-DYckcXWe.mjs                    13.51 kB │ gzip:     4.17 kB
+.vercel/output/functions/__server.func/_ssr/FramingSettings-CIzxI-Ku.mjs                14.26 kB │ gzip:     4.12 kB
+.vercel/output/functions/__server.func/_ssr/assistantAi.server-VkEZzbcG.mjs             14.49 kB │ gzip:     5.31 kB
+.vercel/output/functions/__server.func/_libs/regenerator-runtime.mjs                    14.59 kB │ gzip:     3.76 kB
+.vercel/output/functions/__server.func/_ssr/enterpriseWorkbook-BHErVnu_.mjs             14.69 kB │ gzip:     4.34 kB
+.vercel/output/functions/__server.func/_ssr/planTraceNotes-Dudb_mEW.mjs                 15.27 kB │ gzip:     4.95 kB
+.vercel/output/functions/__server.func/_ssr/e57Parser-B83NmcmU.mjs                      15.72 kB │ gzip:     4.82 kB
+.vercel/output/functions/__server.func/_ssr/modelIssues-Cjd0HVlL.mjs                    16.05 kB │ gzip:     5.07 kB
+.vercel/output/functions/__server.func/_ssr/sourceBuilding-DQ9lGlWC.mjs                 16.52 kB │ gzip:     5.37 kB
+.vercel/output/functions/__server.func/_libs/tauri-apps__api.mjs                        16.57 kB │ gzip:     4.94 kB
+.vercel/output/functions/__server.func/_ssr/planTrace-KQucGARP.mjs                      16.72 kB │ gzip:     5.65 kB
+.vercel/output/functions/__server.func/_libs/noble__hashes.mjs                          16.89 kB │ gzip:     6.19 kB
+.vercel/output/functions/__server.func/_ssr/db-lgDH_AOL.mjs                             17.08 kB │ gzip:     5.12 kB
+.vercel/output/functions/__server.func/_libs/better-fetch__fetch.mjs                    18.92 kB │ gzip:     5.11 kB
+.vercel/output/functions/__server.func/_ssr/ModelSectionControls-CXnn4c2F.mjs           19.70 kB │ gzip:     5.67 kB
+.vercel/output/functions/__server.func/_ssr/QsMeasuredGeometryPreview-Ca6coARM.mjs      19.85 kB │ gzip:     6.28 kB
+.vercel/output/functions/__server.func/_libs/tesseract.js.mjs                           20.89 kB │ gzip:     5.92 kB
+.vercel/output/functions/__server.func/_ssr/framingDefaults-oxhNLZr9.mjs                21.64 kB │ gzip:     6.21 kB
+.vercel/output/functions/__server.func/_libs/h3+rou3+srvx.mjs                           22.57 kB │ gzip:     6.12 kB
+.vercel/output/functions/__server.func/_ssr/gisFormats-BPy928tT.mjs                     23.83 kB │ gzip:     7.41 kB
+.vercel/output/functions/__server.func/_ssr/modelTakeoffCalculator-wkLWyGIR.mjs         24.12 kB │ gzip:     7.53 kB
+.vercel/output/functions/__server.func/_ssr/pricingResearchHttp.server-CpuNxRYj.mjs     26.35 kB │ gzip:     7.89 kB
+.vercel/output/functions/__server.func/_ssr/projectMaterials-DrRl1DF6.mjs               26.43 kB │ gzip:     7.93 kB
+.vercel/output/functions/__server.func/_ssr/EngineerDemoTour-DfAEeYzp.mjs               28.89 kB │ gzip:     8.76 kB
+.vercel/output/functions/__server.func/_ssr/floor-lab-VBkoKxdO.mjs                      31.69 kB │ gzip:     7.49 kB
+.vercel/output/functions/__server.func/index.mjs                                        31.73 kB │ gzip:     9.98 kB
+.vercel/output/functions/__server.func/_libs/fflate.mjs                                 32.01 kB │ gzip:    10.92 kB
+.vercel/output/functions/__server.func/_ssr/modelViewSnapshot-BSTIvTrY.mjs              37.15 kB │ gzip:    10.49 kB
+.vercel/output/functions/__server.func/_ssr/traceFraming-BDZrldWt.mjs                   40.44 kB │ gzip:    12.88 kB
+.vercel/output/functions/__server.func/_ssr/renderPasses-CLiTtrnw.mjs                   41.57 kB │ gzip:    12.10 kB
+.vercel/output/functions/__server.func/_ssr/meshNormals-DYZyY5dk.mjs                    42.84 kB │ gzip:    12.77 kB
+.vercel/output/functions/__server.func/_libs/pdf-lib__upng.mjs                          45.32 kB │ gzip:    12.01 kB
+.vercel/output/functions/__server.func/_libs/polygon-clipping+[...].mjs                 51.86 kB │ gzip:    12.75 kB
+.vercel/output/functions/__server.func/_libs/dxf-parser+loglevel.mjs                    53.75 kB │ gzip:    11.13 kB
+.vercel/output/functions/__server.func/_ssr/exchange-C-RE1zPi.mjs                       55.52 kB │ gzip:    16.06 kB
+.vercel/output/functions/__server.func/_ssr/workspaceAccounts.server-RqZLHPt-.mjs       58.29 kB │ gzip:    12.31 kB
+.vercel/output/functions/__server.func/_ssr/ssr.mjs                                     60.83 kB │ gzip:    15.83 kB
+.vercel/output/functions/__server.func/_ssr/takeoffClassification--JCAqikK.mjs          62.15 kB │ gzip:    18.43 kB
+.vercel/output/functions/__server.func/_ssr/SourceModelViewer-cQfEHL4B.mjs              70.91 kB │ gzip:    18.50 kB
+.vercel/output/functions/__server.func/_libs/lucide-react.mjs                           77.65 kB │ gzip:    13.50 kB
+.vercel/output/functions/__server.func/_ssr/usageCost-C_zN6het.mjs                      79.89 kB │ gzip:    23.74 kB
+.vercel/output/functions/__server.func/_ssr/RenderStudio-C-CWr_70.mjs                   81.90 kB │ gzip:    20.44 kB
+.vercel/output/functions/__server.func/_ssr/ModelIntegrityControls-DP_z5lDh.mjs         86.60 kB │ gzip:    20.17 kB
+.vercel/output/functions/__server.func/_ssr/renderTool-CH6_Q4rI.mjs                     87.51 kB │ gzip:    26.36 kB
+.vercel/output/functions/__server.func/_ssr/scheduleConsistency-VnJBkc7e.mjs            88.38 kB │ gzip:    21.58 kB
+.vercel/output/functions/__server.func/_libs/laz-perf.mjs                              102.75 kB │ gzip:    24.49 kB
+.vercel/output/functions/__server.func/_ssr/FrameDiagrams-CrFTt9o7.mjs                 106.44 kB │ gzip:    25.40 kB
+.vercel/output/functions/__server.func/_ssr/TakeoffItemsPanel-CRceB7nG.mjs             108.49 kB │ gzip:    22.59 kB
+.vercel/output/functions/__server.func/_ssr/router-wUnUY587.mjs                        118.48 kB │ gzip:    31.27 kB
+.vercel/output/functions/__server.func/_libs/@tanstack/router-core+[...].mjs           122.94 kB │ gzip:    25.89 kB
+.vercel/output/functions/__server.func/_libs/occt-import-js.mjs                        125.36 kB │ gzip:    29.67 kB
+.vercel/output/functions/__server.func/_ssr/servicePointSeeds-B_8pYr5f.mjs             125.42 kB │ gzip:    32.78 kB
+.vercel/output/functions/__server.func/_libs/pdf-lib__standard-fonts.mjs               132.65 kB │ gzip:    97.52 kB
+.vercel/output/functions/__server.func/_libs/rhino3dm.mjs                              138.54 kB │ gzip:    34.54 kB
+.vercel/output/functions/__server.func/_libs/pg.mjs                                    148.63 kB │ gzip:    34.39 kB
+.vercel/output/functions/__server.func/_ssr/assemblyBreakdown-DQ68v1Q8.mjs             194.56 kB │ gzip:    48.95 kB
+.vercel/output/functions/__server.func/_ssr/EngineeringStudio3D-Dr1jSp-5.mjs           235.58 kB │ gzip:    45.30 kB
+.vercel/output/functions/__server.func/_ssr/appTools-kaDDYWxq.mjs                      309.30 kB │ gzip:    84.10 kB
+.vercel/output/functions/__server.func/_libs/node-fetch.mjs                            366.13 kB │ gzip:    85.16 kB
+.vercel/output/functions/__server.func/_libs/xlsx.mjs                                  549.11 kB │ gzip:   134.10 kB
+.vercel/output/functions/__server.func/_ssr/PriceBookPanel-rHubr_sQ.mjs                561.96 kB │ gzip:   113.92 kB
+.vercel/output/functions/__server.func/_libs/@modelcontextprotocol/sdk+[...].mjs       600.43 kB │ gzip:   128.34 kB
+.vercel/output/functions/__server.func/_libs/pdf-lib.mjs                               606.37 kB │ gzip:   114.55 kB
+.vercel/output/functions/__server.func/_ssr/store-CNmr5pnY.mjs                         618.64 kB │ gzip:   142.40 kB
+.vercel/output/functions/__server.func/_ssr/model-C5IzFDj9.mjs                         654.81 kB │ gzip:   183.56 kB
+.vercel/output/functions/__server.func/_libs/@tanstack/react-router+[...].mjs          676.10 kB │ gzip:   142.50 kB
+.vercel/output/functions/__server.func/_ssr/SourceBuildingViewer-CV7qq_DJ.mjs          701.91 kB │ gzip:   173.98 kB
+.vercel/output/functions/__server.func/_libs/electric-sql__pglite.mjs                  751.95 kB │ gzip:   153.27 kB
+.vercel/output/functions/__server.func/_libs/pdfjs-dist.mjs                            920.22 kB │ gzip:   201.67 kB
+.vercel/output/functions/__server.func/_libs/pako+pdf-lib__fontkit.mjs               1,160.26 kB │ gzip:   394.68 kB
+.vercel/output/functions/__server.func/_ssr/ArchitectWorkspace-CsZuLnH1.mjs          1,467.74 kB │ gzip:   331.23 kB
+.vercel/output/functions/__server.func/_ssr/IndustryDraftWorkbench-0XWZCw9a.mjs      2,006.50 kB │ gzip:   356.32 kB
+.vercel/output/functions/__server.func/_libs/three.mjs                               2,853.95 kB │ gzip:   576.97 kB
+.vercel/output/functions/__server.func/_ssr/routes-BANaFM7I.mjs                      4,426.60 kB │ gzip: 1,066.95 kB
+
+[32m✓ built in 1.20s[39m
+i Generated .vercel/output/nitro.json
+
+[nitro] √ You can preview this build using npx vite preview
+[nitro] √ You can deploy this build using npx nitro deploy --prebuilt
+
+> db:migrate
+> node scripts/migrate.mjs
+
+[migrate] DATABASE_URL not set — skipping (the PGLite fallback migrates itself).
