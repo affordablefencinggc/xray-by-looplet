@@ -5,12 +5,13 @@ import type { IndustryDraftId } from "./draftStorage.ts";
 export const SELECTED_TRADE_KEY = "xray:selected-trade:v1";
 export const SELECTED_TRADE_EVENT = "xray:selected-trade-changed";
 
+export const DEFAULT_TRADE_ID = "residential-builder" as const;
+
 export const TRADE_IDS = [
   "all",
   "residential-builder",
   "quantity-surveying",
   "architect",
-  "fencing",
   "structural",
   "civil",
   "mep",
@@ -95,17 +96,6 @@ export const TRADE_DEFINITIONS: readonly TradeDefinition[] = [
     workspaceModes: ["overview", "sheets", "measure", "components", "sketch", "model", "render", "cost", "review", "proof"],
     worksheetIds: ["residential-building", "construction"],
     keywords: "architect draftsperson design walls doors windows stairs 3d dxf ifc render sheets takeoff estimate",
-  },
-  {
-    id: "fencing",
-    label: "Fencing / Trade Contractor",
-    shortLabel: "Fencing",
-    group: "Trade Contractors",
-    description: "Calibrate site plans, trace fence runs & gates, compile fencing BOM, and quote.",
-    landingPane: "measure",
-    workspaceModes: ["overview", "sheets", "measure", "components", "cost", "review", "proof"],
-    worksheetIds: ["residential-building", "construction", "quantity-surveying"],
-    keywords: "fencing fence contractor gates runs bays posts rails quote",
   },
   {
     id: "structural",
@@ -204,14 +194,14 @@ export function isTradeId(value: unknown): value is TradeId {
 }
 
 export function normalizeTradeId(value: unknown): TradeId {
-  if (typeof value !== "string") return "all";
+  if (typeof value !== "string") return DEFAULT_TRADE_ID;
   const trimmed = value.trim().toLowerCase();
   if (isTradeId(trimmed)) return trimmed;
-  if (trimmed === "residential-building" || trimmed === "builder") return "residential-builder";
+  if (trimmed === "residential-building" || trimmed === "builder" || trimmed === "fencing") return "residential-builder";
   if (trimmed === "qs" || trimmed === "estimator") return "quantity-surveying";
   if (trimmed === "draftsperson") return "architect";
   if (trimmed === "construction") return "residential-builder";
-  return "all";
+  return DEFAULT_TRADE_ID;
 }
 
 export function getTradeDefinition(trade: TradeId): TradeDefinition {
@@ -233,10 +223,10 @@ function defaultBrowserStorage(): StorageWriteLike | undefined {
 export function readSelectedTrade(storage: StorageReadLike | undefined = defaultBrowserStorage()): TradeId {
   try {
     const raw = storage?.getItem(SELECTED_TRADE_KEY);
-    if (!raw) return "all";
+    if (!raw) return DEFAULT_TRADE_ID;
     return normalizeTradeId(raw);
   } catch {
-    return "all";
+    return DEFAULT_TRADE_ID;
   }
 }
 

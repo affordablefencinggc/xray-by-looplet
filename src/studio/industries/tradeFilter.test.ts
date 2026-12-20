@@ -27,13 +27,12 @@ function memoryStorage(initial: Record<string, string> = {}) {
   };
 }
 
-test("trade definitions cover all required trades and persist under xray:selected-trade:v1", () => {
+test("trade definitions cover all required trades, default to residential-builder, and persist under xray:selected-trade:v1", () => {
   for (const required of [
     "all",
     "residential-builder",
     "quantity-surveying",
     "architect",
-    "fencing",
     "structural",
     "civil",
     "mep",
@@ -47,34 +46,36 @@ test("trade definitions cover all required trades and persist under xray:selecte
     assert.ok(TRADE_DEFINITIONS.some((def) => def.id === required), `${required} has a definition`);
     assert.equal(isTradeId(required), true);
   }
+  assert.equal(isTradeId("fencing"), false, "Fencing / Trade Contractor is removed from the trade switcher");
 
   const storage = memoryStorage();
-  assert.equal(readSelectedTrade(storage), "all");
-  writeSelectedTrade("fencing", storage, undefined);
-  assert.equal(storage.dump()[SELECTED_TRADE_KEY], "fencing");
-  assert.equal(readSelectedTrade(storage), "fencing");
+  assert.equal(readSelectedTrade(storage), "residential-builder", "starts off as Builder");
+  writeSelectedTrade("quantity-surveying", storage, undefined);
+  assert.equal(storage.dump()[SELECTED_TRADE_KEY], "quantity-surveying");
+  assert.equal(readSelectedTrade(storage), "quantity-surveying");
 
   writeSelectedTrade("architect", storage, undefined);
   assert.equal(readSelectedTrade(storage), "architect");
 
-  // Unknown or corrupted storage safely falls back to "all"
+  // Unknown, corrupted, or legacy fencing storage safely falls back to Builder
   const bad = memoryStorage({ [SELECTED_TRADE_KEY]: "nonexistent-trade" });
-  assert.equal(readSelectedTrade(bad), "all");
+  assert.equal(readSelectedTrade(bad), "residential-builder");
+  assert.equal(normalizeTradeId("fencing"), "residential-builder");
   assert.equal(normalizeTradeId("QS"), "quantity-surveying");
   assert.equal(normalizeTradeId("builder"), "residential-builder");
   assert.equal(formatTradeLabel("quantity-surveying"), "Estimator / Quantity Surveyor");
 });
 
 test("workspace mode & workflow relevance filtering hides unrelated modes unless showAll is set", () => {
-  const fencingModes = getRelevantWorkspaceModes("fencing");
-  assert.ok(fencingModes.includes("sheets"));
-  assert.ok(fencingModes.includes("measure"));
-  assert.ok(fencingModes.includes("cost"));
-  assert.ok(!fencingModes.includes("render"), "fencing contractor does not default to AI renders");
-  assert.equal(isWorkflowRelevantToTrade("fencing", "Takeoff"), true);
-  assert.equal(isWorkflowRelevantToTrade("fencing", "Estimate"), true);
-  assert.equal(isWorkflowRelevantToTrade("fencing", "Design"), false);
-  assert.equal(isWorkflowRelevantToTrade("fencing", "Design", true), true);
+  const qsModes = getRelevantWorkspaceModes("quantity-surveying");
+  assert.ok(qsModes.includes("sheets"));
+  assert.ok(qsModes.includes("measure"));
+  assert.ok(qsModes.includes("cost"));
+  assert.ok(!qsModes.includes("render"), "quantity surveyor does not default to AI renders");
+  assert.equal(isWorkflowRelevantToTrade("quantity-surveying", "Takeoff"), true);
+  assert.equal(isWorkflowRelevantToTrade("quantity-surveying", "Estimate"), true);
+  assert.equal(isWorkflowRelevantToTrade("quantity-surveying", "Design"), false);
+  assert.equal(isWorkflowRelevantToTrade("quantity-surveying", "Design", true), true);
 
   const architectModes = getRelevantWorkspaceModes("architect");
   assert.ok(architectModes.includes("sketch"));
@@ -87,7 +88,7 @@ test("workspace mode & workflow relevance filtering hides unrelated modes unless
   assert.equal(isWorkflowRelevantToTrade("architect", "Takeoff"), true);
   assert.equal(isWorkflowRelevantToTrade("architect", "Estimate"), true);
 
-  const allModes = getRelevantWorkspaceModes("fencing", true);
+  const allModes = getRelevantWorkspaceModes("quantity-surveying", true);
   assert.ok(allModes.includes("sketch") && allModes.includes("render") && allModes.includes("cost"));
 });
 
@@ -103,17 +104,17 @@ test("worksheets and generic items filter and prioritize deterministically by tr
     { id: "universal", trades: ["all"] },
     { id: "arch", trades: ["architect"] },
     { id: "elec", trades: ["electrical"] },
-    { id: "fence", trades: ["fencing"] },
+    { id: "qs", trades: ["quantity-surveying"] },
   ];
 
-  const fencingFiltered = filterByTrade(items, "fencing", (item) => item.trades).map((i) => i.id);
-  assert.deepEqual(fencingFiltered, ["fence", "universal"]);
+  const qsFiltered = filterByTrade(items, "quantity-surveying", (item) => item.trades).map((i) => i.id);
+  assert.deepEqual(qsFiltered, ["qs", "universal"]);
 
   // MEP parent matches electrical, plumbing, hvac, fire items before universal items
   const mepFiltered = filterByTrade(items, "mep", (item) => item.trades).map((i) => i.id);
   assert.deepEqual(mepFiltered, ["elec", "universal"]);
 
   // showAll retains every item while still putting direct matches first
-  const fencingPrioritized = filterByTrade(items, "fencing", (item) => item.trades, { showAll: true }).map((i) => i.id);
-  assert.deepEqual(fencingPrioritized, ["fence", "universal", "arch", "elec"]);
+  const qsPrioritized = filterByTrade(items, "quantity-surveying", (item) => item.trades, { showAll: true }).map((i) => i.id);
+  assert.deepEqual(qsPrioritized, ["qs", "universal", "arch", "elec"]);
 });

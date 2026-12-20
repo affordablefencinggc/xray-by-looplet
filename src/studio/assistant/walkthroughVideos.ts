@@ -55,7 +55,7 @@ export const WALKTHROUGH_VIDEOS: readonly WalkthroughVideo[] = [
     pane: "measure",
     stageId: "measure-takeoff",
     tourStepIds: ["measure-runs-areas", "quantities-bom"],
-    trades: ["fencing", "residential-builder", "quantity-surveying"],
+    trades: ["residential-builder", "quantity-surveying"],
     endResult: "Net fence length, gate count, and post/rail/panel BOM compiled from measured geometry.",
   },
   {
@@ -115,7 +115,7 @@ export const WALKTHROUGH_VIDEOS: readonly WalkthroughVideo[] = [
     pane: "cost",
     stageId: "estimate-quote",
     tourStepIds: ["estimate-pricing-quote", "trade-worksheets"],
-    trades: ["quantity-surveying", "residential-builder", "fencing", "roofing", "mep", "electrical", "plumbing", "hvac", "fire", "structural", "civil"],
+    trades: ["quantity-surveying", "residential-builder", "roofing", "mep", "electrical", "plumbing", "hvac", "fire", "structural", "civil"],
     endResult: "Unified AUD grand-total Quote PDF (ex GST, GST, inc GST) and formula-driven XLSX export.",
   },
   {

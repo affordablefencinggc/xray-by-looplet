@@ -35,21 +35,21 @@ test("every guided tour step has valid targets and matching walkthrough video wh
 });
 
 test("trade filtering scopes guided tour steps and categories while retaining showAll", () => {
-  const fencingSteps = getTourStepsForTrade("fencing");
-  assert.ok(fencingSteps.some((s) => s.id === "measure-runs-areas"));
-  assert.ok(fencingSteps.some((s) => s.id === "estimate-pricing-quote"));
-  assert.ok(!fencingSteps.some((s) => s.id === "design-sketch-3d"), "fencing tour skips architectural sketching");
-  assert.ok(!fencingSteps.some((s) => s.id === "visualise-ai-render"), "fencing tour skips AI renders");
+  const qsSteps = getTourStepsForTrade("quantity-surveying");
+  assert.ok(qsSteps.some((s) => s.id === "measure-runs-areas"));
+  assert.ok(qsSteps.some((s) => s.id === "estimate-pricing-quote"));
+  assert.ok(!qsSteps.some((s) => s.id === "design-sketch-3d"), "QS tour skips architectural sketching");
+  assert.ok(!qsSteps.some((s) => s.id === "visualise-ai-render"), "QS tour skips AI renders");
 
   const architectSteps = getTourStepsForTrade("architect");
   assert.ok(architectSteps.some((s) => s.id === "design-sketch-3d"));
   assert.ok(architectSteps.some((s) => s.id === "visualise-ai-render"));
   assert.ok(!architectSteps.some((s) => s.id === "estimate-pricing-quote"), "architect tour skips supplier pricing");
 
-  const allViaFlag = getTourStepsForTrade("fencing", { showAll: true });
+  const allViaFlag = getTourStepsForTrade("quantity-surveying", { showAll: true });
   assert.equal(allViaFlag.length, XRAY_TOUR_STEPS.length);
 
-  const categories = getTourCategoriesForTrade("fencing");
+  const categories = getTourCategoriesForTrade("quantity-surveying");
   assert.deepEqual(
     categories.map((c) => c.id),
     ["upload-open", "calibrate-scale", "measure-design", "checks-standards", "takeoff-quote-export"],

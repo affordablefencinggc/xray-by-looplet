@@ -175,7 +175,6 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     advanceOnTargetClick: true,
     advanceOnEvent: "click",
     trades: [
-      "fencing",
       "residential-builder",
       "quantity-surveying",
       "roofing",
@@ -208,7 +207,6 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     advanceOnEvent: "click",
     trades: [
       "quantity-surveying",
-      "fencing",
       "residential-builder",
       "roofing",
       "mep",
@@ -379,7 +377,7 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
     ],
     advanceOnTargetClick: true,
     advanceOnEvent: "click",
-    trades: ["quantity-surveying", "fencing", "residential-builder", "roofing", "mep", "electrical", "plumbing", "hvac", "fire"],
+    trades: ["quantity-surveying", "residential-builder", "roofing", "mep", "electrical", "plumbing", "hvac", "fire"],
     videoId: "takeoff-bom-quote",
     videoLabel: "Play quote PDF video",
   },
