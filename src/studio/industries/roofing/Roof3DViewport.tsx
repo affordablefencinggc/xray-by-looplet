@@ -356,7 +356,7 @@ export function Roof3DViewport({
     const h = Math.max(container.clientHeight, height);
     renderer.setSize(width, h);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
 

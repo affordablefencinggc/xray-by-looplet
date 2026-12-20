@@ -4,6 +4,7 @@ import { loadArchitectSyncPreferred } from '../architect/architectIdb.ts';
 import { WORKFLOWS, WORKFLOW_VERSION, workflowNames, workflowSelectionSchema } from './workflowRouting.ts';
 import { z } from "zod";
 import { readAttachment } from './readAttachment.ts';
+import { getAssistantFile, listAssistantFiles } from './attachmentFiles.ts';
 import { readSourceGeometry, sourceGeometryArgs } from './sourceGeometry.ts';
 import { searchStandardsLibrary, standardsOriginalUrl } from './standardsLibrary.ts';
 import { prepareSourceRoom, sourceRoomOverlay, sourceRoomSchema } from './sourceRoom.ts';
@@ -128,6 +129,8 @@ export type AppToolPort = {
   runServiceBatch?: typeof requestServiceBatch;
   /** Persists a validated SavedStudy into the active project's serviceBook so 3D pipes/risers appear live. */
   saveServiceStudy?: (project: ArchitectProject, study: SavedStudy) => Promise<boolean> | boolean;
+  /** Optional override for resolving an attached PDF from project storage when no source PDF is open. */
+  resolveAttachedPdf?: (jobId: string, fileId?: string) => Promise<import('../documentContract.ts').PlanBinary | null>;
 };
 const idSchema = z.string().min(1).max(100);
 const emptySchema = z.object({}).strict();
@@ -858,8 +861,9 @@ export function createAppTools(port: AppToolPort): AppTool[] {
       checkProject(await port.getState(), args.expectedJobId);
       return text({ mounted: false, building: DESIGNED_SCENE_ENTRY.id, origin: "designed", note: "The Model viewer returned to its catalogued source reconstructions." });
     }),
-    tool("build_design_from_plan_trace", "Trace a floor-plan PDF sheet with the local plan-trace engine and build its walls, hosted doors and windows (with schedule tags), room tags, perimeter slab and roof directly in Design (Sketch) in one step. ALWAYS call this tool first when asked to build, rebuild, or reconstruct an attached PDF floor plan in Design — do NOT loop over read_assistant_file or read_source_geometry. Pass the 1-based sheet page number (or omit to auto-detect the floor-plan sheet) and optional wallThicknessMm (e.g. 90 for 90 mm stud walls). If Design already contains walls, set replaceExisting: true (the default when rebuilding a floor plan) to replace the existing design cleanly in one undoable step, or false to append. It builds, validates, saves, and returns the footprint, door/window schedule, and room list directly — do NOT follow it with show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render.", objectSchema({
+    tool("build_design_from_plan_trace", "Trace a floor-plan PDF sheet with the local plan-trace engine and build its walls, hosted doors and windows (with schedule tags), room tags, perimeter slab and roof directly in Design (Sketch) in one step. Works on BOTH an open project PDF drawing AND any PDF attached in the Live Assistant for this project (pass optional fileId when multiple PDFs are attached, or omit to use the active source PDF or latest attached PDF). ALWAYS call this tool first when asked to build, rebuild, or reconstruct a PDF floor plan in Design — do NOT loop over read_assistant_file or read_source_geometry. Pass the 1-based sheet page number (or omit to auto-detect the floor-plan sheet) and optional wallThicknessMm (e.g. 90 for 90 mm stud walls). If Design already contains walls, set replaceExisting: true (the default when rebuilding a floor plan) to replace the existing design cleanly in one undoable step, or false to append. It builds, validates, saves, and returns the footprint, door/window schedule, and room list directly — do NOT follow it with show_design_in_model or capture_workspace_image unless the user explicitly requested a 3D viewer render.", objectSchema({
       expectedJobId: id,
+      fileId: { type: "string", minLength: 1, maxLength: 200 },
       page: { type: "integer", minimum: 1, maximum: 2000 },
       wallThicknessMm: { type: "number", minimum: 60, maximum: 400 },
       wallHeightMm: { type: "number", minimum: 1800, maximum: 6000 },
@@ -887,6 +891,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
           : input;
       const args = z.object({
         expectedJobId: idSchema,
+        fileId: z.string().min(1).max(200).optional(),
         page: z.number().int().min(1).max(2000).optional(),
         wallThicknessMm: z.number().finite().min(60).max(400).optional(),
         wallHeightMm: z.number().finite().min(1800).max(6000).optional(),
@@ -915,11 +920,42 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         throw new ArchitectPreparationRejected(err, args.expectedJobId, preCommitDesignRevision);
       };
 
-      const binary = state.activePlanBinary ?? null;
-      if (!binary || binary.kind !== "pdf" || state.activePlanProjectId !== state.job.id) {
-        rejectBeforeCommit(Error("Open a source PDF drawing in this project before running build_design_from_plan_trace."));
+      const openPdf =
+        !args.fileId && state.activePlanBinary && state.activePlanBinary.kind === "pdf" && state.activePlanProjectId === state.job.id
+          ? state.activePlanBinary
+          : null;
+      let resolvedPdf = openPdf;
+      let usedAttachment = false;
+      if (!resolvedPdf) {
+        const resolveAttached = port.resolveAttachedPdf ?? (async (jobId: string, requestedFileId?: string) => {
+          if (typeof indexedDB === "undefined") return null;
+          const files = await listAssistantFiles(jobId).catch(() => []);
+          const pdfs = files.filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+          const target = requestedFileId ? pdfs.find((f) => f.id === requestedFileId) : pdfs[0];
+          if (!target) return null;
+          const { metadata, blob } = await getAssistantFile(jobId, target.id);
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          return {
+            documentId: `attached:${metadata.id}`,
+            name: metadata.name,
+            kind: "pdf" as const,
+            mimeType: "application/pdf",
+            sizeBytes: bytes.byteLength,
+            sha256: metadata.sha256,
+            bytes,
+          };
+        });
+        try {
+          resolvedPdf = await resolveAttached(state.job.id, args.fileId);
+          usedAttachment = Boolean(resolvedPdf);
+        } catch (err) {
+          rejectBeforeCommit(err);
+        }
       }
-      const activePdf = binary!;
+      if (!resolvedPdf || resolvedPdf.kind !== "pdf") {
+        rejectBeforeCommit(Error("Open a source PDF drawing or attach a PDF plan in this project before running build_design_from_plan_trace."));
+      }
+      const activePdf = resolvedPdf!;
       const requestedPage = args.page ?? null;
       const cached = getLastPlanTrace(activePdf.sha256);
       let trace: Awaited<ReturnType<typeof generatePlanTrace>>;
@@ -1097,6 +1133,7 @@ export function createAppTools(port: AppToolPort): AppTool[] {
         replacedExistingDesign: shouldReplace,
         ...(previousCounts ? { previousCounts } : {}),
         sourceFile: activePdf.name,
+        sourceOrigin: usedAttachment ? "attached-pdf" : "project-source-pdf",
         sourceSha256: activePdf.sha256,
         tracedPage: trace!.selection.page,
         footprintMm: plan.footprintMm,

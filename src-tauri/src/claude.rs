@@ -213,6 +213,7 @@ impl Job {
 pub struct ClaudeState {
     slot: Arc<Mutex<Option<Arc<Job>>>>,
     failed_login: Arc<AtomicBool>,
+    verified_login: Arc<AtomicBool>,
 }
 
 struct Lease {
@@ -455,6 +456,7 @@ fn auth(state: ClaudeState, action: &str) -> Checked<ClaudeConnection> {
         "logout" => {
             let lease = state.reserve(Kind::Logout)?;
             state.failed_login.store(false, Ordering::Release);
+            state.verified_login.store(false, Ordering::Release);
             let mut cmd = claude_command(&exe);
             cmd.args(["auth", "logout"]);
             let _ = lease.job.run(cmd, None, Duration::from_secs(12))?;
@@ -464,11 +466,13 @@ fn auth(state: ClaudeState, action: &str) -> Checked<ClaudeConnection> {
     }
 
     if check_logged_in(&exe, &Job::new(Kind::Status))? {
+        state.verified_login.store(true, Ordering::Release);
         Ok(conn(
             "connected",
             "Claude is signed in via claude.ai (no API key).",
         ))
     } else {
+        state.verified_login.store(false, Ordering::Release);
         if state.failed_login.swap(false, Ordering::AcqRel) {
             return Err(FAILED);
         }
@@ -501,6 +505,30 @@ pub fn xray_claude_cancel(state: State<'_, ClaudeState>, request_id: String) {
     }
 }
 
+/// CLI flags for fast, isolated headless structured-output turns.
+/// `--strict-mcp-config`, `--setting-sources ""`, and `--disable-slash-commands` prevent Claude CLI
+/// from booting the user's global MCP servers, hooks, plugins, or skills (which otherwise hang turns
+/// for 90-180s). `--effort low` keeps single-step tool routing crisp instead of multi-minute thinking.
+pub fn build_turn_args(compact_schema: &str) -> [&str; 15] {
+    [
+        "-p",
+        "--output-format",
+        "json",
+        "--json-schema",
+        compact_schema,
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--setting-sources",
+        "",
+        "--disable-slash-commands",
+        "--effort",
+        "low",
+        "--no-session-persistence",
+        "--permission-mode",
+    ]
+}
+
 #[tauri::command]
 pub async fn xray_claude_turn(
     state: State<'_, ClaudeState>,
@@ -513,29 +541,28 @@ pub async fn xray_claude_turn(
     tauri::async_runtime::spawn_blocking(move || {
         let exe = discover_claude().ok_or(UNAVAILABLE)?;
         let lease = state.reserve(Kind::Turn(turn.request_id.clone()))?;
-        if !check_logged_in(&exe, &lease.job)? {
-            return Err(SIGN_IN);
+        if !state.verified_login.load(Ordering::Acquire) {
+            if !check_logged_in(&exe, &lease.job)? {
+                return Err(SIGN_IN);
+            }
+            state.verified_login.store(true, Ordering::Release);
         }
         let compact_schema = serde_json::from_str::<Value>(SCHEMA)
             .map_err(|_| FAILED)?
             .to_string();
         let mut cmd = claude_command(&exe);
-        cmd.args([
-            "-p",
-            "--output-format",
-            "json",
-            "--json-schema",
-            &compact_schema,
-            "--tools",
-            "",
-            "--no-session-persistence",
-        ]);
+        cmd.current_dir(env::temp_dir());
+        cmd.args(build_turn_args(&compact_schema)).arg("default");
         let (ok, stdout) = lease.job.run(
             cmd,
             Some(turn.prompt.as_bytes()),
             Duration::from_millis(turn.timeout_ms),
         )?;
         if !ok || stdout.trim().is_empty() {
+            if !check_logged_in(&exe, &lease.job).unwrap_or(true) {
+                state.verified_login.store(false, Ordering::Release);
+                return Err(SIGN_IN);
+            }
             return Err(FAILED);
         }
         let envelope: Value = serde_json::from_str(stdout.trim()).map_err(|_| FAILED)?;
@@ -567,4 +594,21 @@ pub async fn xray_claude_turn(
     .await
     .map_err(|_| FAILED.to_string())?
     .map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn turn_args_isolate_mcp_settings_and_cap_effort() {
+        let args = build_turn_args("{\"type\":\"object\"}");
+        assert!(args.contains(&"--strict-mcp-config"));
+        assert!(args.contains(&"--setting-sources"));
+        assert!(args.contains(&"--disable-slash-commands"));
+        assert!(args.contains(&"--effort"));
+        assert!(args.contains(&"low"));
+        assert!(args.contains(&"--no-session-persistence"));
+        assert!(args.contains(&"--tools"));
+    }
 }

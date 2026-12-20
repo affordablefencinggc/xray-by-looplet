@@ -536,6 +536,22 @@ test("build_design_from_plan_trace returns persisted door/window schedule, room 
   assert.equal(secondReceipt.previousCounts.walls, 4);
   assert.equal(design.walls.length, 4, "replaced existing walls cleanly rather than duplicating");
   assert.deepEqual(secondReceipt.doorWindowSchedule.map((o: { tag: string }) => o.tag), ["D01", "W01"]);
+
+  // Attached-PDF fallback: even when no source PDF is open in Drawings, build_design_from_plan_trace traces the project's attached PDF directly.
+  f.port.getState = () => ({ ...f.state, activePlanProjectId: null, activePlanBinary: null });
+  f.port.resolveAttachedPdf = async (jobId) => (jobId === f.state.job.id ? { ...binary, documentId: "attached:att-1", name: "nangana-dd.pdf" } : null);
+  const fromAttachment = await f.execute("build_design_from_plan_trace", { expectedJobId: f.state.job.id, page: 8, wallThicknessMm: 90 });
+  assert.equal(fromAttachment.isError, undefined, message(fromAttachment));
+  const attReceipt = JSON.parse(message(fromAttachment));
+  assert.equal(attReceipt.built, true);
+  assert.equal(attReceipt.sourceOrigin, "attached-pdf");
+  assert.equal(attReceipt.sourceFile, "nangana-dd.pdf");
+
+  // When neither an open source PDF nor an attached PDF exists, fail closed with clear guidance.
+  f.port.resolveAttachedPdf = async () => null;
+  const missing = await f.execute("build_design_from_plan_trace", { expectedJobId: f.state.job.id, page: 8 });
+  assert.equal(missing.isError, true);
+  assert.match(message(missing), /Open a source PDF drawing or attach a PDF plan/i);
 });
 
 test("targeted design reads page the current revision, recover the last roofs and isolate clash pairs without writing", async () => {

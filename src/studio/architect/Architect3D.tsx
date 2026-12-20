@@ -477,7 +477,7 @@ export function Architect3D({
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.type = T.PCFShadowMap;
     renderer.domElement.setAttribute("aria-label", "Live architectural 3D model");
     renderer.domElement.setAttribute("role", "application");
     el.appendChild(renderer.domElement);

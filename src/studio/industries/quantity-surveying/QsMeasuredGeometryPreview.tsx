@@ -68,7 +68,7 @@ export function QsMeasuredGeometryPreview({ runs, selectedRunId, areas = EMPTY_A
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.type = T.PCFShadowMap;
     renderer.domElement.setAttribute("aria-label", "Measured geometry 3D model");
     renderer.domElement.setAttribute("role", "img");
     renderer.domElement.dataset.qsHighlightSurface = "model-3d";

@@ -437,6 +437,13 @@ describe("Live Assistant on-screen mouse pointer", () => {
     assert.doesNotMatch(overlaySrc, /assistant-pointer-feed-list/);
     assert.doesNotMatch(overlaySrc, /assistant-pointer-tag/);
     assert.match(convoSrc, /GptRunnerIcon/);
+    assert.match(convoSrc, /ModelRunnerIcon/);
+    assert.match(convoSrc, /is-provider-\$\{family\}/);
+    assert.match(convoSrc, /data-runner-provider=\{provider\}/);
+    assert.match(convoSrc, /family === 'claude'/);
+    assert.match(convoSrc, /family === 'gemini'/);
+    assert.match(convoSrc, /family === 'minimax'/);
+    assert.match(convoSrc, /family === 'chatgpt'/);
     assert.match(convoSrc, /is-chrome-active/);
 
     const api = useAssistantPointer.getState();
