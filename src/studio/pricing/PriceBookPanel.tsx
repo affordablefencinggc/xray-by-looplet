@@ -728,7 +728,7 @@ function QuoteDraftForm({ library, register, disabled, takeoffOffers = null, onS
       if (licenceNumber.trim()) localStorage.setItem("xray:quote-licence:v1", licenceNumber.trim());
     } catch { /* per-device convenience only */ }
     // A draft prints the composed estimate the review shows, so the review, the draft and the sealed quote have one total; an issued quote prints its own record.
-    const files = quoteHandoverFiles(draft, await quoteDraftPdf(draft, snapshot ? null : composeEstimate(activeLib, sealCurrency || null)));
+    const files = quoteHandoverFiles(draft, await quoteDraftPdf(draft, snapshot ? null : composeEstimate(library, sealCurrency || null)));
     if (!snapshot && currentSignature.current !== activeSignature && currentSignature.current !== signature) throw Error("The worksheet or quote details changed. Prepare the updated quote again.");
     setLastDraft(draft);
     return { draft, files };
