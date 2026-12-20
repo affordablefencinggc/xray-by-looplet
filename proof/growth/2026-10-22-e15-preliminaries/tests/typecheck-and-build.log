@@ -1,29 +1,29 @@
 2026-10-22-e15-preliminaries H0 typecheck and build
-captured: 2026-12-15T05:36:26.717Z
-source.commit: e255ddb670928d870dd210ad5a85afb3d0320720
-source.subject: feat: complete piping batch bridge, scale zones, assistant memory, 44px touch & SO/PH crosswalk
+captured: 2026-12-20T10:55:09.405Z
+source.commit: bf1a13af3a7cc8e65f112c2422b6684e2b3d3aaa
+source.subject: fix(pricing): keep composeEstimate(library) in prepareFiles for quoteSeal contract
 source.changes: (clean)
 $ npm run typecheck
-started: 2026-12-15T05:33:23.354Z
-finished: 2026-12-15T05:34:30.318Z
+started: 2026-12-20T10:52:04.957Z
+finished: 2026-12-20T10:53:05.991Z
 exit: 0
 
 
 
 $ vite build (no db:migrate)
-started: 2026-12-15T05:34:30.318Z
-finished: 2026-12-15T05:34:43.676Z
+started: 2026-12-20T10:53:05.991Z
+finished: 2026-12-20T10:53:20.632Z
 exit: 0
 
-[33m[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 500 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/formats/UniversalModelImportPanel.tsx is dynamically imported by src/studio/Studio.tsx but also statically imported by src/studio/ModelCheckPanel.tsx, src/studio/pricing/PriceBookPanel.tsx, dynamic import will not move module into another chunk.
-[39m
-[33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/assistant/workPacketStore.ts is dynamically imported by src/studio/assistant/rejectionJournal.ts but also statically imported by src/studio/assistant/WorkPacketPanel.tsx, src/studio/assistant/appTools.ts, src/studio/assistant/useAssistantChat.ts, src/studio/assistant/workPacketRuntime.ts, dynamic import will not move module into another chunk.
 [39m
 [33m[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/studio/formats/UniversalModelImportPanel.tsx is dynamically imported by src/studio/Studio.tsx but also statically imported by src/studio/ModelCheckPanel.tsx, src/studio/pricing/PriceBookPanel.tsx, dynamic import will not move module into another chunk.
+[39m
+[33m[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 2.6s of this 3.3s build (78%).
+4 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - tanstack-start-core:import-protection resolveId (4526 calls)
+  - vite:asset load (7 calls)
+  - @tailwindcss/vite:generate:build transform (110 calls)
+  … and 1 more
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
 [39m
 
