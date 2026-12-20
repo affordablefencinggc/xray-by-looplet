@@ -284,7 +284,7 @@ fn read_http_request(stream: &mut TcpStream) -> Option<ParsedRequest> {
     })
 }
 
-fn is_allowed_loopback_host(host: Option<&str>, port: u16) -> bool {
+pub fn is_allowed_loopback_host(host: Option<&str>, port: u16) -> bool {
     match host {
         Some(h) => {
             let low = h.trim().to_ascii_lowercase();
@@ -369,7 +369,7 @@ fn tool_is_read_only(tool: &Value) -> bool {
         == Some(true)
 }
 
-fn handle_mcp_rpc(body: &str, state: &McpHttpState) -> Value {
+pub fn handle_mcp_rpc(body: &str, state: &McpHttpState) -> Value {
     let req: Value = match serde_json::from_str(body) {
         Ok(v) => v,
         Err(_) => {

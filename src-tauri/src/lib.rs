@@ -5,11 +5,11 @@ mod assistant_ai;
 mod bundled_engine;
 mod cad;
 mod chatgpt;
-mod claude;
-mod gemini_oauth;
+pub mod claude;
+pub mod gemini_oauth;
 mod handover;
 mod material_ai;
-mod mcp_http;
+pub mod mcp_http;
 mod minimax_ai;
 mod voice;
 #[cfg(target_os = "windows")]

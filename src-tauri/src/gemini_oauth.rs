@@ -17,6 +17,8 @@ use std::{
 use tauri::State;
 
 const MIB: usize = 1024 * 1024;
+const MAX_IMAGES: usize = 8;
+const MAX_IMAGE_BYTES: usize = 12 * MIB;
 const FAILED: &str = "Gemini (Google login) could not complete the request. Check your connection and try again.";
 const CANCELLED: &str = "Gemini request cancelled.";
 const INVALID: &str = "The Gemini request is invalid or too large.";
@@ -30,20 +32,20 @@ type Checked<T> = Result<T, &'static str>;
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct GeminiOAuthTurn {
-    request_id: String,
-    prompt: String,
+    pub request_id: String,
+    pub prompt: String,
     #[serde(default)]
-    images: Vec<GeminiOAuthImage>,
-    timeout_ms: u64,
+    pub images: Vec<GeminiOAuthImage>,
+    pub timeout_ms: u64,
     #[serde(default)]
-    web_search: bool,
+    pub web_search: bool,
 }
 
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct GeminiOAuthImage {
-    mime_type: String,
-    data: String,
+pub struct GeminiOAuthImage {
+    pub mime_type: String,
+    pub data: String,
 }
 
 #[derive(Serialize, Debug)]
@@ -313,7 +315,121 @@ fn discover_gemini() -> Option<PathBuf> {
         .find(|p| p.is_absolute() && p.is_file())
 }
 
+fn xray_disconnected_marker_path() -> Option<PathBuf> {
+    if cfg!(windows) {
+        env::var_os("LOCALAPPDATA")
+            .map(PathBuf::from)
+            .map(|p| p.join("X-Ray by Looplet").join("gemini-oauth-disconnected"))
+    } else {
+        home_dir().map(|h| h.join(".config").join("xray-by-looplet").join("gemini-oauth-disconnected"))
+    }
+}
+
+pub fn is_xray_disconnected_at(marker: Option<&Path>) -> bool {
+    marker.is_some_and(|p| p.is_file())
+}
+
+pub fn set_xray_disconnected_at(marker: Option<&Path>, disconnected: bool) {
+    let Some(path) = marker else { return };
+    if disconnected {
+        if let Some(parent) = path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        let _ = fs::write(path, b"disconnected-in-xray\n");
+    } else {
+        let _ = fs::remove_file(path);
+    }
+}
+
+pub fn validate_turn_payload(turn: &GeminiOAuthTurn) -> Checked<()> {
+    if turn.request_id.is_empty()
+        || turn.request_id.len() > 128
+        || !(10_000..=300_000).contains(&turn.timeout_ms)
+        || turn.prompt.trim().is_empty()
+        || turn.prompt.len() > 12 * MIB
+        || turn.images.len() > MAX_IMAGES
+    {
+        return Err(INVALID);
+    }
+    let mut total_img_bytes: usize = 0;
+    for img in &turn.images {
+        if !matches!(
+            img.mime_type.as_str(),
+            "image/png" | "image/jpeg" | "image/webp"
+        ) || img.data.is_empty()
+        {
+            return Err(INVALID);
+        }
+        total_img_bytes = total_img_bytes.saturating_add(img.data.len());
+        if total_img_bytes > MAX_IMAGE_BYTES {
+            return Err(INVALID);
+        }
+    }
+    Ok(())
+}
+
+fn find_node_exe(near: &Path) -> Option<PathBuf> {
+    let sibling = near.join(if cfg!(windows) { "node.exe" } else { "node" });
+    if sibling.is_absolute() && sibling.is_file() {
+        return Some(sibling);
+    }
+    let path_var = env::var_os("PATH")?;
+    for dir in env::split_paths(&path_var) {
+        let cand = dir.join(if cfg!(windows) { "node.exe" } else { "node" });
+        if cand.is_absolute() && cand.is_file() {
+            return Some(cand);
+        }
+    }
+    None
+}
+
+pub fn resolve_npm_cmd_shim(exe: &Path) -> Option<(PathBuf, PathBuf)> {
+    let is_cmd = exe
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("cmd") || e.eq_ignore_ascii_case("bat"));
+    if !is_cmd {
+        return None;
+    }
+    let meta = fs::metadata(exe).ok()?;
+    if meta.len() > 16 * 1024 {
+        return None;
+    }
+    let text = fs::read_to_string(exe).ok()?;
+    let parent = exe.parent()?;
+    let canon_parent = fs::canonicalize(parent).ok()?;
+    for token in text.split('"') {
+        let trimmed = token.trim();
+        let rel = trimmed
+            .strip_prefix("%dp0%\\")
+            .or_else(|| trimmed.strip_prefix("%dp0%/"))
+            .or_else(|| trimmed.strip_prefix("%~dp0\\"))
+            .or_else(|| trimmed.strip_prefix("%~dp0/"));
+        let Some(rel_path) = rel else { continue };
+        let lower = rel_path.to_ascii_lowercase();
+        if !(lower.ends_with(".js") || lower.ends_with(".mjs") || lower.ends_with(".cjs")) {
+            continue;
+        }
+        if rel_path.contains("..") {
+            continue;
+        }
+        let candidate = parent.join(rel_path.replace('/', std::path::MAIN_SEPARATOR_STR));
+        if let Ok(canon_script) = fs::canonicalize(&candidate) {
+            if canon_script.is_file() && canon_script.starts_with(&canon_parent) {
+                let node = find_node_exe(parent)?;
+                return Some((node, canon_script));
+            }
+        }
+    }
+    None
+}
+
 fn gemini_command(exe: &Path) -> Command {
+    if let Some((node, script)) = resolve_npm_cmd_shim(exe) {
+        let mut cmd = Command::new(node);
+        cmd.arg(script);
+        return cmd;
+    }
     #[cfg(windows)]
     if exe
         .extension()
@@ -327,7 +443,7 @@ fn gemini_command(exe: &Path) -> Command {
     Command::new(exe)
 }
 
-fn extract_json_payload(raw: &str) -> Option<String> {
+pub fn extract_json_payload(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return None;
@@ -387,6 +503,8 @@ fn auth(state: GeminiOAuthState, action: &str) -> Checked<GeminiOAuthConnection>
         "login" => {
             let lease = state.reserve(Kind::Login)?;
             state.failed_login.store(false, Ordering::Release);
+            let marker = xray_disconnected_marker_path();
+            set_xray_disconnected_at(marker.as_deref(), false);
             let exe_bg = exe.clone();
             tauri::async_runtime::spawn_blocking(move || {
                 let signed_in = if has_valid_oauth_creds() {
@@ -406,18 +524,20 @@ fn auth(state: GeminiOAuthState, action: &str) -> Checked<GeminiOAuthConnection>
         "logout" => {
             let _lease = state.reserve(Kind::Logout)?;
             state.failed_login.store(false, Ordering::Release);
-            if let Some(path) = oauth_creds_path() {
-                let _ = fs::remove_file(path);
-            }
+            // Never delete the user's global ~/.gemini/oauth_creds.json (which belongs to standalone Gemini CLI).
+            // Record an X-Ray-local disconnect marker instead.
+            let marker = xray_disconnected_marker_path();
+            set_xray_disconnected_at(marker.as_deref(), true);
             return Ok(conn(
                 "signedOut",
-                "Signed out of Gemini (Google account) in X-Ray.",
+                "Disconnected Gemini (Google account) in X-Ray. Your standalone Gemini CLI sign-in was left intact.",
             ));
         }
         _ => return Err(INVALID),
     }
 
-    if has_valid_oauth_creds() {
+    let marker = xray_disconnected_marker_path();
+    if !is_xray_disconnected_at(marker.as_deref()) && has_valid_oauth_creds() {
         Ok(conn(
             "connected",
             "Gemini is signed in with your Google account (no API key).",
@@ -460,19 +580,15 @@ pub async fn xray_gemini_oauth_turn(
     state: State<'_, GeminiOAuthState>,
     turn: GeminiOAuthTurn,
 ) -> Result<GeminiOAuthReply, String> {
-    if turn.request_id.is_empty()
-        || turn.request_id.len() > 128
-        || !(10_000..=300_000).contains(&turn.timeout_ms)
-        || turn.prompt.trim().is_empty()
-        || turn.prompt.len() > 12 * MIB
-    {
-        return Err(INVALID.into());
+    if let Err(reason) = validate_turn_payload(&turn) {
+        return Err(reason.into());
     }
     let state = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
         let exe = discover_gemini().ok_or(UNAVAILABLE)?;
         let lease = state.reserve(Kind::Turn(turn.request_id.clone()))?;
-        if !has_valid_oauth_creds() {
+        let marker = xray_disconnected_marker_path();
+        if is_xray_disconnected_at(marker.as_deref()) || !has_valid_oauth_creds() {
             return Err(SIGN_IN);
         }
         let strict_prompt = format!(

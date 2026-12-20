@@ -7,6 +7,8 @@ import { checkProfessionalAction } from './workPacket';
 import { providerSupportsTool, providerToolError, useAssistantProvider, type AssistantProvider } from './provider';
 import type { ActiveToolStage } from './stageRouter';
 import { useMcpGovernance } from './mcpGovernance';
+import { createLiveGateEvaluator } from './sessionGate';
+import { useStudio } from '../store';
 
 export const useAssistantConnection = create<{ connected: boolean; names: string[]; stage: ActiveToolStage; error: string | null }>(() => ({
   connected: false,
@@ -45,6 +47,7 @@ export async function getAssistantMcp() {
       const session = await connectAppMcp([...appTools, webSearch], {
         initialStage: useAssistantConnection.getState().stage,
         getGovernancePolicy: () => useMcpGovernance.getState().policy,
+        evaluateGate: createLiveGateEvaluator(() => useStudio.getState()),
         onToolsChanged: (tools, stage) => {
           useAssistantConnection.setState({ stage, names: tools.map(tool => tool.name) });
         },

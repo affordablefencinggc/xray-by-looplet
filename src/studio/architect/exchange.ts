@@ -10,6 +10,7 @@ import { blockNames, readDxfBlocks, readInsertAttributes } from "./dxfBlocks.ts"
 import { clampedKnots, SPLINE_DEGREE } from "./draftingCurves.ts";
 import { localOriginsOf, trig } from "./coordinateSystems.ts";
 import { uniqueSafeNames } from "./dxfLayers.ts";
+import { spreadsheetSafeText } from "../tabular.ts";
 
 export const ARCH_DXF_LAYERS = [
   "A-WALL",
@@ -70,6 +71,7 @@ export const DISCIPLINE_DXF_LAYERS: Readonly<Record<string, number>> = {
   "S-COLS": 3,
   "S-BEAM": 4,
   "S-FNDN": 1,
+  "S-TRUS": 2,
   "A-VERT": 5,
   "M-SERV": 6,
 };
@@ -85,6 +87,7 @@ function architecturalLayerFor(
     columns: Set<string>;
     beams: Set<string>;
     footings: Set<string>;
+    trusses: Set<string>;
     vertical: Set<string>;
     services: Set<string>;
   },
@@ -95,6 +98,7 @@ function architecturalLayerFor(
   if (disciplineIds.columns.has(id)) return "S-COLS";
   if (disciplineIds.beams.has(id)) return "S-BEAM";
   if (disciplineIds.footings.has(id)) return "S-FNDN";
+  if (disciplineIds.trusses.has(id)) return "S-TRUS";
   if (disciplineIds.vertical.has(id)) return "A-VERT";
   if (disciplineIds.services.has(id)) return "M-SERV";
   const openingKind = openingKinds.get(id);
@@ -123,6 +127,7 @@ export function buildDxfExportSpec(project: ArchitectProject): DxfExportSpec {
     columns: new Set((p.columns ?? []).map((c) => c.id)),
     beams: new Set((p.beams ?? []).map((b) => b.id)),
     footings: new Set((p.footings ?? []).map((f) => f.id)),
+    trusses: new Set((p.trusses ?? []).map((t) => t.id)),
     vertical: new Set([...(p.stairs ?? []).map((s) => s.id), ...(p.elevators ?? []).map((e) => e.id)]),
     services: new Set((p.servicePoints ?? []).map((sp) => sp.id)),
   };
@@ -872,8 +877,7 @@ export function csv(rows: (string | number | null)[][]) {
     .map((row) =>
       row
         .map((v) => {
-          let s = v === null ? "Unknown" : String(v);
-          if (/^[=+@\t\r]/.test(s) || /^-[^0-9]/.test(s)) s = "'" + s;
+          const s = v === null ? "Unknown" : typeof v === "number" ? String(v) : spreadsheetSafeText(v);
           return '"' + s.replace(/"/g, '""') + '"';
         })
         .join(","),

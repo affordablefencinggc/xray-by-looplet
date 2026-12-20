@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
-    env,
+    env, fs,
     io::{Read, Write},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
@@ -18,6 +18,8 @@ use tauri::State;
 
 const SCHEMA: &str = include_str!("../../src/studio/assistant/chatGptOutput.json");
 const MIB: usize = 1024 * 1024;
+const MAX_IMAGES: usize = 8;
+pub const MAX_IMAGE_BYTES: usize = 12 * MIB;
 const FAILED: &str = "Claude could not complete the request. Check your connection and try again.";
 const CANCELLED: &str = "Claude request cancelled.";
 const INVALID: &str = "The Claude request is invalid or too large.";
@@ -31,20 +33,20 @@ type Checked<T> = Result<T, &'static str>;
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ClaudeTurn {
-    request_id: String,
-    prompt: String,
+    pub request_id: String,
+    pub prompt: String,
     #[serde(default)]
-    images: Vec<ClaudeImage>,
-    timeout_ms: u64,
+    pub images: Vec<ClaudeImage>,
+    pub timeout_ms: u64,
     #[serde(default)]
-    web_search: bool,
+    pub web_search: bool,
 }
 
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct ClaudeImage {
-    mime_type: String,
-    data: String,
+pub struct ClaudeImage {
+    pub mime_type: String,
+    pub data: String,
 }
 
 #[derive(Serialize, Debug)]
@@ -293,7 +295,97 @@ fn discover_claude() -> Option<PathBuf> {
         .find(|p| p.is_absolute() && p.is_file())
 }
 
+pub fn validate_turn_payload(turn: &ClaudeTurn) -> Checked<()> {
+    if turn.request_id.is_empty()
+        || turn.request_id.len() > 128
+        || !(10_000..=300_000).contains(&turn.timeout_ms)
+        || turn.prompt.trim().is_empty()
+        || turn.prompt.len() > 12 * MIB
+        || turn.images.len() > MAX_IMAGES
+    {
+        return Err(INVALID);
+    }
+    let mut total_img_bytes: usize = 0;
+    for img in &turn.images {
+        if !matches!(
+            img.mime_type.as_str(),
+            "image/png" | "image/jpeg" | "image/webp"
+        ) || img.data.is_empty()
+        {
+            return Err(INVALID);
+        }
+        total_img_bytes = total_img_bytes.saturating_add(img.data.len());
+        if total_img_bytes > MAX_IMAGE_BYTES {
+            return Err(INVALID);
+        }
+    }
+    Ok(())
+}
+
+fn find_node_exe(near: &Path) -> Option<PathBuf> {
+    let sibling = near.join(if cfg!(windows) { "node.exe" } else { "node" });
+    if sibling.is_absolute() && sibling.is_file() {
+        return Some(sibling);
+    }
+    let path_var = env::var_os("PATH")?;
+    for dir in env::split_paths(&path_var) {
+        let cand = dir.join(if cfg!(windows) { "node.exe" } else { "node" });
+        if cand.is_absolute() && cand.is_file() {
+            return Some(cand);
+        }
+    }
+    None
+}
+
+/// Parses a standard Windows npm `.cmd` shim to resolve `(node.exe, entrypoint.js)` directly,
+/// avoiding `cmd.exe /C` shell quoting hazards and orphaned `node.exe` children on cancel/timeout.
+pub fn resolve_npm_cmd_shim(exe: &Path) -> Option<(PathBuf, PathBuf)> {
+    let is_cmd = exe
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("cmd") || e.eq_ignore_ascii_case("bat"));
+    if !is_cmd {
+        return None;
+    }
+    let meta = fs::metadata(exe).ok()?;
+    if meta.len() > 16 * 1024 {
+        return None;
+    }
+    let text = fs::read_to_string(exe).ok()?;
+    let parent = exe.parent()?;
+    let canon_parent = fs::canonicalize(parent).ok()?;
+    for token in text.split('"') {
+        let trimmed = token.trim();
+        let rel = trimmed
+            .strip_prefix("%dp0%\\")
+            .or_else(|| trimmed.strip_prefix("%dp0%/"))
+            .or_else(|| trimmed.strip_prefix("%~dp0\\"))
+            .or_else(|| trimmed.strip_prefix("%~dp0/"));
+        let Some(rel_path) = rel else { continue };
+        let lower = rel_path.to_ascii_lowercase();
+        if !(lower.ends_with(".js") || lower.ends_with(".mjs") || lower.ends_with(".cjs")) {
+            continue;
+        }
+        if rel_path.contains("..") {
+            continue;
+        }
+        let candidate = parent.join(rel_path.replace('/', std::path::MAIN_SEPARATOR_STR));
+        if let Ok(canon_script) = fs::canonicalize(&candidate) {
+            if canon_script.is_file() && canon_script.starts_with(&canon_parent) {
+                let node = find_node_exe(parent)?;
+                return Some((node, canon_script));
+            }
+        }
+    }
+    None
+}
+
 fn claude_command(exe: &Path) -> Command {
+    if let Some((node, script)) = resolve_npm_cmd_shim(exe) {
+        let mut cmd = Command::new(node);
+        cmd.arg(script);
+        return cmd;
+    }
     #[cfg(windows)]
     if exe
         .extension()
@@ -414,13 +506,8 @@ pub async fn xray_claude_turn(
     state: State<'_, ClaudeState>,
     turn: ClaudeTurn,
 ) -> Result<ClaudeReply, String> {
-    if turn.request_id.is_empty()
-        || turn.request_id.len() > 128
-        || !(10_000..=300_000).contains(&turn.timeout_ms)
-        || turn.prompt.trim().is_empty()
-        || turn.prompt.len() > 12 * MIB
-    {
-        return Err(INVALID.into());
+    if let Err(reason) = validate_turn_payload(&turn) {
+        return Err(reason.into());
     }
     let state = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {

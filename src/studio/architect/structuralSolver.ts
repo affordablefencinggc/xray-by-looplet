@@ -899,6 +899,39 @@ export function autoSizeFailingStructuralMembers(
         }
       }
     }
+    // C-04: When lateral wind drift fails H/500, stiffen concrete core shear walls (+50 mm up to 600 mm)
+    // and lowest-level perimeter frame columns (+100 mm up to 1600 mm) so drift converges deterministically!
+    if (check.wind.driftStatus === "FAIL") {
+      let thickenedCores = 0;
+      for (const w of draft.walls) {
+        if (w.lifecycle?.status === "demolished") continue;
+        if (w.layers.some((l) => l.hatch === "concrete") && /core|shaft|stair|lift/i.test(w.name)) {
+          const concLayer = w.layers.find((l) => l.hatch === "concrete");
+          if (concLayer && concLayer.thickness < 600) {
+            concLayer.thickness = Math.min(600, concLayer.thickness + 50);
+            thickenedCores += 1;
+          }
+        }
+      }
+      if (thickenedCores > 0) {
+        changes.push(`Lateral core walls (${thickenedCores} segments): +50 mm thickness for wind drift (H/${check.wind.estimatedDriftRatio} < H/${check.wind.driftLimitRatio})`);
+      }
+      const lowestLv = [...draft.levels].sort((a, b) => a.elevation - b.elevation)[0];
+      if (lowestLv) {
+        let stiffenedCols = 0;
+        for (const c of (draft.columns ?? []).filter((col) => col.levelId === lowestLv.id && col.lifecycle?.status !== "demolished")) {
+          const next = Math.min(1600, c.widthMm + 100);
+          if (next > c.widthMm) {
+            c.widthMm = next;
+            c.depthMm = next;
+            stiffenedCols += 1;
+          }
+        }
+        if (stiffenedCols > 0) {
+          changes.push(`Lateral frame columns on ${lowestLv.name} (${stiffenedCols} cols): +100 mm for wind drift`);
+        }
+      }
+    }
   }
 
   draft.revision = project.revision + 1;
