@@ -46,6 +46,25 @@ export function resolvePostHydrationPane(input: PostHydrationPaneInput): PostHyd
 }
 
 /**
+ * Tracks whether the user explicitly changed panes while `hydratePersistence()` is in flight.
+ * Call `dispose()` on effect cleanup or once hydration settles.
+ */
+export function createHydrationPaneGuard(
+  getPane: () => Pane,
+  subscribePane: (listener: (pane: Pane) => void) => () => void,
+): { userNavigated: () => boolean; dispose: () => void } {
+  const paneBeforeHydrate = getPane();
+  let navigated = false;
+  const unsub = subscribePane((nextPane) => {
+    if (nextPane !== paneBeforeHydrate) navigated = true;
+  });
+  return {
+    userNavigated: () => navigated,
+    dispose: () => unsub(),
+  };
+}
+
+/**
  * Runs async persistence hydration while observing whether the user explicitly changed panes
  * before hydration settled. Returns a cleanup disposer for React effect teardown.
  */
@@ -55,24 +74,20 @@ export function runHydrationWithPaneGuard(opts: {
   hydrate: () => Promise<void>;
   onHydrated: (userNavigatedDuringHydrate: boolean) => void;
 }): () => void {
-  const paneBeforeHydrate = opts.getPane();
-  let userNavigatedDuringHydrate = false;
+  const guard = createHydrationPaneGuard(opts.getPane, opts.subscribePane);
   let disposed = false;
-  const unsub = opts.subscribePane((nextPane) => {
-    if (nextPane !== paneBeforeHydrate) userNavigatedDuringHydrate = true;
-  });
   void opts
     .hydrate()
     .then(() => {
-      unsub();
+      guard.dispose();
       if (disposed) return;
-      opts.onHydrated(userNavigatedDuringHydrate);
+      opts.onHydrated(guard.userNavigated());
     })
     .finally(() => {
-      unsub();
+      guard.dispose();
     });
   return () => {
     disposed = true;
-    unsub();
+    guard.dispose();
   };
 }

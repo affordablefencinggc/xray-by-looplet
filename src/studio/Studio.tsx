@@ -1,7 +1,7 @@
 import { safeErrorText } from "../lib/credentialShapes";
 import { McpConnectionButton } from './McpConnectionButton';
 import { startNativeMcpHttpBridge } from './assistant/mcpHttpBridge';
-import { resolvePostHydrationPane, runHydrationWithPaneGuard } from './hydrationNavigation';
+import { createHydrationPaneGuard } from './hydrationNavigation';
 import { PrintedScaleAction } from './PrintedScaleAction';
 import { isRasterConvertedDocument } from "./formats/rasterPlanToPdf";
 import { measureNotice } from "./measureNotice";
@@ -418,102 +418,101 @@ function StudioContent() {
   }, []);
 
   useEffect(() => {
-    return runHydrationWithPaneGuard({
-      getPane: () => useStudio.getState().pane,
-      subscribePane: (listener) => useStudio.subscribe((state) => listener(state.pane)),
-      hydrate: () => s.hydratePersistence(),
-      onHydrated: (userNavigatedDuringHydrate) => {
-        const qs = new URLSearchParams(window.location.search);
-        const paneParam = qs.get("pane");
-        const discParam = qs.get("discipline");
-        const buildingParam = qs.get("building");
-        const jurParam = qs.get("jurisdiction")?.toUpperCase();
-        const subParam = qs.get("sub")?.toUpperCase();
-        const wsParam = qs.get("worksheet");
-        const designParam = qs.get("design");
+    const paneGuard = createHydrationPaneGuard(
+      () => useStudio.getState().pane,
+      (listener) => useStudio.subscribe((state) => listener(state.pane)),
+    );
+    void s.hydratePersistence().then(() => {
+      paneGuard.dispose();
+      const qs = new URLSearchParams(window.location.search);
+      const paneParam = qs.get("pane");
+      const discParam = qs.get("discipline");
+      const buildingParam = qs.get("building");
+      const jurParam = qs.get("jurisdiction")?.toUpperCase();
+      const subParam = qs.get("sub")?.toUpperCase();
+      const wsParam = qs.get("worksheet");
+      const designParam = qs.get("design");
 
-        const validDisciplines: ReadonlyArray<EngineeringDisciplineId> = [
-          "highrise",
-          "roofs",
-          "structural",
-          "geospatial",
-          "civil",
-          "corridor",
-          "cam",
-          "commercial",
-        ];
-        const matchedDiscipline = validDisciplines.find((d) => d === discParam);
-        const matchedJurisdiction: "AU" | "NZ" | undefined =
-          jurParam === "NZ" ? "NZ" : jurParam === "AU" ? "AU" : undefined;
-        const matchedSub: "J" | "W" | "O" | undefined =
-          subParam === "J" || subParam === "W" || subParam === "O" ? subParam : undefined;
+      const validDisciplines: ReadonlyArray<EngineeringDisciplineId> = [
+        "highrise",
+        "roofs",
+        "structural",
+        "geospatial",
+        "civil",
+        "corridor",
+        "cam",
+        "commercial",
+      ];
+      const matchedDiscipline = validDisciplines.find((d) => d === discParam);
+      const matchedJurisdiction: "AU" | "NZ" | undefined =
+        jurParam === "NZ" ? "NZ" : jurParam === "AU" ? "AU" : undefined;
+      const matchedSub: "J" | "W" | "O" | undefined =
+        subParam === "J" || subParam === "W" || subParam === "O" ? subParam : undefined;
 
-        if (buildingParam && ["crown-wharf", "caroline", "ruffles"].includes(buildingParam)) {
-          setDemoFolderDismissed(false);
-          setDemoFolderOpen(true);
-          setBuildingLaunch((prev) => ({
-            buildingId: buildingParam,
-            jurisdiction: matchedJurisdiction,
-            seq: (prev?.seq ?? 0) + 1,
-          }));
-          s.setPane("model");
+      if (buildingParam && ["crown-wharf", "caroline", "ruffles"].includes(buildingParam)) {
+        setDemoFolderDismissed(false);
+        setDemoFolderOpen(true);
+        setBuildingLaunch((prev) => ({
+          buildingId: buildingParam,
+          jurisdiction: matchedJurisdiction,
+          seq: (prev?.seq ?? 0) + 1,
+        }));
+        s.setPane("model");
+        return;
+      }
+
+      if (matchedDiscipline) {
+        setDemoFolderDismissed(false);
+        setDemoFolderOpen(true);
+        setEngineeringLaunch((prev) => ({
+          discipline: matchedDiscipline,
+          jurisdiction: matchedJurisdiction,
+          commercialSub: matchedSub,
+          seq: (prev?.seq ?? 0) + 1,
+        }));
+        s.setPane("model");
+        return;
+      }
+
+      if (wsParam) {
+        const matchedWs = INDUSTRY_WORKSHEETS.find((w) => w.id === wsParam);
+        if (matchedWs) {
+          requestWorksheet(matchedWs.id, window.localStorage, window);
+          s.setPane("cost");
           return;
         }
+      }
 
-        if (matchedDiscipline) {
-          setDemoFolderDismissed(false);
-          setDemoFolderOpen(true);
-          setEngineeringLaunch((prev) => ({
-            discipline: matchedDiscipline,
-            jurisdiction: matchedJurisdiction,
-            commercialSub: matchedSub,
-            seq: (prev?.seq ?? 0) + 1,
-          }));
-          s.setPane("model");
-          return;
-        }
+      if (designParam === "architect" || designParam === "source") {
+        writeDesignMode(window.localStorage, useStudio.getState().job.id, designParam);
+        s.setPane("sketch");
+        return;
+      }
 
-        if (wsParam) {
-          const matchedWs = INDUSTRY_WORKSHEETS.find((w) => w.id === wsParam);
-          if (matchedWs) {
-            requestWorksheet(matchedWs.id, window.localStorage, window);
-            s.setPane("cost");
-            return;
-          }
-        }
-
-        if (designParam === "architect" || designParam === "source") {
-          writeDesignMode(window.localStorage, useStudio.getState().job.id, designParam);
-          s.setPane("sketch");
-          return;
-        }
-
-        const validPane = PANES.find((p) => p.id === paneParam)?.id;
-        if (qs.get("tour") === "takeoffs") {
-          setTakeoffPackState({ open: true, jurisdiction: matchedJurisdiction ?? "AU" });
-        }
-        const preset = loadRolePreset();
-        const outcome = resolvePostHydrationPane({
-          paneParam,
-          validPane,
-          userNavigatedDuringHydrate,
-          currentPane: useStudio.getState().pane,
-          lastPane: readLastPane(window.localStorage, useStudio.getState().job.id),
-          engineerDemoMode: isEngineerDemoMode(),
-          rolePresetLandingPane: preset !== "everyone" ? landingPane(preset) : null,
-        });
-        if (outcome.action === "set-pane") {
-          s.setPane(outcome.pane);
-        } else if (outcome.action === "launch-demo-model") {
+      const validPane = PANES.find((p) => p.id === paneParam)?.id;
+      if (qs.get("tour") === "takeoffs") {
+        setTakeoffPackState({ open: true, jurisdiction: matchedJurisdiction ?? "AU" });
+      }
+      if (validPane) {
+        s.setPane(validPane);
+      } else if (!paneParam && !paneGuard.userNavigated()) {
+        // Where the app opens: an explicit link first, then the screen the person was last on in this project, then demo showcase (first visit) / role preset / Drawings.
+        const last = readLastPane(window.localStorage, useStudio.getState().job.id);
+        if (last) { if (last !== useStudio.getState().pane) s.setPane(last); }
+        else if (isEngineerDemoMode()) {
           setEngineeringLaunch((prev) => ({
             discipline: "highrise",
             jurisdiction: matchedJurisdiction ?? "AU",
             seq: (prev?.seq ?? 0) + 1,
           }));
           s.setPane("model");
-        }
-      },
+          return;
+        } else { const preset = loadRolePreset(); if (preset !== "everyone") s.setPane(landingPane(preset)); }
+      }
+    }).finally(() => {
+      paneGuard.dispose();
     });
+    return () => { paneGuard.dispose(); };
   }, [s.hydratePersistence, s.setPane]);
 
   // #35, #36: Trigger open-plan, starter-templates, and prepared sample hubs/commands cleanly across panes.
