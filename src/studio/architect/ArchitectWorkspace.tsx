@@ -153,6 +153,20 @@ import type { ProjectMaterials } from "../construction/projectMaterials";
 import { DrawingPrimitives } from "./DrawingPrimitives";
 import { unusedBoundaryName, unusedGridLabel, unusedOpeningTag } from "./entityNames.ts";
 import { Architect3D } from "./Architect3D";
+import {
+  buildEngineeringOverlayData,
+  DEFAULT_ENGINEERING_OVERLAY_OPTIONS,
+  formatAudCompact,
+  type EngineeringOverlayOptions,
+} from "./engineeringOverlay";
+import {
+  EngineeringAnalysisPanel,
+  type AutoSizeReceiptBanner,
+} from "./EngineeringAnalysisPanel";
+import { autoSizeFailingStructuralMembers } from "./structuralSolver";
+import { compareAiqsCostPlans, runAiqsCostPlan } from "./aiqsCostEngine";
+import { saveDownload } from "./sheets";
+import { logExport } from "../exportLogBrowser";
 import { PlanModelSplit } from './PlanModelSplit';
 import { ArchitectInspector, NumberField } from "./ArchitectInspector";
 import { revealCanvas } from "../orbitKeyboard";
@@ -350,7 +364,11 @@ export function ArchitectWorkspace() {
     [noteDraft, setNoteDraft] = useState<NoteDraft>({ text: "", height: "" }),
     [levelId, setLevelId] = useState(""),
     [view, setView] = useState<View>("plan"),
-    [panel, setPanel] = useState<"draw" | "site" | "services" | "schedule" | "materials" | "sheets" | "bcf" | "ai">("draw"),
+    [panel, setPanel] = useState<"draw" | "site" | "services" | "schedule" | "materials" | "sheets" | "bcf" | "ai" | "engineering">("draw"),
+    [showDcrHeatmap, setShowDcrHeatmap] = useState(false),
+    [showEgressOverlay, setShowEgressOverlay] = useState(false),
+    [engineeringOptions, setEngineeringOptions] = useState<EngineeringOverlayOptions>(DEFAULT_ENGINEERING_OVERLAY_OPTIONS),
+    [autoSizeBanner, setAutoSizeBanner] = useState<AutoSizeReceiptBanner | null>(null),
     [show3D, setShow3D] = useState(true),
     [showRoof, setShowRoof] = useState(true),
     [templatesOpen, setTemplatesOpen] = useState(false),
@@ -984,6 +1002,14 @@ export function ArchitectWorkspace() {
     // #159: Defer full-project material takeoff and assembly breakdown until the Materials & cost tab is active so draw edits on 1,000-element designs stay < 150 ms.
     quantities = useMemo(() => (panel === "materials" ? designQuantities(p) : null), [panel, p]),
     assemblies = useMemo(() => (panel === "materials" ? designAssemblyBreakdown(p) : null), [panel, p]),
+    hasStructuralOrSlabs = (p.slabs.length > 0 || (p.columns?.length ?? 0) > 0 || (p.footings?.length ?? 0) > 0),
+    engineeringData = useMemo(
+      () =>
+        panel === "engineering" || showDcrHeatmap || showEgressOverlay || hasStructuralOrSlabs
+          ? buildEngineeringOverlayData(p, engineeringOptions)
+          : null,
+      [p, panel, showDcrHeatmap, showEgressOverlay, hasStructuralOrSlabs, engineeringOptions],
+    ),
     [register, setRegister] = useState<ProjectMaterials | null>(null),
     [registerNonce, setRegisterNonce] = useState(0);
   useEffect(() => {
@@ -2143,7 +2169,7 @@ export function ArchitectWorkspace() {
         </div>
       )}
       <nav className="arch-tabs" aria-label="Architectural views">
-        {(["draw", "site", "services", "schedule", "materials", "sheets", "bcf", "ai"] as const).map((tab) => (
+        {(["draw", "site", "services", "schedule", "materials", "engineering", "sheets", "bcf", "ai"] as const).map((tab) => (
           <button key={tab} aria-pressed={panel === tab} onClick={() => setPanel(tab)}>
             {tab === "draw"
               ? "Drawing studio"
@@ -2154,6 +2180,8 @@ export function ArchitectWorkspace() {
                 ? "Door & window schedule"
                 : tab === "materials"
                   ? "Materials & cost"
+                  : tab === "engineering"
+                    ? "Engineering & QS"
                   : tab === "ai"
                     ? "AI layout"
                     : tab === "bcf"
@@ -2920,6 +2948,84 @@ export function ArchitectWorkspace() {
                   <input type="checkbox" checked={hiddenServices !== jobId}
                     onChange={e => setHiddenServices(e.target.checked ? null : jobId)} /> Services ({currentServices.routes.length})
                 </label>}
+                {hasStructuralOrSlabs && (
+                  <>
+                    <label
+                      data-testid="toggle-dcr-heatmap"
+                      title="Color 3D and 2D columns, beams and bored piers by AS/NZS structural DCR utilisation (X-Ray skeleton mode)"
+                      style={showDcrHeatmap ? { color: "#15803d", fontWeight: 700 } : undefined}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={showDcrHeatmap}
+                        onChange={(e) => setShowDcrHeatmap(e.target.checked)}
+                      />{" "}
+                      DCR Heat-Map
+                    </label>
+                    <label
+                      data-testid="toggle-egress-overlay"
+                      title="Overlay the live 2D navigable-grid Dijkstra worst-case egress path to the fire exit"
+                      style={showEgressOverlay ? { color: "#0369a1", fontWeight: 700 } : undefined}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={showEgressOverlay}
+                        onChange={(e) => setShowEgressOverlay(e.target.checked)}
+                      />{" "}
+                      Egress Path
+                    </label>
+                    {engineeringData && engineeringData.qs.totals.totalIncGstAud > 0 && (
+                      <button
+                        type="button"
+                        data-testid="live-aiqs-cost-ticker"
+                        title="Live AIQS Shell & Core concept cost estimate — click to open Engineering & QS panel"
+                        onClick={() => setPanel("engineering")}
+                        style={{
+                          fontWeight: 600,
+                          background: "#f0fdf4",
+                          borderColor: "#86efac",
+                          color: "#14532d",
+                        }}
+                      >
+                        {Math.round(engineeringData.qs.metrics.gfaM2).toLocaleString()} m² · NLA {engineeringData.qs.metrics.netToGrossPercent.toFixed(0)}% · {formatAudCompact(engineeringData.qs.totals.totalIncGstAud)}
+                      </button>
+                    )}
+                    {engineeringData && engineeringData.structural.failingMembers.length > 0 && (
+                      <button
+                        type="button"
+                        data-testid="quick-autosize-btn"
+                        title="Deterministically auto-size failing structural members to pass AS/NZS checks (undoable)"
+                        onClick={() => {
+                          const beforeStruct = engineeringData.structural;
+                          const beforeQs = engineeringData.qs;
+                          const resized = autoSizeFailingStructuralMembers(p, engineeringOptions);
+                          if (resized.changes.length > 0 && commit(resized.project)) {
+                            const afterQs = runAiqsCostPlan(resized.project, { occupancy: engineeringOptions.occupancy });
+                            const delta = compareAiqsCostPlans(beforeQs, afterQs);
+                            setAutoSizeBanner({
+                              changedCount: resized.changes.length,
+                              beforeMaxColDcr: beforeStruct.summary.maxColumnDcr,
+                              afterMaxColDcr: resized.after.summary.maxColumnDcr,
+                              beforeMaxPierDcr: beforeStruct.summary.maxPierDcr,
+                              afterMaxPierDcr: resized.after.summary.maxPierDcr,
+                              deltaIncGstAud: delta.deltaIncGstAud,
+                              summary: resized.changes.slice(0, 2).join("; ") || `Resized ${resized.changes.length} members`,
+                            });
+                            setNotice(`Auto-sized ${resized.changes.length} structural members (${delta.deltaIncGstAud >= 0 ? "+" : "-"}${formatAudCompact(Math.abs(delta.deltaIncGstAud))} inc GST).`);
+                          }
+                        }}
+                        style={{
+                          background: "#dc2626",
+                          borderColor: "#b91c1c",
+                          color: "#ffffff",
+                          fontWeight: 700,
+                        }}
+                      >
+                        Auto-Size ({engineeringData.structural.failingMembers.length})
+                      </button>
+                    )}
+                  </>
+                )}
                 {savedServices && !currentServices && <button type="button" onClick={() => setPanel("services")}>Review changed services</button>}
                 {show3D && (
                   <button
@@ -3046,6 +3152,141 @@ export function ArchitectWorkspace() {
                     selected={selectionSet}
                     onPick={view === "plan" ? undefined : setSelected}
                   />
+                  {/* EP-08: Live 2D Structural DCR Heat-Map Badges on active storey */}
+                  {view === "plan" && showDcrHeatmap && engineeringData && (() => {
+                    const badgeScale = Math.max(16, viewBox[2] / 115);
+                    const lowestId = [...p.levels].sort((a, b) => a.elevation - b.elevation)[0]?.id;
+                    const lvCols = (p.columns ?? []).filter((c) => c.levelId === levelId && c.lifecycle?.status !== "demolished");
+                    const lvBeams = (p.beams ?? []).filter((b) => b.levelId === levelId && b.lifecycle?.status !== "demolished");
+                    const lvPiers = levelId === lowestId
+                      ? (p.footings ?? []).filter((f) => f.lifecycle?.status !== "demolished" && f.center && (f.kind === "pier-footing" || f.kind === "pad-footing"))
+                      : [];
+                    return (
+                      <g className="arch-dcr-overlay-2d" data-testid="arch-2d-dcr-layer">
+                        {lvBeams.map((bm) => {
+                          const row = engineeringData.dcrById.get(bm.id);
+                          if (!row) return null;
+                          const mx = (bm.a[0] + bm.b[0]) / 2;
+                          const my = (bm.a[1] + bm.b[1]) / 2;
+                          return (
+                            <g key={`dcr-bm-${bm.id}`} style={{ cursor: "pointer" }} onClick={(ev) => { ev.stopPropagation(); setSelected(bm.id); }}>
+                              <line x1={bm.a[0]} y1={bm.a[1]} x2={bm.b[0]} y2={bm.b[1]} stroke={row.color} strokeWidth={Math.max(120, bm.widthMm * 0.6)} strokeOpacity={0.45} />
+                              <rect x={mx - badgeScale * 2.2} y={my - badgeScale * 0.95} width={badgeScale * 4.4} height={badgeScale * 1.9} rx={badgeScale * 0.45} fill={row.color} />
+                              <text x={mx} y={my + badgeScale * 0.45} textAnchor="middle" fontSize={badgeScale * 1.15} fontWeight={700} fill="#ffffff" fontFamily="system-ui, sans-serif">
+                                {row.dcr.toFixed(2)}
+                              </text>
+                            </g>
+                          );
+                        })}
+                        {lvPiers.map((ft) => {
+                          const row = engineeringData.dcrById.get(ft.id);
+                          if (!row || !ft.center) return null;
+                          return (
+                            <g key={`dcr-pr-${ft.id}`} style={{ cursor: "pointer" }} onClick={(ev) => { ev.stopPropagation(); setSelected(ft.id); }}>
+                              <circle cx={ft.center[0]} cy={ft.center[1]} r={Math.max(ft.widthMm / 2 + 120, badgeScale * 2.2)} fill="none" stroke={row.color} strokeWidth={badgeScale * 0.35} strokeDasharray={`${badgeScale * 0.9} ${badgeScale * 0.6}`} />
+                            </g>
+                          );
+                        })}
+                        {lvCols.map((col) => {
+                          const row = engineeringData.dcrById.get(col.id);
+                          if (!row) return null;
+                          const [cx, cy] = col.center;
+                          return (
+                            <g key={`dcr-col-${col.id}`} style={{ cursor: "pointer" }} onClick={(ev) => { ev.stopPropagation(); setSelected(col.id); }}>
+                              <rect
+                                x={cx - col.widthMm / 2 - 80}
+                                y={cy - col.depthMm / 2 - 80}
+                                width={col.widthMm + 160}
+                                height={col.depthMm + 160}
+                                fill={row.color}
+                                fillOpacity={0.32}
+                                stroke={row.color}
+                                strokeWidth={badgeScale * 0.32}
+                              />
+                              <rect
+                                x={cx - badgeScale * 2.0}
+                                y={cy - col.depthMm / 2 - badgeScale * 2.4}
+                                width={badgeScale * 4.0}
+                                height={badgeScale * 1.75}
+                                rx={badgeScale * 0.4}
+                                fill={row.color}
+                              />
+                              <text
+                                x={cx}
+                                y={cy - col.depthMm / 2 - badgeScale * 1.1}
+                                textAnchor="middle"
+                                fontSize={badgeScale * 1.1}
+                                fontWeight={700}
+                                fill="#ffffff"
+                                fontFamily="system-ui, sans-serif"
+                              >
+                                {row.dcr.toFixed(2)}
+                              </text>
+                            </g>
+                          );
+                        })}
+                      </g>
+                    );
+                  })()}
+                  {/* EP-08: Live 2D Navigable-Grid Dijkstra Egress Path Polyline Overlay */}
+                  {view === "plan" && showEgressOverlay && engineeringData && (() => {
+                    const fl = engineeringData.egressByLevelId.get(levelId);
+                    if (!fl || fl.worstPathMm.length < 2) return null;
+                    const s = Math.max(18, viewBox[2] / 110);
+                    const strokeColor = fl.status === "PASS" ? "#0284c7" : "#dc2626";
+                    const ptsStr = fl.worstPathMm.map(([x, y]) => `${x},${y}`).join(" ");
+                    const startPt = fl.worstPathMm[0]!;
+                    const endPt = fl.worstPathMm[fl.worstPathMm.length - 1]!;
+                    const midPt = fl.worstPathMm[Math.floor(fl.worstPathMm.length / 2)]!;
+                    const labelText = `NCC Egress ${fl.maxTravelDistanceM.toFixed(2)} m / ${fl.travelLimitM.toFixed(0)} m · ${fl.status}`;
+                    const boxW = Math.max(s * 14, labelText.length * s * 0.72);
+                    return (
+                      <g className="arch-egress-overlay-2d" data-testid="arch-2d-egress-layer" pointerEvents="none">
+                        <polyline
+                          points={ptsStr}
+                          fill="none"
+                          stroke="#ffffff"
+                          strokeWidth={s * 1.1}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeOpacity={0.85}
+                        />
+                        <polyline
+                          points={ptsStr}
+                          fill="none"
+                          stroke={strokeColor}
+                          strokeWidth={s * 0.58}
+                          strokeDasharray={`${s * 1.6} ${s * 1.0}`}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <circle cx={startPt[0]} cy={startPt[1]} r={s * 1.25} fill={strokeColor} stroke="#ffffff" strokeWidth={s * 0.35} />
+                        <circle cx={endPt[0]} cy={endPt[1]} r={s * 1.6} fill="none" stroke={strokeColor} strokeWidth={s * 0.45} />
+                        <circle cx={endPt[0]} cy={endPt[1]} r={s * 0.65} fill={strokeColor} />
+                        <rect
+                          x={midPt[0] - boxW / 2}
+                          y={midPt[1] - s * 2.7}
+                          width={boxW}
+                          height={s * 2.2}
+                          rx={s * 0.55}
+                          fill={strokeColor}
+                          stroke="#ffffff"
+                          strokeWidth={s * 0.22}
+                        />
+                        <text
+                          x={midPt[0]}
+                          y={midPt[1] - s * 1.15}
+                          textAnchor="middle"
+                          fontSize={s * 1.2}
+                          fontWeight={700}
+                          fill="#ffffff"
+                          fontFamily="system-ui, sans-serif"
+                        >
+                          {labelText}
+                        </text>
+                      </g>
+                    );
+                  })()}
                   {view === "plan" && collabPins.some((pin) => pin.surface === "2d-plan" && (!pin.levelId || pin.levelId === levelId)) && (() => {
                     const pinScale = Math.max(18, viewBox[2] / 120);
                     return (
@@ -3457,6 +3698,8 @@ export function ArchitectWorkspace() {
                     onToggleZoomLink={() => setZoomLinked((v) => !v)}
                     zoomCommand={zoom3dCommand}
                     onUserZoomStep={(factor) => zoomPlanBy(factor)}
+                    dcrColors={showDcrHeatmap ? engineeringData?.dcrColorById ?? null : null}
+                    dcrCounts={showDcrHeatmap ? engineeringData?.counts ?? null : null}
                     onSnapshotCaptured={(dataUrl, label) => {
                       void saveProjectSnapshot({
                         projectId: jobId,
@@ -3857,6 +4100,62 @@ export function ArchitectWorkspace() {
         </div>
         );
       })()}
+      {panel === "engineering" && engineeringData && (
+        <EngineeringAnalysisPanel
+          data={engineeringData}
+          options={engineeringOptions}
+          onChangeOptions={(next) => {
+            setEngineeringOptions(next);
+            setAutoSizeBanner(null);
+          }}
+          showDcrHeatmap={showDcrHeatmap}
+          onToggleDcrHeatmap={() => setShowDcrHeatmap((v) => !v)}
+          showEgressOverlay={showEgressOverlay}
+          onToggleEgressOverlay={() => setShowEgressOverlay((v) => !v)}
+          onAutoSize={() => {
+            const beforeStruct = engineeringData.structural;
+            const beforeQs = engineeringData.qs;
+            const resized = autoSizeFailingStructuralMembers(p, engineeringOptions);
+            if (resized.changes.length > 0 && commit(resized.project)) {
+              const afterQs = runAiqsCostPlan(resized.project, { occupancy: engineeringOptions.occupancy });
+              const delta = compareAiqsCostPlans(beforeQs, afterQs);
+              setAutoSizeBanner({
+                changedCount: resized.changes.length,
+                beforeMaxColDcr: beforeStruct.summary.maxColumnDcr,
+                afterMaxColDcr: resized.after.summary.maxColumnDcr,
+                beforeMaxPierDcr: beforeStruct.summary.maxPierDcr,
+                afterMaxPierDcr: resized.after.summary.maxPierDcr,
+                deltaIncGstAud: delta.deltaIncGstAud,
+                summary: resized.changes.slice(0, 2).join("; ") || `Resized ${resized.changes.length} members`,
+              });
+              setNotice(`Auto-sized ${resized.changes.length} structural members (${delta.deltaIncGstAud >= 0 ? "+" : "-"}${formatAudCompact(Math.abs(delta.deltaIncGstAud))} inc GST).`);
+            }
+          }}
+          autoSizeBanner={autoSizeBanner}
+          onSelectMember={(member) => {
+            if (member.levelId) setLevelId(member.levelId);
+            setSelected(member.id);
+            setShowDcrHeatmap(true);
+            setPanel("draw");
+            setView("plan");
+          }}
+          onExportWorkbook={() => {
+            void import("./enterpriseWorkbook").then(({ buildEnterpriseCostPlanWorkbook }) => {
+              const wb = buildEnterpriseCostPlanWorkbook(p, engineeringOptions);
+              const safeName = (p.name.trim() || "X-Ray-Design").replace(/[^a-zA-Z0-9_-]+/g, "-");
+              const fileName = `${safeName}-AIQS-Cost-Engineering-rev${p.revision}.xlsx`;
+              saveDownload(wb.bytes, fileName, wb.mimeType);
+              logExport("architect-xlsx", p.id, fileName, p.revision, wb.bytes as BlobPart);
+              setNotice(`Exported ${fileName} (${wb.sheetNames.length} sheets, ${formatAudCompact(wb.totalIncGstAud)} inc GST).`);
+            });
+          }}
+          onViewInStudio={() => {
+            setShow3D(true);
+            setPanel("draw");
+            setView("plan");
+          }}
+        />
+      )}
       {panel === "materials" && quantities && assemblies && (
         <div className="arch-table-panel">
           <header>

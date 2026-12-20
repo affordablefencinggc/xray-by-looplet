@@ -365,6 +365,8 @@ export function Architect3D({
   zoomCommand = null,
   onUserZoomStep,
   onSnapshotCaptured,
+  dcrColors = null,
+  dcrCounts = null,
 }: {
   serviceStudy?: SavedStudy | null;
   project: ArchitectProject;
@@ -380,6 +382,8 @@ export function Architect3D({
   zoomCommand?: { token: number; factor: number } | null;
   onUserZoomStep?: (factor: number) => void;
   onSnapshotCaptured?: (dataUrl: string, label: string) => void;
+  dcrColors?: ReadonlyMap<string, string> | null;
+  dcrCounts?: { safe: number; warn: number; fail: number; total: number } | null;
 }) {
   const siteView = useSiteBackdrop(project.id);
   const [hiddenToolsFor, setHiddenToolsFor] = useState<string | null>(null);
@@ -438,7 +442,7 @@ export function Architect3D({
     );
   const host = useRef<HTMLDivElement>(null),
     api = useRef<{
-      update: (scope: Architect3DScope, p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean, visibility: ModelVisibility, section: ModelSection, study?: SavedStudy | null) => boolean;
+      update: (scope: Architect3DScope, p: ArchitectProject, l: string, s: string | null, r: boolean, lifecycleColors: boolean, visibility: ModelVisibility, section: ModelSection, study?: SavedStudy | null, dcrMap?: ReadonlyMap<string, string> | null) => boolean;
       fit: (scope: Architect3DScope) => boolean;
       zoomBy: (factor: number) => boolean;
       setWheelZoomEnabled: (enabled: boolean) => void;
@@ -776,6 +780,7 @@ export function Architect3D({
       visibility: ModelVisibility,
       section: ModelSection,
       study?: SavedStudy | null,
+      dcrMap?: ReadonlyMap<string, string> | null,
     ) {
       if (!scopeIsCurrentRef.current(scope)) return false;
       const priorSceneScope = currentSceneScope;
@@ -784,8 +789,9 @@ export function Architect3D({
       const clipping = threeSectionPlanes(section);
       const visKey = JSON.stringify(visibility);
       const secKey = sectionData.length ? JSON.stringify(section) : "none";
+      const dcrKey = dcrMap && dcrMap.size > 0 ? Array.from(dcrMap.entries()).map(([k, v]) => `${k}:${v}`).join(",") : "";
       const geomSig = architect3DGeometrySignature(p);
-      const fullSig = `${p.id}|${p.revision}|${geomSig}|${l}|${s ?? ""}|${roofs ? 1 : 0}|${showLifecycleColors ? 1 : 0}|${visKey}|${secKey}|${study ? JSON.stringify(study.routes) : ""}`;
+      const fullSig = `${p.id}|${p.revision}|${geomSig}|${l}|${s ?? ""}|${roofs ? 1 : 0}|${showLifecycleColors ? 1 : 0}|${visKey}|${secKey}|${study ? JSON.stringify(study.routes) : ""}|${dcrKey}`;
       // Skip duplicate rebuilds fired on the same project revision by secondary state hydration effects.
       if (fullSig === lastUpdateSig && priorSceneScope?.projectId === scope.projectId) {
         invalidate();
@@ -915,6 +921,7 @@ export function Architect3D({
           lv.height,
           roofs ? 1 : 0,
           showLifecycleColors ? 1 : 0,
+          dcrKey ? "dcr:" + dcrKey.length + ":" + dcrKey.slice(0, 64) : "",
           lvSelected,
           lvVisMask,
           JSON.stringify(lvWalls),
@@ -949,17 +956,25 @@ export function Architect3D({
           let lvMeshCount = 0;
 
           const mesh = (g: T.BufferGeometry, id: string, color: string, opacity = 1, roughness = 0.7, metalness = opacity < 1 ? 0.1 : 0, lifecycleStatus?: LifecycleStatus | null, polygonOffset = false) => {
+            const dcrHex = dcrMap && dcrMap.size > 0 ? dcrMap.get(id) : undefined;
+            const dcrModeActive = Boolean(dcrMap && dcrMap.size > 0);
             const visibleColor = id === s
               ? "#bd7053"
-              : showLifecycleColors && lifecycleStatus !== null
-                ? LIFECYCLE_APPEARANCE[lifecycleStatus ?? "unassigned"].color
-                : color;
-            const material = getSharedMaterial(visibleColor, opacity, roughness, metalness, polygonOffset);
+              : dcrHex
+                ? dcrHex
+                : showLifecycleColors && lifecycleStatus !== null
+                  ? LIFECYCLE_APPEARANCE[lifecycleStatus ?? "unassigned"].color
+                  : color;
+            // X-Ray skeleton effect: when DCR heat-map is ON, ghost non-structural envelope/slabs so
+            // glowing green/amber/crimson columns, transfer beams & bored piers shine right through!
+            const effectiveOpacity = dcrHex ? 1 : dcrModeActive ? Math.min(opacity, 0.2) : opacity;
+            const effectiveRoughness = dcrHex ? 0.42 : roughness;
+            const material = getSharedMaterial(visibleColor, effectiveOpacity, effectiveRoughness, metalness, polygonOffset);
             const m = new T.Mesh(g, material);
             m.userData.entityId = id;
             m.userData.levelId = lv.id;
             m.visible = visibleEntityIds.has(id);
-            m.castShadow = opacity === 1;
+            m.castShadow = effectiveOpacity === 1;
             m.receiveShadow = true;
             lvGroup.add(m);
             lvMeshCount += 1;
@@ -1805,9 +1820,10 @@ export function Architect3D({
       visibility,
       section,
       serviceStudy,
+      dcrColors,
     );
     if (updated && scopeIsCurrentRef.current(scope)) setSceneScope(scope);
-  }, [project, levelId, selected, roofVisible, lifecycleColorsState, visibility, section, serviceStudy]);
+  }, [project, levelId, selected, roofVisible, lifecycleColorsState, visibility, section, serviceStudy, dcrColors]);
   useEffect(() => {
     const scope = createArchitect3DScope(project, scopeGeneration.current);
     if (scopeIsCurrentRef.current(scope)) api.current?.fit(scope);
@@ -2133,6 +2149,21 @@ export function Architect3D({
       {!sectionSaveWarning && <p className="px-3 text-xs text-muted" role="status" data-testid="architect-section-saved">Section settings are saved on this device for project revision {project.revision}.</p>}
       {sectionSaveWarning && <p className="px-3 text-xs text-muted" role="alert">{sectionSaveWarning}</p>}
     </div>}
+    {dcrColors && dcrColors.size > 0 && dcrCounts && (
+      <section
+        className="architect-lifecycle-legend"
+        data-testid="architect-3d-dcr-legend"
+        aria-label="Structural DCR heat-map legend"
+        style={{ bottom: "54px", background: "rgba(18, 28, 24, 0.92)", color: "#f4f6f2", border: "1px solid rgba(255,255,255,0.16)" }}
+      >
+        <header><strong style={{ color: "#f4f6f2" }}>X-Ray DCR Heat-Map</strong></header>
+        <ul>
+          <li><span className="architect-lifecycle-swatch" aria-hidden="true" style={{ backgroundColor: "#15803d" }} /><span>&lt;0.70 Safe</span><b>{dcrCounts.safe}</b></li>
+          <li><span className="architect-lifecycle-swatch" aria-hidden="true" style={{ backgroundColor: "#d97706" }} /><span>0.70–0.95 High</span><b>{dcrCounts.warn}</b></li>
+          <li><span className="architect-lifecycle-swatch" aria-hidden="true" style={{ backgroundColor: "#dc2626" }} /><span>&gt;0.95 Fail</span><b>{dcrCounts.fail}</b></li>
+        </ul>
+      </section>
+    )}
     <section className="architect-lifecycle-legend" aria-label="Model lifecycle status legend" aria-description="Unassigned remains distinct. Counts are visible authored elements; void openings are excluded. Selected elements use the selection highlight. Colors affect display only." data-testid="architect-lifecycle-legend">
       <header><strong>Lifecycle by element</strong><button
         type="button"

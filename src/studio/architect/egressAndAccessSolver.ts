@@ -27,6 +27,8 @@ export interface FloorEgressResult {
   maxTravelDistanceM: number;
   travelLimitM: number;
   worstPointMm: Point | null;
+  /** Exact 2D navigable-grid Dijkstra polyline from the worst corner to the nearest exit door (mm). */
+  worstPathMm: Point[];
   hydrantMaxReachM: number;
   hydrantLimitM: number;
   aggregateExitWidthMm: number;
@@ -248,8 +250,9 @@ export function runEgressAndAccessAudit(
       }
     }
 
-    // Run 8-connected multi-source Dijkstra from all exitPoints on this storey
+    // Run 8-connected multi-source Dijkstra from all exitPoints on this storey (recording parent chain for polyline overlay)
     const distArr = new Float64Array(cols * rows).fill(Infinity);
+    const parentArr = new Int32Array(cols * rows).fill(-1);
     const queue: Array<{ idx: number; d: number }> = [];
     const pushSeed = (pt: Point) => {
       const cc = Math.max(0, Math.min(cols - 1, Math.floor((pt[0] - minX) / cellMm)));
@@ -323,6 +326,7 @@ export function runEgressAndAccessAudit(
         const nd = d + step;
         if (nd < distArr[nIdx]!) {
           distArr[nIdx] = nd;
+          parentArr[nIdx] = idx;
           heapPush({ idx: nIdx, d: nd });
         }
       }
@@ -330,6 +334,7 @@ export function runEgressAndAccessAudit(
 
     let maxTravelMm = 0;
     let worstPointMm: Point | null = null;
+    let worstIdx = -1;
     let unreachableWalkable = 0;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -340,7 +345,36 @@ export function runEgressAndAccessAudit(
           unreachableWalkable += 1;
         } else if (d > maxTravelMm) {
           maxTravelMm = d;
+          worstIdx = idx;
           worstPointMm = [Math.round(minX + (c + 0.5) * cellMm), Math.round(minY + (r + 0.5) * cellMm)];
+        }
+      }
+    }
+
+    // Reconstruct collinear-simplified 2D navigable path polyline from worst corner -> nearest exit door
+    const worstPathMm: Point[] = [];
+    if (worstIdx >= 0) {
+      let cur = worstIdx;
+      let guard = cols * rows + 2;
+      const rawPts: Point[] = [];
+      while (cur >= 0 && guard-- > 0) {
+        const cr = Math.floor(cur / cols), cc = cur % cols;
+        rawPts.push([Math.round(minX + (cc + 0.5) * cellMm), Math.round(minY + (cr + 0.5) * cellMm)]);
+        cur = parentArr[cur]!;
+      }
+      for (let i = 0; i < rawPts.length; i++) {
+        const pt = rawPts[i]!;
+        if (worstPathMm.length < 2) {
+          worstPathMm.push(pt);
+        } else {
+          const a = worstPathMm[worstPathMm.length - 2]!;
+          const b = worstPathMm[worstPathMm.length - 1]!;
+          const cross = (b[0] - a[0]) * (pt[1] - b[1]) - (b[1] - a[1]) * (pt[0] - b[0]);
+          if (Math.abs(cross) < 1) {
+            worstPathMm[worstPathMm.length - 1] = pt;
+          } else {
+            worstPathMm.push(pt);
+          }
         }
       }
     }
@@ -381,6 +415,7 @@ export function runEgressAndAccessAudit(
       maxTravelDistanceM,
       travelLimitM,
       worstPointMm,
+      worstPathMm,
       hydrantMaxReachM,
       hydrantLimitM,
       aggregateExitWidthMm,
