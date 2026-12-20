@@ -301,50 +301,124 @@ export function isFireIsolatedStair(stair: Pick<Stair, "stairKind">): boolean {
   return stair.stairKind === "fire-isolated" || stair.stairKind === "scissor-fire";
 }
 
+/**
+ * Clear interior shaft & landing layout for a U-stair (and fire-isolated stair cores).
+ * Fire-isolated stairs inset all treads/landings inside the enclosure wall thickness so
+ * stairs never poke through concrete shaft walls, and reserve a full-width clear entry
+ * floor landing where the fire door opens with full storey headroom (>= 2.1 m).
+ */
+export function fireStairDoorConfig(
+  stair: Pick<Stair, "origin" | "angleDeg" | "length" | "width" | "layout" | "stairKind" | "enclosureWallThicknessMm" | "doorSide">,
+): {
+  doorSide: "south" | "north" | "east" | "west";
+  doorWidthMm: number;
+  doorCenterOffsetMm: number | undefined;
+  encT: number;
+  entryLandingDepth: number;
+  entryAtEast: boolean;
+} {
+  const [a, b, , d] = stairFootprint(stair);
+  const totalLen = distance(a, b);
+  const totalWid = distance(a, d);
+  const fireIso = isFireIsolatedStair(stair);
+  const doorSide = stair.doorSide ?? "south";
+  const encT = fireIso
+    ? Math.max(80, Math.min(stair.enclosureWallThicknessMm ?? 200, Math.min(totalLen, totalWid) * 0.3))
+    : 0;
+  const innerLen = Math.max(400, totalLen - 2 * encT);
+  const entryLandingDepth = fireIso && stair.layout === "U"
+    ? Math.max(900, Math.min(1150, innerLen * 0.3))
+    : 0;
+  const entryAtEast = fireIso && stair.layout === "U" && doorSide === "east";
+  const doorWidthMm = fireIso && stair.layout === "U" && (doorSide === "north" || doorSide === "south")
+    ? Math.min(1000, Math.max(850, Math.floor(entryLandingDepth - 60)))
+    : 1000;
+  const doorCenterOffsetMm =
+    fireIso && stair.layout === "U" && (doorSide === "north" || doorSide === "south")
+      ? encT + entryLandingDepth / 2
+      : undefined;
+  return { doorSide, doorWidthMm, doorCenterOffsetMm, encT, entryLandingDepth, entryAtEast };
+}
+
 /** The same rotated flight in Design 3D and Model. Display rounding must not move the landing. */
 export function stairSteps(stair: Stair, levelElevation: number) {
   const [a, b, c, d] = stairFootprint(stair);
   const { riserCount } = stairMetrics(stair);
+  const stepRise = stair.riseMm / Math.max(1, riserCount);
+  // Structural concrete/timber waist overlap below each tread so steps form a solid monolithic flight (never floating corner-to-corner blocks).
+  const waistMm = Math.min(200, Math.max(140, Math.round(stepRise * 1.15)));
   if (stair.layout === "U" && riserCount >= 4) {
-    // True dog-leg / return stair: Flight 1 up -> full-width mid-landing -> Flight 2 returning up.
+    // True dog-leg / return stair: optional clear entry landing -> Flight 1 up -> full-width mid-landing -> Flight 2 returning up to upper landing.
     const uDir = unit(a, b);
     const vDir = unit(a, d);
     const totalLen = distance(a, b);
     const totalWid = distance(a, d);
-    const flightWid = Math.max(200, Math.min(stair.width, (totalWid - 80) / 2));
-    const landingDepth = Math.max(400, Math.min(stair.width, totalLen * 0.42));
-    const runLen = Math.max(200, totalLen - landingDepth);
+    const { encT, entryLandingDepth, entryAtEast } = fireStairDoorConfig(stair);
+    // Keep fire-isolated steps & landings 4 mm clear of the inner enclosure wall face so zero faces are coplanar
+    // (prevents WebGL wireframe z-fighting bleed-through and Geometry Integrity Check duplicate-face hits).
+    const clearInset = encT > 0 ? encT + 4 : 0;
+    const uMin = clearInset;
+    const uMax = Math.max(uMin + 400, totalLen - clearInset);
+    const vMin = clearInset;
+    const vMax = Math.max(vMin + 400, totalWid - clearInset);
+    const innerLen = uMax - uMin;
+    const innerWid = vMax - vMin;
+    const flightWid = Math.max(200, Math.min(stair.width, (innerWid - 80) / 2));
+    const midLandingDepth = entryLandingDepth > 0
+      ? Math.max(700, Math.min(1000, innerLen * 0.25))
+      : Math.max(400, Math.min(stair.width, innerLen * 0.42));
+    const runStartU = entryAtEast ? uMax - entryLandingDepth : uMin + entryLandingDepth;
+    const runEndU = entryAtEast ? uMin + midLandingDepth : uMax - midLandingDepth;
+    const uSpan = runEndU - runStartU; // signed: + when entry is west, - when entry is east
     const halfRisers = Math.floor(riserCount / 2);
     const secondRisers = riserCount - halfRisers;
     const pt = (u: number, v: number): Point => [a[0] + uDir[0] * u + vDir[0] * v, a[1] + uDir[1] * u + vDir[1] * v];
+    const rectUV = (u0: number, u1: number, v0: number, v1: number): Point[] => {
+      const loU = Math.min(u0, u1), hiU = Math.max(u0, u1);
+      const loV = Math.min(v0, v1), hiV = Math.max(v0, v1);
+      return [pt(loU, loV), pt(hiU, loV), pt(hiU, hiV), pt(loU, hiV)];
+    };
     const height = (i: number) => levelElevation + stair.riseMm * (i / riserCount);
     const steps: Array<{ ring: Point[]; bottom: number; top: number }> = [];
-    // Flight 1 (u: 0 -> runLen, v: 0 -> flightWid)
-    for (let i = 0; i < halfRisers; i++) {
-      const u0 = (runLen * i) / halfRisers;
-      const u1 = (runLen * (i + 1)) / halfRisers;
+    // Clear entry floor landing slab at levelElevation (fire-isolated stair cores) so opening the fire door always steps onto solid floor with full storey headroom.
+    if (entryLandingDepth > 0) {
+      const entryU0 = entryAtEast ? uMax - entryLandingDepth : uMin;
+      const entryU1 = entryAtEast ? uMax : uMin + entryLandingDepth;
       steps.push({
-        ring: [pt(u0, 0), pt(u1, 0), pt(u1, flightWid), pt(u0, flightWid)],
-        bottom: height(i),
+        ring: rectUV(entryU0, entryU1, vMin, vMax),
+        bottom: levelElevation - 160,
+        top: levelElevation,
+      });
+    }
+    // Flight 1 (u: runStartU -> runEndU, v: vMin -> vMin + flightWid)
+    for (let i = 0; i < halfRisers; i++) {
+      const u0 = runStartU + (uSpan * i) / halfRisers;
+      const u1 = runStartU + (uSpan * (i + 1)) / halfRisers;
+      steps.push({
+        ring: rectUV(u0, u1, vMin, vMin + flightWid),
+        bottom: Math.max(levelElevation, height(i) - waistMm),
         top: height(i + 1),
       });
     }
-    // Mid-landing slab (u: runLen -> totalLen, v: 0 -> totalWid)
+    // Mid-landing slab at far end (away from entry landing)
     const midTop = height(halfRisers);
-    const midThick = Math.min(200, Math.max(120, stair.riseMm / riserCount));
+    const midThick = Math.min(200, Math.max(150, Math.round(stepRise)));
+    const midU0 = entryAtEast ? uMin : uMax - midLandingDepth;
+    const midU1 = entryAtEast ? uMin + midLandingDepth : uMax;
     steps.push({
-      ring: [pt(runLen, 0), pt(totalLen, 0), pt(totalLen, totalWid), pt(runLen, totalWid)],
+      ring: rectUV(midU0, midU1, vMin, vMax),
       bottom: Math.max(levelElevation, midTop - midThick),
       top: midTop,
     });
-    // Flight 2 returning (u: runLen -> 0, v: totalWid - flightWid -> totalWid)
-    const v2Start = totalWid - flightWid;
+    // Flight 2 returning (u: runEndU -> runStartU, v: vMax - flightWid -> vMax)
+    // Finishes at levelElevation + riseMm right at the edge of the overhead entry landing -> full headroom above the entry doorway.
+    const v2Start = vMax - flightWid;
     for (let j = 0; j < secondRisers; j++) {
-      const u0 = runLen * (1 - j / secondRisers);
-      const u1 = runLen * (1 - (j + 1) / secondRisers);
+      const u0 = runEndU - (uSpan * j) / secondRisers;
+      const u1 = runEndU - (uSpan * (j + 1)) / secondRisers;
       steps.push({
-        ring: [pt(u1, v2Start), pt(u0, v2Start), pt(u0, totalWid), pt(u1, totalWid)],
-        bottom: height(halfRisers + j),
+        ring: rectUV(u0, u1, v2Start, vMax),
+        bottom: Math.max(midTop - midThick, height(halfRisers + j) - waistMm),
         top: height(halfRisers + j + 1),
       });
     }
@@ -355,7 +429,7 @@ export function stairSteps(stair: Stair, levelElevation: number) {
   const height = (i: number) => levelElevation + stair.riseMm * (i / riserCount);
   return Array.from({ length: riserCount }, (_, i) => ({
     ring: [along(a, b, i), along(a, b, i + 1), along(d, c, i + 1), along(d, c, i)],
-    bottom: height(i),
+    bottom: Math.max(levelElevation, height(i) - waistMm),
     top: height(i + 1),
   }));
 }
@@ -406,21 +480,35 @@ export function elevatorVerticalExtent(p: ArchitectProject, elevator: Elevator) 
   };
 }
 
-/** Door centre segment & side index on a rectangular shaft footprint [SW, SE, NE, NW]. */
+/**
+ * Door centre segment & side index on a rectangular shaft footprint [SW, SE, NE, NW].
+ * Optional `doorCenterOffsetMm` places the door centre along the shaft's +u axis (SW->SE) for south/north walls
+ * or +v axis (SW->NW) for west/east walls; defaults to the wall midpoint when omitted.
+ */
 export function shaftDoorOpening(
   outerFootprint: readonly Point[],
   doorSide: "south" | "north" | "east" | "west",
   doorWidthMm: number,
+  doorCenterOffsetMm?: number,
+  wallThicknessMm = 200,
 ): { edgeIndex: number; a: Point; b: Point; mid: Point; tangent: Point; outward: Point } {
   const edgeIndex = doorSide === "south" ? 0 : doorSide === "east" ? 1 : doorSide === "north" ? 2 : 3;
   const p0 = outerFootprint[edgeIndex]!;
   const p1 = outerFootprint[(edgeIndex + 1) % 4]!;
   const edgeLen = Math.max(1, distance(p0, p1));
+  const otherLen = Math.max(1, distance(outerFootprint[(edgeIndex + 1) % 4]!, outerFootprint[(edgeIndex + 2) % 4]!));
+  const t = Math.max(80, Math.min(wallThicknessMm, Math.min(edgeLen, otherLen) * 0.3));
   const tangent = unit(p0, p1);
   // Footprint is CCW [SW, SE, NE, NW], so outward normal is right-hand [tangent[1], -tangent[0]].
   const outward: Point = [tangent[1], -tangent[0]];
-  const w = Math.min(doorWidthMm, Math.max(400, edgeLen - 300));
-  const mid = mul(add(p0, p1), 0.5);
+  const w = Math.min(doorWidthMm, Math.max(400, edgeLen - 2 * t - 100));
+  const rawCenter = doorCenterOffsetMm ?? edgeLen / 2;
+  const minCenter = t + w / 2 + 20;
+  const maxCenter = Math.max(minCenter, edgeLen - t - w / 2 - 20);
+  const axisCenter = Math.max(minCenter, Math.min(maxCenter, rawCenter));
+  // Edge 0 (south: SW->SE) and Edge 1 (east: SE->NE) increase along +u/+v; Edge 2 (north: NE->NW) and Edge 3 (west: NW->SW) decrease.
+  const alongP0 = edgeIndex === 0 || edgeIndex === 1 ? axisCenter : edgeLen - axisCenter;
+  const mid = add(p0, mul(tangent, alongP0));
   return {
     edgeIndex,
     a: add(mid, mul(tangent, -w / 2)),
@@ -440,6 +528,7 @@ export function shaftWallRings(
   wallThicknessMm: number,
   doorSide?: "south" | "north" | "east" | "west",
   doorWidthMm = 1100,
+  doorCenterOffsetMm?: number,
 ): Point[][] {
   const [sw, se, ne, nw] = outerFootprint as [Point, Point, Point, Point];
   const uDir = unit(sw, se);
@@ -453,16 +542,22 @@ export function shaftWallRings(
   const addSplitX = (v0: number, v1: number, hasDoor: boolean) => {
     if (!hasDoor) { out.push(rect(0, v0, wTotal, v1)); return; }
     const dw = Math.min(doorWidthMm, Math.max(400, wTotal - 2 * t - 100));
-    const d0 = (wTotal - dw) / 2;
-    const d1 = d0 + dw;
+    const minC = t + dw / 2 + 20;
+    const maxC = Math.max(minC, wTotal - t - dw / 2 - 20);
+    const center = Math.max(minC, Math.min(maxC, doorCenterOffsetMm ?? wTotal / 2));
+    const d0 = center - dw / 2;
+    const d1 = center + dw / 2;
     if (d0 > 10) out.push(rect(0, v0, d0, v1));
     if (wTotal - d1 > 10) out.push(rect(d1, v0, wTotal, v1));
   };
   const addSplitY = (u0: number, u1: number, hasDoor: boolean) => {
     if (!hasDoor) { out.push(rect(u0, t, u1, dTotal - t)); return; }
     const dw = Math.min(doorWidthMm, Math.max(400, dTotal - 2 * t - 100));
-    const d0 = (dTotal - dw) / 2;
-    const d1 = d0 + dw;
+    const minC = t + dw / 2 + 20;
+    const maxC = Math.max(minC, dTotal - t - dw / 2 - 20);
+    const center = Math.max(minC, Math.min(maxC, doorCenterOffsetMm ?? dTotal / 2));
+    const d0 = center - dw / 2;
+    const d1 = center + dw / 2;
     if (d0 > t + 10) out.push(rect(u0, t, u1, d0));
     if (dTotal - t - d1 > 10) out.push(rect(u0, d1, u1, dTotal - t));
   };

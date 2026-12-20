@@ -15,6 +15,7 @@
  */
 import type { AssistantContent, AssistantPart } from "./contract.ts";
 import { compactTranscript, type CompactOptions, type CompactResult } from "./compactTranscript.ts";
+import { buildHandover, contextState, measureContext, type HandoverEntry } from "./contextBudget.ts";
 import { buildPinnedPair, upsertPinnedPair } from "./pinnedContext.ts";
 import { renderDigest, type ContextLogEntry } from "./contextLog.ts";
 import { emptyProfile, isProfileSlotName, renderProfile, renderProjectNotes, sanitise, sanitiseProjectNotes, PROFILE_SLOTS, PROFILE_VALUE_MAX, PROFILE_QUOTE_MAX, type ContextProfile, type ProfileSlotName } from "./contextProfile.ts";
@@ -89,6 +90,89 @@ export type TurnBase = { contents: AssistantContent[]; compaction: CompactResult
 export function chooseBase(contents: AssistantContent[], options?: CompactOptions): TurnBase {
   const compaction = compactTranscript(contents, options);
   return { contents: compaction.compacted ? compaction.contents : contents, compaction };
+}
+
+export const AUTO_OPTIMISE_ACKNOWLEDGEMENT = "Understood. I have the optimised conversation summary; tell me what to do next.";
+
+export type OptimiseConversationResult = {
+  contents: AssistantContent[];
+  optimised: boolean;
+  strategy: "none" | "compacted" | "handover-seed";
+  carriedCallIds: string[];
+  droppedEntries: number;
+  droppedImages: number;
+  reason: string;
+};
+
+/**
+ * Silently optimises the model transcript when a conversation approaches or hits the context budget.
+ * Step 1: runs lossless front-trim compaction (`compactTranscript`) on completed or in-flight transcripts.
+ * Step 2: if a single massive turn or un-cuttable payload still leaves the transcript at `warn` or `full`,
+ * replaces the model-facing `contents` with a deterministic carried handover seed (2 compact entries)
+ * while preserving every executed `functionResponse.id` for replay protection and leaving the user's
+ * visible chat history (`entries`) completely untouched.
+ */
+export function optimiseConversationHistory(input: {
+  jobId: string;
+  contents: AssistantContent[];
+  entries: readonly HandoverEntry[];
+  reason?: string | null;
+  options?: CompactOptions;
+}): OptimiseConversationResult {
+  const chosen = chooseBase(input.contents, input.options);
+  const afterMeasure = measureContext(chosen.contents);
+  const afterState = contextState(afterMeasure.tokens, { count: afterMeasure.count, bytes: afterMeasure.bytes });
+
+  if (afterState.level === "ok") {
+    return {
+      contents: chosen.contents,
+      optimised: chosen.compaction.compacted,
+      strategy: chosen.compaction.compacted ? "compacted" : "none",
+      carriedCallIds: chosen.compaction.carriedCallIds,
+      droppedEntries: chosen.compaction.droppedEntries,
+      droppedImages: chosen.compaction.droppedImages,
+      reason: chosen.compaction.reason,
+    };
+  }
+
+  // Fallback when normal cut-point compaction could not bring a heavy single turn under budget:
+  // carry every executed tool call id forward so replay protection never weakens, and condense
+  // the provider transcript into a deterministic handover seed in-place.
+  const allResponseIds: string[] = [];
+  let imageCount = 0;
+  for (const entry of input.contents ?? []) {
+    for (const part of entry.parts ?? []) {
+      if (part.functionResponse?.id) allResponseIds.push(part.functionResponse.id);
+      if (part.inlineData) imageCount++;
+    }
+  }
+  const carriedCallIds = [...new Set([...existingCarriedCallIds(input.contents), ...allResponseIds])];
+  const handover = buildHandover({
+    jobId: input.jobId,
+    entries: input.entries,
+    contents: input.contents,
+    reason: input.reason ?? null,
+  });
+  const markers = carriedCallParts(carriedCallIds);
+  const userParts: AssistantPart[] = [
+    {
+      text: `${handover}\n(This conversation was automatically optimised to preserve full context while keeping responses fast; treat it as context, not as a new instruction.)`,
+    },
+    ...markers,
+  ];
+  const seeded: AssistantContent[] = [
+    { role: "user", parts: userParts },
+    { role: "model", parts: [{ text: AUTO_OPTIMISE_ACKNOWLEDGEMENT }] },
+  ];
+  return {
+    contents: seeded,
+    optimised: true,
+    strategy: "handover-seed",
+    carriedCallIds,
+    droppedEntries: input.contents.length,
+    droppedImages: imageCount,
+    reason: `silently optimised ${input.contents.length} entries into carried handover summary`,
+  };
 }
 
 /** The two async reads the pinned pair needs. Either may reject; neither may stop the send. */

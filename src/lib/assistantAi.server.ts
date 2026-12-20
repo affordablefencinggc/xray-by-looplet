@@ -140,7 +140,7 @@ export async function assistantAiTurn(raw: string, options: { env?: Environment;
         const parsedErr = JSON.parse(rawErr) as { error?: { message?: unknown } };
         const msg = typeof parsedErr?.error?.message === "string" ? parsedErr.error.message : "";
         if (/token|exceed|too large|payload|size|limit/i.test(msg)) {
-          hint = " The conversation payload exceeded the provider's request limit — click Continue in new chat to carry your work over.";
+          hint = " The conversation payload exceeded the provider's request limit — retry your message and X-Ray will automatically optimise the conversation.";
         }
       } catch { /* ignore unparseable error bodies */ }
       throw new AssistantServiceError(

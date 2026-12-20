@@ -23,7 +23,7 @@ import { createFirstPersonArm } from "../FirstPersonArm";
 import { resolveServicePoint } from "./servicePoints";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { roofCoveringLiftMm, trussChordTopMm, trussPostTopMm } from "./roofClearance";
-import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairOpeningsByLevel, stairSteps, stairFootprint, isFireIsolatedStair, elevatorFootprint, elevatorServedLevels, elevatorVerticalExtent, shaftDoorOpening, shaftWallRings, type Polygon } from "./geometry";
+import { wallSolids, roofElevationAt, roofFaces, roofTrims, slabHasSlope, slabPolygonsWithVoids, slabTopElevationAt, stairOpeningsByLevel, stairSteps, stairFootprint, fireStairDoorConfig, isFireIsolatedStair, elevatorFootprint, elevatorServedLevels, elevatorVerticalExtent, shaftDoorOpening, shaftWallRings, type Polygon } from "./geometry";
 import { effectiveOpeningType, effectivePanelCount, isOpeningGlazed } from "./openingLibrary.ts";
 import { Earcut } from "three/src/extras/Earcut.js";
 import { unit, add, mul, wallThickness, type ArchitectProject, type Point } from "./model";
@@ -1249,13 +1249,12 @@ export function Architect3D({
             }
             if (fireIso) {
               const fp = stairFootprint(st);
-              const encT = st.enclosureWallThicknessMm ?? 200;
-              const doorSide = st.doorSide ?? "south";
+              const { doorSide, doorWidthMm, doorCenterOffsetMm, encT } = fireStairDoorConfig(st);
               const coreH = Math.max(st.riseMm, lv.height);
-              for (const ring of shaftWallRings(fp, encT, doorSide, 1000)) {
+              for (const ring of shaftWallRings(fp, encT, doorSide, doorWidthMm, doorCenterOffsetMm)) {
                 solids.push(mesh(extrude([ring], lv.elevation, lv.elevation + coreH), st.id, "#7f878e", 0.92, 0.78, 0.04, st.lifecycle?.status));
               }
-              const door = shaftDoorOpening(fp, doorSide, 1000);
+              const door = shaftDoorOpening(fp, doorSide, doorWidthMm, doorCenterOffsetMm, encT);
               if (coreH > 2140) {
                 const inward = mul(door.outward, -encT);
                 solids.push(mesh(extrude([[door.a, door.b, add(door.b, inward), add(door.a, inward)]], lv.elevation + 2100, lv.elevation + coreH), st.id, "#7f878e", 0.92, 0.78, 0.04, st.lifecycle?.status));

@@ -234,3 +234,23 @@ test("auto-compaction triggers at >= 70% of token or byte ceiling even under 18 
   assert.equal(byteResult.compacted, true);
   assert.deepEqual(byteResult.carriedCallIds, ["b0"]);
 });
+
+test("completed multi-turn conversations ending in a model reply compact cleanly without failing postcondition", () => {
+  const completed: AssistantContent[] = [];
+  for (let i = 0; i < 8; i++) {
+    completed.push(
+      userText(`turn ${i}`),
+      modelCall(`m${i}`),
+      toolReceipt(`m${i}`),
+      modelText(`finished step ${i}`),
+    );
+  }
+  assert.equal(completed.at(-1)?.role, "model", "completed chats end with the assistant reply");
+  assert.ok(completed.length >= DEFAULT_TRIGGER_AT);
+  const result = compactTranscript(completed, { keepUserMessages: 3 });
+  assert.equal(result.compacted, true, `expected completed transcript to compact, got: ${result.reason}`);
+  assert.ok(result.contents.length < completed.length, `expected fewer entries than ${completed.length}, got ${result.contents.length}`);
+  assert.equal(result.contents[0]?.role, "user", "compacted history must still begin at a legal user cut point");
+  assert.equal(result.contents.at(-1)?.role, "model", "trailing completed model reply is preserved");
+  assert.deepEqual(result.carriedCallIds, ["m0", "m1", "m2", "m3", "m4"]);
+});

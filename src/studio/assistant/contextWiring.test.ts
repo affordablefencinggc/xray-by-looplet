@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assembleTurn, chooseBase, readCarriedContext, rollbackFailedTurnContents, type ContextReaders } from "./contextTurn.ts";
-import { measureContext } from "./contextBudget.ts";
+import { assembleTurn, chooseBase, optimiseConversationHistory, readCarriedContext, rollbackFailedTurnContents, type ContextReaders } from "./contextTurn.ts";
+import { contextState, measureContext, type HandoverEntry } from "./contextBudget.ts";
 import { assistantRequestSchema, type AssistantContent } from "./contract.ts";
 import { isPinnedUserEntry, PINNED_SENTINEL } from "./pinnedContext.ts";
 import { DEFAULT_TRIGGER_AT } from "./compactTranscript.ts";
@@ -192,4 +192,85 @@ test("audit regression: refused turns before any provider response roll back con
   assert.equal(measureContext(afterFailure).tokens, 0, "refused request must leave token counter at 0");
   const afterSuccess = rollbackFailedTurnContents(initial, sentAttempt, true);
   assert.equal(afterSuccess, sentAttempt, "completed turn retains transcript contents");
+});
+
+test("silent auto-optimisation compacts completed multi-turn chats and keeps valid provider requests", async () => {
+  const completed: AssistantContent[] = [];
+  for (let i = 0; i < 10; i++) {
+    completed.push(
+      userEntry(`Build storey ${i + 1}`),
+      { role: "model", parts: [{ functionCall: { id: `tower-${i}`, name: "draw_architect_elements", args: {} } }] },
+      { role: "user", parts: [{ functionResponse: { id: `tower-${i}`, name: "draw_architect_elements", response: { ok: true } } }] },
+      { role: "model", parts: [{ text: `Completed storey ${i + 1}.` }] },
+    );
+  }
+  const opt = optimiseConversationHistory({
+    jobId: "tower-job",
+    contents: completed,
+    entries: [{ kind: "user", text: "Build a 10-storey tower" }, { kind: "assistant", text: "Completed storey 10." }],
+  });
+  assert.equal(opt.optimised, true);
+  assert.equal(opt.strategy, "compacted");
+  assert.ok(opt.contents.length < completed.length);
+  assert.ok(opt.carriedCallIds.includes("tower-0"));
+
+  const carried = await readCarriedContext("tower-job", readers());
+  const assembled = assembleTurn({
+    base: shortInteraction(opt.contents),
+    carried,
+    carriedCallIds: opt.carriedCallIds,
+    today: userEntry("Add the rooftop plant room"),
+  });
+  assert.doesNotThrow(() => assistantRequestSchema.parse({
+    schema: "xray.assistant-request/v1",
+    requestId: "00000000-0000-4000-8000-000000000001",
+    contents: assembled.contents,
+    declarations: [],
+    webSearch: false,
+  }));
+});
+
+test("silent auto-optimisation falls back to carried handover seed when one massive turn hits 100% full", async () => {
+  // Simulate ONE giant user turn with 65 sequential tool rounds (131 contents > CONTEXT_CONTENTS_FULL = 120)
+  // where there are zero earlier user-text cut points for front-trim compaction.
+  const hugeTurn: AssistantContent[] = [userEntry("Build the entire 25-storey tower in one go")];
+  for (let i = 0; i < 65; i++) {
+    hugeTurn.push(
+      { role: "model", parts: [{ functionCall: { id: `mega-${i}`, name: "draw_architect_elements", args: {} } }] },
+      { role: "user", parts: [{ functionResponse: { id: `mega-${i}`, name: "draw_architect_elements", response: { isError: false, text: `Step ${i} ok` } } }] },
+    );
+  }
+  hugeTurn.push({ role: "model", parts: [{ text: "All 25 storeys are built." }] });
+
+  const beforeMeasure = measureContext(hugeTurn);
+  assert.equal(contextState(beforeMeasure.tokens, beforeMeasure).level, "full", "sanity: single giant turn hits 100% full");
+
+  const entries: HandoverEntry[] = [
+    { kind: "user", text: "Build the entire 25-storey tower in one go" },
+    { kind: "tool", toolName: "draw_architect_elements", text: "Created 25 storeys; revision 26." },
+    { kind: "assistant", text: "All 25 storeys are built." },
+  ];
+  const opt = optimiseConversationHistory({ jobId: "tower-job", contents: hugeTurn, entries });
+  assert.equal(opt.optimised, true);
+  assert.equal(opt.strategy, "handover-seed");
+  assert.equal(opt.contents.length, 2, "condensed into 2-entry carried handover seed");
+  const afterMeasure = measureContext(opt.contents);
+  assert.equal(contextState(afterMeasure.tokens, afterMeasure).level, "ok", "optimised transcript returns cleanly to ok");
+  assert.equal(opt.carriedCallIds.length, 65, "all 65 executed tool call IDs carried forward for replay protection");
+  assert.match(opt.contents[0].parts[0].text ?? "", /Created 25 storeys; revision 26/);
+
+  const carried = await readCarriedContext("tower-job", readers());
+  const assembled = assembleTurn({
+    base: shortInteraction(opt.contents),
+    carried,
+    carriedCallIds: opt.carriedCallIds,
+    today: userEntry("Now check the fire stairs"),
+  });
+  assert.doesNotThrow(() => assistantRequestSchema.parse({
+    schema: "xray.assistant-request/v1",
+    requestId: "00000000-0000-4000-8000-000000000002",
+    contents: assembled.contents,
+    declarations: [],
+    webSearch: false,
+  }));
 });

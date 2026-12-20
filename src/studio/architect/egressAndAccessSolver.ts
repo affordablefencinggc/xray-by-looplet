@@ -13,6 +13,7 @@ import {
   elevatorFootprint,
   elevatorServedLevels,
   isFireIsolatedStair,
+  fireStairDoorConfig,
   shaftDoorOpening,
   stairFootprint,
   stairMetrics,
@@ -183,8 +184,9 @@ export function runEgressAndAccessAudit(
     let aggregateExitWidthMm = 0;
     for (const st of stairCores) {
       const fp = stairFootprint(st);
-      const door = shaftDoorOpening(fp, st.doorSide ?? "south", 1000);
-      // Place exit seed 400 mm outside the fire door in the navigable floor corridor
+      const { doorSide, doorWidthMm, doorCenterOffsetMm, encT } = fireStairDoorConfig(st);
+      const door = shaftDoorOpening(fp, doorSide, doorWidthMm, doorCenterOffsetMm, encT);
+      // Place exit seed 450 mm outside the fire door in the navigable floor corridor
       exitPoints.push(add(door.mid, mul(door.outward, 450)));
       aggregateExitWidthMm += Math.max(1000, st.width);
     }

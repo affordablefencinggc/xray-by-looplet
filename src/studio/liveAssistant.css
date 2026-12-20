@@ -157,6 +157,18 @@
 .assistant-context-meter[data-level="full"]::before {
   background: var(--color-danger, #8f352f);
 }
+.assistant-context-meter.is-optimising {
+  background: #e8f1fa;
+  color: #1f4f82;
+}
+.assistant-context-meter.is-optimising::before {
+  background: #2b6cb0;
+  animation: assistant-optimising-pulse 1.4s ease-in-out infinite;
+}
+@keyframes assistant-optimising-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
 .assistant-context-banner {
   display: flex;
   flex-wrap: wrap;

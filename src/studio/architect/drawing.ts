@@ -23,6 +23,7 @@ import {
   stairMetrics,
   stairOpeningsByLevel,
   stairSteps,
+  fireStairDoorConfig,
   isFireIsolatedStair,
   elevatorFootprint,
   elevatorServedLevels,
@@ -442,13 +443,12 @@ function drawPrimitives(p: ArchitectProject, levelId: string, view: View, noteSc
       const fireIso = isFireIsolatedStair(st);
       poly([fp], st.id, fireIso ? "#e4e7ea" : "#f1ebe0", 10);
       if (fireIso) {
-        const encT = st.enclosureWallThicknessMm ?? 200;
-        const doorSide = st.doorSide ?? "south";
-        const wallRings = shaftWallRings(fp, encT, doorSide, 1000);
+        const { doorSide, doorWidthMm, doorCenterOffsetMm, encT } = fireStairDoorConfig(st);
+        const wallRings = shaftWallRings(fp, encT, doorSide, doorWidthMm, doorCenterOffsetMm);
         for (const ring of wallRings) {
           out.push({ kind: "path", id: st.id, rings: [ring], fill: "#9da4aa", stroke: "#991b1b", width: 16, role: "wall" });
         }
-        const door = shaftDoorOpening(fp, doorSide, 1000);
+        const door = shaftDoorOpening(fp, doorSide, doorWidthMm, doorCenterOffsetMm, encT);
         out.push({ kind: "line", id: st.id, points: [door.a, door.b], stroke: "#b91c1c", width: 16, role: "opening" });
       }
       for (const step of stairSteps(st, level.elevation).slice(1)) {

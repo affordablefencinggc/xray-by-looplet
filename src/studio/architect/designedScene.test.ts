@@ -20,7 +20,8 @@ import { BUILDING_CATALOG, parseSourceBuilding, type SourceBuilding } from "../s
 import { exportIfc } from "./ifc.ts";
 import { DESIGNED_MATERIALS, DESIGNED_SCENE_ID, MAX_DESIGNED_PART_INDICES, MAX_DESIGNED_PART_POSITIONS, buildDesignedScene, chunkMesh, sha256Hex } from "./designedScene.ts";
 import { roofCoveringLiftMm } from "./roofClearance.ts";
-import { polygonArea, slabPolygonsWithVoids, stairOpeningsByLevel } from "./geometry.ts";
+import { fireStairDoorConfig, polygonArea, shaftDoorOpening, shaftWallRings, slabPolygonsWithVoids, stairFootprint, stairOpeningsByLevel, stairSteps } from "./geometry.ts";
+import { distance, sub, unit } from "./model.ts";
 import { primitives, projectBounds } from "./drawing.ts";
 
 const footprint: Point[] = [[0, 0], [8000, 0], [8000, 5000], [0, 5000]];
@@ -375,4 +376,119 @@ test("elevators cut slab voids on every served floor, build 3D shaft+doors+cab+o
   const ifc = exportIfc(valid);
   assert.match(ifc, /IFCTRANSPORTELEMENT\([^;]+,\.ELEVATOR\.\)/);
   assert.match(ifc, /fire-isolated U stair \(FRL 120\/120\/120\)/);
+});
+
+test("fire-isolated U-stairs keep every tread strictly inside concrete shaft walls, preserve >= 2.1 m clear doorway headroom, and have solid monolithic waist overlap on all 4 door sides and rotations", () => {
+  for (const doorSide of ["north", "south", "east", "west"] as const) {
+    for (const angleDeg of [0, 90] as const) {
+      const stair = {
+        id: `fs-${doorSide}-${angleDeg}`,
+        revision: 1,
+        levelId: "g",
+        toLevelId: "l2",
+        name: `Fire Escape (${doorSide}, ${angleDeg}deg)`,
+        layout: "U" as const,
+        stairKind: "fire-isolated" as const,
+        fireRating: "120/120/120",
+        enclosureWallThicknessMm: 200,
+        doorSide,
+        origin: [2000, 5000] as Point,
+        angleDeg,
+        width: 1200,
+        length: 5400,
+        riseMm: 3600,
+        riserCount: 20,
+        goingMm: 255,
+        cutUpperSlab: true,
+      };
+      const fp = stairFootprint(stair);
+      const [sw, se, , nw] = fp;
+      const totalLen = distance(sw, se);
+      const totalWid = distance(sw, nw);
+      const uDir = unit(sw, se);
+      const vDir = unit(sw, nw);
+      const toUV = (pt: Point): [number, number] => {
+        const rel = sub(pt, sw);
+        return [rel[0] * uDir[0] + rel[1] * uDir[1], rel[0] * vDir[0] + rel[1] * vDir[1]];
+      };
+
+      const cfg = fireStairDoorConfig(stair);
+      const encT = cfg.encT;
+      const levelElev = 7200;
+      const steps = stairSteps(stair, levelElev);
+      assert.ok(steps.length >= 22, `expected entry landing + 20 steps + mid-landing, got ${steps.length}`);
+
+      // 1. Entry floor landing sits solid at levelElev right inside the doorway.
+      const entrySlab = steps[0]!;
+      assert.equal(entrySlab.top, levelElev, `${doorSide}/${angleDeg}: entry landing top must match floor elevation`);
+      assert.ok(entrySlab.top - entrySlab.bottom >= 150, `${doorSide}/${angleDeg}: entry landing must be solid concrete slab`);
+
+      // 2. Every vertex of every step & landing lies strictly inside [encT + 3, total - encT - 3] (zero wall penetration / z-fighting).
+      for (const [idx, step] of steps.entries()) {
+        for (const vtx of step.ring) {
+          const [u, v] = toUV(vtx);
+          assert.ok(
+            u >= encT + 3 && u <= totalLen - encT - 3,
+            `${doorSide}/${angleDeg} step ${idx}: u=${u.toFixed(1)} penetrated enclosure wall [${encT}, ${totalLen - encT}]`,
+          );
+          assert.ok(
+            v >= encT + 3 && v <= totalWid - encT - 3,
+            `${doorSide}/${angleDeg} step ${idx}: v=${v.toFixed(1)} penetrated enclosure wall [${encT}, ${totalWid - encT}]`,
+          );
+        }
+      }
+
+      // 3. Doorway clear headroom: zero risers/treads above floor elevation overlap the entry landing u-span below levelElev + riseMm - 200.
+      const entryU0 = cfg.entryAtEast ? totalLen - encT - cfg.entryLandingDepth : encT;
+      const entryU1 = cfg.entryAtEast ? totalLen - encT : encT + cfg.entryLandingDepth;
+      for (const [idx, step] of steps.slice(1).entries()) {
+        const us = step.ring.map((pt) => toUV(pt)[0]);
+        const minU = Math.min(...us);
+        const maxU = Math.max(...us);
+        const overlapsEntryZone = maxU > entryU0 + 5 && minU < entryU1 - 5;
+        if (overlapsEntryZone) {
+          assert.ok(
+            step.bottom >= levelElev + 2100,
+            `${doorSide}/${angleDeg} step ${idx + 1}: encroaches on doorway headroom (bottom=${step.bottom - levelElev} mm < 2100 mm)`,
+          );
+        }
+      }
+
+      // 4. Monolithic waist overlap: consecutive treads in Flight 1 & Flight 2 overlap vertically (no floating corner-to-corner blocks).
+      const halfRisers = Math.floor(stair.riserCount / 2);
+      for (let i = 1; i < halfRisers; i++) {
+        const prev = steps[i]!;
+        const curr = steps[i + 1]!;
+        assert.ok(
+          curr.bottom < prev.top - 50,
+          `${doorSide}/${angleDeg} flight 1 step ${i}: missing monolithic waist overlap (curr.bottom=${curr.bottom}, prev.top=${prev.top})`,
+        );
+      }
+      const f2Start = 1 + halfRisers + 1;
+      for (let j = 0; j < stair.riserCount - halfRisers - 1; j++) {
+        const prev = steps[f2Start + j]!;
+        const curr = steps[f2Start + j + 1]!;
+        assert.ok(
+          curr.bottom < prev.top - 50,
+          `${doorSide}/${angleDeg} flight 2 step ${j}: missing monolithic waist overlap (curr.bottom=${curr.bottom}, prev.top=${prev.top})`,
+        );
+      }
+
+      // 5. Door opening aligns to the shaft wall cutout within 0.01 mm on all 4 sides.
+      const door = shaftDoorOpening(fp, cfg.doorSide, cfg.doorWidthMm, cfg.doorCenterOffsetMm, cfg.encT);
+      const rings = shaftWallRings(fp, cfg.encT, cfg.doorSide, cfg.doorWidthMm, cfg.doorCenterOffsetMm);
+      assert.ok(rings.length >= 4, `${doorSide}/${angleDeg}: shaftWallRings must produce enclosure walls with doorway cutout`);
+      const [au, av] = toUV(door.a);
+      const [bu, bv] = toUV(door.b);
+      const span = Math.hypot(bu - au, bv - av);
+      assert.ok(Math.abs(span - cfg.doorWidthMm) < 0.01, `${doorSide}/${angleDeg}: door span ${span} !== ${cfg.doorWidthMm}`);
+      if (doorSide === "north" || doorSide === "south") {
+        const doorCenterU = (au + bu) / 2;
+        assert.ok(
+          doorCenterU >= entryU0 + cfg.doorWidthMm / 2 - 5 && doorCenterU <= entryU1 - cfg.doorWidthMm / 2 + 5,
+          `${doorSide}/${angleDeg}: door center u=${doorCenterU.toFixed(1)} must sit inside clear entry landing [${entryU0}, ${entryU1}]`,
+        );
+      }
+    }
+  }
 });

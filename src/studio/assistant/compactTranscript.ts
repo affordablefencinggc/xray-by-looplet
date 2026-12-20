@@ -112,11 +112,14 @@ function stripImages(contents: readonly AssistantContent[], protectedFrom: numbe
  * Postcondition. A transcript that fails any of these would be rejected downstream, so the
  * compactor discards its own work rather than emit it.
  */
-function checkResult(result: readonly AssistantContent[]): string {
+function checkResult(result: readonly AssistantContent[], inputEndsWithUser: boolean): string {
   // contract.ts:53 requires at least one content.
   if (!result.length) return 'compaction emptied the transcript';
-  // contract.ts:58 and assistantRequestSchema require the transcript to end with user content.
-  if (result[result.length - 1].role !== 'user') return 'compaction left a model turn last';
+  // contract.ts:58 and assistantRequestSchema require an outgoing request transcript to end with user
+  // content. Preserve that when the input ended with a user entry (in-flight turns / receipts), while
+  // allowing completed stored conversations ending in a model reply to compact before assembleTurn
+  // appends the next user message.
+  if (inputEndsWithUser && result[result.length - 1].role !== 'user') return 'compaction left a model turn last';
   // contract.ts:47 requires at least one part per content.
   if (result.some(entry => !entry.parts.length)) return 'compaction left an entry with no parts';
 
@@ -146,6 +149,8 @@ export function compactTranscript(contents: AssistantContent[], options: Compact
 
   const unchanged = (reason: string): CompactResult =>
     ({ contents, compacted: false, droppedEntries: 0, droppedImages: 0, carriedCallIds: [], reason });
+
+  const inputEndsWithUser = contents.length > 0 && contents[contents.length - 1].role === 'user';
 
   // Rule 1. Short, low-usage chats pay nothing: the same array reference is returned, so update()
   // in useAssistantChat.ts skips its re-measure (it compares array identity).
@@ -193,22 +198,31 @@ export function compactTranscript(contents: AssistantContent[], options: Compact
       if (isCutPoint(working[index])) { cut = index; break; }
     }
   }
-  // If tokens or bytes still exceed the 70% ceilings (e.g., fewer than 18 entries with a large earlier turn),
-  // advance the cut to later legal cut points while staying at or before the checkpoint and keeping the final turn.
+  // If entries, tokens or bytes still exceed the compaction ceilings (e.g., fewer than 18 entries with a large earlier turn,
+  // or a few very tool-heavy turns exceeding maxEntries), advance the cut to later legal cut points while staying at or before
+  // the checkpoint and keeping the final turn.
   const currentEstimate = measureContext(working.slice(cut));
-  if (currentEstimate.tokens >= triggerAtTokens || currentEstimate.bytes >= triggerAtBytes) {
+  if (
+    working.length - cut > maxEntries ||
+    currentEstimate.tokens >= triggerAtTokens ||
+    currentEstimate.bytes >= triggerAtBytes
+  ) {
     for (let index = cut + 1; index < scanEnd; index++) {
       if (!isCutPoint(working[index])) continue;
       cut = index;
       const nextEstimate = measureContext(working.slice(cut));
-      if (nextEstimate.tokens < triggerAtTokens && nextEstimate.bytes < triggerAtBytes) break;
+      if (
+        working.length - cut <= maxEntries &&
+        nextEstimate.tokens < triggerAtTokens &&
+        nextEstimate.bytes < triggerAtBytes
+      ) break;
     }
   }
 
   if (cut === 0) {
     // Nothing legal to drop. Images alone may still have reduced the transcript.
     if (!droppedImages) return unchanged('no legal cut point and no images to drop');
-    const reason = checkResult(working);
+    const reason = checkResult(working, inputEndsWithUser);
     if (reason) return unchanged(`postcondition failed: ${reason}`);
     // Rule 8. A new array is returned so update() re-measures on identity change.
     return { contents: working, compacted: true, droppedEntries: 0, droppedImages, carriedCallIds: [], reason: `dropped ${droppedImages} image(s)` };
@@ -222,7 +236,7 @@ export function compactTranscript(contents: AssistantContent[], options: Compact
   const carriedCallIds = [...new Set(dropped.flatMap(responseIds))];
 
   // Rule 7. Fail open: an invalid transcript is never emitted.
-  const failure = checkResult(working);
+  const failure = checkResult(working, inputEndsWithUser);
   if (failure) return unchanged(`postcondition failed: ${failure}`);
 
   return {

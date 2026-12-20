@@ -4,6 +4,7 @@ import { parseSourceBuilding, type SourceBuilding } from "../sourceBuilding.ts";
 import {
   elevatorFootprint,
   elevatorVerticalExtent,
+  fireStairDoorConfig,
   isFireIsolatedStair,
   roofElevationAt,
   roofFaces,
@@ -676,14 +677,13 @@ export function buildDesignedScene(p: ArchitectProject, options?: { serviceStudy
     );
     if (fireIso) {
       const fp = stairFootprint(st);
-      const encT = st.enclosureWallThicknessMm ?? 200;
-      const doorSide = st.doorSide ?? "south";
+      const { doorSide, doorWidthMm, doorCenterOffsetMm, encT } = fireStairDoorConfig(st);
       const encMesh: Mesh = { positions: [], indices: [] };
-      for (const ring of shaftWallRings(fp, encT, doorSide, 1000)) {
+      for (const ring of shaftWallRings(fp, encT, doorSide, doorWidthMm, doorCenterOffsetMm)) {
         extrude(encMesh, [ring], levelElev, levelElev + Math.max(st.riseMm, levelHeight));
       }
       // Door lintel header above 2100 mm fire door
-      const door = shaftDoorOpening(fp, doorSide, 1000);
+      const door = shaftDoorOpening(fp, doorSide, doorWidthMm, doorCenterOffsetMm, encT);
       const lintelH = Math.max(0, Math.max(st.riseMm, levelHeight) - 2100);
       if (lintelH > 40) {
         const inward = mul(door.outward, -encT);
@@ -693,7 +693,7 @@ export function buildDesignedScene(p: ArchitectProject, options?: { serviceStudy
       const doorMesh: Mesh = { positions: [], indices: [] };
       const leafIn = mul(door.outward, -50);
       extrude(doorMesh, [[door.a, door.b, add(door.b, leafIn), add(door.a, leafIn)]], levelElev, levelElev + 2100);
-      part(`stair-door-${st.id}`, "door", `${st.name} fire door`, "steel", st.levelId, levelOf(st.levelId), doorMesh, `Self-closing fire exit door (1000×2100 mm).`);
+      part(`stair-door-${st.id}`, "door", `${st.name} fire door`, "steel", st.levelId, levelOf(st.levelId), doorMesh, `Self-closing fire exit door (${doorWidthMm}×2100 mm).`);
     }
   }
   for (const el of p.elevators ?? []) {

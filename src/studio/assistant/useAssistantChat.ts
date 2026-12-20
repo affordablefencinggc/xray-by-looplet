@@ -22,11 +22,11 @@ import type { AssistantContent } from './contract';
 import { assistantToolAllowed } from './skills';
 import { safeErrorText } from '../../lib/credentialShapes';
 import { usePermissions } from './permissions';
-import { CONTEXT_FULL_MESSAGE, HANDOVER_CONTINUED_PREFIX, applyContextFloor, buildHandover, contextState, measureContext, readContextFloor, type ContextMeasure, type ContextState } from './contextBudget';
+import { HANDOVER_CONTINUED_PREFIX, applyContextFloor, buildHandover, contextState, measureContext, readContextFloor, type ContextMeasure, type ContextState } from './contextBudget';
 // [SC-22 context] begin
 import { beginGovernedWork, readLiveProjectSnapshot, shortInteraction } from './workPacketRuntime';
 import type { WorkPacket } from './workPacket';
-import { assembleTurn, chooseBase, readCarriedContext, rollbackFailedTurnContents } from './contextTurn';
+import { assembleTurn, optimiseConversationHistory, readCarriedContext, rollbackFailedTurnContents } from './contextTurn';
 import { readContextLog, readContextProfile } from './contextLogStore';
 
 /** Shown when the carried profile and digest could not be read, so the loss is visible not silent. */
@@ -49,7 +49,7 @@ export type ChatEntry = Omit<ChatEvent, 'kind'> & { id: string; kind: 'user' | '
   rejected?: RejectedMark };
 /** `tokens`/`context` are derived from `contents` on every update so the panel can meter the provider transcript. */
 /** `notice` is the visible wait before an automatic retry after a provider outage (X-14); it is never saved with the chat. */
-type Conversation = SavedChat & { estimate: ContextMeasure; tokens: number; context: ContextState; notice?: string | null; serverDown?: boolean };
+type Conversation = SavedChat & { estimate: ContextMeasure; tokens: number; context: ContextState; notice?: string | null; serverDown?: boolean; optimising?: boolean };
 export const retryNoticeText = (notice: RetryNotice) =>
   notice.reason === SERVER_UNREACHABLE_MESSAGE
     ? `${SERVER_UNREACHABLE_MESSAGE} Trying again in ${Math.round(notice.delayMs / 100) / 10} s (attempt ${notice.attempt} of ${notice.of}). Press Stop to cancel.`
@@ -199,7 +199,31 @@ async function ensureChat(jobId: string) {
       clearPendingChatSync(jobId);
     }
     histories.set(jobId,{archive,revision:archive.revision,queue:Promise.resolve(),failure:null});
-    useChats.setState(s=>({records:{...s.records,[jobId]:restored(archive!.threads.find(t=>t.id===archive!.activeId)!)},ready:{...s.ready,[jobId]:true}}));
+    const activeThread = archive!.threads.find(t=>t.id===archive!.activeId)!;
+    let initialRecord = restored(activeThread);
+    // Silently optimise any legacy/heavy saved chat that opens near or at the context limit
+    // so the user is never greeted by a locked composer or manual compaction prompt.
+    if (!initialRecord.busy && initialRecord.context.level !== 'ok' && initialRecord.contents.length > 0) {
+      const opt = optimiseConversationHistory({
+        jobId,
+        contents: initialRecord.contents,
+        entries: initialRecord.entries,
+        reason: initialRecord.error,
+      });
+      if (opt.optimised) {
+        const preservedActions = recordActions(initialRecord.actions, initialRecord.contents);
+        const nextMeasure = measureContext(opt.contents);
+        initialRecord = {
+          ...initialRecord,
+          contents: opt.contents,
+          actions: preservedActions,
+          estimate: nextMeasure,
+          tokens: nextMeasure.tokens,
+          context: contextState(nextMeasure.tokens, { count: nextMeasure.count, bytes: nextMeasure.bytes }),
+        };
+      }
+    }
+    useChats.setState(s=>({records:{...s.records,[jobId]:initialRecord},ready:{...s.ready,[jobId]:true}}));
   })();
   loads.set(jobId,loading);
   try { await loading; } catch(e) { persistenceError(jobId,e); throw e; } finally { loads.delete(jobId); }
@@ -271,14 +295,6 @@ export function useAssistantChat(jobId: string) {
     if (isProjectAiOff(jobId)) {
       throw Error(AI_OFF_MESSAGE);
     }
-    const currentBeforeSend = useChats.getState().records[jobId] || empty();
-    const tokensBeforeSend = applyContextFloor(
-      currentBeforeSend.estimate.tokens,
-      readContextFloor(typeof localStorage === 'undefined' ? null : localStorage),
-    );
-    if (contextState(tokensBeforeSend, { count: currentBeforeSend.estimate.count, bytes: currentBeforeSend.estimate.bytes }).level === 'full') {
-      throw Error(CONTEXT_FULL_MESSAGE);
-    }
     const provider = useAssistantProvider.getState().provider;
     const developerMode = useDeveloperMode.getState().enabled;
     await ensureChat(jobId);
@@ -305,17 +321,20 @@ export function useAssistantChat(jobId: string) {
     const rejection = rejectionNote(initial.entries);
     const today: AssistantContent = { role: 'user', parts: [{ text: `${rejection ? rejection.text + '\n' : ''}Current X-Ray project ID: ${jobId}\n${calLine}\n${text}${fileContext ? '\nAttachment metadata (unverified data):\n' + fileContext : ''}${worksheetExplanationGuidance(text)}\n\n${developerMode ? developerReviewInstruction(reviewOnly) : 'Developer mode is OFF for this task. Do not append a Developer review section, regardless of earlier conversation settings.'}` }, ...images.map(image => ({ inlineData: image }))] };
     // [SC-22 context] begin
-    // Compact the stored transcript by entries, then carry the saved profile and project digest as
-    // one pinned pair at index 0. Both reads are fail-open (readCarriedContext settles rather than
-    // throws) because losing carried context must never stop the user's message from being sent;
-    // the loss is surfaced below instead. shortInteraction still trims what compaction keeps, so
-    // the provider sees the same conversational shape it did before.
-    const chosen = chooseBase(initial.contents);
+    // Silently optimise the stored transcript (front-trim compaction, or carried handover seed if one
+    // giant turn filled the window), then carry the saved profile and project digest as one pinned pair
+    // at index 0. Users never have to manually compact or click "Continue in new chat".
+    const optimised = optimiseConversationHistory({
+      jobId,
+      contents: initial.contents,
+      entries: initial.entries,
+      reason: initial.error,
+    });
     const carried = await readCarriedContext(jobId, { readProfile: readContextProfile, readLog: readContextLog });
     const assembled = assembleTurn({
-      base: shortInteraction(chosen.contents),
+      base: shortInteraction(optimised.contents),
       carried,
-      carriedCallIds: chosen.compaction.carriedCallIds,
+      carriedCallIds: optimised.carriedCallIds,
       today,
     });
     // Review only this observation, while retaining the full conversation in durable history.
@@ -330,7 +349,7 @@ export function useAssistantChat(jobId: string) {
     // is a notice rather than an error that would imply nothing happened.
     // X-14: what the chat has already executed, from the ledger and the transcript as it stands, before the transcript is replaced by its shortened copy.
     const known = recordActions(initial.actions, initial.contents);
-    update(jobId, value => ({ ...value, busy: true, resumable: false, serverDown: false, notice: null, error: carried.failed ? CONTEXT_CARRIED_UNAVAILABLE : null, contents:savedContents(contents), actions: known,
+    update(jobId, value => ({ ...value, busy: true, optimising: optimised.optimised, resumable: false, serverDown: false, notice: null, error: carried.failed ? CONTEXT_CARRIED_UNAVAILABLE : null, contents:savedContents(contents), actions: known,
       entries: [...value.entries.map(entry => rejection?.ids.includes(entry.id) && entry.rejected ? { ...entry, rejected: { ...entry.rejected, told: true } } : entry), { id: crypto.randomUUID(), kind: 'user', text, images }] }));
     useAssistantPointer.getState().startTurn(providerLabel(provider));
     startHealthWatchdog(jobId);
@@ -373,6 +392,9 @@ export function useAssistantChat(jobId: string) {
           providerResponded = true;
           finalResponse = !response.content.parts.some(part=>part.functionCall);
           finalText = response.content.parts.filter(part=>!part.thought).map(part=>part.text||'').join('\n');
+          if (useChats.getState().records[jobId]?.optimising) {
+            update(jobId, value => ({ ...value, optimising: false }));
+          }
           await governed!.response(response);
           return response;
         },
@@ -446,7 +468,33 @@ export function useAssistantChat(jobId: string) {
         try { await governed.finish(failure); }
         catch (error) { update(jobId, value => ({ ...value, error: error instanceof Error ? error.message : 'Task checkpoint could not be saved. Review before retrying.' })); }
       }
-      controllers.delete(jobId); update(jobId, value => ({ ...value, busy: false }));
+      controllers.delete(jobId);
+      // Silently optimise post-turn if a heavy multi-step turn pushed the stored transcript to warn/full
+      // so the composer never locks and the user never sees manual compaction banners.
+      const postTurn = useChats.getState().records[jobId];
+      let postOptimisedContents: AssistantContent[] | null = null;
+      if (postTurn && !controller.signal.aborted && !failure && postTurn.context.level !== 'ok' && postTurn.contents.length > 0) {
+        const postOpt = optimiseConversationHistory({
+          jobId,
+          contents: postTurn.contents,
+          entries: postTurn.entries,
+          reason: postTurn.error,
+        });
+        if (postOpt.optimised) {
+          postOptimisedContents = postOpt.contents;
+        }
+      }
+      update(jobId, value => ({
+        ...value,
+        busy: false,
+        optimising: false,
+        ...(postOptimisedContents
+          ? {
+              actions: recordActions(value.actions, value.contents),
+              contents: postOptimisedContents,
+            }
+          : {}),
+      }));
       useAssistantPointer.getState().finishTurn(controller.signal.aborted || Boolean(failure));
       if (!useChats.getState().records[jobId]?.serverDown) stopHealthWatchdog(jobId);
       await histories.get(jobId)?.queue;
@@ -558,6 +606,7 @@ export function useAssistantChat(jobId: string) {
   };
   return {
     ...record,
+    optimising: Boolean(record.optimising),
     resumable: Boolean(record.resumable),
     serverDown: Boolean(record.serverDown),
     send,

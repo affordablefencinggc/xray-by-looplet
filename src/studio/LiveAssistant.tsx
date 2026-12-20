@@ -95,9 +95,7 @@ import { PermissionControls } from "./assistant/PermissionControls";
 import { usePermissions } from "./assistant/permissions";
 import {
   CONTEXT_FLOOR_KEY,
-  CONTEXT_FULL_MESSAGE,
   applyContextFloor,
-  contextState,
   describeChatContext,
   readContextFloor,
 } from "./assistant/contextBudget";
@@ -582,14 +580,6 @@ export function LiveAssistant() {
         setMenu(false);
         const command = text.trim().toLowerCase().replace(/\s+/g, " ");
         if (!command && !scopedAttachments.length && !scopedPendingFiles.length) return;
-        const liveTokens = applyContextFloor(
-          chat.tokens,
-          readContextFloor(typeof localStorage === "undefined" ? null : localStorage),
-        );
-        if (contextState(liveTokens, { count: chat.estimate?.count, bytes: chat.estimate?.bytes }).level === "full") {
-          setMessage(CONTEXT_FULL_MESSAGE);
-          return;
-        }
         const candidates=suggestSlashCommands(text);
         if(candidates.length&&!candidates.some(item=>item.command===command)&&!['/draft','/pencil','/magic-pencil','/mcp'].includes(command)) {
           setDismissedCommands(null);setMessage('Choose a suggested slash command, then send.');return;
@@ -787,8 +777,7 @@ export function LiveAssistant() {
     () => describeChatContext(effectiveContextTokens, chat.estimate, chat.contents),
     [effectiveContextTokens, chat.estimate, chat.contents],
   );
-  const contextWarn = meter.state.level === "warn";
-  const contextFull = meter.state.level === "full";
+  const optimisingConversation = Boolean(chat.optimising || meter.state.level !== "ok");
 
   const attachImages = async (
     files: FileList | File[] | null,
@@ -1856,24 +1845,6 @@ export function LiveAssistant() {
           </div>
           {/* [SC-18 composer chrome] begin: silver footer under a separation line; the composer stays white */}
           <div className="assistant-footer">
-          {(contextWarn || contextFull) && (
-            <div
-              className={`assistant-context-banner${contextFull ? " is-full" : ""}`}
-              role={contextFull ? "alert" : "status"}
-              data-testid={contextFull ? "assistant-context-full-banner" : "assistant-context-warn-banner"}
-            >
-              <span>{meter.notice}</span>
-              <button
-                type="button"
-                className="assistant-pill"
-                data-testid="assistant-continue-new-chat"
-                disabled={chat.busy || readingImages || projectActivityBusy || switching}
-                onClick={() => void continueChat()}
-              >
-                Continue in new chat
-              </button>
-            </div>
-          )}
           {dismissedCommands!==draft&&suggestSlashCommands(draft).length>0&&<div className="assistant-command-suggestions" role="group" aria-label="Slash command suggestions">
             <small>{suggestSlashCommands(draft).some(item=>item.command.startsWith(draft.trim().toLowerCase()))?'Commands':'Did you mean?'}</small>
             {suggestSlashCommands(draft).map(item=><button type="button" key={item.command} disabled={chat.busy||switching} aria-label={`Use ${item.command}: ${item.label}`} onClick={()=>{choosePrompt(item.command);setDismissedCommands(item.command);}}><strong>{item.command}</strong><span>{item.label}</span></button>)}
@@ -1942,8 +1913,8 @@ export function LiveAssistant() {
               value={draft}
               maxLength={100000}
               rows={2}
-              placeholder={contextFull ? "Context limit reached — continue in a new chat to keep working." : "Ask anything about your project…"}
-              disabled={switching || chat.busy || chat.loadingHistory || projectActivityBusy || contextFull}
+              placeholder="Ask anything about your project…"
+              disabled={switching || chat.busy || chat.loadingHistory || projectActivityBusy}
               onPaste={(event) => {
                 const pasted = event.clipboardData.getData('text/plain');
                 const selected = event.currentTarget.selectionEnd - event.currentTarget.selectionStart;
@@ -2096,7 +2067,7 @@ export function LiveAssistant() {
                   type="submit"
                   className="assistant-composer-button assistant-send"
                   aria-label={nccScope ? "Find Australian NCC (per-PDF edition) references" : "Send assistant message"}
-                  disabled={switching || readingImages || chat.loadingHistory || projectActivityBusy || contextFull || (!draft.trim() && !attachments.length && !pendingFiles.length)}
+                  disabled={switching || readingImages || chat.loadingHistory || projectActivityBusy || (!draft.trim() && !attachments.length && !pendingFiles.length)}
                 >
                   <span>
                     <ArrowUp size={17} />
@@ -2106,16 +2077,29 @@ export function LiveAssistant() {
             </div>
           </form>
           <div className="assistant-footer-status" style={{ flexWrap: "wrap" }}>
-            <span
-              className="assistant-context-meter"
-              style={{ whiteSpace: "normal", maxWidth: "100%", overflowWrap: "anywhere" }}
-              data-level={meter.state.level}
-              title={meter.title}
-              role="status"
-              aria-label={`${meter.label} used, ${meter.title}`}
-            >
-              {meter.label}
-            </span>
+            {optimisingConversation ? (
+              <span
+                className="assistant-context-meter is-optimising"
+                style={{ whiteSpace: "normal", maxWidth: "100%", overflowWrap: "anywhere" }}
+                data-testid="assistant-optimising-status"
+                title="X-Ray automatically optimises longer conversations in the background while keeping your history and project decisions."
+                role="status"
+                aria-label="Optimising conversation"
+              >
+                Optimising conversation…
+              </span>
+            ) : (
+              <span
+                className="assistant-context-meter"
+                style={{ whiteSpace: "normal", maxWidth: "100%", overflowWrap: "anywhere" }}
+                data-level={meter.state.level}
+                title={meter.title}
+                role="status"
+                aria-label={`${meter.label} used, ${meter.title}`}
+              >
+                {meter.label}
+              </span>
+            )}
             <p className="assistant-bottom-note">Review AI suggestions against your source drawings.</p>
           </div>
           </div>
