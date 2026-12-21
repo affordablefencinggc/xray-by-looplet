@@ -2389,13 +2389,18 @@ export function ArchitectWorkspace() {
                 {toolNames[t]}
               </button>
             ))}
-            <span className="arch-active-tool" role="status" aria-live="polite">
+            <span className="sr-only" role="status" aria-live="polite">
               Active tool: {toolNames[tool]}
               {aiDrafting?.activeTool && aiDrafting.activeTool in toolNames ? ` · AI: ${toolNames[aiDrafting.activeTool as Tool]}` : ""}
             </span>
-            <span className="arch-active-wall-preset" data-testid="active-wall-preset">
+            <span className="sr-only" data-testid="active-wall-preset">
               Wall: {wallPresetLabel(wallPresetId)}
             </span>
+            {aiDrafting?.activeTool && aiDrafting.activeTool in toolNames && (
+              <span className="arch-active-tool" aria-hidden="true">
+                AI: {toolNames[aiDrafting.activeTool as Tool]}
+              </span>
+            )}
             <button
               onClick={() => historyStep(true)}
               disabled={!undo.current.length || session.blocked}
