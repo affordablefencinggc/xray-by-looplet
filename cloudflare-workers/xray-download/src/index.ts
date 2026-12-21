@@ -27,20 +27,20 @@ export interface Env {
 
 const BUILD = {
   version: "0.1.0",
-  commit: "7a235626c58e",
+  commit: "77eeec2f0",
   channel: "Eric's Early Access",
-  publishedDate: "10 December 2026",
-  aiProvider: "MiniMax (MiniMax-M2.7 via Looplet Edge Proxy)",
+  publishedDate: "21 December 2026",
+  aiProvider: "Claude, ChatGPT, Gemini (1-Click Login) & MiniMax",
   exe: {
     key: "X-Ray-by-Looplet-0.1.0-x64-setup.exe",
-    sizeLabel: "252.32 MB",
-    sha256: "a6347709a0f5941511fd505514cc220319d7dcfcb4bf14e41f69fc7867d79fa7",
+    sizeLabel: "261.66 MB",
+    sha256: "0688bd5a6c607b944a3da73e2ee0e45b931af0ad5b737225ec8f2a66e405958a",
     contentType: "application/vnd.microsoft.portable-executable",
   },
   msi: {
     key: "X-Ray-by-Looplet-0.1.0-x64_en-US.msi",
-    sizeLabel: "252.57 MB",
-    sha256: "51af8759b53b80588eeb6b6230f38bb650b236e0e83855c98917191eff2ca636",
+    sizeLabel: "262.31 MB",
+    sha256: "cf89e91a458f81b1e01d8eeac4bdf35ab2766ca5cf17d463e899be6a4ef8db5d",
     contentType: "application/x-msi",
   },
 } as const;
@@ -154,6 +154,7 @@ function renderPageHtml(): string {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>X-Ray by Looplet — Eric's Early Access Download &amp; Review</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23111827'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='18' fill='%23fff'%3EX%3C/text%3E%3C/svg%3E" />
   <meta name="robots" content="noindex, nofollow" />
   <style>
     :root {
@@ -951,13 +952,13 @@ function renderPageHtml(): string {
         </div>
         <span class="status-pill">
           <span class="status-dot" aria-hidden="true"></span>
-          MiniMax AI Pre-Connected · No Login Needed
+          1-Click AI Login (Claude · ChatGPT · Gemini) &amp; MiniMax Pre-Connected
         </span>
       </div>
 
       <h1>Download X-Ray for Windows</h1>
       <p class="subtitle">
-        Early Access Windows desktop build for Eric. Opens straight into the workspace with no sign-in required, local CAD/BIM/PDF processing, and the <strong>MiniMax Live Assistant</strong> already connected out of the box.
+        Early Access Windows desktop build for Eric. Opens straight into the workspace as <strong>Builder</strong> with no sign-in required, local CAD/BIM/PDF processing, <strong>1-click browser login for Claude, ChatGPT &amp; Google Gemini</strong> (zero API keys), zero-terminal 1-click MCP app connections, and <strong>MiniMax Live Assistant</strong> ready out of the box.
       </p>
 
       <div class="cta-row">
@@ -991,7 +992,7 @@ function renderPageHtml(): string {
         </div>
         <div class="meta-box">
           <div class="meta-label">AI Assistant</div>
-          <div class="meta-value">MiniMax-M2.7 (Live)</div>
+          <div class="meta-value">Claude · ChatGPT · Gemini · MiniMax</div>
         </div>
         <div class="meta-box">
           <div class="meta-label">Platform &amp; Access</div>
@@ -1097,11 +1098,11 @@ function renderPageHtml(): string {
       <section class="card">
         <h2>What's been added <span class="tag-added">In ${BUILD.commit}</span></h2>
         <ul class="clean">
-          <li><strong>Revit LT 2026 IFC4 Importer, Terrain &amp; Takeoff Auto-Sync (#164–#174, P0 #1 &amp; #2):</strong> Exact IFC4 <code>NetArea</code> / <code>NetVolume</code> &amp; centroid volumes, sloping site terrain under piers with <code>Ground ON/OFF</code> and <code>Include entourage</code> toggles (<strong>0 furniture in takeoff</strong>), <code>150 mm</code> sloped driveways, <code>Ø450 mm</code> round piers, site pad exclusion, survey Z offset removal, <code>&lt;1%</code> Architect CAD net wall area transfer, <strong>Takeoff Sanity Check guardrail</strong> blocking impossible slabs (&gt;600 mm) or volumes (&gt;500 m&sup3;), automatic sync straight into <strong>Takeoff &rarr; Project material takeoff</strong>, and model persistence across tab switches.</li>
-          <li><strong>Drawing-Set Checks, State Detection &amp; Read-Only Browsing (#181–#189):</strong> Checks scans every sheet's title block to flag <code>0 m&sup2;</code> / cross-sheet area contradictions and proposes the detected Australian state from the drawing address; removed disabled Login chrome; second browser windows open a real <strong>Read-only view</strong> to browse drawings &amp; 3D freely; native Windows <code>XRayCad.exe</code> DWG translator resolves in bundled builds; <strong>300,000+ point clouds</strong> (<code>.xyz</code>/<code>.pts</code>/<code>.las</code>/<code>.laz</code>/<code>.e57</code>) render with true scan dimensions; corrupt IFCs fail cleanly; 2D DXFs offer one-click <strong>Open in Drawings</strong>; menu &amp; tab contrast raised to &ge;8.5:1 with 12 px minimum labels.</li>
-          <li><strong>500 MB Uploads, .IFCZIP / .ZIP Auto-Unwrap &amp; Universal Drag-and-Drop:</strong> Raised upload limits to <strong>500 MB</strong> (1 GB batch), added automatic extraction of zipped IFC/3D/Shapefile archives, and enabled drag-and-drop across every upload area in the app.</li>
-          <li><strong>Minimal Click-Through Help? Guided Tour:</strong> Stationary bottom dock (<code>Exit (Press ESC)</code>) with a tight glowing outline ring + single-line step pill on the exact control to click, advancing automatically on physical click and playing walkthrough videos in Live Assistant without closing the tour.</li>
-          <li><strong>High-Rise Engine (#151–#160), MiniMax Edge Proxy &amp; Clean AU Exports:</strong> Up to 250 levels with sub-150 ms edits, MiniMax-M2.7 securely pre-wired via Looplet's cloud proxy (zero raw keys on device), unified AUD Quote PDF (Subtotal ex GST, GST 10%, Total inc GST), zero-double-counting CSV, formula XLSX, AutoCAD-clean DXF, and BCF with 480&times;360 plan snapshots.</li>
+          <li><strong>Zero-Terminal 1-Click AI Login &amp; MCP App Hub:</strong> Click <strong>MCP</strong> in the top bar for 1-click browser sign-in with <strong>Claude</strong>, <strong>ChatGPT</strong>, or <strong>Google Gemini</strong> (no API keys, automatic setup if missing), plus 1-click <strong>Connect all detected</strong> wiring for Claude Code, Claude Desktop, Gemini CLI, Codex, Cursor, and VS Code over X-Ray's live 62-tool Streamable HTTP MCP bridge.</li>
+          <li><strong>Fast Native Claude &amp; Gemini Desktop Bridges (~4 s Turns + Vision):</strong> Direct native <code>claude.exe</code> execution with real base64 multimodal viewport vision, Gemini Google-login trusted-workspace fix, and normalized tool-call parsing — eliminating slow stalls and Windows argument corruption.</li>
+          <li><strong>Direct Chat-PDF Plan Trace &amp; Silent Auto-Compaction:</strong> Drop a PDF straight into Live Assistant chat and ask it to rebuild without re-uploading in Drawings; conversations now compact automatically with a calm <em>Optimising conversation…</em> pill (no manual chat reset wall), paired with per-model animated running-legs mascots and reliable 3D viewer handoff.</li>
+          <li><strong>High-Rise Engineering, Fire Stairs &amp; Live AIQS Cost Plan:</strong> Native elevator banks and fire-isolated escape stairs (<code>&ge;2.1 m</code> doorway headroom, inset treads), curtain-wall facades, persistent 3D MEP vertical risers, live 3D/2D DCR heat-map, 2D Dijkstra NCC egress path overlay, live AIQS shell &amp; core cost ticker, 1-click Auto-Size, clean <code>Builder</code> default trade, and <code>PCFShadowMap</code> Three.js cleanup.</li>
+          <li><strong>Revit LT 2026 IFC4, Drawing-Set Checks &amp; 500 MB Uploads:</strong> Exact IFC4 <code>NetArea</code> / <code>NetVolume</code> &amp; terrain/entourage toggles, cross-sheet area checks, 300,000+ point clouds, 500 MB / <code>.ifczip</code> auto-unwrap, unified AUD Quote PDFs, and AutoCAD-clean DXF/IFC/BCF exports.</li>
         </ul>
       </section>
 
@@ -1650,6 +1651,10 @@ export default {
           "X-Robots-Tag": "noindex, nofollow",
         },
       });
+    }
+
+    if (path === "/favicon.ico") {
+      return new Response(null, { status: 204, headers: { "Cache-Control": "public, max-age=86400" } });
     }
 
     if (path === "/health") {
