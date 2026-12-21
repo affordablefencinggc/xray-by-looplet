@@ -26,21 +26,21 @@ export interface Env {
 }
 
 const BUILD = {
-  version: "0.1.0",
-  commit: "77eeec2f0",
+  version: "2.0.0",
+  commit: "aefa265ab",
   channel: "Eric's Early Access",
   publishedDate: "21 December 2026",
   aiProvider: "Claude, ChatGPT, Gemini (1-Click Login) & MiniMax",
   exe: {
-    key: "X-Ray-by-Looplet-0.1.0-x64-setup.exe",
-    sizeLabel: "261.66 MB",
-    sha256: "0688bd5a6c607b944a3da73e2ee0e45b931af0ad5b737225ec8f2a66e405958a",
+    key: "X-Ray-by-Looplet-2.0.0-x64-setup.exe",
+    sizeLabel: "261.64 MB",
+    sha256: "fb381cbb65f6d4e7bb9c292fba2018cf3682ee5003fdbd0b7c5317bf31cfd154",
     contentType: "application/vnd.microsoft.portable-executable",
   },
   msi: {
-    key: "X-Ray-by-Looplet-0.1.0-x64_en-US.msi",
+    key: "X-Ray-by-Looplet-2.0.0-x64_en-US.msi",
     sizeLabel: "262.31 MB",
-    sha256: "cf89e91a458f81b1e01d8eeac4bdf35ab2766ca5cf17d463e899be6a4ef8db5d",
+    sha256: "de22299593b4c57135e698a9a73ed2de95c8a0c33df140a80386d3412a2741ec",
     contentType: "application/x-msi",
   },
 } as const;
@@ -1100,7 +1100,7 @@ function renderPageHtml(): string {
         <ul class="clean">
           <li><strong>Zero-Terminal 1-Click AI Login &amp; MCP App Hub:</strong> Click <strong>MCP</strong> in the top bar for 1-click browser sign-in with <strong>Claude</strong>, <strong>ChatGPT</strong>, or <strong>Google Gemini</strong> (no API keys, automatic setup if missing), plus 1-click <strong>Connect all detected</strong> wiring for Claude Code, Claude Desktop, Gemini CLI, Codex, Cursor, and VS Code over X-Ray's live 62-tool Streamable HTTP MCP bridge.</li>
           <li><strong>Fast Native Claude &amp; Gemini Desktop Bridges (~4 s Turns + Vision):</strong> Direct native <code>claude.exe</code> execution with real base64 multimodal viewport vision, Gemini Google-login trusted-workspace fix, and normalized tool-call parsing — eliminating slow stalls and Windows argument corruption.</li>
-          <li><strong>Direct Chat-PDF Plan Trace &amp; Silent Auto-Compaction:</strong> Drop a PDF straight into Live Assistant chat and ask it to rebuild without re-uploading in Drawings; conversations now compact automatically with a calm <em>Optimising conversation…</em> pill (no manual chat reset wall), paired with per-model animated running-legs mascots and reliable 3D viewer handoff.</li>
+          <li><strong>Direct Chat-PDF Plan Trace, Guided Tour Fix &amp; Silent Auto-Compaction:</strong> Drop a PDF straight into Live Assistant chat and ask it to rebuild without re-uploading in Drawings; conversations now compact automatically with a calm <em>Optimising conversation…</em> pill (no manual chat reset wall), paired with per-model animated running-legs mascots, smooth Guided Tour Step 2 trade-pick progression, and reliable 3D viewer handoff.</li>
           <li><strong>High-Rise Engineering, Fire Stairs &amp; Live AIQS Cost Plan:</strong> Native elevator banks and fire-isolated escape stairs (<code>&ge;2.1 m</code> doorway headroom, inset treads), curtain-wall facades, persistent 3D MEP vertical risers, live 3D/2D DCR heat-map, 2D Dijkstra NCC egress path overlay, live AIQS shell &amp; core cost ticker, 1-click Auto-Size, clean <code>Builder</code> default trade, and <code>PCFShadowMap</code> Three.js cleanup.</li>
           <li><strong>Revit LT 2026 IFC4, Drawing-Set Checks &amp; 500 MB Uploads:</strong> Exact IFC4 <code>NetArea</code> / <code>NetVolume</code> &amp; terrain/entourage toggles, cross-sheet area checks, 300,000+ point clouds, 500 MB / <code>.ifczip</code> auto-unwrap, unified AUD Quote PDFs, and AutoCAD-clean DXF/IFC/BCF exports.</li>
         </ul>
