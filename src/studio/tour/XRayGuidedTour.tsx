@@ -237,6 +237,50 @@ export function XRayGuidedTour({
   );
 
   const currentStep = steps[stepIndex] ?? steps[0] ?? null;
+  const tradeOnStepRef = useRef<TradeId>(trade);
+  const lastStepAdvanceRef = useRef<{ stepId: string; at: number }>({ stepId: "", at: 0 });
+
+  const advanceFromStep = useCallback(
+    (expectedStepId: string) => {
+      const now = Date.now();
+      if (
+        lastStepAdvanceRef.current.stepId === expectedStepId &&
+        now - lastStepAdvanceRef.current.at < 400
+      ) {
+        return;
+      }
+      lastStepAdvanceRef.current = { stepId: expectedStepId, at: now };
+      setAwaitingIntroPick(false);
+      setClickArmedFlash(true);
+      const curIdx = useGuidedTour.getState().stepIndex;
+      const nextIdx = curIdx + 1;
+      window.setTimeout(() => {
+        setClickArmedFlash(false);
+        const st = useGuidedTour.getState();
+        if (!st.open || st.stepIndex !== curIdx) return;
+        const latestSteps = getTourStepsForTrade(tradeOnStepRef.current, {
+          category: st.categoryFilter,
+          showAll: st.showAll,
+        });
+        if (nextIdx >= latestSteps.length) {
+          st.closeTour();
+        } else {
+          st.setStepIndex(nextIdx);
+        }
+      }, 140);
+    },
+    [],
+  );
+
+  // When on Step 2 ("select-industry-trade"), ANY trade change (top-bar dropdown, bottom dock dropdown, or keyboard)
+  // reliably advances the tour to Step 3.
+  useEffect(() => {
+    const prevTrade = tradeOnStepRef.current;
+    tradeOnStepRef.current = trade;
+    if (open && currentStep?.id === "select-industry-trade" && trade !== prevTrade) {
+      advanceFromStep("select-industry-trade");
+    }
+  }, [open, trade, currentStep?.id, advanceFromStep]);
 
   useEffect(() => {
     if (!open) return;
@@ -403,30 +447,27 @@ export function XRayGuidedTour({
       return false;
     };
 
+    let selectEnterKeyHandler: ((ev: KeyboardEvent) => void) | null = null;
+
     const handleTargetInteract = (event: Event) => {
       if (cancelled || currentStep.advanceOnTargetClick === false) return;
       const node = event.target as Node | null;
       if (node && (calloutRef.current?.contains(node) || dockRef.current?.contains(node))) return;
       // Advance directly via module store so even if clicking a button remounts Studio (e.g. '+' new project tab),
       // the tour stays open and seamlessly lands on the next step!
-      const curIdx = useGuidedTour.getState().stepIndex;
-      const nextIdx = curIdx + 1;
-      setClickArmedFlash(true);
-      window.setTimeout(() => {
-        if (!cancelled) setClickArmedFlash(false);
-        const st = useGuidedTour.getState();
-        if (!st.open) return;
-        if (nextIdx >= steps.length) {
-          st.closeTour();
-        } else {
-          st.setStepIndex(nextIdx);
-        }
-      }, 140);
+      advanceFromStep(currentStep.id);
     };
 
     const detachTarget = () => {
       if (boundTarget) {
         boundTarget.removeEventListener(boundEvent, handleTargetInteract, true);
+        if (boundEvent === "change") {
+          boundTarget.removeEventListener("input", handleTargetInteract, true);
+        }
+        if (selectEnterKeyHandler) {
+          boundTarget.removeEventListener("keydown", selectEnterKeyHandler, true);
+          selectEnterKeyHandler = null;
+        }
         boundTarget = null;
       }
       resizeObserver?.disconnect();
@@ -461,6 +502,15 @@ export function XRayGuidedTour({
           targetRef.current = found;
           scrollTargetClearOfDock(found);
           found.addEventListener(boundEvent, handleTargetInteract, true);
+          if (boundEvent === "change") {
+            found.addEventListener("input", handleTargetInteract, true);
+            selectEnterKeyHandler = (ev: KeyboardEvent) => {
+              if (ev.key === "Enter") {
+                advanceFromStep(currentStep.id);
+              }
+            };
+            found.addEventListener("keydown", selectEnterKeyHandler, true);
+          }
           if (typeof ResizeObserver !== "undefined") {
             resizeObserver = new ResizeObserver(() => {
               if (!cancelled && targetRef.current) {
@@ -549,7 +599,7 @@ export function XRayGuidedTour({
       detachTarget();
       restoreScrollPadding();
     };
-  }, [open, currentStep, activePane]);
+  }, [open, currentStep, activePane, advanceFromStep]);
 
   // Measure compact callout & stationary bottom dock so callout never overlaps dock or target.
   useEffect(() => {
