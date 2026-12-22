@@ -3,6 +3,7 @@ import type { Table } from "../tabular.ts";
 import type { ArchitectProject } from "./model.ts";
 import { runAiqsCostPlan } from "./aiqsCostEngine.ts";
 import {
+  PIER_COLUMN_REACH_MM,
   runStructuralAnalysis,
   type SoilProfile,
   type TerrainCategory,
@@ -27,7 +28,7 @@ export interface EnterpriseWorkbookResult {
   nlaM2: number;
   totalIncGstAud: number;
   tradeLineCount: number;
-  structuralStatus: "PASS" | "FAIL";
+  structuralStatus: "PASS" | "FAIL" | "INCOMPLETE";
   egressStatus: "PASS" | "FAIL";
   mepStatus: "PASS" | "FAIL";
 }
@@ -95,7 +96,7 @@ export function buildEnterpriseCostPlanWorkbook(
       ["Structural (AS/NZS)", "Wind Base Shear (X)", r2(struct.wind.baseShearXKn), `kN (Region ${struct.wind.region} ${struct.wind.terrainCategory})`, "AS/NZS 1170.2"],
       ["Structural (AS/NZS)", "Max Column DCR", r2(struct.summary.maxColumnDcr), `${struct.summary.columnsChecked} checked / ${struct.summary.columnsFailed} failed`, "AS 3600 / AS 4100"],
       ["Structural (AS/NZS)", "Max Punching Shear DCR", r2(struct.summary.maxPunchingDcr), `${struct.summary.punchingChecked} checked / ${struct.summary.punchingFailed} failed`, "AS 3600 Cl 9.2"],
-      ["Structural (AS/NZS)", "Max Bored Pier DCR", r2(struct.summary.maxPierDcr), `${struct.summary.piersChecked} checked / ${struct.summary.piersFailed} failed`, `AS 2159 (${struct.soilProfile})`],
+      ["Structural (AS/NZS)", "Max Bored Pier DCR", struct.summary.piersChecked ? r2(struct.summary.maxPierDcr) : null, `${struct.summary.piersChecked} checked / ${struct.summary.piersFailed} failed${struct.summary.piersNotAssessed ? ` / ${struct.summary.piersNotAssessed} not assessed` : ""}`, `AS 2159 (${struct.soilProfile})`],
       ["NCC Code Audit", "Worst Egress Travel Distance", r2(egress.summary.worstTravelDistanceM), `m (${egress.summary.overallStatus})`, "NCC D1.4 / D1.6 2D Dijkstra"],
       ["NCC Code Audit", "Floors Checked / Failed", egress.summary.floorsChecked, `${egress.summary.floorsFailed} failed`, `Accessibility issues: ${egress.summary.accessibilityIssues}`],
       ["MEP Physics", "Chiller Plant Capacity (N+1)", r2(mep.summary.chillerPlantKwWithN1), `kW (${mep.summary.overallStatus})`, "AS 1668 / AIRAH"],
@@ -224,6 +225,22 @@ export function buildEnterpriseCostPlanWorkbook(
       r2(p.dcr),
       p.status,
       p.recommendedDiameterMm ? `Resize to Ø${p.recommendedDiameterMm} x ${p.recommendedDepthMm ?? p.depthMm} mm` : "OK",
+    ]);
+  }
+  for (const p of struct.piersNotAssessed) {
+    structRows.push([
+      "Bored Pier",
+      p.id,
+      `${p.tag} ${p.name}`,
+      "Foundation",
+      `Ø${p.diameterMm} x ${p.depthMm}`,
+      struct.soilProfile,
+      null,
+      r2(p.phiRgKn),
+      "kN",
+      null,
+      "NOT ASSESSED",
+      `No column within ${PIER_COLUMN_REACH_MM / 1000} m above: load not calculated`,
     ]);
   }
   const structTable: Table = {

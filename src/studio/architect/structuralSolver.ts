@@ -82,6 +82,19 @@ export interface PierCheckResult {
   recommendedDepthMm?: number;
 }
 
+/** A pier with no column within this distance above it has no load to be checked against. */
+export const PIER_COLUMN_REACH_MM = 1500;
+
+/** A pier or pad footing with no column load: listed, never passed or failed against an assumed load. */
+export interface UnassessedPier {
+  id: string;
+  tag: string;
+  name: string;
+  diameterMm: number;
+  depthMm: number;
+  phiRgKn: number;
+}
+
 export interface WindLateralSummary {
   region: WindRegion;
   terrainCategory: TerrainCategory;
@@ -105,7 +118,8 @@ export interface StructuralAnalysisReport {
   occupancy: string;
   soilProfile: SoilProfile;
   summary: {
-    overallStatus: "PASS" | "FAIL";
+    /** INCOMPLETE: nothing failed, but a pier could not be assessed or there was nothing to check. */
+    overallStatus: "PASS" | "FAIL" | "INCOMPLETE";
     totalDeadLoadKn: number;
     totalLiveLoadKn: number;
     totalFactoredGravityKn: number;
@@ -121,12 +135,14 @@ export interface StructuralAnalysisReport {
     piersChecked: number;
     piersFailed: number;
     maxPierDcr: number;
+    piersNotAssessed: number;
   };
   wind: WindLateralSummary;
   columns: ColumnCheckResult[];
   punchingShear: PunchingShearResult[];
   beams: BeamCheckResult[];
   piers: PierCheckResult[];
+  piersNotAssessed: UnassessedPier[];
   failingMembers: Array<{
     kind: "column" | "punching-shear" | "beam" | "pier" | "wind-drift";
     id: string;
@@ -620,6 +636,7 @@ export function runStructuralAnalysis(
 
   // 3. Bored Pier / Pile Geotechnical Bearing Check (AS 2159)
   const pierResults: PierCheckResult[] = [];
+  const piersNotAssessed: UnassessedPier[] = [];
   const soil = SOIL_PARAMS[soilProfile];
   const lowestCols = sortedLevels.length ? colsByLevel.get(sortedLevels[0]!.id) ?? [] : [];
   for (const ft of (project.footings ?? []).filter((f) => f.lifecycle?.status !== "demolished" && (f.kind === "pier-footing" || f.kind === "pad-footing"))) {
@@ -631,7 +648,7 @@ export function runStructuralAnalysis(
       const d = distance(ft.center, c.center);
       if (d < bestD) { bestD = d; nearestCol = c; }
     }
-    const nStarKn = nearestCol && bestD <= 1500 ? (colLoadById.get(nearestCol.id)?.nStarKn ?? 1500) : 1500;
+    const nStarKn = nearestCol && bestD <= PIER_COLUMN_REACH_MM ? colLoadById.get(nearestCol.id)?.nStarKn : undefined;
     const diaM = ft.widthMm / 1000;
     const depthM = ft.heightMm / 1000;
     const baseAreaM2 = ft.shape === "square" ? diaM * (ft.depthMm / 1000) : Math.PI * (diaM / 2) ** 2;
@@ -639,6 +656,11 @@ export function runStructuralAnalysis(
     const rBaseKn = baseAreaM2 * soil.qbKpa;
     const rShaftKn = perimM * (depthM * soil.socketFrac) * soil.fsKpa;
     const phiRgKn = 0.55 * (rBaseKn + rShaftKn); // AS 2159 phi_g = 0.55
+    // Wall and slab loads are not carried down to piers here, so without a column there is no load: report it, do not assume one.
+    if (nStarKn === undefined) {
+      piersNotAssessed.push({ id: ft.id, tag: ft.tag, name: ft.name, diameterMm: ft.widthMm, depthMm: ft.heightMm, phiRgKn: round2(phiRgKn) });
+      continue;
+    }
     const dcr = phiRgKn > 0 ? nStarKn / phiRgKn : 99;
     const status: "PASS" | "FAIL" = dcr <= maxTargetDcr ? "PASS" : "FAIL";
     const scale = status === "FAIL" ? Math.sqrt(dcr / 0.85) : 1;
@@ -767,6 +789,7 @@ export function runStructuralAnalysis(
   const maxPunchDcr = punchingResults.reduce((m, r) => Math.max(m, r.dcr), 0);
   const maxBeamDcr = beamResults.reduce((m, r) => Math.max(m, r.dcr), 0);
   const maxPierDcr = pierResults.reduce((m, r) => Math.max(m, r.dcr), 0);
+  const membersChecked = columnResults.length + punchingResults.length + beamResults.length + pierResults.length;
 
   return {
     schema: "xray.structural-analysis/v1",
@@ -783,7 +806,8 @@ export function runStructuralAnalysis(
     occupancy,
     soilProfile,
     summary: {
-      overallStatus: failingMembers.length === 0 ? "PASS" : "FAIL",
+      // A pass means something was checked and nothing was left out.
+      overallStatus: failingMembers.length > 0 ? "FAIL" : membersChecked === 0 || piersNotAssessed.length > 0 ? "INCOMPLETE" : "PASS",
       totalDeadLoadKn: round2(totalDeadLoadKn),
       totalLiveLoadKn: round2(totalLiveLoadKn),
       totalFactoredGravityKn: round2(1.2 * totalDeadLoadKn + 1.5 * totalLiveLoadKn),
@@ -799,6 +823,7 @@ export function runStructuralAnalysis(
       piersChecked: pierResults.length,
       piersFailed: pierResults.filter((p) => p.status === "FAIL").length,
       maxPierDcr: round3(maxPierDcr),
+      piersNotAssessed: piersNotAssessed.length,
     },
     wind: {
       region: windRegion,
@@ -818,6 +843,7 @@ export function runStructuralAnalysis(
     punchingShear: punchingResults,
     beams: beamResults,
     piers: pierResults,
+    piersNotAssessed,
     failingMembers,
     disclaimer: "Preliminary deterministic engineering solver (AS/NZS 1170, AS 3600, AS 4100, AS 2159) for concept sizing and coordination. RPEQ / CPEng sign-off and full 3D FEA remain required for statutory construction issue.",
   };
@@ -833,7 +859,7 @@ export function autoSizeFailingStructuralMembers(
 ): { project: ArchitectProject; changes: string[]; before: StructuralAnalysisReport; after: StructuralAnalysisReport } {
   const targetDcr = options.maxTargetDcr ?? 0.9;
   const before = runStructuralAnalysis(project, { ...options, maxTargetDcr: targetDcr });
-  if (before.summary.overallStatus === "PASS") {
+  if (before.failingMembers.length === 0) {
     return { project, changes: [], before, after: before };
   }
   const draft = structuredClone(project);
@@ -841,7 +867,7 @@ export function autoSizeFailingStructuralMembers(
 
   for (let iter = 0; iter < 4; iter++) {
     const check = runStructuralAnalysis(draft, { ...options, maxTargetDcr: targetDcr });
-    if (check.summary.overallStatus === "PASS") break;
+    if (check.failingMembers.length === 0) break;
 
     for (const c of check.columns) {
       if (c.status === "FAIL" && c.recommendedSizeMm) {

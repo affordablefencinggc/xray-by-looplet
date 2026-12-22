@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as XLSX from "xlsx";
-import { emptyProject } from "./model.ts";
+import { demonstration, emptyProject } from "./model.ts";
+import { buildStructuralKit } from "./structuralElements.ts";
 import { generateParametricTower } from "./parametricTower.ts";
 import { buildEnterpriseCostPlanWorkbook } from "./enterpriseWorkbook.ts";
 import { buildDxfExportSpec, exportDxf } from "./exchange.ts";
@@ -180,4 +181,23 @@ test("audit regression suite: C-03 load conservation, H-02 empty $0 & 01.03 cros
   const ifc = exportIfc(project);
   assert.ok(!ifc.includes(`'${demolishedWallId}'`), "Demolished wall must not be exported to IFC 4");
   assert.ok(ifc.includes("C:\\\\Backslash\\\\Audit Tower"), "Backslashes in STEP strings must be escaped as \\\\");
+});
+
+test("the workbook lists a pier with no column load as not assessed, with its capacity and no demand or ratio", () => {
+  const demo = demonstration("pier-workbook");
+  const project = { ...demo, footings: buildStructuralKit(demo).footings };
+  const wb = XLSX.read(buildEnterpriseCostPlanWorkbook(project).bytes, { type: "array" });
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets["Structural Audit"]!) as Array<Record<string, unknown>>;
+  const piers = rows.filter((r) => r["Member Type"] === "Bored Pier");
+  assert.ok(piers.length > 0);
+  for (const row of piers) {
+    assert.equal(row.Status, "NOT ASSESSED");
+    assert.ok(Number(row.Capacity) > 0);
+    assert.equal(row["Demand"], undefined, "no demand cell is written");
+    assert.equal(row.DCR, undefined, "no ratio cell is written");
+  }
+  const summary = XLSX.utils.sheet_to_json(wb.Sheets["Executive Summary"]!) as Array<Record<string, unknown>>;
+  const max = summary.find((r) => r.Metric === "Max Bored Pier DCR")!;
+  assert.equal(max.Value, undefined, "no ratio when no pier was assessed");
+  assert.match(String(max["Unit / Status"]), new RegExp(`0 checked / 0 failed / ${piers.length} not assessed`));
 });

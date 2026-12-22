@@ -6,7 +6,7 @@ import {
   type EngineeringOverlayData,
   type EngineeringOverlayOptions,
 } from "./engineeringOverlay";
-import type { SoilProfile, TerrainCategory, WindRegion } from "./structuralSolver";
+import { PIER_COLUMN_REACH_MM, type SoilProfile, type TerrainCategory, type WindRegion } from "./structuralSolver";
 
 export interface AutoSizeReceiptBanner {
   changedCount: number;
@@ -60,6 +60,10 @@ export function EngineeringAnalysisPanel({
 
   const { structural, egress, mep, qs, counts } = data;
   const failCount = structural.failingMembers.length;
+  const { overallStatus, columnsChecked, punchingChecked, beamsChecked, piersChecked, piersNotAssessed } = structural.summary;
+  const nothingChecked = columnsChecked + punchingChecked + beamsChecked + piersChecked === 0;
+  const statusColours = overallStatus === "PASS" ? ["#dcfce7", "#166534"] : overallStatus === "FAIL" ? ["#fee2e2", "#991b1b"] : ["#fef3c7", "#92400e"];
+  const unassessedNames = structural.piersNotAssessed.slice(0, 8).map((p) => `${p.tag} ${p.name}`).join(", ");
 
   return (
     <section
@@ -123,7 +127,7 @@ export function EngineeringAnalysisPanel({
                 : { opacity: 0.6 }
             }
           >
-            {failCount > 0 ? `Auto-Size ${failCount} Failing Member${failCount === 1 ? "" : "s"}` : "All Structural Members Pass"}
+            {failCount > 0 ? `Auto-Size ${failCount} Failing Member${failCount === 1 ? "" : "s"}` : overallStatus === "PASS" ? "All Structural Members Pass" : "Nothing to Auto-Size"}
           </button>
           <button
             type="button"
@@ -230,7 +234,7 @@ export function EngineeringAnalysisPanel({
           <span>
             <strong>Auto-Size Applied ({autoSizeBanner.changedCount} members):</strong> {autoSizeBanner.summary} ·
             Max Col DCR {autoSizeBanner.beforeMaxColDcr.toFixed(2)} → <b>{autoSizeBanner.afterMaxColDcr.toFixed(2)}</b> ·
-            Max Pier DCR {autoSizeBanner.beforeMaxPierDcr.toFixed(2)} → <b>{autoSizeBanner.afterMaxPierDcr.toFixed(2)}</b>
+            Max Pier DCR {piersChecked ? <>{autoSizeBanner.beforeMaxPierDcr.toFixed(2)} → <b>{autoSizeBanner.afterMaxPierDcr.toFixed(2)}</b></> : "not assessed"}
           </span>
           <strong>
             Cost delta: {autoSizeBanner.deltaIncGstAud >= 0 ? "+" : "-"}
@@ -245,23 +249,24 @@ export function EngineeringAnalysisPanel({
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
             <strong style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.04em", opacity: 0.72 }}>Structural (AS/NZS)</strong>
             <span
+              data-testid="eng-structural-status"
               style={{
                 fontSize: "11px",
                 fontWeight: 700,
                 padding: "2px 7px",
                 borderRadius: "999px",
-                background: structural.summary.overallStatus === "PASS" ? "#dcfce7" : "#fee2e2",
-                color: structural.summary.overallStatus === "PASS" ? "#166534" : "#991b1b",
+                background: statusColours[0],
+                color: statusColours[1],
               }}
             >
-              {structural.summary.overallStatus}
+              {overallStatus}
             </span>
           </div>
           <div style={{ fontSize: "18px", fontWeight: 700, color: "#12261e" }}>
-            Max DCR {Math.max(structural.summary.maxColumnDcr, structural.summary.maxPierDcr, structural.summary.maxBeamDcr).toFixed(2)}
+            {nothingChecked ? "No members checked" : `Max DCR ${Math.max(structural.summary.maxColumnDcr, structural.summary.maxPierDcr, structural.summary.maxBeamDcr).toFixed(2)}`}
           </div>
           <div style={{ fontSize: "12px", opacity: 0.8, marginTop: "4px", display: "grid", gap: "2px" }}>
-            <span>Columns: {structural.summary.columnsChecked} ({structural.summary.columnsFailed} fail) · Piers: {structural.summary.piersChecked} ({structural.summary.piersFailed} fail)</span>
+            <span>Columns: {structural.summary.columnsChecked} ({structural.summary.columnsFailed} fail) · Piers: {structural.summary.piersChecked} ({structural.summary.piersFailed} fail){piersNotAssessed ? ` · ${piersNotAssessed} not assessed` : ""}</span>
             <span>Wind Drift: H/{structural.wind.estimatedDriftRatio} (limit H/{structural.wind.driftLimitRatio}) · V={Math.round(Math.max(structural.wind.baseShearXKn, structural.wind.baseShearYKn)).toLocaleString()} kN</span>
           </div>
         </article>
@@ -357,6 +362,12 @@ export function EngineeringAnalysisPanel({
             ))}
           </div>
         </div>
+
+        {piersNotAssessed > 0 && (
+          <p data-testid="eng-piers-not-assessed" style={{ margin: "0 0 10px", fontSize: "12px", lineHeight: 1.45, color: "#92400e" }}>
+            <strong>{piersNotAssessed} {piersNotAssessed === 1 ? "pier" : "piers"} not assessed:</strong> {unassessedNames}{piersNotAssessed > 8 ? ` and ${piersNotAssessed - 8} more` : ""}. No column within {PIER_COLUMN_REACH_MM / 1000} m above, so there is no load to check against. Wall and slab loads are not carried to piers by this check.
+          </p>
+        )}
 
         {filteredMembers.length === 0 ? (
           <p style={{ margin: "8px 0", fontSize: "12px", opacity: 0.72 }}>
