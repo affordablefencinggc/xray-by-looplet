@@ -268,7 +268,7 @@ export function EngineeringAnalysisPanel({
           </div>
           <div style={{ fontSize: "12px", opacity: 0.8, marginTop: "4px", display: "grid", gap: "2px" }}>
             <span>Columns: {structural.summary.columnsChecked} ({structural.summary.columnsFailed} fail) · Piers: {structural.summary.piersChecked} ({structural.summary.piersFailed} fail){piersNotAssessed ? ` · ${piersNotAssessed} not assessed` : ""}</span>
-            <span>Wind Drift: H/{structural.wind.estimatedDriftRatio} (limit H/{structural.wind.driftLimitRatio}) · V={Math.round(Math.max(structural.wind.baseShearXKn, structural.wind.baseShearYKn)).toLocaleString()} kN</span>
+            <span>Wind Drift: {structural.wind.estimatedDriftRatio === null ? "not assessed (no lift, fire stair or 4 lowest-level columns)" : `H/${structural.wind.estimatedDriftRatio} (limit H/${structural.wind.driftLimitRatio})`} · V={Math.round(Math.max(structural.wind.baseShearXKn, structural.wind.baseShearYKn)).toLocaleString()} kN</span>
           </div>
         </article>
 

@@ -10,6 +10,7 @@ import { exportIfc } from "./ifc.ts";
 import { runAiqsCostPlan } from "./aiqsCostEngine.ts";
 import { runStructuralAnalysis } from "./structuralSolver.ts";
 import { exportDesign } from "../assistant/exportTools.ts";
+import { buildStarterTemplate } from "../templates/starterTemplates.ts";
 
 test("buildEnterpriseCostPlanWorkbook produces a valid 5-sheet XLSX with live AIQS, structural, egress and MEP data", () => {
   const { project } = generateParametricTower(emptyProject("tower-xlsx-test"), {
@@ -222,4 +223,15 @@ test("the workbook writes no travel distance for a floor with no exit, not a mad
   const worst = summary.find((r) => r.Metric === "Worst Egress Travel Distance")!;
   assert.equal(worst.Value, undefined, "no worst distance when a floor has no way out");
   assert.match(String(worst["Unit / Status"]), /no exit on 2 floors/);
+});
+
+test("the workbook writes no drift figure, ratio or pass when wind drift was not assessed, only the limit and why", () => {
+  const wb = XLSX.read(buildEnterpriseCostPlanWorkbook(buildStarterTemplate("office-tower")).bytes, { type: "array" });
+  const rows = XLSX.utils.sheet_to_json(wb.Sheets["Structural Audit"]!) as Array<Record<string, unknown>>;
+  const drift = rows.find((r) => r["Member Type"] === "Wind Lateral Drift")!;
+  assert.equal(drift.Status, "NOT ASSESSED");
+  assert.ok(Number(drift.Capacity) > 0, "the H/500 limit is still written");
+  assert.equal(drift["Demand"], undefined, "no deflection cell is written");
+  assert.equal(drift.DCR, undefined, "no ratio cell is written");
+  assert.match(Object.values(drift).join(" "), /drift not calculated/);
 });

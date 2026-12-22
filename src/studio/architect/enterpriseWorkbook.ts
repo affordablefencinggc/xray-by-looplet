@@ -152,7 +152,9 @@ export function buildEnterpriseCostPlanWorkbook(
   const structRows: Table["rows"] = [];
   // H-04: Include Wind Lateral Drift (in consistent mm demand vs limit) and Punching Shear checks so Executive Summary and Structural Audit never disagree!
   const limitDeflMm = struct.wind.buildingHeightM > 0 ? r2((struct.wind.buildingHeightM * 1000) / struct.wind.driftLimitRatio) : 0;
-  const estDeflMm = struct.wind.buildingHeightM > 0 ? r2((struct.wind.buildingHeightM * 1000) / Math.max(1, struct.wind.estimatedDriftRatio)) : 0;
+  // Not assessed: the row keeps the limit and writes no deflection or ratio, as the unassessed piers do.
+  const driftRatio = struct.wind.estimatedDriftRatio;
+  const estDeflMm = driftRatio === null ? null : struct.wind.buildingHeightM > 0 ? r2((struct.wind.buildingHeightM * 1000) / Math.max(1, driftRatio)) : 0;
   structRows.push([
     "Wind Lateral Drift",
     project.id,
@@ -163,11 +165,13 @@ export function buildEnterpriseCostPlanWorkbook(
     estDeflMm,
     limitDeflMm,
     "mm",
-    limitDeflMm > 0 ? r2(estDeflMm / limitDeflMm) : 0,
-    struct.wind.driftStatus,
-    struct.wind.driftStatus === "FAIL"
-      ? `Add/thicken concrete shear walls (H/${struct.wind.estimatedDriftRatio} < H/${struct.wind.driftLimitRatio})`
-      : `H/${struct.wind.estimatedDriftRatio} >= H/${struct.wind.driftLimitRatio} OK`,
+    estDeflMm === null ? null : limitDeflMm > 0 ? r2(estDeflMm / limitDeflMm) : 0,
+    driftRatio === null ? "NOT ASSESSED" : struct.wind.driftStatus,
+    driftRatio === null
+      ? "No lift, fire stair or 4 lowest-level columns to carry wind: drift not calculated"
+      : struct.wind.driftStatus === "FAIL"
+        ? `Add/thicken concrete shear walls (H/${driftRatio} < H/${struct.wind.driftLimitRatio})`
+        : `H/${driftRatio} >= H/${struct.wind.driftLimitRatio} OK`,
   ]);
   for (const c of struct.columns) {
     structRows.push([

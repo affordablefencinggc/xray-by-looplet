@@ -4,6 +4,7 @@ import { demonstration, emptyProject } from "./model.ts";
 import { buildStructuralKit } from "./structuralElements.ts";
 import { generateParametricTower } from "./parametricTower.ts";
 import { autoSizeFailingStructuralMembers, runStructuralAnalysis } from "./structuralSolver.ts";
+import { buildStarterTemplate } from "../templates/starterTemplates.ts";
 
 test("EP-02: detects intentionally under-sized columns/piers/transfer beams on a 30-storey Gold Coast Region B tower and deterministically auto-sizes to 100% PASS", () => {
   const base = emptyProject("ep02-struct");
@@ -114,4 +115,41 @@ test("a pier keeps the load of the column within 1.5 m of it, and is not assesse
   assert.equal(outside.summary.piersChecked, base.summary.piersChecked - 1);
   for (const pier of outside.piers) assert.equal(pier.nStarKn, base.piers.find((p) => p.id === pier.id)!.nStarKn);
   assert.notEqual(outside.summary.overallStatus, "PASS");
+});
+
+test("a design with no lift, fire stair or columns has its wind drift not assessed, not failed against the stiffness floor", () => {
+  const project = buildStarterTemplate("office-tower");
+  assert.equal((project.columns ?? []).length + (project.elevators ?? []).length + (project.stairs ?? []).length, 0);
+  const report = runStructuralAnalysis(project, BASIS);
+  assert.equal(report.wind.estimatedDriftRatio, null);
+  assert.equal(report.wind.driftStatus, "NOT_ASSESSED");
+  assert.ok(report.wind.baseShearXKn > 0, "the wind force itself is still worked out");
+  assert.deepEqual(report.failingMembers, []);
+  assert.equal(report.summary.overallStatus, "INCOMPLETE");
+  assert.deepEqual(autoSizeFailingStructuralMembers(project, BASIS).changes, []);
+});
+
+test("wind drift is worked out from 4 lowest-level columns or from a lift, and not from 3 columns", () => {
+  let seq = 1;
+  const { project } = generateParametricTower(
+    emptyProject("drift-boundary"),
+    { name: "Boundary tower", occupancy: "office", basementLevels: 0, podiumLevels: 1, towerLevels: 4, passengerLifts: 1 },
+    () => `db-${seq++}`,
+  );
+  assert.ok((project.elevators ?? []).length > 0);
+  const lowest = [...project.levels].sort((a, b) => a.elevation - b.elevation)[0]!.id;
+  const ratioWithColumnsOnly = (count: number) => {
+    const bare = structuredClone(project);
+    bare.elevators = [];
+    bare.stairs = [];
+    bare.columns = bare.columns!.filter((c) => c.levelId === lowest).slice(0, count);
+    assert.equal(bare.columns.length, count);
+    return runStructuralAnalysis(bare, BASIS).wind.estimatedDriftRatio;
+  };
+  assert.equal(ratioWithColumnsOnly(3), null);
+  assert.equal(typeof ratioWithColumnsOnly(4), "number");
+  const liftOnly = structuredClone(project);
+  liftOnly.columns = [];
+  liftOnly.stairs = [];
+  assert.equal(typeof runStructuralAnalysis(liftOnly, BASIS).wind.estimatedDriftRatio, "number");
 });

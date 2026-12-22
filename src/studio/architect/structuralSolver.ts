@@ -105,9 +105,10 @@ export interface WindLateralSummary {
   baseShearYKn: number;
   overturningMomentXKnm: number;
   overturningMomentYKnm: number;
-  estimatedDriftRatio: number;
+  /** Null when the model shows nothing that carries wind: no lift or fire stair, and fewer than 4 lowest-level columns. */
+  estimatedDriftRatio: number | null;
   driftLimitRatio: number;
-  driftStatus: "PASS" | "FAIL";
+  driftStatus: "PASS" | "FAIL" | "NOT_ASSESSED";
 }
 
 export interface StructuralAnalysisReport {
@@ -118,7 +119,7 @@ export interface StructuralAnalysisReport {
   occupancy: string;
   soilProfile: SoilProfile;
   summary: {
-    /** INCOMPLETE: nothing failed, but a pier could not be assessed or there was nothing to check. */
+    /** INCOMPLETE: nothing failed, but a pier or the wind drift could not be assessed, or there was nothing to check. */
     overallStatus: "PASS" | "FAIL" | "INCOMPLETE";
     totalDeadLoadKn: number;
     totalLiveLoadKn: number;
@@ -764,9 +765,11 @@ export function runStructuralAnalysis(
   const deflXM = buildingHeightM > 0 ? (baseShearXKn * slsRatio * Math.pow(buildingHeightM, 3)) / (8 * eiXM2) : 0;
   const deflYM = buildingHeightM > 0 ? (baseShearYKn * slsRatio * Math.pow(buildingHeightM, 3)) / (8 * eiYM2) : 0;
   const estTopDeflM = Math.max(deflXM, deflYM);
-  const estimatedDriftRatio = estTopDeflM > 1e-6 ? Math.min(9999, Math.round(buildingHeightM / estTopDeflM)) : 9999;
+  // With no core and no frame the two stiffnesses above are only their 0.8 floor, so a ratio from them says nothing about this design.
+  const carriesWind = clusters.length > 0 || lowestCols.length >= 4;
+  const estimatedDriftRatio = !carriesWind ? null : estTopDeflM > 1e-6 ? Math.min(9999, Math.round(buildingHeightM / estTopDeflM)) : 9999;
   const driftLimitRatio = 500; // H/500 serviceability wind drift limit
-  const driftStatus: "PASS" | "FAIL" = estimatedDriftRatio >= driftLimitRatio ? "PASS" : "FAIL";
+  const driftStatus: WindLateralSummary["driftStatus"] = estimatedDriftRatio === null ? "NOT_ASSESSED" : estimatedDriftRatio >= driftLimitRatio ? "PASS" : "FAIL";
 
   const failingMembers: StructuralAnalysisReport["failingMembers"] = [];
   for (const c of columnResults) {
@@ -781,7 +784,7 @@ export function runStructuralAnalysis(
   for (const pr of pierResults) {
     if (pr.status === "FAIL") failingMembers.push({ kind: "pier", id: pr.id, name: `${pr.tag} ${pr.name}`, dcr: pr.dcr, action: `Upsize bored pier to Ø${pr.recommendedDiameterMm} mm × ${pr.recommendedDepthMm} mm depth.` });
   }
-  if (driftStatus === "FAIL") {
+  if (estimatedDriftRatio !== null && driftStatus === "FAIL") {
     failingMembers.push({ kind: "wind-drift", id: project.id, name: "Tower lateral core stiffness", dcr: round3(driftLimitRatio / Math.max(1, estimatedDriftRatio)), action: `Add/thicken concrete shear walls around lift/fire core (estimated drift H/${estimatedDriftRatio} exceeds H/${driftLimitRatio}).` });
   }
 
@@ -807,7 +810,7 @@ export function runStructuralAnalysis(
     soilProfile,
     summary: {
       // A pass means something was checked and nothing was left out.
-      overallStatus: failingMembers.length > 0 ? "FAIL" : membersChecked === 0 || piersNotAssessed.length > 0 ? "INCOMPLETE" : "PASS",
+      overallStatus: failingMembers.length > 0 ? "FAIL" : membersChecked === 0 || piersNotAssessed.length > 0 || driftStatus === "NOT_ASSESSED" ? "INCOMPLETE" : "PASS",
       totalDeadLoadKn: round2(totalDeadLoadKn),
       totalLiveLoadKn: round2(totalLiveLoadKn),
       totalFactoredGravityKn: round2(1.2 * totalDeadLoadKn + 1.5 * totalLiveLoadKn),

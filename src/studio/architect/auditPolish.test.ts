@@ -91,7 +91,7 @@ test("autoSizeFailingStructuralMembers actively stiffens lateral system when a s
 
   const res = autoSizeFailingStructuralMembers(project, { occupancy: "office", windRegion: "D", terrainCategory: "TC2" });
   assert.ok(
-    res.after.wind.estimatedDriftRatio > before.wind.estimatedDriftRatio,
+    res.after.wind.estimatedDriftRatio! > before.wind.estimatedDriftRatio!,
     `Expected auto-sizer to improve wind drift stiffness (H/${before.wind.estimatedDriftRatio} -> H/${res.after.wind.estimatedDriftRatio})`,
   );
   assert.ok(res.changes.some((c) => /wind drift/i.test(c)), "Expected explicit wind-drift stiffening change entry");
