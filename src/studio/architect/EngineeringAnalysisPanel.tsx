@@ -73,6 +73,8 @@ export function EngineeringAnalysisPanel({
       aria-label="Engineering and AIQS Cost Analysis"
       style={{
         display: "grid",
+        // Without this the column grows to the member table's width and the cards and selects run off a phone screen.
+        gridTemplateColumns: "minmax(0, 1fr)",
         gap: "14px",
         padding: "16px",
         background: "var(--color-paper, #faf8f3)",
