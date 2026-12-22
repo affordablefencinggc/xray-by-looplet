@@ -29,6 +29,12 @@
 .source-model-main > .workspace-central-content { overflow: hidden; }
 /* Checks sets overflow: hidden, which lets a flex item shrink to the pane: it was cut off with nothing to scroll. */
 .workspace-central-content > .review-workspace { flex-shrink: 0; }
+/* Same fault on the Measure page when its panels stack (tablet and phone): the pane must scroll. The first selector has to
+   outrank the .measure-workspace overflow: hidden rule in workspacePanels.css. */
+@media (max-width: 940px) {
+  .workspace-rails .studio-layout:has(.measure-workspace) > .studio-main > .workspace-central-content:has(> .measure-workspace) { min-height: 0; overflow: auto; }
+  .workspace-central-content > .measure-workspace { flex-shrink: 0; }
+}
 .workspace-diagnostics { flex: 0 0 auto; min-width: 0; max-width: 100%; color: var(--color-ink); background: var(--color-card); border-top: 1px solid var(--color-line); font-size: 12px; }
 .workspace-diagnostics-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--workspace-space-2); min-height: 36px; }
 .workspace-diagnostics [role="tablist"] { display: flex; min-width: 0; gap: var(--workspace-space-1); }
