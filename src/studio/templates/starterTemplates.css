@@ -1,0 +1,28 @@
+/* The template window is drawn on the theme root, outside the Design workspace, so that it can cover the
+   whole screen. These are the field, focus and disabled styles it used to inherit from that workspace. */
+[data-testid="starter-templates-modal"] input:not([type="checkbox"]) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 29px;
+  padding: 4px 7px;
+  border: 1px solid var(--color-line, #bdc6c3);
+  border-radius: 4px;
+  background: var(--color-field, #fffefa);
+  color: var(--color-field-ink, #283c3c);
+}
+[data-testid="starter-templates-modal"] input[type="checkbox"] {
+  accent-color: var(--color-action, #526f65);
+}
+[data-testid="starter-templates-modal"] :is(button, input):focus-visible {
+  outline: 2px solid var(--color-focus-ring, #08736e);
+  outline-offset: -2px;
+}
+[data-testid="starter-templates-modal"] button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (max-width: 900px), (pointer: coarse) {
+  [data-testid="starter-templates-modal"] input:not([type="checkbox"]) {
+    min-height: 44px;
+  }
+}

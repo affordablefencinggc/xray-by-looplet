@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { STARTER_TEMPLATES, buildStarterTemplate, type TemplateCategory } from "./starterTemplates.ts";
 import type { ArchitectProject } from "../architect/model.ts";
 import { checkServicePoints, servicePointTakeoff } from "../architect/servicePoints.ts";
 import { derivedBuildingQuantities } from "../architect/derivedQuantities.ts";
 import { defaultTemplateOffset, designIsEmpty } from "./insertTemplate.ts";
+import "./starterTemplates.css";
 
 const CATEGORIES: ReadonlyArray<{ id: "all" | TemplateCategory; label: string }> = [
   { id: "all", label: "All (16)" },
@@ -88,7 +90,9 @@ export function StarterTemplatesModal({
   const offsetY = offsetOverride ? Number(offsetOverride.y) : defaultOffset[1];
   const offsetValid = Number.isFinite(offsetX) && Number.isFinite(offsetY);
 
-  return (
+  // The main pane has `contain: layout style`, so a fixed window drawn inside it only covers that pane
+  // (the header stays clickable) and anything outside the pane paints over it. Draw it on the theme root.
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -97,7 +101,8 @@ export function StarterTemplatesModal({
       style={{
         position: "fixed",
         inset: 0,
-        zIndex: 80,
+        // Above the assistant launcher (80) and the page notes (85).
+        zIndex: 100,
         background: "rgba(24, 21, 16, 0.48)",
         display: "flex",
         alignItems: "center",
@@ -113,7 +118,7 @@ export function StarterTemplatesModal({
           width: "min(960px, 100%)",
           maxHeight: "90vh",
           overflow: "auto",
-          background: "var(--color-surface, #fff)",
+          background: "var(--color-card, #fff)",
           color: "var(--color-ink, #1c1812)",
           borderRadius: "10px",
           border: "1px solid var(--color-line, #d4cbb8)",
@@ -146,8 +151,9 @@ export function StarterTemplatesModal({
           ))}
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 280px) minmax(0, 1fr)", gap: "14px" }}>
-          <div style={{ display: "grid", gap: "6px", alignContent: "start", maxHeight: "58vh", overflowY: "auto" }}>
+        {/* The list sits beside the preview when there is room and above it when there is not. A fixed two-column grid left the preview about 40 px wide on a phone. */}
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", alignItems: "flex-start" }}>
+          <div style={{ flex: "1 1 280px", display: "grid", gap: "6px", alignContent: "start", maxHeight: "58vh", overflowY: "auto" }}>
             {visibleTemplates.map((t) => (
               <button
                 key={t.id}
@@ -165,8 +171,8 @@ export function StarterTemplatesModal({
             ))}
           </div>
 
-          <div style={{ border: "1px solid var(--color-line, #d4cbb8)", borderRadius: "8px", padding: "12px", background: "var(--color-context-surface, #faf8f3)" }}>
-            <h3 style={{ margin: "0 0 8px", fontSize: "16px" }}>{activeSpec.title}</h3>
+          <div style={{ flex: "999 1 320px", minWidth: 0, border: "1px solid var(--color-line, #d4cbb8)", borderRadius: "8px", padding: "12px", background: "var(--color-context-surface, #faf8f3)" }}>
+            <h3 style={{ margin: "0 0 8px", fontSize: "16px", fontWeight: 650 }}>{activeSpec.title}</h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "10px", marginBottom: "12px" }}>
               {activeSpec.parameters.map((param) => (
                 <label key={param.name} style={{ display: "grid", gap: "4px", fontSize: "12px" }}>
@@ -217,7 +223,7 @@ export function StarterTemplatesModal({
             )}
 
             {preview.error ? (
-              <p role="alert" style={{ color: "#991b1b", fontSize: "13px" }}>
+              <p role="alert" style={{ color: "var(--color-danger, #991b1b)", fontSize: "13px" }}>
                 {preview.error}
               </p>
             ) : preview.design ? (
@@ -226,7 +232,7 @@ export function StarterTemplatesModal({
                 style={{
                   padding: "10px 12px",
                   borderRadius: "6px",
-                  background: "#fff",
+                  background: "var(--color-card, #fff)",
                   border: "1px solid var(--color-line, #d4cbb8)",
                   fontSize: "13px",
                   marginBottom: "12px",
@@ -319,6 +325,7 @@ export function StarterTemplatesModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.querySelector(".workbench") ?? document.body,
   );
 }
