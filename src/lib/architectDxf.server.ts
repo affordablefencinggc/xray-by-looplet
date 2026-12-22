@@ -57,6 +57,8 @@ export async function generateArchitectDxfWithEzdxf(
         shell: false,
         env: {
           ...process.env,
+          // Windows pipes default to cp1252, which garbles non-ASCII text and breaks the XRAY_MODEL checksum.
+          PYTHONUTF8: "1",
           PYTHONPATH: [resolve("engine/python"), process.env.PYTHONPATH]
             .filter(Boolean)
             .join(delimiter),
