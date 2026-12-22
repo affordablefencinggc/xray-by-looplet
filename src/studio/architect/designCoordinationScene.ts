@@ -388,7 +388,7 @@ function buildDesignMeshGroup(
         trade,
         title: `${trade.toUpperCase()} · ${svc.id}`,
         value: `${(solved.lengthMm ?? 0).toLocaleString("en-AU")} mm`,
-        note: solved.bends ? `${solved.bends} bends` : "Straight run",
+        note: solved.bends ? `${solved.bends} ${solved.bends === 1 ? "bend" : "bends"}` : "Straight run",
         world: anchorPt,
       });
     } else if (solved && solved.status === "blocked") {

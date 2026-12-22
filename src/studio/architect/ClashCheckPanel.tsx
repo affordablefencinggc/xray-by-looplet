@@ -46,8 +46,8 @@ export function ClashCheckPanel({
         <p>
           Checks model walls and structural columns for true hard overlaps (&gt; 1 mm) and clearance violations without duplicating pairs. Valid L-corners, T-junctions, planned partition crossings, hosted openings, and slab-under-wall bearing contacts are excluded.
         </p>
-        <label>
-          Clearance threshold (mm)
+        <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+          <span>Clearance threshold (mm)</span>
           <input
             type="number"
             min={0}

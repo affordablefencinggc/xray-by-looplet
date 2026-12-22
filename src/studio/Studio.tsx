@@ -618,6 +618,14 @@ function StudioContent() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [s]);
 
+  // Reset vertical scroll position on pane switches so Takeoff/Checks never open partway down.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    const main = document.querySelector<HTMLElement>(".studio-main");
+    if (main) main.scrollTop = 0;
+  }, [s.pane]);
+
   const [engineeringLaunch, setEngineeringLaunch] = useState<{
     discipline: EngineeringDisciplineId;
     jurisdiction?: "AU" | "NZ";
@@ -3536,13 +3544,14 @@ function ReviewPane() {
   const noDrawing = !reviewedDocument || reviewedDocument.source === "sample";
   const [titleBlockIssueCount, setTitleBlockIssueCount] = useState(0);
   // #257: every finding group the Checks panel renders is counted, not only the three the overview used to sum.
-  const [otherIssueCounts, setOtherIssueCounts] = useState<ModelCheckOtherIssueCounts>({ geometry: 0, services: 0, structural: 0, informationRequirements: 0 });
+  const [otherIssueCounts, setOtherIssueCounts] = useState<ModelCheckOtherIssueCounts>({ geometry: 0, services: 0, structural: 0, informationRequirements: 0, hasDesign: false });
   const geometryCheckCount = otherIssueCounts.geometry;
   const servicesIssueCount = otherIssueCounts.services;
   const structuralIssueCount = otherIssueCounts.structural;
   const informationIssueCount = otherIssueCounts.informationRequirements;
   const readinessBlockerCount = noDrawing ? 0 : s.quoteReadiness.blockers.length;
   const combinedBlockerCount = geometryCheckCount + titleBlockIssueCount + readinessBlockerCount + servicesIssueCount + structuralIssueCount + informationIssueCount;
+  const nothingCheckedYet = noDrawing && otherIssueCounts.hasDesign === false && combinedBlockerCount === 0;
   const jumpToBlocker = (blocker: (typeof s.quoteReadiness.blockers)[number]) => {
     const run = blocker.entityId && s.job.runs.find((entry) => entry.id === blocker.entityId);
     const gate = blocker.entityId && s.job.gates.find((entry) => entry.id === blocker.entityId);
@@ -3561,8 +3570,8 @@ function ReviewPane() {
             <span className="kicker">Unified checks overview</span>
             <h1>{combinedBlockerCount} total check {combinedBlockerCount === 1 ? "issue" : "issues"}</h1>
           </div>
-          <span className={`asset-state ${combinedBlockerCount === 0 ? "ready" : "unverified"}`}>
-            {combinedBlockerCount === 0 ? "all clear" : `${combinedBlockerCount} to review`}
+          <span className={`asset-state ${nothingCheckedYet ? "" : combinedBlockerCount === 0 ? "ready" : "unverified"}`}>
+            {nothingCheckedYet ? "not checked yet" : combinedBlockerCount === 0 ? "all clear" : `${combinedBlockerCount} to review`}
           </span>
         </div>
         <p className="text-xs text-muted">

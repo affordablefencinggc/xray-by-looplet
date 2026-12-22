@@ -270,7 +270,7 @@ export function EngineeringAnalysisPanel({
           </div>
           <div style={{ fontSize: "12px", opacity: 0.8, marginTop: "4px", display: "grid", gap: "2px" }}>
             <span>Columns: {structural.summary.columnsChecked} ({structural.summary.columnsFailed} fail) · Piers: {structural.summary.piersChecked} ({structural.summary.piersFailed} fail){piersNotAssessed ? ` · ${piersNotAssessed} not assessed` : ""}</span>
-            <span>Wind Drift: {structural.wind.estimatedDriftRatio === null ? "not assessed (no lift, fire stair or 4 lowest-level columns)" : `H/${structural.wind.estimatedDriftRatio} (limit H/${structural.wind.driftLimitRatio})`} · V={Math.round(Math.max(structural.wind.baseShearXKn, structural.wind.baseShearYKn)).toLocaleString()} kN</span>
+            <span>Wind Drift: {structural.wind.estimatedDriftRatio === null ? "not assessed (no lift, fire stair or 4 lowest-level columns)" : structural.wind.estimatedDriftRatio >= 9999 ? `Stiff (< H/5000, limit H/${structural.wind.driftLimitRatio})` : `H/${structural.wind.estimatedDriftRatio} (limit H/${structural.wind.driftLimitRatio})`} · V={Math.round(Math.max(structural.wind.baseShearXKn, structural.wind.baseShearYKn)).toLocaleString()} kN</span>
           </div>
         </article>
 
@@ -321,8 +321,18 @@ export function EngineeringAnalysisPanel({
             {Math.round(mep.summary.chillerPlantKwWithN1).toLocaleString()} kW · {Math.round(mep.summary.electricalMaxDemandKva).toLocaleString()} kVA
           </div>
           <div style={{ fontSize: "12px", opacity: 0.8, marginTop: "4px", display: "grid", gap: "2px" }}>
-            <span>MSB {mep.summary.mainSwitchboardAmps} A · Fire tank {mep.summary.fireTankVolumeKl} kL ({mep.summary.totalSprinklerHeads} heads)</span>
-            <span>3D vertical risers: {mep.risers.length} · Stormwater: {mep.summary.stormwaterStatus}</span>
+            <span>
+              MSB {mep.summary.mainSwitchboardAmps} A · Fire tank {mep.summary.fireTankVolumeKl} kL{" "}
+              {mep.summary.fireTankVolumeKl === 0
+                ? `(not required under 4 storeys · ${mep.summary.totalSprinklerHeads} heads)`
+                : `(${mep.summary.totalSprinklerHeads} heads)`}
+            </span>
+            <span>
+              3D vertical risers: {mep.risers.length} · Stormwater: {mep.summary.stormwaterStatus}
+              {mep.summary.stormwaterStatus === "FAIL"
+                ? ` (${mep.summary.installedDownpipes}/${mep.summary.requiredDownpipesDn150} DN150 downpipes for ${mep.summary.roofCatchmentRunoffLs} L/s)`
+                : ""}
+            </span>
           </div>
         </article>
 

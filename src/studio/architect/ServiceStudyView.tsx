@@ -41,7 +41,7 @@ export function SavedRouteSet({ book, current, apply, restore, viewInDesign }: {
     {study && !current && <p role="alert">Design geometry changed. Historical paths are hidden in 3D. Check the input coordinates and calculate again.</p>}
     {study && <div className="sr-chips">{study.routes.map(r => <details key={r.id}>
       <summary><i style={{ background: serviceColours[r.trade] }} />{r.id} · {serviceTrades[r.trade]} · {fmt(r.lengthMm)} mm</summary>
-      <div>Size {r.size.join(" × ")} mm · {r.bends} bends</div>
+      <div>Size {r.size.join(" × ")} mm · {r.bends} {r.bends === 1 ? "bend" : "bends"}</div>
       <ol>{r.points.map((p,i) => <li key={i}>{p.join(", ")} mm</li>)}</ol>
     </details>)}</div>}
     <div className="sr-actions">

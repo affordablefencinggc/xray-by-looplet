@@ -2150,10 +2150,10 @@ export function Architect3D({
     </div>}
     {dcrColors && dcrColors.size > 0 && dcrCounts && (
       <section
-        className="architect-lifecycle-legend"
+        className="architect-lifecycle-legend architect-3d-dcr-legend"
         data-testid="architect-3d-dcr-legend"
         aria-label="Structural DCR heat-map legend"
-        style={{ bottom: "54px", background: "rgba(18, 28, 24, 0.92)", color: "#f4f6f2", border: "1px solid rgba(255,255,255,0.16)" }}
+        style={{ top: "54px", right: "12px", bottom: "auto", left: "auto", maxWidth: "min(320px, calc(100% - 24px))", background: "rgba(18, 28, 24, 0.92)", color: "#f4f6f2", border: "1px solid rgba(255,255,255,0.16)" }}
       >
         <header><strong style={{ color: "#f4f6f2" }}>X-Ray DCR Heat-Map</strong></header>
         <ul>

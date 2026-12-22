@@ -489,7 +489,7 @@ function StageReview({ project, onChange }: StageProps) {
       <ul>{resolved.blockers.map((blocker, index) => <li key={`${blocker.elementId}-${index}`}>{blocker.elementId && <span>{blocker.elementId}: </span>}{blocker.reason}</li>)}</ul>
       <p>Resolve every blocker before a stage drawing can be shown.</p>
     </div> : <>
-      <p className="alteration-stage-note">Review reference: {resolved.basisReference}. {resolved.excludedIds.length} elements excluded from this stage.</p>
+      <p className="alteration-stage-note">Review reference: {resolved.basisReference}. {resolved.excludedIds.length} {resolved.excludedIds.length === 1 ? "element" : "elements"} excluded from this stage.</p>
       <p className="alteration-stage-note">Shared annotations: grids, notes, dimensions and room labels are carried through for orientation and are not separate stage documentation.</p>
       {!resolved.model.walls.length && !resolved.model.openings.length && !resolved.model.slabs.length && !resolved.model.roofs.length && <p className="alteration-stage-note">No building elements belong to this stage. Any marks shown below are shared annotations.</p>}
       {drawing && <svg className="alteration-stage-drawing" role="img" aria-label={`${stage === "before" ? "Before" : "Proposed"} alteration ${views.find((item) => item.value === view)?.label.toLowerCase()}`} viewBox={drawing.box}>

@@ -236,7 +236,7 @@ export function McpConnectionButton() {
       {open &&
         typeof document !== "undefined" &&
         createPortal(
-          <WorkspaceDialog title={`AI & MCP connections · ${XRAY_MCP_CATALOG_VERSION}`} onClose={() => setOpen(false)}>
+          <WorkspaceDialog title="AI & MCP connections" onClose={() => setOpen(false)}>
           <div className="mcp-connection-body" style={{ display: "grid", gap: "14px" }}>
             <section aria-label="One-click provider login" style={{ display: "grid", gap: "10px" }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>

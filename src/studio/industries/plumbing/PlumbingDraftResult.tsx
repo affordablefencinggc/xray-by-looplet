@@ -13,6 +13,13 @@ function issueText(issue: DraftIssue): string {
   return details ? `${kind} (${details})` : kind;
 }
 
+function fmtMetric(value: number, maxDecimals = 4): string {
+  if (!Number.isFinite(value)) return String(value);
+  const factor = 10 ** maxDecimals;
+  const rounded = Math.round(value * factor) / factor;
+  return String(Object.is(rounded, -0) ? 0 : rounded);
+}
+
 function issueList(issues: readonly DraftIssue[]) {
   if (issues.length === 0) return <p className="industry-note">No issues reported by this check.</p>;
   return <ul>{issues.map((issue, index) => <li key={index}>{issueText(issue)}</li>)}</ul>;
@@ -85,10 +92,10 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
         <caption>Fall, gradient and junction level per run</caption>
         <thead><tr><th>Run</th><th>Fall (m)</th><th>Gradient</th><th>Within minimum</th><th>Junction drop (m)</th></tr></thead>
         <tbody>{result.drainageFalls.runs.map((run, index) => <tr key={index}>
-          <td>{run.runId}</td><td>{run.fallM}</td>
+          <td>{run.runId}</td><td>{fmtMetric(run.fallM, 3)}</td>
           <td>{run.gradientText ?? "Unknown"}</td>
           <td>{run.withinMinimumGradient ? "Yes" : "No"}</td>
-          <td>{run.junctionDropM === null ? "Not connected" : run.junctionDropM}</td>
+          <td>{run.junctionDropM === null ? "Not connected" : fmtMetric(run.junctionDropM, 3)}</td>
         </tr>)}</tbody>
       </table></ScrollTable>
       <p className="industry-note">Overall: {result.drainageFalls.withinLimits ? "Within the supplied limits" : "Outside the supplied limits"}.</p>
@@ -102,15 +109,15 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
         <thead><tr><th>Catchment</th><th>Area (m2)</th><th>Outlet</th><th>Flow (m3/s)</th></tr></thead>
         <tbody>{result.roofCatchment.catchments.map((catchment, index) => <tr key={index}>
           <td>{catchment.catchmentId}</td><td>{catchment.areaM2}</td>
-          <td>{catchment.outletId ?? "Unassigned"}</td><td>{catchment.flowM3PerS}</td>
+          <td>{catchment.outletId ?? "Unassigned"}</td><td>{fmtMetric(catchment.flowM3PerS, 4)}</td>
         </tr>)}</tbody>
-        <tfoot><tr><th>Total</th><th></th><th></th><th>{result.roofCatchment.totalFlowM3PerS}</th></tr></tfoot>
+        <tfoot><tr><th>Total</th><th></th><th></th><th>{fmtMetric(result.roofCatchment.totalFlowM3PerS, 4)}</th></tr></tfoot>
       </table></ScrollTable>
       <ScrollTable><table>
         <caption>Flow per outlet</caption>
         <thead><tr><th>Outlet</th><th>Catchments</th><th>Flow (m3/s)</th></tr></thead>
         <tbody>{result.roofCatchment.outlets.map((outlet, index) => <tr key={index}>
-          <td>{outlet.outletId}</td><td>{outlet.catchmentIds.join(", ")}</td><td>{outlet.flowM3PerS}</td>
+          <td>{outlet.outletId}</td><td>{outlet.catchmentIds.join(", ")}</td><td>{fmtMetric(outlet.flowM3PerS, 4)}</td>
         </tr>)}</tbody>
       </table></ScrollTable>
       {issueList(result.roofCatchment.issues)}
@@ -205,11 +212,11 @@ export function PlumbingDraftResult({ result }: { result: PlumbingFormResult }) 
         <thead><tr><th>Outlet</th><th>Catchments</th><th>Flow (m3/s)</th><th>Capacity (m3/s)</th><th>Utilisation (%)</th><th>Within capacity</th></tr></thead>
         <tbody>{result.outletCapacity.outlets.map((outlet, index) => <tr key={index}>
           <td>{outlet.outletId}</td><td>{outlet.catchmentIds.join(", ") || "None"}</td>
-          <td>{outlet.flowM3PerSecond}</td><td>{outlet.capacityM3PerSecond}</td>
-          <td>{outlet.utilisationPercent}</td>
+          <td>{fmtMetric(outlet.flowM3PerSecond, 4)}</td><td>{fmtMetric(outlet.capacityM3PerSecond, 4)}</td>
+          <td>{fmtMetric(outlet.utilisationPercent, 2)}</td>
           <td>{outlet.withinCapacity ? "Yes" : "No"}</td>
         </tr>)}</tbody>
-        <tfoot><tr><th>Total</th><th></th><th>{result.outletCapacity.totals.totalFlowM3PerSecond}</th><th>{result.outletCapacity.totals.totalCapacityM3PerSecond}</th><th></th>
+        <tfoot><tr><th>Total</th><th></th><th>{fmtMetric(result.outletCapacity.totals.totalFlowM3PerSecond, 4)}</th><th>{fmtMetric(result.outletCapacity.totals.totalCapacityM3PerSecond, 4)}</th><th></th>
           <th>{result.outletCapacity.totals.outletsOverCapacity} over capacity</th></tr></tfoot>
       </table></ScrollTable>
       <p className="industry-note">{result.outletCapacity.totals.catchmentCount} catchments over {result.outletCapacity.totals.totalCatchmentAreaM2} m2 at {result.outletCapacity.totals.outletCount} outlets.</p>

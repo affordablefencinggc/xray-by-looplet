@@ -26,7 +26,7 @@ export type AiCliSetupResult = {
   message: string;
 };
 
-export const MCP_HOSTS_CHANGED_EVENT = "xray:mcp-hosts-changed";
+export const MCP_HOSTS_CHANGED_EVENT = "xray-mcp-hosts-changed";
 
 export function isDesktopApp(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;

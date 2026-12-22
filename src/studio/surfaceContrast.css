@@ -202,4 +202,31 @@
 .workbench[data-skin="navy"] .export-log .export-signoff-form textarea { background: var(--color-field); }
 .workbench[data-skin="navy"] :is(.export-log, .consistency) li { background: rgba(255, 255, 255, 0.07); }
 .workbench[data-skin="navy"] .export-log :is(.export-signoff-form [role="alert"], .export-status-out-of-date, .export-signoff-signed-earlier) { color: var(--color-danger); }
-.workbench[data-skin="navy"] .export-log :is(.export-signoff-form [role="status"], .export-status-current, .export-signoff-signed) { color: #8fd1a6; }
+.workbench[data-skin="navy"] .export-log :is(.export-signoff-form [role="status"], .export-status-current, .export-status-signed, .export-signoff-signed) { color: #8fd1a6; }
+
+/* Stage 1 A-Z polish: keep "Colors on" high-contrast in both themes, keep Design 3D lighting/parts drawers scrollable so they never clip, and enforce >=12px text in MCP connections. */
+.architect-lifecycle-legend header button {
+  color: var(--color-ink);
+  background: #fffefa;
+}
+.architect-lifecycle-legend header button[aria-pressed="true"] {
+  background: #1e3a34;
+  color: #ffffff;
+  border-color: #1e3a34;
+}
+.workbench[data-skin="navy"] .architect-lifecycle-legend header button[aria-pressed="true"] {
+  background: #2f6f5e;
+  color: #ffffff;
+  border-color: #4f9d87;
+}
+.architect-3d > details[open],
+.architect-3d > [data-testid="architect-model-visibility"],
+.architect-3d > [data-testid="architect-model-sections"] {
+  max-height: min(46vh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mcp-connection-body small {
+  font-size: 12px;
+  line-height: 1.4;
+}

@@ -44,7 +44,7 @@ type State =
 /**
  * #257: the overview uses the same saved design as the panel, including transfers stored in IndexedDB.
  */
-export type ModelCheckOtherIssueCounts = { geometry: number; services: number; structural: number; informationRequirements: number };
+export type ModelCheckOtherIssueCounts = { geometry: number; services: number; structural: number; informationRequirements: number; hasDesign?: boolean };
 
 export function ModelCheckPanel({
   onTitleBlockIssuesCount,
@@ -139,6 +139,7 @@ export function ModelCheckPanel({
       services: serviceChecks.length,
       structural: structuralChecks.length,
       informationRequirements: informationFindings,
+      hasDesign: state.kind !== "none",
     });
   }, [state, serviceChecks, structuralChecks, informationFindings, siteCompliance, onOtherIssueCounts]);
 
