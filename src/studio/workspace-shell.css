@@ -27,6 +27,8 @@
 .workbench .studio-main:has(> .workspace-diagnostics) { gap: 0; overflow: hidden; }
 .workspace-central-content { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; gap: var(--workspace-space-3); overflow: auto; }
 .source-model-main > .workspace-central-content { overflow: hidden; }
+/* Checks sets overflow: hidden, which lets a flex item shrink to the pane: it was cut off with nothing to scroll. */
+.workspace-central-content > .review-workspace { flex-shrink: 0; }
 .workspace-diagnostics { flex: 0 0 auto; min-width: 0; max-width: 100%; color: var(--color-ink); background: var(--color-card); border-top: 1px solid var(--color-line); font-size: 12px; }
 .workspace-diagnostics-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--workspace-space-2); min-height: 36px; }
 .workspace-diagnostics [role="tablist"] { display: flex; min-width: 0; gap: var(--workspace-space-1); }
