@@ -473,7 +473,8 @@ export function McpConnectionButton() {
                       <span style={{ minWidth: 0 }}>
                         <strong>{group.label}</strong>
                         <br />
-                        <small style={{ opacity: 0.72 }}>{group.description}</small>
+                        {/* Preflight makes `small` 80% of its parent: 9.6 px here without a size. */}
+                        <small style={{ opacity: 0.72, fontSize: "12px" }}>{group.description}</small>
                       </span>
                       <select
                         aria-label={`Tool group ${group.label}`}
