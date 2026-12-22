@@ -53,7 +53,17 @@ import { isProjectAiOff, subscribeAiPrivacy } from "./aiPrivacy";
 import { ChatGptConnect, CHATGPT_CONNECTION_CHANGED } from "./assistant/ChatGptConnect";
 import { ClaudeConnect, CLAUDE_CONNECTION_CHANGED } from "./assistant/ClaudeConnect";
 import { GeminiOAuthConnect, GEMINI_OAUTH_CONNECTION_CHANGED } from "./assistant/GeminiOAuthConnect";
-import { XRAY_MCP_CATALOG_VERSION } from "./assistant/mcpGovernance";
+import { useMcpGovernance, XRAY_MCP_CATALOG_VERSION } from "./assistant/mcpGovernance";
+import { BillableHoursWidget } from "./billing/BillableHoursWidget";
+import { useBillableHours } from "./billing/billableHoursStore";
+import {
+  decideComposerEnter,
+  dequeueProjectPrompt,
+  enqueuePrompt,
+  removeQueuedPrompt,
+  type QueuedPrompt,
+} from "./assistant/messageQueue";
+import { detectHost } from "./engine";
 import { CANVAS_FOCUS_EVENT } from "./canvasFocus";
 import { assistantProjectScopeMatches, assistantUiForProject, assistantUiForStoredProject, useLiveAssistant } from "./liveAssistantState";
 import { PROJECT_ACTIVITY_BUSY_MESSAGE, useProjectActivity, withProjectActivity } from "./projectActivity.ts";
@@ -158,10 +168,29 @@ export function LiveAssistant() {
   const togglePointer = useAssistantPointer((state) => state.toggleVisible);
   const monkey=useMonkeyRecorder();
   const [dismissedCommands,setDismissedCommands]=useState<string|null>(null);
+  const [queuedPrompts, setQueuedPrompts] = useState<QueuedPrompt[]>([]);
+  const lastEnterRef = useRef<number>(0);
+  const pendingInterruptRef = useRef<string | null>(null);
+  const mcpPlanMode = useMcpGovernance((state) => state.policy.planMode);
+  const setMcpPlanMode = useMcpGovernance((state) => state.setPlanMode);
+  const togglePlanMode = () => {
+    const next = !mcpPlanMode;
+    setMcpPlanMode(next);
+    if (detectHost() === "tauri") {
+      const policy = useMcpGovernance.getState().policy;
+      void import("@tauri-apps/api/core")
+        .then(({ invoke }) => invoke("xray_mcp_http_configure", { grantLevel: policy.grantLevel, planMode: next }))
+        .catch(() => {});
+    }
+  };
   const binary = useStudio((s) => s.activePlanBinary);
   const sheet = useStudio((s) => s.sheet);
   const hydrated = useStudio((s) => s.persistenceHydrated);
   const jobId = useStudio((s) => s.job.id);
+  const projectQueue = useMemo(
+    () => queuedPrompts.filter((item) => item.projectId === jobId),
+    [queuedPrompts, jobId],
+  );
   const aiOffForProject = useSyncExternalStore(
     subscribeAiPrivacy,
     () => isProjectAiOff(jobId),
@@ -666,7 +695,29 @@ export function LiveAssistant() {
       sendLock.current = false;
     }
   };
-  const sendMessage = () => sendText(assistantUiForProject(useLiveAssistant.getState(), jobId).draft);
+  const sendMessage = () => {
+    useBillableHours.getState().recordActivity(jobId, displayProjectName(jobName));
+    return sendText(assistantUiForProject(useLiveAssistant.getState(), jobId).draft);
+  };
+
+  // Auto-dispatch pending interrupt or next FIFO queued message once the active turn finishes.
+  const prevBusyRef = useRef(chat.busy);
+  useEffect(() => {
+    const wasBusy = prevBusyRef.current;
+    prevBusyRef.current = chat.busy;
+    if (!wasBusy || chat.busy || switching || projectActivityBusy) return;
+    const interruptText = pendingInterruptRef.current;
+    if (interruptText) {
+      pendingInterruptRef.current = null;
+      void sendText(interruptText);
+      return;
+    }
+    const { next, remaining } = dequeueProjectPrompt(queuedPrompts, jobId);
+    if (next) {
+      setQueuedPrompts(remaining);
+      void sendText(next.text);
+    }
+  }, [chat.busy, jobId, projectActivityBusy, queuedPrompts, switching]);
   /** Open the working canvas locally; no model request or project edit is needed. */
   const openCanvas = async () => {
     if (loading || chat.busy || switching) return;
@@ -1851,6 +1902,55 @@ export function LiveAssistant() {
           </div>}
           {/* [SC-20 permissions] begin: mode control (ask / edit freely / read only) and the per-call prompt */}
           {/* Disabled mid-turn: swapping provider would leave an in-flight request answering to one route and its tool calls to another. */}
+          <div className="assistant-plan-row">
+            <button
+              type="button"
+              className="assistant-plan-toggle"
+              data-testid="assistant-plan-mode-toggle"
+              aria-pressed={mcpPlanMode}
+              title="Plan mode: ask the assistant to plan steps before editing your project"
+              onClick={togglePlanMode}
+            >
+              <Sparkles size={13} aria-hidden="true" />
+              <span>Plan mode{mcpPlanMode ? " ON" : ""}</span>
+            </button>
+            {chat.busy && (
+              <span className="assistant-queue-interrupt-hint" data-testid="assistant-interrupt-hint">
+                Enter to queue · Double Enter to interrupt
+              </span>
+            )}
+          </div>
+          {projectQueue.length > 0 && (
+            <div className="assistant-queue-strip" role="region" aria-label="Queued messages" data-testid="assistant-queue-strip">
+              {projectQueue.map((item, idx) => (
+                <div className="assistant-queue-item" key={item.id}>
+                  <span className="assistant-queue-badge">{idx === 0 ? "Next" : `#${idx + 1}`}</span>
+                  <span className="assistant-queue-text" title={item.text}>{item.text}</span>
+                  <button
+                    type="button"
+                    className="assistant-queue-action"
+                    title="Interrupt current turn and send this now"
+                    onClick={() => {
+                      setQueuedPrompts((prev) => removeQueuedPrompt(prev, item.id));
+                      pendingInterruptRef.current = item.text;
+                      chat.stop();
+                    }}
+                  >
+                    Send now
+                  </button>
+                  <button
+                    type="button"
+                    className="assistant-queue-action"
+                    aria-label="Remove queued message"
+                    onClick={() => setQueuedPrompts((prev) => removeQueuedPrompt(prev, item.id))}
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+              <span className="assistant-queue-interrupt-hint">Double Enter to interrupt and send immediately</span>
+            </div>
+          )}
           <PermissionControls compact disabled={chat.busy || switching} projectControl={<ProjectStrip compact
             active={{id:jobId,name:displayProjectName(jobName)}} tabs={resolveTabs(tabs,registry,{id:jobId,name:jobName}).map(t => ({ ...t, name: displayProjectName(t.name) }))}
             disabled={switching || chat.busy || projectActivityBusy} onSelect={id=>void openProject(id)} onClose={closeProjectTab}
@@ -1906,15 +2006,19 @@ export function LiveAssistant() {
             <label className="sr-only" htmlFor="live-assistant-prompt">
               Message live assistant
             </label>
-            <small className="assistant-screen-context">Current X-Ray view is included when you send: visible controls and available drawing images.</small>
             <textarea
               ref={input}
               id="live-assistant-prompt"
               value={draft}
               maxLength={100000}
               rows={2}
-              placeholder="Ask anything about your project…"
-              disabled={switching || chat.busy || chat.loadingHistory || projectActivityBusy}
+              spellCheck={true}
+              autoComplete="on"
+              autoCorrect="on"
+              autoCapitalize="sentences"
+              enterKeyHint="send"
+              placeholder={chat.busy ? "Type next message… Enter to queue, Double Enter to interrupt" : "Ask anything about your project…"}
+              disabled={switching || chat.loadingHistory || projectActivityBusy}
               onPaste={(event) => {
                 const pasted = event.clipboardData.getData('text/plain');
                 const selected = event.currentTarget.selectionEnd - event.currentTarget.selectionStart;
@@ -1928,7 +2032,29 @@ export function LiveAssistant() {
                 if(event.key==='ArrowDown'&&dismissedCommands!==draft&&suggestSlashCommands(draft).length){event.preventDefault();document.querySelector<HTMLButtonElement>('.assistant-command-suggestions button')?.focus();return;}
                 if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();
-                  void sendMessage();
+                  const now = Date.now();
+                  const decision = decideComposerEnter({
+                    busy: chat.busy,
+                    draft,
+                    queuedForProject: projectQueue,
+                    now,
+                    lastEnterAt: lastEnterRef.current,
+                  });
+                  lastEnterRef.current = decision.nextLastEnterAt;
+                  if (decision.action === "send-now") {
+                    void sendMessage();
+                  } else if (decision.action === "enqueue" && decision.promptText) {
+                    setQueuedPrompts((prev) => enqueuePrompt(prev, jobId, decision.promptText!, now));
+                    useLiveAssistant.setState({ draft: "", draftProjectId: jobId });
+                  } else if (decision.action === "interrupt-and-send" && decision.promptText) {
+                    if (!draft.trim() && projectQueue[0]) {
+                      setQueuedPrompts((prev) => removeQueuedPrompt(prev, projectQueue[0]!.id));
+                    } else {
+                      useLiveAssistant.setState({ draft: "", draftProjectId: jobId });
+                    }
+                    pendingInterruptRef.current = decision.promptText;
+                    chat.stop();
+                  }
                 }
               }}
               onChange={(event) => useLiveAssistant.setState({ draft: event.target.value, draftProjectId: jobId })}
@@ -2039,9 +2165,11 @@ export function LiveAssistant() {
               <span className="assistant-composer-hint">
                 {readingImages
                   ? "Reading images…"
-                  : attachments.length + pendingFiles.length
-                    ? `${attachments.length + pendingFiles.length}/20 files`
-                    : "Enter to send"}
+                  : chat.busy
+                    ? "Enter to queue · Double Enter to interrupt"
+                    : attachments.length + pendingFiles.length
+                      ? `${attachments.length + pendingFiles.length}/20 files`
+                      : "Enter to send"}
               </span>
               {chat.busy ? (
                 <button
@@ -2100,7 +2228,7 @@ export function LiveAssistant() {
                 {meter.label}
               </span>
             )}
-            <p className="assistant-bottom-note">Review AI suggestions against your source drawings.</p>
+            <BillableHoursWidget compact />
           </div>
           </div>
           {/* [SC-18 composer chrome] end */}

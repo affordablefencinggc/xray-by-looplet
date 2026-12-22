@@ -6,6 +6,7 @@ import { useCurrentUserState } from "../lib/auth/use-current-user";
 import { authEnabled, signOut } from "../lib/auth/client";
 import { getDiscipline, listDisciplines } from "../lib/disciplines";
 import { UnitChoice } from "./UnitChoice";
+import { useBillableHours } from "./billing/billableHoursStore";
 
 const FramingSettingsSection = lazy(() =>
   import("./FramingSettings").then((mod) => ({ default: mod.FramingSettingsSection })),
@@ -94,6 +95,8 @@ export function SettingsRail({
     () => false,
   );
   const [aiOffKept, setAiOffKept] = useState(true);
+  const billableSettings = useBillableHours((state) => state.settings);
+  const updateBillableSettings = useBillableHours((state) => state.updateSettings);
   useEffect(() => { setAiOffKept(true); }, [settingsProjectId]);
   useEffect(() => {
     try { setWidths(readRailWidths(localStorage.getItem(RAIL_LAYOUT_KEY))); } catch { /* defaults */ }
@@ -200,6 +203,35 @@ export function SettingsRail({
             >
               Open model appearance
             </button>
+            <h3 style={{ marginTop: "18px" }}>Billable hours &amp; proof logs</h3>
+            <p>
+              Automatically tracks active project hours, stops after 15 minutes of inactivity, and saves per-project backend logs on this device.
+            </p>
+            <label style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+              <input
+                type="checkbox"
+                data-testid="settings-billable-visible"
+                checked={billableSettings.visible}
+                onChange={(e) => updateBillableSettings({ visible: e.target.checked })}
+              />
+              <span>Show Billable Hours tracker in the bottom-right footer</span>
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+              <input
+                type="checkbox"
+                checked={billableSettings.captureProofEvery20m}
+                onChange={(e) => updateBillableSettings({ captureProofEvery20m: e.target.checked })}
+              />
+              <span>Embed a workspace proof screenshot every 20 minutes</span>
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <input
+                type="checkbox"
+                checked={billableSettings.allowConcurrentAutopilot}
+                onChange={(e) => updateBillableSettings({ allowConcurrentAutopilot: e.target.checked })}
+              />
+              <span>Allow concurrent multi-project billing in Autopilot mode</span>
+            </label>
           </>
         )}
         {section === "About this build" && <AboutBuildSection />}

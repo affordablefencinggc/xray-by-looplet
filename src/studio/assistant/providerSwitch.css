@@ -85,10 +85,66 @@
   outline-offset: -2px;
 }
 .assistant-provider-check {
-  width: 14px;
-  flex: 0 0 14px;
+  width: 16px;
+  flex: 0 0 16px;
   padding-top: 2px;
-  color: var(--color-action, #075985);
+  margin-left: auto;
+  color: #0f4c5c;
+}
+.assistant-provider-brand-wrap {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: rgba(28, 24, 18, 0.04);
+  margin-top: 1px;
+}
+.workbench[data-skin="navy"] .assistant-provider-brand-wrap {
+  background: rgba(255, 255, 255, 0.06);
+}
+.live-assistant .assistant-provider-option:nth-child(odd) {
+  background: var(--assistant-zebra-odd, #f3f1ec);
+}
+.live-assistant .assistant-provider-option:nth-child(even) {
+  background: var(--color-card, #ffffff);
+}
+.live-assistant .assistant-provider-option:hover {
+  background: var(--assistant-soft, #ebe7de);
+}
+.live-assistant .assistant-provider-option.is-active {
+  background: rgba(15, 76, 92, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(15, 76, 92, 0.25);
+}
+.workbench[data-skin="navy"] .live-assistant .assistant-provider-option:nth-child(odd) {
+  background: #2a2d29;
+}
+.workbench[data-skin="navy"] .live-assistant .assistant-provider-option:nth-child(even) {
+  background: #222421;
+}
+.workbench[data-skin="navy"] .live-assistant .assistant-provider-option.is-active {
+  background: rgba(56, 189, 248, 0.16);
+}
+.model-brand-font-claude,
+.model-brand-font-claude strong {
+  font-family: "Copernicus", Georgia, "Times New Roman", serif;
+  letter-spacing: -0.01em;
+}
+.model-brand-font-chatgpt,
+.model-brand-font-chatgpt strong {
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+.model-brand-font-gemini,
+.model-brand-font-gemini strong {
+  font-family: "Google Sans", "Product Sans", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+.model-brand-font-minimax,
+.model-brand-font-minimax strong {
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.01em;
 }
 .assistant-provider-text {
   display: flex;

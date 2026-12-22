@@ -247,20 +247,43 @@ html[data-skin="navy"] .live-assistant-launcher {
 }
 .live-assistant-icon.assistant-pointer-toggle {
   position: relative;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 4px;
+  border-radius: 7px;
+  background: #f1f2f4;
+  border: 1px solid rgba(28, 24, 18, 0.08);
+  color: #475569;
+}
+.live-assistant-icon.assistant-pointer-toggle:hover {
+  background: #e5e7eb;
+  color: #1e293b;
 }
 .live-assistant-icon.assistant-pointer-toggle.is-on {
-  color: #b45309;
-  background: rgba(245, 158, 11, 0.12);
+  color: #334155;
+  background: #eef0f2;
+  border-color: rgba(15, 76, 92, 0.22);
 }
 .live-assistant-icon.assistant-pointer-toggle.is-on::after {
   content: "";
   position: absolute;
-  top: 9px;
-  right: 9px;
+  top: 4px;
+  right: 4px;
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #f59e0b;
+  background: #16a34a;
+  box-shadow: 0 0 0 1.5px #eef0f2;
+}
+.workbench[data-skin="navy"] .live-assistant-icon.assistant-pointer-toggle {
+  background: #2d302c;
+  border-color: #3d413b;
+  color: #cbd5e1;
+}
+.workbench[data-skin="navy"] .live-assistant-icon.assistant-pointer-toggle.is-on::after {
+  box-shadow: 0 0 0 1.5px #2d302c;
 }
 .live-assistant-icon.assistant-pointer-toggle.is-off {
   opacity: 0.55;
@@ -603,40 +626,168 @@ html[data-skin="navy"] .live-assistant-launcher {
 }
 .assistant-add-menu {
   position: absolute;
-  bottom: 48px;
+  bottom: 46px;
   left: 0;
-  width: 244px;
-  max-width: calc(100vw - 60px);
-  max-height: 260px;
-  overflow: auto;
-  z-index: 8;
+  width: 264px;
+  max-width: calc(100vw - 40px);
+  max-height: min(76vh, 540px);
+  overflow-y: auto;
+  z-index: 98;
   padding: 5px;
-  border: 1px solid var(--assistant-line);
+  border: 1px solid var(--assistant-edge, var(--assistant-line));
   border-radius: 13px;
   background: var(--color-card, #ffffff);
-  box-shadow: 0 8px 25px rgb(28 24 18 / 14%);
+  box-shadow: 0 14px 36px rgb(28 24 18 / 18%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .assistant-add-menu button {
   display: flex;
   gap: 10px;
   align-items: center;
   width: 100%;
-  min-height: 40px;
-  padding: 8px 10px;
+  min-height: 38px;
+  padding: 8px 11px;
   border: 0;
-  border-radius: 7px;
-  background: transparent;
+  border-radius: 8px;
+  background: var(--color-card, #ffffff);
   text-align: left;
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 120ms ease;
+}
+.assistant-add-menu button:nth-child(odd) {
+  background: var(--assistant-zebra-odd, #f3f1ec);
+}
+.assistant-add-menu button:nth-child(even) {
+  background: var(--color-card, #ffffff);
 }
 .assistant-add-menu button:hover {
-  background: var(--assistant-soft);
+  background: var(--assistant-soft, #e8e4da);
+}
+.workbench[data-skin="navy"] .assistant-add-menu button:nth-child(odd) {
+  background: #2b2e2a;
+}
+.workbench[data-skin="navy"] .assistant-add-menu button:nth-child(even) {
+  background: #232522;
+}
+.workbench[data-skin="navy"] .assistant-add-menu button:hover {
+  background: #353934;
 }
 .assistant-add-menu .assistant-new-chat {
   border-top: 1px solid var(--assistant-line);
-  border-radius: 0 0 7px 7px;
+  border-radius: 0 0 8px 8px;
   margin-top: 4px;
-  padding-top: 12px;
+  padding-top: 11px;
+}
+
+/* Plan Mode toggle pill above composer, Queued message strip, and clean hidden capture toggle */
+.assistant-plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+.live-assistant .assistant-plan-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--assistant-line, #d4cbb8);
+  border-radius: 999px;
+  background: var(--color-card, #ffffff);
+  color: var(--assistant-ink, #1c1812);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.live-assistant .assistant-plan-toggle[aria-pressed="true"] {
+  background: #0f4c5c;
+  border-color: #0f4c5c;
+  color: #ffffff;
+}
+.workbench[data-skin="navy"] .live-assistant .assistant-plan-toggle {
+  background: #262825;
+  border-color: #383b36;
+  color: #e5e7eb;
+}
+.workbench[data-skin="navy"] .live-assistant .assistant-plan-toggle[aria-pressed="true"] {
+  background: #0f766e;
+  border-color: #14b8a6;
+  color: #ffffff;
+}
+.assistant-queue-strip {
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid rgba(15, 76, 92, 0.22);
+  border-radius: 10px;
+  background: rgba(15, 76, 92, 0.05);
+}
+.assistant-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  min-width: 0;
+}
+.assistant-queue-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #0f4c5c;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+.assistant-queue-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.assistant-queue-interrupt-hint {
+  font-size: 11px;
+  color: var(--assistant-muted, #6b6256);
+}
+.live-assistant .assistant-queue-action {
+  border: 1px solid var(--assistant-line, #d4cbb8);
+  border-radius: 6px;
+  background: var(--color-card, #ffffff);
+  color: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.assistant-hidden-captures {
+  margin-top: 6px;
+  border: 1px solid var(--assistant-line, #e5e1d8);
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: var(--assistant-soft, #f6f4ef);
+  font-size: 12px;
+}
+.assistant-hidden-captures > summary {
+  cursor: pointer;
+  color: var(--assistant-muted, #6b6256);
+  font-weight: 500;
+}
+.assistant-hidden-captures-grid {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+.workbench[data-skin="navy"] .assistant-hidden-captures {
+  background: #272926;
+  border-color: #383b36;
 }
 .assistant-drawer-heading {
   display: flex;

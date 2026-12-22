@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Cpu } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { PROVIDERS, useAssistantProvider, type AssistantProvider } from "./provider";
+import { ModelBrandIcon, providerBrandFontClass } from "./ModelBrandIcon";
 import "./providerSwitch.css";
 
 const nativeBuild = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -24,9 +25,14 @@ export function ProviderOptions({ provider, native, disabled, onChoose }: {
         aria-checked={entry.provider === provider} disabled={disabled}
         className={`assistant-provider-option${entry.provider === provider ? " is-active" : ""}`}
         onClick={() => { if (!disabled) onChoose(entry.provider); }}>
-        <span className="assistant-provider-check">{entry.provider === provider && <Check size={13} />}</span>
-        <span className="assistant-provider-text"><strong>{entry.label}</strong>
-          <span>{providerHint(entry.provider, native)}</span></span>
+        <span className="assistant-provider-brand-wrap">
+          <ModelBrandIcon provider={entry.provider} size={17} />
+        </span>
+        <span className={`assistant-provider-text ${providerBrandFontClass(entry.provider)}`}>
+          <strong>{entry.label}</strong>
+          <span>{providerHint(entry.provider, native)}</span>
+        </span>
+        <span className="assistant-provider-check">{entry.provider === provider && <Check size={14} />}</span>
       </button>;
     })}
   </div>;
@@ -80,8 +86,8 @@ export function ProviderSwitch({ disabled = false }: { disabled?: boolean }) {
       disabled={disabled}
       onClick={() => setOpen((value) => !value)}
     >
-      <Cpu size={13} />
-      <span className="assistant-provider-name">{active.label}</span>
+      <ModelBrandIcon provider={active.provider} size={14} />
+      <span className={`assistant-provider-name ${providerBrandFontClass(active.provider)}`}>{active.label}</span>
       <ChevronDown size={12} />
     </button>
     {open && (

@@ -313,11 +313,22 @@ export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, ent
               : <ReplyBlocks text={entry.text} disabled={locked} onReply={quote => quoteIntoComposer(quote)} onReference={id => void referenceEntityById(id)} />}
           </>}
         {entry.kind === 'tool' && entry.toolName === 'search_standards_library' && !entry.failed && onSelectNcc && <NccResultCards receipt={entry.text} selected={selectedNcc} disabled={locked} onSelect={onSelectNcc} />}
-        {entry.images?.map((image, index) => <figure key={index}>
-          <img src={`data:${image.mimeType};base64,${image.data}`} alt={entry.kind === 'user' ? `Attached reference ${index + 1}` : `Assistant tool image ${index + 1}`} />
-          <figcaption>{entry.kind === 'user' ? 'Attached reference' : 'Image result'}</figcaption>
-          {entry.kind !== 'user' && onAttachImage && <button type="button" className="assistant-pill assistant-image-reference" aria-label={`Use image ${index + 1} as reference`} disabled={locked} onClick={() => onAttachImage(image)}>Use as reference</button>}
-        </figure>)}
+        {!!entry.images?.length && (
+          <details className="assistant-hidden-captures" data-testid="assistant-hidden-captures">
+            <summary>
+              {entry.kind === 'user'
+                ? `${entry.images.length} attached ${entry.images.length === 1 ? 'image' : 'images'} (hidden for clean chat — click to view)`
+                : `${entry.images.length} captured ${entry.images.length === 1 ? 'screenshot' : 'screenshots'} (hidden — click to view)`}
+            </summary>
+            <div className="assistant-hidden-captures-grid">
+              {entry.images.map((image, index) => <figure key={index}>
+                <img src={`data:${image.mimeType};base64,${image.data}`} alt={entry.kind === 'user' ? `Attached reference ${index + 1}` : `Assistant tool image ${index + 1}`} />
+                <figcaption>{entry.kind === 'user' ? 'Attached reference' : 'Image result'}</figcaption>
+                {entry.kind !== 'user' && onAttachImage && <button type="button" className="assistant-pill assistant-image-reference" aria-label={`Use image ${index + 1} as reference`} disabled={locked} onClick={() => onAttachImage(image)}>Use as reference</button>}
+              </figure>)}
+            </div>
+          </details>
+        )}
         {!!entry.sources?.length && <ul className="assistant-sources" aria-label="Web sources">{entry.sources.map((source, index) => <li key={`${source.url}-${index}`}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title || source.url}</a></li>)}</ul>}
         {reply && (reply.options.length > 0 || (last && reply.questions.length > 0)) && <ReplyOptions key={`${entry.id}-${last}`} options={reply.options} stale={!last} inline={last} disabled={locked} onAction={onAction} />}
         {entry.kind !== 'tool' && <small className="assistant-message-time">{entry.timestamp ? <time dateTime={entry.timestamp} title={new Date(entry.timestamp).toLocaleString()}>{new Date(entry.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</time> : 'Time not recorded'}</small>}

@@ -2,6 +2,7 @@
 //! Command contract from `xray-by-looplet/desktop/README.md` "Embedding in Looplet".
 
 mod assistant_ai;
+mod billable_log;
 mod bundled_engine;
 mod cad;
 mod chatgpt;
@@ -1287,6 +1288,8 @@ pub fn run() {
             plan_trace::xray_plan_trace,
             plan_trace::xray_source_geometry,
             plan_trace::xray_plan_trace_cancel,
+            billable_log::xray_billable_log_save,
+            billable_log::xray_billable_log_list,
             voice::xray_voice_status,
             voice::xray_voice_request,
             xray_material_ai_status,

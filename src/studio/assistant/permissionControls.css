@@ -125,8 +125,59 @@
   font-size: 12px; color: var(--assistant-ink, #1c1812); background: var(--assistant-soft, #f3ece0);
   text-overflow: ellipsis;
 }
-.assistant-project-compact { display: flex; align-items: center; min-width: 112px; flex: 1 1 128px; gap: 2px; }
-.live-assistant .assistant-project-compact button { width: 32px; height: 32px; padding: 0; border: 0; background: transparent; flex-shrink: 0; }
+.assistant-project-compact {
+  display: inline-flex;
+  align-items: center;
+  min-width: 118px;
+  flex: 1 1 132px;
+  height: 32px;
+  border: 1px solid var(--assistant-line, #d4cbb8);
+  border-radius: 8px;
+  background: var(--assistant-soft, #f3f1ec);
+  overflow: hidden;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.assistant-project-compact:focus-within {
+  border-color: #0f4c5c;
+  box-shadow: 0 0 0 2px rgba(15, 76, 92, 0.14);
+}
+.live-assistant .is-compact .assistant-project-compact select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  min-height: 30px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0 6px 0 9px;
+}
+.live-assistant .assistant-project-compact button {
+  width: 28px;
+  min-width: 28px;
+  height: 30px;
+  min-height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--assistant-line, #d4cbb8);
+  border-radius: 0;
+  background: transparent;
+  color: var(--assistant-muted, #6b6256);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.live-assistant .assistant-project-compact button:hover:not(:disabled) {
+  background: rgba(28, 24, 18, 0.07);
+  color: var(--assistant-ink, #1c1812);
+}
+.workbench[data-skin="navy"] .assistant-project-compact {
+  background: #262825;
+  border-color: #383b36;
+}
+.workbench[data-skin="navy"] .live-assistant .assistant-project-compact button {
+  border-left-color: #383b36;
+}
 .is-compact .assistant-provider { margin-left: auto; flex: 0 0 auto; }
 .live-assistant .is-compact .assistant-provider-button { height: 32px; min-height: 32px; padding: 0 8px; font-size: 12px; }
 @media (pointer: coarse) {

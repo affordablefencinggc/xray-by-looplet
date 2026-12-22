@@ -61,6 +61,7 @@ import { landingPane, loadRolePreset } from "./rolePreset";
 import { isPaletteShortcut } from "./paletteCommands";
 import { handleStudioKeyDown, isPlanCanvasFocused, isSingleCharShortcutEvent, shouldIgnoreShortcuts } from "./shortcuts";
 import { WorkspaceDiagnostics } from "./WorkspaceDiagnostics.tsx";
+import { BillableHoursWidget } from "./billing/BillableHoursWidget";
 import { ProjectPlanSwitcher } from "./ProjectPlanSwitcher";
 import { ProjectLibrary } from "./ProjectLibrary";
 import { ProjectBackups } from "./ProjectBackups";
@@ -1471,7 +1472,12 @@ function StudioContent() {
             </>
           )}
           </div>
-          <WorkspaceDiagnostics />
+          <div className="xray-workbench-footer-bar">
+            <div className="min-w-0 flex-1">
+              <WorkspaceDiagnostics />
+            </div>
+            <BillableHoursWidget />
+          </div>
         </main>
 
         {!sourceTakeoffActive && ["review", "proof", "cost", "components"].includes(s.pane) && <RightRail />}
