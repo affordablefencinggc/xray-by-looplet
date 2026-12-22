@@ -436,7 +436,7 @@ export function evaluateSiteCompliance(
         category: "setback",
         severity: "fail",
         title: `${outsideSet.size} element(s) extend outside surveyed lot boundary`,
-        detail: `Move authored geometry inside ${survey.lotPlan || "the surveyed parcel"} (${[...outsideSet].slice(0, 4).join(", ")}).`,
+        detail: `Move authored geometry inside ${survey.lotPlan || "the surveyed parcel"} (${[...outsideSet].slice(0, 4).join(", ")}${outsideSet.size > 4 ? "…" : ""}).`,
       });
     } else if (setbackSet.size > 0) {
       setbackViolations = setbackSet.size;
@@ -445,7 +445,7 @@ export function evaluateSiteCompliance(
         category: "setback",
         severity: "fail",
         title: `Setback clearance ${Math.round(minClearanceMm)} mm is under ${minReqSetbackMm} mm minimum setback`,
-        detail: `${setbackSet.size} element(s) sit closer than the ${minReqSetbackMm} mm minimum boundary setback (${[...setbackSet].slice(0, 4).join(", ")}).`,
+        detail: `${setbackSet.size} element(s) sit closer than the ${minReqSetbackMm} mm minimum boundary setback (${[...setbackSet].slice(0, 4).join(", ")}${setbackSet.size > 4 ? "…" : ""}).`,
       });
     }
   }

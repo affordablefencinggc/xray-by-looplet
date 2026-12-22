@@ -112,6 +112,15 @@ test("Gate H1 stays HELD when survey is unsigned and detects site-cover eave exc
   assert.ok((report.minTrimPerimeterFor450MmEaveM ?? 0) > 30);
 });
 
+test("a cut-off element list in a setback or boundary finding says it is cut off", () => {
+  const survey = { ...createLot412BenchmarkDraft("proj-c1"), surveySigned: true, surveyorRef: "Cadastral Cert #412" };
+  // Four walls and a slab hard against the corner: five elements, only four names.
+  const tight = evaluateSiteCompliance(survey, projectWithBox("proj-c1", 0, 0, 8000, 8000));
+  assert.match(tight.findings.find((f) => f.id === "setback-encroachment")?.detail ?? "", /^5 element\(s\) .*…\)\.$/);
+  const outside = evaluateSiteCompliance(survey, projectWithBox("proj-c1", -20000, 0, -12000, 8000));
+  assert.match(outside.findings.find((f) => f.id === "boundary-outside")?.detail ?? "", /…\)\.$/);
+});
+
 test("TPZ zero-works encroachment, Energex easement overlap, and compliant signed lot pass", () => {
   const survey = { ...createLot412BenchmarkDraft("proj-c1"), surveySigned: true, surveyorRef: "Cadastral Cert #412" };
 
