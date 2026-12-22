@@ -1,5 +1,6 @@
 import { safeErrorText } from "../lib/credentialShapes";
 import { McpConnectionButton } from './McpConnectionButton';
+import { VideoCallHeaderButton } from './videoCall/VideoCallStudioModal';
 import { startNativeMcpHttpBridge } from './assistant/mcpHttpBridge';
 import { createHydrationPaneGuard } from './hydrationNavigation';
 import { PrintedScaleAction } from './PrintedScaleAction';
@@ -1169,7 +1170,10 @@ function StudioContent() {
               </button>
             </>
           ) : (
-            <McpConnectionButton />
+            <>
+              <VideoCallHeaderButton />
+              <McpConnectionButton />
+            </>
           )}
           <button type="button" className="pill" aria-haspopup="dialog" title="Find a screen or action (Ctrl+K)" onClick={() => setPaletteOpen(true)}>Commands <kbd>Ctrl+K</kbd></button>
           <button type="button" className="pill" aria-pressed={settingsOpen} onClick={() => setSettingsOpen(v=>!v)}>Settings</button>
