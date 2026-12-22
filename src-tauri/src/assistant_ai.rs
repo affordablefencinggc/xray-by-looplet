@@ -539,8 +539,8 @@ mod tests {
     /// SAFETY_MANUAL.len() + 1 + COMPOSED_BRIEF_LEN; the pinned assertion computes exactly that
     /// right-hand side, so a failure reports the figure to paste as the `left:` value it prints.
     // Pinned against build-assistant-context.mjs --check and the web manual.
-    const COMPOSED_BRIEF_LEN: usize = 11946;
-    const SYSTEM_INSTRUCTION_LEN: usize = 14778;
+    const COMPOSED_BRIEF_LEN: usize = 11839;
+    const SYSTEM_INSTRUCTION_LEN: usize = 14671;
     #[test]
     fn system_instruction_appends_the_brief_to_the_safety_manual() {
         let instruction: &str = SYSTEM_INSTRUCTION.as_str();
@@ -592,7 +592,7 @@ mod tests {
         use sha2::{Digest, Sha256};
         assert_eq!(
             format!("{:x}", Sha256::digest(instruction.as_bytes())),
-            "a5df50ab18bbecdd2109970e1866d95ad9643cd9bd2a7bac28ac7766ca2e7ef5"
+            "676f5304229b85749388fc7a94406057798819794c3c293f085e3d6b56467f72"
         );
         // Every section must actually reach the instruction, in the fixed composition order
         // build-assistant-context.mjs pins, so a reordered or missing include_str! is caught.
