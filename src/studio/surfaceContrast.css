@@ -143,3 +143,55 @@
 .workbench[data-skin="navy"] .save-chip[data-save-state="error"] {
   color: #f0a49b;
 }
+
+/* Charcoal: several panels paint their own light boxes for the cream theme while the ink turns light, so text sat
+   near-white on white. Every rule here is scoped to the charcoal theme; the cream theme is unchanged. */
+.workbench[data-skin="navy"] .arch-engineering-panel {
+  --eng-card: var(--color-card);
+  --eng-head: var(--color-selected);
+  --eng-ink: var(--color-ink);
+  --eng-safe: #8fd1a6;
+  --eng-warn: var(--color-warn);
+  --eng-fail: var(--color-danger);
+}
+.workbench[data-skin="navy"] .architect-workspace :is(.sr-panel, .arch-ai, .arch-sheet-layout) {
+  background: var(--color-bg);
+  border-color: var(--color-line);
+}
+.workbench[data-skin="navy"] .architect-workspace :is(.sr-card, .sr-saved, .sr-comparison, .arch-ai-review, .arch-issue-set .arch-issue-list label) {
+  background: var(--color-card);
+  border-color: var(--color-line);
+}
+.workbench[data-skin="navy"] .architect-workspace .sr-chips details { background: var(--color-card); }
+.workbench[data-skin="navy"] .architect-workspace .sr-panel :is(summary, .of-finding) { color: var(--color-ink); }
+.workbench[data-skin="navy"] .architect-workspace .sr-panel :is(label, .of-foot, .sr-saved-header span, .sr-results a) { color: var(--color-muted); }
+.workbench[data-skin="navy"] .architect-workspace .sr-panel [role="alert"] { color: var(--color-danger); }
+.workbench[data-skin="navy"] .architect-workspace .sr-panel [data-routing-result="incomplete"] strong { color: var(--color-warn); }
+.workbench[data-skin="navy"] .architect-workspace :is(.arch-geojson-limit, .arch-layer-name small, .arch-issue-set .arch-issue-list small, .arch-plot-role small, .arch-plot-field) { color: var(--color-muted); }
+.workbench[data-skin="navy"] .architect-workspace .arch-sheet-empty,
+.workbench[data-skin="navy"] .architect-workspace :is(.arch-issue-history-control, .arch-revision-delta-control) summary small { color: var(--color-muted) !important; }
+.workbench[data-skin="navy"] .site-findings-list li.is-hold { background: rgba(214, 185, 103, 0.14); }
+.workbench[data-skin="navy"] .site-findings-list li.is-fail,
+.workbench[data-skin="navy"] .site-survey-banner.is-fail { background: rgba(225, 141, 132, 0.14); }
+.workbench[data-skin="navy"] .site-findings-list li:is(.is-hold, .is-fail) p { color: var(--color-ink); }
+
+.workbench[data-skin="navy"] .qt-section { background: var(--color-card); }
+.workbench[data-skin="navy"] [data-testid="qt-assembly-empty-row"] td { color: var(--color-muted) !important; }
+.workbench[data-skin="navy"] .qt-card { background: var(--color-paper); }
+.workbench[data-skin="navy"] .qt-section .qt-formula-code { color: var(--color-ink); }
+.workbench[data-skin="navy"] .qt-section .qt-badge.is-derived { color: #8fd1c5; }
+.workbench[data-skin="navy"] .qt-section .qt-badge.is-override { color: var(--color-warn); }
+.workbench[data-skin="navy"] .qt-section .qt-badge.is-stale { color: var(--color-danger); }
+
+/* The model check paints its rows and scope table with inline or light colours; its component is left as it is. */
+.workbench[data-skin="navy"] .model-check li { background: rgba(255, 255, 255, 0.07); }
+.workbench[data-skin="navy"] [data-testid="scope-checklist-panel"] div:has(> table) { background: var(--color-card) !important; }
+.workbench[data-skin="navy"] [data-testid="scope-checklist-panel"] tr[data-scope-trade] td:nth-child(3) { color: var(--color-muted) !important; }
+.workbench[data-skin="navy"] [data-testid="scope-checklist-panel"] tr[data-scope-status] td:nth-child(2) { color: var(--color-muted) !important; }
+.workbench[data-skin="navy"] [data-testid="scope-checklist-panel"] tr[data-scope-status="unresolved"] td:nth-child(2),
+.workbench[data-skin="navy"] [data-testid="scope-checklist-summary"] { color: var(--color-danger) !important; }
+.workbench[data-skin="navy"] [data-testid="scope-checklist-panel"] tr:is([data-scope-status="measured"], [data-scope-status="priced"]) td:nth-child(2),
+.workbench[data-skin="navy"] [data-testid="scope-checklist-panel"]:not(:has(tr[data-scope-status="unresolved"])) [data-testid="scope-checklist-summary"] { color: #8fd1a6 !important; }
+
+.workbench[data-skin="navy"] .export-log .export-signoff-form { background: transparent; }
+.workbench[data-skin="navy"] .workflow-context .viewer-ribbon-slot > button { color: var(--color-ink); }

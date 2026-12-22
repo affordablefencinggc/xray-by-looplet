@@ -82,7 +82,7 @@ export function EngineeringAnalysisPanel({
     >
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
         <div>
-          <h3 style={{ margin: 0, fontSize: "16px", color: "#12261e" }}>
+          <h3 style={{ margin: 0, fontSize: "16px", color: "var(--eng-ink, #12261e)" }}>
             Live Engineering Physics &amp; AIQS Elemental Cost Plan
           </h3>
           <p style={{ margin: "2px 0 0", fontSize: "12px", opacity: 0.78 }}>
@@ -148,7 +148,7 @@ export function EngineeringAnalysisPanel({
           flexWrap: "wrap",
           gap: "12px",
           padding: "10px 12px",
-          background: "#fff",
+          background: "var(--eng-card, #fff)",
           borderRadius: "8px",
           border: "1px solid var(--color-line, #d8d5cc)",
           fontSize: "12px",
@@ -246,7 +246,7 @@ export function EngineeringAnalysisPanel({
 
       {/* 4 Live KPI Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "10px" }}>
-        <article style={{ background: "#fff", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d8d5cc)" }}>
+        <article style={{ background: "var(--eng-card, #fff)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d8d5cc)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
             <strong style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.04em", opacity: 0.72 }}>Structural (AS/NZS)</strong>
             <span
@@ -263,7 +263,7 @@ export function EngineeringAnalysisPanel({
               {overallStatus}
             </span>
           </div>
-          <div style={{ fontSize: "18px", fontWeight: 700, color: "#12261e" }}>
+          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--eng-ink, #12261e)" }}>
             {nothingChecked ? "No members checked" : `Max DCR ${Math.max(structural.summary.maxColumnDcr, structural.summary.maxPierDcr, structural.summary.maxBeamDcr).toFixed(2)}`}
           </div>
           <div style={{ fontSize: "12px", opacity: 0.8, marginTop: "4px", display: "grid", gap: "2px" }}>
@@ -272,7 +272,7 @@ export function EngineeringAnalysisPanel({
           </div>
         </article>
 
-        <article style={{ background: "#fff", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d8d5cc)" }}>
+        <article style={{ background: "var(--eng-card, #fff)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d8d5cc)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
             <strong style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.04em", opacity: 0.72 }}>NCC Egress (2D Dijkstra)</strong>
             <span
@@ -288,7 +288,7 @@ export function EngineeringAnalysisPanel({
               {egress.summary.overallStatus}
             </span>
           </div>
-          <div style={{ fontSize: "18px", fontWeight: 700, color: "#12261e" }}>
+          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--eng-ink, #12261e)" }}>
             {Number.isFinite(egress.summary.worstTravelDistanceM)
               ? `${egress.summary.worstTravelDistanceM.toFixed(2)} m worst path`
               : `No exit on ${floorsWithoutExit} floor${floorsWithoutExit === 1 ? "" : "s"}`}
@@ -299,7 +299,7 @@ export function EngineeringAnalysisPanel({
           </div>
         </article>
 
-        <article style={{ background: "#fff", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d8d5cc)" }}>
+        <article style={{ background: "var(--eng-card, #fff)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d8d5cc)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
             <strong style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.04em", opacity: 0.72 }}>MEP Physics &amp; Risers</strong>
             <span
@@ -315,7 +315,7 @@ export function EngineeringAnalysisPanel({
               {mep.summary.overallStatus}
             </span>
           </div>
-          <div style={{ fontSize: "18px", fontWeight: 700, color: "#12261e" }}>
+          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--eng-ink, #12261e)" }}>
             {Math.round(mep.summary.chillerPlantKwWithN1).toLocaleString()} kW · {Math.round(mep.summary.electricalMaxDemandKva).toLocaleString()} kVA
           </div>
           <div style={{ fontSize: "12px", opacity: 0.8, marginTop: "4px", display: "grid", gap: "2px" }}>
@@ -324,14 +324,14 @@ export function EngineeringAnalysisPanel({
           </div>
         </article>
 
-        <article style={{ background: "#fff", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d8d5cc)" }}>
+        <article style={{ background: "var(--eng-card, #fff)", padding: "12px", borderRadius: "8px", border: "1px solid var(--color-line, #d8d5cc)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
             <strong style={{ fontSize: "12px", textTransform: "uppercase", letterSpacing: "0.04em", opacity: 0.72 }}>AIQS Shell &amp; Core</strong>
-            <span style={{ fontSize: "11px", fontWeight: 600, color: "#14532d" }}>
+            <span style={{ fontSize: "11px", fontWeight: 600, color: "var(--eng-safe, #14532d)" }}>
               NLA {qs.metrics.netToGrossPercent.toFixed(1)}%
             </span>
           </div>
-          <div style={{ fontSize: "18px", fontWeight: 700, color: "#12261e" }}>
+          <div style={{ fontSize: "18px", fontWeight: 700, color: "var(--eng-ink, #12261e)" }}>
             {formatAudCompact(qs.totals.totalIncGstAud)} inc GST
           </div>
           <div style={{ fontSize: "12px", opacity: 0.8, marginTop: "4px", display: "grid", gap: "2px" }}>
@@ -342,13 +342,13 @@ export function EngineeringAnalysisPanel({
       </div>
 
       {/* Member Utilisation Table */}
-      <div style={{ background: "#fff", borderRadius: "8px", border: "1px solid var(--color-line, #d8d5cc)", padding: "12px" }}>
+      <div style={{ background: "var(--eng-card, #fff)", borderRadius: "8px", border: "1px solid var(--color-line, #d8d5cc)", padding: "12px" }}>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "10px" }}>
           <strong style={{ fontSize: "13px" }}>
             Structural Member Utilisation ({counts.total} checked ·{" "}
-            <span style={{ color: "#15803d" }}>{counts.safe} safe</span> ·{" "}
-            <span style={{ color: "#d97706" }}>{counts.warn} high</span> ·{" "}
-            <span style={{ color: "#dc2626" }}>{counts.fail} critical/fail</span>)
+            <span style={{ color: "var(--eng-safe, #15803d)" }}>{counts.safe} safe</span> ·{" "}
+            <span style={{ color: "var(--eng-warn, #d97706)" }}>{counts.warn} high</span> ·{" "}
+            <span style={{ color: "var(--eng-fail, #dc2626)" }}>{counts.fail} critical/fail</span>)
           </strong>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
             {(["all", "fail", "Column", "Beam", "Bored Pier"] as const).map((k) => (
@@ -367,7 +367,7 @@ export function EngineeringAnalysisPanel({
         </div>
 
         {piersNotAssessed > 0 && (
-          <p data-testid="eng-piers-not-assessed" style={{ margin: "0 0 10px", fontSize: "12px", lineHeight: 1.45, color: "#92400e" }}>
+          <p data-testid="eng-piers-not-assessed" style={{ margin: "0 0 10px", fontSize: "12px", lineHeight: 1.45, color: "var(--eng-warn, #92400e)" }}>
             <strong>{piersNotAssessed} {piersNotAssessed === 1 ? "pier" : "piers"} not assessed:</strong> {unassessedNames}{piersNotAssessed > 8 ? ` and ${piersNotAssessed - 8} more` : ""}. No column within {PIER_COLUMN_REACH_MM / 1000} m above, so there is no load to check against. Wall and slab loads are not carried to piers by this check.
           </p>
         )}
@@ -380,7 +380,7 @@ export function EngineeringAnalysisPanel({
           <div style={{ overflowX: "auto", maxHeight: "300px", overflowY: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
               <thead>
-                <tr style={{ textAlign: "left", borderBottom: "1px solid var(--color-line, #d8d5cc)", background: "#f7f5ef" }}>
+                <tr style={{ textAlign: "left", borderBottom: "1px solid var(--color-line, #d8d5cc)", background: "var(--eng-head, #f7f5ef)" }}>
                   <th style={{ padding: "6px 8px" }}>Member</th>
                   <th style={{ padding: "6px 8px" }}>Level</th>
                   <th style={{ padding: "6px 8px" }}>Section</th>
