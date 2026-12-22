@@ -11,9 +11,10 @@ import ts from 'typescript';
 const here = dirname(fileURLToPath(import.meta.url));
 mkdirSync(resolve('node_modules/.cache'), { recursive: true });
 const dir = mkdtempSync(resolve('node_modules/.cache/provider-ui-'));
-for (const name of ['ProviderSwitch.tsx', 'provider.ts']) {
+for (const name of ['ProviderSwitch.tsx', 'provider.ts', 'ModelBrandIcon.tsx']) {
   const source = readFileSync(join(here, name), 'utf8').replace('import "./providerSwitch.css";', '');
-  writeFileSync(join(dir, name === 'provider.ts' ? 'provider.js' : 'ProviderSwitch.cjs'), ts.transpileModule(source, {
+  const outName = name === 'provider.ts' ? 'provider.js' : name === 'ModelBrandIcon.tsx' ? 'ModelBrandIcon.js' : 'ProviderSwitch.cjs';
+  writeFileSync(join(dir, outName), ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX }, fileName: name,
   }).outputText);
 }
