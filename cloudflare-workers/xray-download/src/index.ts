@@ -26,21 +26,21 @@ export interface Env {
 }
 
 const BUILD = {
-  version: "2.0.0",
-  commit: "aefa265ab",
+  version: "2.1.0",
+  commit: "f9fb8061f",
   channel: "Eric's Early Access",
-  publishedDate: "21 December 2026",
+  publishedDate: "23 December 2026",
   aiProvider: "Claude, ChatGPT, Gemini (1-Click Login) & MiniMax",
   exe: {
-    key: "X-Ray-by-Looplet-2.0.0-x64-setup.exe",
-    sizeLabel: "261.64 MB",
-    sha256: "fb381cbb65f6d4e7bb9c292fba2018cf3682ee5003fdbd0b7c5317bf31cfd154",
+    key: "X-Ray-by-Looplet-2.1.0-x64-setup.exe",
+    sizeLabel: "261.66 MB",
+    sha256: "7412fb04c5d6536c6aea9df79ffbb8954cd35002007e407dea73e4240da530a9",
     contentType: "application/vnd.microsoft.portable-executable",
   },
   msi: {
-    key: "X-Ray-by-Looplet-2.0.0-x64_en-US.msi",
-    sizeLabel: "262.31 MB",
-    sha256: "de22299593b4c57135e698a9a73ed2de95c8a0c33df140a80386d3412a2741ec",
+    key: "X-Ray-by-Looplet-2.1.0-x64_en-US.msi",
+    sizeLabel: "262.26 MB",
+    sha256: "a5c294a4433a5c8c73c4b5e7f67549b2a965d003d1ae6648830105e989a36210",
     contentType: "application/x-msi",
   },
 } as const;
