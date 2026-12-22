@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { roundUp } from "../../wallFraming.ts";
+
+/** What the result table shows: three decimals rounded up (materials never round down), with no binary-float tail. */
+export const shownRoofArea = (squareMetres: number): string => String(roundUp(squareMetres, 3));
 
 const reference = z.string().trim().min(1).max(1000);
 const area = z.number().finite().nonnegative();

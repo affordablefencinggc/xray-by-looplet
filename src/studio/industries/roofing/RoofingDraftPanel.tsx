@@ -5,6 +5,7 @@ import {
   createEmptyRoofBindingDraft, createEmptyRoofPlane, createRoofBinding, describeRoofBindingEvidence,
   editRoofForm, evaluateRoofFormBinding, roofFormError, type RoofBindingDraft, type RoofForm, type RoofPlaneForm,
 } from "./roofForm.ts";
+import { shownRoofArea } from "./roofArea.ts";
 import { RoofSheetCoveragePanel } from "./RoofSheetCoveragePanel.tsx";
 import { createEmptySheetCoverage } from "./sheetCoverage.ts";
 import { RoofingWorksheet } from "./RoofingWorksheet.tsx";
@@ -126,8 +127,8 @@ export function RoofingDraftPanel({ value, onChange, disabled, source }: Industr
       <div className="industry-table-wrap"><table>
         <caption>True roof areas by plane</caption>
         <thead><tr><th scope="col">Plane</th><th scope="col">Gross m²</th><th scope="col">Openings m²</th><th scope="col">Net m²</th></tr></thead>
-        <tbody>{result.planes.map(plane => <tr key={plane.id}><th scope="row">{plane.id}</th><td>{plane.grossTrueAreaM2}</td><td>{plane.openingTrueAreaM2}</td><td>{plane.netTrueAreaM2}</td></tr>)}</tbody>
-        <tfoot><tr><th scope="row">Total</th><td>{result.totals.grossTrueAreaM2}</td><td>{result.totals.openingTrueAreaM2}</td><td>{result.totals.netTrueAreaM2}</td></tr></tfoot>
+        <tbody>{result.planes.map(plane => <tr key={plane.id}><th scope="row">{plane.id}</th><td>{shownRoofArea(plane.grossTrueAreaM2)}</td><td>{shownRoofArea(plane.openingTrueAreaM2)}</td><td>{shownRoofArea(plane.netTrueAreaM2)}</td></tr>)}</tbody>
+        <tfoot><tr><th scope="row">Total</th><td>{shownRoofArea(result.totals.grossTrueAreaM2)}</td><td>{shownRoofArea(result.totals.openingTrueAreaM2)}</td><td>{shownRoofArea(result.totals.netTrueAreaM2)}</td></tr></tfoot>
       </table></div>
       <ul className="industry-note">{result.limitations.map(limit => <li key={limit}>{limit}</li>)}</ul>
     </section>}

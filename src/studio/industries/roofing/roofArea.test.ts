@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculateDraftRoofArea, type RoofAreaInput } from "./roofArea.ts";
+import { readFileSync } from "node:fs";
+import { calculateDraftRoofArea, shownRoofArea, type RoofAreaInput } from "./roofArea.ts";
 
 const fixture = (): RoofAreaInput => ({ planes: [{
   id: "plane-a", grossPlanAreaM2: 80, measurementReference: "Synthetic 10 m × 8 m horizontal plane",
@@ -79,4 +80,12 @@ test("rejects both per-plane and combined numeric overflow", () => {
   input.planes[0].pitchDegrees = 0;
   input.planes.push({ ...input.planes[0], id: "plane-b" });
   assert.throws(() => calculateDraftRoofArea(input), /totals exceed/);
+});
+
+test("the result table shows three decimals rounded up, never the binary tail", () => {
+  assert.equal(shownRoofArea(12 / Math.cos(22.5 * Math.PI / 180)), "12.989");
+  assert.equal(shownRoofArea(14.000000000000002), "14");
+  assert.equal(shownRoofArea(0), "0");
+  const panel = readFileSync(new URL("./RoofingDraftPanel.tsx", import.meta.url), "utf8");
+  assert.equal(panel.match(/shownRoofArea\((plane|result\.totals)\.\w+TrueAreaM2\)/g)?.length, 6, "all six area cells are formatted");
 });
