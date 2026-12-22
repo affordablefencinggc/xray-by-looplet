@@ -201,3 +201,25 @@ test("the workbook lists a pier with no column load as not assessed, with its ca
   assert.equal(max.Value, undefined, "no ratio when no pier was assessed");
   assert.match(String(max["Unit / Status"]), new RegExp(`0 checked / 0 failed / ${piers.length} not assessed`));
 });
+
+test("the workbook writes no travel distance for a floor with no exit, not a made-up 999 m or a zero", () => {
+  let seq = 1;
+  const { project } = generateParametricTower(
+    emptyProject("no-exit-workbook"),
+    { name: "No Exit Tower", occupancy: "office", basementLevels: 0, podiumLevels: 1, towerLevels: 2 },
+    () => `nw-${seq++}`,
+  );
+  project.stairs = [];
+  const wb = XLSX.read(buildEnterpriseCostPlanWorkbook(project, { occupancy: "office" }).bytes, { type: "array" });
+  const floors = XLSX.utils.sheet_to_json(wb.Sheets["NCC Egress & Access"]!) as Array<Record<string, unknown>>;
+  const noExit = floors.filter((r) => r.Exits === 0);
+  assert.equal(noExit.length, 2);
+  for (const row of noExit) {
+    assert.equal(row["Max Travel (m)"], undefined, "no distance cell is written");
+    assert.doesNotMatch(String(row.Findings), /999|Infinity|path-of-travel/);
+  }
+  const summary = XLSX.utils.sheet_to_json(wb.Sheets["Executive Summary"]!) as Array<Record<string, unknown>>;
+  const worst = summary.find((r) => r.Metric === "Worst Egress Travel Distance")!;
+  assert.equal(worst.Value, undefined, "no worst distance when a floor has no way out");
+  assert.match(String(worst["Unit / Status"]), /no exit on 2 floors/);
+});

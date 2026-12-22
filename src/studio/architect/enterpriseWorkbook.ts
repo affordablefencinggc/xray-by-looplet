@@ -37,6 +37,11 @@ function r2(n: number): number {
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
 }
 
+/** A measured distance, or an empty cell when there was nothing to measure (no exit). */
+function measured(n: number): number | null {
+  return Number.isFinite(n) ? r2(n) : null;
+}
+
 /**
  * Generates a real, multi-sheet AIQS Elemental Cost Plan & Engineering Audit Excel (.xlsx) workbook
  * directly from the live authored 2D/3D ArchitectProject geometry.
@@ -62,6 +67,7 @@ export function buildEnterpriseCostPlanWorkbook(
     soilProfile,
   });
   const egress = runEgressAndAccessAudit(project, { occupancy });
+  const floorsWithoutExit = egress.floors.filter((f) => !Number.isFinite(f.maxTravelDistanceM)).length;
 
   const summaryTable: Table = {
     columns: [
@@ -97,7 +103,7 @@ export function buildEnterpriseCostPlanWorkbook(
       ["Structural (AS/NZS)", "Max Column DCR", r2(struct.summary.maxColumnDcr), `${struct.summary.columnsChecked} checked / ${struct.summary.columnsFailed} failed`, "AS 3600 / AS 4100"],
       ["Structural (AS/NZS)", "Max Punching Shear DCR", r2(struct.summary.maxPunchingDcr), `${struct.summary.punchingChecked} checked / ${struct.summary.punchingFailed} failed`, "AS 3600 Cl 9.2"],
       ["Structural (AS/NZS)", "Max Bored Pier DCR", struct.summary.piersChecked ? r2(struct.summary.maxPierDcr) : null, `${struct.summary.piersChecked} checked / ${struct.summary.piersFailed} failed${struct.summary.piersNotAssessed ? ` / ${struct.summary.piersNotAssessed} not assessed` : ""}`, `AS 2159 (${struct.soilProfile})`],
-      ["NCC Code Audit", "Worst Egress Travel Distance", r2(egress.summary.worstTravelDistanceM), `m (${egress.summary.overallStatus})`, "NCC D1.4 / D1.6 2D Dijkstra"],
+      ["NCC Code Audit", "Worst Egress Travel Distance", measured(egress.summary.worstTravelDistanceM), Number.isFinite(egress.summary.worstTravelDistanceM) ? `m (${egress.summary.overallStatus})` : `no exit on ${floorsWithoutExit} floor${floorsWithoutExit === 1 ? "" : "s"} (${egress.summary.overallStatus})`, "NCC D1.4 / D1.6 2D Dijkstra"],
       ["NCC Code Audit", "Floors Checked / Failed", egress.summary.floorsChecked, `${egress.summary.floorsFailed} failed`, `Accessibility issues: ${egress.summary.accessibilityIssues}`],
       ["MEP Physics", "Chiller Plant Capacity (N+1)", r2(mep.summary.chillerPlantKwWithN1), `kW (${mep.summary.overallStatus})`, "AS 1668 / AIRAH"],
       ["MEP Physics", "Electrical Maximum Demand", r2(mep.summary.electricalMaxDemandKva), `kVA (${mep.summary.mainSwitchboardAmps} A MSB)`, "AS/NZS 3000"],
@@ -280,9 +286,9 @@ export function buildEnterpriseCostPlanWorkbook(
       r2(f.floorAreaM2),
       f.occupantLoad,
       f.exitCount,
-      r2(f.maxTravelDistanceM),
+      measured(f.maxTravelDistanceM),
       r2(f.travelLimitM),
-      r2(f.hydrantMaxReachM),
+      measured(f.hydrantMaxReachM),
       Math.round(f.aggregateExitWidthMm),
       Math.round(f.requiredExitWidthMm),
       f.status,

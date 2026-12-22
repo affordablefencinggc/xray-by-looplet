@@ -25,6 +25,7 @@ export interface FloorEgressResult {
   floorAreaM2: number;
   occupantLoad: number;
   exitCount: number;
+  /** Infinity when the storey has no exit: there is no path to measure. */
   maxTravelDistanceM: number;
   travelLimitM: number;
   worstPointMm: Point | null;
@@ -392,7 +393,8 @@ export function runEgressAndAccessAudit(
     const isResidentialOrHotel = occupancy === "residential" || occupancy === "hotel";
     const travelLimitM = isResidentialOrHotel ? 20.0 : exitCount >= 2 && exitsSeparated9m ? 40.0 : 20.0;
     const hydrantLimitM = 36.0; // AS 2419: 30 m hose + 6 m water jet stream from fire-stair hydrant landings
-    const maxTravelDistanceM = exitPoints.length === 0 ? 999 : round2(maxTravelMm / 1000);
+    // With no exit nothing was measured. Never a stand-in distance: it used to read "999 m".
+    const maxTravelDistanceM = exitPoints.length === 0 ? Infinity : round2(maxTravelMm / 1000);
     const hasHydrantSource =
       stairCores.length > 0 ||
       (project.servicePoints ?? []).some((sp) => sp.levelId === lv.id && /hydrant|booster|hose/i.test(`${sp.name} ${sp.type}`));
@@ -402,9 +404,9 @@ export function runEgressAndAccessAudit(
 
     const issues: string[] = [];
     if (exitPoints.length === 0) issues.push(`No fire-isolated escape stair or egress door serving ${lv.name}.`);
-    if (maxTravelDistanceM > travelLimitM) issues.push(`Worst-case path-of-travel (${maxTravelDistanceM} m) exceeds NCC D1.4 limit of ${travelLimitM} m.`);
+    if (Number.isFinite(maxTravelDistanceM) && maxTravelDistanceM > travelLimitM) issues.push(`Worst-case path-of-travel (${maxTravelDistanceM} m) exceeds NCC D1.4 limit of ${travelLimitM} m.`);
     if (exitCount >= 2 && !exitsSeparated9m) issues.push(`Alternative exits on ${lv.name} are less than 9.0 m apart (NCC D1.5 separation requirement).`);
-    if (hasHydrantSource && hydrantMaxReachM > hydrantLimitM) issues.push(`Worst-case hose path (${hydrantMaxReachM} m) exceeds AS 2419 36.0 m hydrant/hose-reel coverage.`);
+    if (hasHydrantSource && Number.isFinite(hydrantMaxReachM) && hydrantMaxReachM > hydrantLimitM) issues.push(`Worst-case hose path (${hydrantMaxReachM} m) exceeds AS 2419 36.0 m hydrant/hose-reel coverage.`);
     if (aggregateExitWidthMm < requiredExitWidthMm) issues.push(`Aggregate exit width (${aggregateExitWidthMm} mm) is below NCC D1.6 requirement (${requiredExitWidthMm} mm for ${occupantLoad} occupants).`);
     if (unreachableWalkable > Math.max(8, cols * rows * 0.05)) issues.push(`${unreachableWalkable} interior floor cells have no navigable egress path (check enclosed rooms without doors).`);
 

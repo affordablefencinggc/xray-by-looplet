@@ -64,6 +64,7 @@ export function EngineeringAnalysisPanel({
   const nothingChecked = columnsChecked + punchingChecked + beamsChecked + piersChecked === 0;
   const statusColours = overallStatus === "PASS" ? ["#dcfce7", "#166534"] : overallStatus === "FAIL" ? ["#fee2e2", "#991b1b"] : ["#fef3c7", "#92400e"];
   const unassessedNames = structural.piersNotAssessed.slice(0, 8).map((p) => `${p.tag} ${p.name}`).join(", ");
+  const floorsWithoutExit = egress.floors.filter((f) => !Number.isFinite(f.maxTravelDistanceM)).length;
 
   return (
     <section
@@ -288,7 +289,9 @@ export function EngineeringAnalysisPanel({
             </span>
           </div>
           <div style={{ fontSize: "18px", fontWeight: 700, color: "#12261e" }}>
-            {egress.summary.worstTravelDistanceM.toFixed(2)} m worst path
+            {Number.isFinite(egress.summary.worstTravelDistanceM)
+              ? `${egress.summary.worstTravelDistanceM.toFixed(2)} m worst path`
+              : `No exit on ${floorsWithoutExit} floor${floorsWithoutExit === 1 ? "" : "s"}`}
           </div>
           <div style={{ fontSize: "12px", opacity: 0.8, marginTop: "4px", display: "grid", gap: "2px" }}>
             <span>Floors checked: {egress.summary.floorsChecked} ({egress.summary.floorsFailed} failed)</span>
