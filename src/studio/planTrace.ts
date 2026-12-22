@@ -1,4 +1,5 @@
 import { safeErrorText } from "../lib/credentialShapes.ts";
+import { detectHost } from "./engine.ts";
 import { plainFailureText } from "./plainFailureText.ts";
 import { z } from "zod";
 import type { PlanBinary } from "./documentContract.ts";
@@ -229,46 +230,71 @@ export async function generatePlanTrace(
   if (digest !== source.sha256 || bytes.length !== source.sizeBytes)
     throw Error("PDF bytes do not match the current document identity.");
   signal?.throwIfAborted();
-  const deadline = AbortSignal.timeout(125_000);
-  const response = await fetcher("/api/plan-trace", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
-    body: JSON.stringify({
-      pdfBase64: encodeBase64(bytes),
-      sha256: source.sha256,
-      name: source.name,
-      ...(page === null ? {} : { page }),
-      ...(lockedScales.length === 0 ? {} : { scales: lockedScales }),
-      ...(wallThicknessMm === undefined ? {} : { wallThicknessMm }),
-      ...(storeyPages === undefined || storeyPages.length < 2 ? {} : { storeyPages }),
-    }),
-  });
-  const text = await response.text();
-  signal?.throwIfAborted();
-  if (text.length > 14 * 1024 * 1024)
-    throw Error("The automatic model exceeds its safe result size.");
-  const contentType = response.headers.get("content-type") ?? "";
-  if (contentType.includes("text/html") || /^\s*</.test(text)) {
-    throw Error(
-      "Automatic 3D plan tracing is unavailable in standalone desktop mode because no local X-Ray web server is running on this page. Use the local X-Ray server or draft directly in Design.",
-    );
-  }
+  const payload = {
+    pdfBase64: encodeBase64(bytes),
+    sha256: source.sha256,
+    name: source.name,
+    ...(page === null ? {} : { page }),
+    ...(lockedScales.length === 0 ? {} : { scales: lockedScales }),
+    ...(wallThicknessMm === undefined ? {} : { wallThicknessMm }),
+    ...(storeyPages === undefined || storeyPages.length < 2 ? {} : { storeyPages }),
+  };
+
   let raw: unknown;
-  try {
-    raw = JSON.parse(text);
-  } catch {
-    throw Error("The local plan tracer returned no valid scene.");
-  }
-  if (!response.ok) {
-    const error = z.object({ error: z.string().max(1000) }).safeParse(raw);
-    // #255: plain words only; a library or exception name in the answer is replaced, never shown.
-    throw Error(
-      plainFailureText(
-        error.success ? safeErrorText(error.data.error, "") : "",
-        "Automatic plan tracing failed; no example model was substituted.",
-      ),
-    );
+  if (fetcher === fetch && detectHost() === "tauri") {
+    const { invoke } = await import("@tauri-apps/api/core");
+    const onAbort = () => {
+      void invoke("xray_plan_trace_cancel").catch(() => {});
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+    try {
+      raw = await invoke<unknown>("xray_plan_trace", { requestJson: JSON.stringify(payload) });
+    } catch (error) {
+      signal?.throwIfAborted();
+      const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+      throw Error(
+        plainFailureText(
+          safeErrorText(message, ""),
+          "Automatic plan tracing failed; no example model was substituted.",
+        ),
+      );
+    } finally {
+      signal?.removeEventListener("abort", onAbort);
+    }
+    signal?.throwIfAborted();
+  } else {
+    const deadline = AbortSignal.timeout(125_000);
+    const response = await fetcher("/api/plan-trace", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+      body: JSON.stringify(payload),
+    });
+    const text = await response.text();
+    signal?.throwIfAborted();
+    if (text.length > 14 * 1024 * 1024)
+      throw Error("The automatic model exceeds its safe result size.");
+    const contentType = response.headers.get("content-type") ?? "";
+    if (contentType.includes("text/html") || /^\s*</.test(text)) {
+      throw Error(
+        "Automatic 3D plan tracing is unavailable in standalone desktop mode because no local X-Ray web server is running on this page. Use the local X-Ray server or draft directly in Design.",
+      );
+    }
+    try {
+      raw = JSON.parse(text);
+    } catch {
+      throw Error("The local plan tracer returned no valid scene.");
+    }
+    if (!response.ok) {
+      const error = z.object({ error: z.string().max(1000) }).safeParse(raw);
+      // #255: plain words only; a library or exception name in the answer is replaced, never shown.
+      throw Error(
+        plainFailureText(
+          error.success ? safeErrorText(error.data.error, "") : "",
+          "Automatic plan tracing failed; no example model was substituted.",
+        ),
+      );
+    }
   }
   if (needsScaleSchema.safeParse(raw).success) throw new PlanTraceNeedsScale();
   const needsThickness = needsWallThicknessSchema.safeParse(raw);

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { PlanBinary } from "./documentContract.ts";
+import { detectHost } from "./engine";
 import { useStudio } from "./store";
 import { activePlanForCurrentProject, type ActivePlanScopeState } from "./activePlanScope";
 import { AdjustableTopRow } from "./AdjustableTopRow";
@@ -120,6 +121,7 @@ export function LiveWireframeViewer({
   const cachedFloors = useRef<string>("");
   const engineAvailable =
     import.meta.env.DEV ||
+    detectHost() === "tauri" ||
     (typeof window !== "undefined" &&
       ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname));
 

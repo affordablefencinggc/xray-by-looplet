@@ -12,6 +12,7 @@ mod material_ai;
 pub mod mcp_hosts;
 pub mod mcp_http;
 mod minimax_ai;
+mod plan_trace;
 mod voice;
 #[cfg(target_os = "windows")]
 mod window_chrome;
@@ -1235,6 +1236,7 @@ pub fn run() {
         .manage(mcp_http::McpHttpState::default())
         .manage(minimax_ai::MinimaxState::default())
         .manage(cad::CadState::default())
+        .manage(plan_trace::PlanTraceState::default())
         .manage(CadViewInvocationState::default())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
@@ -1268,6 +1270,7 @@ pub fn run() {
                 window.state::<BomInvocationState>().cancel_all();
                 window.state::<CadViewInvocationState>().cancel_all();
                 window.state::<cad::CadState>().cancel_all();
+                window.state::<plan_trace::PlanTraceState>().cancel_all();
                 window.state::<chatgpt::ChatGptState>().cancel_all();
                 window.state::<claude::ClaudeState>().cancel_all();
                 window.state::<gemini_oauth::GeminiOAuthState>().cancel_all();
@@ -1280,6 +1283,10 @@ pub fn run() {
             cad::xray_cad_status,
             cad::xray_cad_convert,
             cad::xray_cad_cancel,
+            plan_trace::xray_plan_trace_status,
+            plan_trace::xray_plan_trace,
+            plan_trace::xray_source_geometry,
+            plan_trace::xray_plan_trace_cancel,
             voice::xray_voice_status,
             voice::xray_voice_request,
             xray_material_ai_status,
@@ -1328,6 +1335,7 @@ pub fn run() {
                 app.state::<BomInvocationState>().cancel_all();
                 app.state::<CadViewInvocationState>().cancel_all();
                 app.state::<cad::CadState>().cancel_all();
+                app.state::<plan_trace::PlanTraceState>().cancel_all();
                 app.state::<assistant_ai::AssistantAiState>().cancel_all();
                 app.state::<chatgpt::ChatGptState>().cancel_all();
                 app.state::<claude::ClaudeState>().cancel_all();

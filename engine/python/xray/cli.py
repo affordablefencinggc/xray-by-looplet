@@ -76,6 +76,8 @@ def _build_parser() -> argparse.ArgumentParser:
     coord_batch.add_argument("--out", required=True, metavar="DIR", help="new output directory")
     proto_p = sub.add_parser("service-protocol", help="evaluate one bounded service-routing or batch JSON request on stdin")
     proto_p.add_argument("--batch", action="store_true", help="handle a multi-zone xray.service-batch/v1 request")
+    sub.add_parser("plan-trace", help="trace one bounded PDF plan request JSON on stdin into a 3D source scene")
+    sub.add_parser("source-geometry", help="extract bounded 2D source lines or region inspection JSON from a PDF on stdin")
     run_p = sub.add_parser("run", help="run a takeoff on a plan PDF")
     run_p.add_argument("pdf", help="path to the plan PDF")
     run_p.add_argument("--out", default=None, metavar="DIR",
@@ -155,6 +157,12 @@ def main(argv=None) -> int:
         output = respond_batch(raw, max_output=BATCH_CLI_MAX_OUTPUT) if args.batch else respond(raw)
         sys.stdout.buffer.write(output)
         return 0
+    if args.cmd == "plan-trace":
+        from xray.plan_trace_protocol import main as plan_trace_main
+        return plan_trace_main()
+    if args.cmd == "source-geometry":
+        from xray.assistant_geometry import main as source_geometry_main
+        return source_geometry_main()
     if args.cmd == "contract-status":
         from xray.bom_protocol import ProtocolError, contract_status
         try:

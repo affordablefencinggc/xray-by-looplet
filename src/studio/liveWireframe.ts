@@ -1,4 +1,5 @@
 import { safeErrorText } from "../lib/credentialShapes.ts";
+import { detectHost } from "./engine.ts";
 import { plainFailureText, SOURCE_LINES_UNAVAILABLE_TEXT } from "./plainFailureText.ts";
 import { z } from "zod";
 import type { PlanBinary } from "./documentContract.ts";
@@ -109,18 +110,32 @@ export async function generateLiveWireframe(source: PlanBinary, page: number, si
   signal?.throwIfAborted();
   let binary = "";
   for (let offset = 0; offset < bytes.length; offset += 16384) binary += String.fromCharCode(...bytes.subarray(offset, offset + 16384));
-  const deadline = AbortSignal.timeout(50000);
-  const response = await fetcher("/api/source-geometry", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
-    body: JSON.stringify({ pdfBase64: btoa(binary), sha256: source.sha256, page, output: "wireframe" }),
-  });
-  const text = await response.text();
-  signal?.throwIfAborted();
-  if (text.length > 12 * 1024 * 1024) throw Error("Wireframe exceeds the bounded result size.");
-  let raw;
-  try { raw = JSON.parse(text); } catch { throw Error("The local source engine did not return a result. No example model was substituted."); }
-  // #255: the engine's or a library's own words never reach the screen.
-  if (!response.ok) throw Error(plainFailureText(typeof raw?.error === "string" ? safeErrorText(raw.error, "") : "", SOURCE_LINES_UNAVAILABLE_TEXT));
+  const payload = { pdfBase64: btoa(binary), sha256: source.sha256, page, output: "wireframe" };
+  let raw: unknown;
+  if (fetcher === fetch && detectHost() === "tauri") {
+    const { invoke } = await import("@tauri-apps/api/core");
+    try {
+      raw = await invoke<unknown>("xray_source_geometry", { requestJson: JSON.stringify(payload) });
+    } catch (error) {
+      signal?.throwIfAborted();
+      const msg = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+      throw Error(plainFailureText(safeErrorText(msg, ""), SOURCE_LINES_UNAVAILABLE_TEXT));
+    }
+    signal?.throwIfAborted();
+  } else {
+    const deadline = AbortSignal.timeout(50000);
+    const response = await fetcher("/api/source-geometry", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+      body: JSON.stringify(payload),
+    });
+    const text = await response.text();
+    signal?.throwIfAborted();
+    if (text.length > 12 * 1024 * 1024) throw Error("Wireframe exceeds the bounded result size.");
+    try { raw = JSON.parse(text); } catch { throw Error("The local source engine did not return a result. No example model was substituted."); }
+    // #255: the engine's or a library's own words never reach the screen.
+    const rawErr = raw && typeof raw === "object" && "error" in raw && typeof (raw as { error?: unknown }).error === "string" ? (raw as { error: string }).error : "";
+    if (!response.ok) throw Error(plainFailureText(safeErrorText(rawErr, ""), SOURCE_LINES_UNAVAILABLE_TEXT));
+  }
   return parseLiveWireframe(raw, source, page);
 }
