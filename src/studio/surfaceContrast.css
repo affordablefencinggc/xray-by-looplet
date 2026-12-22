@@ -195,3 +195,11 @@
 
 .workbench[data-skin="navy"] .export-log .export-signoff-form { background: transparent; }
 .workbench[data-skin="navy"] .workflow-context .viewer-ribbon-slot > button { color: var(--color-ink); }
+
+/* Charcoal: the "all clear" and "locked" pills were dark on dark, and the export list and sign-off box kept
+   cream-theme fills and inks, so typed limitations and export status could not be read. */
+.workbench[data-skin="navy"] :is(.asset-state.ready, .calibration-status.locked) { background: var(--color-selected); border-color: var(--color-line); color: var(--color-ink); }
+.workbench[data-skin="navy"] .export-log .export-signoff-form textarea { background: var(--color-field); }
+.workbench[data-skin="navy"] :is(.export-log, .consistency) li { background: rgba(255, 255, 255, 0.07); }
+.workbench[data-skin="navy"] .export-log :is(.export-signoff-form [role="alert"], .export-status-out-of-date, .export-signoff-signed-earlier) { color: var(--color-danger); }
+.workbench[data-skin="navy"] .export-log :is(.export-signoff-form [role="status"], .export-status-current, .export-signoff-signed) { color: #8fd1a6; }
