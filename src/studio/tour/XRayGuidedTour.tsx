@@ -34,6 +34,8 @@ interface SpotlightRect {
   left: number;
   width: number;
   height: number;
+  /** The highlighted control is inside the tour's own dock, so the ring has to be drawn over the dock. */
+  onDock?: boolean;
 }
 
 function isElementVisible(el: Element | null): el is HTMLElement {
@@ -63,7 +65,7 @@ function findScrollableAncestor(el: HTMLElement): HTMLElement | null {
 function sameRect(a: SpotlightRect | null, b: SpotlightRect | null): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
-  return a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height;
+  return a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height && a.onDock === b.onDock;
 }
 
 function findTargetElement(selectors: readonly string[]): HTMLElement | null {
@@ -92,6 +94,7 @@ function measureRect(el: HTMLElement, padding = 5): SpotlightRect {
     left,
     width: Math.max(24, right - left),
     height: Math.max(24, bottom - top),
+    onDock: el.closest(".xray-tour-bottom-dock") !== null,
   };
 }
 
@@ -220,6 +223,8 @@ export function XRayGuidedTour({
 
   const calloutRef = useRef<HTMLDivElement | null>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
+  const bannerRef = useRef<HTMLDivElement | null>(null);
+  const [bannerHeight, setBannerHeight] = useState<number>(0);
   const targetRef = useRef<HTMLElement | null>(null);
   const [calloutDims, setCalloutDims] = useState<{ width: number; height: number }>({ width: 340, height: 42 });
   const [dockHeight, setDockHeight] = useState<number>(86);
@@ -614,13 +619,16 @@ export function XRayGuidedTour({
       const dr = dockRef.current.getBoundingClientRect();
       if (dr.height > 0) setDockHeight(Math.round(dr.height));
     }
-  }, [open, currentStep?.id, categoryFilter, trade, showAll]);
+    setBannerHeight(Math.round(bannerRef.current?.getBoundingClientRect().height ?? 0));
+  }, [open, currentStep?.id, categoryFilter, trade, showAll, awaitingIntroPick]);
 
   if (!open || !currentStep || typeof document === "undefined") return null;
 
   const isFirst = stepIndex === 0;
   const isLast = stepIndex >= steps.length - 1;
-  const placement = computeCalloutPosition(spotlight, calloutDims.width, calloutDims.height, dockHeight);
+  // The intro banner sits just above the dock, so the callout has to clear it as well.
+  const reserved = dockHeight + (awaitingIntroPick && bannerHeight ? bannerHeight + 14 : 0);
+  const placement = computeCalloutPosition(spotlight, calloutDims.width, calloutDims.height, reserved);
 
   return createPortal(
     <div
@@ -632,7 +640,7 @@ export function XRayGuidedTour({
       {/* Slowly-flashing glowing outline right around the exact button to press — click passes straight through */}
       {spotlight && (
         <div
-          className={`xray-tour-spotlight ${clickArmedFlash ? "is-advancing" : ""}`}
+          className={`xray-tour-spotlight ${clickArmedFlash ? "is-advancing" : ""} ${spotlight.onDock ? "is-on-dock" : ""}`}
           data-testid="xray-tour-spotlight"
           aria-hidden="true"
           style={{
@@ -654,7 +662,7 @@ export function XRayGuidedTour({
         data-testid="xray-tour-callout"
         style={
           placement.isMobile
-            ? { bottom: `${dockHeight + 12}px` }
+            ? { bottom: `${reserved + 12}px` }
             : { top: placement.top, left: placement.left }
         }
       >
@@ -689,6 +697,7 @@ export function XRayGuidedTour({
       {/* Stationary bottom dock: Stages, Trade filter, Back/Next & Exit tour (Press ESC) — stays still & never overlaps top buttons */}
       {awaitingIntroPick && (
         <div
+          ref={bannerRef}
           className="xray-tour-dock-intro-banner"
           data-testid="xray-tour-dock-intro-banner"
           role="status"

@@ -107,6 +107,8 @@ export const XRAY_TOUR_STEPS: readonly XRayTourStep[] = [
       "select.trade-selector-select",
       '[data-tour-id="trade-selector"] select',
       '[data-tour-id="trade-selector"]',
+      // Tablet and phone keep the header selector inside the closed Menu; the tour dock has its own.
+      "select[aria-label='Filter tour by industry or trade']",
     ],
     advanceOnTargetClick: true,
     advanceOnEvent: "change",

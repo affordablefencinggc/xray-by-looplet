@@ -82,6 +82,20 @@ test("interactive click-through tour highlights specific controls, keeps bottom 
     assert.equal(step.advanceOnTargetClick, true, `${step.id} must advance on direct user interaction`);
   }
 
+  // Step 2 still has something to point at on tablet and phone, where the header trade selector is inside the closed Menu
+  const step2 = XRAY_TOUR_STEPS.find((s) => s.id === "select-industry-trade");
+  assert.ok(step2?.targetSelectors.includes("select[aria-label='Filter tour by industry or trade']"));
+  assert.match(tourSrc, /aria-label="Filter tour by industry or trade"/);
+
+  // On a phone the callout is pinned from the bottom, so it has to use the height that includes the intro hint
+  assert.match(tourSrc, /\{ bottom: `\$\{reserved \+ 12\}px` \}/);
+
+  // A ring on a control inside the dock is drawn above the dock, not behind it
+  const tourCss = fs.readFileSync(path.join(dir, "tour.css"), "utf8");
+  const zIndexOf = (selector: string) => Number(new RegExp(`\\n${selector.replace(/\./g, "\\.")} \\{[^}]*z-index: (\\d+)`).exec(tourCss)?.[1]);
+  assert.ok(zIndexOf(".xray-tour-spotlight.is-on-dock") > zIndexOf(".xray-tour-bottom-dock"));
+  assert.match(tourSrc, /spotlight\.onDock \? "is-on-dock" : ""/);
+
   // Step 7 spotlight targets Architectural workspace Wall tool and reliably switches from Source annotations even with a PDF loaded
   const step7 = XRAY_TOUR_STEPS.find((s) => s.id === "design-sketch-3d");
   assert.ok(step7, "Step 7 (design-sketch-3d) exists");
