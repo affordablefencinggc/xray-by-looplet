@@ -463,6 +463,25 @@ export const STARTER_TEMPLATES: readonly StarterTemplateSpec[] = [
     examples: ["4 bedroom single storey", "family home with study converted to bedroom 4"],
   },
   {
+    id: "coastal-pavilion-2storey",
+    title: "Coastal pavilion residence, 2 storey",
+    category: "residential",
+    version: PACK_VERSION,
+    licence: PACK_LICENCE,
+    supportsServicesKit: true,
+    parameters: [
+      P("width", "Width", "mm", 16000, 13000, 22000),
+      P("depth", "Depth", "mm", 13000, 11000, 18000),
+      P("ceiling", "Ceiling height", "mm", 2850, 2400, 3300),
+      P("balcony", "Upper balcony overhang", "mm", 2200, 1200, 3600, 100),
+    ],
+    examples: [
+      "modern coastal two storey house",
+      "brick podium with curved rendered upper balcony and timber battens",
+      "architectural beach house with cantilevered balcony",
+    ],
+  },
+  {
     id: "house-double-4bed",
     title: "Double-storey house, 4 bed",
     category: "residential",
@@ -739,6 +758,138 @@ export function buildStarterTemplate(
     design = buildHouseSingle(spec, projectId, params, 3);
   } else if (templateId === "house-single-4bed") {
     design = buildHouseSingle(spec, projectId, params, 4);
+  } else if (templateId === "coastal-pavilion-2storey") {
+    const width = clampParam(spec, params, "width");
+    const depth = clampParam(spec, params, "depth");
+    const ceiling = clampParam(spec, params, "ceiling");
+    const balcony = clampParam(spec, params, "balcony");
+    const floorZone = 300;
+    const ff = ceiling + floorZone;
+    const D = new DesignBuilder("Coastal pavilion residence (2 storey)", projectId);
+    const g = D.level("Ground podium", 0, ceiling);
+    const u = D.level("Upper pavilion", ff, ceiling);
+    const sx = width / 16000;
+    const sy = depth / 13000;
+
+    const ground = scaleRooms({
+      Garage: [0, 0, 6200, 6200],
+      "Entry / Stair": [6200, 0, 9600, 6200],
+      "Guest / Study": [9600, 0, 16000, 6200],
+      "Laundry / Bath": [0, 6200, 5200, 13000],
+      "Media / Lounge": [5200, 6200, 16000, 13000],
+    }, sx, sy);
+
+    const upper = scaleRooms({
+      "Living / Dining": [0, 0, 9600, 6800],
+      Kitchen: [9600, 0, 16000, 6800],
+      "Bedroom 2": [0, 6800, 5800, 13000],
+      "Stair / Hall": [5800, 6800, 9600, 10000],
+      "Bedroom 3": [9600, 6800, 16000, 10000],
+      "Main Bedroom": [5800, 10000, 12800, 13000],
+      "Ensuite / WIR": [12800, 10000, 16000, 13000],
+    }, sx, sy);
+
+    const tallDoorH = Math.min(2400, ceiling - 150);
+    const livingWinH = Math.min(1800, ceiling - 500);
+    const stdWinH = Math.min(1500, ceiling - 1050);
+
+    const pg = planFromRooms(
+      D,
+      g,
+      ground,
+      "brick-veneer-260",
+      "timber-stud-90",
+      ceiling,
+      [
+        ["Garage", "OUT:S", 4800, Math.min(2100, ceiling - 200)],
+        ["Entry / Stair", "OUT:S", 1200, tallDoorH],
+        ["Garage", "Entry / Stair", 820],
+        ["Guest / Study", "Entry / Stair", 820],
+        ["Entry / Stair", "Media / Lounge", 1200],
+        ["Laundry / Bath", "Media / Lounge", 820],
+        ["Media / Lounge", "OUT:N", 3600, Math.min(2200, ceiling - 150)],
+      ],
+      [
+        ["Guest / Study", "S", 2400, stdWinH, 900],
+        ["Guest / Study", "E", 1800, stdWinH, 900],
+        ["Laundry / Bath", "W", 900, Math.min(1000, ceiling - 1350), 1200],
+        ["Media / Lounge", "E", 2400, stdWinH, 900],
+      ],
+    );
+
+    planFromRooms(
+      D,
+      u,
+      upper,
+      "brick-veneer-260",
+      "timber-stud-90",
+      ceiling,
+      [
+        ["Living / Dining", "OUT:S", 3600, tallDoorH],
+        ["Living / Dining", "Kitchen", 2400],
+        ["Living / Dining", "Stair / Hall", 1200],
+        ["Bedroom 2", "Stair / Hall", 820],
+        ["Bedroom 3", "Stair / Hall", 820],
+        ["Main Bedroom", "Stair / Hall", 920],
+        ["Ensuite / WIR", "Main Bedroom", 820],
+      ],
+      [
+        ["Living / Dining", "W", 3000, livingWinH, 450],
+        ["Kitchen", "S", 3000, stdWinH, 900],
+        ["Kitchen", "E", 2100, stdWinH, 900],
+        ["Bedroom 2", "W", 1800, stdWinH, 900],
+        ["Bedroom 3", "E", 1800, stdWinH, 900],
+        ["Main Bedroom", "N", 2400, Math.min(1650, ceiling - 850), 700],
+        ["Ensuite / WIR", "N", 900, Math.min(800, ceiling - 1550), 1400],
+      ],
+    );
+
+    const [X0, Y0, X1, Y1] = pg.bbox;
+    D.slab(g, rect(X0, Y0, X1, Y1), 120, "Ground podium slab", "Concrete");
+    // Cantilevered upper floor slab + wrap-around coastal balcony overhang
+    const balcY0 = Y0 - balcony;
+    D.slab(u, rect(X0, balcY0, X1, Y1), 250, "Upper pavilion + cantilevered balcony slab", "Concrete", -250);
+    // Low-pitch architectural flat/skillion roof extending over the balcony overhang
+    D.roof(u, rect(X0, balcY0, X1, Y1), ceiling, roofEdges("skillion", 3, 4, 0), "Coastal parapet pavilion roof", 450);
+
+    // Black vertical steel balustrade around the upper front balcony
+    D.project.balustrades = [
+      { a: [X0, balcY0] as Point, b: [X1, balcY0] as Point, name: "Front balcony balustrade" },
+      { a: [X0, Y0] as Point, b: [X0, balcY0] as Point, name: "West balcony balustrade" },
+      { a: [X1, balcY0] as Point, b: [X1, Y0] as Point, name: "East balcony balustrade" },
+    ].map((seg) => ({
+      id: uid(),
+      revision: 1,
+      levelId: u,
+      name: seg.name,
+      a: seg.a,
+      b: seg.b,
+      heightMm: 1050,
+      style: "baluster" as const,
+      offsetMm: 0,
+    }));
+
+    // Internal stair from Entry / Stair up to Stair / Hall
+    const [sx0, , , ] = upper["Stair / Hall"];
+    const risers = Math.max(12, Math.round(ff / 175));
+    D.project.stairs = [
+      {
+        id: uid(),
+        revision: 1,
+        levelId: g,
+        toLevelId: u,
+        name: "Feature entry stair",
+        layout: "straight",
+        origin: [Math.round(sx0 + 300), Math.round(Y0 + 1200)],
+        width: 1150,
+        length: Math.max(2600, (risers - 1) * 255),
+        riseMm: ff,
+        riserCount: risers,
+        goingMm: 255,
+        cutUpperSlab: false,
+      },
+    ];
+    design = D.project;
   } else if (templateId === "house-double-4bed") {
     const width = clampParam(spec, params, "width");
     const depth = clampParam(spec, params, "depth");
@@ -881,32 +1032,33 @@ export function buildStarterTemplate(
     const width = clampParam(spec, params, "width");
     const depth = clampParam(spec, params, "depth");
     const D = new DesignBuilder("Office fit-out", projectId);
-    const g = D.level("Tenancy", 0, 2700);
+    const g = D.level("Tenancy", 0, 3200);
     const rooms = scaleRooms({
       Reception: [0, 0, 5000, 4000],
       "Meeting 1": [5000, 0, 9000, 4000],
       "Meeting 2": [9000, 0, 13000, 4000],
-      "Kitchen / Breakout": [13000, 0, 20000, 4000],
+      "Lounge / Breakout": [13000, 0, 20000, 4000],
       Corridor: [0, 4000, 20000, 5500],
-      "Office 1": [0, 11000, 4000, 15000],
-      "Office 2": [4000, 11000, 8000, 15000],
+      "Studio 1": [0, 11000, 4000, 15000],
+      "Studio 2": [4000, 11000, 8000, 15000],
       "Office 3": [8000, 11000, 12000, 15000],
       "Office 4": [12000, 11000, 16000, 15000],
       "Comms / Store": [16000, 11000, 20000, 15000],
-      "Open plan": [0, 5500, 20000, 11000],
+      "Desks / Open plan": [0, 5500, 20000, 11000],
     }, width / 20000, depth / 15000);
     const doors: DoorSpec[] = [
       ["Reception", "OUT:S", 1800, 2340], ["Reception", "Corridor", 1200], ["Meeting 1", "Corridor", 920],
-      ["Meeting 2", "Corridor", 920], ["Kitchen / Breakout", "Corridor", 1200], ["Open plan", "Corridor", 1800],
-      ["Office 1", "Open plan", 920], ["Office 2", "Open plan", 920], ["Office 3", "Open plan", 920],
-      ["Office 4", "Open plan", 920], ["Comms / Store", "Open plan", 920],
+      ["Meeting 2", "Corridor", 920], ["Lounge / Breakout", "Corridor", 1200], ["Desks / Open plan", "Corridor", 1800],
+      ["Studio 1", "Desks / Open plan", 920], ["Studio 2", "Desks / Open plan", 920], ["Office 3", "Desks / Open plan", 920],
+      ["Office 4", "Desks / Open plan", 920], ["Comms / Store", "Desks / Open plan", 920],
     ];
     const windows: WindowSpec[] = [
-      ["Office 1", "N", 2400, 1800, 600], ["Office 2", "N", 2400, 1800, 600],
+      ["Studio 1", "N", 2400, 1800, 600], ["Studio 2", "N", 2400, 1800, 600],
       ["Office 3", "N", 2400, 1800, 600], ["Office 4", "N", 2400, 1800, 600],
       ["Meeting 1", "S", 2400, 1800, 600], ["Meeting 2", "S", 2400, 1800, 600],
+      ["Lounge / Breakout", "E", 2400, 1800, 600], ["Desks / Open plan", "W", 3000, 2000, 500],
     ];
-    const res = planFromRooms(D, g, rooms, "blockwork-200", "timber-stud-90", 2700, doors, windows);
+    const res = planFromRooms(D, g, rooms, "blockwork-200", "timber-stud-90", 3200, doors, windows);
     const [X0, Y0, X1, Y1] = res.bbox;
     D.slab(g, rect(X0, Y0, X1, Y1), 150, "Tenancy floor (existing)");
     design = D.project;

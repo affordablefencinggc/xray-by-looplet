@@ -183,8 +183,8 @@ test("S3 Derived finishes & S1 Scope Checklist quote gate", () => {
   assert.equal(reportDone.quoteBlockedReason, null, "quote PDF unlocked once every trade is measured, priced, or N/A");
 });
 
-test("Starter Template Pack v0.2: all 16 templates validate at default, min, and max parameter sets", () => {
-  assert.equal(STARTER_TEMPLATES.length, 16);
+test("Starter Template Pack v0.2: all 17 templates validate at default, min, and max parameter sets", () => {
+  assert.equal(STARTER_TEMPLATES.length, 17);
   let checked = 0;
   for (const spec of STARTER_TEMPLATES) {
     const paramSets: Array<Record<string, number>> = [{}];
@@ -204,7 +204,7 @@ test("Starter Template Pack v0.2: all 16 templates validate at default, min, and
       checked++;
     }
   }
-  assert.equal(checked, 48);
+  assert.equal(checked, 51);
 });
 
 test("S1 Scope Checklist storage fails closed on hostile bytes without throwing or polluting prototype", () => {

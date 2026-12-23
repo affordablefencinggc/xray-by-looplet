@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUp,
   Calendar,
   Camera,
   Check,
+  ChevronRight,
   Copy,
   Download,
   ExternalLink,
@@ -16,8 +18,10 @@ import {
   FolderPlus,
   Image as ImageIcon,
   Link2,
+  LogOut,
   Play,
   Plus,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Upload,
@@ -60,9 +64,33 @@ import {
   record3DWalkthroughClip,
   sha256Hex,
 } from "./demoPreRenderer";
+import highriseShowcaseUrl from "./showcase/highrise-scope.jpg?inline";
+import cutawayShowcaseUrl from "./showcase/cutaway-3d.jpg?inline";
+import egressShowcaseUrl from "./showcase/cad-egress.png?inline";
 import "./videoCall.css";
 
 type TabId = "setup" | "pack" | "rehearse";
+
+const XRAY_SHOWCASE_SLIDES = [
+  {
+    id: "highrise",
+    src: highriseShowcaseUrl,
+    badge: "High-rise 3D",
+    caption: "High-rise structural 3D · Scope inspection",
+  },
+  {
+    id: "cutaway",
+    src: cutawayShowcaseUrl,
+    badge: "3D Cutaway",
+    caption: "Live 3D cutaway · Magic Pencil walkthrough",
+  },
+  {
+    id: "egress",
+    src: egressShowcaseUrl,
+    badge: "2D CAD · NCC",
+    caption: "2D floor plan · NCC Egress & compliance",
+  },
+] as const;
 
 export function VideoCallHeaderButton() {
   const s = useStudio();
@@ -101,6 +129,8 @@ export function VideoCallStudioModal({ onClose }: { onClose: () => void }) {
   const latestRender = useLatestRender((state) => state.latest);
 
   const [tab, setTab] = useState<TabId>("pack");
+  const [railOpen, setRailOpen] = useState(false);
+  const [showcaseIdx, setShowcaseIdx] = useState(0);
   const [statusBanner, setStatusBanner] = useState<{ kind: "info" | "success" | "error"; text: string } | null>(null);
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
   const [newTopic, setNewTopic] = useState("");
@@ -457,110 +487,348 @@ export function VideoCallStudioModal({ onClose }: { onClose: () => void }) {
     });
   }
 
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setShowcaseIdx((i) => (i + 1) % XRAY_SHOWCASE_SLIDES.length);
+    }, 6500);
+    return () => window.clearInterval(id);
+  }, []);
+
+  function openRail(targetTab: TabId) {
+    setTab(targetTab);
+    setRailOpen(true);
+  }
+
   function handleJumpToLive3D() {
     useStudio.getState().setPane("model");
     onClose();
   }
 
+  const activeShowcase = XRAY_SHOWCASE_SLIDES[showcaseIdx] ?? XRAY_SHOWCASE_SLIDES[0];
+  const latestImageItem = useMemo(
+    () => orderedItems.find((item) => item.mimeType.startsWith("image/") && (item.previewDataUrl || getMeetingPackObjectUrl(item.id))),
+    [orderedItems],
+  );
+  const stagePreviewSrc =
+    (latestImageItem ? getMeetingPackObjectUrl(latestImageItem.id) || latestImageItem.previewDataUrl : null) ||
+    activeShowcase.src;
+  const stagePreviewBadge = latestImageItem ? latestImageItem.title : activeShowcase.badge;
+
+  const setupSummary = `${pack.durationMinutes} min · ${pack.mode === "schedule" ? "Scheduled" : "Start now"} · ${parsedInvitees.valid.length} invitee${parsedInvitees.valid.length === 1 ? "" : "s"} · ${pack.rules.museEnabled ? "Muse notes on" : "Muse off"}`;
+
   const content = (
     <div
-      className="xray-vc-backdrop"
-      role="presentation"
-      onClick={(ev) => {
-        if (ev.target === ev.currentTarget) onClose();
-      }}
+      className="xray-vc-shell"
+      role="dialog"
+      aria-modal="true"
+      aria-label="X-Ray Video Call & Meeting Pack Studio"
+      data-testid="xray-video-call-modal"
     >
-      <div
-        className="xray-vc-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label="X-Ray Video Call & Meeting Pack Studio"
-        data-testid="xray-video-call-modal"
-      >
-        <div className="xray-vc-header">
-          <div className="xray-vc-title-wrap">
-            <span className="xray-vc-icon-box" aria-hidden="true">
-              <Video size={19} />
-            </span>
-            <div style={{ minWidth: 0 }}>
-              <h2>Video Call &amp; Meeting Pack</h2>
-              <p className="xray-vc-subtitle">
-                {projectName} · Pre-attach drawings, quotes &amp; pre-rendered 3D demos before launching Looplet Video Studio
-              </p>
+      {/* Brushed silver Looplet Studio top bar */}
+      <header className="xray-vc-silver-bar">
+        <div className="xray-vc-window-dots">
+          <button
+            type="button"
+            className="xray-vc-dot-btn"
+            aria-label="Close Video Call Studio"
+            title="Close (nothing starts)"
+            onClick={onClose}
+          >
+            <span className="xray-vc-dot is-close" aria-hidden="true">×</span>
+          </button>
+          <span className="xray-vc-dot is-min" aria-hidden="true">–</span>
+          <span className="xray-vc-dot is-full" aria-hidden="true">+</span>
+        </div>
+
+        <div className="xray-vc-brand-center">
+          <span className="xray-vc-brand-orb" aria-hidden="true">
+            <Video size={14} />
+          </span>
+          <strong>Looplet Video Studio</strong>
+          <span className="xray-vc-brand-pill">X-Ray</span>
+        </div>
+
+        <div className="xray-vc-silver-right">
+          <button
+            type="button"
+            className="xray-vc-share-pill"
+            onClick={() => void handleCopyInvite()}
+            title="Copy ready-to-send meeting invite"
+          >
+            {copiedInvite ? <Check size={13} /> : <Link2 size={13} />}
+            <span>{copiedInvite ? "Invite copied" : `${orderedItems.length} item${orderedItems.length === 1 ? "" : "s"} ready`}</span>
+          </button>
+        </div>
+      </header>
+
+      <div className={`xray-vc-workspace${railOpen ? " has-rail" : ""}`}>
+        {/* Main Looplet Ready-Card stage with floating X-Ray architectural showcase cards */}
+        <div className="xray-vc-stage-scroll">
+          <div className="xray-vc-stage-inner">
+            {/* Floating architectural showcase polaroids (matching Looplet CRM canvas around the card) */}
+            <div className="xray-vc-showcase-field" aria-hidden="true">
+              <figure className="xray-vc-float-card is-left-top">
+                <img src={XRAY_SHOWCASE_SLIDES[0].src} alt="" />
+                <figcaption>High-rise 3D · Scope</figcaption>
+              </figure>
+              <figure className="xray-vc-float-card is-left-bottom">
+                <img src={XRAY_SHOWCASE_SLIDES[1].src} alt="" />
+                <figcaption>Live 3D cutaway · Magic Pencil</figcaption>
+              </figure>
+              <figure className="xray-vc-float-card is-right-top">
+                <img src={XRAY_SHOWCASE_SLIDES[2].src} alt="" />
+                <figcaption>2D CAD · NCC Egress</figcaption>
+              </figure>
+            </div>
+
+            {/* Brushed-aluminum bezel ReadyCard matching Looplet CRM ReadyCard.tsx */}
+            <div className="xray-vc-bezel">
+              <div className="xray-vc-ready-card">
+                {/* Left dark architectural preview stage */}
+                <div className="xray-vc-ready-left">
+                  <img
+                    src={stagePreviewSrc}
+                    alt={stagePreviewBadge}
+                    className="xray-vc-ready-photo"
+                  />
+                  <div className="xray-vc-ready-scrim" />
+                  <span className="xray-vc-stage-badge">
+                    <Sparkles size={12} aria-hidden="true" />
+                    <span>{stagePreviewBadge}</span>
+                  </span>
+
+                  <div className="xray-vc-ready-stage-controls">
+                    <button
+                      type="button"
+                      className="xray-vc-stage-pill"
+                      disabled={Boolean(busyLabel)}
+                      onClick={() => void handleCaptureCurrent3D()}
+                      title="Capture current live 3D view into Meeting Pack"
+                    >
+                      <Camera size={15} />
+                      <span>Capture 3D</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="xray-vc-stage-pill"
+                      onClick={() => openRail("pack")}
+                      title="Pre-attach drawings, quotes & 3D demos"
+                    >
+                      <FolderPlus size={15} />
+                      <span>Meeting folder ({orderedItems.length})</span>
+                    </button>
+                  </div>
+
+                  {!latestImageItem && (
+                    <div className="xray-vc-slide-dots" role="group" aria-label="Preview showcase slides">
+                      {XRAY_SHOWCASE_SLIDES.map((s, idx) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          className={idx === showcaseIdx ? "is-active" : undefined}
+                          aria-label={`Preview ${s.badge}`}
+                          onClick={() => setShowcaseIdx(idx)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Right crisp white Looplet Ready column */}
+                <div className="xray-vc-ready-right">
+                  <button
+                    type="button"
+                    className="xray-vc-exit-btn"
+                    onClick={onClose}
+                  >
+                    <LogOut size={16} aria-hidden="true" />
+                    <span>Exit</span>
+                  </button>
+
+                  <h1 className="xray-vc-ready-heading">Ready when you are</h1>
+                  <div className="xray-vc-ready-about">
+                    <p className="is-strong">Private preview. Your meeting hasn’t started.</p>
+                    <p>{projectName}</p>
+                  </div>
+
+                  <label className="xray-vc-ready-field">
+                    <span>Meeting title</span>
+                    <input
+                      type="text"
+                      value={pack.title}
+                      maxLength={160}
+                      placeholder="So everyone knows what this walkthrough covers"
+                      onChange={(e) => updateMeetingPackMeta(s.job.id, projectName, { title: e.target.value })}
+                    />
+                  </label>
+
+                  {busyLabel && (
+                    <div className="xray-vc-banner info" role="status" style={{ marginTop: 10 }}>
+                      <span>{busyLabel}</span>
+                      <button
+                        type="button"
+                        className="xray-vc-btn danger"
+                        onClick={() => abortRef.current?.abort()}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+
+                  {statusBanner && (
+                    <div className={`xray-vc-banner ${statusBanner.kind}`} role="status" data-testid="xray-vc-status" style={{ marginTop: 10 }}>
+                      <span>{statusBanner.text}</span>
+                      <button
+                        type="button"
+                        className="xray-vc-icon-btn"
+                        aria-label="Dismiss notice"
+                        onClick={() => setStatusBanner(null)}
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="xray-vc-blue-cta"
+                    data-testid="xray-vc-launch-looplet"
+                    onClick={() => void handleLaunchLoopletCall()}
+                  >
+                    <span>{pack.mode === "schedule" ? "Schedule Call in Looplet" : "Start Video Call in Looplet"}</span>
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </button>
+
+                  {/* Looplet ReadyRow action list */}
+                  <div className="xray-vc-ready-rows">
+                    <button
+                      type="button"
+                      className="xray-vc-ready-row"
+                      data-testid="xray-vc-open-pack-rail"
+                      aria-expanded={railOpen && tab === "pack"}
+                      onClick={() => openRail("pack")}
+                    >
+                      <FolderPlus size={20} className="xray-vc-row-icon" aria-hidden="true" />
+                      <span className="xray-vc-row-text">
+                        <strong>Pre-Attach &amp; Pre-Render</strong>
+                        <small>{orderedItems.length} item{orderedItems.length === 1 ? "" : "s"} ready · Plans, takeoffs, 3D stills &amp; 5s walkthrough</small>
+                      </span>
+                      <ChevronRight size={18} className="xray-vc-row-arrow" aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="xray-vc-ready-row"
+                      data-testid="xray-vc-open-setup-rail"
+                      aria-expanded={railOpen && tab === "setup"}
+                      onClick={() => openRail("setup")}
+                    >
+                      <SlidersHorizontal size={20} className="xray-vc-row-icon" aria-hidden="true" />
+                      <span className="xray-vc-row-text">
+                        <strong>Meeting setup &amp; invites</strong>
+                        <small>{setupSummary}</small>
+                      </span>
+                      <ChevronRight size={18} className="xray-vc-row-arrow" aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="xray-vc-ready-row"
+                      data-testid="xray-vc-open-rehearse-rail"
+                      aria-expanded={railOpen && tab === "rehearse"}
+                      onClick={() => openRail("rehearse")}
+                    >
+                      <Play size={20} className="xray-vc-row-icon" aria-hidden="true" />
+                      <span className="xray-vc-row-text">
+                        <strong>Rehearse cue deck</strong>
+                        <small>Preview slides, 3D clips &amp; presenter talking points</small>
+                      </span>
+                      <ChevronRight size={18} className="xray-vc-row-arrow" aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="xray-vc-ready-row"
+                      data-testid="xray-vc-download-zip"
+                      onClick={handleDownloadZip}
+                    >
+                      <Download size={20} className="xray-vc-row-icon" aria-hidden="true" />
+                      <span className="xray-vc-row-text">
+                        <strong>Download Meeting Pack (.zip)</strong>
+                        <small>Portable pack for Looplet Video Studio · Host items stay private</small>
+                      </span>
+                      <ChevronRight size={18} className="xray-vc-row-arrow" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <p className="xray-vc-tagline">
+                    <span>Anywhere. Anytime. Any device.</span>
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-          <button type="button" className="xray-vc-close" aria-label="Close Video Call Studio" onClick={onClose}>
-            <X size={18} />
-          </button>
         </div>
 
-        <div className="xray-vc-tabs" role="tablist" aria-label="Video Call Studio sections">
-          <button
-            type="button"
-            role="tab"
-            className="xray-vc-tab"
-            aria-selected={tab === "pack"}
-            data-testid="xray-vc-tab-pack"
-            onClick={() => setTab("pack")}
-          >
-            <FolderPlus size={15} />
-            <span>Pre-Attach &amp; Pre-Render</span>
-            <span className="xray-vc-tab-count">{orderedItems.length}</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="xray-vc-tab"
-            aria-selected={tab === "setup"}
-            data-testid="xray-vc-tab-setup"
-            onClick={() => setTab("setup")}
-          >
-            <Calendar size={15} />
-            <span>Setup &amp; Invite</span>
-            {parsedInvitees.valid.length > 0 && (
-              <span className="xray-vc-tab-count">{parsedInvitees.valid.length}</span>
-            )}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="xray-vc-tab"
-            aria-selected={tab === "rehearse"}
-            data-testid="xray-vc-tab-rehearse"
-            onClick={() => setTab("rehearse")}
-          >
-            <Play size={15} />
-            <span>Rehearse &amp; Launch</span>
-          </button>
-        </div>
-
-        <div className="xray-vc-body">
-          {busyLabel && (
-            <div className="xray-vc-banner info" role="status">
-              <span>{busyLabel}</span>
+        {/* Slide-out right-hand Meeting Setup & Pack Rail (matching Looplet CallStartScreen vs-rail) */}
+        {railOpen && (
+          <aside className="xray-vc-rail" aria-label="Meeting setup and pack rail" data-testid="xray-vc-rail">
+            <div className="xray-vc-rail-head">
+              <div>
+                <strong>Meeting Setup &amp; Pack</strong>
+                <small>{orderedItems.length} item{orderedItems.length === 1 ? "" : "s"} · {orderedItems.filter((i) => i.visibility === "everyone").length} client-visible</small>
+              </div>
               <button
                 type="button"
-                className="xray-vc-btn danger"
-                onClick={() => abortRef.current?.abort()}
+                className="xray-vc-close"
+                aria-label="Close setup rail"
+                onClick={() => setRailOpen(false)}
               >
-                Cancel
+                <X size={16} />
               </button>
             </div>
-          )}
 
-          {statusBanner && (
-            <div className={`xray-vc-banner ${statusBanner.kind}`} role="status" data-testid="xray-vc-status">
-              <span>{statusBanner.text}</span>
+            <div className="xray-vc-tabs" role="tablist" aria-label="Video Call Studio sections">
               <button
                 type="button"
-                className="xray-vc-icon-btn"
-                aria-label="Dismiss notice"
-                onClick={() => setStatusBanner(null)}
+                role="tab"
+                className="xray-vc-tab"
+                aria-selected={tab === "pack"}
+                data-testid="xray-vc-tab-pack"
+                onClick={() => setTab("pack")}
               >
-                <X size={14} />
+                <FolderPlus size={14} />
+                <span>Pack</span>
+                <span className="xray-vc-tab-count">{orderedItems.length}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className="xray-vc-tab"
+                aria-selected={tab === "setup"}
+                data-testid="xray-vc-tab-setup"
+                onClick={() => setTab("setup")}
+              >
+                <Calendar size={14} />
+                <span>Setup</span>
+                {parsedInvitees.valid.length > 0 && (
+                  <span className="xray-vc-tab-count">{parsedInvitees.valid.length}</span>
+                )}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                className="xray-vc-tab"
+                aria-selected={tab === "rehearse"}
+                data-testid="xray-vc-tab-rehearse"
+                onClick={() => setTab("rehearse")}
+              >
+                <Play size={14} />
+                <span>Rehearse</span>
               </button>
             </div>
-          )}
+
+            <div className="xray-vc-body">
 
           {tab === "pack" && (
             <>
@@ -1120,34 +1388,20 @@ export function VideoCallStudioModal({ onClose }: { onClose: () => void }) {
               )}
             </div>
           )}
-        </div>
+            </div>
 
-        <div className="xray-vc-footer">
-          <span className="xray-vc-footer-note">
-            {orderedItems.length} item{orderedItems.length === 1 ? "" : "s"} ready ·{" "}
-            {orderedItems.filter((i) => i.visibility === "everyone").length} client-visible · Looplet handoff contract{" "}
-            <code>video_call_items</code>
-          </span>
-          <div className="xray-vc-row">
-            <button
-              type="button"
-              className="xray-vc-btn"
-              data-testid="xray-vc-download-zip"
-              onClick={handleDownloadZip}
-            >
-              <Download size={14} /> Download Meeting Pack (.zip)
-            </button>
-            <button
-              type="button"
-              className="xray-vc-btn primary"
-              data-testid="xray-vc-launch-looplet"
-              onClick={handleLaunchLoopletCall}
-            >
-              <ExternalLink size={14} />{" "}
-              {pack.mode === "schedule" ? "Schedule Call in Looplet" : "Start Video Call in Looplet"}
-            </button>
-          </div>
-        </div>
+            <div className="xray-vc-rail-foot">
+              <button
+                type="button"
+                className="xray-vc-blue-cta"
+                onClick={() => void handleLaunchLoopletCall()}
+              >
+                <ExternalLink size={15} aria-hidden="true" />
+                <span>{pack.mode === "schedule" ? "Schedule Call in Looplet" : "Start Video Call in Looplet"}</span>
+              </button>
+            </div>
+          </aside>
+        )}
       </div>
     </div>
   );

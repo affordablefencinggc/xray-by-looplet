@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
+  Armchair,
   Box,
+  Camera,
   CircleCheck,
   Droplet,
   Fan,
   Flame,
   Focus,
+  Footprints,
   GitCompare,
   Maximize2,
   Minimize2,
@@ -18,7 +21,10 @@ import {
   Zap,
 } from "lucide-react";
 import type { ArchitectProject } from "./model.ts";
+import { buildDesignedScene } from "./designedScene.ts";
+import { useStudio } from "../store.ts";
 import { serviceTrades, type RoutingSpec } from "./serviceRouting.ts";
+import { computeRoomWalkTargets, type RoomWalkTarget } from "./interiorStaging.ts";
 import {
   MEP_TRADES,
   createDesignCoordinationScene,
@@ -68,11 +74,44 @@ export function DesignCoordinationViewport({
   const [levelId, setLevelId] = useState<string>("all");
   const [dusk, setDusk] = useState(true);
   const [shell, setShell] = useState(true);
+  const [fitout, setFitout] = useState(true);
+  const [walking, setWalking] = useState(false);
+  const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
   const [labels, setLabels] = useState(true);
   const [focus, setFocus] = useState<MepTrade | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
   const [callouts, setCallouts] = useState<ProjectedCallout[]>([]);
+
+  const walkTargets = useMemo(() => computeRoomWalkTargets(project, levelId), [project, levelId]);
+
+  const enterWalkRoom = (target: RoomWalkTarget) => {
+    setWalking(true);
+    setActiveRoomId(target.id);
+    sceneRef.current?.stepInside(target);
+  };
+
+  const handleToggleWalk = () => {
+    if (walking) {
+      setWalking(false);
+      setActiveRoomId(null);
+      sceneRef.current?.exitWalk();
+    } else if (walkTargets.length > 0) {
+      enterWalkRoom(walkTargets[0]!);
+    }
+  };
+
+  const handleSendToPhotorealRender = () => {
+    try {
+      const scene = buildDesignedScene(project);
+      const studio = useStudio.getState();
+      studio.setDesignedBuilding(scene);
+      studio.setPane("render");
+    } catch {
+      /* fallback to render pane */
+      useStudio.getState().setPane("render");
+    }
+  };
 
   useEffect(() => {
     const el = canvasRef.current;
@@ -93,8 +132,8 @@ export function DesignCoordinationViewport({
   }, [webglFailed]);
 
   useEffect(() => {
-    sceneRef.current?.update({ project, spec, result, levelId, shell, focus, dusk, labels });
-  }, [project, spec, result, levelId, shell, focus, dusk, labels, fullscreen]);
+    sceneRef.current?.update({ project, spec, result, levelId, shell, fitout, focus, dusk, labels });
+  }, [project, spec, result, levelId, shell, fitout, focus, dusk, labels, fullscreen]);
 
   const tradeStats = useMemo(() => {
     const trades = Object.keys(MEP_TRADES) as MepTrade[];
@@ -271,6 +310,38 @@ export function DesignCoordinationViewport({
           <button
             type="button"
             className="dc-btn"
+            data-testid="design-mep-fitout-toggle"
+            aria-pressed={fitout}
+            title="Toggle illustrative room-aware interior fit-out (desks, lounges, beds, lighting & plants — excluded from takeoff)"
+            onClick={() => setFitout((v) => !v)}
+          >
+            <Armchair size={15} />
+            Fit-out
+          </button>
+          <button
+            type="button"
+            className="dc-btn"
+            data-testid="design-mep-step-inside"
+            aria-pressed={walking}
+            title="Walk inside your building at eye level (WASD + drag to look)"
+            onClick={handleToggleWalk}
+          >
+            <Footprints size={15} />
+            {walking ? "Exit walk" : "Step inside"}
+          </button>
+          <button
+            type="button"
+            className="dc-btn"
+            data-testid="design-mep-photoreal-render"
+            title="Send this building directly to Visualise > Renders for photorealistic architectural photography"
+            onClick={handleSendToPhotorealRender}
+          >
+            <Camera size={15} />
+            Photoreal render
+          </button>
+          <button
+            type="button"
+            className="dc-btn"
             aria-pressed={labels}
             title="Toggle 3D route callout leaders"
             onClick={() => setLabels((v) => !v)}
@@ -356,6 +427,35 @@ export function DesignCoordinationViewport({
         ) : (
           <>
             <canvas ref={canvasRef} className="dc-canvas" data-testid="design-mep-canvas" />
+            {walkTargets.length > 0 && (
+              <div className="dc-walk-hud" role="group" aria-label="Interior room camera presets">
+                <div className="dc-walk-pills">
+                  {walkTargets.map((target) => (
+                    <button
+                      key={target.id}
+                      type="button"
+                      className="dc-walk-pill"
+                      aria-pressed={walking && activeRoomId === target.id}
+                      onClick={() => enterWalkRoom(target)}
+                    >
+                      {target.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className={`dc-walk-pill${walking ? " is-exit" : ""}`}
+                    onClick={handleToggleWalk}
+                  >
+                    <Footprints size={13} aria-hidden="true" />
+                    {walking ? "Exit walk" : "Step inside"}
+                  </button>
+                </div>
+                <div className="dc-walk-caption">
+                  <span>{walking ? "Drag to look · WASD to move" : "Click any room to step inside"}</span>
+                  {fitout && <em>Illustrative fit-out</em>}
+                </div>
+              </div>
+            )}
             {labels && callouts.length > 0 && (
               <div className="dc-callouts" aria-hidden="true">
                 {callouts

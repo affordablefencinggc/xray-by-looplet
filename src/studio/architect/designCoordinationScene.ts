@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { ArchitectProject } from "./model.ts";
 import { resolveServicePoint } from "./servicePoints.ts";
 import type { RoutingSpec, parseServiceRoutingResult } from "./serviceRouting.ts";
+import { buildProjectInteriorFitout, type RoomWalkTarget } from "./interiorStaging.ts";
 
 export const MEP_TRADES = {
   hvac: "#168bff",
@@ -32,6 +33,7 @@ export type DesignCoordinationDisplay = {
   result: RoutingResultLike | null;
   levelId: string; // "all" or level.id
   shell: boolean;
+  fitout: boolean;
   focus: MepTrade | null;
   dusk: boolean;
   labels: boolean;
@@ -57,6 +59,7 @@ function buildDesignMeshGroup(
   result: RoutingResultLike | null,
   levelId: string,
   shell: boolean,
+  fitout: boolean,
   focus: MepTrade | null,
   dusk: boolean,
 ): {
@@ -456,6 +459,14 @@ function buildDesignMeshGroup(
     collarMat.dispose();
   }
 
+  // 7. Illustrative room-aware interior fit-out (same visual kit as OfficeViewport, excluded from takeoff)
+  if (fitout) {
+    const staged = buildProjectInteriorFitout(project, levelId, dusk);
+    if (staged.itemCount > 0) {
+      group.add(staged.group);
+    }
+  }
+
   // Fallback bounds if completely empty project
   if (bounds.isEmpty()) {
     bounds.set(new T.Vector3(0, 0, 0), new T.Vector3(10, 3, 8));
@@ -508,6 +519,70 @@ export function createDesignCoordinationScene(
   let showLabels = true;
   let rafId = 0;
   let disposed = false;
+
+  // First-person Step-Inside walkthrough state (WASD + drag to look, same feel as OfficeViewport)
+  let walking = false;
+  let walkYaw = 0;
+  let walkPitch = 0;
+  let walkFloorY = 0;
+  let draggingLook = false;
+  let lastPointerX = 0;
+  let lastPointerY = 0;
+  const pressedKeys = new Set<string>();
+  const euler = new T.Euler(0, 0, 0, "YXZ");
+  let lastFrameTs = performance.now();
+
+  const applyWalkOrientation = () => {
+    euler.set(walkPitch, walkYaw, 0, "YXZ");
+    camera.quaternion.setFromEuler(euler);
+  };
+
+  const onPointerDown = (e: PointerEvent) => {
+    if (!walking || e.button !== 0) return;
+    draggingLook = true;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+  };
+  const onPointerMove = (e: PointerEvent) => {
+    if (!walking || !draggingLook) return;
+    const dx = e.clientX - lastPointerX;
+    const dy = e.clientY - lastPointerY;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+    walkYaw -= dx * 0.0045;
+    walkPitch = Math.max(-1.15, Math.min(1.15, walkPitch - dy * 0.0038));
+    applyWalkOrientation();
+  };
+  const onPointerUp = (e: PointerEvent) => {
+    if (!draggingLook) return;
+    draggingLook = false;
+    try {
+      canvas.releasePointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!walking) return;
+    if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+      pressedKeys.add(e.code);
+      e.preventDefault();
+    }
+  };
+  const onKeyUp = (e: KeyboardEvent) => {
+    pressedKeys.delete(e.code);
+  };
+
+  canvas.addEventListener("pointerdown", onPointerDown);
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
 
   const resize = () => {
     const rect = canvas.parentElement?.getBoundingClientRect();
@@ -574,7 +649,25 @@ export function createDesignCoordinationScene(
   const loop = (ts: number) => {
     if (disposed) return;
     rafId = requestAnimationFrame(loop);
-    controls.update();
+    const dt = Math.min(0.08, Math.max(0.001, (ts - lastFrameTs) / 1000));
+    lastFrameTs = ts;
+
+    if (walking) {
+      const forward = (pressedKeys.has("KeyW") || pressedKeys.has("ArrowUp") ? 1 : 0) -
+        (pressedKeys.has("KeyS") || pressedKeys.has("ArrowDown") ? 1 : 0);
+      const strafe = (pressedKeys.has("KeyD") || pressedKeys.has("ArrowRight") ? 1 : 0) -
+        (pressedKeys.has("KeyA") || pressedKeys.has("ArrowLeft") ? 1 : 0);
+      if (forward !== 0 || strafe !== 0) {
+        const speed = 2.6 * dt;
+        const dirF = new T.Vector3(-Math.sin(walkYaw), 0, -Math.cos(walkYaw));
+        const dirR = new T.Vector3(Math.cos(walkYaw), 0, -Math.sin(walkYaw));
+        camera.position.addScaledVector(dirF, forward * speed);
+        camera.position.addScaledVector(dirR, strafe * speed);
+        camera.position.y = walkFloorY + 1.62;
+      }
+    } else {
+      controls.update();
+    }
     renderer.render(scene, camera);
     if (ts - lastCalloutEmit > 80) {
       lastCalloutEmit = ts;
@@ -593,7 +686,7 @@ export function createDesignCoordinationScene(
       scene.background = new T.Color(display.dusk ? "#0b1721" : "#e9eff5");
       hemi.intensity = display.dusk ? 0.95 : 1.35;
       key.intensity = display.dusk ? 1.65 : 2.1;
-      grid.visible = true;
+      grid.visible = !walking;
 
       if (contentGroup) {
         scene.remove(contentGroup);
@@ -607,6 +700,7 @@ export function createDesignCoordinationScene(
         display.result,
         display.levelId,
         display.shell,
+        display.fitout,
         display.focus,
         display.dusk,
       );
@@ -622,10 +716,41 @@ export function createDesignCoordinationScene(
       renderer.render(scene, camera);
       projectCallouts();
     },
+    stepInside(target: RoomWalkTarget) {
+      walking = true;
+      controls.enabled = false;
+      grid.visible = false;
+      walkFloorY = target.floorY;
+      camera.fov = 62;
+      camera.updateProjectionMatrix();
+      camera.position.set(target.eye[0], target.eye[1], target.eye[2]);
+      const look = new T.Vector3(target.lookAt[0], target.lookAt[1], target.lookAt[2]);
+      const dir = look.sub(camera.position).normalize();
+      walkYaw = Math.atan2(-dir.x, -dir.z);
+      walkPitch = Math.asin(Math.max(-0.85, Math.min(0.85, dir.y)));
+      applyWalkOrientation();
+      renderer.render(scene, camera);
+    },
+    exitWalk() {
+      walking = false;
+      draggingLook = false;
+      pressedKeys.clear();
+      controls.enabled = true;
+      grid.visible = true;
+      camera.fov = 40;
+      camera.updateProjectionMatrix();
+      fitCamera();
+      renderer.render(scene, camera);
+    },
     fit: fitCamera,
     dispose() {
       disposed = true;
       cancelAnimationFrame(rafId);
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
       ro.disconnect();
       controls.dispose();
       if (contentGroup) {

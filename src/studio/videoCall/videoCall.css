@@ -14,90 +14,625 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #0078d4;
+  background: #006ff5;
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
 }
 
-.xray-vc-backdrop {
+/* Full-screen Looplet CRM Video Studio shell */
+.xray-vc-shell {
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(15, 23, 42, 0.56);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-.xray-vc-modal {
-  width: min(980px, 100%);
-  max-height: min(88vh, 840px);
-  background: #ffffff;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
-  border-radius: 16px;
-  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  color: #1d1d1f;
+  color-scheme: light;
+  background-color: #f3f5f8;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
   font-family: inherit;
 }
 
-.xray-vc-header {
+/* Brushed silver top bar matching Looplet CallChrome railSilver */
+.xray-vc-silver-bar {
   flex-shrink: 0;
-  display: flex;
+  height: 48px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
-  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-  border-bottom: 1px solid #e2e8f0;
+  gap: 8px;
+  padding: 0 14px;
+  background: linear-gradient(180deg, #fafafa 0%, #e6e6e4 44%, #c8cacc 100%);
+  border-bottom: 1px solid #a1a1aa;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px -2px rgba(39, 39, 42, 0.24);
 }
 
-.xray-vc-title-wrap {
+.xray-vc-window-dots {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
+  gap: 8px;
 }
 
-.xray-vc-icon-box {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #0078d4;
+.xray-vc-dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.xray-vc-dot-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.xray-vc-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.72);
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.22);
+}
+
+.xray-vc-dot.is-close {
+  background: #ff5f57;
+}
+
+.xray-vc-dot.is-min {
+  background: #febc2e;
+}
+
+.xray-vc-dot.is-full {
+  background: #28c840;
+}
+
+@media (max-width: 640px) {
+  .xray-vc-dot.is-min,
+  .xray-vc-dot.is-full {
+    display: none;
+  }
+  .xray-vc-share-pill span {
+    display: none;
+  }
+  .xray-vc-share-pill {
+    padding: 0 9px;
+  }
+  .xray-vc-brand-center strong {
+    font-size: 13px;
+  }
+}
+
+.xray-vc-brand-center {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #0c0b12;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.xray-vc-brand-orb {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #006ff5, #0ea5e9);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 111, 245, 0.35);
+}
+
+.xray-vc-brand-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #0c0b12;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+.xray-vc-silver-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.xray-vc-share-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #93c5fd;
+  background: #ffffff;
+  color: #006ff5;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.xray-vc-share-pill:hover {
+  background: #eff6ff;
+}
+
+.xray-vc-workspace {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.xray-vc-stage-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.xray-vc-stage-inner {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+}
+
+/* Floating X-Ray architectural showcase polaroids around the central card */
+.xray-vc-showcase-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.xray-vc-float-card {
+  position: absolute;
+  margin: 0;
+  width: 190px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+}
+
+.xray-vc-float-card img {
+  display: block;
+  width: 100%;
+  height: 118px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.xray-vc-float-card figcaption {
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #34323d;
+  text-align: center;
+}
+
+.xray-vc-float-card.is-left-top {
+  left: 28px;
+  top: 34px;
+  transform: rotate(-5.5deg);
+}
+
+.xray-vc-float-card.is-left-bottom {
+  left: 36px;
+  bottom: 34px;
+  transform: rotate(4.5deg);
+}
+
+.xray-vc-float-card.is-right-top {
+  right: 28px;
+  top: 46px;
+  transform: rotate(5deg);
+}
+
+.xray-vc-workspace.has-rail .xray-vc-showcase-field {
+  display: none;
+}
+
+@media (max-width: 1240px) {
+  .xray-vc-showcase-field {
+    display: none;
+  }
+}
+
+/* Brushed-aluminum bezel ReadyCard matching Looplet CRM ReadyCard.tsx */
+.xray-vc-bezel {
+  position: relative;
+  z-index: 2;
+  width: min(820px, 100%);
+  border-radius: 22px;
+  padding: 3.5px;
+  background: linear-gradient(150deg, #b8bec8 0%, #636a75 18%, #2c3139 46%, #8e95a1 72%, #23272e 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.xray-vc-ready-card {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  border-radius: 18.5px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+@media (max-width: 720px) {
+  .xray-vc-ready-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+.xray-vc-ready-left {
+  position: relative;
+  min-height: 460px;
+  background: #0d0f14;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-right: 1px solid rgba(141, 148, 160, 0.35);
+}
+
+@media (max-width: 720px) {
+  .xray-vc-ready-left {
+    min-height: 240px;
+    border-right: 0;
+    border-bottom: 1px solid rgba(141, 148, 160, 0.35);
+  }
+}
+
+.xray-vc-ready-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.xray-vc-ready-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 14, 20, 0.25) 0%, rgba(12, 14, 20, 0.08) 45%, rgba(12, 14, 20, 0.78) 100%);
+  pointer-events: none;
+}
+
+.xray-vc-stage-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+
+.xray-vc-ready-stage-controls {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 14px 16px;
+}
+
+.xray-vc-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(20, 22, 28, 0.76);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.xray-vc-stage-pill:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0c0b12;
+}
+
+.xray-vc-slide-dots {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 12px;
+}
+
+.xray-vc-slide-dots button {
+  width: 8px !important;
+  height: 8px !important;
+  min-width: 8px !important;
+  min-height: 8px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45) !important;
+  cursor: pointer;
+}
+
+.xray-vc-slide-dots button.is-active {
+  width: 22px !important;
+  min-width: 22px !important;
+  background: #ffffff !important;
+}
+
+.xray-vc-ready-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 46px 24px 24px;
+  background: #ffffff;
+  color: #1d1d1f;
+}
+
+.xray-vc-exit-btn {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #62636d;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.xray-vc-exit-btn:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: #0c0b12;
+}
+
+.xray-vc-ready-heading {
+  margin: 0;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: #0c0b12;
+}
+
+.xray-vc-ready-about {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 13.5px;
+  color: #5e606e;
+}
+
+.xray-vc-ready-about p {
+  margin: 2px 0 0;
+}
+
+.xray-vc-ready-about p.is-strong {
+  font-weight: 600;
+  color: #34323d;
+}
+
+.xray-vc-ready-field {
+  margin-top: 18px;
+  display: block;
+}
+
+.xray-vc-ready-field span {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #34323d;
+  margin-bottom: 6px;
+}
+
+.xray-vc-ready-field input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid #c9ccd4;
+  background: #ffffff;
+  color: #0c0b12;
+  font-size: 15px;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+  outline: none;
+}
+
+.xray-vc-ready-field input:focus {
+  border-color: #006ff5;
+  box-shadow: 0 0 0 3px rgba(0, 111, 245, 0.22);
+}
+
+.xray-vc-blue-cta {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9px;
+  background: #006ff5;
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(0, 111, 245, 0.28);
+  transition: background-color 140ms ease;
+}
+
+.xray-vc-blue-cta:hover {
+  background: #005fd3;
+}
+
+.xray-vc-ready-rows {
+  margin-top: 14px;
+  border-top: 1px solid #e2e4ea;
+}
+
+.xray-vc-ready-row {
+  width: 100%;
+  min-height: 48px;
+  padding: 9px 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-bottom: 1px solid #e2e4ea;
+  background: transparent;
+  color: #0c0b12;
+  text-align: left;
+  cursor: pointer;
+}
+
+.xray-vc-ready-row:hover {
+  background: rgba(0, 0, 0, 0.035);
+}
+
+.xray-vc-row-icon {
+  color: #006ff5;
   flex-shrink: 0;
 }
 
-.xray-vc-header h2 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: #0f172a;
-  line-height: 1.25;
+.xray-vc-row-text {
+  min-width: 0;
+  flex: 1;
 }
 
-.xray-vc-subtitle {
-  margin: 2px 0 0;
-  font-size: 12.5px;
-  color: #475569;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.xray-vc-row-text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0c0b12;
+}
+
+.xray-vc-row-text small {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  color: #6b6d78;
+}
+
+.xray-vc-row-arrow {
+  color: #4a4855;
+  flex-shrink: 0;
+}
+
+.xray-vc-tagline {
+  margin: auto 0 0;
+  padding-top: 18px;
+  text-align: center;
+  font-size: 13px;
+  color: #4a4855;
+}
+
+.xray-vc-tagline span {
+  display: inline-block;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #c9ccd4;
+}
+
+/* Slide-out right-hand Meeting Setup & Pack Rail */
+.xray-vc-rail {
+  width: min(470px, 100%);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-left: 1px solid #cbd5e1;
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.18);
+  z-index: 10;
+}
+
+@media (max-width: 1180px) {
+  .xray-vc-rail {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(460px, 100%);
+  }
+}
+
+.xray-vc-rail-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.xray-vc-rail-head strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0c0b12;
+}
+
+.xray-vc-rail-head small {
+  display: block;
+  font-size: 12px;
+  color: #6b6d78;
+}
+
+.xray-vc-rail-foot {
+  flex-shrink: 0;
+  padding: 10px 16px 14px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.xray-vc-rail-foot .xray-vc-blue-cta {
+  margin-top: 0;
 }
 
 .xray-vc-close {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
   border-radius: 9px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
@@ -117,7 +652,7 @@
   flex-shrink: 0;
   display: flex;
   gap: 6px;
-  padding: 10px 20px;
+  padding: 8px 16px;
   background: #ffffff;
   border-bottom: 1px solid #e2e8f0;
   overflow-x: auto;
