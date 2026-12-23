@@ -1318,6 +1318,7 @@ pub fn run() {
             minimax_ai::xray_configure_minimax,
             handover::xray_save_handover,
             handover::xray_open_mail_draft,
+            handover::xray_open_looplet_url,
             xray_configure_material_ai,
             xray_interpret_material_ai,
             xray_propose_architect_ai,

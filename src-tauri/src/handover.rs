@@ -112,6 +112,50 @@ pub fn xray_open_mail_draft(url: String) -> Result<(), String> {
     open_with_default_handler(&url).then_some(()).ok_or_else(|| "Your mail app could not be opened. Check that a default email app is set in Windows, or copy the quote details instead.".into())
 }
 
+/// Validates a Looplet CRM or Looplet Video Studio launch URL (production HTTPS hosts or local
+/// loopback dev servers). Rejects arbitrary domains, control chars, quotes, and spaces.
+pub fn valid_looplet_url(url: &str) -> bool {
+    if url.len() > 8000
+        || url
+            .chars()
+            .any(|c| c.is_control() || c == '"' || c.is_whitespace())
+    {
+        return false;
+    }
+    if url == "https://app.looplet.com.au"
+        || url.starts_with("https://app.looplet.com.au/")
+        || url.starts_with("https://app.looplet.com.au?")
+        || url == "https://looplet.com.au"
+        || url.starts_with("https://looplet.com.au/")
+        || url == "https://xray.looplet.com.au"
+        || url.starts_with("https://xray.looplet.com.au/")
+    {
+        return true;
+    }
+    for prefix in ["http://localhost:", "http://127.0.0.1:"] {
+        if let Some(rest) = url.strip_prefix(prefix) {
+            let digits = rest.bytes().take_while(|b| b.is_ascii_digit()).count();
+            if digits > 0 && digits <= 5 {
+                let after = &rest[digits..];
+                if after.is_empty() || after.starts_with('/') || after.starts_with('?') {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+#[tauri::command]
+pub fn xray_open_looplet_url(url: String) -> Result<(), String> {
+    if !valid_looplet_url(&url) {
+        return Err("Only verified Looplet CRM or local Looplet URLs can be launched.".into());
+    }
+    open_with_default_handler(&url)
+        .then_some(())
+        .ok_or_else(|| "Could not open your default web browser for Looplet.".into())
+}
+
 /// Hands the link to the registered protocol handler (the default mail app) the same way a click on
 /// a mailto link in Windows does. explorer.exe is not used: it treats long links as paths.
 #[cfg(target_os = "windows")]
@@ -227,6 +271,31 @@ mod tests {
             "mailto:?body={}",
             "a".repeat(8000)
         )));
+    }
+
+    #[test]
+    fn only_verified_looplet_urls_can_be_launched() {
+        assert!(valid_looplet_url(
+            "https://app.looplet.com.au/?tool=billable-hours&source=xray&batchId=xbh-1"
+        ));
+        assert!(valid_looplet_url(
+            "https://app.looplet.com.au/video?source=xray&packId=xmp-1234"
+        ));
+        assert!(valid_looplet_url("http://localhost:5173/?tool=billable-hours"));
+        assert!(valid_looplet_url("http://127.0.0.1:17834/video?source=xray"));
+        for bad in [
+            "https://app.looplet.com.au.evil.com/?tool=billable-hours",
+            "https://evil.example.com/",
+            "http://app.looplet.com.au/",
+            "http://localhost:evil/video",
+            "http://localhost:5173@evil.com/",
+            "javascript:alert(1)",
+            "file:///C:/Windows/win.ini",
+            "https://app.looplet.com.au/?a=b c",
+            "https://app.looplet.com.au/?a=\"x\"",
+        ] {
+            assert!(!valid_looplet_url(bad), "{bad}");
+        }
     }
 
     #[test]

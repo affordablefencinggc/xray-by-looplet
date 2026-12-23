@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useStudio } from "../store";
 import { displayProjectName } from "../projectIdentity";
+import { detectHost } from "../engine";
 import {
   BILLABLE_IDLE_STOP_MS,
   captureWorkspaceProofThumbnail,
@@ -304,15 +305,25 @@ export function BillableHoursWidget({ compact = false }: { compact?: boolean }) 
     flashNotice(`Downloaded open JSON (${payload.batchId})`);
   };
 
-  const handleEmailSuperior = () => {
+  const handleEmailSuperior = async () => {
     if (exportTargetLogs.length === 0) return;
     const payload = buildLoopletCrmBillablePayload(exportTargetLogs, { includeRates });
     const mailto = buildSupervisorMailtoUrl(payload);
+    if (detectHost() === "tauri") {
+      try {
+        const { invoke } = await import("@tauri-apps/api/core");
+        await invoke("xray_open_mail_draft", { url: mailto });
+        flashNotice("Opened email draft in your default mail app");
+        return;
+      } catch {
+        /* fallback below */
+      }
+    }
     window.location.href = mailto;
     flashNotice("Opened email draft for supervisor / accounts");
   };
 
-  const handleSendToLoopletCrm = () => {
+  const handleSendToLoopletCrm = async () => {
     if (exportTargetLogs.length === 0) return;
     try {
       const safeEndpoint = validateLoopletCrmEndpoint(settings.loopletCrmEndpoint);
@@ -324,6 +335,16 @@ export function BillableHoursWidget({ compact = false }: { compact?: boolean }) 
           fileProofInDocuments: true,
         },
       });
+      if (detectHost() === "tauri") {
+        try {
+          const { invoke } = await import("@tauri-apps/api/core");
+          await invoke("xray_open_looplet_url", { url: launchUrl });
+          flashNotice(`Opened Looplet CRM +Tools in your browser (${payload.summary.totalHours.toFixed(2)}h · ${payload.batchId})`);
+          return;
+        } catch {
+          /* fallback to window.open */
+        }
+      }
       window.open(launchUrl, "_blank", "noopener,noreferrer");
       flashNotice(`Sent ${payload.summary.totalHours.toFixed(2)}h to Looplet CRM +Tools (${payload.batchId})`);
     } catch (err) {

@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { useStudio } from "../store";
+import { detectHost } from "../engine";
 import { displayProjectName } from "../projectIdentity";
 import { activePlanForCurrentProject } from "../activePlanScope";
 import { listTakeoffMeasurements } from "../takeoffItems";
@@ -433,9 +434,22 @@ export function VideoCallStudioModal({ onClose }: { onClose: () => void }) {
     }
   }
 
-  function handleLaunchLoopletCall() {
+  async function handleLaunchLoopletCall() {
     const payload = publishLoopletVideoHandoff(pack);
     const launchUrl = buildLoopletVideoLaunchUrl(pack);
+    if (detectHost() === "tauri") {
+      try {
+        const { invoke } = await import("@tauri-apps/api/core");
+        await invoke("xray_open_looplet_url", { url: launchUrl });
+        setStatusBanner({
+          kind: "success",
+          text: `Opened Looplet Video Studio in your browser (${pack.mode === "schedule" ? "Schedule" : "Start now"}) with ${payload.video_call_items.length} pre-attached items.`,
+        });
+        return;
+      } catch {
+        /* fallback to window.open */
+      }
+    }
     window.open(launchUrl, "_blank", "noopener,noreferrer");
     setStatusBanner({
       kind: "success",
