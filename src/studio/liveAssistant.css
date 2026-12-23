@@ -264,20 +264,23 @@ h4.assistant-heading { font-size: 13px; }
 .assistant-mindmap-source pre { margin: 4px 0 0; white-space: pre-wrap; font-size: 12px; }
 .assistant-chat-entry.is-tool pre.assistant-tool-text { margin: 6px 0 0; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 12px; line-height: 1.45; background: var(--color-context-surface, #faf8f3); border: 1px solid var(--color-line, #d4cbb8); border-radius: 6px; max-height: 260px; overflow: auto; }
 
-/* Tool rows (plain words, no JSON) and the working indicator */
-.assistant-chat-entry.is-tool { padding: 6px 10px; border-radius: 8px; transition: background 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+/* Tool rows (plain words, no JSON) and the unified constant-geometry working/thinking indicator */
+.assistant-chat-entry.is-tool { padding: 6px 10px; border-radius: 8px; transition: background-color 220ms ease, border-color 220ms ease; }
 .assistant-chat-entry.is-tool:has(.assistant-tool-row.is-running) {
   position: relative;
-  overflow: hidden;
-  border-left: 3px solid #9aa4b2;
-  background: linear-gradient(110deg, #eceff3 0%, #fbfcfd 28%, #cfd7e0 48%, #ffffff 66%, #e7ebf0 100%);
-  background-size: 260% 100%;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 1px rgba(154, 164, 178, 0.48), 0 3px 12px rgba(100, 116, 139, 0.16);
-  animation: assistant-chrome-pulse 1.55s ease-in-out infinite;
+  border-left: 2px solid #64748b;
+  background: rgba(15, 23, 42, 0.04);
+}
+html[data-skin="navy"] .assistant-chat-entry.is-tool:has(.assistant-tool-row.is-running),
+.workbench[data-skin="navy"] .assistant-chat-entry.is-tool:has(.assistant-tool-row.is-running) {
+  border-left-color: #94a3b8;
+  background: rgba(255, 255, 255, 0.045);
 }
 .assistant-tool-row { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 2px; font-size: 12px; color: var(--color-muted, #6b6256); }
 .assistant-tool-icon { grid-column: 1; grid-row: 1; align-self: center; justify-self: center; color: var(--color-muted, #6b6256); }
 .assistant-tool-row.is-done .assistant-tool-icon { color: #2f7a53; }
+html[data-skin="navy"] .assistant-tool-row.is-done .assistant-tool-icon,
+.workbench[data-skin="navy"] .assistant-tool-row.is-done .assistant-tool-icon { color: #4ade80; }
 .assistant-tool-row.is-failed .assistant-tool-icon { color: var(--color-danger, #8f352f); }
 .assistant-tool-title { grid-column: 2; grid-row: 1; font-weight: 600; color: var(--assistant-ink, #1c1812); min-width: 0; white-space: normal; overflow-wrap: break-word; }
 .assistant-tool-summary { grid-column: 2; min-width: 0; color: var(--color-muted, #6b6256); white-space: normal; overflow-wrap: break-word; }
@@ -286,36 +289,96 @@ h4.assistant-heading { font-size: 13px; }
 .assistant-context-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.4; margin-bottom: 6px; border: 1px solid #d9b673; background: #fff8e6; color: #5c3d00; overflow-wrap: anywhere; }
 .assistant-context-banner.is-full { border-color: #d9827e; background: #fff0ef; color: #7a1f1c; }
 .assistant-context-banner > span { flex: 1 1 140px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+
+/* Unified status pill: identical geometry in both is-chrome-active (doing work) and is-thinking (between steps) so nothing ever jumps */
+.assistant-working-row.is-thinking,
 .assistant-working-row.is-chrome-active {
-  padding: 5px 8px;
-  border-radius: 10px;
-  background: linear-gradient(110deg, #eceff3 0%, #fbfcfd 30%, #d3dbe4 50%, #ffffff 70%, #e7ebf0 100%);
-  background-size: 260% 100%;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(154, 164, 178, 0.45);
-  animation: assistant-chrome-pulse 1.55s ease-in-out infinite;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 8px 5px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(28, 24, 18, 0.12);
+  transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
 }
-.assistant-working { display: inline-flex; align-items: center; gap: 7px; color: var(--color-muted, #6b6256); font-size: 12px; }
+.assistant-working-row.is-thinking {
+  background: rgba(28, 24, 18, 0.035);
+  box-shadow: none;
+}
+.assistant-working-row.is-chrome-active {
+  background: linear-gradient(110deg, #f2f0ea 0%, #faf9f5 32%, #e6e2d8 50%, #fbfaf7 70%, #f0ede6 100%);
+  background-size: 240% 100%;
+  border-color: rgba(28, 24, 18, 0.18);
+  box-shadow: 0 1px 4px rgba(28, 24, 18, 0.06);
+  animation: assistant-sheen-slide 2.1s ease-in-out infinite;
+}
+html[data-skin="navy"] .assistant-working-row.is-thinking,
+.workbench[data-skin="navy"] .assistant-working-row.is-thinking {
+  background: #212421;
+  border-color: #343833;
+  box-shadow: none;
+}
+html[data-skin="navy"] .assistant-working-row.is-chrome-active,
+.workbench[data-skin="navy"] .assistant-working-row.is-chrome-active {
+  background: linear-gradient(110deg, #232623 0%, #2c302c 34%, #353b36 50%, #292d29 70%, #232623 100%);
+  background-size: 240% 100%;
+  border-color: #454a43;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+  animation: assistant-sheen-slide 2.1s ease-in-out infinite;
+}
+.assistant-working {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--assistant-ink, #1c1812);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.assistant-working > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.assistant-working span[role="timer"] {
+  color: var(--assistant-muted, #6b6256);
+  font-variant-numeric: tabular-nums;
+}
+html[data-skin="navy"] .assistant-working,
+.workbench[data-skin="navy"] .assistant-working {
+  color: #f2f0e8;
+}
+html[data-skin="navy"] .assistant-working-row.is-thinking .assistant-working,
+.workbench[data-skin="navy"] .assistant-working-row.is-thinking .assistant-working {
+  color: #d6d7cd;
+}
 .is-spinning { animation: assistant-spin 900ms linear infinite; }
 @keyframes assistant-spin { to { transform: rotate(360deg); } }
-@keyframes assistant-chrome-pulse {
-  0% { background-position: 100% 50%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 1px rgba(154, 164, 178, 0.42), 0 2px 8px rgba(100, 116, 139, 0.12); }
-  50% { background-position: 0% 50%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(118, 132, 150, 0.72), 0 4px 16px rgba(100, 116, 139, 0.24); }
-  100% { background-position: 100% 50%; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 0 0 1px rgba(154, 164, 178, 0.42), 0 2px 8px rgba(100, 116, 139, 0.12); }
+@keyframes assistant-sheen-slide {
+  0% { background-position: 100% 50%; }
+  50% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
 }
 
-/* Mini Perfect-Planner GPT running-legs mascot: runs on active step, legs stop while thinking */
+/* Mini model running-legs mascot: strides while executing a step, gently breathes while thinking */
 .gpt-runner-icon { flex: 0 0 auto; display: inline-block; overflow: visible; }
-.gpt-runner-left-leg, .gpt-runner-right-leg { transform-box: view-box; }
+.gpt-runner-left-leg, .gpt-runner-right-leg { transform-box: view-box; transition: transform 220ms ease; }
 .gpt-runner-left-leg { transform-origin: 91px 158px; }
 .gpt-runner-right-leg { transform-origin: 165px 158px; }
-.gpt-runner-body { transform-box: view-box; transform-origin: 128px 104px; }
-.gpt-runner-icon.is-running .gpt-runner-left-leg { animation: gpt-runner-left-step 0.34s ease-in-out infinite; }
-.gpt-runner-icon.is-running .gpt-runner-right-leg { animation: gpt-runner-right-step 0.34s ease-in-out infinite; }
-.gpt-runner-icon.is-running .gpt-runner-body { animation: gpt-runner-body-stride 0.34s ease-in-out infinite alternate; }
-.gpt-runner-icon.is-running .gpt-runner-speed-lines { animation: gpt-runner-speed 0.34s linear infinite; }
+.gpt-runner-body { transform-box: view-box; transform-origin: 128px 104px; transition: transform 220ms ease; }
+.gpt-runner-icon.is-running .gpt-runner-left-leg { animation: gpt-runner-left-step 0.38s ease-in-out infinite; }
+.gpt-runner-icon.is-running .gpt-runner-right-leg { animation: gpt-runner-right-step 0.38s ease-in-out infinite; }
+.gpt-runner-icon.is-running .gpt-runner-body { animation: gpt-runner-body-stride 0.38s ease-in-out infinite alternate; }
+.gpt-runner-icon.is-running .gpt-runner-speed-lines { animation: gpt-runner-speed 0.38s linear infinite; }
 .gpt-runner-icon.is-thinking .gpt-runner-left-leg,
-.gpt-runner-icon.is-thinking .gpt-runner-right-leg,
-.gpt-runner-icon.is-thinking .gpt-runner-body { animation: none; transform: none; }
+.gpt-runner-icon.is-thinking .gpt-runner-right-leg { animation: none; transform: none; }
+.gpt-runner-icon.is-thinking .gpt-runner-body { animation: gpt-runner-think-breathe 1.6s ease-in-out infinite; }
+@keyframes gpt-runner-think-breathe { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.88; } 50% { transform: translateY(-3px) scale(1.03); opacity: 1; } }
 @keyframes gpt-runner-left-step { 0%, 100% { transform: rotate(29deg); } 50% { transform: rotate(-29deg); } }
 @keyframes gpt-runner-right-step { 0%, 100% { transform: rotate(-29deg); } 50% { transform: rotate(29deg); } }
 @keyframes gpt-runner-body-stride { from { transform: translate(3px, 0) rotate(8deg); } to { transform: translate(6px, -6px) rotate(8deg); } }

@@ -292,47 +292,160 @@ function hypsometricColor(t: number, out: T.Color): T.Color {
   return out.setRGB(0.82 - 0.02 * k, 0.75 - 0.25 * k, 0.40 - 0.08 * k);
 }
 
-function createBadgeSprite(
-  text: string,
-  bgHex: string,
-  borderHex: string,
-  widthM: number,
+type SurveyCalloutStyle =
+  | { kind: "side"; label: string; lengthText: string; verdictText: string; dotColor: string }
+  | { kind: "datum"; text: string };
+
+function drawRoundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function createSurveyCalloutSprite(
+  spec: SurveyCalloutStyle,
 ): { sprite: T.Sprite; disposables: Array<{ dispose: () => void }> } {
+  const isSide = spec.kind === "side";
+  const canvasH = isSide ? 80 : 72;
   const canvas = document.createElement("canvas");
-  canvas.width = 192;
-  canvas.height = 48;
+  const measureCtx = canvas.getContext("2d");
+  let canvasW = isSide ? 360 : 260;
+  if (measureCtx) {
+    if (isSide) {
+      measureCtx.font = '700 27px "Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+      const lw = measureCtx.measureText(spec.label).width;
+      measureCtx.font = '600 26px "Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+      const dw = measureCtx.measureText(spec.lengthText).width;
+      measureCtx.font = '500 22px "Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+      const vw = measureCtx.measureText(spec.verdictText).width;
+      canvasW = Math.ceil(44 + lw + 24 + dw + 12 + vw + 26);
+    } else {
+      measureCtx.font = '600 24px "Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+      const tw = measureCtx.measureText(spec.text).width;
+      canvasW = Math.ceil(44 + tw + 24);
+    }
+  }
+  canvas.width = canvasW;
+  canvas.height = canvasH;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    ctx.fillStyle = bgHex;
-    ctx.strokeStyle = borderHex;
-    ctx.lineWidth = 3;
-    const r = 10;
-    ctx.beginPath();
-    ctx.moveTo(r + 3, 4);
-    ctx.lineTo(189 - r, 4);
-    ctx.quadraticCurveTo(189, 4, 189, 4 + r);
-    ctx.lineTo(189, 44 - r);
-    ctx.quadraticCurveTo(189, 44, 189 - r, 44);
-    ctx.lineTo(r + 3, 44);
-    ctx.quadraticCurveTo(3, 44, 3, 44 - r);
-    ctx.lineTo(3, 4 + r);
-    ctx.quadraticCurveTo(3, 4, r + 3, 4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "700 18px system-ui, -apple-system, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, 96, 25, 174);
+    const pad = 4;
+    const w = canvasW - pad * 2;
+    const h = canvasH - pad * 2;
+    const r = 13;
+    drawRoundedRectPath(ctx, pad, pad, w, h, r);
+    if (isSide) {
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.30)";
+      ctx.stroke();
+
+      // Discrete architectural grade dot
+      ctx.beginPath();
+      ctx.arc(26, canvasH * 0.5, 6, 0, Math.PI * 2);
+      ctx.fillStyle = spec.dotColor;
+      ctx.fill();
+
+      // Crisp tabular architectural typography
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.font = '700 27px "Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(spec.label, 44, canvasH * 0.5 + 1);
+      const labelW = ctx.measureText(spec.label).width;
+
+      // Subtle vertical separator
+      const sepX = 44 + labelW + 12;
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.24)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sepX, 20);
+      ctx.lineTo(sepX, canvasH - 20);
+      ctx.stroke();
+
+      ctx.font = '600 26px "Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = "#ffffff";
+      const dimX = sepX + 12;
+      ctx.fillText(spec.lengthText, dimX, canvasH * 0.5 + 1);
+      const dimW = ctx.measureText(spec.lengthText).width;
+
+      ctx.font = '500 22px "Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillText(spec.verdictText, dimX + dimW + 12, canvasH * 0.5 + 1);
+    } else {
+      // Architectural survey RL spot-elevation tag (ivory survey tag + charcoal hairline)
+      ctx.fillStyle = "rgba(248, 250, 252, 0.94)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.26)";
+      ctx.stroke();
+
+      // Small survey datum triangle symbol on the left
+      const tx = 25;
+      const ty = canvasH * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(tx - 6.5, ty - 5.5);
+      ctx.lineTo(tx + 6.5, ty - 5.5);
+      ctx.lineTo(tx, ty + 6.5);
+      ctx.closePath();
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 2.1;
+      ctx.stroke();
+
+      ctx.font = '600 24px "Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = "#0f172a";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(spec.text, 42, canvasH * 0.5 + 1);
+    }
   }
   const tex = new T.CanvasTexture(canvas);
   tex.colorSpace = T.SRGBColorSpace;
+  tex.minFilter = T.LinearFilter;
+  tex.magFilter = T.LinearFilter;
+  tex.generateMipmaps = false;
   tex.needsUpdate = true;
-  const mat = new T.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  // Screen-constant scale (sizeAttenuation: false) keeps tags razor-sharp (~20 px tall)
+  // at both aerial and street-level camera angles, while depthTest: true lets solid walls
+  // occlude exterior tags when viewing from indoors.
+  const mat = new T.SpriteMaterial({
+    map: tex,
+    transparent: true,
+    depthTest: true,
+    depthWrite: false,
+    sizeAttenuation: false,
+  });
   const sprite = new T.Sprite(mat);
-  sprite.scale.set(widthM, widthM * 0.25, 1);
-  sprite.renderOrder = 14;
+  const screenH = isSide ? 0.022 : 0.019;
+  const aspect = canvasW / canvasH;
+  const screenW = screenH * aspect;
+  sprite.scale.set(screenW, screenH, 1);
+  sprite.onBeforeRender = (_renderer, _scene, camera) => {
+    const ortho = camera as T.OrthographicCamera;
+    if (ortho.isOrthographicCamera) {
+      const span = Math.max(1, (ortho.top - ortho.bottom) / Math.max(0.01, ortho.zoom));
+      sprite.scale.set(screenW * span, screenH * span, 1);
+    } else if (sprite.scale.y !== screenH) {
+      sprite.scale.set(screenW, screenH, 1);
+    }
+  };
+  sprite.renderOrder = 10;
   sprite.raycast = () => {};
   return { sprite, disposables: [tex, mat] };
 }
@@ -347,6 +460,7 @@ function buildMapGroundMesh(
   parcelElevation?: SiteParcelElevationData,
 ): {
   group: T.Group;
+  topMesh: T.Mesh;
   applyDisplay: (showElevationColors: boolean, exag: number) => void;
   dispose: () => void;
 } {
@@ -402,6 +516,7 @@ function buildMapGroundMesh(
   const topMesh = new T.Mesh(geo, mat);
   topMesh.name = "3D terrain top surface · display only";
   topMesh.receiveShadow = true;
+  topMesh.userData.walkExteriorGround = true;
   topMesh.raycast = () => {};
   group.add(topMesh);
 
@@ -451,6 +566,7 @@ function buildMapGroundMesh(
 
   return {
     group,
+    topMesh,
     applyDisplay(showElevationColors: boolean, exag: number) {
       const wantColors = Boolean(showElevationColors && hasSlope);
       if (wantColors !== currentColorMode) {
@@ -511,18 +627,24 @@ function buildParcelTerrainOverlayGroup(
     }
   }
 
-  // 2. Merged Surveyed Property Boundary lines, ribbons, instanced pegs, and capped spaced badges
+  // 2. Merged Surveyed Property Boundary lines, subtle ground tape, slender survey stakes, and crisp CAD callout pins
   const badgeAnchors: Array<{ sprite: T.Sprite; x: number; baseY: number; offsetY: number; z: number }> = [];
   if (pe.boundaryLocalM.length >= 3) {
     const pts = pe.boundaryLocalM;
     const lineBuckets: Record<BoundaryGradeClass, number[]> = { flat: [], raked: [], steep: [] };
     const ribbonBuckets: Record<BoundaryGradeClass, number[]> = { flat: [], raked: [], steep: [] };
+    const stemPositions: number[] = [];
 
-    const pegGeo = new T.CylinderGeometry(0.14, 0.14, 0.9, 6);
-    const pegMat = new T.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.4, metalness: 0.1 });
+    // Realistic slender 45 mm × 220 mm white-painted survey stakes with painted survey red top caps
+    const pegGeo = new T.BoxGeometry(0.045, 0.22, 0.045);
+    const pegMat = new T.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55, metalness: 0.05 });
     const pegs = new T.InstancedMesh(pegGeo, pegMat, pts.length);
     pegs.raycast = () => {};
-    disposables.push(pegGeo, pegMat, pegs);
+    const capGeo = new T.BoxGeometry(0.049, 0.045, 0.049);
+    const capMat = new T.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45, metalness: 0.08 });
+    const pegCaps = new T.InstancedMesh(capGeo, capMat, pts.length);
+    pegCaps.raycast = () => {};
+    disposables.push(pegGeo, pegMat, pegs, capGeo, capMat, pegCaps);
     const pegPose = new T.Object3D();
 
     const placedSideBadges: Array<[number, number]> = [];
@@ -548,70 +670,101 @@ function buildParcelTerrainOverlayGroup(
         const nz = a[1] + (b[1] - a[1]) * t1;
         const ny = relY(nx, nz);
 
-        lBucket.push(px, py + 0.16, pz, nx, ny + 0.16, nz);
+        // Clean ground-hugging survey boundary cord (35 mm above terrain) + understated 40 mm kerb tape
+        lBucket.push(px, py + 0.035, pz, nx, ny + 0.035, nz);
         rBucket.push(
-          px, py + 0.04, pz,
-          nx, ny + 0.04, nz,
-          nx, ny + 0.44, nz,
-          px, py + 0.04, pz,
-          nx, ny + 0.44, nz,
-          px, py + 0.44, pz,
+          px, py + 0.012, pz,
+          nx, ny + 0.012, nz,
+          nx, ny + 0.052, nz,
+          px, py + 0.012, pz,
+          nx, ny + 0.052, nz,
+          px, py + 0.052, pz,
         );
       }
 
-      // Instanced corner survey peg
+      // Instanced corner survey stake (220 mm tall) + red survey cap
       const cornerY = relY(a[0], a[1]);
-      pegPose.position.set(a[0], cornerY + 0.45, a[1]);
+      pegPose.position.set(a[0], cornerY + 0.11, a[1]);
       pegPose.updateMatrix();
       pegs.setMatrixAt(i, pegPose.matrix);
+      pegPose.position.set(a[0], cornerY + 0.20, a[1]);
+      pegPose.updateMatrix();
+      pegCaps.setMatrixAt(i, pegPose.matrix);
 
-      // Spaced side length + slope verdict pill (hard cap 6 badges, spaced >= 7 m apart)
+      // Spaced side length + slope verdict CAD tag (low 0.34 m survey pin, spaced >= 7 m apart)
       if (side && len >= 3.5 && placedSideBadges.length < 6) {
         const mx = (a[0] + b[0]) * 0.5;
         const mz = (a[1] + b[1]) * 0.5;
         const tooClose = placedSideBadges.some(([ox, oz]) => Math.hypot(mx - ox, mz - oz) < 7);
         if (!tooClose) {
           placedSideBadges.push([mx, mz]);
-          const borderHex = grade === "steep" ? "#ef4444" : grade === "raked" ? "#f59e0b" : "#10b981";
+          const dotColor = grade === "steep" ? "#f87171" : grade === "raked" ? "#fbbf24" : "#34d399";
           const verdict = grade === "steep" ? "Steep" : grade === "raked" ? "Raked" : "Flat";
-          const badge = createBadgeSprite(
-            `${side.label} · ${side.lengthM.toFixed(1)}m ${verdict}`,
-            "rgba(15, 23, 42, 0.88)",
-            borderHex,
-            4.2,
-          );
+          const badge = createSurveyCalloutSprite({
+            kind: "side",
+            label: side.label,
+            lengthText: `${side.lengthM.toFixed(2)} m`,
+            verdictText: verdict,
+            dotColor,
+          });
           const baseY = relY(mx, mz);
-          badge.sprite.position.set(mx, baseY + 1.0, mz);
+          badge.sprite.position.set(mx, baseY + 0.34, mz);
           badgesGroup.add(badge.sprite);
-          badgeAnchors.push({ sprite: badge.sprite, x: mx, baseY, offsetY: 1.0, z: mz });
+          badgeAnchors.push({ sprite: badge.sprite, x: mx, baseY, offsetY: 0.34, z: mz });
+          stemPositions.push(mx, baseY + 0.035, mz, mx, baseY + 0.28, mz);
           disposables.push(...badge.disposables);
         }
       }
 
-      // Spaced corner AHD height pill (hard cap 6 badges, spaced >= 8 m apart)
+      // Spaced corner RL datum tag (low 0.48 m survey pin above corner stake, spaced >= 8 m apart)
       const elevM = pe.cornerElevationsM[i];
       if (typeof elevM === "number" && Number.isFinite(elevM) && placedCornerBadges.length < 6) {
         const tooClose = placedCornerBadges.some(([ox, oz]) => Math.hypot(a[0] - ox, a[1] - oz) < 8);
         if (!tooClose) {
           placedCornerBadges.push([a[0], a[1]]);
-          const cBadge = createBadgeSprite(`${elevM.toFixed(1)}m AHD`, "rgba(17, 94, 89, 0.90)", "#99f6e4", 3.2);
-          cBadge.sprite.position.set(a[0], cornerY + 1.5, a[1]);
+          const cBadge = createSurveyCalloutSprite({
+            kind: "datum",
+            text: `RL ${elevM.toFixed(1)}m AHD`,
+          });
+          cBadge.sprite.position.set(a[0], cornerY + 0.48, a[1]);
           badgesGroup.add(cBadge.sprite);
-          badgeAnchors.push({ sprite: cBadge.sprite, x: a[0], baseY: cornerY, offsetY: 1.5, z: a[1] });
+          badgeAnchors.push({ sprite: cBadge.sprite, x: a[0], baseY: cornerY, offsetY: 0.48, z: a[1] });
+          stemPositions.push(a[0], cornerY + 0.22, a[1], a[0], cornerY + 0.42, a[1]);
           disposables.push(...cBadge.disposables);
         }
       }
     }
 
     pegs.instanceMatrix.needsUpdate = true;
-    boundaryGeomGroup.add(pegs);
+    pegCaps.instanceMatrix.needsUpdate = true;
+    boundaryGeomGroup.add(pegs, pegCaps);
 
+    if (stemPositions.length >= 6) {
+      const sGeo = new T.BufferGeometry();
+      sGeo.setAttribute("position", new T.Float32BufferAttribute(stemPositions, 3));
+      const sMat = new T.LineBasicMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.55 });
+      const stems = new T.LineSegments(sGeo, sMat);
+      stems.renderOrder = 8;
+      stems.raycast = () => {};
+      boundaryGeomGroup.add(stems);
+      disposables.push(sGeo, sMat);
+    }
+
+    const lineTone: Record<BoundaryGradeClass, number> = {
+      flat: 0xf1f5f9,
+      raked: 0xfbbf24,
+      steep: 0xf87171,
+    };
     for (const grade of ["flat", "raked", "steep"] as const) {
       const segColor = GRADE_COLORS[grade];
       if (lineBuckets[grade].length >= 6) {
         const lGeo = new T.BufferGeometry();
         lGeo.setAttribute("position", new T.Float32BufferAttribute(lineBuckets[grade], 3));
-        const lMat = new T.LineBasicMaterial({ color: segColor });
+        const lMat = new T.LineBasicMaterial({
+          color: lineTone[grade],
+          transparent: true,
+          opacity: 0.88,
+        });
         const line = new T.LineSegments(lGeo, lMat);
         line.renderOrder = 8;
         line.raycast = () => {};
@@ -624,7 +777,7 @@ function buildParcelTerrainOverlayGroup(
         const rMat = new T.MeshBasicMaterial({
           color: segColor,
           transparent: true,
-          opacity: 0.34,
+          opacity: 0.16,
           side: T.DoubleSide,
           depthWrite: false,
         });
@@ -864,6 +1017,10 @@ export function createSiteScene({
   bounds,
   invalidate,
 }: Props) {
+  // Expose the exterior grade plane to walkCollision so open exterior doors lead onto the yard.
+  ground.userData.walkSupport = true;
+  ground.userData.walkExteriorGround = true;
+
   let active: SiteBackdrop | null = null,
     imageKey: Blob | string | null = null,
     imageRenderKey = "";
@@ -899,6 +1056,8 @@ export function createSiteScene({
     delete status.siteGoogleTiles;
   }
   function clearMapOverlays() {
+    if (mapGround) mapGround.topMesh.userData.walkSupport = false;
+    ground.userData.walkSupport = true;
     mapGround?.dispose();
     mapGround = null;
     mapGroundGeoKey = "";
@@ -1000,10 +1159,13 @@ export function createSiteScene({
       if (photorealPadFinish !== mapSite.padFinish) {
         photorealPad?.dispose();
         photorealPad = createClearedLotPadMesh(mapSite.padFinish);
+        photorealPad.mesh.userData.walkSupport = true;
+        photorealPad.mesh.userData.walkExteriorGround = true;
         photorealPadFinish = mapSite.padFinish;
         scene.add(photorealPad.mesh);
       }
     } else if (photorealPad) {
+      photorealPad.mesh.userData.walkSupport = false;
       photorealPad.dispose();
       photorealPad = null;
       photorealPadFinish = null;
@@ -1046,6 +1208,7 @@ export function createSiteScene({
         ? ""
         : `${mapSite.lat.toFixed(5)}|${mapSite.lng.toFixed(5)}|${mapSite.zoom}|${parcelDataKey}`;
       if (desiredGroundGeoKey !== mapGroundGeoKey) {
+        if (mapGround) mapGround.topMesh.userData.walkSupport = false;
         mapGround?.dispose();
         mapGround = null;
         mapGroundGeoKey = desiredGroundGeoKey;
@@ -1054,6 +1217,18 @@ export function createSiteScene({
           mapGround = buildMapGroundMesh(spanM, pe ?? undefined);
           scene.add(mapGround.group);
         }
+      }
+      if (mapGround && !useGoogle3D) {
+        const b = bounds();
+        const exag = pe?.verticalExaggeration ?? 1;
+        mapGround.applyDisplay(pe?.showElevationColors === true, exag);
+        mapGround.group.position.set(b.x, b.grade - 0.015, b.y);
+        mapGround.group.rotation.set(0, T.MathUtils.degToRad(-mapSite.rotationDeg), 0);
+        mapGround.group.updateMatrixWorld(true);
+        mapGround.topMesh.userData.walkSupport = true;
+        ground.userData.walkSupport = false;
+      } else {
+        ground.userData.walkSupport = true;
       }
     } else if (mapGround || mapNeighbours || parcelOverlay) {
       clearMapOverlays();

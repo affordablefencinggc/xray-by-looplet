@@ -26,7 +26,7 @@ test('native MiniMax status comes from its own desktop command, never Gemini or 
   const originalFetch = globalThis.fetch;
   let requests = 0;
   const commands: string[] = [];
-  const invoke = async (command: string) => { commands.push(command); return { provider: 'MiniMax', model: 'MiniMax-M3', configured: false, available: false, message: 'MiniMax is not configured.' }; };
+  const invoke = async (command: string) => { commands.push(command); return { provider: 'MiniMax', model: 'MiniMax-M4', configured: false, available: false, message: 'MiniMax is not configured.' }; };
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { __TAURI_INTERNALS__: { invoke, transformCallback: () => 0 } } });
   globalThis.fetch = async () => { requests++; throw Error('Unexpected network request'); };
   try {

@@ -1,7 +1,7 @@
 // Backend & desktop proxy for MiniMax chat completions.
 // MINIMAX_API_KEY lives exclusively in Supabase Edge Function secrets — never in a browser bundle or desktop binary.
 // Clients authenticate with a revocable XRAY_MINIMAX_EDGE_TOKEN in the `x-xray-minimax-key` header.
-const DEFAULT_MODEL = "MiniMax-M3";
+const DEFAULT_MODEL = "MiniMax-M4";
 const DEFAULT_BASE_URL = "https://api.minimax.io/v1";
 const ALLOWED_HOSTS = new Set(["api.minimax.io", "api.minimaxi.chat"]);
 const MODEL_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,100}$/;

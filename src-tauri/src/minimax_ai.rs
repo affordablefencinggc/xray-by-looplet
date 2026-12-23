@@ -15,7 +15,7 @@ use crate::assistant_ai::{
     AssistantAiState, MAX_RESPONSE, SYSTEM_INSTRUCTION,
 };
 
-const DEFAULT_MODEL: &str = "MiniMax-M3";
+const DEFAULT_MODEL: &str = "MiniMax-M4";
 const DEFAULT_BASE_URL: &str = "https://api.minimax.io/v1";
 const CONFIG_FILE: &str = "minimax.json";
 
@@ -88,7 +88,11 @@ impl MinimaxState {
             inner.key = key.trim().into();
         }
         if let Some(model) = saved["model"].as_str().filter(|m| valid_model(m)) {
-            inner.model = model.into();
+            inner.model = if model == "MiniMax-M3" {
+                DEFAULT_MODEL.into()
+            } else {
+                model.into()
+            };
         }
         if let Some(url) = saved["baseUrl"].as_str().filter(|u| valid_base_url(u)) {
             inner.base_url = url.into();
@@ -127,6 +131,12 @@ fn valid_key(key: &str) -> bool {
 fn valid_edge_token(token: &str) -> bool {
     let t = token.trim();
     t.len() >= 32 && t.len() <= 256 && !t.chars().any(|c| c.is_control() || c.is_whitespace())
+}
+fn supports_images(model: &str) -> bool {
+    let lower = model.trim().to_ascii_lowercase();
+    lower.starts_with("minimax-m")
+        && !lower.starts_with("minimax-m1")
+        && !lower.starts_with("minimax-m2")
 }
 fn valid_model(model: &str) -> bool {
     let mut chars = model.chars();
@@ -228,7 +238,7 @@ pub fn to_chat_messages(contents: &[Value], model: &str) -> Vec<Value> {
                 };
                 calls.push(json!({"id":id,"type":"function","function":{"name":name,"arguments":args.to_string()}}));
             } else if let Some(image) = part.get("inlineData") {
-                if model == "MiniMax-M3" {
+                if supports_images(model) {
                     let url = format!(
                         "data:{};base64,{}",
                         image["mimeType"].as_str().unwrap_or(""),
@@ -410,12 +420,13 @@ pub fn xray_minimax_status(state: State<'_, MinimaxState>) -> Result<Value, Stri
     Ok(status_value(&inner))
 }
 
-/// Saves the key for later launches (app config directory) and applies it now. An empty key clears it.
+/// Saves the key for later launches (app config directory) and applies it now. An empty key clears it unless keep_existing_key is true.
 #[tauri::command]
 pub fn xray_configure_minimax(
     state: State<'_, MinimaxState>,
     key: String,
     model: String,
+    keep_existing_key: Option<bool>,
 ) -> Result<Value, String> {
     let key = key.trim().to_string();
     let model = if model.trim().is_empty() {
@@ -435,8 +446,13 @@ pub fn xray_configure_minimax(
         .inner
         .lock()
         .map_err(|_| "MiniMax state unavailable")?;
+    let effective_key = if key.is_empty() && keep_existing_key.unwrap_or(false) {
+        inner.key.clone()
+    } else {
+        key
+    };
     if let Some(path) = path {
-        if key.is_empty() {
+        if effective_key.is_empty() {
             let _ = std::fs::remove_file(&path);
         } else {
             if let Some(dir) = path.parent() {
@@ -444,12 +460,12 @@ pub fn xray_configure_minimax(
             }
             std::fs::write(
                 &path,
-                json!({"key":key,"model":model,"baseUrl":inner.base_url}).to_string(),
+                json!({"key":effective_key,"model":model,"baseUrl":inner.base_url}).to_string(),
             )
             .map_err(|_| "MiniMax settings could not be saved.")?;
         }
     }
-    inner.key = key;
+    inner.key = effective_key;
     inner.model = model;
     Ok(status_value(&inner))
 }
@@ -486,23 +502,25 @@ mod tests {
     }
 
     #[test]
-    fn pairs_unnamed_calls_with_results_and_keeps_images_for_m3_only() {
+    fn pairs_unnamed_calls_with_results_and_keeps_images_for_m4_and_m3() {
         let contents = vec![
             json!({"role":"user","parts":[{"text":"hi"},{"inlineData":{"mimeType":"image/png","data":"AAAA"}}]}),
             json!({"role":"model","parts":[{"functionCall":{"name":"read","args":{"a":1}}}]}),
             json!({"role":"user","parts":[{"functionResponse":{"name":"read","response":{"ok":true}}}]}),
         ];
-        let m3 = to_chat_messages(&contents, "MiniMax-M3");
-        assert_eq!(m3[0], json!({"role":"user","content":"hi"}));
-        assert_eq!(
-            m3[1]["content"][1]["image_url"]["url"],
-            "data:image/png;base64,AAAA"
-        );
-        assert_eq!(m3[2]["tool_calls"][0]["id"], "read-1");
-        assert_eq!(
-            m3[3],
-            json!({"role":"tool","tool_call_id":"read-1","content":"{\"ok\":true}"})
-        );
+        for model in ["MiniMax-M4", "MiniMax-M4-Highspeed", "MiniMax-M3"] {
+            let m4 = to_chat_messages(&contents, model);
+            assert_eq!(m4[0], json!({"role":"user","content":"hi"}));
+            assert_eq!(
+                m4[1]["content"][1]["image_url"]["url"],
+                "data:image/png;base64,AAAA"
+            );
+            assert_eq!(m4[2]["tool_calls"][0]["id"], "read-1");
+            assert_eq!(
+                m4[3],
+                json!({"role":"tool","tool_call_id":"read-1","content":"{\"ok\":true}"})
+            );
+        }
         let m2 = to_chat_messages(&contents, "MiniMax-M2");
         assert!(m2[0]["content"]
             .as_str()
@@ -514,7 +532,7 @@ mod tests {
     fn reply_translation_rejects_undeclared_tools_and_provider_errors() {
         let request = json!({"requestId":"x","declarations":[{"name":"read"}],"webSearch":false});
         let ok = json!({"choices":[{"finish_reason":"tool_calls","message":{"content":"<think>x</think>Reading","tool_calls":[{"id":"c1","type":"function","function":{"name":"read","arguments":"not json"}}]}}],"usage":{"total_tokens":12}});
-        let envelope = response_envelope(&ok, &request, "MiniMax-M3").unwrap();
+        let envelope = response_envelope(&ok, &request, "MiniMax-M4").unwrap();
         assert_eq!(envelope["content"]["parts"][0]["text"], "Reading");
         assert_eq!(
             envelope["content"]["parts"][1]["functionCall"],
@@ -522,18 +540,18 @@ mod tests {
         );
         assert_eq!(envelope["totalTokens"], 12);
         let undeclared = json!({"choices":[{"message":{"tool_calls":[{"function":{"name":"delete_all","arguments":"{}"}}]}}]});
-        assert!(response_envelope(&undeclared, &request, "MiniMax-M3").is_err());
+        assert!(response_envelope(&undeclared, &request, "MiniMax-M4").is_err());
         let failed = json!({"base_resp":{"status_code":1008,"status_msg":"insufficient balance"}});
-        assert!(response_envelope(&failed, &request, "MiniMax-M3")
+        assert!(response_envelope(&failed, &request, "MiniMax-M4")
             .unwrap_err()
             .contains("1008: insufficient balance"));
         let truncated = json!({"choices":[{"finish_reason":"length","message":{"content":"x"}}]});
-        assert!(response_envelope(&truncated, &request, "MiniMax-M3").is_err());
+        assert!(response_envelope(&truncated, &request, "MiniMax-M4").is_err());
     }
 
     #[test]
     fn validates_models_keys_and_https_base_urls() {
-        assert!(valid_model("MiniMax-M3") && !valid_model("-bad") && !valid_model("a/b"));
+        assert!(valid_model("MiniMax-M4") && !valid_model("-bad") && !valid_model("a/b"));
         assert!(valid_key("sk-abc") && !valid_key("") && !valid_key("has space"));
         assert!(
             valid_base_url("https://api.minimax.io/v1")
@@ -547,7 +565,7 @@ mod tests {
         assert!(valid_edge_token(&"a".repeat(64)) && !valid_edge_token("short-token"));
         let edge_cfg = Config {
             key: String::new(),
-            model: "MiniMax-M3".into(),
+            model: "MiniMax-M4".into(),
             base_url: DEFAULT_BASE_URL.into(),
             edge_url: "https://aulmqnykpfqnmvjpfyaz.supabase.co/functions/v1/minimax-assistant".into(),
             edge_token: "a".repeat(64),

@@ -15,6 +15,8 @@
     right: 0 !important;
     bottom: var(--assistant-column-bottom, 0px) !important;
     width: var(--assistant-rail-width, var(--right-menu-width, 400px)) !important;
+    max-width: calc(100% - var(--assistant-rail-left, 0px)) !important;
+    box-sizing: border-box !important;
     height: auto !important;
     display: flex;
     flex-direction: column;
@@ -28,8 +30,11 @@
   }
   :root[data-assistant-rail="true"] .live-assistant-panel {
     position: static;
+    box-sizing: border-box;
     flex: 1 1 auto;
     min-height: 0;
+    min-width: 0;
+    overflow-x: clip;
     margin: 0;
     height: 100% !important;
     max-height: none;

@@ -25,7 +25,8 @@ export function ExecutionSettings({ busy }: { busy: boolean }) {
     {fields.map(field => <label key={field.key} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 100px', gap: 8, alignItems: 'center', marginBottom: 8 }}>
       <span>{field.label}<small style={{ display: 'block' }}>{field.min.toLocaleString()} to {field.max.toLocaleString()}</small></span>
       <input key={`${field.key}-${budget[field.key]}`} aria-label={field.label} type="number" min={field.min} max={field.max} step={1}
-        defaultValue={budget[field.key] / (field.divisor || 1)} style={{ width: '100%', minWidth: 0, minHeight: 36, border: '1px solid #b8c3d1', borderRadius: 6, background: '#fff', color: '#26303c', padding: '4px 8px' }}
+        className="assistant-settings-input"
+        defaultValue={budget[field.key] / (field.divisor || 1)}
         onBlur={event => save({ ...budget, [field.key]: Number(event.currentTarget.value) * (field.divisor || 1) })} />
     </label>)}
     <button type="button" className="assistant-text-action" onClick={() => save({ ...DEFAULT_EXECUTION_BUDGET })}>Restore default limits</button>
@@ -57,16 +58,15 @@ function CostRateSettings() {
     catch { setMessage('The rate could not be saved.'); }
   };
   const clear = () => { try { saveCostRate(localStorage, null); window.dispatchEvent(new Event(COST_RATE_EVENT)); setCurrency(''); setAmount(''); setInputAmount(''); setOutputAmount(''); setSource(''); setMessage('Rate removed. Costs are no longer shown.'); } catch { setMessage('The rate could not be removed.'); } };
-  const field = { minHeight: 36, border: '1px solid #b8c3d1', borderRadius: 6, background: '#fff', color: '#26303c', padding: '4px 8px', width: '100%', minWidth: 0 } as const;
   return <div className="assistant-cost-rate" aria-label="Cost reporting">
     <h4>Cost reporting</h4>
     <p>The provider reports tokens for each response, and some also report how many were input and how many were output. Type your own price and the app shows each task's cost from those reported tokens, rounded up to four decimals. The app has no built-in price, so with none entered it shows tokens only.</p>
-    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Currency</span><input aria-label="Cost currency" value={currency} maxLength={3} onChange={event => setCurrency(event.currentTarget.value)} style={field} /></label>
-    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Price per million tokens</span><input aria-label="Cost per million tokens" inputMode="decimal" value={amount} onChange={event => setAmount(event.currentTarget.value)} style={field} /></label>
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Currency</span><input aria-label="Cost currency" className="assistant-settings-input" value={currency} maxLength={3} onChange={event => setCurrency(event.currentTarget.value)} /></label>
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Price per million tokens</span><input aria-label="Cost per million tokens" className="assistant-settings-input" inputMode="decimal" value={amount} onChange={event => setAmount(event.currentTarget.value)} /></label>
     <p><small>Or, if your provider quotes separate prices, leave the line above empty and enter both of these. Tokens a provider did not split are priced at the higher of the two.</small></p>
-    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Input price per million tokens</span><input aria-label="Input price per million tokens" inputMode="decimal" value={inputAmount} onChange={event => setInputAmount(event.currentTarget.value)} style={field} /></label>
-    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Output price per million tokens</span><input aria-label="Output price per million tokens" inputMode="decimal" value={outputAmount} onChange={event => setOutputAmount(event.currentTarget.value)} style={field} /></label>
-    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Where this price comes from</span><input aria-label="Cost rate source" value={source} maxLength={300} onChange={event => setSource(event.currentTarget.value)} style={field} /></label>
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Input price per million tokens</span><input aria-label="Input price per million tokens" className="assistant-settings-input" inputMode="decimal" value={inputAmount} onChange={event => setInputAmount(event.currentTarget.value)} /></label>
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Output price per million tokens</span><input aria-label="Output price per million tokens" className="assistant-settings-input" inputMode="decimal" value={outputAmount} onChange={event => setOutputAmount(event.currentTarget.value)} /></label>
+    <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Where this price comes from</span><input aria-label="Cost rate source" className="assistant-settings-input" value={source} maxLength={300} onChange={event => setSource(event.currentTarget.value)} /></label>
     <button type="button" className="assistant-text-action" onClick={save}>Save cost rate</button>
     {saved && <button type="button" className="assistant-text-action" onClick={clear}>Remove cost rate</button>}
     {message && <p role="status">{message}</p>}
@@ -77,7 +77,6 @@ function CostRateSettings() {
 function RetrySettings() {
   const [count, setCount] = useState(() => String(readRetryCount(typeof localStorage === 'undefined' ? null : localStorage)));
   const [message, setMessage] = useState('');
-  const field = { minHeight: 36, border: '1px solid #b8c3d1', borderRadius: 6, background: '#fff', color: '#26303c', padding: '4px 8px', width: '100%', minWidth: 0 } as const;
   const commit = () => {
     try {
       const saved = saveRetryCount(localStorage, Number(count.trim()));
@@ -88,7 +87,7 @@ function RetrySettings() {
   return <div className="assistant-retry-setting" aria-label="Automatic retries">
     <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}>
       <span>Automatic retries after a provider outage<small style={{ display: 'block' }}>Only when the provider reports a server error or the connection drops. A refusal, a rate limit or a stop is never retried. 0 to 3; 0 turns it off.</small></span>
-      <input aria-label="Automatic retries after a provider outage" inputMode="numeric" value={count} onChange={event => setCount(event.currentTarget.value)} onBlur={commit} style={field} />
+      <input aria-label="Automatic retries after a provider outage" className="assistant-settings-input" inputMode="numeric" value={count} onChange={event => setCount(event.currentTarget.value)} onBlur={commit} />
     </label>
     {message && <p role="status">{message}</p>}
   </div>;
@@ -98,7 +97,6 @@ function RetrySettings() {
 function ReportedTokenCapSettings() {
   const [cap, setCap] = useState(() => { const saved = readReportedTokenCap(typeof localStorage === 'undefined' ? null : localStorage); return saved === null ? '' : String(saved); });
   const [message, setMessage] = useState('');
-  const field = { minHeight: 36, border: '1px solid #b8c3d1', borderRadius: 6, background: '#fff', color: '#26303c', padding: '4px 8px', width: '100%', minWidth: 0 } as const;
   const commit = () => {
     const text = cap.trim();
     try {
@@ -110,7 +108,7 @@ function ReportedTokenCapSettings() {
   return <div className="assistant-reported-cap" aria-label="Reported token cap">
     <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}>
       <span>Stop a task at this many reported tokens<small style={{ display: 'block' }}>Checked before each further request, using the tokens the provider has already reported for the task. Empty means no cap. 1,000 to 1,000,000,000.</small></span>
-      <input aria-label="Reported token cap per task" inputMode="numeric" value={cap} onChange={event => setCap(event.currentTarget.value)} onBlur={commit} style={field} />
+      <input aria-label="Reported token cap per task" className="assistant-settings-input" inputMode="numeric" value={cap} onChange={event => setCap(event.currentTarget.value)} onBlur={commit} />
     </label>
     {message && <p role="status">{message}</p>}
   </div>;
@@ -127,21 +125,29 @@ function MinimaxKeySettings({ busy }: { busy: boolean }) {
   const [message, setMessage] = useState('');
   const call = async <T,>(command: string, args?: Record<string, unknown>) => (await import('@tauri-apps/api/core')).invoke<T>(command, args);
   useEffect(() => { call<ProviderStatus>('xray_minimax_status').then(value => { setStatus(value); setModel(value.model); }).catch(() => setMessage('MiniMax status unavailable.')); }, []);
-  const save = async (nextKey: string) => {
-    try { const next = await call<ProviderStatus>('xray_configure_minimax', { key: nextKey, model }); setStatus(next); setKey(''); setMessage(nextKey ? 'MiniMax key saved on this device.' : 'MiniMax key removed.'); }
+  const save = async (nextKey: string, keepExistingKey = false) => {
+    try {
+      const next = await call<ProviderStatus>('xray_configure_minimax', { key: nextKey, model, keepExistingKey });
+      setStatus(next);
+      setKey('');
+      setModel(next.model);
+      setMessage(nextKey ? 'MiniMax key saved on this device.' : keepExistingKey ? `MiniMax model updated to ${next.model}.` : 'MiniMax key removed.');
+    }
     catch (error) { setMessage(typeof error === 'string' ? error : error instanceof Error ? error.message : 'MiniMax settings could not be saved.'); }
   };
+  const modelChanged = Boolean(status?.configured && model.trim() && model.trim() !== status.model);
   return <fieldset className="assistant-execution-settings" disabled={busy}>
     <legend>MiniMax on this computer</legend>
     <p>{status ? status.message : 'Checking MiniMax configuration…'}</p>
     <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>MiniMax API key</span>
-      <input aria-label="MiniMax API key" type="password" autoComplete="off" value={key} placeholder={status?.configured ? 'Saved (hidden). Paste a new key to replace it.' : 'Paste your MiniMax API key'}
-        onChange={event => setKey(event.currentTarget.value)} style={{ minHeight: 36, border: '1px solid #b8c3d1', borderRadius: 6, background: '#fff', color: '#26303c', padding: '4px 8px' }} /></label>
+      <input aria-label="MiniMax API key" className="assistant-settings-input" type="password" autoComplete="off" value={key} placeholder={status?.configured ? 'Saved (hidden). Paste a new key to replace it.' : 'Paste your MiniMax API key'}
+        onChange={event => setKey(event.currentTarget.value)} /></label>
     <label style={{ display: 'grid', gap: 4, marginBottom: 8 }}><span>Model</span>
-      <input aria-label="MiniMax model" value={model} onChange={event => setModel(event.currentTarget.value)} placeholder="MiniMax-M3"
-        style={{ minHeight: 36, border: '1px solid #b8c3d1', borderRadius: 6, background: '#fff', color: '#26303c', padding: '4px 8px' }} /></label>
-    <button type="button" className="assistant-text-action" disabled={!key.trim()} onClick={() => void save(key)}>Save MiniMax key</button>
-    {status?.configured && <button type="button" className="assistant-text-action" onClick={() => void save('')}>Remove saved key</button>}
+      <input aria-label="MiniMax model" className="assistant-settings-input" value={model} onChange={event => setModel(event.currentTarget.value)} placeholder="MiniMax-M4" /></label>
+    <button type="button" className="assistant-text-action" disabled={!key.trim() && !modelChanged} onClick={() => void save(key, !key.trim() && modelChanged)}>
+      {!key.trim() && modelChanged ? 'Save MiniMax model' : 'Save MiniMax key'}
+    </button>
+    {status?.configured && <button type="button" className="assistant-text-action" onClick={() => void save('', false)}>Remove saved key</button>}
     {message && <p role="status">{message}</p>}
   </fieldset>;
 }

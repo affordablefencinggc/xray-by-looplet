@@ -28,7 +28,7 @@ type Environment = Record<string, string | undefined>;
 
 /** MiniMax model ids are free-form; bounded to keep an operator typo out of a request URL. */
 const MODEL = /^[A-Za-z0-9][A-Za-z0-9._-]{0,100}$/;
-const DEFAULT_MODEL = "MiniMax-M3";
+const DEFAULT_MODEL = "MiniMax-M4";
 const DEFAULT_BASE_URL = "https://api.minimax.io/v1";
 
 function resolveEdgeProxy(env: Environment): { url: string; token: string } | null {
@@ -72,10 +72,15 @@ type ChatMessage =
 type ChatPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string; detail: "high" } };
 type ToolCall = { id: string; type: "function"; function: { name: string; arguments: string } };
 
+function minimaxSupportsImages(model: string): boolean {
+  const lower = model.trim().toLowerCase();
+  return lower.startsWith("minimax-m") && !lower.startsWith("minimax-m1") && !lower.startsWith("minimax-m2");
+}
+
 /**
  * Gemini `contents[]` to OpenAI-style `messages[]`.
  *
- * M3 receives source pages and tool screenshots as image_url parts. Older text models
+ * M4 (and M3) receive source pages and tool screenshots as image_url parts. Older M2 text models
  * retain an explicit unsent marker. Tool results precede their associated image message.
  */
 export function toChatMessages(contents: readonly AssistantContent[], model = DEFAULT_MODEL): ChatMessage[] {
@@ -113,7 +118,7 @@ export function toChatMessages(contents: readonly AssistantContent[], model = DE
         continue;
       }
       if (part.inlineData) {
-        if (model === "MiniMax-M3") images.push({ type: "image_url", image_url: { url: `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`, detail: "high" } });
+        if (minimaxSupportsImages(model)) images.push({ type: "image_url", image_url: { url: `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`, detail: "high" } });
         else texts.push("(An image was attached. This configured model cannot read images, so it was not sent.)");
         continue;
       }

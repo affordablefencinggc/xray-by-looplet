@@ -20,7 +20,7 @@ export const PROVIDER_KEY = "xray:assistant-provider:v3";
 export const PROVIDERS: ReadonlyArray<{ provider: AssistantProvider; label: string; endpoint: string; hint: string }> = [
   { provider: "gemini", label: "Gemini", endpoint: "/api/assistant-ai", hint: "Google Gemini (API key). Supports images, reliable plan tracing, and grounded web search." },
   { provider: "gemini-oauth", label: "Gemini (Google)", endpoint: "/api/gemini-oauth-ai", hint: "Sign in with your Google account via Gemini CLI (no API key). Full X-Ray CAD & engineering MCP tools. No image generation." },
-  { provider: "minimax", label: "MiniMax", endpoint: "/api/minimax-ai", hint: "MiniMax. M3 supports source images and screenshots; older M2 models are text only. No grounded web search." },
+  { provider: "minimax", label: "MiniMax", endpoint: "/api/minimax-ai", hint: "MiniMax. M4 supports source images and screenshots; older M2 models are text only. No grounded web search." },
   { provider: "chatgpt", label: "ChatGPT", endpoint: "/api/chatgpt-ai", hint: "Sign in through Codex on this computer. Supports images, X-Ray tools, and live web search. No image generation." },
   { provider: "claude", label: "Claude", endpoint: "/api/claude-ai", hint: "Sign in through claude.ai in your browser (no API key). Full X-Ray CAD & engineering MCP tools. No image generation." },
 ];

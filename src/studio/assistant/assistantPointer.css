@@ -476,46 +476,89 @@
   background: #9c9284;
 }
 
-/* Inline toggle inside the Live Assistant working bar */
+/* Inline toggle inside the Live Assistant working bar — compact subtle grey chip */
 .assistant-working-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
-.assistant-working-pointer-btn {
+.assistant-working-pointer-btn,
+.live-assistant button.assistant-working-pointer-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 28px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--assistant-line, rgba(28, 24, 18, 0.16));
-  background: var(--assistant-paper, #fbf8f3);
-  color: var(--assistant-ink, #1c1812);
-  font-size: 12px;
+  height: 24px;
+  min-height: 24px;
+  min-width: 0;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #eceef1;
+  color: #475569;
+  font-size: 11px;
   font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
   flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.assistant-working-pointer-btn:hover {
-  border-color: rgba(217, 119, 6, 0.6);
-  background: rgba(245, 158, 11, 0.08);
+.assistant-working-pointer-btn:hover,
+.live-assistant button.assistant-working-pointer-btn:hover {
+  border-color: rgba(15, 23, 42, 0.24);
+  background: #e2e5ea;
+  color: #1e293b;
 }
 
-.assistant-working-pointer-btn[aria-pressed="true"] {
-  border-color: rgba(217, 119, 6, 0.55);
-  color: #92400e;
+.assistant-working-pointer-btn[aria-pressed="true"],
+.live-assistant button.assistant-working-pointer-btn[aria-pressed="true"] {
+  border-color: rgba(15, 23, 42, 0.16);
+  background: #eaecef;
+  color: #334155;
+}
+
+html[data-skin="navy"] .assistant-working-pointer-btn,
+html[data-skin="navy"] .live-assistant button.assistant-working-pointer-btn,
+.workbench[data-skin="navy"] .assistant-working-pointer-btn,
+.workbench[data-skin="navy"] .live-assistant button.assistant-working-pointer-btn {
+  border-color: rgba(255, 255, 255, 0.13);
+  background: #2f3330;
+  color: #cbd5e1;
+}
+
+html[data-skin="navy"] .assistant-working-pointer-btn:hover,
+html[data-skin="navy"] .live-assistant button.assistant-working-pointer-btn:hover,
+.workbench[data-skin="navy"] .assistant-working-pointer-btn:hover,
+.workbench[data-skin="navy"] .live-assistant button.assistant-working-pointer-btn:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: #3a3f3b;
+  color: #f8fafc;
+}
+
+html[data-skin="navy"] .assistant-working-pointer-btn[aria-pressed="true"],
+html[data-skin="navy"] .live-assistant button.assistant-working-pointer-btn[aria-pressed="true"],
+.workbench[data-skin="navy"] .assistant-working-pointer-btn[aria-pressed="true"],
+.workbench[data-skin="navy"] .live-assistant button.assistant-working-pointer-btn[aria-pressed="true"] {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: #323633;
+  color: #e2e8f0;
 }
 
 @media (max-width: 900px), (pointer: coarse) {
   .assistant-pointer-dock-toggle,
-  .assistant-pointer-quick-pill,
-  .assistant-working-pointer-btn {
+  .assistant-pointer-quick-pill {
     min-height: 44px;
+  }
+  .live-assistant button.assistant-working-pointer-btn {
+    min-height: 32px;
+    height: 32px;
+    min-width: 0;
+    padding: 0 9px;
   }
 }
 

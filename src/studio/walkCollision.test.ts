@@ -115,3 +115,51 @@ test("synthetic 18-tread mesh supports ascent and descent without modifying orig
   assert.ok(frame.distanceTo(start)<1e-4,`frame-sized descent ${JSON.stringify(frame)}`);
   assert.deepEqual(Array.from(stair.geometry.attributes.position.array),original);
 });
+
+test("scene-tagged exterior ground lets player walk out an open exterior door (including plinth threshold drop) and back inside, while blocking high balcony drops",()=>{
+  const scene=new THREE.Scene();
+  // Exterior lawn ground in scene (not passed in supports array, matching SourceBuildingViewer & Architect3D)
+  const lawn=box(0,-.05,0,40,.1,40);
+  lawn.userData.walkSupport=true;
+  lawn.userData.walkExteriorGround=true;
+  scene.add(lawn);
+
+  // Indoor room slab raised 0.42 m above exterior lawn (typical ground-floor FFL above NGL)
+  const indoorSlab=box(0,.21,2,4,.42,4); // top at y = 0.42, z in [0, 4]
+  const wallLeft=box(-1.21,.42+1.35,0,1.58,2.7,.14); // leaves 0.84 m doorway centred at x=0
+  const wallRight=box(1.21,.42+1.35,0,1.58,2.7,.14);
+  const hinge=new THREE.Group();
+  hinge.position.set(-.41,.42,0);
+  const doorLeaf=box(.41,1.02,0,.82,2.04,.045);
+  hinge.add(doorLeaf);
+
+  // Unguarded upper-storey balcony at y = 2.80 m (must still block walking off into 2.8 m drop!)
+  const upperBalcony=box(0,2.70,2,4,.20,4); // top at y = 2.80
+  scene.add(indoorSlab,wallLeft,wallRight,hinge,upperBalcony);
+
+  const solids=[indoorSlab,wallLeft,wallRight,doorLeaf,upperBalcony];
+  const supports=[indoorSlab,upperBalcony];
+  const w=world(solids,supports);
+
+  // 1. Closed exterior door blocks walking outside
+  const closedAttempt=w.move(v(0,.42,1.1),v(0,0,-2.4));
+  assert.ok(closedAttempt.blocked,"closed exterior door must block exit");
+  assert.ok(closedAttempt.position.z>.28,`stopped inside closed door: ${closedAttempt.position.z}`);
+
+  // 2. Open exterior door 90 degrees -> player walks out onto exterior lawn (y = 0) and back inside (y = 0.42)
+  hinge.rotation.y=-Math.PI/2;
+  let pos=v(0,.42,1.1);
+  for(let i=0;i<60;i++) pos=w.move(pos,v(0,0,-.05)).position;
+  assert.ok(pos.z<-1.5,`walked out open exterior door onto lawn, got z=${pos.z}`);
+  assert.ok(Math.abs(pos.y)<1e-4,`landed on exterior lawn y=0, got y=${pos.y}`);
+
+  for(let i=0;i<60;i++) pos=w.move(pos,v(0,0,.05)).position;
+  assert.ok(pos.z>.8,`walked back inside through open exterior door, got z=${pos.z}`);
+  assert.ok(Math.abs(pos.y-.42)<1e-4,`stepped back onto indoor FFL y=0.42, got y=${pos.y}`);
+
+  // 3. Upper balcony (2.80 m above lawn) still blocks walking off edge
+  const balconyDrop=w.move(v(0,2.80,.6),v(0,0,-1.8));
+  assert.ok(balconyDrop.blocked,"upper balcony edge must still block high drop onto exterior lawn");
+  assert.ok(balconyDrop.position.z>0,`stayed on upper balcony, got z=${balconyDrop.position.z}`);
+  assert.ok(Math.abs(balconyDrop.position.y-2.80)<1e-4);
+});

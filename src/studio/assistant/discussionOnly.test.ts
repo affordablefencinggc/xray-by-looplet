@@ -107,7 +107,7 @@ test('chat boundary uses blanket prohibition and rejects a provider mutation eve
     call: async () => { executed++; return { content: [] }; },
     turn: async request => {
       assert.deepEqual(request.declarations, []);
-      return { requestId: request.requestId, sources: [], model: 'MiniMax-M3', content: { role: 'model', parts: ++round === 1
+      return { requestId: request.requestId, sources: [], model: 'MiniMax-M4', content: { role: 'model', parts: ++round === 1
         ? [{ functionCall: { name: 'draw_wall', args: {}, id: 'forbidden' } }]
         : [{ text: 'No drawing was executed; tools are prohibited.' }] } };
     },
@@ -127,7 +127,7 @@ test('a tools-prohibited answer is delivered rather than demanded a tool step it
       contents: [{ role: 'user', parts: [{ text }] }], declarations: [], signal: new AbortController().signal,
       assertContext() {}, checkpoint() {}, emit: event => events.push(event as { kind: string; text?: string }), beforeFinal,
       call: async () => { throw Error('No tool may run for a prohibited message.'); },
-      turn: async request => ({ requestId: request.requestId, sources: [], model: 'MiniMax-M3', content: { role: 'model', parts: [{ text: 'LIVE TURN OK' }] } }),
+      turn: async request => ({ requestId: request.requestId, sources: [], model: 'MiniMax-M4', content: { role: 'model', parts: [{ text: 'LIVE TURN OK' }] } }),
     }) };
   };
   // The pre-fix shape: an unsatisfiable requirement withholds the answer and throws after two

@@ -41,7 +41,7 @@ test("the request carries bearer auth, the model and the system instruction", as
     assert.match(String(url), /\/chat\/completions$/);
     assert.equal((init?.headers as Record<string, string>).Authorization, `Bearer ${env.MINIMAX_API_KEY}`);
     const body = JSON.parse(String(init?.body));
-    assert.equal(body.model, "MiniMax-M3");
+    assert.equal(body.model, "MiniMax-M4");
     assert.equal(body.messages[0].role, "system");
     assert.ok(body.messages[0].content.length > 100, "the safety manual must be sent as the system message");
     assert.equal(body.messages[1].content, "Inspect the project");
@@ -148,14 +148,16 @@ test("images are marked as unsent rather than silently dropped", () => {
   assert.match(String(messages[0].content), /cannot read images/, "a dropped attachment must be visible to the model, not silent");
 });
 
-test("M3 receives source and captured tool pixels after paired tool receipts", () => {
-  const messages = toChatMessages([
-    { role: "model", parts: [{ functionCall: { id: "capture-1", name: "capture_workspace_image", args: {} } }] },
-    { role: "user", parts: [{ functionResponse: { id: "capture-1", name: "capture_workspace_image", response: { images: 1 } } }, { inlineData: { mimeType: "image/png", data: "AAAA" } }] },
-  ], "MiniMax-M3");
-  assert.equal(messages[1].role, "tool");
-  assert.equal(messages[2].role, "user");
-  assert.deepEqual((messages[2].content as Array<unknown>)[1], { type: "image_url", image_url: { url: "data:image/png;base64,AAAA", detail: "high" } });
+test("M4 (and M3) receive source and captured tool pixels after paired tool receipts", () => {
+  for (const model of ["MiniMax-M4", "MiniMax-M4-Highspeed", "MiniMax-M3"]) {
+    const messages = toChatMessages([
+      { role: "model", parts: [{ functionCall: { id: "capture-1", name: "capture_workspace_image", args: {} } }] },
+      { role: "user", parts: [{ functionResponse: { id: "capture-1", name: "capture_workspace_image", response: { images: 1 } } }, { inlineData: { mimeType: "image/png", data: "AAAA" } }] },
+    ], model);
+    assert.equal(messages[1].role, "tool");
+    assert.equal(messages[2].role, "user");
+    assert.deepEqual((messages[2].content as Array<unknown>)[1], { type: "image_url", image_url: { url: "data:image/png;base64,AAAA", detail: "high" } });
+  }
 });
 
 test("tool calls and their results pair up even when the contract carries no id", () => {

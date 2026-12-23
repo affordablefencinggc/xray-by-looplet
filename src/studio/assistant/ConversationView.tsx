@@ -270,9 +270,9 @@ function ActivityStatus({ last }: { last?: ChatEntry }) {
       title={pointerVisible ? 'Hide the live assistant mouse cursor' : 'Show the live assistant mouse cursor'}
       onClick={togglePointer}
     >
-      <MousePointer2 size={12} aria-hidden="true" />
+      <MousePointer2 size={11} aria-hidden="true" />
       <span>{pointerVisible ? 'Hide mouse' : 'Show mouse'}</span>
-      {pointerVisible ? <EyeOff size={12} aria-hidden="true" /> : <Eye size={12} aria-hidden="true" />}
+      {pointerVisible ? <EyeOff size={11} aria-hidden="true" /> : <Eye size={11} aria-hidden="true" />}
     </button>
   </div>;
 }
@@ -335,7 +335,7 @@ export function ConversationView({ startedAt, selectedNcc = [], onSelectNcc, ent
       </article>;
     })}
     {notice && <p role="status" className="assistant-retry-notice" data-retry-notice>{safeErrorText(notice, "")}</p>}
-    {busy && !notice && <ActivityStatus key={entries.at(-1)?.id + ':' + entries.at(-1)?.timestamp + ':' + entries.at(-1)?.text.length} last={entries.at(-1)} />}
+    {busy && !notice && <ActivityStatus last={entries.at(-1)} />}
     {error && <p className="assistant-chat-error" role="alert">{safeErrorText(error, "")}</p>}
   </div>
   {/* Suggestions sit outside the live region so screen readers are not re-read every pill after each reply. */}

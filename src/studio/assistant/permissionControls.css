@@ -117,8 +117,8 @@
 .assistant-controls-row { position: relative; }
 
 /* One compact toolbar: project, permission mode, model. */
-.assistant-controls-row.is-compact { flex-wrap: wrap; gap: 6px; }
-.is-compact .assistant-permission { padding: 0; border: 0; border-radius: 0; background: transparent; flex: 1 1 132px; min-width: 118px; }
+.assistant-controls-row.is-compact { flex-wrap: wrap; gap: 5px; box-sizing: border-box; min-width: 0; max-width: 100%; }
+.is-compact .assistant-permission { padding: 0; border: 0; border-radius: 0; background: transparent; flex: 1 1 92px; min-width: 82px; }
 .live-assistant .is-compact select {
   width: 100%; min-width: 32px; min-height: 32px; height: 32px;
   padding: 0 6px; border: 1px solid var(--assistant-line, #d4cbb8); border-radius: 6px;
@@ -128,8 +128,8 @@
 .assistant-project-compact {
   display: inline-flex;
   align-items: center;
-  min-width: 118px;
-  flex: 1 1 132px;
+  min-width: 92px;
+  flex: 1 1 104px;
   height: 32px;
   border: 1px solid var(--assistant-line, #d4cbb8);
   border-radius: 8px;
@@ -152,8 +152,8 @@
   padding: 0 6px 0 9px;
 }
 .live-assistant .assistant-project-compact button {
-  width: 28px;
-  min-width: 28px;
+  width: 26px;
+  min-width: 26px;
   height: 30px;
   min-height: 30px;
   display: grid;
@@ -171,15 +171,17 @@
   background: rgba(28, 24, 18, 0.07);
   color: var(--assistant-ink, #1c1812);
 }
+html[data-skin="navy"] .assistant-project-compact,
 .workbench[data-skin="navy"] .assistant-project-compact {
   background: #262825;
   border-color: #383b36;
 }
+html[data-skin="navy"] .live-assistant .assistant-project-compact button,
 .workbench[data-skin="navy"] .live-assistant .assistant-project-compact button {
   border-left-color: #383b36;
 }
-.is-compact .assistant-provider { margin-left: auto; flex: 0 0 auto; }
-.live-assistant .is-compact .assistant-provider-button { height: 32px; min-height: 32px; padding: 0 8px; font-size: 12px; }
+.is-compact .assistant-provider { margin-left: auto; flex: 0 1 auto; min-width: 0; }
+.live-assistant .is-compact .assistant-provider-button { height: 32px; min-height: 32px; min-width: 0; padding: 0 8px; font-size: 12px; }
 @media (pointer: coarse) {
   .live-assistant .is-compact select,
   .live-assistant .assistant-project-compact button,
