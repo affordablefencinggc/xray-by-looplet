@@ -224,13 +224,21 @@ export function SettingsRail({
               />
               <span>Embed a workspace proof screenshot every 20 minutes</span>
             </label>
-            <label style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
               <input
                 type="checkbox"
                 checked={billableSettings.allowConcurrentAutopilot}
                 onChange={(e) => updateBillableSettings({ allowConcurrentAutopilot: e.target.checked })}
               />
-              <span>Allow concurrent multi-project billing in Autopilot mode</span>
+              <span>Allow concurrent multi-project &amp; multi-customer billing in Autopilot mode</span>
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <input
+                type="checkbox"
+                checked={billableSettings.includeRatesInExports}
+                onChange={(e) => updateBillableSettings({ includeRatesInExports: e.target.checked })}
+              />
+              <span>Include hourly rates in exports &amp; handoffs (off = hours &amp; proof only for supervisors / CRM)</span>
             </label>
           </>
         )}

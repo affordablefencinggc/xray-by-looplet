@@ -1,7 +1,8 @@
 /**
- * X-Ray Billable Hours Engine — per-project auto-tracking, 15-minute idle auto-stop,
- * Pause/Stop controls, concurrent multi-project Autopilot charging, 20-minute embedded
- * proof screenshots, and dual web + native desktop backend log persistence.
+ * X-Ray Billable Hours Engine — per-project & multi-customer auto-tracking,
+ * 15-minute idle auto-stop, Pause/Stop controls, concurrent multi-project/customer
+ * Autopilot charging, 20-minute embedded proof screenshots, optional rates,
+ * and dual web + native desktop backend log persistence.
  */
 import { create } from "zustand";
 import { detectHost } from "../engine.ts";
@@ -11,11 +12,23 @@ export const BILLABLE_PROOF_INTERVAL_MS = 20 * 60 * 1000;
 export const BILLABLE_MAX_PROOF_SHOTS_PER_SESSION = 24;
 export const BILLABLE_MAX_LOG_ENTRIES = 500;
 
-// Hyphenated storage keys (non-project-work telemetry/settings, kept separate from xray:* keys).
+// Hyphenated storage keys (kept separate from xray:* keys so adversarialStores stays clean).
 const SETTINGS_STORAGE_KEY = "xray-billable-settings-v1";
 const LOGS_STORAGE_KEY = "xray-billable-logs-v1";
+const PROFILES_STORAGE_KEY = "xray-billable-profiles-v1";
 
 export type BillableMode = "manual" | "autopilot";
+
+export interface BillableProjectProfile {
+  customerName?: string;
+  customerEmail?: string;
+  loopletCustomerId?: string;
+  loopletInvoiceId?: string;
+  externalJobRef?: string;
+  /** Strictly optional — leave null/undefined when superiors or Looplet CRM apply rates. */
+  hourlyRate?: number | null;
+  currency?: string;
+}
 
 export interface BillableProofShot {
   id: string;
@@ -31,6 +44,13 @@ export interface ActiveBillableTimer {
   sessionId: string;
   projectId: string;
   projectName: string;
+  customerName?: string;
+  customerEmail?: string;
+  loopletCustomerId?: string;
+  loopletInvoiceId?: string;
+  externalJobRef?: string;
+  hourlyRate?: number | null;
+  currency?: string;
   mode: BillableMode;
   status: "running" | "paused";
   startedAt: number;
@@ -45,6 +65,13 @@ export interface BillableSessionLog {
   sessionId: string;
   projectId: string;
   projectName: string;
+  customerName?: string;
+  customerEmail?: string;
+  loopletCustomerId?: string;
+  loopletInvoiceId?: string;
+  externalJobRef?: string;
+  hourlyRate?: number | null;
+  currency?: string;
   mode: BillableMode;
   startedAt: string;
   endedAt: string;
@@ -59,6 +86,9 @@ export interface BillableSettings {
   autoStart: boolean;
   captureProofEvery20m: boolean;
   allowConcurrentAutopilot: boolean;
+  /** Default false so staff hand off verified hours + proof to superiors without rates. */
+  includeRatesInExports: boolean;
+  loopletCrmEndpoint: string;
 }
 
 export const DEFAULT_BILLABLE_SETTINGS: BillableSettings = {
@@ -66,6 +96,8 @@ export const DEFAULT_BILLABLE_SETTINGS: BillableSettings = {
   autoStart: true,
   captureProofEvery20m: true,
   allowConcurrentAutopilot: true,
+  includeRatesInExports: false,
+  loopletCrmEndpoint: "https://app.looplet.com.au",
 };
 
 function readSettings(): BillableSettings {
@@ -81,6 +113,12 @@ function readSettings(): BillableSettings {
         typeof parsed.captureProofEvery20m === "boolean" ? parsed.captureProofEvery20m : true,
       allowConcurrentAutopilot:
         typeof parsed.allowConcurrentAutopilot === "boolean" ? parsed.allowConcurrentAutopilot : true,
+      includeRatesInExports:
+        typeof parsed.includeRatesInExports === "boolean" ? parsed.includeRatesInExports : false,
+      loopletCrmEndpoint:
+        typeof parsed.loopletCrmEndpoint === "string" && parsed.loopletCrmEndpoint.trim()
+          ? parsed.loopletCrmEndpoint.trim()
+          : DEFAULT_BILLABLE_SETTINGS.loopletCrmEndpoint,
     };
   } catch {
     return DEFAULT_BILLABLE_SETTINGS;
@@ -93,6 +131,29 @@ function writeSettings(settings: BillableSettings): void {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
   } catch {
     /* ignore storage quota failures */
+  }
+}
+
+function readProfiles(): Record<string, BillableProjectProfile> {
+  if (typeof localStorage === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(PROFILES_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, BillableProjectProfile>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeProfiles(profiles: Record<string, BillableProjectProfile>): void {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles));
+  } catch {
+    /* ignore */
   }
 }
 
@@ -113,7 +174,6 @@ function writeLogs(logs: BillableSessionLog[]): void {
   try {
     localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(logs.slice(0, BILLABLE_MAX_LOG_ENTRIES)));
   } catch {
-    // If embedded proof thumbnails fill localStorage, retain timing metadata cleanly without throwing.
     try {
       const trimmed = logs.slice(0, BILLABLE_MAX_LOG_ENTRIES).map((entry, idx) =>
         idx < 25 ? entry : { ...entry, proofShots: [] },
@@ -149,7 +209,11 @@ export function formatBillableDuration(ms: number): string {
   return [hrs, mins, secs].map((v) => String(v).padStart(2, "0")).join(":");
 }
 
-export function buildBillableCsv(logs: readonly BillableSessionLog[]): string {
+/** Backwards-compatible CSV export helper (omits rates unless `includeRates` is explicitly true). */
+export function buildBillableCsv(
+  logs: readonly BillableSessionLog[],
+  includeRates = false,
+): string {
   const esc = (v: unknown) => {
     const s = String(v ?? "");
     const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
@@ -157,8 +221,12 @@ export function buildBillableCsv(logs: readonly BillableSessionLog[]): string {
   };
   const header = [
     "Session ID",
+    "Customer",
+    "Looplet Customer ID",
     "Project ID",
     "Project Name",
+    "External Ref",
+    "Looplet Invoice ID",
     "Mode",
     "Started At",
     "Ended At",
@@ -167,11 +235,16 @@ export function buildBillableCsv(logs: readonly BillableSessionLog[]): string {
     "Paused Seconds",
     "End Reason",
     "Proof Screenshots",
+    ...(includeRates ? ["Hourly Rate", "Currency", "Amount"] : []),
   ];
   const rows = logs.map((l) => [
     l.sessionId,
+    l.customerName ?? "",
+    l.loopletCustomerId ?? "",
     l.projectId,
     l.projectName,
+    l.externalJobRef ?? "",
+    l.loopletInvoiceId ?? "",
     l.mode,
     l.startedAt,
     l.endedAt,
@@ -180,6 +253,13 @@ export function buildBillableCsv(logs: readonly BillableSessionLog[]): string {
     l.pausedSec,
     l.endReason,
     l.proofShots.length,
+    ...(includeRates
+      ? [
+          l.hourlyRate ?? "",
+          l.hourlyRate ? l.currency || "AUD" : "",
+          l.hourlyRate ? ((l.durationSec / 3600) * l.hourlyRate).toFixed(2) : "",
+        ]
+      : []),
   ]);
   return [header, ...rows].map((row) => row.map(esc).join(",")).join("\n");
 }
@@ -221,7 +301,6 @@ export async function captureWorkspaceProofThumbnail(pane: string, note?: string
       if (note) ctx.fillText(note.slice(0, 80), 24, 136);
     }
 
-    // Stamp verification bar along bottom edge
     ctx.fillStyle = "rgba(18, 28, 24, 0.82)";
     ctx.fillRect(0, out.height - 28, out.width, 28);
     ctx.fillStyle = "#f4f6f2";
@@ -247,13 +326,22 @@ export async function captureWorkspaceProofThumbnail(pane: string, note?: string
   }
 }
 
+export interface AddConcurrentTimerInput extends BillableProjectProfile {
+  projectId?: string;
+  projectName: string;
+  mode?: BillableMode;
+}
+
 interface BillableHoursState {
   settings: BillableSettings;
+  profiles: Record<string, BillableProjectProfile>;
   activeTimers: Record<string, ActiveBillableTimer>;
   logs: BillableSessionLog[];
   updateSettings: (patch: Partial<BillableSettings>) => void;
+  setProjectProfile: (projectId: string, patch: Partial<BillableProjectProfile>) => void;
   recordActivity: (projectId: string, projectName: string, now?: number) => void;
   startTimer: (projectId: string, projectName: string, mode?: BillableMode, now?: number) => void;
+  startConcurrentTimer: (input: AddConcurrentTimerInput, now?: number) => string;
   pauseTimer: (projectId: string, now?: number) => void;
   resumeTimer: (projectId: string, now?: number) => void;
   togglePause: (projectId: string, projectName: string, now?: number) => void;
@@ -272,6 +360,7 @@ interface BillableHoursState {
 
 export const useBillableHours = create<BillableHoursState>((set, get) => ({
   settings: readSettings(),
+  profiles: readProfiles(),
   activeTimers: {},
   logs: readLogs(),
 
@@ -279,6 +368,36 @@ export const useBillableHours = create<BillableHoursState>((set, get) => ({
     const next = { ...get().settings, ...patch };
     writeSettings(next);
     set({ settings: next });
+  },
+
+  setProjectProfile: (projectId, patch) => {
+    if (!projectId) return;
+    const prevProfiles = get().profiles;
+    const merged: BillableProjectProfile = { ...(prevProfiles[projectId] ?? {}), ...patch };
+    const nextProfiles = { ...prevProfiles, [projectId]: merged };
+    writeProfiles(nextProfiles);
+
+    const active = get().activeTimers[projectId];
+    if (active) {
+      set({
+        profiles: nextProfiles,
+        activeTimers: {
+          ...get().activeTimers,
+          [projectId]: {
+            ...active,
+            customerName: merged.customerName,
+            customerEmail: merged.customerEmail,
+            loopletCustomerId: merged.loopletCustomerId,
+            loopletInvoiceId: merged.loopletInvoiceId,
+            externalJobRef: merged.externalJobRef,
+            hourlyRate: merged.hourlyRate,
+            currency: merged.currency,
+          },
+        },
+      });
+    } else {
+      set({ profiles: nextProfiles });
+    }
   },
 
   recordActivity: (projectId, projectName, now = Date.now()) => {
@@ -301,9 +420,9 @@ export const useBillableHours = create<BillableHoursState>((set, get) => ({
   },
 
   startTimer: (projectId, projectName, mode = "manual", now = Date.now()) => {
-    const { settings, activeTimers } = get();
+    const { settings, activeTimers, profiles } = get();
     if (!projectId) return;
-    // In single-project manual mode, pause any other running manual timer unless concurrent autopilot is active.
+    const profile = profiles[projectId] ?? {};
     const nextTimers: Record<string, ActiveBillableTimer> = { ...activeTimers };
     if (mode === "manual") {
       for (const [otherId, other] of Object.entries(nextTimers)) {
@@ -325,6 +444,13 @@ export const useBillableHours = create<BillableHoursState>((set, get) => ({
       nextTimers[projectId] = {
         ...existing,
         projectName: projectName || existing.projectName,
+        customerName: profile.customerName ?? existing.customerName,
+        customerEmail: profile.customerEmail ?? existing.customerEmail,
+        loopletCustomerId: profile.loopletCustomerId ?? existing.loopletCustomerId,
+        loopletInvoiceId: profile.loopletInvoiceId ?? existing.loopletInvoiceId,
+        externalJobRef: profile.externalJobRef ?? existing.externalJobRef,
+        hourlyRate: profile.hourlyRate !== undefined ? profile.hourlyRate : existing.hourlyRate,
+        currency: profile.currency ?? existing.currency,
         mode,
         status: "running",
         pausedAt: null,
@@ -336,6 +462,13 @@ export const useBillableHours = create<BillableHoursState>((set, get) => ({
         sessionId: `bill-${now}-${Math.random().toString(36).slice(2, 7)}`,
         projectId,
         projectName: projectName || "Untitled project",
+        customerName: profile.customerName,
+        customerEmail: profile.customerEmail,
+        loopletCustomerId: profile.loopletCustomerId,
+        loopletInvoiceId: profile.loopletInvoiceId,
+        externalJobRef: profile.externalJobRef,
+        hourlyRate: profile.hourlyRate ?? null,
+        currency: profile.currency ?? "AUD",
         mode,
         status: "running",
         startedAt: now,
@@ -347,6 +480,23 @@ export const useBillableHours = create<BillableHoursState>((set, get) => ({
       };
     }
     set({ activeTimers: nextTimers });
+  },
+
+  startConcurrentTimer: (input, now = Date.now()) => {
+    const projectId =
+      input.projectId?.trim() ||
+      `bill-job-${now.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    get().setProjectProfile(projectId, {
+      customerName: input.customerName?.trim() || undefined,
+      customerEmail: input.customerEmail?.trim() || undefined,
+      loopletCustomerId: input.loopletCustomerId?.trim() || undefined,
+      loopletInvoiceId: input.loopletInvoiceId?.trim() || undefined,
+      externalJobRef: input.externalJobRef?.trim() || undefined,
+      hourlyRate: input.hourlyRate ?? null,
+      currency: input.currency ?? "AUD",
+    });
+    get().startTimer(projectId, input.projectName.trim() || "Untitled project", input.mode ?? "autopilot", now);
+    return projectId;
   },
 
   pauseTimer: (projectId, now = Date.now()) => {
@@ -394,7 +544,6 @@ export const useBillableHours = create<BillableHoursState>((set, get) => ({
     const timer = activeTimers[projectId];
     if (!timer) return null;
 
-    // On idle timeout, trim end time back to lastActivityAt so idle minutes are never billed.
     const endMs = endReason === "idle-timeout" ? Math.max(timer.startedAt, timer.lastActivityAt) : now;
     const pausedMs =
       timer.accumulatedPausedMs +
@@ -405,6 +554,13 @@ export const useBillableHours = create<BillableHoursState>((set, get) => ({
       sessionId: timer.sessionId,
       projectId: timer.projectId,
       projectName: timer.projectName,
+      customerName: timer.customerName,
+      customerEmail: timer.customerEmail,
+      loopletCustomerId: timer.loopletCustomerId,
+      loopletInvoiceId: timer.loopletInvoiceId,
+      externalJobRef: timer.externalJobRef,
+      hourlyRate: timer.hourlyRate ?? null,
+      currency: timer.currency ?? "AUD",
       mode: timer.mode,
       startedAt: new Date(timer.startedAt).toISOString(),
       endedAt: new Date(endMs).toISOString(),
@@ -440,14 +596,12 @@ export const useBillableHours = create<BillableHoursState>((set, get) => ({
     const finalized: BillableSessionLog[] = [];
     for (const [projectId, timer] of Object.entries(activeTimers)) {
       if (timer.status !== "running") continue;
-      // Manual sessions auto-stop after 15 minutes of inactivity; concurrent Autopilot keeps running.
       if (timer.mode === "manual" && now - timer.lastActivityAt >= BILLABLE_IDLE_STOP_MS) {
         const saved = get().stopTimer(projectId, "idle-timeout", now);
         if (saved) finalized.push(saved);
         continue;
       }
       if (settings.captureProofEvery20m && now - timer.lastProofAt >= BILLABLE_PROOF_INTERVAL_MS) {
-        // Bump lastProofAt immediately so concurrent ticks never duplicate a proof capture.
         const current = get().activeTimers[projectId];
         if (current) {
           set({

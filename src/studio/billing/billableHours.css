@@ -2,14 +2,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   padding-left: 4px;
-  padding-right: 172px;
+  padding-right: 164px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 640px) {
   .xray-workbench-footer-bar {
     padding-right: 384px;
+  }
+}
+
+@media (max-width: 520px) {
+  .xray-billable-pill {
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 11px;
   }
 }
 
@@ -78,17 +86,28 @@
   right: 0;
   bottom: calc(100% + 8px);
   z-index: 140;
-  width: min(360px, calc(100vw - 24px));
-  max-height: min(74vh, 520px);
+  width: min(410px, calc(100vw - 24px));
+  max-height: min(78vh, 620px);
   overflow-y: auto;
   border: 1px solid var(--assistant-edge, var(--color-line, #d4cbb8));
   border-radius: 14px;
   background: var(--color-card, #ffffff);
   color: var(--color-ink, #1c1812);
-  box-shadow: 0 18px 42px rgba(18, 24, 20, 0.2);
+  box-shadow: 0 18px 42px rgba(18, 24, 20, 0.22);
   padding: 12px;
   display: grid;
   gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .xray-billable-popover {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 52px;
+    width: auto;
+    max-height: 76vh;
+  }
 }
 
 .xray-billable-head {
@@ -96,6 +115,10 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+}
+
+.xray-billable-head-title {
+  min-width: 0;
 }
 
 .xray-billable-head strong {
@@ -108,6 +131,9 @@
   display: block;
   font-size: 12px;
   color: var(--color-muted, #6b6256);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .xray-billable-close {
@@ -120,6 +146,7 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .xray-billable-close:hover {
@@ -181,6 +208,7 @@
 .xray-billable-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   min-height: 32px;
   padding: 4px 10px;
@@ -224,28 +252,251 @@
   color: #15803d;
 }
 
-.xray-billable-concurrent {
+.xray-billable-notice.is-warn {
+  color: #b45309;
+}
+
+/* Sections: Customer link, Concurrent Timers, Sync & Handoff */
+.xray-billable-section {
   border: 1px solid var(--assistant-line, #e5e1d8);
   border-radius: 10px;
   padding: 8px 10px;
+  display: grid;
+  gap: 8px;
   font-size: 12px;
 }
 
-.xray-billable-concurrent ul {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-}
-
-.xray-billable-concurrent li {
+.xray-billable-section-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.xray-billable-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.xray-billable-accordion-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.xray-billable-accordion-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+
+.xray-billable-accordion-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-muted, #6b6256);
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xray-billable-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  padding-top: 4px;
+}
+
+@media (max-width: 440px) {
+  .xray-billable-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.xray-billable-form-grid label {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.xray-billable-form-grid label.is-full,
+.xray-billable-form-actions.is-full {
+  grid-column: 1 / -1;
+}
+
+.xray-billable-form-grid span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-muted, #6b6256);
+}
+
+.xray-billable-form-grid input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--assistant-line, #d4cbb8);
+  background: var(--color-card, #ffffff);
+  color: inherit;
+  font-size: 12px;
+}
+
+.xray-billable-add-form {
+  background: var(--assistant-soft, #f6f4ef);
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.xray-billable-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--assistant-line, #d4cbb8);
+  background: var(--color-card, #ffffff);
+  color: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xray-billable-mini-btn.is-accent {
+  border-color: #0f766e;
+  color: #0f766e;
+}
+
+.xray-billable-concurrent-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.xray-billable-concurrent-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: var(--assistant-soft, #f6f4ef);
+}
+
+.xray-billable-concurrent-info {
+  min-width: 0;
+}
+
+.xray-billable-concurrent-info strong {
+  display: block;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xray-billable-concurrent-info small {
+  display: block;
+  font-size: 11px;
+  color: var(--color-muted, #6b6256);
+}
+
+.xray-billable-concurrent-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.xray-billable-concurrent-actions code {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sync, Sheets & Handoff */
+.xray-billable-rate-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-muted, #6b6256);
+  cursor: pointer;
+}
+
+.xray-billable-export-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
 }
 
+.xray-billable-export {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--assistant-line, #d4cbb8);
+  background: var(--color-card, #ffffff);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xray-billable-export:hover:not(:disabled) {
+  background: var(--assistant-soft, #f3f1ec);
+}
+
+.xray-billable-export:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.xray-billable-crm-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.xray-billable-crm-send {
+  flex: 1 1 180px;
+}
+
+.xray-billable-crm-select {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--assistant-line, #d4cbb8);
+  background: var(--color-card, #ffffff);
+  color: inherit;
+  font-size: 11px;
+  max-width: 150px;
+}
+
+/* Saved logs */
 .xray-billable-logs-bar {
   display: flex;
   align-items: center;
@@ -256,6 +507,7 @@
 
 .xray-billable-tabs {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 
@@ -274,25 +526,6 @@
   border-color: #0f4c5c;
   color: #ffffff;
   font-weight: 600;
-}
-
-.xray-billable-export {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 7px;
-  border: 1px solid var(--assistant-line, #d4cbb8);
-  background: var(--color-card, #ffffff);
-  color: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.xray-billable-export:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 .xray-billable-empty {
@@ -327,6 +560,17 @@
   gap: 8px;
 }
 
+.xray-billable-cust-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 76, 92, 0.12);
+  color: #0f4c5c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .xray-billable-log-list small {
   display: block;
   margin-top: 2px;
@@ -349,16 +593,22 @@
   border: 1px solid var(--assistant-line, #d4cbb8);
 }
 
+/* Dark / Navy theme support */
 .workbench[data-skin="navy"] .xray-billable-pill,
 .workbench[data-skin="navy"] .xray-billable-popover,
 .workbench[data-skin="navy"] .xray-billable-btn,
-.workbench[data-skin="navy"] .xray-billable-export {
+.workbench[data-skin="navy"] .xray-billable-export,
+.workbench[data-skin="navy"] .xray-billable-mini-btn,
+.workbench[data-skin="navy"] .xray-billable-form-grid input,
+.workbench[data-skin="navy"] .xray-billable-crm-select {
   background: #242623;
   border-color: #383b36;
   color: #f4f6f2;
 }
 
 .workbench[data-skin="navy"] .xray-billable-hero,
+.workbench[data-skin="navy"] .xray-billable-add-form,
+.workbench[data-skin="navy"] .xray-billable-concurrent-list li,
 .workbench[data-skin="navy"] .xray-billable-log-list li:nth-child(odd) {
   background: #2c2f2b;
   border-color: #3e423c;
@@ -369,5 +619,10 @@
 }
 
 .workbench[data-skin="navy"] .xray-billable-badge.is-autopilot {
+  color: #5eead4;
+}
+
+.workbench[data-skin="navy"] .xray-billable-cust-tag {
+  background: rgba(94, 234, 212, 0.16);
   color: #5eead4;
 }
